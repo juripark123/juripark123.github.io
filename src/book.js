@@ -1,0 +1,113 @@
+// 도감, 공부, 사진, 카드, 가계도, 설정
+const Book = (() => {
+  const S = () => Core.S;
+  function got(r) {                                               // 새 도장과 카드를 알린다
+    if (!r || !r.stamps) return; if (r.stamps.length) { S().newStamp = 1; Sound.good(); toast(`새 형질 도장 ${r.stamps.length}개 · ${r.coin}코인`); } for (const c of r.cards) cardGot(c); Home.ui();
+  }
+  function cardGot(c) { Sound.big(); const g = S().cards[c.id].g, p = sheet(`새 카드 · ${c.name}`, [el('div', { class: 'tank pop' }, View.picture(Core.dress({ ...g }, { x: g.x }), 330, 230, { flare: 1 })), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, '+100'), c.decor ? Easy.loot(Easy.decor(c.decor, 56), Core.decorOf(c.decor).name, '+1', 1) : null)], { tap: 1, foot: [btn('좋아요', () => p.close(), 'wide')] }); }
+  const needText = n => Object.entries(n).map(([k, v]) => k === 'pig' && v.length === 5 ? '화이트와 옐로가 아닌 바탕' : [].concat(v).map(x => k === 'bl' ? ['스틸', '로얄블루', '터콰이즈'][x] : k === 'si' ? ['광택 없음', '광택 절반', '넓은 광택'][x] : k === 'size' ? (x ? Genes.COD.size[x] : '보통 크기') : k === 'body' && x === 'solid' ? '비치지 않는 몸' : k === 'finp' && x === 'solid' ? '무늬 없는 지느러미' : k === 'met' ? x === 'n' ? '금속광이 아님' : '금속 유전자 두 개' : Genes.nameOf(k, x) + (k === 'finc' ? ' 지느러미' : k === 'pat' ? ' 무늬' : '')).join(' 또는 ')).join(' + ');
+  // 도감의 차례. 큰 묶음 안에 비슷한 갈래를 모은다. 새 형질 자리(유전자)를 더하면 여기에 이름을 넣는다. 안 넣으면 맨 끝 '그 밖'에 보인다
+  const SHELF = [['색', ['color', 'tone', 'wild']], ['무늬와 비늘', ['pat', 'scale', 'body']], ['지느러미', ['tail', 'finc', 'finp', 'ear']], ['몸', ['size', 'len']], ['얼굴과 눈', ['face', 'snout', 'brow', 'eyes', 'iris']]];
+  const SHORT = ['plakat', 'hmpk'];                               // 짧은 꼬리. 새로 더하면 여기에도 적는다
+  const kindOf = x => x.key.slice(0, x.key.indexOf(':')), valOf = x => x.key.slice(x.key.indexOf(':') + 1), odds = {};
+  // 겉에 보일 확률. 유전자 빈도와 우열로 세므로 값이 바뀌거나 새 형질이 생기면 차례도 저절로 맞는다
+  function oddsOf(k) {
+    if (odds[k] || !Genes.LOCI[k]) return odds[k] || {}; const A = Genes.LOCI[k].a, o = odds[k] = {};
+    for (const x of A) for (const y of A) { const v = Genes.COD[k] ? (x === A[0]) + (y === A[0]) : Genes.over(k, x[0], y[0]); o[v] = (o[v] || 0) + x[2] * y[2]; } return o;
+  }
+  const common = (k, val) => { const o = oddsOf(k), plain = Genes.LOCI[k] ? Genes.COD[k] ? '0' : Genes.plain(k) : '', p = x => { const v = val(x); return v === plain ? 9 : o[v] || 0; }; return (a, b) => p(b) - p(a); };
+  // 한 갈래의 도장을 [작은 제목, 도장들]로 나눈다. 작은 제목이 없으면 한 줄로 이어진다
+  function rowsOf(k, M) {
+    if (k === 'color') {                                          // 바탕색마다 모으고, 그 안은 광택 없음, 스틸, 로얄블루, 터콰이즈, 금속광
+      const P = Genes.LOCI.pig.a, o = oddsOf('pig'), sheen = ['', ...Genes.COD.bl, '코퍼', '플래티넘', '골드'], rest = x => valOf(x).split(' ').at(-1), at = x => { const i = sheen.indexOf(rest(x)); return i < 0 ? 0 : i; }, by = (a, b) => at(a) - at(b);
+      const rows = [...P].sort((a, b) => o[b[0]] - o[a[0]]).map(p => [p[1], M.filter(x => valOf(x).split(' ')[0] === p[1]).sort(by)]), used = new Set(rows.flatMap(r => r[1])); return [...rows, ['온몸 광택', M.filter(x => !used.has(x)).sort(by)]].filter(r => r[1].length);
+    }
+    if (k === 'tail') {
+      const type = x => valOf(x).slice(0, -1), two = x => valOf(x).endsWith('2'), L = [...M].sort(common(k, type)), short = x => SHORT.includes(type(x)), one = L.filter(x => !two(x)), dbl = L.filter(two);
+      return [['긴 꼬리', one.filter(x => !short(x))], ['짧은 꼬리', one.filter(short)], ['더블테일', [...dbl.filter(x => !short(x)), ...dbl.filter(short)]]].filter(r => r[1].length);
+    }
+    return [['', [...M].sort(common(k, valOf))]];
+  }
+  function shelves(L) {                                           // [큰 묶음 이름, [[갈래 이름, 갈래, 도장 줄들]]]
+    const G = new Map(); for (const x of L) { const k = kindOf(x); if (!G.has(k)) G.set(k, []); G.get(k).push(x); }
+    const known = SHELF.flatMap(x => x[1]), more = [...G.keys()].filter(k => !known.includes(k));
+    return [...SHELF, ['그 밖', more]].map(([n, ks]) => [n, ks.filter(k => G.has(k)).map(k => [G.get(k)[0].group, k, rowsOf(k, G.get(k))])]).filter(x => x[1].length);
+  }
+  function open(tab = 'stamp') {
+    const s = S(); s.newStamp = 0; const T = [['stamp', '형질 도장', '도장', 'book'], ['card', '품종 카드', '카드', 'save'], ['nov', '나만의 변이', '변이', 'dna'], ['hall', '명예의 전당', '전당', 'show'], ['photo', '사진', '사진', 'mirror'], ['name', '이름 지은 품종', '이름', 'note'], ['life', '물속 생물', '생물', 'fry']], tabs = el('div', { class: 'tabs pics' }, T.map(([k, n, nm, ic]) => el('button', { type: 'button', 'aria-label': n, 'aria-pressed': String(k === tab), onclick: e => { tab = k; [...tabs.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); Sound.page(); draw(); p.box.scrollTop = 0; } }, pict(ic), nm)));
+    const p = sheet('도감', [], { full: true, tabs, onclose: () => Home.ui() });
+    const thaw = g => Core.dress({ ...g }, { x: g.x || { wild: [0, 0], nov: [0, 0] }, cared: s.day, name: g.name });
+    const stampBox = (key, name, hint, group) => { const on = s.stamps[key]; return el('button', { type: 'button', class: 'stamp has' + (on ? ' on' : ''), onclick: () => { Sound.tap(); stampOpen(key, on ? name : hint, group); } }, BookArt.stamp(key, !on, name), on ? name : hint); };
+    function stampOpen(key, name, group) {                          // 도장을 누르면 크게 본다
+      const on = s.stamps[key], mine = on ? s.fish.filter(f => key === 'wild:moss' ? Core.shown(f, 'wild') : Core.stampsOf(f).includes(key)) : [];
+      const q = sheet(name, [BookArt.stamp(key, !on, name, 320, 240), el('p', { class: 'muted' }, group + (on ? ` · ${on}일째에 찍은 도장` : ' · 아직 못 만났어요')), mine.length ? el('p', {}, '함께 사는 베타: ' + mine.slice(0, 3).map(nameOfFish).join(', ') + (mine.length > 3 ? ` 외 ${mine.length - 3}마리` : '')) : null, on && group === '꼬리' && Alike.of(key.slice(5, -1)) ? btn('비슷한 꼬리와 견주기', () => Alike.open(key.slice(5, -1)), 'sub wide') : null], { onclose: () => BookArt.watch(p.box) }); BookArt.watch(q.box);
+    }
+    function groupOpen(g, rows) { const q = sheet(g, rows.flatMap(([n, M]) => [n ? el('h3', { class: 'part' }, n) : null, el('div', { class: 'stamps' }, M.map(x => stampBox(x.key, x.name, x.hint || x.name, g)))]), { full: true, onclose: () => BookArt.watch(p.box) }); BookArt.watch(q.box); }
+    const bare = b => { b.querySelector(':scope > b').remove(); return b; };                 // 이름은 창 제목에 있다
+    function cardOpen(c, g) { const q = sheet(c.name, g ? [BookArt.card(c, thaw(g.g), 320, 236), el('p', {}, c.text)] : [el('p', { class: 'center' }, '이런 새끼를 낳으면 얻어요'), bare(Easy.breed(c))], { onclose: () => BookArt.watch(p.box) }); BookArt.watch(q.box); }
+    function draw() { page(); BookArt.watch(p.box); }
+    function page() {
+      const count = (n, all) => el('div', { class: 'row count', role: 'img', 'aria-label': `${n} / ${all}` }, el('div', { class: 'grow' }, meter(n, all)), el('b', {}, `${n}/${all}`));
+      if (tab === 'stamp') {                                      // 묶음마다 그림 한 칸. 누르면 그 묶음의 도장이 모두 보인다
+        const L = Core.ALL_STAMPS.concat({ group: '야생', key: 'wild:moss', name: '이끼빛', hint: '초록 논 어딘가' }), on = x => s.stamps[x.key];
+        p.fill(count(Core.stampCount(), Core.ALL_STAMPS.length), shelves(L).flatMap(([n, G]) => [el('h3', { class: 'part' }, n), el('div', { class: 'tiles c3 book' }, G.map(([g, , rows]) => { const M = rows.flatMap(r => r[1]), have = M.filter(on), x = have.find(x => /^finc:(blue|red|yellow)/.test(x.key)) || have.at(-1) || M[0]; return Easy.tile(BookArt.stamp(x.key, !have.length, g), g, () => groupOpen(g, rows), { full: `${g} 도장. ${have.length} / ${M.length}`, badge: have.length === M.length ? '✓' : `${have.length}/${M.length}` }); }))]));
+      }
+      if (tab === 'card') p.fill(count(Object.keys(s.cards).length, BREEDS.length), el('div', { class: 'two' }, BREEDS.map(c => { const g = s.cards[c.id]; return el('button', { type: 'button', class: 'fishcard', 'aria-label': `${c.name}. ${needText(c.need)}`, onclick: () => { Sound.tap(); cardOpen(c, g); } }, BookArt.card(c, g && thaw(g.g)), el('b', { style: 'white-space:normal' }, c.name)); })));
+      if (tab === 'nov') { const L = Object.values(s.novel).filter(n => s.novelSeen[n.id]); p.fill(L.length ? el('div', { class: 'two' }, L.map(n => el('div', { class: 'fishcard kind' }, el('div', { class: 'tank' }, View.picture(thaw(s.novelSeen[n.id].g), 160, 118)), el('b', {}, n.name), el('span', { class: 'muted' }, `${n.day}일째 발견 · ${n.dom ? '하나만 있어도 보여요' : '둘이 모이면 보여요'}${n.from && s.novel[n.from] ? ` · ${s.novel[n.from].name}에서 발전` : ''}`)))) : el('div', { class: 'note' }, '교배하면 아주 가끔 세상에 없던 변이가 태어나요.')); }
+      if (tab === 'hall') p.fill(count(s.hall.length, 12), s.hall.length ? el('div', { class: 'two' }, s.hall.map(g => { const f = Core.byId(g.id) || thaw(g); return fishCard(f.temper ? f : thaw(g), { sub: Core.breedName(f), onclick: () => Home.detail(s.fish.includes(f) ? f : thaw(g)) }); })) : el('div', { class: 'note' }, '아끼는 베타를 걸어 두는 곳이에요. 베타 정보에서 리본을 눌러요.'));
+      if (tab === 'photo') p.fill(s.photos.length ? el('div', { class: 'two' }, s.photos.map(x => el('button', { class: 'fishcard', onclick: () => photo(x, draw) }, el('img', { src: x.src, alt: x.name, style: 'width:100%;display:block' }), el('b', {}, x.name), el('span', { class: 'muted' }, `${x.day}일째`)))) : el('div', { class: 'note' }, '어항에서 카메라를 누르면 사진이 여기 모여요.'));
+      if (tab === 'name') { const L = Object.entries(s.breedNames); p.fill(Strain.book(), btn('지금 보는 베타의 품종 이름 짓기', () => { const f = Home.cur(), k = Core.breedName(f), i = el('input', { type: 'text', maxlength: 12, value: s.breedNames[k] ? s.breedNames[k].name : '' }), q = sheet('품종 이름 짓기', [el('div', { class: 'tank' }, View.picture(f, 330, 220)), el('p', {}, k), i], { foot: [btn('이름 붙이기', () => { if (!i.value.trim()) return; s.breedNames[k] = { name: i.value.trim(), g: Core.slim(f), day: s.day }; Core.save(); q.close(); draw(); })] }); }, 'sub wide'), el('div', { class: 'two' }, L.map(([k, n]) => el('div', { class: 'fishcard kind' }, el('div', { class: 'tank' }, View.picture(thaw(n.g), 160, 118)), el('b', {}, n.name), el('span', { class: 'muted' }, k))))); }
+      if (tab === 'life') p.fill(count(Object.keys(s.critters).length, FIELD.critters.length), el('div', { class: 'tiles c3 book' }, FIELD.critters.map(c => s.critters[c.id] ? Easy.tile(BookArt.critter(c, false), c.name, () => { const q = sheet(c.name, [BookArt.critter(c, false, 320, 220), el('p', {}, c.text)], { onclose: () => BookArt.watch(p.box) }); BookArt.watch(q.box); }) : el('div', { class: 'tile' }, el('span', { class: 'face' }, BookArt.critter(c, true))))));
+    }
+    draw();
+  }
+  function photo(x, redraw) { const p = sheet(x.name, el('img', { src: x.src, alt: x.name, class: 'photo' }), { foot: [btn('지우기', async () => { if (await ask('사진을 지울까요?', '지운 사진은 되돌릴 수 없어요.', '지우기')) { S().photos = S().photos.filter(y => y !== x); Core.save(); p.close(); redraw(); } }, 'sub'), Exit.canShare() ? btn('보내기', () => saveImage(x.src, x.name, 1), 'sub') : null, btn('저장하기', () => saveImage(x.src, x.name))].filter(Boolean) }); }
+  // 화면의 어항을 보이는 그대로 찍는다. 모든 층을 보이는 차례대로 겹친다
+  function shoot(f) {
+    const s = S(); if (s.photos.length >= 24) return toast('사진첩이 가득 찼어요. 도감에서 정리해 주세요');
+    const px = View.style === 'px', w = Math.round(px ? Math.min(420, stage.w) : 420), h = Math.round(w * stage.h / stage.w), c = el('canvas', { width: w, height: h }), g = c.getContext('2d'); stage.show(0); g.imageSmoothingEnabled = !px; g.imageSmoothingQuality = 'high';
+    for (const l of stage.box.querySelectorAll(':scope > canvas')) {
+      if (l.width < 2 || l.style.display === 'none' || l.style.opacity === '0' || l === stage.mateC && !stage.other) continue; const all = l === stage.bg, k = l.width / (all ? stage.W : stage.w), v = l === stage.fishC && stage.over && stage.over.part && stage.over.clip; g.save();
+      if (v) { const x = v[0] * w / stage.w; g.beginPath(); v[1] > 0 ? g.rect(x, 0, w, h) : g.rect(0, 0, x, h); g.clip(); } g.drawImage(l, all ? stage.cam[0] * k : 0, all ? stage.cam[1] * k : 0, stage.w * k, stage.h * k, 0, 0, w, h); g.restore();
+    }
+    keep(c, nameOfFish(f));
+  }
+  // 그림 한 장을 사진첩에 넣는다. open이면 바로 크게 보여 준다. 넣었으면 그 사진을 돌려준다
+  function keep(c, name, open) {
+    const s = S(); if (s.photos.length >= 24) return void toast('사진첩이 가득 찼어요. 도감에서 정리해 주세요');
+    let src = c.toDataURL('image/webp', .84); if (!src.startsWith('data:image/webp')) src = c.toDataURL('image/jpeg', .8);
+    const x = { src, name, day: s.day }; s.photos.unshift(x); Core.save(); if (Core.failed) { s.photos.shift(); Core.save(); return void toast('저장 공간이 부족해요'); } Sound.photo(); Sound.buzz(20);
+    document.querySelectorAll('.polaroid,.flash').forEach(e => e.remove()); const fl = el('div', { class: 'flash', 'aria-hidden': 'true' }); if (open) { photo(x, () => {}); $('#toasts').before(fl); setTimeout(() => fl.remove(), 500); return x; } const p = el('button', { type: 'button', class: 'polaroid', 'aria-label': '찍은 사진 보기. 도감에 넣었어요', onclick: () => { p.remove(); photo(x, () => {}); } }, el('img', { src, alt: '' }), pict('book')); $('#toasts').before(fl, p); setTimeout(() => fl.remove(), 500); setTimeout(() => p.remove(), 3200); return x;
+  }
+  async function saveImage(src, name, send) {
+    if (src.startsWith('data:image/webp')) { const i = new Image(); i.src = src; await i.decode(); const c = el('canvas', { width: i.width, height: i.height }), g = c.getContext('2d'); g.drawImage(i, 0, 0); src = c.toDataURL('image/jpeg', .92); }   // 갤러리에서 잘 열리는 형식으로
+    const blob = await (async () => { const b = atob(src.split(',')[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: src.slice(5, src.indexOf(';')) }); })();
+    const fn = `${name}.${blob.type.includes('png') ? 'png' : 'jpg'}`; if (send) return Exit.share(blob, fn); if (await Exit.save(blob, fn)) return;
+    try { const d = window.claude && claude.use ? await Promise.race([claude.use('downloads'), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (d) return void await d.save({ filename: `${name}.${blob.type.includes('png') ? 'png' : 'jpg'}`, data: blob }); } catch (e) { return toast('저장하지 않았어요'); }
+    if (location.hostname.includes('claude')) return toast('그림을 길게 눌러 저장해 주세요'); const a = el('a', { href: src, download: name }); a.click();
+  }
+  function card(f) {
+    const w = 640, h = 860, c = el('canvas', { width: w, height: h }), g = c.getContext('2d'), px = View.style === 'px', cs = getComputedStyle($('#app')), v = n => cs.getPropertyValue(n).trim(); g.fillStyle = v('--paper'); g.fillRect(0, 0, w, h); g.imageSmoothingEnabled = !px;
+    const im = View.art.bg; g.save(); g.beginPath(); g.rect(34, 34, w - 68, 560); g.clip(); g.drawImage(im, 14, 160, im.naturalWidth - 28, (im.naturalWidth - 28) * 560 / (w - 68), 34, 34, w - 68, 560); const p = View.snap(f, 540, 420, { flare: 1 }); g.drawImage(p, 50, 110, 540, 420); g.restore();
+    g.fillStyle = v('--ink'); g.textAlign = 'center'; const ti = v('--title'), bo = v('--body'); g.font = `700 52px ${ti}`; g.fillText(nameOfFish(f), w / 2, 675); g.font = `27px ${bo}`; const n = Core.breedName(f), named = S().breedNames[n]; g.fillText(named ? named.name : n, w / 2, 726, w - 90); g.fillStyle = v('--soft'); g.font = `23px ${bo}`; g.fillText(`${f.family ? '우리 가족' : Genes.TIERS[Genes.tier(f)]} · ${f.sex === 'm' ? '수컷' : '암컷'} · ${Core.TEMPERS[f.temper]} · ${f.gen}세대`, w / 2, 775); g.fillText('물빛 마을 베타', w / 2, 822);
+    const src = c.toDataURL('image/png'); sheet('베타 카드', el('img', { src, alt: nameOfFish(f) + ' 카드', style: 'width:100%' }), { foot: [Exit.canShare() ? btn('보내기', () => saveImage(src, nameOfFish(f), 1), 'sub') : null, btn('그림으로 저장하기', () => saveImage(src, nameOfFish(f)))].filter(Boolean) });
+  }
+  function hall(f) { const s = S(), i = s.hall.findIndex(h => h.id === f.id); if (i >= 0) s.hall.splice(i, 1); else if (s.hall.length >= 12) toast('명예의 전당이 가득 찼어요'); else { s.hall.push(Core.slim(f)); Sound.good(); toast('명예의 전당에 걸었어요'); } Core.save(); }
+  function tree(f) {
+    const get = id => { const x = id && Core.byId(id); return x || null; }, one = x => x ? el('div', { class: 'fishcard' }, el('div', { class: 'tank' }, View.picture(x, 96, 72)), el('span', {}, x.name || Core.breedName(x))) : el('div', { class: 'fishcard' }, el('span', { class: 'muted' }, '알 수 없어요'));
+    if (!f.parents) return el('p', { class: 'muted' }, f.wild ? '초록 논에서 만난 야생 베타예요.' : f.family ? '우리집에서 온 가족이에요.' : '처음부터 함께한 베타예요.'); const P = f.parents.map(get), G = P.flatMap(p => p && p.parents ? p.parents.map(get) : []), kids = [...S().fish, ...Object.values(S().past)].filter(x => x.parents && x.parents.includes(f.id));
+    return el('div', { style: 'display:grid;gap:8px' }, el('p', { class: 'muted' }, '부모'), el('div', { class: 'two' }, P.map(one)), G.length ? el('p', { class: 'muted' }, '조부모') : null, G.length ? el('div', { class: 'grid', style: 'grid-template-columns:repeat(4,1fr)' }, G.map(one)) : null, kids.length ? el('p', { class: 'muted' }, `자손 ${kids.length}마리`) : null, kids.length ? el('div', { class: 'grid', style: 'grid-template-columns:repeat(4,1fr)' }, kids.slice(-8).map(one)) : null);
+  }
+  const study = () => Play.study();
+  function settings() {
+    const s = S(), p = sheet('설정과 백업', []); const code = el('textarea', { rows: 3, 'aria-label': '백업 코드', placeholder: '백업 코드를 붙여 넣는 곳' });
+    const draw = () => p.fill(el('div', { class: 'styles', role: 'group', 'aria-label': '그림 스타일' }, stylePick(s.set.style, async k => { await setStyle(k); draw(); })),
+      Easy.tiles(Easy.tile('music', '음악', () => { Sound.setMusic(!Sound.musicOn()); draw(); }, { full: Sound.musicOn() ? '음악 켜짐' : '음악 꺼짐', off: !Sound.musicOn() }), Easy.tile('sound', '효과음', () => { Sound.setSfx(!Sound.sfxOn()); draw(); }, { full: Sound.sfxOn() ? '효과음 켜짐' : '효과음 꺼짐', off: !Sound.sfxOn() }), Easy.tile('buzz', '진동', () => { s.set.buzz = s.set.buzz ? 0 : 1; Core.save(); draw(); }, { full: s.set.buzz ? '진동 켜짐' : '진동 꺼짐', off: !s.set.buzz }), Easy.tile('level', '난이도', HealthView.difficulty, { full: '난이도 조절' }), Full.can() ? Easy.tile('full', '전체 화면', async () => { await Full.toggle(); draw(); }, { full: Full.on() ? '전체 화면 켜짐' : '전체 화면 꺼짐', off: !Full.on() }) : null),
+      Easy.fold('기록 옮기기와 백업', '기록은 이 기기에만 있어요. 가끔 코드를 복사해 두세요.', code, el('div', { class: 'two' }, btn('코드 만들기', async () => { code.value = Core.exportCode(); code.select(); try { await navigator.clipboard.writeText(code.value); toast('백업 코드를 복사했어요'); } catch (e) { toast('코드를 길게 눌러 복사해 주세요'); } }, 'sub'), btn('불러오기', async () => { if (!code.value.trim()) return toast('코드를 붙여 넣어 주세요'); if (!await ask('불러올까요?', '지금 기록이 백업 코드의 기록으로 바뀌어요.', '불러오기')) return; if (Core.importCode(code.value)) { toast('기록을 불러왔어요'); p.close(); await setStyle(S().set.style); Home.enter(); } else toast('코드를 읽을 수 없어요'); }, 'sub')), Pace.fps ? el('p', { class: 'muted' }, `그리는 빠르기: 1초에 약 ${Pace.fps}장${View.style !== 'px' && Pace.at ? ' · 가볍게 그리는 중' : ''}`) : null),
+      Main.keepBtn(() => p.close()), btn('게임 정보', () => Exit.about(), 'sub wide'),
+      btn('처음부터 다시 하기', async () => { if (await ask('처음부터 할까요?', '새 이야기를 시작해요. 지금 기록은 하나만 따로 보관해서, 시작 화면에서 되돌릴 수 있어요. 찍은 사진은 사라져요.', '새로 하기')) { p.close(); Main.intro(); } }, 'sub wide')); draw();
+  }
+  const stylePick = (now, fn) => [['wc', '수채화'], ['px', '픽셀']].map(([k, n]) => el('button', { type: 'button', style: `background-image:url(img/bg-${k}.webp)`, 'aria-pressed': String(now === k), onclick: () => { Sound.tap(); fn(k); } }, n));
+  async function setStyle(k) { try { Pics.load(k); await Promise.all([View.use(k), Scenes.load(k, window.place === 'village' ? Scenes.FLOW['village-map'].when() ? 'village-map' : 'village-square' : 'home').catch(() => {})]); } catch (e) { return toast(e.message); } if (S()) { S().set.style = k; Core.save(); } $('#app').className = k; World.ahead(); stage.resize(); if (S() && window.place && ['room', 'village', 'shop'].includes(window.place)) World.ui(true); }
+  return { shelves, needText, open, got, shoot, keep, photo, card, hall, tree, study, settings, setStyle, stylePick, saveImage };
+})();

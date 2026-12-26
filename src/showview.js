@@ -1,0 +1,253 @@
+// 베타 쇼 화면. 색, 몸가짐, 지느러미 세 심사를 직접 하고 리본을 받는다. 심사마다 놀이가 둘이고(show.js KINDS) 쇼마다 바뀐다. 규칙은 show.js
+const Show = (() => {
+  const S = () => Core.S, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), px = () => View.style === 'px', wait = ms => new Promise(r => setTimeout(r, ms));
+  const JUDGES = [['doctor', '색'], ['granny', '몸가짐'], ['boat', '지느러미']], CLOTH = [['쪽빛', '#33588a'], ['이끼', '#6c8553'], ['크림', '#f0e4c8'], ['먹색', '#3d4247'], ['살구', '#eab08a'], ['자두', '#74486a'], ['하늘', '#a9cfdc'], ['벽돌', '#a95a43']];
+  let G = null;                                                   // 지금 하고 있는 쇼
+
+  // ---------- 접수 ----------
+  const when = () => { const n = Contest.next(S().day); return n ? n === 1 ? '내일' : `${n}일 뒤` : '오늘'; };
+  function open() {
+    const s = S(), on = Contest.isDay(s.day), done = s.today.show, free = !on || done, D = Contest.data(), L = Contest.today(s.day), big = on && !done && Contest.last(s.day), K = Contest.kinds(s.day); L.concat(big ? Contest.GRAND : []).forEach(d => { const i = d.id === 'grand' ? 3 : Contest.level(d.id); i && warm(i); });
+    if (big) L.unshift(Contest.GRAND);
+    const go = L.map(d => ({ d, F: s.fish.filter(f => Contest.can(f, d)) })).filter(x => x.F.length), ready = (d, F) => free || F.some(f => Contest.close(f, d)), first = (d, F) => F.find(f => Contest.close(f, d)) || F[0], p = sheet('베타 쇼', [
+      el('div', { class: 'note dayline' }, pict(free ? 'cal' : 'show'), el('b', {}, done ? '오늘 다녀왔어요' : on ? '오늘이에요!' : when()), free ? el('span', { class: 'muted' }, '지금은 연습') : ribbon(3, 36)),
+      el('p', { class: 'row showkinds', 'aria-label': '이번 심사' }, K.map((k, i) => el('span', { class: 'chip' }, Contest.KIND[i][k])), free ? null : el('span', { class: 'showpep', role: 'img', 'aria-label': '먹이, 물갈이, 놀기. 오늘 돌본 만큼 쇼에서 힘이 나요' }, ['feed', 'water', 'play'].map((ic, i) => el('i', { class: `pict p-${ic}${s.fish.some(f => Contest.ready(f)[i]) ? '' : ' no'}` })))),
+      go.length ? el('div', { class: 'two' }, go.map(({ d, F }) => { const b = D.best[d.id], lv = Contest.level(d.id); return el('button', { class: 'fishcard showcard' + (d.id === 'grand' ? ' grand' : ''), 'aria-label': `${d.name}${free ? ' 연습' : ''}. ${d.text}. 상대: ${Contest.LEVEL[lv]}`, onclick: () => { Sound.tap(); if (F.length < 2 && !ready(d, F)) return shyOf(F[0], d); p.close(); F.length > 1 ? pick(d, free) : start(d, F[0], free); } }, el('b', {}, d.name.replace(' 부문', '')), el('div', { class: 'tank' }, View.picture(first(d, F), ...(d.id === 'grand' ? [330, 150] : [160, 112]), { flare: .8 })), ready(d, F) ? null : needRow(d), b == null ? null : ribbon(b, 44), Easy.pips(lv + 1, 3, 'star')); })) : el('p', { class: 'center muted' }, '나갈 수 있는 베타가 아직 없어요'),
+      big && !s.fish.some(f => Contest.proud(f)) ? el('p', { class: 'center muted' }, '올해의 베타 : 올해 금이나 은 리본을 받은 아이만 나가요') : null,
+      el('div', { class: 'row two2' }, btn('올해 순위', league, 'sub'), btn('리본 모음', shelf, 'sub'))]);
+  }
+  // 아직 덜 친한 아이: 필요한 하트를 보여 준다
+  const needRow = d => el('span', { class: 'needlove', role: 'img', 'aria-label': `하트 ${Contest.needs(d)}개가 필요해요` }, Array.from({ length: Contest.needs(d) }, () => icon('heart')));
+  const shyOf = (f, d) => toast(`${josa(nameOfFish(f), '은', '는')} 아직 낯설어해요. 하트 ${Contest.needs(d)}개가 되면 나갈 수 있어요`, 3400);
+  function pick(d, practice) {
+    const okay = f => practice || Contest.close(f, d), L = S().fish.filter(f => Contest.can(f, d)).sort((a, b) => okay(b) - okay(a) || (practice ? 0 : b.love - a.love)), p = sheet('누구와 나갈까요', [practice || L.every(okay) ? null : el('p', { class: 'row', style: 'justify-content:center' }, needRow(d), L.some(okay) ? '하트가 이만큼 차야 나가요' : '하트가 이만큼 차야 나가요. 쓰다듬고 부르고 놀면 차요'), el('div', { class: 'two' + (L.length > 6 ? ' many' : '') }, L.map(f => { const c = fishCard(f, { sub: L.length > 6 ? nameOfFish(f) : Core.breedName(f), onclick: () => { if (!okay(f)) return shyOf(f, d); p.close(); start(d, f, practice); } }); c.append(Easy.love(f)); if (!okay(f)) c.classList.add('notyet'); return c; }))], { full: true });
+  }
+  // 올해 순위: 쇼마다 받은 점수를 한 해 동안 모은다
+  function league() {
+    const L = Contest.league(), top = Math.max(1, L[0].n), n = 52 - ((S().day - 1) % 56 + 1), w = L.findIndex(x => x.who === 'me');
+    sheet('올해 순위', [el('p', { class: 'row muted' }, pict('cal'), n < 0 ? '올해 쇼는 끝났어요. 봄에 새로 시작해요' : n ? `올해의 베타까지 ${n}일` : '오늘 올해의 베타를 뽑아요'), L.map((x, i) => el('div', { class: 'showrow' + (i === w ? ' me' : '') }, el('b', {}, `${i + 1}`), x.who === 'me' ? Hero.view({ w: 40, h: 44, tall: 40, act: 'idle', style: View.style, look: S().look, still: true }) : Easy.face(x.who, 40), el('span', { class: 'grow' }, el('b', {}, x.who === 'me' ? '나' : World.person(x.who).name), el('span', { class: 'meter' }, el('i', { style: `width:${x.n / top * 100}%` }))), el('b', {}, `${x.n}`)))]);
+  }
+  function shelf() {
+    const D = Contest.data(), n = Contest.DIVS.filter(d => D.best[d.id] === 0).length;
+    sheet('리본 모음', [el('div', { class: 'row' }, ribbon(0, 40), el('div', { class: 'grow' }, meter(n, Contest.DIVS.length))), el('div', { class: 'grid' }, Contest.DIVS.map(d => { const b = D.best[d.id]; return el('div', { class: 'fishcard showcell', style: b == null ? 'opacity:.6' : '' }, ribbon(b == null ? -1 : b, 58), el('b', {}, d.name.replace(' 부문', ''))); })),
+      (D.crown || []).length ? [el('h3', {}, '올해의 베타'), D.crown.map(x => el('div', { class: 'row' }, Easy.decor('crown', 40), el('span', { class: 'grow' }, el('b', {}, x.name), ` · ${x.year}년째`)))] : null,
+      D.log.length ? [el('h3', {}, '지난 쇼'), D.log.slice(0, 10).map(x => el('div', { class: 'row' }, ribbon(x.rank, 34), el('span', { class: 'grow' }, `${x.day}일째 ${Contest.div(x.div).name}`, el('br'), el('small', { class: 'muted' }, x.name + (x.star ? ' · 오늘의 최고 베타' : '')))))] : null], { full: true });
+  }
+  // 리본. rank 0 금, 1 은, 2 동, 3 참가, -1 아직 없음
+  function ribbon(rank, n) {
+    const P = px(), q = P ? 32 : n * 2, c = el('canvas', { width: q, height: q, class: 'rib', style: `width:${n}px;height:${n}px`, role: 'img', 'aria-label': rank < 0 ? '아직 받지 않은 리본' : Contest.RIBBON[rank] + ' 리본' }), g = c.getContext('2d'), u = q / 100, [a, b] = [['#e8b43c', '#b47a16'], ['#c9d2d6', '#8b989f'], ['#cf8a55', '#97562c'], ['#86b9a4', '#4b806c']][rank] || ['#e6dec9', '#c4baa0'], ink = P ? '#22303f' : 'rgba(70,52,38,.7)';
+    if (rank >= 0 && !Pics.load(View.style).bad) { c.width = c.height = n * 2; return Scenes.late(c, g => { g.translate(n, n); Pics.draw(g, ['gold', 'silver', 'bronze', 'plain'][rank], n * 1.94); }); }
+    g.scale(u, u); g.lineJoin = 'round'; g.lineWidth = P ? 5 : 2; g.strokeStyle = ink; g.fillStyle = b;
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(50 + s * 4, 52); g.lineTo(50 + s * 30, 92); g.lineTo(50 + s * 17, 88); g.lineTo(50 + s * 10, 98); g.lineTo(50 - s * 6, 60); g.closePath(); g.fill(); g.stroke(); }
+    g.beginPath(); for (let i = 0; i <= 96; i++) { const t = i / 96 * TAU, r = 35 + 3.5 * Math.cos(t * 12); g.lineTo(50 + Math.cos(t) * r, 40 + Math.sin(t) * r); } g.closePath(); g.fillStyle = a; g.fill(); g.stroke();
+    if (!P) { g.lineWidth = 1; g.strokeStyle = b; for (let i = 0; i < 24; i++) { const t = i / 24 * TAU; g.beginPath(); g.moveTo(50 + Math.cos(t) * 23, 40 + Math.sin(t) * 23); g.lineTo(50 + Math.cos(t) * 33, 40 + Math.sin(t) * 33); g.stroke(); } }
+    g.beginPath(); g.arc(50, 40, 21, 0, TAU); g.fillStyle = '#fff8e8'; g.fill(); g.lineWidth = P ? 4 : 1.6; g.strokeStyle = b; g.stroke();
+    if (rank >= 0) { g.fillStyle = b; g.beginPath(); g.ellipse(54, 40, 9, 5.5, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(47, 40); g.quadraticCurveTo(38, 29, 35, 36); g.lineTo(35, 45); g.quadraticCurveTo(39, 51, 47, 40); g.fill(); } return c;
+  }
+
+  // ---------- 무대 ----------
+  // opt: { others: [{ who, f, marks, owner }], done(결과), kinds } 정해진 상대와 나란히 나간다. 상과 하루 칸을 쓰지 않는다
+  function start(d, f, practice, opt = {}) {
+    if (opt.others) practice = true;
+    World.leave(); window.place = 'show'; const lv = opt.others ? 0 : Contest.level(d.id); G = { d, f, practice, opt, lv, place: d.id === 'grand' ? 3 : lv, kinds: opt.kinds || Contest.kinds(S().day), pep: Contest.pep(f), marks: { color: 0, swim: 0, flare: 0, care: Contest.care(f) }, others: opt.others || Contest.rivals(d, lv), cloth: CLOTH[2][1], dead: false };
+    stage.foods = []; stage.other = null; stage.goal = null; stage.hungry = 0; stage.flaring = 0; stage.air = 0; stage.floor = 0; stage.home = null; stage.follow = false; stage.hideMe = 0; stage.shade = ''; stage.items = []; stage.zoom = .6; stage.stageOf = 3; stage.cam = [0, 0]; stage.on = {}; stage.wander = true; stage.rest = null; stage.put(f); $('#stage').style.visibility = '';
+    layout(); stage.me.x = stage.w * .5; stage.me.y = stage.h * .5; Sound.ambient(G.place === 3 ? 'festival' : 'show'); Sound.good(); opening();
+  }
+  function layout() {
+    const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, k = Math.min(1.5, devicePixelRatio || 1), P = px(), d = P ? 1 : k, t = G.t = { x: Math.round(W * .045), y: Math.round(H * .385), w: Math.round(W * .91), h: Math.round(H * .345) }, c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), style: `width:${W}px;height:${H}px` }); G.size = W + 'x' + H;
+    Scenes.late(c, g => { g.scale(d, d); venue(g, W, H, G ? G.place : 0, P); bunting(g, W, H, P); });
+    box.replaceChildren(c);
+    G.judges = JUDGES.map(([id, what], i) => { const jh = Math.round(H * .31), jw = Math.round(jh * .594), im = el('img', { src: `art/flow/people/${View.style}-${id}.webp`, alt: World.person(id).name, draggable: 'false' }), say = el('span', { class: 'gaze' }), e = el('div', { class: 'judge', style: `left:${Math.round(W * (.18 + i * .32) - jw / 2)}px;top:${Math.round(t.y - jh * .72)}px;width:${jw}px;height:${jh}px` }, im, say); box.append(e); return { e, say, what }; });
+    const b = el('canvas', { width: Math.round(W * d), height: Math.round((H - t.y) * d), style: `width:${W}px;height:${H - t.y}px;top:${t.y}px` }), q = b.getContext('2d'); q.scale(d, d); table(q, W, H - t.y, t, P); box.append(b);
+    Object.assign($('#stage').style, { transition: '', inset: 'auto', left: t.x + 'px', top: t.y + 'px', width: t.w + 'px', height: t.h + 'px', pointerEvents: '' }); drape(G.cloth);
+  }
+  // 쇼가 열리는 곳: 광장, 연꽃 물가, 물빛 전시관, 달밤의 호수. 단계가 오를수록 옮겨 간다
+  const PLACE = ['village', 'lotus', 'aquahall', 'lake'], HALL = {}, warm = i => i === 2 ? hall() : Scenes.load(View.style, PLACE[i]);
+  // 전시관 그림은 장면 목록에 없는 한 장이라 따로 읽는다
+  function hall() { const st = View.style; if (HALL[st]) return HALL[st]; const im = HALL[st] = new Image(); im.onload = () => { im.ok = 1; Scenes.arrive(); }; im.onerror = () => { im.bad = 1; Scenes.arrive(); }; im.src = `art/flow/${st}-aquahall.webp`; return im; }
+  function venue(g, W, H, i, P, pale = 1) {
+    if (i === 2) { const im = hall(); if (im.ok) { const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.save(); g.imageSmoothingEnabled = !P; g.drawImage(im, (W - w) / 2, (H - h) * .2, w, h); g.restore(); return; } if (!im.bad) { Scenes.miss++; g.fillStyle = '#e9dcc4'; return g.fillRect(0, 0, W, H); } i = 0; }
+    g.save(); if (!i) { const h = H * 1.02, w = h * 2.4; g.translate(-(w * .605 - W / 2), 0); Scenes.paint(g, 'village', w, h, { ...World.look() }); }   // 광장: 마을 그림에서 큰 나무가 있는 곳
+    else { const h = Math.max(H, W * 844 / 390), w = h * 390 / 844; g.translate((W - w) / 2, -(h - H) * .2); Scenes.paint(g, PLACE[i], w, h, { ...World.look(), phase: 1 }); }
+    g.restore(); if (i < 2) { g.fillStyle = P ? `rgba(244,236,210,${.22 * pale})` : `rgba(251,246,234,${.34 * pale})`; g.fillRect(0, 0, W, H); }
+  }
+  function bunting(g, W, H, P) {
+    if (Pics.ready(View.style)) { for (let i = 0; i < 3; i++) Pics.fit(g, 'bunting', W * (i + .5) / 3, H * .165, W / 3 + 4, H * .085); return; }
+    const y0 = H * .135, sag = H * .035, C = ['#c9604b', '#e9b95a', '#6f9c8c', '#f2e6cc', '#6f8fb3'], n = 11; g.strokeStyle = P ? '#22303f' : '#7a5b40'; g.lineWidth = P ? 3 : 1.6; const at = x => y0 + Math.sin(x / W * Math.PI) * sag; g.beginPath(); for (let x = 0; x <= W; x += 6) g.lineTo(x, at(x)); g.stroke();
+    for (let i = 0; i < n; i++) { const x = (i + .5) * W / n, y = at(x), w = W / n * .4, h = w * 1.9; g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + w, y); g.lineTo(x, y + h); g.closePath(); g.fillStyle = C[i % 5]; g.globalAlpha = P ? 1 : .92; g.fill(); g.globalAlpha = 1; g.lineWidth = P ? 2 : 1; g.stroke(); }
+  }
+  function table(g, W, H, t, P) {                                 // 어항을 올려 둔 긴 탁자와 천
+    const y = t.h - H * .02; g.fillStyle = P ? '#8a5a38' : '#a9794f'; g.fillRect(0, y - H * .05, W, H * .09); g.fillStyle = 'rgba(255,240,210,.25)'; g.fillRect(0, y - H * .05, W, 3); g.fillStyle = P ? '#efe3c2' : '#f7efdc'; g.fillRect(0, y + H * .035, W, H); g.fillStyle = P ? '#a13829' : 'rgba(171,71,52,.75)'; g.fillRect(0, y + H * .035, W, P ? 6 : 5);
+    for (let i = 0; i < 9; i++) { const x = (i + .5) * W / 9, l = g.createLinearGradient(x - 16, 0, x + 16, 0); l.addColorStop(0, 'rgba(120,95,60,0)'); l.addColorStop(.5, `rgba(120,95,60,${P ? .1 : .13})`); l.addColorStop(1, 'rgba(120,95,60,0)'); g.fillStyle = l; g.fillRect(x - 16, y + H * .05, 32, H); }
+    g.fillStyle = 'rgba(40,30,20,.22)'; g.beginPath(); g.ellipse(W / 2, y + H * .012, t.w * .51, 8, 0, 0, TAU); g.fill();
+  }
+  // 어항 뒤에 거는 천. 물속이라 조금 푸르게 비친다
+  function drape(col) {
+    G.cloth = col; stage.world(1, 1, curtain(col));
+  }
+  function curtain(col) {
+    const c = rgb(col), P = px(); return (g, W, H) => {
+      const css = (k, a = 1) => `rgba(${c.map(x => Math.round(clamp(x * k, 0, 1) * 255)).join()},${a})`; g.fillStyle = css(1); g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 10; i++) { const x = (i + .35 + .25 * Math.sin(i * 2.3)) * W / 10, w = W / 22; if (P) { g.fillStyle = css(.86); g.fillRect(Math.round(x), 0, Math.round(w * .8), H); g.fillStyle = css(1.1); g.fillRect(Math.round(x + w), 0, 4, H); } else { const l = g.createLinearGradient(x - w, 0, x + w, 0); l.addColorStop(0, css(1.12, 0)); l.addColorStop(.35, css(1.14, .7)); l.addColorStop(.6, css(.8, .55)); l.addColorStop(1, css(.8, 0)); g.fillStyle = l; g.fillRect(x - w, 0, w * 2, H); } }
+      const l = g.createLinearGradient(0, 0, 0, H); l.addColorStop(0, 'rgba(255,255,255,.2)'); l.addColorStop(.2, 'rgba(150,205,205,.10)'); l.addColorStop(1, 'rgba(20,60,70,.24)'); g.fillStyle = l; g.fillRect(0, 0, W, H);
+      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, H * .055); g.lineTo(W, H * .055); g.stroke(); g.strokeStyle = P ? '#22303f' : '#6f9a99'; g.lineWidth = P ? 6 : 5; g.strokeRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(W * .03, H * .12, 5, H * .5);
+    };
+  }
+  function hud(title, ...body) {
+    $('#ui').replaceChildren(el('div', { class: 'top' }, el('div', { class: 'chip', 'aria-live': 'polite' }, el('div', {}, el('b', {}, title), el('div', { class: 'slots' }, [0, 1, 2].map(i => el('i', { class: i <= G.step ? 'on' : '' }))))), el('button', { class: 'chip', style: 'margin-left:auto', 'aria-label': '그만하기', onclick: quit }, icon('x'))), el('div', { class: 'showbox' }, ...body));
+  }
+  const say = t => { G.msg.textContent = t; };
+  const gone = g => g !== G || g.dead || window.place !== 'show';
+  async function quit() { const g = G; g.hold = 1; const y = await ask('쇼를 그만할까요?', g.practice ? '연습을 마치고 광장으로 돌아가요.' : '아직 칸을 쓰지 않았어요. 오늘 안에 다시 나올 수 있어요.', '그만하기', '계속하기'); g.hold = 0; if (y && !gone(g)) leave(); }
+  function leave() { if (G) { G.dead = true; G.clean && G.clean(); } stage.on = {}; stage.boost = 1; stage.soft = 0; stage.flaring = 0; stage.wander = true; stage.rest = null; $('#ui').replaceChildren(); World.village('plaza'); }
+  const paused = () => G.hold || sheets.length;
+  const word = m => m <= 0 ? '흠잡을 데 없어요' : m <= 3 ? '아주 좋아요' : m <= 5 ? '좋아요' : m <= 9 ? '조금 아쉬워요' : '다음엔 더 보여 주세요';
+  // 한 심사가 끝나면 맡은 심사위원이 바로 한마디 한다
+  async function verdict(i, k) { const g = G, m = g.marks[k]; g.judges[i].e.classList.add('up'); g.judges[i].say.textContent = word(m); g.judges[i].say.className = 'gaze talk'; m <= 3 ? Sound.good() : Sound.pop(); g.over = 1; await wait(1500); if (gone(g)) return false; g.judges[i].e.classList.remove('up'); g.judges[i].say.className = 'gaze'; await board(i); if (gone(g)) return false; g.over = 0; return true; }
+  // 함께 나온 베타들의 줄. 심사가 끝날 때마다 점수가 오르고 자리가 바뀐다. 맨 왼쪽이 1등
+  const KEY = ['color', 'swim', 'flare'], upto = (m, n) => KEY.slice(0, n).reduce((a, k) => a + Contest.pts(m[k]), 0) - (n ? m.care : 0);
+  async function board(i) {
+    const g = G, L = g.list = g.list || [{ me: 1, f: g.f, marks: g.marks }, ...g.others], N = L.length, seat = n => [...L].sort((a, b) => upto(b.marks, n) - upto(a.marks, n) || (b.me || 0) - (a.me || 0));
+    if (!g.line) g.line = L.map(x => { const num = el('b', { class: 'pt' }, '0'), e = el('div', { class: 'seat' + (x.me ? ' me' : '') }, el('span', { class: 'tank' }, View.picture(x.f, 96, 70, { flare: .9 })), el('span', { class: 'by' }, x.me ? Hero.view({ w: 30, h: 34, tall: 32, act: 'idle', style: View.style, look: S().look, still: true }) : x.who ? Easy.face(x.who, 30) : null, num)); return { x, e, num, at: 0 }; });
+    const put = n => { const O = seat(n); g.line.forEach(l => { const k = O.indexOf(l.x); l.e.style.transform = `translateX(${k * 100}%)`; l.e.classList.toggle('first', n > 0 && !k); }); return O; };
+    const box = el('div', { class: 'lineup', style: `--n:${N}` }, g.line.map(l => l.e)), head = el('p', {}, el('b', {}, i < 0 ? (g.d.id === 'grand' ? '올해의 베타' : g.opt.others ? '나란히 나가요' : Contest.LEVEL[g.lv]) : i < 2 ? '지금은…' : '마지막 점수는…')); $('.showbox').replaceChildren(head, box); put(Math.max(0, i));
+    let skip = 0; const tap = () => { skip = 1; }, nap = async ms => { for (let t = 0; t < ms && !skip && !gone(g); t += 50) await wait(50); }; await nap(i < 0 ? 200 : i < 2 ? 350 : 900); box.addEventListener('pointerdown', tap); if (gone(g)) return;
+    if (i < 0) { await nap(1500); return; }
+    for (let k = 1; k <= 10; k++) { g.line.forEach(l => { l.num.textContent = Math.round(l.at + (upto(l.x.marks, i + 1) - l.at) * k / 10); }); Sound.tap(); await nap(45); if (gone(g)) return; }
+    g.line.forEach(l => { l.at = upto(l.x.marks, i + 1); }); const n = put(i + 1).findIndex(x => x.me) + 1; head.replaceChildren(el('b', {}, i < 2 ? `지금 ${n}등` : `${n}등!`)); n < 2 ? Sound.good() : Sound.pop(); if (i > 1 && n < 2) confetti(); skip = 0; await nap(i < 2 ? 1300 : 1700);
+  }
+  function confetti() { const w = stage.w, h = stage.h; for (let i = 0; i < 5; i++) setTimeout(() => { if (window.place === 'show') stage.splash(w * (.1 + .8 * Math.random()), h * (.2 + .4 * Math.random()), 12, ['#f0bd4e', '#d8604a', '#6fa58f', '#fff3d6'][i % 4]); }, i * 130); }
+  async function opening() { const g = G; g.step = -1; hud(g.d.name); await board(-1); if (!gone(g)) color(); }
+  const color = () => G.kinds[0] ? lantern() : intro(), posture = () => G.kinds[1] ? still() : swim(), fins = () => G.kinds[2] ? photo() : mirror();
+
+  // ---------- 1. 배경 천: 베타가 또렷해 보이는 색을 고른다 ----------
+  const lab = c => { const f = x => x > .04045 ? ((x + .055) / 1.055) ** 2.4 : x / 12.92, [r, g, b] = c.map(f), h = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, x = h((.4124 * r + .3576 * g + .1805 * b) / .9505), y = h(.2126 * r + .7152 * g + .0722 * b), z = h((.0193 * r + .1192 * g + .9505 * b) / 1.089); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; };
+  // 실제로 그려진 베타의 색과 천 색이 얼마나 다른지 잰다
+  function contrast(f) {
+    const c = View.snap(f, 120, 90), q = document.createElement('canvas'); q.width = 40; q.height = 30; const g = q.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 40, 30); const d = g.getImageData(0, 0, 40, 30).data, L = []; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 170) L.push(lab([d[i] / 255, d[i + 1] / 255, d[i + 2] / 255]));
+    return col => { const b = lab(rgb(col)); return L.reduce((s, a) => s + Math.min(70, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])), 0) / Math.max(1, L.length); };
+  }
+  function cloths(f) {
+    const v = contrast(f), all = CLOTH.map(([name, col]) => ({ name, col, v: v(col) })).sort((a, b) => b.v - a.v), L = [all[Math.random() * 2 | 0], all[3 + (Math.random() * 2 | 0)], all[6 + (Math.random() * 2 | 0)]], top = L[0].v;
+    L.forEach(x => { x.mark = x.v > top * .93 ? 0 : x === L[2] ? 5 : 3; }); return L.sort(() => Math.random() - .5);
+  }
+  function intro() { G.step = 0; const L = cloths(G.f); let on = L[0]; const pickOne = x => { on = x; drape(x.col); row.querySelectorAll('.swatch').forEach((b, i) => b.setAttribute('aria-pressed', String(L[i] === x))); };
+    const row = el('div', { class: 'swatches' }, L.map(x => el('button', { class: 'swatch', type: 'button', 'aria-label': x.name + ' 천', onclick: () => { Sound.tap(); pickOne(x); } }, el('i', { style: `background:${x.col}` }), x.name)), btn('이 천으로', async () => { if (G.over) return; G.marks.color = on.mark; G.clothName = on.name; row.inert = true; if (await verdict(0, 'color')) posture(); }));
+    G.msg = el('p', {}, el('b', {}, '가장 잘 보이는 천은?')); hud('색', G.msg, row); pickOne(on); if (!S().tips.show1) { S().tips.show1 = 1; const u = $('#ui').getBoundingClientRect(), q = row.children[1].getBoundingClientRect(); Easy.hand([(q.left + q.width / 2 - u.left) / u.width, (q.top + q.height * .6 - u.top) / u.height]); row.addEventListener('pointerdown', () => Easy.hand(null), { once: true }); }
+  }
+
+  // ---------- 1-2. 등불: 어두운 어항에서 헤엄치는 베타를 등불로 따라 비춘다 ----------
+  const GLOW = 11;
+  function lantern() {
+    const g = G, bar = el('i', { style: 'width:0' }), clock = el('i', { style: 'width:100%' }); g.step = 0; g.msg = el('p', {}, el('b', {}, '등불로 베타를 따라 비춰요')); hud('색', g.msg, el('div', { class: 'row', style: 'flex-wrap:nowrap' }, pict('lantern'), el('div', { class: 'meter grow' }, bar)), el('div', { class: 'meter thin' }, clock)); drape(cloths(g.f).find(x => !x.mark).col);
+    const k = stage.w / 350, R = stage.w * [.2, .175, .155][g.lv], fast = [105, 145, 190][g.lv] * k, m = stage.me; let L = null, left = GLOW, on = 0, all = 0, to = null, turn = 0, dark = 0, over = 0, was = false; stage.goal = null; stage.wander = false; stage.rest = null;
+    const next = () => { const b = stage.limits(1), x = m.x > stage.w / 2 ? b.l + Math.random() * stage.w * .15 : b.r - Math.random() * stage.w * .15; to = { x, y: b.t + Math.random() * (b.b - b.t), v: fast * (.75 + Math.random() * .6) }; turn = .25 + Math.random() * .4; }; next(); Play.hand('drag'); g.lamp = () => [m.x, m.y];
+    const end = async () => { over = 1; stage.on = { idle: false, draw: q => shade(q, dark = Math.max(0, dark - .05)) }; g.marks.color = Contest.light(on / all); g.lit = on / all; if (await verdict(0, 'color')) { stage.on = {}; posture(); } };
+    const shade = (q, a) => { if (a <= 0) return; q.save(); q.beginPath(); q.rect(-4, -4, stage.w + 8, stage.h + 8); if (L) { q.moveTo(L[0] + R, L[1]); q.arc(L[0], L[1], R, 0, TAU, true); } q.fillStyle = `rgba(16,26,48,${a * [.74, .8, .85][g.lv]})`; q.fill(); if (L) { const l = q.createRadialGradient(L[0], L[1], R * .3, L[0], L[1], R); l.addColorStop(0, 'rgba(255,225,140,0)'); l.addColorStop(1, `rgba(255,214,120,${a * .42})`); q.fillStyle = l; q.beginPath(); q.arc(L[0], L[1], R, 0, TAU); q.fill(); q.lineWidth = px() ? 5 : 3; q.strokeStyle = `rgba(255,226,150,${a})`; q.stroke(); } q.restore(); };
+    stage.on = { idle: false, down: (x, y) => { L = [x, y]; return true; }, drag: (x, y) => { L = [x, y]; }, tick: dt => {
+      if (gone(g) || over || paused()) return; dark = Math.min(1, dark + dt * 2.5); if (turn > 0) turn -= dt; else { const dx = to.x - m.x, dy = to.y - m.y, d = Math.hypot(dx, dy) || 1, q = Math.min(1, dt * 5), v = Math.min(to.v, d * 3 + 20); m.vx += (dx / d * v - m.vx) * q; m.vy += (dy / d * v - m.vy) * q; if (Math.abs(dx) > 14) m.face = Math.sign(dx); if (d < stage.w * .09) next(); }
+      if (!L) return; left -= dt; all += dt; const hit = Math.hypot(L[0] - m.x, L[1] - m.y) < R * .92; if (hit) on += dt; if (hit !== was) { was = hit; if (hit) Sound.tap(); } bar.style.width = on / GLOW * 100 + '%'; clock.style.width = clamp(left / GLOW, 0, 1) * 100 + '%'; if (left <= 0) end(); },
+      draw: q => shade(q, dark) };
+  }
+
+  // ---------- 2. 헤엄: 빛 고리를 따라 양쪽 옆모습을 보여 준다 ----------
+  const RINGS = 7, TIME = 17;
+  function swim() {
+    const g = G; g.step = 1; const bar = el('i', { style: 'width:100%' }), num = el('b', {}, `0 / ${RINGS}`); g.msg = el('p', {}, el('b', {}, '베타를 끌어 고리를 지나가요')); hud('몸가짐', g.msg, el('div', { class: 'row', style: 'flex-wrap:nowrap' }, num, el('div', { class: 'meter grow' }, bar)));
+    stage.boost = 1 + .2 * Contest.trust(g.f);                     // 친할수록 손짓에 빨리 따라온다. 느려지는 일은 없다
+    let left = TIME, got = 0, begun = false, ring = null, side = stage.me.x < stage.w / 2 ? 1 : -1, pop = []; stage.wander = true;
+    const put = () => { const b = stage.limits(), m = Idle.snout(stage), a = stage.w * .13, y0 = stage.h * .22, y1 = stage.h * .8; let y; do y = y0 + Math.random() * (y1 - y0); while (ring && Math.abs(y - ring.y) < stage.h * .16); ring = { x: side > 0 ? stage.w - a - Math.random() * stage.w * .1 : a + Math.random() * stage.w * .1, y: clamp(y, b.t, b.b), t: 0 }; side = -side; }; put(); g.ring = () => ring; Play.hand('drag');
+    const end = async () => { stage.on = {}; stage.boost = 1; stage.goal = null; stage.down = null; g.marks.swim = Contest.swim(got); if (await verdict(1, 'swim')) fins(); };
+    stage.on = { idle: false, down: null, tick: dt => { if (gone(g) || g.over || paused()) return; if (stage.goal) begun = true; if (!begun) return; left -= dt; ring.t += dt; ring.x = Math.min(ring.x, stage.w * .88); ring.y = Math.min(ring.y, stage.h * .84); bar.style.width = clamp(left / TIME, 0, 1) * 100 + '%'; const o = stage.mouth(), r = stage.w * .066; if (Math.hypot(o[0] - ring.x, o[1] - ring.y) < r * 1.15) { got++; num.textContent = `${got} / ${RINGS}`; pop.push({ ...ring, a: 1 }); stage.splash(ring.x, ring.y, 7); Sound.bite(got); Sound.buzz(12); if (got >= RINGS) { ring = null; return end(); } put(); } if (left <= 0) { ring = null; end(); } },
+      draw: (q, dt) => { const R = stage.w * .066; for (const p of pop) { p.a -= dt * 2.2; if (p.a > 0) halo(q, p.x, p.y, R * (1.9 - p.a * .9), p.a); } pop = pop.filter(p => p.a > 0); if (ring) halo(q, ring.x, ring.y, R * (1 + .06 * Math.sin(stage.t * 5)), Math.min(1, .35 + ring.t * 4 + (begun ? 0 : 1))); } };
+  }
+  // ---------- 2-2. 멈추기: 할머니가 적는 동안 빛을 모으고, 고개를 들면 의젓하게 멈춘다 ----------
+  function still() {
+    const g = G, bar = el('i', { style: 'width:100%' }), num = el('b', {}, `0 / ${RINGS}`), T = [22, 19, 16][g.lv], J = g.judges[1]; g.step = 1; g.msg = el('p', {}, el('b', {}, '고리를 지나가요. 할머니가 보면 멈춰요')); hud('몸가짐', g.msg, el('div', { class: 'row', style: 'flex-wrap:nowrap' }, num, el('div', { class: 'meter grow' }, bar)));
+    stage.boost = 1 + .2 * Contest.trust(g.f); stage.wander = false; stage.rest = null; let left = T, got = 0, begun = false, ring = null, side = stage.me.x < stage.w / 2 ? 1 : -1, pop = [], state = 'write', t = 2, seen = 0, caught = 0; const m = stage.me, r = stage.w * .066;
+    const put = () => { const b = stage.limits(), a = stage.w * .13; ring = { x: side > 0 ? stage.w - a - Math.random() * stage.w * .1 : a + Math.random() * stage.w * .1, y: clamp(stage.h * (.22 + Math.random() * .58), b.t, b.b), t: 0 }; side = -side; }; put(); g.ring = () => ring; g.eye = () => state; Play.hand('drag');
+    const face = (c, txt) => { J.e.classList.toggle('up', c === 'look'); J.say.className = 'gaze ' + c; J.say.textContent = txt; }, count = () => { num.textContent = `${got} / ${RINGS}`; };
+    const end = async () => { ring = null; stage.on = {}; stage.boost = 1; stage.goal = null; stage.down = null; stage.wander = true; face('', ''); g.marks.swim = Contest.swim(got); if (await verdict(1, 'swim')) fins(); };
+    stage.on = { idle: false, down: null, tick: dt => {
+      if (gone(g) || g.over || paused()) return; if (stage.goal) begun = true; if (!begun) return; left -= dt; t -= dt; ring.t += dt; bar.style.width = clamp(left / T, 0, 1) * 100 + '%';
+      if (state === 'look') { seen += dt; if (seen > .3 && !caught && Math.hypot(m.vx, m.vy) > 55 * stage.w / 350) { caught = 1; got = Math.max(0, got - 1); count(); face('look', '어머, 움직였네'); Sound.no(); Sound.buzz(30); num.classList.remove('oops'); void num.offsetWidth; num.classList.add('oops'); } }
+      else { const o = stage.mouth(); if (Math.hypot(o[0] - ring.x, o[1] - ring.y) < r * 1.15) { got++; count(); pop.push({ ...ring, a: 1 }); stage.splash(ring.x, ring.y, 7); Sound.bite(got); Sound.buzz(12); if (got >= RINGS) return end(); put(); } }
+      if (left <= 0) return end(); if (t > 0) return;
+      if (state === 'write') { state = 'soon'; t = [.75, .6, .45][g.lv]; face('soon', '고개를 들어요'); Sound.tap(); } else if (state === 'soon') { state = 'look'; t = 1.15 + Math.random() * .5; seen = caught = 0; face('look', '멈춰요!'); } else { state = 'write'; t = 1.3 + Math.random() * 1.5; if (!caught) { stage.splash(m.x, m.y - 20, 4, '#ffd966'); Sound.good(); } face('', ''); } },
+      draw: (q, dt) => { for (const p of pop) { p.a -= dt * 2.2; if (p.a > 0) halo(q, p.x, p.y, r * (1.9 - p.a * .9), p.a); } pop = pop.filter(p => p.a > 0); if (ring) halo(q, ring.x, ring.y, r * (1 + .06 * Math.sin(stage.t * 5)), state === 'look' ? .3 : Math.min(1, .35 + ring.t * 4 + (begun ? 0 : 1))); if (state === 'look') { q.save(); q.lineWidth = 10; q.strokeStyle = 'rgba(201,75,58,.55)'; q.strokeRect(3, 3, stage.w - 6, stage.h - 6); q.restore(); } } };
+  }
+  function halo(g, x, y, r, a) { g.save(); g.globalAlpha = a; g.strokeStyle = px() ? '#22303f' : 'rgba(70,50,20,.55)'; g.lineWidth = px() ? 9 : 7.5; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.strokeStyle = '#ffd966'; g.lineWidth = px() ? 5 : 4.5; g.stroke(); g.globalAlpha = a * .25; g.fillStyle = '#fff3c0'; g.fill(); g.restore(); }
+
+  // ---------- 3. 거울: 심사위원이 고개를 들 때 맞춰 지느러미를 편다 ----------
+  function mirror() {
+    const g = G, M = Contest.mirror(g.f), pow = el('i', { style: 'width:100%' }), b = el('button', { class: 'btn wide hold', type: 'button' }, pict('mirror'), el('span', {}, '기다려요')); const cue = (now, t) => { b.classList.toggle('now', now); b.lastChild.textContent = t; }; g.step = 2; g.msg = el('p', {}, el('b', {}, '심사위원이 고개를 들면 꾹 눌러요')); hud('지느러미', g.msg, el('div', { class: 'row', style: 'flex-wrap:nowrap' }, pict('vigor'), el('div', { class: 'meter grow' }, pow)), b);
+    stage.goal = null; stage.wander = false; stage.rest = null; const K = Contest.LOOK, q = { open: 0, power: 1, tired: false }; let hold = false, looks = [], n = 0, cur = null, t = 1.4, state = 'gap', slide = 0; const press = v => { if (hold === v) return; hold = v; b.classList.toggle('on', v); if (v) Sound.tap(); };
+    b.onpointerdown = e => { e.preventDefault(); press(true); }; b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(true); } }; b.onkeyup = b.onblur = () => press(false); const off = () => press(false); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, off); const clean = () => { for (const k of ['pointerup', 'pointercancel']) removeEventListener(k, off); }; g.clean = clean;
+    const face = (i, cls, txt) => g.judges.forEach((j, q) => { j.e.classList.toggle('up', q === i && cls === 'look'); j.say.className = 'gaze' + (q === i ? ' ' + cls : ''); j.say.textContent = q === i ? txt : ''; }); g.probe = () => ({ state, t, ...q, hold, n }); let last = -1;
+    const end = async () => { clean(); press(false); stage.on = { idle: false }; stage.flaring = 0; face(-1, '', ''); g.marks.flare = Contest.flare(looks.reduce((a, x) => a + x, 0) / looks.length); g.avg = looks; if (await verdict(2, 'flare')) { stage.wander = true; stage.rest = null; stage.on = {}; result(); } };
+    stage.on = { idle: false, down: () => { press(true); return true; }, drop: () => press(false), tick: dt => {
+      if (gone(g)) { clean(); return; } if (g.over || paused()) return; slide += ((hold ? 1 : 0) - slide) * Math.min(1, dt * 11); const now = Contest.hold(q, M, hold, dt); if (now === 'tired') { say('지쳤어요. 잠깐 쉬어요'); Sound.no(); } if (now === 'back') { say('기운이 났어요!'); }
+      pow.style.width = q.power * 100 + '%'; pow.parentNode.classList.toggle('low', q.tired || q.power < .25); const m = stage.me; stage.flaring = hold && !q.tired ? 1 : 0; m.flare = q.open; m.vx *= .9; m.x += (stage.w * .5 - m.x) * Math.min(1, dt * 1.6); m.y += (stage.h * .52 - m.y) * Math.min(1, dt * 1.6); t -= dt;
+      if (state === 'look') { cur.v += q.open * dt; cur.d += dt; }
+      if (t > 0) return; if (state === 'gap') { if (n >= K.n) return end(); let i; do i = Math.random() * 3 | 0; while (i === last); last = i; state = 'soon'; t = K.soon; face(i, 'soon', '고개를 들어요'); cue(false, '곧 봐요'); Sound.tap(); } else if (state === 'soon') { state = 'look'; t = K.look; cur = { v: 0, d: 0 }; face(last, 'look', '보고 있어요'); cue(true, '지금 꾹!'); } else { const v = cur.v / cur.d; looks.push(v); n++; state = 'gap'; t = n >= K.n ? .3 : K.gap(Math.random); face(-1, '', ''); cue(false, '기다려요'); if (v > .82) { Sound.good(); say('활짝!'); } else say(v > .48 ? '조금 더 일찍!' : '고개를 들면 꾹!'); }
+    }, draw: g => { if (slide > .02) glass(g, stage.me.face, slide); } };
+  }
+  // ---------- 3-2. 사진: 지느러미가 활짝 펴진 순간에 찍는다. 세 장 ----------
+  function photo() {
+    const g = G, film = [0, 1, 2].map(() => el('span', { class: 'shot' })), b = el('button', { class: 'btn wide hold', type: 'button', 'aria-label': '찰칵' }, icon('camera'), el('span', {}, '찰칵')), clock = el('i', { style: 'width:100%' }), T = 20; g.step = 2; g.shots = []; hud('지느러미', g.msg = el('p', {}, el('b', {}, '활짝 폈을 때 찍어요')), el('div', { class: 'film' }, film), el('div', { class: 'meter thin' }, clock), b);
+    const m = stage.me, HOLD = [.6, .44, .32][g.lv] + .04 * g.pep; let left = T, begun = 0, state = 'rest', t = 1.2, open = 0, peak = 1, n = 0, flash = 0, slide = 0, over = 0, glow = 0; stage.goal = null; stage.wander = false; stage.rest = null; g.film = () => ({ state, open, peak, n });
+    const end = async () => { over = 1; stage.on = { idle: false }; stage.flaring = 0; while (g.shots.length < 3) g.shots.push(0); g.avg = g.shots; g.marks.flare = Contest.flare(g.shots.reduce((a, x) => a + x, 0) / 3); await wait(450); if (gone(g)) return; if (await verdict(2, 'flare')) { stage.wander = true; stage.rest = null; stage.on = {}; result(); } };
+    const snap = () => { if (gone(g) || over || paused() || flash > .35) return; const v = open > .9 ? 1 : open; g.shots.push(v); film[n].replaceChildren(View.picture(g.f, 104, 78, { flare: Math.max(.05, v) }), Easy.pips(v > .9 ? 3 : v > .7 ? 2 : v > .4 ? 1 : 0, 3, 'star')); film[n].classList.add('on'); n++; flash = 1; Sound.photo(); Sound.buzz(15); say(v > .9 ? '활짝!' : v > .7 ? '거의 다 폈어요' : '조금 더 기다려요'); state = 'rest'; t = .7 + Math.random() * .5; if (n > 2) end(); };
+    b.onpointerdown = e => { e.preventDefault(); snap(); }; b.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); snap(); } };
+    stage.on = { idle: false, down: () => { snap(); return true; }, tick: dt => {
+      if (gone(g) || over || paused()) return; left -= dt; clock.style.width = clamp(left / T, 0, 1) * 100 + '%'; t -= dt; flash = Math.max(0, flash - dt * 2.4); const aim = state === 'rise' || state === 'hold' ? peak : .06; open += (aim - open) * Math.min(1, dt * (aim > open ? [5.5, 6.5, 7.5][g.lv] : 6)); slide += ((state === 'rest' ? 0 : 1) - slide) * Math.min(1, dt * 7); glow = Math.max(0, glow - dt * 2);
+      stage.flaring = open > .5 ? 1 : 0; m.flare = open; m.vx *= .9; m.x += (stage.w * .5 - m.x) * Math.min(1, dt * 1.6); m.y += (stage.h * .52 - m.y) * Math.min(1, dt * 1.6);
+      if (state === 'rise' && peak > .9 && open > .9) { state = 'hold'; t = HOLD; glow = 1; } if (left <= 0) return end(); if (t > 0) return;
+      if (state === 'rest') { state = 'rise'; begun++; peak = begun > 1 && Math.random() < [.25, .35, .45][g.lv] ? .5 + Math.random() * .12 : 1; t = peak < .9 ? .75 : 3; Sound.tap(); } else { state = 'rest'; t = .5 + Math.random() * 1; if (Math.random() < .5) m.face = -m.face; } },
+      draw: q => { if (slide > .02) glass(q, m.face, slide); if (glow > 0) { q.save(); q.lineWidth = 8; q.strokeStyle = `rgba(255,217,102,${glow})`; q.strokeRect(3, 3, stage.w - 6, stage.h - 6); q.restore(); } if (flash > 0) { q.save(); q.fillStyle = `rgba(255,255,255,${flash * .8})`; q.fillRect(0, 0, stage.w, stage.h); q.restore(); } } };
+  }
+  function glass(g, dir, a) { const w = stage.w, h = stage.h, x = dir > 0 ? w + 34 - 62 * a : -34 + 62 * a, r = h * .23, P = px(); g.save(); g.translate(x, h * .5); g.beginPath(); g.ellipse(0, 0, r * .42, r, 0, 0, TAU); const l = g.createLinearGradient(-r * .4, -r, r * .4, r); l.addColorStop(0, '#f6fdff'); l.addColorStop(.5, '#bcdde4'); l.addColorStop(1, '#e8f7f8'); g.fillStyle = P ? '#cfeaf0' : l; g.fill(); if (Pics.fit(g, 'mirror', 0, r * .568, r * 1.19, r * 3.62)) return g.restore(); g.lineWidth = P ? 9 : 7; g.strokeStyle = '#a8703c'; g.stroke(); g.lineWidth = 2; g.strokeStyle = P ? '#22303f' : 'rgba(70,45,25,.6)'; g.beginPath(); g.ellipse(0, 0, r * .42 + 5, r + 5, 0, 0, TAU); g.stroke(); g.restore(); }
+
+  // ---------- 결과 ----------
+  const TALK = { color: ['doctor', ['천과 색이 딱 어울려 지느러미 끝까지 또렷했네.', '색이 잘 보였어. 조금 더 다른 색 천도 좋겠네.', '천에 색이 묻혔더군. 다음에는 다른 색을 걸어 보게.']], swim: ['granny', ['어쩜 이리 의젓하게 헤엄칠까.', '활기차서 보기 좋았단다.', '천천히 익히면 된단다. 물이 낯설었을 거야.']], flare: ['boat', ['고개를 들 때마다 활짝이더군!', '지느러미가 시원하게 펴졌어.', '펼 때를 조금 더 맞춰 보게. 멋진 꼬리니까.']] };
+  const TALK2 = { color: ['등불 아래에서 비늘 하나하나 빛나더군.', '빛을 잘 따라갔어. 색이 고왔네.', '빛이 자꾸 놓치더군. 천천히 따라가 보게.'], swim: ['볼 때마다 어쩜 그리 의젓하니.', '차분해서 보기 좋았단다.', '조금 들떴구나. 고개를 들면 멈추면 된단다.'], flare: ['세 장 다 액자에 걸어도 되겠어!', '멋진 사진이 나왔어.', '한 박자만 더 기다렸다 찍어 보게.'] }, NEXT2 = { color: '등불을 베타의 몸 가운데에 맞춰요', swim: '할머니가 고개를 들면 손가락을 멈춰요', flare: '지느러미가 다 펴질 때까지 기다렸다 찍어요' };
+  const NEXT = { color: '베타와 가장 달라 보이는 천을 걸어요', swim: '시간 안에 고리를 더 많이 지나가요', flare: '심사위원이 고개를 드는 동안만 꾹 눌러요' };
+  function result() {
+    const g = G, low = ['color', 'swim', 'flare'].sort((a, b) => g.marks[b] - g.marks[a])[0], r = Contest.finish(g.d, g.f, g.marks, g.others, g.practice), who = x => x.me ? nameOfFish(g.f) : nameOfFish(x.f), talk = Object.entries(TALK).map(([k, [id, t]]) => [World.person(id).name, k, (g.kinds[KEY.indexOf(k)] ? TALK2[k] : t)[g.marks[k] <= 0 ? 0 : g.marks[k] <= (k === 'color' ? 3 : 5) ? 1 : 2]]); g.result = r; if (typeof Friend !== 'undefined') Friend.mark(g.f, g.marks); if (r.rank < 3) Sound.big(); else Sound.good();
+    let warmth = 0; if (g.practice && !g.opt.others && !S().today.rehearse) { S().today.rehearse = 1; warmth = Core.love(g.f, 2); Core.save(); }   // 하루 첫 연습은 조금 친해진다
+    const hero = Hero.view({ w: 92, h: 116, tall: 88, act: r.rank < 3 ? 'joy' : 'wave', style: View.style, look: S().look }), shot = r.practice || g.practice ? null : btn('기념사진', () => { if (g.photo && S().photos.includes(g.photo)) return Book.photo(g.photo, () => {}); g.photo = Book.keep(portrait(g, r), `${nameOfFish(g.f)}의 베타 쇼`, true); }, 'sub');
+    const p = sheet(g.d.id === 'grand' && !r.rank ? '올해의 베타가 됐어요!' : r.star && !g.practice ? '오늘의 최고 베타' : g.opt.others ? `친구와 함께 ${r.rank + 1}등` : g.practice ? `연습 ${r.rank + 1}등` : r.rank < 3 ? `${Contest.RIBBON[r.rank]} 리본을 받았어요` : '참가 리본을 받았어요', [
+      el('div', { class: 'showwin' }, hero, el('div', { class: 'tank pop' }, View.picture(g.f, 200, 150, { flare: 1 })), ribbon(r.rank, 66)), r.lead ? el('p', { class: 'row', style: 'justify-content:center' }, Easy.decor('crown', 44), '올해 순위 1등! 왕관을 받았어요') : null, warmth ? el('p', { class: 'row', style: 'justify-content:center' }, icon('heart'), '연습하며 조금 친해졌어요') : null, g.practice ? null : el('p', { class: 'center' }, `${r.coin}코인`, r.first && r.rank < 3 ? el('span', { class: 'tier t4' }, '새 기록') : null),
+      el('div', { class: 'note judged' }, talk.map(([n, k, t], i) => el('div', {}, Easy.face(TALK[k][0], 52), Easy.pips(g.marks[k] <= 0 ? 3 : g.marks[k] <= 5 ? 2 : g.marks[k] <= 9 ? 1 : 0, 3, 'star'), ['색', '몸가짐', '지느러미'][i], Easy.vh(`${n}: ${t}`)))),
+      r.rank && g.marks[low] > 0 ? el('p', { class: 'row', style: 'flex-wrap:nowrap' }, pict('star'), el('span', {}, `다음에는 : ${(g.kinds[KEY.indexOf(low)] ? NEXT2 : NEXT)[low]}`)) : null,
+      g.marks.care ? el('p', { class: 'row' }, pict('care'), '돌봐 주면 색이 더 또렷해져요') : null,
+      r.list.map((x, i) => el('div', { class: 'showrow' + (x.me ? ' me' : '') }, el('b', {}, `${i + 1}`), el('div', { class: 'tank' }, View.picture(x.f, 96, 70)), el('span', { class: 'grow' }, el('b', {}, who(x)), x.me ? null : el('small', {}, `${x.owner || World.person(x.who).name}의 베타`)), el('b', { class: 'pt' }, `${Contest.total(x.marks)}`)))], { lock: true, foot: [shot, btn(g.opt.others ? '답장 쓰기' : '광장으로', () => p.close())].filter(Boolean), onclose: () => { if (!r.coin) { leave(); return void (g.opt.done && g.opt.done(r)); } Sound.coin(); leave(); Home.spend(1); } });
+  }
+  // 기념사진: 광장의 무대에 다 같이 모여 찍은 한 장. 화면을 옮기지 않고 새로 그린다
+  function portrait(g0, r) {
+    const W = 600, H = 800, M = 20, w = W - M * 2, h = 610, P = px(), c = el('canvas', { width: W, height: H }), g = c.getContext('2d'), v = n => getComputedStyle($('#app')).getPropertyValue(n).trim(), ink = P ? '#22303f' : '#4b3a2b', win = r.rank < 3;
+    g.fillStyle = '#fffdf6'; g.fillRect(0, 0, W, H); g.save(); g.translate(M, M); g.beginPath(); g.rect(0, 0, w, h); g.clip();
+    g.save(); g.translate(0, -h * .06); venue(g, w, h * 1.1, g0.place, P, .7); g.restore();
+    g.save(); g.translate(0, -h * .105); bunting(g, w, h, P); g.restore();
+    const t = { x: 118, y: 232, w: 424, h: 290 }, R = n => { const x = Math.sin((n + g0.f.seed % 97) * 91.7) * 43758.5; return x - Math.floor(x); };
+    if (win) for (let i = 0; i < 46; i++) { g.save(); g.translate(R(i) * w, 34 + R(i + 60) * 200); g.rotate(R(i + 120) * 6); g.fillStyle = ['#d8604a', '#f0bd4e', '#6fa58f', '#fff3d6', '#6f8fc0'][i % 5]; const q = 5 + R(i + 180) * 6; g.fillRect(-q / 2, -q / 4, q, q / 2); g.restore(); }   // 흩날리는 종이
+    g.imageSmoothingEnabled = !P; g.imageSmoothingQuality = 'high'; g0.judges.forEach((j, i) => { const im = j.e.querySelector('img'), jh = 262, jw = jh * .594; if (im && im.naturalWidth) g.drawImage(im, t.x + t.w * (.2 + i * .31) - jw / 2, t.y - 172 + (i === 1 ? 6 : 0), jw, jh); });   // 심사위원 셋이 어항 뒤에
+    const top = t.y + t.h - 8; g.fillStyle = P ? '#8a5a38' : '#a9794f'; g.fillRect(0, top, w, 30); g.fillStyle = 'rgba(255,240,210,.28)'; g.fillRect(0, top, w, 3); g.fillStyle = P ? '#efe3c2' : '#f7efdc'; g.fillRect(0, top + 26, w, h); g.fillStyle = P ? '#a13829' : 'rgba(171,71,52,.8)'; g.fillRect(0, top + 26, w, 5);
+    for (let i = 0; i < 9; i++) { const x = (i + .5) * w / 9, l = g.createLinearGradient(x - 18, 0, x + 18, 0); l.addColorStop(0, 'rgba(120,95,60,0)'); l.addColorStop(.5, 'rgba(120,95,60,.13)'); l.addColorStop(1, 'rgba(120,95,60,0)'); g.fillStyle = l; g.fillRect(x - 18, top + 34, 36, h); }
+    g.fillStyle = 'rgba(40,30,20,.26)'; g.beginPath(); g.ellipse(t.x + t.w / 2, t.y + t.h + 2, t.w * .53, 10, 0, 0, TAU); g.fill();
+    g.save(); g.translate(t.x, t.y); g.beginPath(); g.rect(0, 0, t.w, t.h); g.clip(); curtain(g0.cloth)(g, t.w, t.h);
+    const e = g.createRadialGradient(t.w / 2, t.h * .5, 20, t.w / 2, t.h * .5, t.w * .56); e.addColorStop(0, 'rgba(255,255,255,.3)'); e.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = e; g.fillRect(0, 0, t.w, t.h);
+    g.imageSmoothingEnabled = !P; const fw = t.w - 18, fh = t.h - 26; g.drawImage(View.snap(g0.f, fw, fh, { flare: 1 }), 9, 20, fw, fh); g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 9; i++) { const a = 2 + R(i + 9) * 3; g.beginPath(); g.arc(t.w * (.08 + R(i + 31) * .84), t.h * (.12 + R(i + 77) * .7), a, 0, TAU); g.fill(); } g.restore();
+    const me = Hero.create({ style: View.style, look: S().look, still: true }); if (win) me.act('joy'); for (let i = 0; i < 40 && !(me.act && win && i > 13); i++) me.update(.03, {}); me.draw(g, 80, top + 92, 330);   // 나는 어항 옆에서
+    g.restore(); g.strokeStyle = 'rgba(60,50,35,.25)'; g.lineWidth = 1.5; g.strokeRect(M, M, w, h);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const by = M + h, d = S().day, at = `${Core.year()}년째 ${Core.SEASONS[Core.season()]} ${(d - 1) % 14 + 1}일`, what = g0.d.id === 'grand' && !r.rank ? '금 리본' : r.star ? '오늘의 최고 베타' : `${Contest.RIBBON[r.rank]} 리본`;
+    g.fillStyle = ink; g.font = `700 46px ${v('--title')}`; g.fillText(nameOfFish(g0.f), M + 8, by + 62, 390); g.font = `700 27px ${v('--body')}`; g.fillStyle = '#a8442f'; g.fillText(`${g0.d.name} · ${what}`, M + 8, by + 104, 390); g.fillStyle = '#7d6b57'; g.font = `24px ${v('--body')}`; g.fillText(`물빛 마을 베타 쇼, ${at}`, M + 8, by + 140, 390);
+    g.save(); g.translate(W - 92, by + 48); g.rotate(.09); if (!Pics.load(View.style).bad) Pics.draw(g, ['gold', 'silver', 'bronze', 'plain'][r.rank], 176); else g.drawImage(ribbon(r.rank, 170), -85, -85, 170, 170); g.restore(); return c;
+  }
+  addEventListener('resize', () => setTimeout(() => { if (window.place !== 'show' || !G || G.dead) return; const b = $('#scene'); if (b.clientWidth + 'x' + b.clientHeight !== G.size) layout(); }, 260));
+  // 베타 정보 창에 받은 리본을 보인다
+  function card(f) { const L = Contest.ribbons(f), C = Contest.crowned(f); if (!L.length && !C.length) return null; const n = [0, 1, 2].map(i => L.filter(x => x.rank === i).length); return el('div', { class: 'row showown', role: 'img', 'aria-label': `쇼에서 받은 리본. 금 ${n[0]}, 은 ${n[1]}, 동 ${n[2]}` }, C.length ? el('span', {}, Easy.decor('crown', 34), '올해의 베타') : null, n.map((k, i) => k ? el('span', {}, ribbon(i, 34), `${k}`) : null), n.some(Boolean) || C.length ? null : ribbon(3, 34)); }
+  // 아침에 알려 주는 말
+  const news = () => toast(Contest.last(S().day) ? '오늘은 올해의 베타를 뽑는 날이에요!' : `오늘 베타 쇼가 열려요. ${Contest.today(S().day).slice(1).map(d => d.name).join(', ')}`, 4600);
+  return { open, start, card, shelf, league, ribbon, portrait, news, leave, cloths, get G() { return G; } };
+})();

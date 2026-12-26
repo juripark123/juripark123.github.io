@@ -1,0 +1,104 @@
+// 도감 그림. 형질 목록(Core.ALL_STAMPS)과 품종 조건(BREEDS)에서 견본 베타를 만들어, 게임과 똑같은 그리기로 그때그때 그린다.
+// 그림 파일이 없으므로 형질이나 그리는 법이 바뀌면 도감도 저절로 바뀐다
+const BookArt = (() => {
+  // 견본의 바탕: 무늬 없는 붉은 하프문 수컷. 보여 줄 형질만 바꾼다
+  const BASE = { pig: 'red', si: 0, bl: 2, met: 'n', tail: 'half' };
+  // 그 형질이 더 잘 보이는 바탕
+  const SHOW = {
+    pat: { pig: 'clear' }, finp: { pig: 'clear' }, 'finp:fly': { pig: 'orange' }, 'finp:clear': { pig: 'orange' }, tail: { pig: 'clear' }, body: { pig: 'clear', tail: 'veil' }, 'pat:dragon': { pig: 'black' }, 'pat:samurai': { pig: 'black' }, 'pat:tancho': { pig: 'red' }, 'pat:native': { pig: 'black', bl: 0 }, face: { pig: 'black', si: 0, bl: 0, pat: 'dragon' }, 'face:mask': { pig: 'black', si: 2, bl: 0, pat: 'dragon' }, scale: { pig: 'yellow' },
+    snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, size: { tail: 'plakat', pig: 'yellow' }, len: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
+  };
+  // 보여 줄 자리만 크게. 몸 가운데가 (500, 275)인 그림에서 왼쪽, 오른쪽, 위, 아래. same은 몸 크기를 서로 견주게 같은 배율로 그린다
+  const HEAD = { l: 585, r: 775, up: 72, dn: 72 }, ZOOM = { 'pat:tancho': { l: 400, r: 775, up: 132, dn: 150 }, face: { l: 455, r: 775, up: 112, dn: 128 }, snout: HEAD, brow: HEAD, eyes: HEAD, iris: HEAD, ear: { l: 430, r: 770, up: 118, dn: 138 }, scale: { l: 455, r: 625, up: 68, dn: 60 }, size: { l: 85, r: 855, up: 283, dn: 295, same: 1 } };
+  const L = Genes.LOCI, num = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+  // 겉모습 값 -> 유전자 두 개
+  const pair = (k, v) => { if (v === 'nm') return ['n', 'm']; if (!Genes.COD[k]) return [v, v]; const [a, b] = L[k].a.map(x => x[0]); return [v > 0 ? a : b, v > 1 ? a : b]; };
+  function make(id, want, x) {
+    const g = {}; for (const k of Genes.KEYS) g[k] = Genes.COD[k] ? pair(k, 0) : [Genes.plain(k), Genes.plain(k)];
+    for (const [k, v] of Object.entries({ ...BASE, ...want })) if (L[k]) g[k] = pair(k, [].concat(v)[0]);
+    return Core.dress({ id: 'book:' + id, g, sex: 'm', seed: 7, fin: .6, tint: .3, pt: Genes.pattern(num(id) % Genes.SEEDS) }, { x: x || { wild: [0, 0], nov: [0, 0] }, temper: 'calm', cared: Core.S.day });
+  }
+  // 도장 하나 -> 그 형질을 가진 견본
+  function want(key) {
+    const i = key.indexOf(':'), k = key.slice(0, i), v = key.slice(i + 1), base = SHOW[key] || SHOW[k] || (HUED.includes(k) ? {} : { pig: 'orange' });
+    if (k === 'color') { for (const [p] of L.pig.a) for (const si of [0, 1, 2]) for (const met of ['n', 'm']) for (const bl of [0, 1, 2]) { const w = { pig: p, si, met, bl }; if (Core.colorName(make(key, w)) === v) return w; } return base; }
+    if (k === 'tail') { for (const [t] of L.tail.a) for (const [d] of L.dbl.a) if (t + d === v) return { ...base, tail: t, dbl: d }; return base; }
+    return L[k] ? { ...base, [k]: Genes.COD[k] ? +v : v } : base;
+  }
+  const memo = new Map(), keep = (id, f) => { if (!memo.has(id) || memo.get(id).cared !== Core.S.day) memo.set(id, f()); return memo.get(id); };
+  const sample = key => keep(key, () => key === 'wild:moss' ? make(key, SHOW.wild, { wild: ['moss', 'moss'], nov: [0, 0] }) : make(key, want(key)));
+  const sampleOf = card => keep('card:' + card.id, () => make('card:' + card.id, SHAPE.test('card:' + card.id) ? { pig: 'orange', ...card.need } : card.need));
+  // 색이 주제인 도장만 색으로 그리고, 무늬나 모양처럼 색과 상관없는 도장은 회색으로 그린다. 지느러미 색은 몸만 회색
+  const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card'], kindOf = key => key.split(':')[0], isGray = key => !HUED.includes(kindOf(key));
+  const DEEP = /^(pat:tancho|finp:(?!fly|clear|tint))/;                              // 흰 바탕이라 줄기가 옅은 칸. 같은 그림을 곱해 명암을 짙게 한다
+  function gray(c, deep) {
+    const a = copy(c), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height); if (deep) { g.globalCompositeOperation = 'multiply'; g.drawImage(copy(c), 0, 0); } g.globalCompositeOperation = 'destination-in'; g.drawImage(a, 0, 0); g.globalCompositeOperation = 'source-over'; return c;
+  }
+  // 그 칸이 말하는 부위. 그 부위만 밝게 두고 나머지는 어둡게 한다. 숫자는 얼굴을 크게 본 그림 안의 타원 [가운데 x, y, 반지름 x, y]
+  const PART = { tail: 'tail', finp: 'fins', ear: 'pec', body: 'body', len: 'body', scale: 'body', face: 'body', snout: [.8, .6, .27, .3], brow: [.47, .2, .3, .22], eyes: [.5, .46, .16, .2], iris: [.5, .46, .16, .2] }, DIM = .3, CRISP = { face: 1.25, scale: 2.1 };
+  const clear = (c, op, draw) => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = op; draw(g); g.globalCompositeOperation = 'source-over'; return c; };
+  // 부위 가리개: 같은 베타를 그 부위만 희고 나머지는 검게 한 번 더 그려 밝은 곳만 남긴다
+  function maskOf(kind, f, w, h, o) {
+    if (Array.isArray(kind)) { const c = document.createElement('canvas'), [x, y, a, b] = kind; return (W, H) => { c.width = W; c.height = H; return clear(c, 'source-over', g => { g.scale(W, H); g.translate(x, y); g.scale(a, b); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, '#fff'); r.addColorStop(View.style === 'px' ? .99 : .72, '#fff'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(-9, -9, 18, 18); }); }; }
+    const it = { ...f }, lk = View.lookOf(it), O = [0, 0, 0], I = [1, 1, 1], tail = kind === 'tail', pec = kind === 'pec';
+    Object.assign(lk, { pig: O, irid: O, edgec: O, finc: tail ? O : I, ink1: pec ? O : I, ink2: pec ? O : I, finp: tail || pec ? 5 : 0, shine: 0, finShine: 0, metal: 0, pat: 0, face: 0, pine: 0, glass: false, cello: false, iris: 1 });
+    if (pec && lk.dumbo) lk.dumbo = .3;                            // 크기는 덤보 그대로 두고, 끝을 다른 색으로 칠하는 것만 끈다(셰이더는 .5를 넘을 때만 칠한다)
+    const c = View.snap(it, w, h, { ...o, part: tail ? { fins: .02 } : {} }), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), q = d.data, back = kind === 'body';
+    let end = c.width; if (tail) { const e = View.extent(f, 3); end = c.width * (.5 + (335 - (e.l + e.r) / 2) * Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) / w); }   // 배지느러미는 꼬리가 아니다
+    for (let i = 0; i < q.length; i += 4) { let v = q[i + 3] < 9 ? 0 : Math.min(1, Math.max(0, (q[i] / q[i + 3] * 255 - 105) / 45)); if (back) v = 1 - v; if (i / 4 % c.width > end) v = 0; q[i] = q[i + 1] = q[i + 2] = 255; q[i + 3] = v * 255; }
+    g.putImageData(d, 0, 0); return () => c;
+  }
+  function light(c, key, f, w, h, o) {                            // c는 이미 회색
+    const kind = PART[kindOf(key)], full = copy(c); if (!kind) return c;
+    if (CRISP[kindOf(key)]) punch(full, CRISP[kindOf(key)]);
+    const m = maskOf(kind, f, w, h, o)(c.width, c.height), v = Math.round(255 * DIM), keep = copy(c);
+    clear(c, 'multiply', g => { g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(0, 0, c.width, c.height); }); clear(c, 'destination-in', g => g.drawImage(keep, 0, 0));
+    clear(full, 'destination-in', g => g.drawImage(m, 0, 0)); return clear(c, 'source-atop', g => g.drawImage(full, 0, 0));
+  }
+  function punch(c, k) { const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), q = d.data; let s = 0, n = 0; for (let i = 0; i < q.length; i += 4) if (q[i + 3] > 200) { s += q[i]; n++; } const m = n ? s / n : 128; for (let i = 0; i < q.length; i += 4) q[i] = q[i + 1] = q[i + 2] = Math.min(255, Math.max(18, (q[i] - m) * k + m * 1.12)); g.putImageData(d, 0, 0); }
+  // 몸 크기 칸에는 보통 베타의 테두리를 겹쳐 얼마나 다른지 보이게 한다
+  function ruler(c, key, w, h, o) {
+    if (!/^size:[12]/.test(key)) return c;
+    const s = View.snap(sample('size:0'), w, h, o), r = Math.max(1, Math.round(c.width / 112)), ring = document.createElement('canvas'); ring.width = c.width; ring.height = c.height;
+    clear(ring, 'source-over', g => { for (const [x, y] of [[r, 0], [-r, 0], [0, r], [0, -r]]) g.drawImage(s, x, y); }); clear(ring, 'destination-out', g => { for (let i = 0; i < 4; i++) g.drawImage(s, 0, 0); });
+    clear(ring, 'source-in', g => { g.fillStyle = '#2b2b2b'; g.fillRect(0, 0, c.width, c.height); }); return clear(c, 'source-over', g => g.drawImage(ring, 0, 0));
+  }
+  const zoomOf = key => ZOOM[key] || ZOOM[key.split(':')[0]];
+
+  // ---------- 화면에 보이는 것부터 한 번에 하나씩 그린다 ----------
+  const done = new Map(); let style = '', wait = [], busy = 0, eye = null;
+  const shade = c => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = View.style === 'px' ? '#1b566b' : '#7fa5a6'; g.fillRect(0, 0, c.width, c.height); return c; };
+  function fresh() { if (style !== View.style) { style = View.style; done.clear(); } }
+  const copy = s => { const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
+  function put(slot, c, w, h) { if (c.parentNode) c = copy(c); c.className = 'pic'; c.style.cssText = `width:100%;aspect-ratio:${w}/${h}`; slot.prepend(c); slot.job = null; }
+  // 그림 자리. draw는 새 캔버스를 돌려준다. hide면 실루엣과 물음표
+  function slot(id, w, h, draw, hide, name) {
+    fresh(); id += '|' + (hide ? 1 : 0); const e = el('div', { class: 'tank art' + (hide ? ' hid' : ''), role: 'img', 'aria-label': hide ? '아직 못 만난 모습' : name, style: `aspect-ratio:${w}/${h}` }, hide ? el('span', { 'aria-hidden': 'true' }, '?') : null);
+    if (done.has(id)) put(e, done.get(id), w, h); else e.job = () => { const c = draw(); done.set(id, c); put(e, c, w, h); };
+    return e;
+  }
+  // 못 만난 것은 색을 뺀 모양만 보여 준다. 모양이 같은 실루엣은 한 번만 그려 나눠 쓴다
+  const FORM = ['tail', 'dbl', 'ear', 'size', 'len', 'snout', 'brow'];
+  function shadow(f, w, h, o) {
+    const t = Genes.traits(f), want = Object.fromEntries(FORM.filter(k => k in t).map(k => [k, t[k]])), id = 'form:' + JSON.stringify([want, w, h, o]);
+    if (!done.has(id)) done.set(id, shade(copy(View.snap(make('form', want), w, h, o)))); return copy(done.get(id));
+  }
+  const fish = (id, f, w, h, o, hide, name) => slot(id, w, h, () => { if (hide) return shadow(f(), w, h, o); const mono = isGray(id) || SHAPE.test(id), it = /^finc:(?!match)/.test(id) ? plainBody({ ...f() }) : f(), c = View.snap(it, w, h, o), k = o && o.zoom ? c : copy(c); return !mono ? k : SHAPE.test(id) ? gray(k) : ruler(light(gray(k, DEEP.test(id)), id, it, w, h, o), id, w, h, o); }, hide, name);
+  const plainBody = f => { const lk = View.lookOf(f); lk.pig = [.62, .62, .62]; lk.irid = [.72, .72, .72]; return f; };
+  const stamp = (key, hide, name, w = 112, h = 84) => fish(key + w, () => sample(key), w, h, zoomOf(key) ? { zoom: zoomOf(key) } : {}, hide, name);
+  const card = (c, own, w = 160, h = 118) => (e => { if (own && own.sex && !/^book:/.test(own.id)) e.append(nameTag(own)); return e; })(fish('card:' + c.id + (own ? own.id : '') + w, () => own || sampleOf(c), w, h, {}, !own, c.name));
+  const critter = (c, hide, w = 160, h = 118) => slot('life:' + c.id + w, w, h, () => { const px = View.style === 'px', d = px ? 1 : Math.min(2, window.devicePixelRatio || 1), k = document.createElement('canvas'); k.width = w * d; k.height = h * d; const g = k.getContext('2d'); g.scale(d, d); g.translate(w / 2, h / 2); Scenes.critter(g, c.id, h * .84, { style: View.style, px: 2 }); return hide ? shade(k) : k; }, hide, c.name);
+  function step() {
+    busy = 0; let e; while ((e = wait.shift()) && !(e.job && e.isConnected && e.near)); if (!e) return;
+    try { e.job(); } catch (err) { e.job = null; console.warn(err); } go();
+  }
+  const go = () => { if (!busy && wait.length) busy = requestAnimationFrame(step); };
+  // 창의 내용을 채운 뒤 부른다
+  function watch(box) {
+    if (eye) eye.disconnect(); wait = [];
+    eye = new IntersectionObserver(L => { for (const x of L) { x.target.near = x.isIntersecting; if (x.isIntersecting && x.target.job && !wait.includes(x.target)) wait.push(x.target); } go(); }, { root: box, rootMargin: '260px 0px' });
+    box.querySelectorAll('.art').forEach(e => e.job && eye.observe(e));
+  }
+  return { stamp, card, critter, watch, sample, sampleOf, want };
+})();

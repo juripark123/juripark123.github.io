@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "물빛 마을 베타",
+  "short_name": "물빛 마을",
+  "description": "베타 물고기를 돌보고 교배하는 느긋한 육성 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#dfeeee",
+  "theme_color": "#dfeeee",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

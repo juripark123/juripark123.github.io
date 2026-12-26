@@ -1,0 +1,36 @@
+// 라이벌 솔이: 옆 마을에서 온 귀여운 육종가. 같은 품종 카드를 누가 먼저 만드나 겨룬다. 져도 잃는 것이 없고, 솔이가 형제 베타를 나눠 준다
+// S.rival = { card, start, win, lose, next, end: '' | 'win' | 'lose', f: 솔이의 베타 }
+const Rival = (() => {
+  const S = () => Core.S, DAYS = 14, R = Math.random, pick = a => a[R() * a.length | 0], LOOK = { cut: 'tail', hair: '#a4482f', vest: '#7f659a', scarf: '#e0a640', pants: '#50617c', off: ['pack', 'hat'] };
+  const D = () => S().rival = S().rival || { win: 0, lose: 0, next: 0, card: '' }, d = () => S().rival || {}, card = () => BREEDS.find(b => b.id === d().card), gone = () => S().day - d().start, on = () => !!d().card;
+  const STEP = ['무엇부터 할지 공책에 적는 중이래요', '알맞은 부모를 찾았대요', '첫 새끼들이 태어났대요', '거의 다 됐다고 큰소리쳐요'];
+  const me = (act = 'wave') => Hero.view({ w: 104, h: 112, tall: 98, style: View.style, look: LOOK, act });
+  const say = (t, act) => el('div', { class: 'row', style: 'flex-wrap:nowrap' }, el('div', { style: 'flex:none' }, me(act)), el('p', { class: 'grow' }, t));
+  // 카드의 조건에 맞는 베타 한 마리. 형질마다 그 자리만 다시 뽑는다
+  function make(b, near) {
+    const f = Genes.random(R); for (const [k, v] of Object.entries(b.need)) if (Genes.LOCI[k]) for (let i = 0; i < 400 && !Core.matches(f, { [k]: v }); i++) f.g[k] = f.g[k].map(() => pick(Genes.LOCI[k].a)[0]);
+    if (near) for (const k of Object.keys(b.need)) if (Genes.LOCI[k] && R() < .5) f.g[k] = [f.g[k][0], Genes.random(R).g[k][1]];   // 형제는 반쯤만 드러난다. 이어 낳아야 완성된다
+    return Core.dress(f, { name: pick(Core.NAMES), x: { wild: [0, 0], nov: [0, 0] } });
+  }
+  function morning() {
+    const s = S(); if (s.act < 3 || typeof BREEDS === 'undefined') return null; if (d().card) return !d().end && (s.cards[d().card] || gone() >= DAYS) ? 'rival' : null;
+    if (s.day < 18 || s.day < (d().next || 0) || d().next != null && R() > .5) return null; const L = BREEDS.filter(b => !s.cards[b.id] && Core.makeable({ need: { fish: b.need } })); if (!L.length) return null; const r = D(); r.card = pick(L).id; r.start = 0; r.end = 'ask'; return 'rival';
+  }
+  const close = n => { const r = D(); r.card = ''; r.end = ''; r.f = null; r.next = S().day + n; Core.save(); };
+  // 이긴 순간은 새끼를 들인 날에도 바로 알린다
+  function check() { if (sheets.length || !on() || d().end || !S().cards[d().card]) return; news(); }
+  function news() {
+    const r = d(), b = card(); if (!b) return; if (r.end === 'ask') return ask1(b); if (S().cards[b.id]) return won(b); if (gone() >= DAYS) return lost(b);
+  }
+  const wait = make => new Promise(ok => make(ok));
+  const ask1 = b => wait(ok => { let yes = false; const first = !d().win && !d().lose, p = sheet('라이벌이 나타났어요', [say(first ? '"난 솔이! 이 베타, 누가 먼저 만드나 겨룰래?"' : '"또 왔다! 이번엔 안 져!"', 'joy'), Easy.breed(b), el('p', { class: 'row muted' }, pict('cal'), `${DAYS}일 · 져도 잃는 것은 없어요`)], { foot: [btn('다음에 하자', () => p.close(), 'sub'), btn('좋아, 겨루자!', () => { yes = true; p.close(); })], onclose: () => { if (yes) { const r = D(); r.start = S().day; r.end = ''; Core.save(); toast('광장에서 솔이의 소식을 볼 수 있어요'); } else close(8); ok(); } }); BookArt.watch(p.box); });
+  const won = b => wait(ok => { const r = D(), n = ++r.win, coin = 150 + Math.min(3, n) * 30; S().coin += coin; S().vital += 6; let gift = ''; if (n === 3) { gift = 'crown'; S().decor.crown = (S().decor.crown || 0) + 1; } close(6 + (R() * 5 | 0)); Sound.big(); const g = S().cards[b.id].g; sheet('솔이를 이겼어요!', [el('div', { class: 'tank pop' }, View.picture(Core.dress({ ...g }, { x: g.x }), 330, 200, { flare: 1 })), say(n === 3 ? '"인정! 이제 친구 하자. 이 왕관은 네 거야."' : pick(['"으으, 분하다! 그런데 진짜 예쁘다…"', '"어떻게 이렇게 빨리 만들었어? 다음엔 안 져!"']), 'wave'), el('div', { class: 'tiles' }, Easy.loot('coin', null, '+' + coin), gift ? Easy.loot(Easy.decor('crown', 54), '왕관', '+1', 1) : null)], { onclose: () => { Home.ui(); ok(); } }); });
+  const lost = b => wait(ok => { const r = D(); r.lose++; const f = make(b), sib = make(b, true); close(6 + (R() * 5 | 0)); Sound.good(); let take = false; const p = sheet('솔이가 먼저 만들었어요', [el('div', { class: 'tank pop' }, View.picture(f, 330, 200, { flare: 1 })), say(`"짜잔, '${b.name}'! 이 아이 형제를 한 마리 나눠 줄게."`, 'joy'), el('div', { class: 'row note' }, el('div', { class: 'tank', style: 'width:112px;flex:none' }, View.picture(sib, 112, 84)), el('span', { class: 'grow' }, `${Core.breedName(sib)} · ${sib.sex === 'm' ? '수컷' : '암컷'}`))], { foot: [btn('마음만 받기 · 60코인', () => p.close(), 'sub'), btn('데려오기', () => { take = true; p.close(); })], onclose: () => { const pay = () => { S().coin += 60; Core.save(); Sound.coin(); toast('솔이가 60코인을 주고 갔어요'); }; if (!take) pay(); else Tanks.keep(sib, got => { Book.got(got); toast(`${josa(sib.name, '이', '가')} 우리집 식구가 됐어요`); }); Home.ui(); ok(); } }); });
+  function open() {
+    const r = d(), b = card(); if (!b || r.end) return; const n = Math.min(DAYS, gone()); const c = Easy.nearest(b.need), lane = (cls, at, who, label) => el('div', { class: 'lane ' + cls, role: 'img', 'aria-label': label, style: `--at:${Math.round(at * 78)}%` }, el('i', { class: 'bar' }), who, pict('star')), p = sheet('솔이와 겨루기', [
+      el('div', { class: 'race' }, lane('', c.n / c.all, c.f ? el('span', { style: 'width:66px' }, View.picture(c.f, 66, 50)) : null, `나: 형질 ${c.all}개 가운데 ${c.n}개`), lane('sol', n / DAYS, Hero.view({ w: 48, h: 52, tall: 46, style: View.style, look: LOOK, act: 'wave' }), `솔이: ${STEP[Math.min(3, n / DAYS * 4 | 0)]}`)),
+      el('p', { class: 'row muted' }, pict('cal'), `${DAYS - n}일 남음`, r.win || r.lose ? ` · ${r.win}승 ${r.lose}패` : ''), Easy.breed(b)]); BookArt.watch(p.box);
+  }
+  const row = make => on() && !d().end ? make('솔이와 겨루기', `'${card().name}' 먼저 만들기 · ${DAYS - gone()}일 남음`, open) : null;
+  return { morning, news, check, open, row, make, DAYS };
+})();

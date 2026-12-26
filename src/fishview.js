@@ -1,0 +1,87 @@
+// 베타 한 마리를 유전자대로 그린다. lib/paint.js(옆모습을 입체에 입히는 그리기)를 게임에 맞게 감싼 것
+const View = (() => {
+  const WATER = ['tank'], LATER = ['field', 'canal'];  // art/flow/에 있는 물속 그림 이름: tank, field, canal
+  let style = 'wc'; const arts = {}, snaps = new Map(), looks = new WeakMap();
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('그림을 불러오지 못했어요: ' + src)); i.src = src; });
+  async function use(s) {
+    if (!arts[s]) { const water = {}, bg = new Image(), more = () => { bg.src ||= `img/bg-${s}.webp`; }, [fish, face] = await Promise.all([...['fish', 'face'].map(n => load(`img/${n}-${s}.webp`)), ...WATER.map(n => load(`art/flow/${s}-water-${n}.webp`).then(i => water[n] = i, () => {}))]); if (!water.tank) { more(); await bg.decode().catch(() => {}); } arts[s] = { fish, face, bg, water }; setTimeout(async () => { more(); for (const n of LATER) await load(`art/flow/${s}-water-${n}.webp`).then(i => { water[n] = i; if (style === s && window.stage) stage.backdrop(); }, () => {}); }, 2500); }
+    style = s; snaps.clear(); try { if (studio) studio.ready(); } catch (e) {}   // 다른 그림을 기다리는 동안 베타 그릴 준비를 마친다
+  }
+  const gray = (c, k) => { const l = c[0] * .3 + c[1] * .6 + c[2] * .1; return c.map((x, i) => x + (l * .7 + [.27, .26, .24][i] - x) * k); };
+  // 색과 무늬. 새 변이, 야생 광택, 흐려진 색, 어린 모습을 더한다
+  function lookOf(f, stage = 3) {
+    const nov = Core.shown(f, 'nov'), wild = Core.shown(f, 'wild'), dull = stage < 3 ? 0 : Core.dull(f), sig = [f.g ? Object.values(f.g).join() : '', nov, wild, dull.toFixed(2), stage, Feed.level(f), f.turn || 0].join('|');
+    const old = looks.get(f); if (old && old.sig === sig) return old.lk;
+    const lk = look(f);
+    if (wild) { lk.irid = rgb('#5f9e3a'); lk.shine = Math.max(lk.shine, .55); lk.finShine = Math.max(lk.finShine, .5); }
+    if (nov) { const n = Core.S.novel[nov]; if (n && n.pat) { lk.pt = { seed: f.pt.seed, v: n.v, col: n.col }; lk.pat = PATS.indexOf(n.pat); } }
+    if (nov || wild) lk.coat = coat(lk.pt, mix3(lk.pig, lk.irid, lk.shine * .9), PATS[lk.pat], { pig: Genes.traits(f).pig, irid: lk.irid });
+    if (stage < 3) { lk.pat = 0; lk.finp = 0; lk.face = 0; lk.pine = 0; lk.metal = 0; lk.shine *= .25; lk.finShine *= .25; const pale = rgb('#e9dcc8'); lk.pig = mix3(lk.pig, pale, .3); lk.finc = mix3(lk.finc, pale, .35); }
+    if (stage > 2) FeedUI.tint(f, lk);
+    if (dull) { for (const k of ['pig', 'irid', 'finc']) lk[k] = gray(lk[k], dull * 2.4); lk.coat = lk.coat.map((x, i) => i % 4 === 3 ? x : x + (.62 - x) * dull * 1.6); }
+    looks.set(f, { sig, lk }); return lk;
+  }
+  // 모양: 꼬리 길이, 펼침, 지느러미, 몸 크기
+  const BIG = [1, 1.13, 1.28], bigOf = (f, stage = 3) => { const b = BIG[Genes.traits(f).size]; return stage < 3 ? 1 + (b - 1) * .4 : b; };   // 하프자이언트, 자이언트. 어릴 때는 조금만 크다
+  // 암컷의 꼬리와 지느러미가 수컷의 몇 배인지. 플라캇은 수컷도 짧아 차이가 작다. 어릴 때는 암수가 거의 같다
+  const PK = ['plakat', 'hmpk'], girlish = (f, stage = 3) => f.sex === 'f' ? stage < 2 ? 0 : stage < 3 ? .35 : 1 : 0;
+  function shape(f, stage = 3) {
+    const n = Core.S && Core.S.novel[Core.shown(f, 'nov')], girl = girlish(f, stage), pk = PK.includes(Genes.traits(f).tail), o = { len: .88 + f.fin * .24, spread: 1, vent: 1, ramp: Genes.traits(f).tail === 'hmpk' ? 55 : 110, fins: .92 + f.fin * .16, size: .96 + f.fin * .08 };
+    if (n) { o.len *= n.len; o.spread *= n.spread; o.fins *= n.fins; }
+    if (stage > 2) FeedUI.shape(f, o);
+    if (pk) o.vent = 1 + .3 * (1 - girl);                        // 플라캇 수컷은 배지느러미가 길다
+    if (girl) { const to = (k, x) => o[k] *= 1 + (x - 1) * girl; to('len', pk ? .8 : .54); to('spread', pk ? .9 : Math.min(1, .68 / TAILS[Genes.traits(f).tail][1])); o.ramp = Math.min(o.ramp, 110 - 55 * girl); to('fins', pk ? .82 : .6); to('size', .89); }
+    const ail = stage < 3 || typeof Health === 'undefined' ? null : Health.look(f); if (ail && ail.needle) { o.spread *= 1 - .62 * ail.needle; o.len *= 1 + .06 * ail.needle; }
+    if (stage < 3) { o.len *= .6; o.fins *= .55; o.spread *= .8; }
+    o.size *= bigOf(f, stage); return o;
+  }
+  const extent = (f, stage) => { const s = shape(f, stage), t = Genes.traits(f), T = TAILS[t.tail], short = +(t.len === 'short'); return { l: 500 - tailLen(short) - 215 * T[0] * s.len, r: 507 + snoutLen(short, { long: 1, stub: -1 }[t.snout] || 0), up: 70 + 165 * T[2] * s.fins, dn: 70 + 165 * T[2] * s.fins + T[3] * 90 * s.len }; };
+
+  class Fish {                                                    // 화면 하나에 베타 한 마리
+    constructor(canvas) { this.c = canvas; this.style = null; }
+    ready() { if (!this.guard) { this.guard = 1; this.c.addEventListener('webglcontextlost', e => e.preventDefault()); this.c.addEventListener('webglcontextrestored', () => { this.style = null; }); }   // 화면을 껐다 켜면 그래픽 연결이 끊길 수 있다. 이어지면 새로 만든다
+      if (this.style !== style) { const a = arts[style], old = this.r && this.r.turn; this.r = new PaintedBetta(this.c, style, a.fish, a.face, this === studio ? null : baker); if (old) this.r.turn = old; this.style = style; } return this.r; }
+    // x, y는 몸 가운데, scale은 화면 1픽셀 기준. d는 화면 배율
+    draw(f, o) {
+      const r = this.ready(), s = shape(f, o.stage), fl = o.flare || 0, girl = f.sex === 'f', young = o.stage < 3;
+      const g0 = young ? 0 : o.gill == null ? fl : o.gill, dt = Math.min(.05, Math.max(0, (o.now || 0) - (this.at || 0))); if (g0 > (this.g0 || 0) + 1e-4) this.up = 1; else if (g0 < (this.g0 || 0) - 1e-4) this.up = 0; this.g0 = g0; this.at = o.now || 0;
+      const want = this.up ? step01(0, .35, g0) : step01(.45, .95, g0); this.gill = o.still ? step01(0, .35, g0) : (this.gill || 0) + (want - (this.gill || 0)) * (1 - Math.exp(-dt * (this.up ? 16 : 10)));   // 아가미는 가장 먼저 열리고 가장 먼저 닫힌다
+      r.draw(lookOf(f, o.stage), { x: o.x * o.d, y: o.y * o.d, scale: o.scale * s.size * o.d, near: o.near || 1, tilt: o.tilt || 0, flow: o.flow || null, gape: o.gape || 0, ill: typeof Health !== 'undefined' ? Health.look(f) : null, now: o.now, time: o.time, flare: fl, gill: this.gill < .01 ? 0 : this.gill, beard: girl ? .25 : 1, girl: girlish(f, o.stage), vent: s.vent, ramp: s.ramp, len: s.len * (o.len || 1), spread: s.spread * (o.spread || 1), fins: s.fins * (o.fins || 1) });
+    }
+    clear() { const g = this.r && this.r.gl; if (g) { g.bindFramebuffer(g.FRAMEBUFFER, null); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); } }
+    size(w, h, d) { w = Math.max(2, Math.round(w * d)); h = Math.max(2, Math.round(h * d)); if (this.c.width !== w || this.c.height !== h) { this.c.width = w; this.c.height = h; } }
+  }
+  const density = scale => style === 'px' ? 1 / (scale * 4.4) : Math.min(2, window.devicePixelRatio || 1);   // 픽셀은 진짜 낮은 해상도로 그린다
+
+  let studio = null; const baker = () => (studio = studio || new Fish(document.createElement('canvas'))).ready();   // 색은 늘 여기서 굽는다
+  // 켜자마자, 그림을 받는 동안 베타 그릴 준비를 먼저 시작한다. 저장에 적힌 그림체를 따른다
+  const first = document.createElement('canvas'); let ready = null;
+  try { let k = 'wc'; try { k = JSON.parse(localStorage.getItem(Core.SAVE)).set.style === 'px' ? 'px' : 'wc'; } catch (e) {} studio = new Fish(document.createElement('canvas')); PaintedBetta.early(studio.c, k, ['skin', 'bake', 'body', 'part']); PaintedBetta.early(first, k, ['skin', 'body', 'part']); ready = first; } catch (e) { studio = null; }
+  const myCanvas = () => { const c = ready || document.createElement('canvas'); ready = null; return c; };   // 내 베타를 그릴 화면
+  // 도감, 카드, 목록에 쓰는 작은 그림
+  function snap(f, w, h, { stage = 3, front = false, flare = .7, gill = flare < 1 ? 0 : 1, room = flare >= 1, zoom = null, part = null } = {}) {   // 목록 그림은 꼬리 종류가 보이게 조금 펴고, flare 1은 활짝 편 모습. room: 활짝 펼 자리를 남긴다
+
+    const key = [Health.sig(f), style, f.id, Object.values(f.g).join(), f.pt.seed, f.turn || 0, Core.dull(f).toFixed(1), Feed.level(f), Feed.power(f), w, h, stage, front, flare, gill, room].join('|');
+    if (!zoom && !part && snaps.has(key)) return snaps.get(key);
+    const e = zoom ? { ...zoom } : extent(f, stage); if (room && !zoom) { e.up = e.up * 1.12 + 12; e.dn = e.dn * 1.08 + 8; } const big = bigOf(f, stage), scale = zoom ? Math.min(w / (e.r - e.l), h / (e.up + e.dn)) / (zoom.same ? 1 : big) : Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) * [.9, .95, 1][Genes.traits(f).size] / big, d = density(scale) * (style === 'px' ? 1 : 1);
+    studio = studio || new Fish(document.createElement('canvas')); studio.size(w, h, d);
+    const r = studio.ready(); r.turn = front ? { from: 0, to: Math.PI / 2, t0: -9 } : { from: 0, to: 0, t0: -9 }; r.curl = front ? -1 : 0;
+    const cx = front ? 500 : (e.l + e.r) / 2, cy = 275 + (e.dn - e.up) / 2;
+    studio.draw(f, { stage, flare, gill, still: 1, d, scale, x: w / 2 + (500 - cx) * scale * big, y: h / 2 + (275 - cy) * scale * big, now: 100, time: 1.9, ...part });
+    const c = document.createElement('canvas'); c.width = studio.c.width; c.height = studio.c.height; c.getContext('2d').drawImage(studio.c, 0, 0);
+    if (zoom || part) return c; if (snaps.size > 160) snaps.delete(snaps.keys().next().value);
+    snaps.set(key, c); return c;
+  }
+  function picture(f, w, h, o) {                                  // 화면에 넣을 수 있는 새 캔버스
+    const s = snap(f, w, h, o), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0);
+    c.className = 'pic'; c.style.width = '100%'; c.style.aspectRatio = w + '/' + h; c.setAttribute('role', 'img'); c.setAttribute('aria-label', (f.name || Core.breedName(f)) + (f.sex === 'm' ? ' 수컷' : f.sex ? ' 암컷' : '')); if (!/^(ill|kid:|card:|odd:|find:)/.test(f.id)) c.who = f; return c;
+  }
+  // 물속 배경. Flow 그림이 있으면 쓰고, 없으면 가진 그림을 이어 붙인다
+  const strip = (im, m) => (g, W, H) => { const iw = im.naturalWidth - 2 * m, ih = im.naturalHeight - 2 * m, tw = H * iw / ih, n = Math.max(1, Math.round(W / tw)), w = W / n; g.imageSmoothingEnabled = style !== 'px'; for (let i = 0; i < n; i++) { g.save(); g.translate(i * w, 0); if (i % 2) { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(im, m, m, iw, ih, 0, 0, w + .6, H); g.restore(); } };
+  const cover = im => (g, W, H) => { const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = W / k, h = H / k; g.imageSmoothingEnabled = style !== 'px'; g.drawImage(im, (im.naturalWidth - w) / 2, (im.naturalHeight - h) / 2, w, h, 0, 0, W, H); };
+  function water(name) {
+    const a = arts[style], f = a.water[name]; if (f) return cover(f); if (a.water.tank) return (g, W, H) => cover(a.water[name] || a.water.tank)(g, W, H);   /* 늦게 오는 물속 그림 대신 어항 물을 보여 준다 */ if (name !== 'canal') return strip(a.bg, 14);
+    return (g, W, H) => { Scenes.paint(document.createElement('canvas').getContext('2d'), 'canal', 39, 84, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const h = H / Scenes.SPOTS.canal.water[3], w = h * 390 / 844, c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); Scenes.paint(c.getContext('2d'), 'canal', c.width, c.height, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const [sx, sy, sw, sh] = Scenes.SPOTS.canal.water, x = c.width * sx, cw = c.width * sw, n = Math.ceil(W / cw), q = W / n; g.imageSmoothingEnabled = style !== 'px'; for (let i = 0; i < n; i++) { g.save(); g.translate(i * q, 0); if (i % 2) { g.translate(q, 0); g.scale(-1, 1); } g.drawImage(c, x, c.height * sy, cw, c.height * sh, 0, 0, q + .6, H); g.restore(); } };
+  }
+  return { use, water, myCanvas, get style() { return style; }, get art() { return arts[style]; }, Fish, density, snap, picture, extent, shape, lookOf, bigOf };
+})();

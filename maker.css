@@ -1,0 +1,20 @@
+/* 내 캐릭터 꾸미기 (src/maker.js) */
+.maker .stand{display:flex;align-items:flex-end;justify-content:center;gap:4px;background:radial-gradient(ellipse 34% 9% at 50% 93%,rgba(60,50,40,.22),transparent),var(--paper2)}
+.maker .me{padding:0;background:none;flex:none}
+.maker .me canvas{margin:auto}
+.maker .side{flex:1;min-width:0;min-height:56px;margin-bottom:10px;font-size:13px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none}
+.maker .tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+.makes{display:grid;gap:16px;padding-bottom:8px}
+.make h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.make small{font:400 13px var(--body);color:var(--soft)}
+.dots{display:flex;flex-wrap:wrap;gap:8px 6px;margin:0 -3px}
+.dots button{width:44px;height:44px;padding:4px;border-radius:50%;background:var(--c) content-box;border:0;box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5.5px var(--line);display:grid;place-items:center;color:var(--ink)}
+.dots .none{background:var(--paper2) content-box}
+.dots button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--coral),inset 0 0 0 5.5px var(--paper)}
+.cuts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cuts button{min-height:46px;padding:4px 2px;font-size:14px;color:var(--ink);background:var(--paper2);border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.cuts button[aria-pressed=true]{background:var(--coral);color:var(--coral-ink);box-shadow:none}
+.px .dots button,.px .cuts button{border-radius:0}
+.maker .side{white-space:nowrap;padding:4px 2px}
+.maker .tabs button{padding:6px 4px}
+.maker .tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}

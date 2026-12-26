@@ -1,0 +1,51 @@
+/* 어항 방, 탁자 밑 선반, 어항 사이 옮겨 다니기 */
+.tk{position:relative;width:100%;overflow:hidden;background:#b9ddd8;border:2px solid #5f8f90;border-top:4px solid #dff3ef;border-radius:4px 4px 6px 6px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.px .tk{border-color:#1d4a5c;border-top-color:#9fe0da;border-radius:0;box-shadow:none}
+.tk canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.tk canvas.swim{height:auto;animation:tkswim 6s ease-in-out infinite alternate}
+.tk::after{content:"";position:absolute;left:7%;top:9%;width:5%;height:46%;border-radius:9px;background:rgba(255,255,255,.55);pointer-events:none}
+.px .tk::after{border-radius:0;width:4px}
+@keyframes tkswim{from{transform:translate(-3%,2.5%)}40%{transform:translate(1%,-3%)}to{transform:translate(3%,1.5%)}}
+.desk,.frame{isolation:isolate}
+.cells{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;position:relative;z-index:1}
+.cell{position:relative;display:block;text-align:center}
+.cell .plate{justify-content:safe center!important;position:absolute;left:5px;right:5px;bottom:6px;display:flex;align-items:center;justify-content:center;gap:4px;padding:1px 6px;border-radius:9px;background:var(--paper);font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.px .cell .plate{border-radius:0;box-shadow:0 0 0 1px var(--ink)}
+.cell .sick{flex:none;width:9px;height:9px;border-radius:50%;background:var(--coral)}
+.cell.on .tk{box-shadow:0 0 0 4px var(--coral)}
+.cell.pop .tk{animation:tkpop .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes tkpop{from{transform:translateY(-18px) scale(.9);opacity:.2}}
+.spare .tk{display:grid;place-items:center;background:rgba(255,255,255,.35);border:2px dashed var(--line);box-shadow:none}
+.spare .tk::after{display:none}
+.spare .tk>span{display:grid;justify-items:center;gap:4px;font-size:14px}
+.cost{display:flex;align-items:center;gap:4px;font-weight:700;font-variant-numeric:tabular-nums}
+.cost::before{content:"";width:18px;height:18px;background:var(--coin) center/contain no-repeat}
+.desk .cells{padding:0 12px;margin-bottom:-3px}
+.top3{position:relative;aspect-ratio:886/115;background-size:100% 100%;background-repeat:no-repeat}
+.px .top3,.px .board,.px .post{image-rendering:pixelated}
+.rack h3{margin-bottom:8px}
+.frame{position:relative;padding:12px 17px 14px;background:rgba(120,90,60,.13)}
+.frame .post{position:absolute;top:0;bottom:0;left:0;width:13px;background-size:100% auto;box-shadow:0 0 0 1px rgba(60,38,24,.6)}
+.frame .post.r{left:auto;right:0}
+.board{display:block;height:15px;background-size:auto 100%;box-shadow:0 0 0 1px rgba(60,38,24,.6)}
+.frame .board{margin:0 -17px 14px;position:relative}
+.frame .board:last-child{margin-bottom:0}
+.under{position:absolute;isolation:isolate;display:flex;justify-content:center;align-items:flex-end;gap:5px;padding-bottom:4px}
+.under button{flex:none;position:relative;z-index:1}
+.under .tk{border-width:1.5px;border-top-width:3px}
+.under .more{height:44px;background:var(--paper);border-radius:10px;font-weight:700;font-size:14px}
+.px .under .more{border-radius:0;box-shadow:0 0 0 2px var(--ink)}
+.under .board{position:absolute;left:-3px;right:-3px;bottom:-9px;height:12px;box-shadow:0 0 0 1px rgba(60,38,24,.75),0 6px 6px rgba(50,30,15,.3)}
+.top .tankchip{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;gap:6px;padding:5px 10px;white-space:nowrap}
+.top .tankchip+.coin{margin-left:0}
+.tankchip i:not(.pict){width:19px;height:16px;border:2px solid var(--teal);border-top:0;border-radius:0 0 4px 4px;background:linear-gradient(transparent 28%,#9fd4d0 28%)}
+.px .tankchip i{border-radius:0}
+.leaving{position:absolute;inset:0;pointer-events:none}
+.between{position:absolute;top:0;bottom:0;background:#cfe6e2;border:solid #5f8f90;border-width:0 3px}
+.px .between{background:#2b6b7c;border-color:#1d3a48}
+.between i{position:absolute;inset:0 7px;background-size:100% auto}
+@media(max-width:340px){.top{gap:5px;padding-left:8px;padding-right:8px}.top .chip{padding-left:8px;padding-right:8px}.spare .tk>span{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.tk canvas.swim,.cell.pop .tk{animation:none}}
+
+/* 암컷 어항 */
+.choice.girlcard{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;text-align:left}.girlcard .grow{display:grid}.girlcard .pict{width:38px;height:38px}.girlpics{display:flex}.girlpics canvas{width:44px;height:33px;margin-left:-14px}.girlmood{gap:8px}.girlmood .pict{width:30px;height:30px}.fishcard.notyet .tank{opacity:.45}

@@ -1,0 +1,8 @@
+/* 도감 그림 */
+.art{width:100%}.art>span:not(.who){position:absolute;inset:0;display:grid;place-items:center;font:700 26px var(--title);color:#fffdf4;text-shadow:0 1px 3px #35575c}
+.px .art>span:not(.who){text-shadow:2px 2px 0 #123d4d}
+.stamp.has{padding:4px 4px 7px;display:flex;flex-direction:column;gap:5px;min-height:0;width:100%;place-items:stretch;justify-content:flex-start}
+.stamp.has .art{border-radius:9px}.px .stamp.has .art{border-radius:0}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.life .fishcard>span{font-size:14px}
+.sheet>.in>.art{aspect-ratio:auto!important;min-height:28vh}

@@ -1,0 +1,55 @@
+/* 베타 쇼 */
+.judge{position:absolute;transition:transform .22s ease-out;transform:translateY(14%)}
+.judge img{width:100%;height:100%;object-fit:contain;object-position:50% 0;display:block;pointer-events:none}
+.judge.up{transform:none}
+.gaze{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);display:none;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.2;padding:6px 10px;border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:0 1px 5px rgba(30,60,60,.3);z-index:2}
+.gaze.soon,.gaze.look,.gaze.talk{display:block}
+.gaze.look{background:var(--coral);color:var(--coral-ink)}
+.judge:first-child .gaze,.judge:nth-child(2) .gaze{left:62%}
+.judge:nth-child(4) .gaze{left:38%}
+.px .gaze{border-radius:0;box-shadow:0 0 0 2px var(--ink)}
+.showbox{position:absolute;left:16px;right:16px;top:75.5%;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:10px;max-height:190px}
+.showbox p{text-align:center;font-size:15px;line-height:1.35}
+.showbox .meter i{transition:none}
+.showbox .meter.low i{background:var(--coral)}
+.hold{touch-action:none;-webkit-touch-callout:none}
+.hold.on{filter:brightness(1.12);transform:translateY(2px)}
+.swatches{display:flex;gap:8px;align-items:stretch}
+.swatches .btn{flex:1.5;white-space:nowrap}
+.swatch{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;border-radius:12px;background:var(--paper)}
+.swatch i{width:30px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px rgba(40,40,40,.35)}
+.swatch[aria-pressed=true]{box-shadow:0 0 0 3px var(--coral)}
+.px .swatch,.px .swatch i{border-radius:0}
+.rib{flex:none;display:block}
+.showpick{display:flex;flex-direction:row;align-items:center;gap:12px;text-align:left}
+.showpick>span{flex:1;display:grid;gap:2px}
+.showcell{align-items:center;text-align:center}
+.showwin{display:flex;align-items:center;justify-content:center;gap:6px}
+.showwin .tank{flex:1;max-width:200px}
+.showtalk{display:grid;gap:8px;font-size:15px}
+.showtalk b{display:block;font-size:13px;color:var(--soft)}
+.showrow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--paper2)}
+.showrow.me{box-shadow:0 0 0 2px var(--coral)}
+.px .showrow{border-radius:0}
+.showrow .tank{width:74px;flex:none}.showrow .grow{flex:1;display:grid}.showrow small{color:var(--soft)}
+.showkinds{gap:6px;flex-wrap:nowrap;justify-content:center}.showkinds .chip{min-height:0;padding:5px 12px;font-size:14px}
+.showpep{margin-left:auto;display:flex;gap:4px}.showpep .pict{width:26px;height:26px}.showpep .no{opacity:.3;filter:grayscale(1)}
+.two2{flex-wrap:nowrap}.two2 .btn{flex:1}
+.showcard.grand{grid-column:1/-1;box-shadow:0 0 0 2.5px #e8b43c}
+.showrow .meter{display:block;margin-top:4px}
+.showown{justify-content:center;gap:14px}.showown span{display:flex;align-items:center;gap:4px;font-weight:700}
+.lineup{position:relative;height:104px;flex:none;width:min(100%,calc(var(--n)*96px));margin:0 auto}
+.seat{position:absolute;left:0;top:6px;width:calc(100%/var(--n));padding:0 3px;transition:transform .5s cubic-bezier(.3,1.3,.5,1);display:grid;gap:3px}
+.seat .tank{border-radius:10px;overflow:hidden;display:block}.seat.me .tank{box-shadow:0 0 0 3px var(--coral)}
+.seat .by{display:flex;align-items:center;justify-content:center;gap:4px}
+.pt{font-size:18px;font-variant-numeric:tabular-nums}
+.seat.first .pt{color:var(--coral)}
+.px .seat .tank{border-radius:0}
+.showbox .meter.thin{height:5px;min-height:0}
+.film{display:flex;gap:8px;justify-content:center}
+.shot{width:84px;height:70px;background:#fffdf6;border-radius:4px;box-shadow:0 1px 4px rgba(40,30,20,.35);padding:4px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.shot canvas{width:100%!important;height:46px!important;object-fit:contain;background:#cfe6e4}.shot .pict{width:14px;height:14px}
+.shot.on{animation:shot .25s ease-out}@keyframes shot{from{transform:scale(1.4) rotate(5deg)}}
+.oops{animation:oops .3s}@keyframes oops{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.seat{transition:none}.shot.on,.oops{animation:none}}
+@media (max-height:620px){.showbox{gap:6px;top:74.5%}.film{gap:6px}.shot{width:70px;height:48px;padding:3px}.shot canvas{height:28px!important}.shot .pict{width:11px;height:11px}.showbox .hold{min-height:40px;padding-block:4px}.lineup{height:88px}.seat .tank canvas{height:44px!important;object-fit:contain}}

@@ -1,0 +1,80 @@
+// 창, 알림, 아이콘 같은 화면 도구
+const $ = q => document.querySelector(q);
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null && v !== false) { if (k.startsWith('on')) e[k] = v; else if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else e.setAttribute(k, v === true ? '' : v); }
+  e.append(...kids.flat(3).filter(x => x != null && x !== false).map(x => typeof x === 'string' && tag !== 'textarea' ? won(x) : x)); if (/\b(tank|gulp|fishcard)\b/.test(e.className)) tagged(e); return e;
+}
+// 베타 그림(View.picture)이 바로 들어 있으면 이름과 암수를 붙인다
+function tagged(e) { const c = [...e.children].find(c => c.who); if (c && c.who.sex && !e.querySelector(':scope > .who')) e.append(nameTag(c.who)); return e; }
+// 글 속의 "40코인"을 코인 그림과 숫자로 바꾼다. 화면 읽기에는 "40코인"으로 남는다. "코인을"처럼 이어지는 말은 그대로 둔다
+const COIN = /(?: · )?(\d[\d,]*)코인(?![가-힣])/g;
+function won(t) {
+  COIN.lastIndex = 0; if (!COIN.test(t)) return t; const out = el('span', { class: 'wonline' }); let at = 0; COIN.lastIndex = 0;
+  for (let m; (m = COIN.exec(t)); at = COIN.lastIndex) { const a = t.slice(at, m.index); if (a) out.append(a); const w = document.createElement('span'), i = document.createElement('i'), h = document.createElement('span'); w.className = 'won'; h.className = 'vh'; h.textContent = '코인'; w.append(i, m[1], h); out.append(w); }
+  const z = t.slice(at); if (z) out.append(z); return out;
+}
+const ICON = {
+  check: 'M5 13l5 5 9-11', swap: 'M4 9h14l-4-4M20 15H6l4 4',
+  drop: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z', food: 'M5 9h14l-1.5 11h-11zM8 9V5h8v4M10 13h.01M14 13h.01M12 16h.01', mirror: 'M12 3a6 7 0 1 1 0 14 6 7 0 0 1 0-14zM12 17v4M9 21h6M9.5 8l3-2.5', heart: 'M12 20C5 15 3.5 11.5 3.5 8.7 3.5 4.5 9.5 3.5 12 8c2.5-4.5 8.5-3.5 8.5.7 0 2.8-1.5 6.3-8.5 11.3z',
+  book: 'M12 6c-2-1.6-5-2-8-1.6v14c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6v-14C17 4 14 4.400 12 6zM12 6v14', more: 'M5 12h.01M12 12h.01M19 12h.01', play: 'M4 12c3-5 9-6 13-2l3-3v10l-3-3c-4 4-10 3-13-2zM8 11h.01', x: 'M6 6l12 12M18 6L6 18', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', down: 'M5 9l7 7 7-7',
+  camera: 'M4 8h4l1.500-3h5L16 8h4v11H4zM12 10.500a3 3 0 1 1 0 6 3 3 0 0 1 0-6z', eye: 'M2.500 12c5-7.500 14-7.500 19 0-5 7.500-14 7.500-19 0zM12 9.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', town: 'M3 20V11l5-4 5 4v9M13 13h8v7M3 20h18M7 20v-4h2v4M16 16h2', moon: 'M19 14.500A8 8 0 1 1 9.500 5a6.500 6.500 0 0 0 9.500 9.500z', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01', pen: 'M5 19l1-4L16 5l3 3L9 18zM14 7l3 3', plant: 'M12 21V9M12 13C7 13 5 10 5 6c4 0 7 2 7 7zM12 11c0-4 2-6 6-7 1 5-2 7-6 7z', gear: 'M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2 2M16.400 16.400l2 2M5.600 18.400l2-2M16.400 7.600l2-2', map: 'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14',
+};
+function icon(n) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'icon'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', ICON[n]); s.append(p); return s; }
+// 그림 아이콘. 그림은 그림체를 따라 바뀐다(ui.css의 .pict)
+const pict = n => el('i', { class: 'pict p-' + n, 'aria-hidden': 'true' });
+const btn = (label, onclick, cls = '', ic) => el('button', { class: 'btn ' + cls, type: 'button', onclick: e => { Sound.tap(); onclick(e); } }, ic ? icon(ic) : null, label);
+// 받침에 맞는 조사
+const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+function toast(text, ms = 2600) {
+  if (typeof text === 'string') { const m = /^(\d[\d,]*)코인을 받았어요$/.exec(text); if (m) text = el('span', { class: 'tell' }, el('b', {}, `+${m[1]}코인`)); if (/^코인이 부족해요/.test(text)) { const c = $('#ui .coin'); if (c) { c.classList.remove('lack'); void c.offsetWidth; c.classList.add('lack'); } } }
+  const t = el('div', {}, text); above(); $('#toasts').append(t); while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove(); setTimeout(() => t.remove(), ms); }
+// 창 아래쪽의 표시. 더 내려볼 내용이 있을 때만 보이고, 누르면 그만큼 내려간다
+function below(box) {
+  let tall = 0; const cue = el('div', { class: 'below', 'aria-hidden': 'true' }, el('button', { type: 'button', tabindex: '-1', onclick: () => box.scrollBy({ top: box.clientHeight * .8, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }) }, icon('down')));
+  const see = () => { const h = box.scrollHeight; if (h > tall + 40) cue.classList.remove('seen'); tall = h; cue.classList.toggle('on', h - box.scrollTop - box.clientHeight > 24); };   // 처음에는 제자리를 차지해 단추를 가리지 않고, 한 번 내리면 옅은 그늘만 남는다
+  box.addEventListener('scroll', () => { if (box.scrollTop > 30) cue.classList.add('seen'); see(); }, { passive: true }); box.addEventListener('load', see, true);
+  new MutationObserver(see).observe(box, { childList: true, subtree: true, characterData: true }); new ResizeObserver(see).observe(box); return cue;
+}
+const sheets = [];
+function sheet(title, body, { full, foot, onclose, tabs, lock, ic, tap } = {}) {   // tap: 보기만 하는 창. 아무 데나 누르면 닫힌다
+  const back = document.activeElement, shade = full ? null : el('div', { class: 'shade', onclick: () => lock || close() }), box = el('div', { class: 'in' });
+  const s = el('section', { class: 'sheet' + (full ? ' full' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: '-1' }, el('header', {}, ic ? pict(ic) : null, el('h2', {}, title), lock ? null : el('button', { class: 'close', 'aria-label': '닫기', onclick: () => close() }, icon('x'))), tabs, box, below(box), foot ? el('footer', {}, foot) : null);
+  const fill = (...k) => { const y = box.scrollTop; box.replaceChildren(...k.flat(3).filter(x => x != null && x !== false)); box.scrollTop = y; above(); };
+  fill(body); const api = { box, fill, close, el: s }; function close() { if (!s.isConnected) return; Sound.close(); s.remove(); shade && shade.remove(); sheets.splice(sheets.indexOf(api), 1); live(); try { back && back.isConnected && back.focus({ preventScroll: true }); } catch (e) {} onclose && onclose(); }
+  if (tap) setTimeout(() => box.addEventListener('click', e => { if (!e.target.closest('button,input,summary,a')) close(); }), 350);   // 앞 창을 누르던 손가락에 바로 닫히지 않게
+  api.lock = lock; if (shade) $('#sheets').append(shade); $('#sheets').append(s); sheets.push(api); Sound.open(); live(); s.focus({ preventScroll: true }); return api;
+}
+const above = () => { const q = sheets.at(-1), y = q && !q.el.classList.contains('full') ? q.el.offsetTop : 0; $('#toasts').style.top = y ? (y < 58 ? y + 62 : y - 54) + 'px' : ''; };
+const live = () => { above(); setTimeout(above, 60); setTimeout(above, 350); if (window.stage) stage.paused = sheets.some(s => s.el.classList.contains('full')); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && sheets.length && !sheets[sheets.length - 1].lock) sheets[sheets.length - 1].close(); });
+function ask(title, text, yes, no = '아니요') { return new Promise(ok => { let v = false; const s = sheet(title, el('p', {}, text), { foot: [btn(no, () => s.close(), 'sub'), btn(yes, () => { v = true; s.close(); })], onclose: () => ok(v) }); }); }
+const tier = f => { const n = Genes.tier(f); return el('span', { class: 'tier t' + n }, Genes.TIERS[n]); };
+const nameOfFish = f => f.name || Core.breedName(f);
+const sexMark = f => el('i', { class: 'sx ' + f.sex, role: 'img', 'aria-label': f.sex === 'm' ? '수컷' : '암컷' }, f.sex === 'm' ? '♂' : '♀');
+const nameTag = f => el('span', { class: 'who' }, sexMark(f), f.name ? el('b', {}, f.name) : null);
+// 헤엄치는 베타를 따라다니는 이름표. 이름이 이미 화면에 적혀 있는 방과 어항에서는 숨긴다
+const Swimmers = (() => {
+  const T = {}; let n = 0, off = false;
+  function put(st, k, f, q, stage) {
+    let t = T[k]; if (!f || !f.sex) { if (t) t.e.style.display = 'none'; return; }
+    if (!t || t.f !== f || t.name !== f.name || !t.e.isConnected) { if (t) t.e.remove(); t = T[k] = { f, name: f.name, e: nameTag(f) }; t.e.classList.add('live'); st.box.append(t.e); }
+    const x = q.x - st.cam[0], y = q.y - st.cam[1] + View.extent(f, stage).dn * st.scaleOf() + 6; t.e.style.display = ''; t.e.style.transform = `translate(${Math.max(34, Math.min(st.w - 34, x)).toFixed(1)}px,${Math.max(8, Math.min(st.h - 28, y)).toFixed(1)}px) translateX(-50%)`;
+  }
+  function show(st) {
+    if (n++ % 12 === 0) off = !!st.glass || ['room', 'shop'].includes(window.place) || !!document.querySelector('#ui .name') && !(Girls.list().length > 1 && Girls.list().includes(st.f));
+    const o = st.other; put(st, 'me', off || st.hideMe ? null : st.f, st.me, st.stageOf); put(st, 'other', o && !st.glass && !o.shadow && (o.a == null || o.a > .5) ? o.f : null, o, 3);
+  }
+  return { show };
+})();
+// 등불에 보탬이 되는 아이에게 붙는 작은 등불
+const lampMark = () => el('span', { class: 'lampy', role: 'img', 'aria-label': '등불에 보탬이 돼요' }, pict('lantern'));
+// 짝이 되면 새 품종 카드가 나올 수 있는 아이
+const cardMark = () => el('span', { class: 'lampy cardy', role: 'img', 'aria-label': '새 품종 카드가 나올 수 있어요' }, pict('book'));
+// 몸도 지느러미도 깨끗한 한 색인 아이
+const oneMark = f => !f.family && Genes.oneColor(f) ? el('span', { class: 'tier one' }, '온몸 한 색') : null;
+function fishCard(f, { onclick, pressed, sub, stage: st, lamp } = {}) {
+  return el(onclick ? 'button' : 'div', { class: 'fishcard', type: onclick ? 'button' : null, 'aria-pressed': pressed == null ? null : String(pressed), onclick: onclick ? () => { Sound.tap(); onclick(f); } : null },
+    el('div', { class: 'tank' }, View.picture(f, 160, 118, { stage: st }), lamp ? lamp === true ? lampMark() : lamp : null), el('b', {}, nameOfFish(f)), sub === nameOfFish(f) ? null : el('span', { class: 'muted' }, sub || `${f.sex === 'm' ? '수컷' : '암컷'} · ${Core.TEMPERS[f.temper] || ''}`), f.family ? el('span', { class: 'tier' }, '우리 가족') : el('div', { class: 'tiers', style: 'display:flex;flex-wrap:wrap;gap:4px' }, tier(f), oneMark(f)));
+}
+const meter = (v, n) => el('div', { class: 'meter', role: 'img', 'aria-label': `${v} / ${n}` }, el('i', { style: `width:${Math.min(100, v / n * 100)}%` }));

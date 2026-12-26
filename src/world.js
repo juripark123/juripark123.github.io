@@ -1,0 +1,272 @@
+// 집 안, 걸어 다니는 마을, 가게 안, 진열대, 달력, 막이 바뀌는 순간
+const World = (() => {
+  const S = () => Core.S, TAU = Math.PI * 2;
+  let scene = null, walk = null, inside = null;
+  const person = id => VILLAGERS.find(v => v.id === id) || { id, name: '', lines: [], season: [] };
+  const look = () => ({ phase: S().slot, season: Core.season(), vitality: Core.vitality(), lanterns: S().lanterns.filter(Boolean).length, style: View.style });
+  // 배경을 화면에 맞춰 잘라 그린다. 마을은 mapdrop이 그린다
+  function backdrop(name) {
+    const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, px = View.style === 'px', w = Math.max(W, H * 390 / 844), h = w * 844 / 390, x = (W - w) / 2, y = (H - h) * (W > H * .72 && /^(goods|adopt|lab|tea)/.test(name) ? .34 : .5);   // 넓적한 화면에서는 가게 사람의 얼굴이 보이게 위쪽을 남긴다
+    const d = px ? 1 : Math.min(2, devicePixelRatio || 1), c = el('canvas', { width: Math.round(w * d), height: Math.round(h * d), style: `width:${w}px;height:${h}px;left:${x}px;top:${y}px` }), g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = !px;
+    Scenes.paint(g, name, w, h, look()); if (name === 'home') Nook.draw(g, w, h); scene = { name, art: name.replace(/2$/, ''), c, x, y, w, h, W, H }; box.replaceChildren(c); return scene;
+  }
+  const spot = n => { const [x, y, w, h] = Scenes.SPOTS[scene.name][n]; return { x: scene.x + x * scene.w, y: scene.y + y * scene.h, w: w * scene.w, h: h * scene.h }; };
+  const dark = () => ['', '', 'brightness(.92) sepia(.15)', 'brightness(.62) saturate(.85)'][S().slot];
+
+  // 주인공이 들어가는 작은 캔버스. draw는 그림이 아직 없으면 false
+  function heroBox(tall, off) {
+    const d = Math.min(2, devicePixelRatio || 1), w = Math.ceil(tall * 1.5), h = Math.ceil(tall * 1.32), c = el('canvas', { width: Math.round(w * d), height: Math.round(h * d), style: `width:${w}px;height:${h}px;left:0;top:0;pointer-events:none;filter:${dark()}` }), g = c.getContext('2d'), hero = Hero.create({ style: View.style, look: { ...(S().look || {}), ...(off ? { off } : {}) } });
+    let rest = 0, shown = false; return { c, hero, draw(dt, x, y, m) { hero.update(dt, m); c.style.transform = `translate3d(${Math.round((x - w / 2) * d) / d}px,${Math.round((y - h + 6) * d) / d}px,0)`; rest += dt; const lag = Games.slow, still = !(m && m.speed > .05); if (shown && rest < (lag ? still ? .075 : .045 : still ? .031 : 0)) return true; rest = 0; const e = lag && View.style !== 'px' ? Math.min(d, 1.2) : d, cw = Math.round(w * e); if (c.width !== cw) { c.width = cw; c.height = Math.round(h * e); } g.setTransform(e, 0, 0, e, 0, 0); g.clearRect(0, 0, w, h); return shown = hero.draw(g, w / 2, h - 6, tall); } };
+  }
+  // 집에서는 모자와 배낭을 벗고 어항을 들여다본다
+  function atHome() {
+    const me = heroBox(scene.h * .262, ['hat', 'pack']), sc = scene; $('#scene').append(me.c); let t = .8, on = false; me.hero.act('wave');
+    Games.run(me.c, dt => { if (scene !== sc || Games.busy || sheets.some(q => q.el.classList.contains('full'))) return; t -= dt; if (t < 0 && !(me.hero.doing() === 'wave')) { on = !on; me.hero.act(on ? 'peek' : null); t = on ? 6 + Math.random() * 5 : 2.5 + Math.random() * 3; } me.draw(dt, sc.x + sc.w * .165, sc.y + sc.h * .735, { face: 1 }); });
+  }
+
+  // ---------- 집 안 ----------
+  function stageAt(r, slow) {
+    stage.glass = stage.soft = 0; $('#app').classList.remove('tanked');
+    const b = $('#stage'); b.style.transition = slow ? 'all 1.7s cubic-bezier(.5,0,.2,1)' : ''; b.style.inset = 'auto'; Object.assign(b.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', pointerEvents: 'none' });
+  }
+  function stageFull() { const b = $('#stage'); b.style.cssText = ''; stage.glass = stage.soft = 0; $('#app').classList.remove('tanked'); }
+  function room(slow) {
+    leave(); window.place = 'room'; backdrop('home'); atHome(); Nook.air(); const t = spot('tank'), s = S(), f = Home.cur();
+    if (slow) Object.assign($('#stage').style, { inset: 'auto', left: 0, top: 0, width: scene.W + 'px', height: scene.H + 'px' }), $('#stage').offsetWidth;
+    $('#stage').style.visibility = ''; stage.on = {}; stage.foods = []; stage.other = null; stage.goal = null; stage.hungry = 0; stage.flaring = 0; stage.zoom = .62; stage.shade = ''; stage.rest = null; stage.wander = true; stage.home = null; stage.air = 0; stage.items = Core.tankFor(f).items; if (stage.f !== f) stage.put(f); stage.stageOf = 3; stageAt({ x: t.x + t.w * .02, y: t.y + t.h * .1, w: t.w * .96, h: t.h * .88 }, slow); stage.world(1, 1, g => Decorate.atHome(stage, g)); Sound.ambient('tank'); ui();
+  }
+  function label(r, text, fn, dot, low, k) { const l = Math.max(8, r.x), b = Math.min(r.y + r.h, scene.H - 88), edge = r.x < 24 ? 'flex-start' : r.x + r.w > scene.W - 24 ? 'flex-end' : 'center'; r = { x: l, y: r.y, w: Math.min(r.x + r.w, scene.W - 8) - l, h: Math.max(30, b - r.y) }; return el('button', { class: 'spot', style: `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;align-items:${low < 0 ? 'flex-start' : low ? 'flex-end' : 'center'};justify-content:${edge}`, 'aria-label': text, onclick: () => { Sound.tap(); k && Easy.learned('r' + k); fn(); } }, k ? Easy.sign(k, text, dot, 'r' + k) : el('span', {}, text, dot ? el('i', { class: 'dot' }) : null)); }
+  function ui(repaint) {
+    const box = $('#ui'), s = S(), p = window.place; if (p === 'tank') return Home.ui(); if (p === 'room' && stage.f !== Home.cur()) return room(); if (repaint) { if (p === 'room') return room(); if (p === 'village') return village(walk && walk.at); if (p === 'shop') return enter(inside); }
+    if (p === 'room') box.replaceChildren(...[Home.top(), (b => { b.querySelector('span').prepend(sexMark(Home.cur())); return b; })(label(spot('tank'), nameOfFish(Home.cur()), () => { stageFull(); Home.enter(); }, !Core.cared(), true)), s.cap > 1 ? Tanks.shelf({ x: scene.x + .336 * scene.w, y: scene.y + .618 * scene.h, w: .515 * scene.w, h: .074 * scene.h }) : null, label(spot('breed'), '교배', Home.breedOpen, 0, true, 'breed'), label(spot('fry'), '치어장', Home.breedOpen, s.opened || Core.stage() === 3, true, 'fry'), label(spot('book'), '도감', () => Book.open(), s.newStamp, true, 'book'), label(spot('desk'), '공부', () => Book.study(), 0, true, 'desk'), label(spot('calendar'), '달력', Home.dayOpen, 0, 0, 'calendar'), label(spot('door'), '마을로', () => village(), 0, -1, 'door'), Daily.strip(), Home.bar()].filter(Boolean));
+    if (p === 'room') { const st = box.querySelector('.today'), end = box.querySelector('.bar').offsetTop - 8; const head = st.childElementCount ? st.offsetTop + st.offsetHeight + 4 : box.querySelector('.top').offsetHeight + 8; for (const b of box.querySelectorAll('.spot')) { const y0 = b.offsetTop, y1 = Math.min(end, y0 + b.offsetHeight), y = Math.max(head, Math.min(y0, end - 44)); if (y !== y0 || y1 < y0 + b.offsetHeight) { b.style.top = y + 'px'; b.style.height = Math.max(44, y1 - y) + 'px'; } } const t = box.querySelector('.spot'), todo = box.querySelector('.today .todo:not(.bed)'), to = s.day > 3 ? null : !Core.cared() ? t : s.broods === 0 || (s.opened || Core.stage() === 3) && s.broods < 3 ? box.querySelector(`.spot[aria-label="${s.broods ? '치어장' : '교배'}"]`).firstChild : s.day < 3 && !s.today.trip || s.day === 1 && todo && s.slot < 3 ? todo : s.day === 1 && s.slot > 1 || s.slot > 2 ? box.querySelector('.todo.bed') || box.querySelector('.clock') : null; if (to) Easy.hand(to); }   // 아래 줄, 위 줄에 가리지 않게
+    if (p === 'village') box.replaceChildren(...[Home.top(), el('div', { class: 'tray' + (scene && scene.name === 'village' && !scene.sky && Daily.list().length > (s.slot > 2 ? 2 : 4) ? ' tight' : ''), style: 'bottom:calc(84px + env(safe-area-inset-bottom));justify-content:flex-end;align-items:center' }, scene && scene.sky ? null : Daily.strip(), Easy.lampBtn(), el('button', { onclick: questList }, pict('note'), el('b', {}, s.quests.length), el('small', { class: 'tag2' }, '부탁'))), scene && scene.sky ? Daily.strip() : null, Home.bar()].filter(Boolean));
+    if (p === 'shop') { shopUi(); if (s.day === 1 && s.gift) { const h = box.querySelector('.bar .p-home'); if (h) Easy.hand(h.parentNode); } }
+  }
+  const paint = ui; ui = r => { paint(r); if (['room', 'village'].includes(window.place)) { Easy.oneDot($('#app')); } else if (window.place === 'shop') $('#ui').querySelectorAll('.bar .dot').forEach(d => d.remove()); };
+  // 배경 그림이 뒤늦게 도착하면 지금 보이는 장면만 다시 그린다
+  function arrived(name, style) {
+    if (!scene || (scene.art || scene.name) !== name.replace(/2$/, '') || style !== View.style || !scene.c.isConnected) return;
+    if (window.place === 'trip') Trip.redraw(); else if (window.place === 'village') village(walk && walk.at); else if (['room', 'shop'].includes(window.place)) ui(true); Scenes.soft($('#scene'));
+  }
+  function leave() { walk = null; inside = null; $('#scene').replaceChildren(); $('#stage').style.transition = ''; }
+
+  // ---------- 마을 ----------
+  const DOORS = { home: '우리 집', stand: '진열대', adopt: '분양소', goods: '잡화점', plaza: '광장', lab: '연구실', empty: '빈 가게', gate: '마을 어귀' };
+  // 마을 전체가 한 장에 보이는 지도 둘. 긴 화면은 map, 짧은 화면은 square. 자리는 모두 그림에 대한 비율이다
+  // at: 가게마다 [누를 자리 x, y, 너비, 높이, 사람이 설 x, 발밑 y], town: 마을 가꾸기로 세우는 것의 [x, 발밑 y], jars: 진열대 유리병 [x, 바닥 y, 너비], lamps: 계절 등불
+  const MAPS = {
+    'village-map': { asp: 2752 / 1536, top: .075, foot: .93, jars: [[.17, .702, .066], [.245, .69, .066], [.32, .685, .06]], lamps: [[.36, .515], [.4, .595], [.655, .595], [.7, .515]],
+      at: { home: [.04, .08, .38, .2, .42, .288], adopt: [.65, .105, .35, .2, .7, .325], goods: [0, .305, .36, .18, .23, .482], plaza: [.36, .36, .34, .23, .5, .62], lab: [.76, .35, .24, .19, .72, .56], stand: [.11, .61, .24, .145, .4, .748], empty: [.7, .575, .3, .21, .66, .77], gate: [.53, .79, .25, .14, .64, .93] },
+      go: { home: [.33, .47], adopt: [.55, .8], goods: [.15, .28], plaza: [.4, .58], lab: [.67, .82], stand: [.32, .52], empty: [.54, .8], gate: [.58, .72] },
+      folk: { guest1: [.52, .625, .47, .57], guest2: [.23, .482, .17, .275], guest3: [.62, .77, .55, .72], guest4: [.76, .33, .6, .8], boat: [.39, .915], peddler: [.43, .625] },
+      town: { cart: [.34, .61], post: [.1, .3], tea: [.93, .8], fount: [.62, .635], statue: [.86, .335] } },
+    'village-square': { asp: 1, top: .09, foot: .88, jars: [[.165, .846, .058], [.215, .832, .058], [.263, .816, .054]], lamps: [[.405, .5], [.43, .6], [.58, .6], [.605, .5]],
+      at: { home: [.03, .095, .32, .235, .29, .33], adopt: [.4, .075, .3, .225, .55, .318], lab: [.76, .075, .17, .26, .73, .35], goods: [.06, .375, .28, .22, .32, .575], plaza: [.41, .335, .2, .27, .5, .665], empty: [.72, .39, .24, .21, .7, .615], stand: [.1, .685, .19, .19, .34, .865], gate: [.71, .695, .15, .18, .72, .885] },
+      go: { home: [.25, .39], adopt: [.42, .63], goods: [.25, .4], plaza: [.42, .55], lab: [.66, .78], stand: [.28, .37], empty: [.62, .77], gate: [.64, .8] },
+      folk: { guest1: [.51, .665, .47, .55], guest2: [.33, .575, .27, .39], guest3: [.68, .6, .63, .76], guest4: [.58, .318, .53, .62], boat: [.785, .89], peddler: [.64, .55] },
+      town: { cart: [.41, .645], post: [.235, .335], tea: [.88, .62], fount: [.6, .665], statue: [.62, .35] } } };
+  const PATH = .752, TOWN = { .652: 'cart', .1235: 'post', .8665: 'tea', .6: 'fount', .822: 'statue' };
+  function mapdrop(top, foot) {
+    const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, d = Math.min(2, devicePixelRatio || 1), id = Scenes.FLOW['village-map'].when() ? 'village-map' : 'village-square', M = MAPS[id];
+    // 지붕이 위 단추에 닿지 않고 어귀가 아래 단추에 가리지 않게. 모자라거나 남으면 세로로 조금만 줄이고 늘린다
+    foot -= 14; const full = W * M.asp, room = foot - top - 24, k = Math.max(.84, Math.min(1.12, room / ((M.foot - M.top) * full))), h = Math.round(full * k), y = Math.round(top + 24 - M.top * h + Math.max(0, room - (M.foot - M.top) * h) / 2);
+    const all = el('canvas', { width: Math.round(W * d), height: Math.round(h * d) }), a = all.getContext('2d'); a.imageSmoothingQuality = 'high'; Scenes.paint(a, id, all.width, all.height, look());
+    const c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), style: `width:${W}px;height:${H}px;left:0;top:0` }), g = c.getContext('2d'); g.scale(d, d);
+    if (y > 0) g.drawImage(all, 0, 0, all.width, 4, 0, 0, W, y + 1);                                     // 위쪽 빈 하늘
+    g.drawImage(all, 0, y, W, h); const end = y + h; if (end < H) { g.save(); g.translate(0, end * 2 - 1); g.scale(1, -1); g.drawImage(all, 0, y, W, h); g.restore(); }   // 아래는 풀밭을 거울처럼 잇는다
+    scene = { name: 'village', art: id, c, x: 0, y: 0, w: W, h: H, W, H, map: { ...M, y, h } }; bloom(g); box.replaceChildren(c); all.width = 0; return scene;
+  }
+  // 사람과 소품은 아직 긴 마을 그림의 가로 자리(0~1)로 말한다. 그것을 지도 위의 자리로 바꾼다. s와 h는 작은 사람에게 맞춘 옛 그림의 크기
+  function onMap(x, y) {
+    const { map: M, W } = scene, h = 250 * W / 390, s = h * 2.4, P = Scenes.SPOTS.village, mid = k => P[k][0] + P[k][2] / 2, own = M.town[TOWN[x]], k = Object.keys(DOORS).reduce((a, b) => Math.abs(mid(b) - x) < Math.abs(mid(a) - x) ? b : a), p = own || M.at[k].slice(4);
+    const X = p[0] * W, foot = Math.round(M.y + p[1] * M.h); return { x: X + (own ? 0 : (x - mid(k)) * s), y: foot + (y - PATH) * h, s, h, foot, lo: M.go[k][0] * W, hi: M.go[k][1] * W };
+  }
+  // 가게를 누를 자리
+  const plot = k => { const { map: M, W } = scene, [x, y, w, h, , f] = M.at[k]; return { x: x * W, y: M.y + y * M.h, w: w * W, foot: M.y + Math.max(y + h, Math.min(f, y + h + .03)) * M.h }; };
+  // 광장을 둘러싼 계절 등불 넷. 켠 것은 불빛이 돈다
+  const lampPic = {}; function lamps(g, lit) {
+    const { map: M, W } = scene, n = W * .062; M.lamps.forEach(([x, y], i) => { const key = `${View.style}-${lit[i] ? 'lantern' : 'lampoff'}`, im = lampPic[key] ||= Object.assign(new Image(), { src: `art/ui/${key}.webp` }); if (!im.naturalWidth) return; const X = x * W, Y = M.y + y * M.h;
+      if (lit[i]) { const r = n * 1.5, q = g.createRadialGradient(X, Y - n * .5, 0, X, Y - n * .5, r); q.addColorStop(0, 'rgba(255,214,120,.6)'); q.addColorStop(1, 'rgba(255,214,120,0)'); g.fillStyle = q; g.fillRect(X - r, Y - n * .5 - r, r * 2, r * 2); } g.drawImage(im, X - n / 2, Y - n, n, n * im.naturalHeight / im.naturalWidth); });
+  }
+  // 활기가 오르면 지도에 하나씩 늘어나는 장식. [그림, x, 발밑 y, 너비, 나타나는 활기 단계]. 자리는 그림에 대한 비율. bunting은 위쪽 끝이 y다
+  const BLOOM_AT = {
+    'village-map': [['pot', .355, .238, .05, 2], ['pot', .8, .292, .05, 2], ['pot', .27, .472, .055, 2], ['flowers', .55, .315, .08, 2], ['flowers', .14, .545, .08, 2], ['flowers', .6, .725, .08, 2],
+      ['barrel', .785, .552, .06, 3], ['barrel', .83, .768, .065, 3], ['flowers', .27, .8, .09, 3], ['flowers', .44, .715, .07, 3], ['flowers', .86, .415, .07, 3],
+      ['bunting', .165, .335, .27, 4], ['bunting', .85, .19, .26, 4], ['bench', .4, .66, .1, 4], ['koi', .47, .345, .07, 5], ['koi', .4, .83, .07, 5], ['boat', .075, .66, .13, 5], ['arch', .485, .705, .12, 5]],
+    'village-square': [['pot', .275, .295, .045, 2], ['pot', .49, .302, .045, 2], ['pot', .255, .578, .045, 2], ['flowers', .4, .318, .07, 2], ['flowers', .68, .335, .06, 2], ['flowers', .13, .645, .07, 2],
+      ['barrel', .84, .35, .05, 3], ['barrel', .76, .585, .05, 3], ['flowers', .565, .85, .07, 3], ['flowers', .44, .765, .06, 3], ['flowers', .35, .52, .06, 3],
+      ['bunting', .235, .46, .16, 4], ['bunting', .54, .2, .2, 4], ['bench', .43, .7, .085, 4], ['koi', .37, .335, .06, 5], ['koi', .66, .8, .06, 5], ['boat', .87, .665, .11, 5], ['arch', .61, .73, .1, 5]] };
+  // 배경 그림판에 한 번만 그려 둔다. 밤에는 dark()로 함께 어두워진다
+  const BLOOM = {"wc":{"pot":[0,0,91,100],"flowers":[93,0,100,68],"bunting":[195,0,200,133],"koi":[397,0,90,130],"barrel":[489,0,91,100],"bench":[582,0,100,94],"boat":[684,0,130,80],"arch":[816,0,110,130]},"px":{"pot":[0,0,23,25],"flowers":[25,0,25,17],"bunting":[52,0,50,33],"koi":[104,0,22,32],"barrel":[128,0,23,25],"bench":[153,0,25,23],"boat":[180,0,32,20],"arch":[214,0,27,32]}}, bloomPic = {}; function bloom(g) {
+    const { art, map: M, W } = scene, v = Core.vitality(), st = View.style; if (v < 2) return;
+    const im = bloomPic[st] ||= Object.assign(new Image(), { onload: () => { if (scene) World.arrived(scene.art, st); }, src: `art/flow/${st}-bloom.webp` }); if (!im.naturalWidth) return;
+    const cold = Core.season() === 3; g.save(); g.filter = dark() || 'none'; g.imageSmoothingEnabled = st !== 'px'; g.imageSmoothingQuality = 'high';
+    for (const [id, x, y, wide, need] of BLOOM_AT[art]) { if (v < need || cold && !['bunting', 'koi', 'boat', 'bench'].includes(id)) continue;   // 겨울에는 꽃이 쉰다
+      const [a, b, c, d] = BLOOM[st][id], w = wide * W, h = w * d / c * (id === 'bunting' ? .62 : 1); g.drawImage(im, a, b, c, d, x * W - w / 2, M.y + y * M.h - (id === 'bunting' ? 0 : h), w, h); }
+    g.restore();
+  }
+  function village(at) {
+    leave(); stageFull(); $('#stage').style.visibility = 'hidden'; window.place = 'village'; Sound.ambient('village'); stage.other = null; ui(); const head = $('#ui .top'), bar = $('#ui .bar'); mapdrop((head ? head.offsetTop + head.offsetHeight : 56) + 4, (bar ? bar.offsetTop : innerHeight - 78) - 46);
+    const signs = [], low = (head ? head.offsetTop + head.offsetHeight : 56) + 4, s = S(), P = Scenes.SPOTS.village, mid = k => onMap(P[k][0] + P[k][2] / 2, .5), fine = View.style === 'px' || Games.slow ? 1 : Math.min(2, devicePixelRatio || 1), act = el('canvas', { width: Math.round(scene.W * fine), height: Math.round(scene.H * fine), style: `width:${scene.W}px;height:${scene.H}px;filter:${dark()}` }), lay = el('div', { class: 'walk' }), size = m => m.h * .135;
+    at = DOORS[at] ? at : 'home'; const spot = mid(at), me = heroBox(size(spot)); $('#scene').append(act, me.c, lay); const W = walk = { at, hero: me.hero, face: 1 }, g = act.getContext('2d'); g.scale(fine, fine);
+    const folk = [['guest1', 'plaza', -.1], ['guest2', 'goods', .3], ['guest3', 'empty', -.2], ['guest4', 'adopt', .32]].slice(0, Math.min(4, Core.vitality() + s.lanterns.filter(Boolean).length)).map(([id, k, o], i) => ({ id, k, o, t: i * 2, dir: 1, step: 0 }));
+    folk.push({ id: 'boat', k: 'gate', o: -.55, still: 1, dir: -1, t: 0, step: 0 }); if (s.day % 7 === 0) folk.push({ id: 'peddler', k: 'plaza', o: .42, still: 1, dir: -1, t: 0, step: 0 });
+    const show = s.stand.map(x => x && Core.byId(x.id) && s.fish.includes(Core.byId(x.id)) ? View.snap(Core.byId(x.id), 60, 45) : null);
+    for (const [k, n] of Object.entries(DOORS)) { const m = plot(k), wide = m.w, left = m.x, dot = k === 'plaza' && (Fair.due() || Bond.news()) ? true : k === 'adopt' ? !s.gift || s.order && !s.order.done : k === 'gate' ? !s.today.trip : k === 'stand' ? Keep.can() && Keep.shown().length > 0 : k === 'empty' ? Town.waiting() : k === 'plaza' ? Contest.isDay(s.day) && !s.today.show : 0;
+      const b = el('button', { class: 'spot', style: `left:${left}px;top:${m.y}px;width:${wide}px;height:${m.foot - m.y}px;align-items:flex-start`, 'aria-label': k === 'empty' && Town.has('tea') ? '찻집' : k === 'stand' ? Keep.name() : n, onclick: () => { Sound.tap(); W.at = k; Easy.learned('v' + k); door(k); } }, Easy.sign(k === 'empty' && Town.has('tea') ? 'tea' : k, k === 'empty' && Town.has('tea') ? '찻집' : k === 'stand' ? Keep.name() : n, dot, 'v' + k)); lay.append(b); const t = b.firstChild, half = t.offsetWidth / 2, c = left + wide / 2, over = Math.max(0, 6 - (c - half)) - Math.max(0, c + half - (scene.W - 6)); let y1 = Math.max(m.y - 14, low); const x1 = c - half + over, x2 = x1 + half * 2, tall = t.offsetHeight; for (const q of signs) if (x1 < q[1] + 3 && x2 > q[0] - 3 && y1 < q[3] + 3 && y1 + tall > q[2] - 3) y1 = q[3] + 4;   // 이름표가 위 줄이나 서로에게 가리지 않게
+      signs.push([x1, x2, y1, y1 + tall]); t.style.transform = `translate(${over}px,${y1 - m.y}px)`; }
+    Across.sign(lay, scene, signs);
+    scene.sky = Math.min(...signs.map(q => q[2])) - low > 56; { const t = $('#ui .tray .today'); if (scene.sky && t) $('#ui .bar').before(t); else if (t) t.parentNode.classList.toggle('tight', t.childElementCount > (s.slot > 2 ? 2 : 4)); }
+    if (scene.sky) { const q = $('#ui .tray'), L = q ? [...q.children] : [], x0 = L.length ? Math.min(...L.map(e => e.offsetLeft)) + q.offsetLeft : 0; if (L.length && signs.some(v => v[3] > q.offsetTop && v[1] > x0)) q.style.justifyContent = 'flex-start'; }   // 아래 단추가 이름표를 덮으면 왼쪽으로
+    for (const f of folk) { const m0 = mid(f.k), [x, y, lo, hi] = scene.map.folk[f.id], m = f.m = { ...m0, foot: Math.round(scene.map.y + y * scene.map.h), lo: (lo ?? x) * scene.W, hi: (hi ?? x) * scene.W }; f.tall = size(m); f.x = f.home = x * scene.W; f.b = el('button', { class: 'spot', 'aria-label': josa(person(f.id).name, '과', '와') + ' 이야기하기', style: `width:36px;height:${f.tall}px;top:${m.foot - f.tall}px`, onclick: () => { Sound.tap(); f.stop = 1; me.hero.act('wave'); talk(f.id, f.id === 'peddler' ? [btn('물건 보기', peddler, 'sub')] : []); } }); lay.append(f.b); }
+    const finds = Daily.drops().map((d, i) => { const m = mid(d.k), n = Math.max(26, size(m) * .62), low1 = (bar ? bar.offsetTop : scene.H - 78) - 112, y = Math.min(m.foot - 34, low1), at = o => Math.max(m.lo + 6, Math.min(m.hi - 6, m.x + d.o * P[d.k][2] * m.s + o)), free = x => !signs.some(q => x + 21 > q[0] && x - 21 < q[1] && y + 44 > q[2] && y < q[3]), x = [0, 24, -24, 48, -48, 72, -72, 96, -96, 130, -130, 170, -170].map(at).find(free) ?? at(0),   /* 가게 이름표를 가리지 않는 가까운 자리 */ c = Daily.icon(d.id, n); c.style.cssText += ';position:absolute;left:50%;bottom:4px;transform:translateX(-50%);filter:drop-shadow(0 0 5px #fff3b0) drop-shadow(0 2px 1px rgba(40,40,30,.45))'; const b = el('button', { class: 'spot find', 'aria-label': '줍기', style: `width:46px;height:46px;left:${x - 23}px;top:${y}px`, onclick: () => { const t = Daily.take(d); W.hero.act('joy'); b.replaceChildren(el('b', { class: 'gain' }, t)); b.style.pointerEvents = 'none'; setTimeout(() => b.remove(), 900); if (d.id === 'coin') { const q = $('#ui .coin'); if (q) q.lastChild.textContent = s.coin.toLocaleString(); } } }, c); return b; }); lay.append(...finds); Easy.oneDot($('#app'));
+    setTimeout(() => { if (walk === W && !sheets.length) Vital.check(); }, 900);
+    let T = 0; Games.run(act, dt => {
+      if (walk !== W || sheets.some(q => q.el.classList.contains('full'))) return; g.clearRect(0, 0, scene.W, scene.H); g.imageSmoothingEnabled = View.style !== 'px';
+      show.forEach((c, i) => { if (c) { const [x, y, w] = scene.map.jars[i]; jar(g, c, Math.round(x * scene.W), Math.round(scene.map.y + y * scene.map.h), w * scene.W); } });
+      T += dt; lamps(g, s.lanterns); { const q = i => [scene.map.lamps[i][0] * scene.W, scene.map.y + scene.map.lamps[i][1] * scene.map.h - scene.W * .062]; const a = q(0), b = q(3); Parade.string(g, a, b, Math.min(scene.W * .036, (b[0] - a[0]) * .115), T); } Town.draw(g, onMap, scene.W, scene.H, dt, T);
+      for (const f of folk) { if (!f.still && !f.stop) { f.t -= dt; if (f.t < 0) { f.t = 2 + Math.random() * 5; f.go = Math.random() < .55 ? Math.max(f.m.lo, Math.min(f.m.hi, f.home + (Math.random() - .5) * 60)) : null; } if (f.go != null) { const d = f.go - f.x; if (Math.abs(d) < 2) { f.go = null; f.step = 0; } else { f.dir = Math.sign(d); f.x += f.dir * 18 * dt; f.step += dt * 6; } } } f.b.style.left = f.x - 18 + 'px'; put(g, f.id, f.x, f.m.foot + 2, f.tall, f.step, f.dir); }
+      const x = Math.max(spot.lo + 16, spot.x - P[at][2] * spot.s * .2); if (!me.draw(dt, x, spot.foot + 5, { speed: 0, face: 1 })) put(g, 'hero', x, spot.foot + 5, size(spot), 0, 1);
+      Weather.draw(g, scene.W, scene.H, dt);
+    });
+  }
+  // 진열대의 유리병. x는 가운데, y는 바닥
+  function jar(g, c, x, y, w) {
+    const px = View.style === 'px', h = Math.round(w * .92), l = Math.round(x - w / 2), t = Math.round(y - h); w = Math.round(w); g.save(); g.beginPath(); if (px) g.rect(l, t, w, h); else g.roundRect ? g.roundRect(l, t, w, h, w * .22) : g.rect(l, t, w, h);
+    g.fillStyle = px ? '#bfe3df' : 'rgba(228,243,239,.93)'; g.fill(); g.drawImage(c, l + w * .04, t + h * .2, w * .92, w * .69); g.lineWidth = px ? 2 : 1.4; g.strokeStyle = px ? '#22303f' : '#5d5146'; g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(Math.round(l + w * .12), Math.round(t + h * .14), px ? 3 : 2, Math.round(h * .3)); g.restore();
+  }
+  function put(g, id, x, y, h, step, face) { const im = full(id); if (!im && coming(id, true)) return; g.save(); g.translate(x, y); if (im) g.globalAlpha = Math.min(1, (performance.now() - im.at) / 250);   // 그림이 오는 중이면 비워 두고, 오면 서서히 나타난다
+    if (!im) Scenes.person(g, id, h, { step, face, style: View.style });
+    else { const H = h * im.naturalHeight / 480, w = H * im.naturalWidth / im.naturalHeight, st = step || 0; g.rotate(Math.sin(st) * .025); if (face === -1) g.scale(-1, 1); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, -w / 2, -H - Math.abs(Math.sin(st)) * h * .025, w, H); }
+    g.restore(); }
+  function door(k) {
+    if (k === 'home') return room(); if (k === 'stand') return stand(); if (k === 'plaza') return plaza(); if (k === 'gate') return Trip.start();
+    if (k === 'empty') return Town.has('tea') ? Town.tea() : Town.empty(); enter(k);
+  }
+  // 사람 얼굴과 말 한 줄
+  function portrait(id, t) {
+    const c = el('canvas', { width: 180, height: 200, style: 'width:90px;height:100px;flex:none' }); Scenes.late(c, g => { const im = face(id); if (!im && coming(id)) { Scenes.miss++; return; } if (im) { const w = im.naturalWidth; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, w / .9, 0, 0, 180, 200); return; } const fu = full(id); if (!fu && coming(id, true)) { Scenes.miss++; return; } if (fu) { const h = 192, w = h * fu.naturalWidth / fu.naturalHeight; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(fu, 90 - w / 2, 4, w, h); return; } g.imageSmoothingEnabled = false; g.translate(90, 192); try { Scenes.person(g, id, 165, { style: View.style }); } catch (e) {} });
+    return el('div', { class: 'row', style: 'flex-wrap:nowrap' }, c, el('p', { class: 'grow' }, t));
+  }
+  // 말을 건다. 처음 만났는지, 등불, 밤, 계절에 따라 다른 말을 한다
+  function talk(id, extra = [], line) {
+    const s = S(), v = person(id), met = s.friend['met' + id]; let t = line; if (!t) { if (!met && Core.year() < 2) t = v.first; else { const n = (s.friend['n' + id] = (s.friend['n' + id] || 0) + 1), lit = s.lanterns.some(Boolean); t = s.slot === 3 && n % 3 === 0 ? v.night : lit && n % 5 === 0 ? v.lantern : n % 4 === 0 ? v.season[Core.season()] : v.lines[(n * 3 + s.day) % v.lines.length]; } } s.friend['met' + id] = 1; Core.save();
+    const q = s.quests.map(x => QUESTS.find(y => y.id === x)).filter(x => x && x.who === id); if (q.length && !line && met) t = q[0].ask; const p = sheet(v.name, [portrait(id, t), Birthday.row(id, () => p.close()), q.map(x => questCard(x, () => p.close(), 1)), extra, Bond.row(id, () => p.close(), line => talk(id, [], line))]); return p;
+  }
+  // 사람 그림(art/flow/people). 있으면 쓰고, 없거나 아직 안 왔으면 코드로 그린 사람이 나온다
+  const DRAWN = ['granny', 'bro', 'sis', 'doctor', 'boat', 'peddler'], FULL = ['hero', 'boat', 'peddler', 'granny', 'doctor', 'bro', 'sis', 'guest1', 'guest2', 'guest3', 'guest4'], faces = {};
+  const LOOKS = { guest1: 'guest3', guest2: 'guest4', guest3: 'guest1', guest4: 'guest2' };   // 그림 번호와 주민 번호가 다르다
+  const full = (id, late) => FULL.includes(id) ? art((LOOKS[id] || id) + '-full', late) : null;
+  const face = (id, late) => DRAWN.includes(id) ? art(id, late) : null;
+  function art(id, late) {
+    const key = View.style + '-' + id, f = faces[key]; if (f) { if (f.ok) return f.im; if (late && !f.bad) f.wait.push(late); return null; }
+    const im = new Image(), n = faces[key] = { im, ok: false, wait: [late] }; const end = () => { n.wait.splice(0).forEach(w => w && w()); Scenes.arrive(); }; n.end = new Promise(ok => { im.onload = () => { n.ok = true; im.at = performance.now(); end(); ok(); }; im.onerror = () => { n.bad = 1; setTimeout(() => { delete faces[key]; }, 20000); end(); ok(); }; }); im.src = `art/flow/people/${key}.webp`; return null;
+  }
+  // 그림이 오는 중인가. 못 받았거나 원래 그림이 없는 사람만 코드로 그린다
+  const coming = (id, whole) => { if (!(whole ? FULL : DRAWN).includes(id)) return false; const n = faces[View.style + '-' + (whole ? (LOOKS[id] || id) + '-full' : id)]; return !n || !n.ok && !n.bad; };
+  // 첫 화면이 뜬 뒤 장식과 사람 그림을 한 장씩 뒤에서 받아 둔다. 그림체가 바뀌면 그만둔다
+  async function ahead() {
+    const st = View.style; Decorate.sheetOf(st); for (const id of [...DRAWN, ...FULL.map(k => (LOOKS[k] || k) + '-full')]) { if (View.style !== st) return; art(id); const n = faces[st + '-' + id]; if (n) await n.end; }
+  }
+  // ---------- 부탁 ----------
+  const ready = q => Core.canDo(q), MOOD = { calm: '느긋한', curious: '호기심 많은', shy: '새침한', brave: '용감한', glut: '먹보' };
+  const needOf = q => q.need.mix ? q.need.mix.map(([k, n]) => `${ITEMS.find(i => i.id === k).name} ${n}개`).join(', ') : q.need.play ? '오늘 베타와 놀기' : q.need.look ? `${See.HUES[q.need.look[1]][0]} 베타` : q.need.temper ? `${MOOD[q.need.temper]} 베타` : q.need.bond ? '친한 베타' : q.need.born ? '집에서 태어난 베타' : q.need.item ? `${ITEMS.find(i => i.id === q.need.item).name} ${q.need.n}개 (${S().mats[q.need.item] || 0}개 있어요)` : fishNeed(q.need.fish);
+  const fishNeed = need => Object.entries(need).map(([k, v]) => `${Genes.LOCI[k].label}: ${[].concat(v).map(x => Genes.seen(k, x)).join(' 또는 ')}`).join(', ');
+  function questCard(q, after, bare) {
+    const s = S(), v = person(q.who), okItem = !Core.isShow(q) && Core.canDo(q), fish = Core.isShow(q) ? s.fish.filter(f => Core.wanted(f, q)) : [], word = (pic, t) => el('span', { class: 'wantword' }, pic, el('b', {}, t));
+    const fin = f => { const c = Core.doQuest(q.id, f); if (!c) return toast('마지막 두 마리는 곁에 두어요'); after && after(); const t = Core.thank(q.who); Sound.coin(); s.today.thanks = (s.today.thanks || 0) + 1; Core.save(); if (s.today.thanks > 1 && !t.decor) { toast(`${q.thanks} +${c}`, 3600); if (walk && walk.hero) walk.hero.act('joy'); lit(Core.checkGoals()).then(() => ui()); return; } const z = sheet(v.name, [portrait(q.who, q.thanks), t.card ? el('b', { class: 'row', style: 'justify-content:center' }, pict('coin'), `+${c}`) : el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${c}`), t.decor ? Easy.loot(Easy.decor(t.decor, 56), Core.decorOf(t.decor).name, '+1', 1) : null), t.card ? Easy.wish(t.card) : null], { tap: 1, onclose: () => { if (walk && walk.hero) walk.hero.act('joy'); lit(Core.checkGoals()).then(() => ui()); } }); BookArt.watch(z.box); };
+    const face = portrait(q.who, '').firstChild, want = q.need.mix ? el('span', { class: 'mixes' }, q.need.mix.map(([k, n]) => el('span', { class: 'fchip' }, pic(k, 34, 'item'), el('b', {}, `${Math.min(s.mats[k] || 0, n)}/${n}`)))) : q.need.play ? word(pict('play'), '베타와 놀고 오기') : q.need.look ? word(See.dot(q.need.look[1]), `${See.PART[q.need.look[0]]}에 ${See.HUES[q.need.look[1]][1]}`) : q.need.temper ? word(pict('talk'), `${MOOD[q.need.temper]} 아이`) : q.need.bond ? word(pict('star'), '친한 아이') : q.need.born ? word(pict('fry'), '우리 집 새끼') : q.need.item ? el('span', { class: 'fchip' }, pic(q.need.item, 48, 'item'), el('b', {}, el('small', { style: 'display:block;font-weight:400;font-size:14px' }, ITEMS.find(i => i.id === q.need.item).name), `${Math.min(s.mats[q.need.item] || 0, q.need.n)}/${q.need.n}`)) : el('div', {}, Easy.wants(q.need.fish), el('b', { style: 'display:block;font-size:14px;text-align:center' }, q.sell ? '사 갈게요' : '보여 주세요'));
+    setTimeout(() => { const v = card.closest('.in'); v && BookArt.watch(v); });
+    const card = el('div', { class: 'note ask' + (bare ? ' bare' : '') }, bare ? null : el('button', { type: 'button', class: 'asker', 'aria-label': `${v.name}. ${q.ask}`, onclick: () => { Sound.tap(); talk(q.who, [], q.ask); } }, face), el('div', { class: 'what', 'aria-label': needOf(q) }, want), el('div', { class: 'acts' }, el('span', {}, `${Core.questPay(q)}코인`), !okItem && !fish.length && !s.today.swap && after ? el('button', { type: 'button', class: 'mini', 'aria-label': '다른 부탁으로 바꾸기', onclick: () => { const id = Core.swapQuest(q.id); if (!id) return toast('지금은 바꿀 부탁이 없어요'); Sound.pop(); after(); questList(); } }, pict('restart')) : null, okItem ? btn(q.need.play ? '이야기하기' : '주기', () => fin()) : fish.length && !q.sell ? btn('보여 주기', () => fish.length === 1 ? fin(fish[0]) : pickFish('누구를 보여 줄까요', fish, f => fin(f))) : fish.length ? btn('팔기', () => pickFish('누구를 보낼까요', fish, async f => { if (await ask('보내 줄까요?', `${josa(nameOfFish(f), '은', '는')} 먼 마을의 새집으로 가요.`, '보내기')) fin(f); })) : null)); return card;
+  }
+  function askOne(q) { const p = sheet(`${person(q.who).name}의 부탁`, [portrait(q.who, q.ask), questCard(q, () => p.close(), 1)], { ic: 'note' }); BookArt.watch(p.box); }   // 부탁 하나만. 선물과 사연은 여기 섞지 않는다
+  const questList = () => { const s = S(), L = s.quests.map(x => QUESTS.find(y => y.id === x)).filter(Boolean), p = sheet('주민들의 부탁', [L.length ? L.map(q => questCard(q, () => p.close())) : el('p', {}, '내일 또 와요')], { ic: 'note' }); };
+  function pickFish(title, list, fn, sub, lamp) {
+    const all = new Map(), p = sheet(title, [], { full: true }), sift = list.length > Sift.MANY ? Sift.make(list, () => draw()) : null, card = f => all.get(f) || (all.set(f, fishCard(f, { lamp: lamp && lamp(f), sub: sub ? sub(f) : list.length > 6 ? nameOfFish(f) : Core.breedName(f), onclick: () => { p.close(); fn(f); } })), all.get(f));
+    function draw() { const L = sift ? list.filter(sift.pass) : list; p.fill(sift ? sift.el : null, L.length ? el('div', { class: 'two' + (list.length > 6 ? ' many' : '') }, L.map(card)) : el('p', { class: sift ? 'center' : '' }, sift ? '이런 아이는 없어요' : '알맞은 베타가 없어요.')); }
+    draw();
+  }
+
+  // ---------- 가게 안 ----------
+  const KEEPER = { adopt: ['granny'], goods: ['bro', 'sis'], lab: ['doctor'] };
+  const SINK = { granny: .27, bro: .31, sis: .29, doctor: .29 };   // 그림 키 가운데 계산대 뒤에 가려지는 몫
+  function enter(k) {
+    leave(); window.place = 'shop'; Sound.ambient('shop'); inside = k; stageFull(); $('#stage').style.visibility = 'hidden'; backdrop(k); const r = spot('who'), fine = Math.min(3, devicePixelRatio || 1), c = el('canvas', { width: Math.round(scene.W * fine), height: Math.round(scene.H * fine), style: `width:${scene.W}px;height:${scene.H}px` }), g = c.getContext('2d'), bot = r.y + r.h; g.scale(fine, fine); g.beginPath(); g.rect(0, 0, scene.W, bot); g.clip(); $('#scene').append(c); const ids = KEEPER[k]; const st = View.style, draw = () => { if (View.style !== st) return; g.clearRect(0, 0, scene.W, scene.H); ids.forEach((id, i) => { const im = face(id, () => c.isConnected && draw()), two = ids.length > 1, x = r.x + r.w * (two ? .22 + i * .56 : .5); if (!im) return coming(id) || put(g, id, x, bot + scene.h * .055, scene.h * .28, 0, i ? -1 : 1); g.globalAlpha = 1; if (!im.met) { im.met = 1; if (performance.now() - im.at < 80) Scenes.soft(c); } const h = scene.h * (two ? .33 : .37) * (id === 'sis' ? .96 : 1), w = h * im.naturalWidth / im.naturalHeight; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, x - w / 2, bot - h * (1 - (SINK[id] || 0)), w, h); }); }; if (S().slot > 1) c.style.filter = 'brightness(.93) sepia(.14)'; draw(); ui(); lodger(k);
+  }
+  // 생일에 선물한 베타가 계산대 위 어항에서 산다
+  function lodger(k) {
+    const L = Birthday.inShop(k); if (!L.length) return; const r = spot('counter'), low = scene.H < 640, w = Math.min(low ? 124 : 176, scene.W * .43), h = Math.round(w * .84), px = View.style === 'px';
+    L.forEach((id, i) => { const f = Birthday.at(id).f, left = L.length > 1 && !i ? 10 : scene.W - w - 10, top = low ? 66 : r.y + r.h * .3 - h - 10, box = el('button', { class: 'lodge', 'aria-label': f.name || '선물한 베타', style: `left:${left}px;top:${top}px;width:${w}px;height:${h}px`, onclick: () => { Sound.love(); talk(id); } }, el('span', {}, sexMark(f), f.name || '선물한 베타')); $('#scene').append(box);
+      if (i === (S().day % L.length)) { $('#stage').style.visibility = ''; stage.on = {}; stage.foods = []; stage.other = null; stage.goal = null; stage.hungry = 0; stage.flaring = 0; stage.zoom = .62; stage.shade = ''; stage.rest = null; stage.wander = true; stage.home = null; stage.air = 0; stage.items = Birthday.DRESS[id].items; stage.put(f); stage.stageOf = 3; stageAt({ x: left, y: top, w, h }); stage.glass = 2; stage.world(1, 1); } else { box.prepend(Tanks.tile(Birthday.tank(id), Math.round(w), h)); } });
+  }
+  function shopUi() {
+    const s = S(), k = inside, b = (n, fn, dot) => { const r = Easy.SHORT.find(x => x[0] === n) || [n, 'star', n]; return el('button', { 'aria-label': n, onclick: () => { Sound.tap(); fn(); } }, pict(r[1]), r[2], dot ? el('i', { class: 'dot' }) : null); }, who = KEEPER[k][s.day % KEEPER[k].length];
+    const acts = { adopt: [b('분양하기', () => pickFish('누구를 보낼까요', s.fish.filter(f => !f.family), async f => { if (await ask('떠나보낼까요?', `${josa(nameOfFish(f), '은', '는')} ${Core.price(f)}코인에 좋은 집으로 가요. ${Core.priceNote(f)}`, '보내기')) { const c = Core.adopt(f); if (!c) return toast('마지막 두 마리는 곁에 두어요'); Sound.coin(); toast(`${c}코인을 받았어요`); ui(); } }, f => `${Core.price(f)}코인`)), !s.gift ? b('새 식구 맞이하기', newcomer, true) : null, b('상인의 주문', order, s.order && !s.order.done)], goods: [b('돌봄 용품', HealthView.shop), b('먹이와 영양제', FeedUI.shop), b('장식 사기', () => shop(false)), b('장식 만들기', () => shop(true)), b('남는 물건 팔기', Rare.sell), b('어항과 축양장', Home.listOpen)], lab: [b('유전자 검사', () => pickFish('누구를 검사할까요', s.fish, f => Home.detail(f, 'gene'), f => { const n = Genes.KEYS.filter(k => !Core.knows(f, k)).length; return n ? `모르는 곳 ${n}` : el('span', { class: 'row' }, icon('check'), '다 알아요'); })), b('공부하기', () => Book.study()), b('야생 기록', GeneMap.wild)] }[k];
+    $('#ui').replaceChildren(Home.top(), el('div', { class: 'tray shop', style: 'bottom:calc(92px + env(safe-area-inset-bottom))' }, acts, b('이야기하기', () => talk(who)), b('나가기', () => village(k))), Home.bar());
+  }
+  function newcomer() {
+    const r = Core.gift(); if (!r) return; if (typeof r === 'string') return toast(r + '. 어항을 하나 비우거나 사고 나서 분양소로 오면 맞이할 수 있어요', 5000); Sound.good(); const was = r.f.name = r.f.name || Core.freshName();
+    const her = portrait('granny', '').firstChild, p = sheet('할머니가 보내 준 아이', [el('div', { class: 'tank pop' }, View.picture(r.f, 330, innerHeight < 640 ? 135 : 230)),
+      el('label', { class: 'field' }, '이름을 지어 주세요', el('input', { type: 'text', maxlength: 8, value: r.f.name, 'aria-label': '이름', oninput: e => { r.f.name = e.target.value.trim() || was; } })),
+      el('div', { class: 'fromher' }, el('div', { class: 'her' }, her, '잘 부탁한다'), Easy.chip('tail', Genes.traits(r.f).tail), r.tank ? Easy.loot('tank', '어항도 하나', '+1', 3) : null),
+      S().lanterns[0] ? null : el('div', { class: 'note goalbox side' }, pict('lantern'), Easy.vh('봄 등불'), el('div', {}, Easy.goalArt(0)))], { onclose: () => { const s = S(); Core.save(); s.cur = Math.max(0, s.fish.indexOf(r.f)); Home.enter(); room(); Book.got(r.got); } }); BookArt.watch(p.box);   // 새 식구가 있는 집으로 간다
+  }
+  function order() {
+    const s = S(), o = s.order; if (!o || o.done) return sheet('떠돌이 상인의 주문', el('p', {}, o ? '오늘 주문을 마쳤어요. 고마워요.' : '오늘은 주문이 없어요.')); const L = s.fish.filter(f => !f.family && Core.fits(f, o));
+    const p = sheet('떠돌이 상인의 주문', [el('div', { class: 'note deal' }, el('div', { class: 'trait' }, Easy.trait(o.k, o.id), el('span', { class: 'nm' }, o.text), See.PART[o.k] ? See.dot(o.id) : null), el('div', { class: 'center' }, el('b', { class: 'won' }, pict('coin'), '× 2'), Easy.vh(`${o.text} 베타를 찾아요. 분양가의 두 배를 받아요`), el('p', { class: 'muted' }, '오늘까지'))), L.length ? el('div', { class: 'two' }, L.map(f => fishCard(f, { sub: el('span', { style: 'display:grid;justify-items:center;gap:2px' }, See.PART[o.k] ? See.dots(f, o.k, o.id) : null, `${Core.price(f) * 2}코인`), onclick: async () => { if (!await ask('보내 줄까요?', `${josa(nameOfFish(f), '을', '를')} 기다리던 집으로 보내요.`, '보내기')) return; const c = Core.fillOrder(f); if (!c) return toast('마지막 두 마리는 곁에 두어요'); p.close(); Sound.coin(); toast(`${c}코인을 받았어요`); ui(); } }))) : el('p', { class: 'muted center' }, '아직 알맞은 베타가 없어요')]); BookArt.watch(p.box);
+  }
+  const pic = (id, n = 76, kind = 'decor', now) => { const c = el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px` }); return Scenes.late(c, g => { g.scale(2, 2); g.imageSmoothingEnabled = View.style !== 'px'; g.translate(n / 2, kind === 'item' ? n / 2 : n * .92); try { Scenes[kind](g, id, n * .72, { style: View.style, now }); } catch (e) {} }); };   // now: 놀이의 바위처럼 꼭 보여야 하는 것은 기다리지 않는다
+  function shop(make) {
+    const s = S(), can = d => make ? Object.entries(d.craft).every(([k, n]) => (s.mats[k] || 0) >= n) : s.coin >= d.price, L = DECOR.filter(d => make ? d.craft : d.price).map((d, i) => [d, i, can(d) ? 0 : 1]).sort((a, b) => a[2] - b[2] || a[1] - b[1]).map(x => x[0]);
+    const p = sheet(make ? '장식 만들기' : '장식 사기', [], { full: true }), draw = () => p.fill(el('div', { class: 'two' }, L.map(d => { const ok = can(d); return el('div', { class: 'fishcard good' + (ok ? '' : ' far'), 'aria-label': `${d.name}. ${d.text}` }, Easy.decor(d.id, 76), el('b', {}, d.name, s.decor[d.id] ? el('small', {}, ` ×${s.decor[d.id]}`) : null),
+      make ? el('div', { class: 'stuff' }, Object.entries(d.craft).map(([k, n]) => { const it = ITEMS.find(i => i.id === k), have = s.mats[k] || 0; return el('span', { class: have >= n ? 'ok' : '', role: 'img', 'aria-label': `${it.name} ${have}/${n}` }, pic(k, 34, 'item'), el('b', {}, `${Math.min(have, n)}/${n}`)); })) : null,
+      btn(make ? '만들기' : `${d.price}코인`, () => { if (!can(d)) return toast(make ? '재료가 모자라요' : '코인이 부족해요'); if (make) for (const [k, n] of Object.entries(d.craft)) Core.give(k, -n); else s.coin -= d.price; s.decor[d.id] = (s.decor[d.id] || 0) + 1; if (make) s.vital += 2; Core.save(); Sound.good(); toast(`${josa(d.name, '이', '가')} 생겼어요`); draw(); ui(); }, ok && make ? '' : 'sub')); }))); draw();
+  }
+  const peddler = () => Rare.open();
+
+  // ---------- 진열대 ----------
+  function stand() {
+    const s = S(), p = sheet('집 앞 진열대', [], { full: true, onclose: () => { if (quiet) return; lit(Core.checkGoals()).then(() => window.place === 'village' && village(walk && walk.at)); } });
+    let quiet = 0; const put = i => pickFish('누구를 놓을까요', s.fish.filter(y => !s.stand.some(z => z && z.id === y.id)), y => { s.stand[i] = { id: y.id, sell: 0 }; Core.save(); Sound.pop(); draw(); });
+    // 봄 등불을 켤 차례면 얼마나 찼는지 보여 주고, 더 나은 자리가 있으면 한 번에 놓는다
+    // 등불과 상관없을 때는 빈자리를 귀한 아이부터 채운다
+    const fillRow = () => { const L = s.fish.filter(f => !f.family && !s.stand.some(x => x && x.id === f.id)).sort((a, b) => Genes.tier(b) - Genes.tier(a) || Core.stars(b) - Core.stars(a)); return L.length && s.stand.some(x => !x || !s.fish.some(f => f.id === x.id)) ? btn('빈자리 채우기', () => { s.stand = s.stand.map(x => x && s.fish.some(f => f.id === x.id) ? x : L.length ? { id: L.shift().id, sell: 0 } : null); Core.save(); Sound.good(); draw(); }, 'sub wide') : null; };
+    const lampRow = () => { if (Core.lampNow() !== 0) return fillRow(); const g = Core.GOALS[0], n = Math.min(g.at(), g.n), b = Core.bestStand(s.fish); return el('div', { class: 'note goalbox' }, el('div', { class: 'row', role: 'img', 'aria-label': `${g.name} ${n} / ${g.n}` }, pict(n ? 'lantern' : 'lampoff'), Easy.pips(n, g.n, 'star')), el('p', {}, Easy.springSay(g)), b.n > n ? btn('등불 자리 채우기', () => { const sell = {}; s.stand.forEach(x => x && (sell[x.id] = x.sell)); s.stand = [0, 1, 2].map(i => b.L[i] ? { id: b.L[i].id, sell: sell[b.L[i].id] || 0 } : s.stand[i] && !b.L.some(f => f.id === s.stand[i].id) ? s.stand[i] : null); Core.save(); Sound.good(); draw(); }, 'wide') : null); };
+    const draw = () => p.fill(Keep.card(() => { quiet = 1; p.close(); }, draw), lampRow(), el('div', { class: 'shelf' }, s.stand.map((x, i) => { const f = x && Core.byId(x.id), ok = f && s.fish.includes(f), n = ok ? Core.stars(f) : 0; if (!ok) return el('button', { type: 'button', class: 'slot', 'aria-label': '베타 놓기', onclick: () => { Sound.tap(); put(i); } }, el('b', {}, '+'));
+      return el('div', { class: 'slot on' }, el('div', { class: 'tank' }, View.picture(f, 160, 112), el('button', { type: 'button', class: 'off', 'aria-label': `${nameOfFish(f)} 내리기`, onclick: () => { Sound.tap(); s.stand[i] = null; Core.save(); draw(); } }, icon('x'))), el('b', {}, nameOfFish(f)), el('div', { class: 'row' }, tier(f), n ? Easy.pips(n, n, 'star') : null), f.family ? null : el('button', { type: 'button', class: 'tag', 'aria-pressed': String(!!x.sell), onclick: () => { Sound.tap(); x.sell = x.sell ? 0 : 1; Core.save(); draw(); } }, x.sell ? '파는 중' : '구경만')); }))); draw();
+  }
+  // ---------- 광장 ----------
+  function plaza() {
+    const s = S(), row = (n, t, fn) => Easy.menu(n, t, () => { p.close(); fn(); }); const p = sheet('광장', [Vital.bar(), Easy.tiles(Parade.row(row), Fair.row(row), Rival.row(row), row('베타 쇼', Contest.isDay(s.day) ? s.today.show ? '오늘은 다녀왔어요. 연습할 수 있어요' : '오늘 열려요! 키운 베타와 함께 나가 봐요' : `다음 쇼까지 ${Contest.next(s.day)}일. 연습할 수 있어요`, Show.open), s.day >= 5 ? row('마을 사람들', Bond.news() ? '들려줄 이야기가 있는 사람이 있어요' : '선물을 드리고 사연을 들어요', Bond.open) : null, s.day >= 7 || Object.keys(s.town || {}).length ? row('마을 가꾸기', `꽃수레, 분수, 찻집을 세워요. ${Town.PLAN.filter(x => Town.has(x.id)).length} / ${Town.PLAN.length}`, Town.open) : null, Town.has('fount') ? row('분수에 동전 던지기', s.today.wish ? '오늘은 이미 던졌어요' : '5코인을 던지고 소원을 빌어요', Town.wish) : null, row('재료 기부하기', '마을 활기가 올라요', Vital.give))], { ic: 'plaza' });
+  }
+
+  function bag() { const s = S(), own = ITEMS.filter(i => s.mats[i.id]), none = ITEMS.filter(i => !s.mats[i.id]), D = DECOR.filter(d => s.decor[d.id]); sheet('가방', [own.length ? el('div', { class: 'tiles' }, own.map((i, k) => Easy.loot(pic(i.id, 54, 'item'), i.name, s.mats[i.id], k))) : null, none.length ? el('div', { class: 'bagnone' }, none.map(i => el('span', { role: 'img', 'aria-label': `${i.name} 없음` }, pic(i.id, 34, 'item')))) : null, D.length ? el('h3', { class: 'row' }, pict('plant'), '장식') : null, D.length ? el('div', { class: 'tiles' }, D.map((d, k) => Easy.loot(Easy.decor(d.id, 58), d.name, s.decor[d.id], k))) : null], { full: true }); }
+
+  // ---------- 달력과 목표 ----------
+  function calendar() {
+    return Easy.lanterns();
+  }
+  const wait = p => new Promise(ok => p(ok));
+  async function lit(r) {                                          // 등불이 켜지는 순간
+    if (!r) return; for (const i of r.lit) { Sound.lantern(); const lamp = Math.min(3, S().lanterns.filter(Boolean).length - 1), x0 = Math.max(0, Math.min(.616, LAMP[Math.max(0, lamp)] - .19)), who = 'guest' + Math.max(1, Math.min(4, Core.vitality() + lamp + 1)), get = [[Easy.face(who, 62), '새 이웃'], ['water', '깊은 잠수'], [Easy.decor('shellbed', 60), '조개 장식'], [Easy.decor('crown', 60), '축제 왕관']][i], next = [1, 2, 3].find(j => !S().lanterns[j] && j > i); setTimeout(() => sheets.length && BookArt.watch(sheets[sheets.length - 1].box), 60); if (i === 2) S().decor.shellbed = (S().decor.shellbed || 0) + 1; if (i === 3) S().decor.crown = (S().decor.crown || 0) + 1; Core.save(); await wait(ok => sheet(`${Core.GOALS[i].name}이 켜졌어요`, [el('div', { class: 'lampon' }, picScene('village', x0), el('i', { style: `left:${(LAMP[Math.max(0, lamp)] - x0) * 260.6}%` })), el('div', { class: 'tiles c3 mid' }, Easy.loot(get[0], get[1], null, 4), Easy.loot('invite', '초대장', '+1', 6)), el('p', { class: 'muted center' }, '초대장으로 실제 우리집 베타를 데려올 수 있어요. 더보기의 초대를 눌러요'), next ? Easy.lampCard(next, Core.opens(next) ? '' : `${josa(Core.SEASONS[next], '이', '가')} 오면 켜요`) : Parade.card()], { foot: [btn('좋아요', () => sheets[sheets.length - 1].close(), 'wide')], onclose: ok })); }
+    if (r.wish) { Sound.big(); await wait(ok => sheet('올해의 소원을 이루었어요', [el('p', { class: 'center' }, r.wish.name), el('div', { class: 'tiles c3 mid' }, Easy.loot('lantern', '기념 등불', null), Easy.loot('invite', '초대장', '+1', 1), Easy.loot('coin', null, '+200', 2))], { onclose: ok })); await Festival.wish(); } if (r.lit.length && window.place !== 'tank' && window.place !== 'swim') ui(true);
+  }
+  const LAMP = [.0185, .404, .682, .9615];                        // 마을 그림에서 네 등불의 가로 자리
+  function panorama() { const H = 600, c = el('canvas', { width: H * 2.4, height: 363 }); Scenes.late(c, g => { g.translate(0, -H * .34); Scenes.paint(g, 'village', H * 2.4, H, { ...look(), phase: 3 }); }); return el('div', { class: 'pano' }, c); }   // 축제: 네 등불을 모두 천천히 비춘다
+  function picScene(name = 'village', x0 = .5) { const c = el('canvas', { width: 700, height: 460, style: 'width:100%;display:block;border-radius:var(--r)' }), H = 760; return Scenes.late(c, g => { if (name !== 'village') { const h = 700 * 844 / 390; g.translate(0, -h * .34); return Scenes.paint(g, name, 700, h, { ...look(), phase: 0 }); } g.translate(-H * 2.4 * x0, -H * .34); Scenes.paint(g, name, H * 2.4, H, { ...look(), phase: 3 }); }); }
+  async function news(n) {
+    if (/^(ill|well):/.test(n)) return HealthView.news(n);
+    const say = (t, body, b = '좋아요') => wait(ok => { const p = sheet(t, body, { foot: [btn(b, () => p.close(), 'wide')], onclose: ok }); });
+    if (n === 'mail') return Mail.news(); if (n === 'guest') return Guest.news(); if (n === 'fair') return Fair.news(); if (n === 'rival') return Rival.news(); if (n === 'sky') return Weather.news();
+    if (n === 'show') Show.news(); if (n === 'peddler') toast('떠돌이 상인이 광장에 장식 수레를 폈어요', 3400); if (n === 'birth') toast(`오늘은 ${person(Birthday.today()).name}의 생일이에요`, 3400);
+    if (n === 'soon') return wait(ok => { const i = Core.season(), step = Easy.wildStep(), p = sheet(`${Core.GOALS[i].name}까지 이틀`, [portrait('granny', '얘야, 늦어도 괜찮단다.'), Easy.lampCard(i)], { ic: 'lampoff', foot: i === 0 && Core.bestStand(S().fish).n > Core.GOALS[0].at() ? [btn('나중에', () => p.close(), 'sub'), btn('진열대로', () => { p.close(); toStand(); })] : i > 0 && step ? [btn('나중에', () => p.close(), 'sub'), btn(step.say, () => { p.close(); step.fn(); })] : [btn('좋아요', () => p.close(), 'wide')], onclose: ok }); BookArt.watch(p.box); });
+    if (n === 'marble' && Core.turned) {                          // 마블의 무늬가 바뀐 아침: 어제와 오늘을 나란히
+      const { f, old } = Core.turned, one = (x, t) => el('div', { style: 'flex:1;text-align:center' }, el('div', { class: 'tank' }, View.picture(x, 150, 112)), el('small', {}, t));
+      await say(`${f.name || '마블 베타'}의 무늬가 바뀌었어요`, [el('div', { style: 'display:flex;gap:10px;align-items:center' }, one(old, '어제'), one(f, '오늘')), el('p', {}, '마블은 자라면서 얼룩이 넓어지거나 줄어들어요.')]);
+    }
+    if (n === 'festival') await Festival.play(); if (n === 'wish') await Festival.wish();
+  }
+  const toStand = () => { village('stand'); stand(); };
+  return { ahead, stand, toStand, arrived, portrait, enter, newcomer, peddler, ready, room: r => { room(r === true); }, village, ui, calendar, decorate: f => Decorate.open(f), bag, news, lit, stageFull, talk, person, askOne, BLOOM, put, heroBox, backdrop, spot, pic, pickFish, picScene, panorama, look, leave, dark, get scene() { return scene; } };
+})();

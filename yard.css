@@ -1,0 +1,43 @@
+/* 할머니의 뜰: 되살리는 뜰과 합치는 판 */
+.ycard{grid-column:1/-1;width:100%;margin-bottom:12px}.ycard canvas{aspect-ratio:640/210}.ycard>b{font-size:18px}.ycard .dot{top:10px;right:12px;width:14px;height:14px}
+.ysheet>.in{flex:1;overflow:hidden;padding:0;gap:0}.ysheet .below{display:none}
+.ywrap{position:relative;flex:1!important;min-height:0;overflow:hidden}.yview{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ycount{position:absolute;left:12px;top:10px;padding:4px 13px;border-radius:99px;background:var(--paper);font-weight:700;font-variant-numeric:tabular-nums}
+.yarrow{position:absolute;top:8px}.yarrow.l{right:66px}.yarrow.r{right:10px}.ywrap>.who{position:absolute;left:0;top:0}
+.ysay{position:absolute;left:12px;right:12px;top:52px;padding:8px 14px;border-radius:18px;background:var(--paper)}
+.yfoot{padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:var(--paper);min-height:80px}.ynext{display:flex;align-items:center;gap:12px}.ynext>canvas,.ynext>.pict{flex:none;width:52px;height:52px}.ynext .grow{flex:1;display:grid;gap:3px}.ynext small{display:flex;align-items:center;gap:4px;font-size:14px;font-variant-numeric:tabular-nums}.ynext .btn{flex:none}
+.ybar{display:block;height:10px;border-radius:9px;background:var(--line);overflow:hidden}.ybar i{display:block;height:100%;background:#e67f9a;transition:width .4s}
+.ygo{animation:ybeat .8s infinite alternate ease-in-out}@keyframes ybeat{to{transform:scale(1.07)}}
+.yplay>.in{background:#cdd8b4 center 72%/cover;padding:6px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
+.yplay>header{padding-bottom:6px;gap:8px}.yplay>header h2{flex:none;font-size:19px}
+.yview2{position:relative;flex:1;display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px;border-radius:99px;background:var(--paper2);font-size:14px}.yview2 .ybar{flex:1;min-width:20px}.yview2 small,.yview2 b{white-space:nowrap;font-variant-numeric:tabular-nums}.yview2.ok{background:#ffd9e2;animation:ybeat .8s infinite alternate ease-in-out}
+.ypetal{flex:none;display:block}
+.yorders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.yorder{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;align-items:center;min-height:82px;padding:4px 4px 5px;border-radius:14px;background:var(--paper);box-shadow:0 1px 4px rgba(30,50,40,.25)}.yorder.new{animation:tkpop .35s}
+.ywho{grid-row:1/3;align-self:end;width:36px}.ywho canvas{display:block}.yneed{display:flex;justify-content:center;gap:0}.yneed>span{position:relative;flex:0 1 42px}.yneed canvas{width:100%!important;height:auto!important;aspect-ratio:1;display:block}
+.yneed .icon{position:absolute;right:-2px;bottom:-2px;width:17px;height:17px;padding:2px;border-radius:50%;background:#4f8f43;color:#fff}.yneed .icon path{stroke-width:3.6}
+.ypay{display:flex;align-items:center;justify-content:center;gap:3px;font-size:14px;font-variant-numeric:tabular-nums}.yorder.ok{background:#e2f3cf;box-shadow:0 0 0 3px #4f8f43}.yorder.ok .ypay b{padding:1px 9px;border-radius:99px;background:#3f7a35;color:#fff;font-size:13px}
+.yboard{position:relative;flex:1!important;min-height:0;display:grid;place-items:center;overflow:visible}
+.ygrid{position:relative;display:grid;grid-template-columns:repeat(6,var(--c));grid-template-rows:repeat(7,var(--c));border-radius:16px;background:rgba(251,246,234,.82);box-shadow:0 2px 9px rgba(30,50,40,.3);touch-action:none}
+.ycell{margin:1.5px;border-radius:11px;background:rgba(160,140,96,.2)}.ycell.sel{box-shadow:0 0 0 3px var(--coral)}.ycell.hot{background:#ffe39a}
+.ypiece{position:absolute;left:0;top:0;width:var(--c);height:var(--c);display:grid;place-items:center;pointer-events:none;will-change:transform}.ypiece:before{content:"";position:absolute;inset:3px;border-radius:10px;background:var(--t,transparent);opacity:.75}.ypiece>canvas{position:relative;grid-area:1/1;display:block}
+.yleaf:before{background:#c9a368;opacity:.55}.yleaf>canvas+canvas{transform:translateY(-22%) rotate(12deg)}
+.ypiece.want:after{content:"";position:absolute;right:4px;bottom:4px;width:13px;height:13px;border-radius:50%;background:#4f8f43;box-shadow:0 0 0 2px #fff}.ypiece.max:before{box-shadow:0 0 0 2px #e3b341}
+.ypiece.lift{z-index:9;filter:drop-shadow(0 7px 6px rgba(30,40,30,.4))}.ypiece.lift:before{opacity:0}
+.ypop>canvas{animation:ypop .34s}@keyframes ypop{0%{scale:.6}45%{scale:1.3}100%{scale:1}}.yborn>canvas{animation:yborn .22s}@keyframes yborn{from{scale:.3;opacity:.3}}
+.nudge>canvas{animation:ynudge .55s 6 alternate ease-in-out}@keyframes ynudge{from{rotate:-7deg}to{rotate:7deg;scale:1.1}}
+.yspark{position:absolute;z-index:8;pointer-events:none}.yspark i{position:absolute;width:9px;height:9px;margin:-4px;background:#fff3b0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:yspark .6s both ease-out}@keyframes yspark{from{transform:rotate(var(--a)) translateX(6px) scale(1.7)}to{transform:rotate(var(--a)) translateX(var(--d)) scale(0)}}
+.yspark b{position:absolute;transform:translate(-50%,-190%);white-space:nowrap;font:700 16px/1 var(--title);color:#fffaf0;-webkit-text-stroke:4px #3c5a3a;paint-order:stroke fill;animation:yup .75s both}@keyframes yup{from{opacity:0;margin-top:14px}30%{opacity:1}to{opacity:0;margin-top:-16px}}
+.yfresh{position:absolute;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;pointer-events:none;animation:yfresh 1.25s both}.yfresh canvas{padding:10px;box-sizing:content-box;border-radius:50%;background:radial-gradient(#fff6c8 30%,rgba(255,240,170,.75) 60%,transparent 71%)}.yfresh b{padding:2px 14px;border-radius:99px;background:var(--ink);color:#fffaf0}@keyframes yfresh{0%{opacity:0;scale:.5}18%{opacity:1;scale:1.08}28%,75%{opacity:1;scale:1}100%{opacity:0;scale:1}}
+.yinfo{display:flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 8px;border-radius:13px;background:var(--paper)}.yinfo:has(p:empty){visibility:hidden}.yinfo p{font-size:15px}
+.yline{display:flex;flex:1;justify-content:space-between;min-width:0}.yline span{flex:0 1 34px;border-radius:9px;padding:1px}.yline span.on{background:#ffe39a;box-shadow:0 0 0 2px var(--coral)}.yline canvas{width:100%!important;height:auto!important;display:block}.yline.big{justify-content:center;gap:16px}.yline.big canvas{width:66px!important}
+.ytoss{flex:none;display:flex;align-items:center;gap:2px;min-height:38px;padding:0 9px;border-radius:99px;background:var(--paper2);font-size:14px;white-space:nowrap}.ytoss .icon{width:17px;height:17px}
+.ydock{display:grid;grid-template-columns:86px 1fr 64px;gap:8px;height:64px}
+.ypet{position:relative;border-radius:14px;overflow:hidden;background:#a9dbe0}.ypet .tank{position:absolute;inset:0;display:grid;place-items:center;background:none}.ypet .who{left:3px;top:3px;padding:0 5px;font-size:11px;line-height:16px;z-index:1}.ypet canvas{display:block;width:76px;height:56px}.yfill{position:absolute;left:6px;right:6px;bottom:4px;height:7px;border-radius:9px;background:rgba(30,60,70,.35);overflow:hidden}.yfill i{display:block;height:100%;background:linear-gradient(90deg,#ff9d8a,#ffd36b,#a5dc86,#7ccbe8,#b9a0ee);transition:width .25s}.ypet.ok{box-shadow:0 0 0 3px #b9a0ee;animation:ybeat .6s infinite alternate ease-in-out}
+.yhop{animation:yhop .5s}@keyframes yhop{40%{transform:translateY(-9px) rotate(-9deg)}}
+.ybasket{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:18px;background:var(--coral);color:var(--coral-ink);font-size:18px;box-shadow:0 3px 0 rgba(60,30,20,.35);touch-action:none;position:relative}.ybasket .pict{width:42px;height:42px}.ybasket:active{transform:translateY(2px)}.yno{animation:yno .3s}@keyframes yno{25%{translate:-6px}75%{translate:6px}}
+.yroom{display:grid;place-content:center;justify-items:center;border-radius:14px;background:var(--paper);font-size:13px;line-height:1.1}.yroom .pict{width:32px;height:32px}
+.px .ycount,.px .ysay,.px .yview2,.px .ybar,.px .yorder,.px .ygrid,.px .ycell,.px .ypiece:before,.px .yinfo,.px .ypet,.px .yfill,.px .ybasket,.px .yroom,.px .ytoss,.px .yline span,.px .yfresh b,.px .yorder.ok .ypay b{border-radius:0}
+@media(max-height:620px){.yorder{min-height:62px}.yneed>span{flex-basis:34px}.yinfo{height:36px}.ydock{height:52px}.yplay>header{padding-top:6px}}
+@media(prefers-reduced-motion:reduce){.ygo,.yview2.ok,.ypet.ok,.nudge>canvas,.yfresh,.yspark i{animation-duration:.01s;animation-iteration-count:1}}
+.yhand{position:absolute;left:0;top:0;z-index:12;width:44px;height:44px;pointer-events:none;animation:none!important}

@@ -1,0 +1,83 @@
+// 날마다 달라지는 것. 오늘의 물가, 마을에 떨어진 것, 오늘 할 수 있는 일 그림 줄
+const Daily = (() => {
+  const S = () => Core.S, roll = (n, salt) => { let t = Math.imul((S().day + 1) * 7919 ^ salt * 104729 ^ ((S().seed ||= 1 + Math.random() * 1e9 | 0)), 0x5bd1e995); t ^= t >>> 13; t = Math.imul(t, 0x5bd1e995); return ((t ^ t >>> 15) >>> 0) % n; };
+  // 오늘 물가에 많은 것. 첫날은 야생 베타를 꼭 만난다. 어제와 같은 것이 이어지지 않게 다섯 가지를 섞어 돌린다
+  const KIND = [{ id: 'betta', text: '야생 베타가 많이 보여요' }, { id: 'coin', text: '동전이 반짝여요' }, { id: 'dig', text: '묻힌 것이 많아요' }, { id: 'item', text: '재료가 가득해요' }, { id: 'life', text: '풀숲이 자꾸 흔들려요' }];
+  function order(w) { const L = [0, 1, 2, 3, 4]; let x = w * 31 + ((S().seed ||= 1 + Math.random() * 1e9 | 0) % 97) + 1; for (let i = 4; i > 0; i--) { x = (x * 1103515245 + 12345) % 2147483648; const j = x % (i + 1); [L[i], L[j]] = [L[j], L[i]]; } if (!w) { L.splice(L.indexOf(0), 1); L.unshift(0); } else if (order(w - 1)[4] === L[0]) L.push(L.shift()); return L; }
+  function kind() { const d = S().day - 1; return KIND[order(Math.floor(d / 5))[d % 5]]; }
+  const item = () => ITEMS[roll(6, 5)].id;                          // 오늘 많이 나는 재료
+  // 지금 부탁받은 재료 가운데 아직 모자란 것. 모험길에서 조금 더 자주 눈에 띈다
+  const wanted = () => S().quests.map(id => QUESTS.find(q => q.id === id)).filter(Boolean).flatMap(q => Core.itemsOf(q).filter(([k, n]) => (S().mats[k] || 0) < n).map(x => x[0]));
+  // 이 계절에만 나는 재료
+  const inSeason = () => ITEMS.find(i => i.season === Core.season()).id;
+  // 마을에 떨어진 것 셋. [재료 또는 coin, 문, 문에서 벗어난 정도]
+  function drops() { const D = ['home', 'adopt', 'goods', 'plaza', 'lab', 'gate']; return (Vital.level() >= 2 ? [0, 1, 2, 3] : [0, 1, 2]).map(i => ({ i, id: i === 1 ? 'coin' : ITEMS[roll(6, 11 + i * 3)].id, k: D[(roll(6, 2) + i * 2 + (i > 2 ? 1 : 0)) % 6], o: (roll(7, 20 + i) - 3) / 9 })).filter(d => !((S().today.drop || 0) >> d.i & 1)).concat(Album.canFind() && !S().today.albumtown ? [{ i: 9, id: 'photo', k: D[roll(6, 41)], o: (roll(7, 42) - 3) / 9 }] : []); }
+  function take(d) { const s = S(); if (d.id === 'photo') { const n = Album.piece('town'); Sound.good(); toast(`사진 조각 ${s.album.got}/${Album.SIZE}`, 2600); return '+' + n; } s.today.drop = (s.today.drop || 0) | 1 << d.i; if (d.id === 'coin') { const n = 6 + roll(8, 9); s.coin += n; Sound.coin(); Core.save(); return `+${n}`; } Core.give(d.id, 1); Sound.pop(); Core.save(); return '+1'; }
+  const coin = (g, n) => { g.beginPath(); g.arc(n / 2, n / 2, n * .36, 0, 7); g.fillStyle = '#f2c14e'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#7a5a2c'; g.stroke(); g.beginPath(); g.arc(n / 2, n / 2, n * .2, 0, 7); g.strokeStyle = '#b9822b'; g.stroke(); };
+  function icon(id, n = 34) { if (id === 'photo') return Album.bit(n); if (ITEMS.some(i => i.id === id)) return World.pic(id, n, 'item'); const c = el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px` }), g = c.getContext('2d'), art = { coin: 'coin', dig: 'dig', life: 'bush' }[id]; if (art && !Pics.load(View.style).bad) return Scenes.late(c, g => { g.translate(n, n); Pics.draw(g, art, n * 1.8); }); /* 'dig', n */ g.scale(2, 2);
+    if (id === 'coin') coin(g, n);
+    if (id === 'dig') { g.fillStyle = '#a5763f'; g.beginPath(); g.ellipse(n / 2, n * .7, n * .4, n * .3, 0, Math.PI, Math.PI * 2); g.ellipse(n / 2, n * .7, n * .4, n * .12, 0, 0, Math.PI); g.fill(); g.strokeStyle = '#fff3cf'; g.lineWidth = 3; g.beginPath(); g.moveTo(n * .38, n * .48); g.lineTo(n * .62, n * .68); g.moveTo(n * .62, n * .48); g.lineTo(n * .38, n * .68); g.stroke(); }
+    if (id === 'life') { for (let i = 0; i < 7; i++) { g.fillStyle = ['#5f9449', '#7db35a', '#4b7d41'][i % 3]; g.beginPath(); const x = n * (.2 + i * .1); g.moveTo(x - 3, n * .85); g.lineTo(x + (i - 3) * 1.6, n * (.22 + Math.abs(i - 3) * .07)); g.lineTo(x + 3, n * .85); g.fill(); } }
+    if (id === 'betta') { const f = S().fish[0]; if (f) { g.globalAlpha = .85; g.drawImage(Trip.shade(View.snap(f, 90, 68)), 1, n * .13, n - 2, (n - 2) * .75); } }
+    return c; }
+  const face = id => { const p = World.portrait(id, '').firstChild; p.style.cssText = 'width:38px;height:42px;display:block'; return p; };
+  // 오늘 눈에 띄는 일. 누르면 바로 간다
+  function list() {
+    const s = S(), L = [], add = (pic, name, fn, dot, why) => L.push({ pic, name, fn, dot, why }), k = kind(), b = Birthday.today();
+    if (!s.today.trip) add(pict('boat'), `모험 떠나기. ${k.text}`, () => Trip.start(), 1, icon(k.id === 'item' ? item() : k.id, 21));
+    if (!s.gift) add(face('granny'), '할머니가 새 식구를 맡기고 싶대요', () => { World.enter('adopt'); World.newcomer(); }, 1, 'tank');
+    if (Guest.due()) { const c = View.picture(s.guest.f, 40, 30); c.style.cssText = 'width:40px;height:30px'; add(c, '지친 손님 돌보기', Guest.open, 1, 'care'); }
+    if (b && !Birthday.done()) add(face(b), `${World.person(b).name}의 생일`, () => World.talk(b), 1, 'gift');
+    if (s.day % 7 === 0) add(face('peddler'), '떠돌이 상인의 장식 수레', World.peddler, 0, 'plant');
+    if (Contest.isDay(s.day) && !s.today.show) add(pict('show'), '오늘은 베타 쇼', () => Show.open(), 1);
+    if (Fair.due()) add(pict('lantern'), '마을 축제', () => Fair.play(), 1);
+    const tb = Town.canBuild(); const seen = s.canTown = s.canTown || {}; if (tb && s.day - (seen[tb.id] = seen[tb.id] || s.day) < 2) { const c = Town.thumb(tb.id); c.style.cssText = 'width:42px;height:42px'; add(c, `${josa(tb.name, '을', '를')} 세울 수 있어요`, Town.open, 1, 'plaza'); }   // 처음 세울 수 있게 된 이틀만 알린다
+    const nt = s.day > 3 && !Core.freeTanks().length && Core.nextTank(); if (nt && s.coin >= nt.cost) add(pict(nt.rack ? 'rack' : 'tank'), nt.rack ? '새 축양장을 들일 수 있어요' : '새 어항을 놓을 수 있어요', () => Tanks.open(), 0, 'coin');   // 꽉 찼을 때만
+    const q = s.quests.map(x => QUESTS.find(y => y.id === x)).find(q => q && World.ready(q)); if (q) add(face(q.who), `${World.person(q.who).name}의 부탁을 들어줄 수 있어요`, () => World.askOne(q), 1, 'note'); const tale = s.day > 3 && Bond.told(); if (tale) add(face(tale), `${World.person(tale).name}의 사연 듣기`, () => Bond.hear(tale), 1, 'talk');
+    if (s.day > 3 && Core.lampNow() === 0 && Core.bestStand(s.fish).n > Core.GOALS[0].at()) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict('lampoff'), name: '봄 등불 채우기', fn: World.toStand, dot: 1, why: 'star' });
+    const wild = Easy.wildStep(); if (wild) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict('lampoff'), name: wild.name, fn: wild.fn, dot: 1, why: wild.find ? icon('betta', 21) : wild.why });
+    const paper = Parade.step(); if (paper) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict(paper.pic), name: paper.name, fn: paper.fn, dot: 1, why: paper.why });
+    const kin = Parade.kin() || Easy.broodStep(); if (kin) add(pict(kin.pic), kin.name, kin.fn, 1, kin.why || 'book');
+    const hope = s.act >= 4 && Core.lampNow() < 0 && Core.wishOn(); if (hope) add(pict(hope.ic || 'star'), `올해의 소원. ${hope.name}`, Home.dayOpen, 0, 'star');
+    const kinline = Strain.todo(); if (kinline) add(pict(kinline.pic), kinline.name, kinline.fn, 1, kinline.why);
+    const memo = Album.todo(); if (memo) L.splice(s.today.trip ? 0 : 1, 0, { pic: memo.pic === 'camera2' ? Album.bit(38) : pict(memo.pic), name: memo.name, fn: memo.fn, dot: 1, why: memo.why }); const aid = Helper.todo(); if (aid) add(aid.pic, aid.name, aid.fn, 1, aid.why);
+    const yard = Yard.todo(); if (yard) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict('plant'), name: yard.name, fn: yard.fn, dot: 1, why: 'star' }); const far = Across.news() || Across.todo(); if (far) L.splice(s.today.trip ? 0 : 1, 0, { pic: far.pic === 'bridge' ? Easy.decor('bridge', 40) : pict(far.pic), name: far.name, fn: far.fn, dot: 1, why: far.why });
+    if (s.day > 3) {                                              // 넷째 날부터는 오후에도 할 일이 줄에 남는다
+      const p = HealthView.due() && Health.patient(); if (p) { const c = View.picture(p, 40, 30); c.style.cssText = 'width:40px;height:30px'; L.splice(s.today.trip ? 0 : 1, 0, { pic: c, name: `${nameOfFish(p)} 돌보기`, fn: () => HealthView.go(p), dot: 1, why: 'health' }); }
+      const fit = s.fish.find(f => !f.family && !Health.sick(f)); if (s.today.trip && s.slot < 3 && fit && !['hunt', 'stream', 'foam', 'rhythm'].some(k => s.today[k])) add(pict('play'), '베타와 놀기', () => { if (Health.sick(Home.cur())) s.cur = s.fish.indexOf(fit); World.stageFull(); Home.enter(); Home.playOpen(); }, 0, 'coin');
+    }
+    // 낮이 남아 있으면 가게와 한 번 더 가는 모험을, 밤이면 맨 앞에 잠자기를 보여 준다
+    if (s.slot < 3 && s.act >= 2 && s.today.trip && Keep.can() && Keep.shown().length) add(pict('stand'), '진열대에서 손님 맞이하기', () => { World.village(); World.stand(); }, 1);
+    if (s.slot < 3 && s.today.trip) add(pict('boat'), '모험 한 번 더 가기', () => Trip.start(), 0);
+    if (s.act >= 4) { const n = s.slot < 3 ? 5 : 4; L.splice(n); if ((s.today.canal || 0) < 3 || Object.keys(s.murals || {}).length < 4) add(pict('water'), '물길로 나가기', Festival.canal, 0); }
+    if (s.slot < 3 && s.today.trip && (Core.cared() || s.slot > 1)) return [...L.slice(0, 5), { pic: pict('moon'), name: '잠자기', fn: Home.bed }];   // 할 일을 마쳤으면 저녁 전에도 잘 수 있다
+    if (s.slot < 3) return L.slice(0, 6); return [{ pic: pict('moon'), name: '잠자기', fn: Home.bed, bed: 1 }, ...L.slice(0, s.act >= 4 ? 5 : 4)];
+  }
+  // 그림만으로는 무슨 일인지 몰라서 두세 글자 이름을 붙인다
+  const TAG = [[/의 뜰/, '뜰'], [/^새해 선물/, '선물'], [/사진/, '사진'], [/꼬마가 도와|여과기/, '도우미'], [/생일/, '생일'], [/모험|찾으러/, '모험'], [/세울 수|다리/, '짓기'], [/잠자기/, '잠자기'], [/새 식구/, '새 식구'], [/손님/, '손님'], [/수레/, '상인'], [/베타 쇼/, '쇼'], [/^마을 축제/, '축제'], [/축양장|새 어항/, '어항'], [/부탁/, '들어주기'], [/사연/, '사연'], [/소원/, '소원'], [/걸기/, '등불'], [/새끼 만나기/, '새끼'], [/교배|이어 가기/, '교배'], [/특별전|전시/, '전시'], [/소포/, '소포'], [/수련이/, '수련'], [/돌보기/, '돌보기'], [/놀기/, '놀이'], [/물길/, '물길'], [/나들이|꽃구경|다과회|모임|소풍/, '모임']];
+  const LAMP = /^(봄|여름|가을|겨울) 등불/, tag = n => { const d = LAMP.test(n) && 14 - (Core.yearDay() - 1) % 14; return d ? d < 6 && Core.lampNow() === Core.season() ? d > 1 ? `등불 ${d - 1}일` : '등불 오늘' : LAMP.exec(n)[0] : name(n); }, name = n => (TAG.find(x => x[0].test(n)) || [0, ''])[1];
+  // 한 가지를 마쳐도 옆 그림이 당겨지지 않게, 하루 동안(밤이 되면 새로) 저마다의 자리를 지킨다. 빈자리는 새 일이나 체크가 채운다
+  // 모험이나 사진처럼 며칠 이어지는 일은 다음 날에도 어제 자리로 돌아간다. s.seats: 이름 -> [자리, 마지막으로 본 날]
+  let seat = {}, lead = null; const KEEP = 5, key = x => LAMP.test(x.name) ? '등불' : tag(x.name) || x.name, BED = '잠자기';
+  const was = x => { const m = (S().seats || {})[key(x)]; return m && S().day - m[1] <= KEEP ? m[0] : -1; };
+  function settle(L) {
+    const s = S(), bed = L.filter(x => key(x) === BED), A = L.filter(x => key(x) !== BED), old = A.filter(x => was(x) >= 0).sort((a, b) => was(a) - was(b)), fresh = A.filter(x => was(x) < 0);
+    if (s.slot === 3) return [...bed, ...old, ...fresh];
+    const out = Array(A.length).fill(null); let last = -1; old.forEach((x, i) => { last = Math.max(last + 1, Math.min(was(x), A.length - old.length + i)); out[last] = x; });
+    return [...out.map(x => x || fresh.shift()), ...bed];
+  }
+  function remember(out, late) {                               // 낮에 빈자리를 메운 일은 원래 자리를 잊지 않는다
+    const s = S(); if (s.slot === 3) return out; const M = s.seats = s.seats || {}; for (const k in M) if (s.day - M[k][1] > KEEP) delete M[k];
+    for (let i = out.length - 1; i >= 0; i--) if (out[i] && key(out[i]) !== BED) { const k = key(out[i]); M[k] = [late && M[k] ? M[k][0] : i, s.day]; } return out;
+  }
+  function seats() {
+    const s = S(), L = list(), at = s.day + (s.slot === 3 ? 'n' : ''); lead = L.find(x => x.dot); if (s.day < 4) return L;
+    if (seat.at !== at || seat.s !== s) { const A = settle(L); seat = { at, s, L: A.map(key) }; return remember(A); }
+    const out = seat.L.map(k => { const i = L.findIndex(x => key(x) === k); return i < 0 ? null : L.splice(i, 1)[0]; });
+    for (let i = 0; i < out.length; i++) if (!out[i] && L.length) out[i] = L.shift();
+    out.push(...L); while (out.length > 6 && out.includes(null)) out.splice(out.indexOf(null), 1); while (out.length && !out[out.length - 1]) out.pop();
+    seat.L = out.map(x => x ? key(x) : ''); return remember(out, 1);
+  }
+  const strip = cls => el('div', { class: 'today', 'aria-label': '오늘 할 수 있는 일' }, seats().map(x => !x ? el('span', { class: 'todo past', 'aria-hidden': 'true' }, window.icon('check')) : el('button', { class: 'todo' + (x.bed ? ' bed' : ''), 'aria-label': x.name, title: x.name, onclick: () => { Sound.tap(); x.fn(); } }, x.pic, x.bed ? el('b', {}, x.name) : null, x.why ? el('span', { class: 'why' }, typeof x.why === 'string' ? pict(x.why) : x.why) : null, x.bed || !tag(x.name) ? null : el('small', { class: 'tag2' }, tag(x.name)), x === lead ? el('i', { class: 'dot' }) : null)));
+  return { kind, item, wanted, inSeason, drops, take, icon, coin, strip, list };
+})();

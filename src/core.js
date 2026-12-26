@@ -1,0 +1,583 @@
+// 게임 규칙. 화면을 모르므로 node에서도 돌아간다. 상태는 S 하나에 모두 들어 있다.
+const Core = (() => {
+  const SAVE = 'betta-save-1', SLOTS = ['아침', '낮', '저녁', '밤'], SEASONS = ['봄', '여름', '가을', '겨울'];
+  const TEMPERS = { calm: '느긋함', curious: '호기심', shy: '새침', brave: '용감', glut: '먹보' };
+  const PRICE = [10, 25, 60, 160, 500], BREED = 40, TEST = 60, GROW = 6, YEAR = 56;
+  const NAMES = ['보리', '노을', '단추', '모래', '여울', '콩이', '자두', '이슬', '호두', '바람', '나루', '유자', '감자', '달래', '구름', '솔잎', '매실', '물결', '참깨', '살구', '두부', '하루', '별이', '모과', '앵두', '쑥이', '머루', '온새', '버들', '도토리'];
+  const now = () => Date.now();
+  let S = null, R = Math.random;
+  const pick = a => a[Math.floor(R() * a.length)];
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const rank = (k, id) => Genes.LOCI[k].a.findIndex(x => x[0] === id);
+  const COD = Genes.COD;                                   // 겉모습만 보고 유전자를 다 알 수 있는 자리
+
+  // ---------- 베타 ----------
+  function dress(f, o = {}) {                                     // 유전 정보에 게임용 정보를 더한다
+    return Object.assign(f, { name: '', temper: pick(Object.keys(TEMPERS)), love: 0, loveDay: [0, 0], cared: S ? S.day : 1, rest: 0, gen: 0, poss: {}, x: { wild: [0, 0], nov: [0, 0] } }, o);
+  }
+  const shown = (f, kind) => {                                    // 야생 유전자는 하나만, 새 변이는 정해진 우성/열성대로 보인다
+    const [a, b] = f.x ? f.x[kind] : [0, 0];
+    if (kind === 'wild') return a || b;
+    for (const id of [a, b]) if (id && (S.novel[id].dom || a === b)) return id;
+    return 0;
+  };
+  const colorName = f => {
+    const t = Genes.traits(f), shine = t.met === 'm' ? Genes.metalOf(t.pig) : ['스틸', '로얄블루', '터콰이즈'][t.bl];
+    return t.si === 2 ? shine : (Genes.nameOf('pig', t.pig) + (t.si ? ' ' + shine : ''));
+  };
+  function breedName(f) {
+    const n = shown(f, 'nov'), w = shown(f, 'wild');
+    return (w ? '이끼빛 ' : '') + (n ? S.novel[n].name + ' ' : '') + Genes.name(f);
+  }
+  const NEW = ['size', 'len', 'face', 'tone', 'scale', 'snout', 'brow', 'eyes', 'iris'];       // 나중에 생긴 자리
+  const stampsOf = f => {
+    const t = Genes.traits(f);
+    return ['color:' + colorName(f), 'pat:' + t.pat, 'finc:' + t.finc, 'body:' + t.body, 'finp:' + t.finp, 'tail:' + t.tail + t.dbl, 'ear:' + t.ear, ...NEW.map(k => k + ':' + t[k])];
+  };
+  const ALL_STAMPS = (() => {
+    const L = Genes.LOCI, sh = ['스틸', '로얄블루', '터콰이즈', '코퍼'], out = [];
+    const add = (group, key, name) => out.push({ group, key, name });
+    for (const p of L.pig.a) add('색', 'color:' + p[1], p[1]);
+    for (const p of L.pig.a) for (const s0 of sh) { const s = s0 === '코퍼' ? Genes.metalOf(p[0]) : s0; add('색', `color:${p[1]} ${s}`, `${p[1]} ${s}`); }
+    for (const s of [...sh, '플래티넘', '골드']) add('색', 'color:' + s, s);
+    for (const p of L.pat.a) add('무늬', 'pat:' + p[0], p[1]);
+    for (const p of L.tail.a) for (const d of L.dbl.a) add('꼬리', 'tail:' + p[0] + d[0], (d[0] === '2' ? '더블 ' : '') + p[1]);
+    for (const p of L.finc.a) add('지느러미 색', 'finc:' + p[0], p[1]);
+    for (const p of L.finp.a) add('지느러미 무늬', 'finp:' + p[0], p[1]);
+    for (const p of L.body.a) add('몸 비침', 'body:' + p[0], p[1]);
+    for (const p of L.ear.a) add('가슴지느러미', 'ear:' + p[0], p[1]);
+    for (const k of NEW) (COD[k] ? COD[k].map((n, i) => [i, n]) : L[k].a).forEach(p => add(L[k].label, k + ':' + p[0], p[1]));
+    return out;
+  })();
+  const matches = (f, need) => { const t = Genes.traits(f); return Object.entries(need).every(([k, v]) => [].concat(v).includes(t[k])); };
+
+  // ---------- 알아낸 유전자 ----------
+  // poss[k] = 숨은 자리 후보(순위 목록). 하나로 좁혀지면 알아낸 것이다.
+  function candidates(f, k) {
+    if (f.poss[k]) return f.poss[k];
+    if (k === 'met') return [rank(k, hiddenOf(f, k))];   // 하나만 있어도 은은하게 보이므로 눈으로 안다
+    if (k === 'tail' && f.tail0) { const O = Genes.order(k); return O.slice(O.indexOf(f.tail0)).map(id => rank(k, id)); }
+    const m = Genes.main(k, ...f.g[k]), see = Genes.clue(k, ...f.g[k]); return Genes.order(k).filter(id => Genes.clue(k, m, id) === see && Genes.main(k, m, id) === m).map(id => rank(k, id));
+  }
+  const knows = (f, k) => COD[k] || candidates(f, k).length === 1 || studyLevel(topicOf(k)) >= 4;
+  const hiddenOf = (f, k) => { const v = Genes.lead(f, k); return f.g[k][0] === v ? f.g[k][1] : f.g[k][0]; };
+  function reveal(f) { for (const k of Genes.KEYS) if (!COD[k]) f.poss[k] = [rank(k, hiddenOf(f, k))]; }
+  function deduce(a, b, kids) {
+    const found = [];
+    for (const k of Genes.KEYS) {
+      if (COD[k]) continue;
+      const id = i => Genes.LOCI[k].a[i][0], show = (x, y) => Genes.clue(k, id(x), id(y)), sign = c => Genes.clue(k, ...c.g[k]);
+      const va = rank(k, Genes.lead(a, k)), vb = rank(k, Genes.lead(b, k)), seen = [...new Set(kids.filter(c => !(c.odd || []).includes(k)).map(sign))];
+      const ok = [];
+      for (const x of candidates(a, k)) for (const y of candidates(b, k)) {
+        const can = new Set([show(va, vb), show(va, y), show(x, vb), show(x, y)]);
+        if (seen.every(t => can.has(t))) ok.push([x, y]);
+      }
+      if (!ok.length) continue;                                   // 돌연변이가 섞이면 추리하지 않는다
+      [[a, 0], [b, 1]].forEach(([p, i]) => {
+        const before = candidates(p, k).length, next = [...new Set(ok.map(o => o[i]))];
+        p.poss[k] = next; if (before > 1 && next.length === 1) found.push({ f: p, k, id: Genes.LOCI[k].a[next[0]][0] });
+      });
+      for (const c of kids) {
+        if ((c.odd || []).includes(k)) continue;
+        const t = rank(k, Genes.lead(c, k)), set = new Set();   // 보이는 것이 t이면 나머지 하나가 숨은 것
+        for (const [x, y] of ok) for (const p of [va, x]) for (const q of [vb, y]) if (show(p, q) === sign(c) && (p === t || q === t)) set.add(p === t ? q : p);
+        if (set.size) c.poss[k] = [...set];
+      }
+    }
+    return found;
+  }
+  // 교배 예상. 모르는 자리가 있으면 unknown
+  function predict(a, b) {
+    const ga = awake(a), gb = awake(b);
+    return Genes.KEYS.map(k => {
+      const L = Genes.LOCI[k].a, sure = knows(a, k) && knows(b, k), map = {};
+      if (sure) for (const x of ga.g[k]) for (const y of gb.g[k]) {
+        const id = COD[k] ? [x, y].filter(z => z === L[0][0]).length : Genes.clue(k, x, y); map[id] = (map[id] || 0) + .25;
+      } else for (const p of [ga, gb]) map[Genes.traits(p)[k]] = 0;
+      const nm = id => Genes.seen(k, id);
+      return { k, label: Genes.LOCI[k].label, sure, odds: Object.entries(map).map(([id, p]) => ({ id, name: nm(id), p })).sort((x, y) => y.p - x.p), pct: studyLevel(topicOf(k)) >= 3 };
+    });
+  }
+
+  // 이 짝에게서 나올 수 있는, 아직 없는 품종 카드. p는 한 배에서 한 마리라도 나올 어림값, sure가 0이면 숨은 유전자를 몰라 셈하지 못한다
+  function cardsFrom(a, b) {
+    if (!a || !b || a.family || b.family) return []; const M = Object.fromEntries(predict(a, b).map(o => [o.k, o])), out = [];
+    for (const c of BREEDS) { if (S.cards[c.id]) continue; let p = 1, sure = 1; for (const [k, v] of Object.entries(c.need)) { const o = M[k], hit = o ? o.odds.filter(x => [].concat(v).some(y => String(y) === (x.id === 'nm' ? 'n' : String(x.id)))) : []; if (!hit.length) { p = 0; break; } if (o.sure) p *= hit.reduce((n, x) => n + x.p, 0); else sure = 0; } if (p > 0) out.push({ c, p: 1 - (1 - p) ** 8, sure }); }
+    return out.sort((x, y) => y.p - x.p || y.sure - x.sure);
+  }
+
+  // ---------- 공부 ----------
+  const TOPICS = { tail: ['tail', 'dbl', 'ear'], shape: ['size', 'len', 'scale', 'snout', 'brow', 'eyes', 'iris'], color: ['pig', 'finc', 'body', 'tone', 'face'], shine: ['bl', 'si', 'met'], pattern: ['pat', 'finp'], mutation: [], nature: [], legend: [] };
+  const topicOf = k => Object.keys(TOPICS).find(t => TOPICS[t].includes(k));
+  const STEPS = [1, 3, 6, 10];
+  const studyLevel = t => STEPS.filter(n => (S.study[t] || 0) >= n).length;
+  const learn = (t, n) => { const a = studyLevel(t); S.study[t] = (S.study[t] || 0) + n; return studyLevel(t) > a ? studyLevel(t) : 0; };
+
+  // ---------- 스스로 발전하는 변이 ----------
+  function freshName() { const used = new Set(S.fish.map(f => f.name)), L = NAMES.filter(n => !used.has(n)); return pick(L.length ? L : NAMES); }   // 이미 있는 이름은 권하지 않는다
+  const NOVEL_NAMES = [['물안개', '새벽', '한지', '은실', '노을', '서리', '달무리', '꽃물', '먹빛', '비단', '윤슬', '여우비'], ['결', '꼬리', '무늬', '빛', '날개', '물결']];
+  const dist = (a, b) => Math.hypot(a.len - b.len, a.spread - b.spread, a.fins - b.fins) * 2 + (a.pat === b.pat ? 0 : .6) + a.v.reduce((s, x, i) => s + Math.abs(x - b.v[i]), 0) / 9;
+  function makeNovel(a, b) {
+    const olds = [...a.x.nov, ...b.x.nov].filter(Boolean).map(id => S.novel[id]), base = olds.length ? pick(olds) : null;
+    for (let i = 0; i < 40; i++) {
+      const j = s => (R() + R() - 1) * s, r = Genes.pattern(Math.floor(R() * Genes.SEEDS));
+      const n = base
+        ? { ...base, v: base.v.map(x => clamp(x + j(.4))), len: clamp(base.len + j(.22) + (base.len - 1) * .25, .7, 1.45), spread: clamp(base.spread + j(.12), .7, 1.12), fins: clamp(base.fins + j(.2) + (base.fins - 1) * .25, .7, 1.4), from: base.id }
+        : { pat: R() < .7 ? pick(['marble', 'koi', 'star']) : '', v: r.v, col: r.col, len: clamp(1 + j(.4), .7, 1.4), spread: clamp(1 + j(.2), .75, 1.12), fins: clamp(1 + j(.35), .75, 1.35) };
+      n.id = 'n' + (Object.keys(S.novel).length + 1); n.dom = R() < .5; n.day = S.day;
+      n.name = pick(NOVEL_NAMES[0]) + pick(NOVEL_NAMES[1]);
+      if (Object.values(S.novel).every(o => dist(o, n) > .35 && o.name !== n.name)) { S.novel[n.id] = n; return n; }
+    }
+    return null;
+  }
+
+  // ---------- 교배와 성장 ----------
+  const COMMON = Object.fromEntries(Genes.KEYS.map(k => { const p = COD[k] ? Genes.LOCI[k].a.map(x => x[2]) : Genes.chances(k); return [k, Genes.LOCI[k].a[p.indexOf(Math.max(...p))][0]]; }));   // 가장 자주 보이는 모습
+  function awake(f) {                                             // 우리집 베타의 잠든 유전자는 가장 흔한 것으로 이어진다
+    if (!f.family) return f;
+    const g = {}; for (const k of Genes.KEYS) g[k] = f.g[k].map(id => S.seenGenes[k + id] ? id : COMMON[k]);
+    return { ...f, g };
+  }
+  function brood(a, b, n = 8) {
+    const A = awake(a), B = awake(b), asleep = Genes.KEYS.filter(k => A.g[k].join() !== a.g[k].join() || B.g[k].join() !== b.g[k].join());   // 겉모습과 다르게 이어진 자리는 추리에 쓰지 않는다
+    const kids = Array.from({ length: n }, () => {
+      const c = Genes.breed(A, B, R), x = {};
+      for (const kind of ['wild', 'nov']) x[kind] = [a, b].map(p => (p.x ? p.x[kind] : [0, 0])[R() < .5 ? 0 : 1]);
+      if (asleep.length) c.odd = [...new Set([...(c.odd || []), ...asleep])];
+      return dress(c, { x, gen: Math.max(a.gen, b.gen) + 1, muts: c.muts, parents: c.parents });
+    });
+    // 나만의 변이는 배마다 따로 정한다. 오래 안 나왔다고 꼭 나오게 하지 않는다
+    if (S.broods > 0 && R() < (studyLevel('mutation') >= 4 ? .05 : .03)) {
+      const n = makeNovel(a, b);
+      if (n) { const c = pick(kids); c.x.nov = n.dom ? [n.id, c.x.nov[1]] : [n.id, n.id]; c.novel = n.id; }
+    }
+    S.broods++;
+    return kids;
+  }
+  const fee = () => typeof Weather !== 'undefined' && Weather.rain() ? BREED / 2 : BREED;   // 비 오는 날은 반값
+  const byId = id => S.fish.find(f => f.id === id) || S.past[id];
+  const ill = f => typeof Health !== 'undefined' && Health.sick(f), ready = f => f.rest <= S.day && !ill(f);
+  // 치어장. S.nursery가 가장 많이 자란 떼이고 나머지는 S.pens에 있다. S.pools는 치어장 수(없으면 1)
+  const POOL_COST = [300, 900], POOLS = 3, pools = () => Math.min(POOLS, S.pools || 1), broodsNow = () => [S.nursery, ...(S.pens || [])].filter(Boolean), penFree = () => broodsNow().length < pools(), eggRoom = () => penFree() || !S.jar;   // eggRoom: 모험에서 알을 더 담아 올 자리가 있는가
+  const poolCost = () => POOL_COST[pools() - 1] || 0; let newest = null;
+  function line(L) { L = L.map((n, i) => [n, i]).sort((x, y) => y[0].step - x[0].step || x[1] - y[1]).map(x => x[0]); S.nursery = L[0] || null; S.pens = L.slice(1); }
+  function settleIn(n) { newest = n; line([...broodsNow(), n]); }
+  const growAll = k => broodsNow().forEach(n => n.step = Math.min(GROW, n.step + k));
+  function buyPool() { const c = poolCost(); if (!c || S.coin < c) return false; S.coin -= c; S.pools = pools() + 1; if (S.jar) { const j = S.jar; S.jar = null; settleIn(j); } save(); return true; }
+  function whyNot(a, b) {
+    if (!penFree()) return '치어장이 모두 찼어요';
+    if (!a || !b) return '수컷과 암컷을 골라 주세요';
+    if (ill(a) || ill(b)) return '몸이 나을 때까지 쉬어요';
+    if (!ready(a) || !ready(b)) return '오늘은 쉬는 베타예요';
+    if (S.coin < fee() && S.broods > 0 && S.helpDay === S.day) return '코인이 부족해요';
+    return '';
+  }
+  function mate(a, b) {
+    const no = whyNot(a, b); if (no) return no;
+    if (S.broods > 0) { if (S.coin >= fee()) S.coin -= fee(); else S.helpDay = S.day; }
+    let kids = brood(a, b);
+    if (S.broods === 1) kids.forEach((c, i) => { c.sex = i % 2 ? 'f' : 'm'; });   // 첫 배는 암수만 고르게. 형질은 정해 두지 않는다
+    settleIn({ kids, step: S.broods === 1 ? GROW : 0, a: a.id, b: b.id, crowd: crowd() }); a.rest = b.rest = S.day + 1; save(); return '';
+  }
+  const STAGE = ['알', '치어', '어린 베타', '다 큰 베타'], stage = () => S.nursery ? (S.nursery.step < 1 ? 0 : S.nursery.step < 3 ? 1 : S.nursery.step < GROW ? 2 : 3) : -1;
+  // 치어 떼. 고를 수 있는 새끼(kids)는 8마리 그대로이고 crowd는 떼의 수다
+  const crowd = () => 40 + Math.floor(R() * 21);
+  // 브라인쉬림프를 주면 떼의 90%, 치어용 사료만 주면 65%가 끝까지 자란다(게임 값). 사료만 주면 고를 새끼도 둘 준다.
+  // 누가 빠지는지는 희귀도와 상관없이 고른다. 첫 배, 예전 저장, 난이도에서 끈 경우, 먹이 규칙(feed.js)이 없을 때는 빠지지 않는다
+  function fryLoss(n) {
+    if (!n.crowd) return; const safe = S.broods === 1 || (S.diff && S.diff.fry === 0) || typeof Feed === 'undefined', live = (n.diet || S.fryFood) === 'brine';
+    n.grown = safe ? n.crowd : Math.round(n.crowd * (live ? .9 : .65)); if (safe || live) return;
+    for (let i = 0; i < 2 && n.kids.length > 4; i++) n.kids.splice(Math.floor(R() * n.kids.length), 1);
+  }
+  // 다 자란 새끼를 공개한다: 추리, 가설, 도장을 한꺼번에 정리한다
+  function open() {
+    const n = S.nursery; fryLoss(n);
+    const a = byId(n.a), b = byId(n.b), out = { kids: n.kids, found: [], fresh: [], guess: null };
+    if (a && b) out.found = deduce(a, b, n.kids);
+    if (a && b && S.broods === 1 && n.kids.some(k => Genes.traits(k).tail === 'half' && !k.odd.includes('tail'))) for (const f of [a, b]) if (hiddenOf(f, 'tail') === 'half' && candidates(f, 'tail').length > 1) { f.poss.tail = [rank('tail', 'half')]; out.found.push({ f, k: 'tail', id: 'half' }); }
+    if (S.guess) {
+      const hit = n.kids.some(c => Genes.traits(c)[S.guess.k] === S.guess.id), up = learn(S.guess.topic, hit ? 3 : 1);
+      out.guess = { ...S.guess, hit, up }; S.guess = null;
+    }
+    S.opened = n; S.nursery = null; line(broodsNow());
+    if (S.jar && penFree()) { const j = S.jar; S.jar = null; settleIn(j); }
+    save(); return out;
+  }
+  function keep(f) {
+    if (!house(f)) return '빈 어항이 없어요';
+    S.fish.push(f); S.kept++; const r = record(f); save(); return r;
+  }
+  // 도장과 품종 카드. 우리집 베타는 세지 않는다
+  function record(f) {
+    const out = { stamps: [], cards: [], coin: 0 };
+    if (f.family) return out;
+    for (const k of Genes.KEYS) for (const id of COD[k] ? f.g[k] : [Genes.traits(f)[k]]) S.seenGenes[k + id] = 1;
+    S.seenGenes.blB = S.seenGenes.blb = S.seenGenes.siS = S.seenGenes.sis = 1;
+    for (const k of stampsOf(f)) if (!S.stamps[k]) { S.stamps[k] = S.day; out.stamps.push(k); out.coin += 20; }
+    if (shown(f, 'wild') && f.parents) S.wildDay = S.day;
+    if (shown(f, 'wild') && f.parents && !S.stamps['wild:moss']) { S.stamps['wild:moss'] = S.day; S.wildChild = 1; }
+    for (const c of (typeof BREEDS === 'undefined' ? [] : BREEDS)) if (!S.cards[c.id] && matches(f, c.need)) { S.cards[c.id] = { day: S.day, g: slim(f) }; out.cards.push(c); out.coin += 100; }
+    const nv = shown(f, 'nov'); if (nv && !S.novelSeen[nv]) S.novelSeen[nv] = { day: S.day, g: slim(f) };
+    if (typeof DECOR !== 'undefined') { const L = DECOR.filter(d => d.craft); out.cards.forEach(c => { const d = c.decor = L[BREEDS.indexOf(c) % L.length].id; S.decor[d] = (S.decor[d] || 0) + 1; }); }   // 카드마다 장식 하나
+    S.coin += out.coin; return out;
+  }
+  const slim = f => ({ ...(f.turn ? { turn: f.turn } : {}), ...(f.tail0 ? { tail0: f.tail0 } : {}), ...(f.was ? { was: f.was } : {}), ...(f.pat0 ? { pat0: f.pat0 } : {}), id: f.id, name: f.name, g: f.g, sex: f.sex, seed: f.seed, fin: f.fin, tint: f.tint, pt: f.pt, x: f.x, parents: f.parents, gen: f.gen });
+  const stampCount = () => Object.keys(S.stamps).filter(k => !k.startsWith('wild')).length;
+
+  // ---------- 어항: 한 어항에 한 마리 ----------
+  // S.tanks = { t1: { n, rack: 0 탁자 / 1부터 축양장, slot, fish: 베타 id 또는 '', items, floor, water } }. 베타가 떠나도 어항과 장식은 남는다. S.cap은 어항 수
+  const DESK = 6, RACK = 6, DESK_COST = [50, 120, 220, 350], RACK_COST = [500, 1200, 1600], WITH = 2, CELL_COST = [120, 200, 350], cellCost = n => CELL_COST[Math.min(n, CELL_COST.length) - 1];   // 축양장 수에는 끝이 없다. 넷째부터는 rackCost가 값을 정한다
+  const tankList = () => Object.values(S.tanks).filter(t => !t.girls).sort((a, b) => a.rack - b.rack || a.slot - b.slot), inRack = n => tankList().filter(t => t.rack === n);
+  const girlTank = () => S.tanks.girls || null, tankFor = f => tankList().find(t => t.fish === f.id) || (girlTank() && girlTank().girls.includes(f.id) ? girlTank() : undefined), freeTanks = () => tankList().filter(t => !t.fish);
+  const tankCost = n => n > S.racks || inRack(n).length >= (n ? RACK : DESK) ? 0 : n ? cellCost(n) : DESK_COST[Math.max(0, inRack(0).length - 2)];   // 0이면 자리가 없다
+  const rackCost = () => RACK_COST[S.racks] || Math.min(3000, 1900 + 300 * Math.max(0, S.racks - RACK_COST.length));
+  function addTank(n) {                                           // 자리를 정하지 않으면 빈 곳에, 없으면 축양장을 더해서 놓는다
+    if (n == null) { n = 0; while (n <= S.racks && inRack(n).length >= (n ? RACK : DESK)) n++; if (n > S.racks) S.racks = n; }
+    const used = inRack(n).map(t => t.slot); let slot = 0; while (used.includes(slot)) slot++;
+    const id = Math.max(0, ...tankList().map(t => t.n)) + 1, t = S.tanks['t' + id] = { n: id, rack: n, slot, fish: '', items: [] }; S.cap = tankList().length; return t;
+  }
+  function buyTank(n) { const c = tankCost(n); if (!c || S.coin < c) return null; S.coin -= c; const t = addTank(n); save(); return t; }
+  function buyRack() { const c = rackCost(); if (!c || S.coin < c) return false; S.coin -= c; S.racks++; for (let i = 0; i < WITH; i++) addTank(S.racks); save(); return true; }   // 축양장에는 어항 둘이 딸려 온다
+  // 지금 가장 싸게 어항을 하나 더 놓는 법. rack이 1이면 축양장까지 함께 산다
+  function nextTank() { const L = []; for (let n = 0; n <= S.racks; n++) if (tankCost(n)) L.push({ n, cost: tankCost(n), rack: 0 }); if (!L.length && rackCost()) L.push({ n: S.racks + 1, cost: rackCost(), rack: 1 }); return L.sort((a, b) => a.cost - b.cost)[0] || null; }
+  function buyNext() { const o = nextTank(); if (!o || S.coin < o.cost) return null; S.coin -= o.cost; if (o.rack) S.racks++; const t = addTank(o.n); if (o.rack) for (let i = 1; i < WITH; i++) addTank(o.n); save(); return t; }
+  function house(f, t = tankFor(f) || freeTanks()[0]) { if (!t || t.fish && t.fish !== f.id) return null; if (!t.girls) t.fish = f.id; return t; }
+  // ---------- 암컷 어항: 큰 어항 하나에 암컷 여럿 (girls.js) ----------
+  const GIRLS = { min: 4, max: 6, cost: 600, hide: 3, meet: 2 };
+  const girlHide = () => girlTank() ? girlTank().items.filter(i => { const d = decorOf(i.id); return d.cat === 'plant' || d.size >= .3; }).length : 0;   // 숨을 만한 장식의 수
+  // 함께 살 수 없는 까닭. 살 수 있으면 ''
+  const girlNo = f => ill(f) ? 'sick' : f.temper === 'brave' ? 'brave' : f.temper === 'shy' && girlHide() < GIRLS.hide ? 'shy' : '';
+  function girlMood() { const t = girlTank(), L = t ? t.girls.map(id => S.fish.find(f => f.id === id)).filter(Boolean) : []; return L.length < GIRLS.min ? 'few' : L.some(f => f.temper === 'shy') && girlHide() < GIRLS.hide ? 'hide' : S.day - t.day < GIRLS.meet ? 'meet' : 'good'; }
+  function buyGirls() {
+    if (girlTank() || S.coin < GIRLS.cost) return false; S.coin -= GIRLS.cost; const id = decorOf('fern').mood.length ? 'fern' : 'pebble'; S.decor[id] = (S.decor[id] || 0) + 2;   // 수초 두 포기가 심겨 온다
+    S.tanks.girls = { n: 0, rack: -1, slot: 0, fish: '', girls: [], day: S.day, items: [{ id, x: .2, y: .86, s: .38, flip: 0 }, { id, x: .8, y: .86, s: .34, flip: 1 }] }; save(); return true;
+  }
+  function girlsIn(L) {                                           // 한꺼번에 넣는다. 식구가 늘면 다시 알아 가는 날이 필요하다
+    const t = girlTank(); if (!t || !L.length || t.girls.length + L.length > GIRLS.max || t.girls.length + L.length < GIRLS.min || L.some(f => f.sex !== 'f' || t.girls.includes(f.id) || girlNo(f))) return false;
+    for (const f of L) { const h = tankFor(f); if (h) h.fish = ''; t.girls.push(f.id); } t.day = S.day; save(); return true;
+  }
+  function girlOut(f) { const t = girlTank(), to = freeTanks()[0]; if (!t || !to || !t.girls.includes(f.id)) return false; t.girls = t.girls.filter(id => id !== f.id); to.fish = f.id; save(); return true; }
+  function swapTanks(a, b) { [a.fish, b.fish] = [b.fish, a.fish]; save(); }
+  function settle() {                                             // 예전 저장을 옮기고, 집 없는 베타가 없게 한다
+    const old = S.tanks, L = Object.values(old);
+    if (!L.length || L.some(t => t.fish == null)) { S.tanks = {}; S.racks = 0; const n = Math.max(2, S.fish.length, Math.min(DESK + RACK * RACK_COST.length, S.fish.length + Math.max(0, (S.cap || 0) - 6))); for (let i = 0; i < n; i++) { const t = addTank(), f = S.fish[i]; if (f) Object.assign(t, old[f.id] || {}, { fish: f.id }); } }   // 예전에 돈 주고 늘린 칸도 어항으로 돌려준다
+    for (const t of tankList()) if (t.fish && (!S.fish.some(f => f.id === t.fish) || tankFor({ id: t.fish }) !== t)) t.fish = '';
+    if (girlTank()) girlTank().girls = girlTank().girls.filter((id, i, a) => a.indexOf(id) === i && S.fish.some(f => f.id === id) && !tankList().some(t => t.fish === id));
+    for (const f of S.fish) if (!tankFor(f)) house(f, freeTanks()[0] || addTank());
+    S.cap = tankList().length;
+  }
+
+  // ---------- 분양과 진열 ----------
+  // 고급(60코인)부터는 같은 등급을 잇달아 보낼수록 값이 LOW 쪽으로 내려가고, 하루에 두 마리만큼 다시 오른다. S.glut = { 등급: [보낸 수, 날] }
+  const LOW = [10, 25, 35, 45, 60], glut = t => { const q = (S.glut || {})[t]; return q ? Math.max(0, q[0] - 2 * (S.day - q[1])) : 0; }, sent = f => { const t = Genes.tier(f); if (t > 1) (S.glut = S.glut || {})[t] = [glut(t) + 1, S.day]; };
+  const priceAt = (f, n) => { const t = Genes.tier(f); return Math.round((LOW[t] + (PRICE[t] - LOW[t]) * .7 ** n) * (1 + Math.floor(f.fd ? f.fd.glow : 0) / 100)); }, price = f => priceAt(f, glut(Genes.tier(f)));
+  const priceAll = L => { const n = {}; return L.reduce((a, f) => { const t = Genes.tier(f); n[t] = n[t] ?? glut(t); return a + priceAt(f, t > 1 ? n[t]++ : 0); }, 0); };   // 차례로 모두 보냈을 때 받는 값
+  const priceNote = f => Genes.tier(f) > 1 && glut(Genes.tier(f)) ? '요즘 귀한 아이를 많이 보내 값이 내렸어요. 며칠 쉬면 다시 올라요.' : '';      // 윤기만큼 많아야 20% 더
+  function part(f) {                                              // 떠나보내도 가계도와 사진은 남는다
+    S.past[f.id] = { ...slim(f), poss: f.poss, left: S.day }; S.fish = S.fish.filter(x => x !== f); S.hall = S.hall.filter(x => x); S.stand = S.stand.map(s => s && s.id === f.id ? null : s);
+    const home = tankFor(f); if (home) { home.fish = ''; if (home.girls) home.girls = home.girls.filter(id => id !== f.id); } if (S.cur >= S.fish.length) S.cur = 0;
+  }
+  function adopt(f, mult = 1) {
+    if (f.family) return 0;
+    if (S.fish.includes(f) && S.fish.length <= 2) return 0;      // 마지막 두 마리는 남겨 둔다
+    const c = Math.round(price(f) * mult); if (typeof Mail !== 'undefined' && S.fish.includes(f)) Mail.sent(f); S.coin += c; S.sold++; sent(f); if (S.fish.includes(f)) part(f); else S.past[f.id] = { ...slim(f), poss: f.poss, left: S.day }; save(); return c;
+  }
+  const MOOD = f => { const t = Genes.traits(f), m = new Set(); if (shown(f, 'wild')) m.add('green');
+    if (t.si === 2) m.add(t.met === 'm' ? t.pig === 'clear' ? 'light' : 'warm' : 'cool'); else { m.add({ red: 'warm', orange: 'warm', yellow: 'warm', black: 'dark', clear: 'light', choco: 'warm', violet: 'cool' }[t.pig]); if (t.si) m.add(t.met === 'm' ? 'warm' : 'cool'); }
+    if (t.finc === 'white' || t.finc === 'cello') m.add('light'); if (t.finc === 'black') m.add('dark'); return m; };
+  function stars(f) {
+    const its = (tankFor(f) || { items: [] }).items, m = MOOD(f), hit = its.filter(i => (decorOf(i.id).mood || []).some(x => m.has(x))).length;
+    return !its.length ? 0 : hit >= 3 ? 3 : hit >= 1 ? 2 : 1;
+  }
+  const decorOf = id => (typeof DECOR === 'undefined' ? [] : DECOR).find(d => d.id === id) || { id, name: id, mood: [] };
+
+  // ---------- 시간 ----------
+  const season = () => Math.floor((S.day - 1) % YEAR / 14), yearDay = () => (S.day - 1) % YEAR + 1, year = () => Math.floor((S.day - 1) / YEAR) + 1;
+  function step(n = 1) {
+    const out = { days: 0, sold: [], news: [] };
+    for (let i = 0; i < n; i++) {
+      growAll(1);
+      if (++S.slot > 3) morning(out);
+    }
+    save(); return out;
+  }
+  function sleep() { growAll(4 - S.slot); const out = { days: 0, sold: [], news: [] }; morning(out); save(); return out; }
+  let turned = null;                                              // 오늘 무늬가 바뀐 마블과 바뀌기 전 모습
+  function morning(out) {
+    if (typeof Night !== 'undefined') Night.dusk();
+    const before = season(), kept = [S.fedClean[1], S.fedClean[0] && S.fedClean[1]]; S.slot = 0; S.day++; out.days++; S.today = {}; S.fedClean = [0, 0];
+    S.stand.forEach((s, i) => { if (s && s.sell) { const f = byId(s.id); if (!f || !S.fish.includes(f) || S.fish.length <= 2) return; const c = Math.round(price(f) * 1.2 * (1 + .1 * stars(f))); S.coin += c; S.sold++; sent(f); out.sold.push({ name: f.name || breedName(f), coin: c }); if (typeof Mail !== 'undefined') Mail.sent(f); part(f); S.stand[i] = null; S.vital += 2; } });
+    if (girlTank() && girlMood() === 'good') for (const id of girlTank().girls) { const f = S.fish.find(f => f.id === id); if (f) love(f, 1); }   // 사이좋은 어항에서는 날마다 조금씩 더 친해진다
+    if (season() !== before) driftWild();
+    if (S.day === YEAR + 1) { out.news.push('festival'); if (S.act < 4) S.act = 4; }
+    if (S.day > YEAR + 1 && yearDay() === 1) { out.news.push('wish'); S.wish = null; }
+    if (S.mode === 'story' && [12, 26, 40, 54].includes(S.day) && !S.lanterns[season()]) out.news.push('soon');
+    if (S.act >= 2 && S.day % 7 === 0) out.news.push('peddler');
+    S.order = null; ordersOfDay(); refillQuests(); if (typeof Keep !== 'undefined') Keep.morning();
+    if (typeof Health !== 'undefined') out.news.push(...Health.morning({ clean: kept[0], cared: kept[1], busy: out.news.length > 0 }));
+    if (S.act >= 2 && typeof Contest !== 'undefined' && Contest.isDay(S.day)) out.news.push('show');
+    if (typeof Weather !== 'undefined' && Weather.of(S.day)) out.news.push('sky');
+    if (typeof Mail !== 'undefined') { const m = Mail.morning(); if (m) out.news.push(m); }
+    if (typeof Birthday !== 'undefined') { const m = Birthday.morning(); if (m) out.news.push(m); }
+    if (typeof Fair !== 'undefined') { const m = Fair.morning(); if (m) out.news.push(m); }
+    if (typeof Rival !== 'undefined' && !out.news.length) { const m = Rival.morning(); if (m) out.news.push(m); }
+    if (typeof Guest !== 'undefined' && !out.news.length) { const m = Guest.morning(); if (m) out.news.push(m); }
+    if (typeof Helper !== 'undefined') Helper.morning();
+    turned = null; if (S.day % 7 === 3 && !out.news.length) {     // 마블 한 마리의 무늬가 조금 바뀐다. 한 주에 많아야 한 마리, 다른 소식이 없는 날만
+      const L = S.fish.filter(f => !f.family && !shown(f, 'nov') && !Genes.settled(f)), f = L.length ? pick(L) : null, old = f && { ...f, id: f.id + ':old', pt: f.pt };
+      if (f && Genes.shift(f, R)) { turned = { f, old }; out.news.push('marble'); }
+    }
+    if (typeof Night !== 'undefined') Night.dawn();
+  }
+  const cared = () => S.fedClean[0] && S.fedClean[1];
+  function care(which) {                                          // 0 먹이, 1 물갈이. 시간은 쓰지 않고, 둘 다 끝나면 치어가 한 칸 더 자란다
+    if (S.fedClean[which]) return null;
+    S.fedClean[which] = 1;
+    if (which === 0) for (const f of S.fish) love(f, 1);
+    if (!cared()) { save(); return null; }
+    for (const f of S.fish) f.cared = S.day;
+    growAll(1);
+    save(); return { days: 0, sold: [], news: [] };
+  }
+  function love(f, n) {
+    if (f.loveDay[0] !== S.day) f.loveDay = [S.day, 0];
+    const add = Math.min(n, 5 - f.loveDay[1]); if (add <= 0) return 0;
+    const a = f.love; f.loveDay[1] += add; f.love += add;
+    const hit = [10, 30, 60].find(v => a < v && f.love >= v) || 0; if (hit === 60) { const d = decorOf('bond').mood.length ? 'bond' : 'crown'; S.decor[d] = (S.decor[d] || 0) + 1; }
+    return hit;
+  }
+  const dull = f => f.family && !f.cared ? 0 : clamp((S.day - f.cared - 1) * .07, 0, .2);
+  // 꺼둔 동안: 2시간에 한 칸, 최대 네 칸. 날짜와 코인은 멈춰 있다
+  function away(t = now()) {
+    const n = Math.min(4, Math.floor((t - S.last) / 72e5)); S.last = t;
+    if (n < 1 || S.broods < 1) return null;
+    let grew = 0; if (S.nursery) { const a = S.nursery.step; growAll(n); grew = S.nursery.step - a; }
+    const got = {}; for (let i = 0; i < Math.min(3, n); i++) { const m = pick(['weed', 'stone', 'shell', 'straw']); got[m] = (got[m] || 0) + 1; give(m, 1); }
+    save(); return { n, grew, got };
+  }
+  const give = (m, n) => { S.mats[m] = Math.max(0, (S.mats[m] || 0) + n); };
+
+  // ---------- 야생 ----------
+  const KEYSW = () => Object.fromEntries(Genes.KEYS.map(k => [k, Genes.LOCI[k].a.map(x => x[2])]));
+  function driftWild() {                                          // 계절마다 야생의 유전자 비율이 조금씩 변한다
+    for (const k of Genes.KEYS) {
+      const w = S.wildPop[k].map((p, i) => { const id = Genes.LOCI[k].a[i][0], hide = { black: 1.12, clear: .92, red: .95 }[id] || 1; return Math.max(Math.min(.02, Genes.LOCI[k].a[i][2] * .6), p * hide * (.85 + R() * .3)); }), s = w.reduce((a, b) => a + b);
+      S.wildPop[k] = w.map(x => x / s);
+    }
+  }
+  function release(f) { for (const k of Genes.KEYS) for (const id of f.g[k]) S.wildPop[k][rank(k, id)] += .02; for (const k of Genes.KEYS) { const s = S.wildPop[k].reduce((a, b) => a + b); S.wildPop[k] = S.wildPop[k].map(x => x / s); } part(f); save(); }
+  function wildFish(sex, fancy) {
+    const f = Genes.random(R, sex);
+    if (!fancy) for (const k of Genes.KEYS) f.g[k] = f.g[k].map(() => { let r = R(); const i = S.wildPop[k].findIndex(p => (r -= p) < 0); return Genes.LOCI[k].a[Math.max(0, i)][0]; });
+    if (!fancy && R() < .15) f.g.pat = ['native', 'native'];      // 물속에서 만나는 야생 베타는 실제 야생의 모습인 때가 더 많다
+    return dress(f, { x: { wild: fancy ? [0, 0] : ['moss', R() < .35 ? 'moss' : 0], nov: [0, 0] }, wild: 1 });
+  }
+  // 물속에서 짝을 맺음: 알 여덟 개를 병에 담아 온다
+  function jarMate(mine, other) {
+    const kids = brood(mine, other), n = { kids, step: 0, a: mine.id, b: other.id, crowd: crowd() };
+    S.past[other.id] = { ...slim(other), poss: {}, met: S.day }; mine.rest = S.day + 1;
+    if (penFree()) settleIn(n); else if (!S.jar) S.jar = n; else return false;
+    save(); return true;
+  }
+
+  // ---------- 목표 ----------
+  const easy = () => !!(S && S.diff && S.diff.lantern === 0);     // 난이도 조절: 느긋한 등불
+  const GOALS = [
+    { name: '봄 등불', get text() { return `꼬리가 서로 다른 베타 3마리를 진열대에 전시하기 (${this.own} 마리는 우리 집에서 태어난 아이)`; }, get own() { return easy() ? '한' : '두'; }, at: () => { const L = S.stand.filter(Boolean).map(s => byId(s.id)).filter(f => f && !f.family), k = new Set(L.map(f => Genes.traits(f).tail)).size; return Math.min(k, 3 - Math.max(0, (easy() ? 1 : 2) - L.filter(f => f.parents).length)); }, n: 3 },
+    { name: '여름 등불', text: '여름이 온 뒤, 야생 유전자를 물려받은 새끼를 간직하기', at: () => S.wildDay > 14 || (S.wildChild && !S.wildDay) ? 1 : 0, n: 1 },
+    { name: '가을 등불', get text() { return `가을이 온 뒤 새 형질 도장 ${this.n}개 찍기 (모두 ${this.all}개를 모아도 켜져요)`; }, all: 66, at() { return stampCount() >= this.all ? this.n : Object.entries(S.stamps).filter(([k, d]) => d > 28 && !k.startsWith('wild')).length; }, get n() { return easy() ? 3 : 5; } },
+    { name: '겨울 등불', get text() { return `겨울이 온 뒤 새 품종 카드 1장 찾기 (새 형질 도장 ${this.n}개도 괜찮아요)`; }, at() { const L = Object.values(S.cards); return L.length >= 18 || L.some(c => c.day > 42) ? this.n : Object.entries(S.stamps).filter(([k, d]) => d > 42 && !k.startsWith('wild')).length; }, get n() { return easy() ? 2 : 4; } }];
+  const WISHES = [
+    { id: 'stamp', name: '형질 도장 75개 찍기', at: () => stampCount(), n: 75 },
+    { id: 'card', name: '품종 카드 15장 모으기', at: () => Object.keys(S.cards).length, n: 15 },
+    { id: 'rare', name: '희귀 이상인 베타 3마리 진열하기', at: () => S.stand.filter(s => s && byId(s.id) && !byId(s.id).family && Genes.tier(byId(s.id)) >= 3).length, n: 3 },
+    { id: 'show', ic: 'show', name: '쇼에서 금 리본 5개 받기', at: () => Object.values((S.show || {}).gold || {}).reduce((a, b) => a + b, 0), n: 5 },
+    { id: 'strain', ic: 'breed', name: '내 품종 하나 완성하기', at: () => ((S.strain || {}).done || []).length, n: 1 },
+    { id: 'aqua', ic: 'tank', name: '수족관에 베타 12마리 전시하기', at: () => Object.keys((S.aqua || {}).fish || {}).length, n: 12 },
+    { id: 'life', ic: 'study', name: '물속 생물 모두 만나기', at: () => Object.keys(S.critters || {}).length, n: 12 },
+    { id: 'card2', after: 'card', ic: 'book', name: '품종 카드 30장 모으기', at: () => Object.keys(S.cards).length, n: 30 },
+    { id: 'stamp2', after: 'stamp', ic: 'dna', name: '형질 도장 100개 찍기', at: () => stampCount(), n: 100 },
+    { id: 'strain3', after: 'strain', ic: 'breed', name: '내 품종 세 가지 완성하기', at: () => ((S.strain || {}).done || []).length, n: 3 }];
+  // 아직 이루지 못한 소원만 고를 수 있다. 하나를 이루면 그 자리에서 다음 소원을 고른다
+  const wishOf = () => WISHES.find(w => w.id === S.wish), wishOn = () => { const w = wishOf(); return w && !S.wishDone.includes(w.id + year()) ? w : null; };
+  const openWishes = () => WISHES.filter(w => w.at() < w.n && !(w.after && (x => x.at() < x.n)(WISHES.find(x => x.id === w.after))));
+  const opens = i => S.day > i * 14;                              // 등불은 제 계절이 와야 켜진다
+  // 지금 켤 수 있는 등불(제 계절 것이 먼저, 없으면 못 켠 옛 등불). 없으면 -1
+  const lampNow = () => { if (!S || S.act < 2 || S.mode !== 'story') return -1; const L = [0, 1, 2, 3].filter(i => !S.lanterns[i] && opens(i)); return L.includes(season()) ? season() : L.length ? L[0] : -1; };
+  // 봄 등불에 가장 가까운 진열대 셋. 꼬리마다 집에서 태어난 아이를 먼저 고르고, 이미 진열한 아이는 되도록 그대로 둔다
+  function bestStand(list) {
+    const on = id => S.stand.some(x => x && x.id === id), own = easy() ? 1 : 2, m = new Map();
+    for (const f of list) { if (f.family) continue; const t = Genes.traits(f).tail, v = (f.parents ? 4 : 0) + (on(f.id) ? 2 : 0) + Genes.tier(f) * .1, o = m.get(t); if (!o || v > o.v) m.set(t, { f, v }); }
+    const L = [...m.values()].sort((a, b) => b.v - a.v).slice(0, 3).map(x => x.f); return { L, n: Math.min(L.length, 3 - Math.max(0, own - L.filter(f => f.parents).length)) };
+  }
+  // 이 아이가 지금 등불에 보탬이 되는가. as: 'mate'면 짝으로 골랐을 때
+  function helps(f, as) {
+    const i = lampNow(); if (i < 0 || !f || f.family) return false;
+    if (i === 1) return shown(f, 'wild') && (as === 'mate' || !!f.parents); if (as === 'mate') return false;
+    if (i === 0) { const L = S.fish.filter(x => x.id !== f.id), a = bestStand(L).n; return a < 3 && bestStand([...L, f]).n > a; }
+    if (S.fish.some(x => x.id === f.id)) return false;
+    return stampsOf(f).some(k => !S.stamps[k] && !k.startsWith('wild')) || (i === 3 && BREEDS.some(b => !S.cards[b.id] && matches(f, b.need)));
+  }
+  function checkGoals() {
+    const lit = [];
+    if (S.act >= 2) GOALS.forEach((g, i) => { if (!S.lanterns[i] && opens(i) && g.at() >= g.n) { S.lanterns[i] = S.day; S.invites++; S.vital += 15; lit.push(i); } });
+    const w = WISHES.find(w => w.id === S.wish); let wish = null;
+    if (w && !S.wishDone.includes(w.id + year()) && w.at() >= w.n) { S.wishDone.push(w.id + year()); S.invites++; S.coin += 200; S.vital += 10; wish = w; }
+    if (lit.length || wish) save(); return { lit, wish };
+  }
+  const skills = () => ({ jump: S.act >= 3, dive: !!S.lanterns[1], glow: S.act >= 4 });
+  const vitality = () => Math.min(5, 1 + [20, 50, 90, 140].filter(v => S.vital >= v).length);
+
+  // ---------- 의뢰와 부탁 ----------
+  // 부탁받는 것: 재료(item, mix), 베타 보여 주기(fish 형질, look 빛깔, temper 성격, bond 친한 아이, born 집에서 태어난 아이), 함께 놀고 오기(play)
+  const itemsOf = q => q.need.mix || (q.need.item ? [[q.need.item, q.need.n]] : []), PLAYS = ['hunt', 'stream', 'foam', 'rhythm', 'tower', 'sort', 'trio', 'trick', 'mirror'];
+  const wanted = (f, q) => { const n = q.need; return !f.family && (n.fish ? matches(f, n.fish) : n.look ? typeof See !== 'undefined' && See.has(f, ...n.look) : n.temper ? f.temper === n.temper : n.bond ? f.love >= n.bond : n.born ? !!f.parents : false); };
+  const isShow = q => !itemsOf(q).length && !q.need.play, canDo = q => q.need.play ? PLAYS.some(k => S.today[k]) : isShow(q) ? S.fish.some(f => wanted(f, q)) && (!q.sell || S.fish.length > 2) : itemsOf(q).every(([k, n]) => (S.mats[k] || 0) >= n);
+  const questPay = q => q.coin + (vitality() >= 5 ? 10 : 0);       // 활기 5단계의 보답
+  function ordersOfDay() {
+    const see = typeof See !== 'undefined'; if (S.order && !S.order.done && (S.order.id === 'solid' || see && S.order.k === 'finc')) S.order = null;   // 예전 저장에 남은 헷갈리는 주문은 바꾼다
+    if (S.act < 2 || S.order) return;
+    if (see && R() < .5) { const k = pick(['cb', 'cf']), v = pick(k === 'cb' ? ['red', 'black', 'orange', 'yellow', 'white', 'blue'] : ['red', 'blue', 'yellow', 'white', 'black']); S.order = { k, id: v, text: `${See.PART[k]}에 ${See.HUES[v][1]}` }; return; }
+    const k = pick(see ? ['tail', 'pat', 'finp'] : ['finc', 'tail', 'pat', 'finp']), P = Genes.chances(k), L = Genes.LOCI[k].a.filter((x, i) => P[i] >= .0045 && x[0] !== 'match' && x[0] !== 'solid'), a = pick(L);   // 너무 드문 모습은 의뢰하지 않는다
+    S.order = { k, id: a[0], text: { finc: `${a[1]} 지느러미`, tail: a[1], pat: `${a[1]} 무늬`, finp: `${a[1]} 지느러미` }[k] };
+  }
+  const fits = (f, o) => o.k === 'cb' || o.k === 'cf' ? typeof See !== 'undefined' && See.has(f, o.k, o.id) : Genes.traits(f)[o.k] === o.id;   // 빛깔은 눈에 보이는 대로
+  function fillOrder(f) { if (!S.order || f.family || !fits(f, S.order)) return 0; const c = adopt(f, 2); if (c) { S.order.done = 1; S.vital += 3; save(); } return c; }
+  function refillQuests() {
+    if (S.act < 2 || typeof QUESTS === 'undefined') return;
+    const of = id => QUESTS.find(q => q.id === id), open = q => q && (!q.who.startsWith('guest') || S.lanterns.some(Boolean)) && (q.season == null || q.season === season());
+    // 이레마다 어려운 부탁 하나가 바뀐다. 처음 보름은 지금 할 수 있는 부탁만 온다
+    if (S.day % 7 === 1) { const hard = S.quests.find(id => !makeable(of(id))); S.quests = S.quests.filter(id => id !== hard); }
+    // 처음에는 셋, 그다음부터는 아침마다 하나씩 새로 온다. 이야기가 있는 부탁이 먼저고, 되풀이되는 작은 부탁은 한 번에 하나만
+    S.quests = S.quests.filter(id => { const q = of(id); return q && (q.season == null || q.season === season()); });   // 제철이 지난 부탁은 거둔다
+    if (S.quests.length >= 2 && S.askOn === S.day) return; const start = !S.askOn && !S.quests.length, room = start ? 3 : Math.min(3, Math.max(2, S.quests.length + 1)); S.askOn = S.day;
+    const past = S.asked = S.asked || {}, lately = q => q.rep && itemsOf(q).some(([k]) => S.day - ((S.askedItem || {})[k] || -9) < 5), all = QUESTS.filter(q => !S.quests.includes(q.id) && open(q) && (q.rep ? S.day - (past[q.id] || -9) > 9 && !lately(q) && makeable(q) : !S.questLog.includes(q.id)) && (S.day > 14 || makeable(q)));
+    // 한꺼번에 같은 재료나 같은 사람의 부탁이 겹치지 않게 고른다. 적어도 하나는 재료 부탁
+    while (S.quests.length < room) {
+      const now = S.quests.map(of).filter(Boolean), left = all.filter(q => !S.quests.includes(q.id) && !(q.rep && now.some(x => x.rep))), clear = left.filter(q => !now.some(x => x.who === q.who || itemsOf(x).some(([k]) => itemsOf(q).some(y => y[0] === k)))), F = left.find(q => q.first); if (!left.length) break;
+      const items = clear.filter(q => itemsOf(q).length), base = now.some(x => itemsOf(x).length) || !items.length ? clear.length ? clear : left : items, story = base.filter(q => !q.rep), small = base.filter(q => q.rep), L = !small.length || story.length && (start || R() > .4) ? story : small;
+      S.quests.push((F || L[Math.floor(R() * L.length)]).id);
+    }
+    if (!S.quests.length && !QUESTS.some(q => !q.rep && !S.questLog.includes(q.id))) S.questLog = [];
+  }
+  function makeable(q) {   // 빛깔, 성격, 친한 아이처럼 지금 있는지 보면 되는 부탁
+    if (isShow(q) && !q.need.fish) return S.fish.some(f => wanted(f, q));
+                                          // 지금 가진 베타들을 이어서 만들 수 있는 부탁인가
+    if (!q.need.fish) return true; const own = S.fish.map(f => awake(f).g);
+    return Object.entries(q.need.fish).every(([k, v]) => k === 'size' ? [].concat(v).includes(0) || own.some(g => g.size.includes('G')) : COD[k] || [].concat(v).some(id => own.some(g => g[k].includes(id))));
+  }
+  // 어려운 부탁은 하루에 한 번 다른 부탁과 바꿀 수 있다
+  function swapQuest(id) { const L = QUESTS.filter(q => !q.rep && !S.questLog.includes(q.id) && !S.quests.includes(q.id) && (!q.who.startsWith('guest') || S.lanterns.some(Boolean))), easy1 = L.filter(makeable), q = pick(easy1.length ? easy1 : L); if (!q) return 0; S.quests = S.quests.map(x => x === id ? q.id : x); S.today.swap = 1; save(); return q.id; }
+  // 주민과 친해지면 받는 것. 두 번째 부탁에는 장식, 나머지는 아직 없는 품종 카드의 귀띔
+  const GIFTS = { granny: 'nest', bro: 'lantern', sis: 'shellbed', doctor: 'glass', boat: 'bridge', peddler: 'arch', guest1: 'pot', guest2: 'maple', guest3: 'moss', guest4: 'lily' };
+  function thank(who) {
+    const n = S.friend[who] || 0, d = GIFTS[who]; if (n === 2 && d) { S.decor[d] = (S.decor[d] || 0) + 1; save(); return { decor: d }; }
+    const L = (typeof BREEDS === 'undefined' ? [] : BREEDS).filter(b => !S.cards[b.id]), own = L.filter(b => makeable({ need: { fish: b.need } })); return L.length ? { card: pick(own.length ? own : L) } : {};
+  }
+  // 할머니가 보내 준 세 번째 꼬리. 봄 등불을 운에만 맡기지 않게 한다
+  function gift() {
+    if (S.gift) return null; let tank = 0; if (!freeTanks().length) { const o = nextTank(); if (!o || o.rack) return '빈 어항이 없어요'; addTank(o.n); tank = 1; }   // 자리가 없으면 할머니가 어항도 함께 준다
+    const n = S.fish.filter(f => !f.family && f.sex === 'm').length * 2 > S.fish.filter(f => !f.family).length ? 'f' : 'm', any = typeof Starter !== 'undefined', f = any ? Starter.gift(n, S.fish.filter(f => !f.family), R) : Genes.random(R, n);
+    if (!any) f.g = { ...Object.fromEntries(Genes.KEYS.map(k => [k, [COMMON[k], COMMON[k]]])), tail: ['delta', 'half'], pig: ['orange', 'clear'], finc: ['match', 'yellow'], pat: ['solid', 'marble'] };
+    dress(f, any ? {} : { temper: 'brave' }); S.gift = 1; return { f, got: keep(f), tank };
+  }
+  // 생일 선물: 베타가 그 주민 곁으로 간다
+  function present(f, who) { if (!f || f.family || S.fish.length <= 2 || (S.homes || {})[who]) return 0; S.homes = { ...(S.homes || {}), [who]: { f: { ...slim(f), temper: f.temper }, day: S.day } }; S.friend[who] = (S.friend[who] || 0) + 3; part(f); save(); return 1; }
+  function doQuest(id, f) {
+    const q = QUESTS.find(q => q.id === id);
+    if (q.need.play) { if (!canDo(q)) return 0; }
+    else if (!isShow(q)) { if (!canDo(q)) return 0; for (const [k, n] of itemsOf(q)) { give(k, -n); (S.askedItem = S.askedItem || {})[k] = S.day; } }
+    else { if (!f || f.family || !wanted(f, q)) return 0; if (!q.sell) love(f, 2); else { if (S.fish.length <= 2) return 0; if (typeof Mail !== 'undefined') Mail.sent(f, q.who); part(f); } }
+    S.quests = S.quests.filter(x => x !== id); if (q.rep) (S.asked = S.asked || {})[id] = S.day; else S.questLog.push(id); S.questDone++; const pay = questPay(q); S.coin += pay; S.vital += 6; S.friend[q.who] = (S.friend[q.who] || 0) + 1; save(); return pay;
+  }
+
+  // ---------- 저장 ----------
+  function fresh(mode = 'story') {
+    mine = false;
+    S = { v: 1, law: 5, mode, day: 1, slot: 0, coin: 60, act: 3, fish: [], cur: 0, cap: 2, racks: 0, nursery: null, opened: null, jar: null, past: {}, stamps: {}, cards: {}, seenGenes: {}, novel: {}, novelSeen: {}, breedNames: {}, hall: [], photos: [],
+      study: {}, guess: null, mats: {}, decor: { fern: 1, pebble: 1 }, tanks: {}, stand: [null, null, null], lanterns: [0, 0, 0, 0], invites: 0, vital: 0, order: null, quests: [], questLog: [], questDone: 0, friend: {}, critters: {},
+      wildPop: KEYSW(), wildChild: 0, noMate: 0, broods: 0, kept: 0, sold: 0, helpDay: 0, fedClean: [0, 0], today: {}, wish: null, wishDone: [], last: now(), tips: {}, set: { style: 'wc', sound: 1, music: 1, buzz: 1 } };
+    const g = o => Object.assign(Object.fromEntries(Genes.KEYS.map(k => [k, [COMMON[k], COMMON[k]]])), o);
+    const base = (sex, o, seed) => { const f = Genes.random(R, sex); f.g = g(o); f.pt = Genes.pattern(seed); f.tint = .3; f.fin = .6; return f; };
+    const m = dress(base('m', { pig: ['red', 'clear'], bl: ['B', 'b'], si: ['S', 's'], tail: ['veil', 'half'], pat: ['solid', 'marble'], finc: ['match', 'white'], body: ['solid', 'solid'] }, 20261225), { temper: 'curious' });
+    const f = dress(base('f', { pig: ['orange', 'yellow'], bl: ['b', 'b'], si: ['s', 's'], tail: ['veil', 'half'], pat: ['solid', 'koi'], finp: ['solid', 'fly'] }, 3141592), { temper: 'calm' });
+    begin([m, f]); return S;
+  }
+  // 새 게임의 첫 두 마리를 넣는다(starter.js에서 고른 쌍). 앞서 넣은 두 마리의 도장과 카드는 지운다
+  function begin(pair) { Object.assign(S, { fish: pair, tanks: {}, racks: 0, cap: 2, stamps: {}, cards: {}, seenGenes: {}, decor: { fern: 1, pebble: 1 } }); settle(); for (const x of S.fish) record(x); S.coin = 60; S.dawn = null; today(); }
+  let store = typeof localStorage === 'undefined' ? null : localStorage, hook = null, failed = false, rescued = '';
+  // 따로 보관하는 기록 둘(사진은 빼서 작다). DAY: 날이 바뀔 때마다 하나, 지금 기록을 읽을 수 없을 때 쓴다. OLD: 다른 기록이 덮어쓰기 바로 전의 것
+  const DAY = SAVE + '-day', OLD = SAVE + '-old', BAD = SAVE + '-bad', thin = o => JSON.stringify({ ...o, photos: [] }), put = (k, v) => { try { store && store.setItem(k, v); return true; } catch (e) { return false; } }, got = k => { try { return store && store.getItem(k); } catch (e) { return null; } }, drop = k => { try { store && store.removeItem(k); } catch (e) {} };
+  let kept = '', mine = false;                                    // mine: 저장된 기록이 지금 하는 이 기록이다. 새로 시작하면 거짓이 되고, 첫 저장 때 앞 기록을 OLD로 옮긴다
+  function aside(raw) {                                           // 하루도 안 지난 기록이 오래 키운 기록을 밀어내지는 않는다
+    let o = null; try { o = JSON.parse(raw); } catch (e) {} if (!o || !Array.isArray(o.fish) || !o.fish.length) { put(BAD, raw); return; }
+    if (!(peek(OLD) && o.day < 2)) put(OLD, thin(o));
+  }
+  const peek = k => { try { const o = JSON.parse(got(k)); return o && Array.isArray(o.fish) && o.fish.length ? { day: o.day, fish: o.fish.length, name: o.fish[0].name || '' } : null; } catch (e) { return null; } };
+  const oldOne = () => !mine && peek(SAVE) || peek(OLD);        // 새로 시작해서 아직 저장하기 전이면 하던 기록이 제자리에 그대로 있다
+  function takeOld() { if (!mine && peek(SAVE)) { const was = S, r = load(got(SAVE)); if (!r) { S = was; return false; } mine = true; save(); return true; } const j = got(OLD), was = S; if (!j || !load(j)) { S = was; return false; } const now = got(SAVE); mine = true; save(); drop(OLD); if (now) aside(now); return true; }   // 저장돼 있던 것과 자리를 바꾼다
+  function save() { if (!S) return; if (!mine) { mine = true; const was = got(SAVE); if (was) aside(was); } S.last = now(); const j = JSON.stringify(S); failed = !put(SAVE, j); if (failed) { drop(BAD); drop(DAY); drop(OLD); failed = !put(SAVE, j); } const k = (S.seed || '') + '/' + S.day; if (!failed && k !== kept && S.fish.length) { kept = k; put(DAY, thin(S)); } hook && hook(j); }
+  // 새 형질이 생기기 전의 저장: 빈 자리를 '보통'으로 채운다. 모습과 희귀도는 그대로다
+  function grow(o) {
+    if (o.stamps) for (const [a, b] of [['화이트 코퍼', '화이트 플래티넘'], ['옐로 코퍼', '옐로 골드']]) if (o.stamps['color:' + a]) { o.stamps['color:' + b] ||= o.stamps['color:' + a]; delete o.stamps['color:' + a]; }   // 이름이 바뀐 도장
+    let aging = Genes.fill;
+    const walk = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) aging(x); Object.values(x).forEach(walk); };
+    const old = o.wildPop && !o.wildPop.iris, gone = Genes.GONE, step = o.wildPop && !o.wildPop.size ? 0 : 1, few = !o.wildPop || (o.wildPop.finp || []).length === 4; if (few) aging = Genes.aged; walk(o);
+    if (few && !old && o.wildPop) {                               // 지느러미 무늬가 네 가지이던 저장. 야생에서 그동안 변한 만큼은 이어 간다
+      const was = o.wildPop.finp, b = Genes.RATE4.finp, a = Genes.LOCI.finp.a.map(x => { const i = b.findIndex(y => y[0] === x[0]); return x[2] * (i < 0 ? 1 : clamp(was[i] / b[i][1], .4, 3)); }), s = a.reduce((x, y) => x + y, 0); o.wildPop.finp = a.map(x => x / s);
+    }
+    if (!old && o.wildPop && !o.law) for (const k of Object.keys(Genes.DOM)) {   // 실제에 맞춘 우열 전의 저장. 보이는 비율이 비슷하도록 유전자 비율을 새로 잡고, 그동안 변한 만큼은 이어 간다
+      if (k === 'finp' && few) continue;
+      const was = o.wildPop[k], b = Genes.RATE5[k], a = Genes.LOCI[k].a.map((x, i) => x[2] * (b[i] && was[i] != null ? clamp(was[i] / b[i][1], .4, 3) : 1)), s = a.reduce((x, y) => x + y, 0); o.wildPop[k] = a.map(x => x / s);
+    }
+    if (!o.law) {                                                 // 우열이 바뀌어 모습이 달라진 베타가 있다. 옛 우열로 한 추리는 지우고, 받은 카드의 그림은 받을 때 모습으로 굳힌다
+      const redo = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.poss) for (const k of [...Object.keys(Genes.DOM), 'met']) delete x.poss[k]; Object.values(x).forEach(redo); }; redo(o);
+      for (const c of Object.values(o.cards || {})) if (c && c.g && c.g.g) for (const k of Object.keys(Genes.DOM)) { const p = c.g.g[k], v = rank(k, p[0]) <= rank(k, p[1]) ? p[0] : p[1]; c.g.g = { ...c.g.g, [k]: [v, v] }; }
+      for (const f of o.fish) if (!f.family) for (const k of stampsOf(f)) o.stamps[k] ||= o.day;
+    }
+    if (o.wildPop) for (const k of ['pat', 'tail', 'finp']) { const p = o.wildPop[k], L = Genes.LOCI[k].a; if (p && p.length < L.length) { const q = L.map((x, i) => p[i] ?? x[2]), s = q.reduce((x, y) => x + y, 0); o.wildPop[k] = q.map(x => x / s); } }   // 새 유전자가 생기기 전의 저장
+    if (!(o.law >= 3)) {                                          // 크라운이 하나뿐이면 콤테일이나 하프선이 되는 규칙. 그 전부터 있던 베타와 카드, 사진은 꼬리 모습을 그대로 지킨다
+      const keep = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) Genes.settle(x); Object.values(x).forEach(keep); }; keep(o);
+    }
+    if (!(o.law >= 4)) {                                          // 온몸 한 색이 귀해졌다. 그 전부터 있던 베타의 희귀도는 내려가지 않는다. 야생의 광택과 지느러미 색은 새 비율에 그동안 변한 만큼을 곱한다
+      const mark = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) x.was ||= 5; Object.values(x).forEach(mark); }; mark(o);
+      if (o.wildPop) for (const k of ['si', 'finc']) { const p = o.wildPop[k], b = Genes.RATE6[k]; if (!p) continue; const a = Genes.LOCI[k].a.map((x, i) => x[2] * (p.length === b.length ? clamp(p[i] / b[i][1], .4, 3) : 1)), s = a.reduce((x, y) => x + y, 0); o.wildPop[k] = a.map(x => x / s); }
+    }
+    if (!(o.law >= 5)) {                                          // 야생형, 그리즐, 블루림, 라운드테일이 생겼다. 그 전부터 있던 베타의 희귀도는 내려가지 않는다
+      const mark = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) x.was ||= 6; Object.values(x).forEach(mark); }; mark(o);
+    }
+    o.law = 5;                                                    // 이 저장은 새 우열과 새 비율로 옮겼다
+    if (!old) return;
+    for (const k of Genes.KEYS) {                                 // 야생의 비율은 새 비율에 그동안 변한 만큼을 곱해 옮긴다
+      const was = o.wildPop[k], base = Genes.RATE3[k], a = Genes.LOCI[k].a.map(x => { const i = base ? base.findIndex(y => y[0] === x[0]) : -1; return x[2] * (step && was && was.length === (base || []).length && i >= 0 ? clamp(was[i] / base[i][1], .4, 3) : 1); }), s = a.reduce((x, y) => x + y, 0);
+      o.wildPop[k] = a.map(x => x / s);
+    }
+    const now = id => gone[id] ? 'marble' : id;                   // 뺀 무늬를 가리키던 부탁, 가설, 변이도 마블로 잇는다. 이미 찍은 옛 도장은 지우지 않는다
+    for (const n of Object.values(o.novel || {})) n.pat = now(n.pat);
+    if (o.guess && o.guess.k === 'pat' && gone[o.guess.id]) Object.assign(o.guess, { id: 'marble', name: '마블' });
+    if (o.order && o.order.k === 'pat' && gone[o.order.id]) Object.assign(o.order, { id: 'marble', text: '마블 무늬' });
+    if (o.seenGenes && Object.keys(gone).some(x => o.seenGenes['pat' + x])) o.seenGenes.patmarble = 1;
+    for (const f of o.fish) if (!f.family) for (const k of stampsOf(f)) o.stamps[k] ||= o.day;
+  }
+  // 부탁과 오늘 일을 채운다. 베타 그림을 재야 하는 것이 있어 켜는 중에는 못 할 수 있다. 그래도 기록은 열고, 그림이 준비되면 다시 채운다(main.js)
+  let late = false;
+  function today() { if (typeof View !== 'undefined' && !View.art) { late = true; return; } refillQuests(); ordersOfDay(); if (typeof Night !== 'undefined' && (!S.dawn || S.dawn.day !== S.day)) Night.dawn(); }
+  const ripen = () => { if (!late || !S) return; late = false; try { today(); } catch (e) { late = true; } };
+  function load(j) {
+    if (!j) {                                                      // 켤 때. 기록이 깨져 있으면 그대로 옮겨 두고, 날마다 보관한 것으로 잇는다
+      rescued = ''; j = got(SAVE); const r = j && load(j); if (r) { mine = true; return r; } const d = got(DAY); if (!d) { if (j) put(BAD, j); return null; }
+      if (j) put(BAD, j); const q = load(d); if (q) { rescued = 'day'; mine = true; save(); } return q;
+    }
+    try { const o = JSON.parse(j); if (o.v !== 1 || !Array.isArray(o.fish) || !o.fish.length) return null; grow(o); const base = fresh(); S = Object.assign(base, { tanks: {}, racks: 0 }, o); settle(); if (S.act < 3) S.act = 3; late = false; try { today(); } catch (e) { late = true; } return S; } catch (e) { S = null; return null; }
+  }
+  const exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  function importCode(c) { const old = S; try { const t = decodeURIComponent(escape(atob(c.trim()))); const r = load(t); if (r) { mine = false; save(); return true; } } catch (e) {} S = old; return false; }
+
+  return { get turned() { return turned; }, COMMON, get S() { return S; }, set rnd(r) { R = r; }, set onSave(f) { hook = f; }, get failed() { return failed; }, get rescued() { return rescued; }, oldOne, takeOld, ripen,
+    SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, wishOn, openWishes, ALL_STAMPS, STEPS,
+    GIFTS, fresh, begin, load, save, exportCode, importCode, awake, dress, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
+    GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
+    price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
+})();
+if (typeof module !== 'undefined') module.exports = Core;

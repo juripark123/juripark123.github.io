@@ -1,0 +1,17 @@
+// 접는 폰을 펼쳤거나 태블릿일 때. 폰 화면을 그대로 키워 채운다(화면 배율을 바꾸므로 누르는 자리도 함께 맞는다)
+// 세로보다 가로가 더 긴 화면만 가운데에 놓고 양옆을 물빛으로 둔다. 보통 폰은 아무것도 바꾸지 않는다
+const Fit = (() => {
+  const TALL = 700, SLIM = 480, SQUARE = 1.02;                    // 키운 뒤 화면의 높이, 원래 폭, 이보다 넓적하면 양옆을 비운다
+  const meta = document.querySelector('meta[name=viewport]'), base = meta.content; let was = '';
+  // 창의 진짜 크기 W x H(dp)를 주면 [화면 폭, 게임 폭]. 짧은 쪽이 600보다 작으면 보통 폰이다
+  function plan(W, H) {
+    if (Math.min(W, H) < 600) return null; const tall = Math.min(TALL, H), w = tall * W / H, game = Math.min(w, tall * SQUARE);
+    return w < SLIM ? [SLIM, SLIM] : [Math.round(w), Math.round(game)];
+  }
+  function now() {
+    const p = matchMedia('(pointer:coarse)').matches ? plan(outerWidth || innerWidth, outerHeight || innerHeight) : null, key = p ? p.join() : ''; if (key === was) return; was = key;
+    meta.content = p ? `width=${p[0]},viewport-fit=cover` : base; const s = document.documentElement; s.classList.toggle('big', !!p); p ? s.style.setProperty('--game', p[1] + 'px') : s.style.removeProperty('--game');
+  }
+  now(); addEventListener('resize', now); addEventListener('orientationchange', () => setTimeout(now, 200));
+  return { plan, now };
+})();

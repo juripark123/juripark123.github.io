@@ -1,0 +1,9 @@
+/* 친구 베타와 엽서 */
+.postcard{padding:10px;background:#fffdf6;color:#3f3427;box-shadow:0 2px 8px rgba(60,40,20,.3);border-radius:6px}
+.postfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px 2px}.postfoot span{display:grid;gap:1px}.postfoot small{opacity:.75}.postfoot b{font-size:17px}
+.stamp{display:grid;place-items:center;width:50px;height:58px;background:#cfe6e4;outline:3px dotted #fffdf6;outline-offset:-2px;box-shadow:0 0 0 1px rgba(60,40,20,.25);transform:rotate(3deg)}.stamp .pict,.px .stamp .pict{width:36px;height:36px}
+.px .postcard{border-radius:0}.px .stamp{transform:none}
+.two.side{align-items:stretch;gap:4px}
+.palstars{display:grid;gap:1px}.palstars .pict,.px .palstars .pict{width:16px;height:16px}
+.palgame{display:grid;gap:6px}.palgame>.row{flex-wrap:nowrap}.palgame .btn{width:auto;flex:none;padding:0 18px}.palgame ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}.palgame li{display:flex;gap:10px;padding:6px 10px;border-radius:10px;background:var(--paper)}.palgame li.me{box-shadow:0 0 0 2px var(--coral)}.px .palgame li{border-radius:0}.palgame p{margin:0}
+.palgame li .grow{flex:1;min-width:0}
