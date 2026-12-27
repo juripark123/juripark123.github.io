@@ -167,7 +167,7 @@ const Nursery = (() => {
     const o = s.opened, ST = o.st || (o.st = {}), SEEN = o.seen || (o.seen = {});
     if (!o.many) { const m = families(o); o.many = o.kids.map(k => m.get(k.id)); Core.save(); }
     if (!o.lit && o.kids.some(k => SEEN[k.id])) { o.lit = 1; o.kids.forEach(k => { if (!surprise(k)) SEEN[k.id] = 1; }); }   // 예전 방식으로 몇 마리만 열어 둔 저장
-    const total = o.many.reduce((a, b) => a + b, 0), H = fit(230, 40, 200, 330), px = View.style === 'px', { c, g, d } = board(H, `다 자란 새끼 ${total}마리`), bg = back(H, d), FW = 72, FH = 54;
+    const total = o.many.reduce((a, b) => a + b, 0), H = fit(mumdad(o) ? 292 : 230, 40, 200, 330), px = View.style === 'px', { c, g, d } = board(H, `다 자란 새끼 ${total}마리`), bg = back(H, d), FW = 72, FH = 54;
     const p = sheet('새끼들을 만나요', [], { full: true, onclose: () => { Home.ui(); World.lit(Core.checkGoals()); } });
     const P = o.kids.flatMap((k, i) => Array.from({ length: o.many[i] }, (_, j) => Object.assign(one(H, 40), { i, j: j % 3, own: j < 3, f: j < 3 ? twin(k, j) : k, on: !!SEEN[k.id], im: null, star: surprise(k), long: k.sex === 'f' ? .7 : 1 })));
     const fronts = o.kids.map(() => null), pops = []; let wave = null, next = 0, brought = 0;
@@ -232,16 +232,16 @@ const Nursery = (() => {
       if (!p.el.isConnected) return; lamps(); const star = stars().length, all = o.lit && !wave && !star, full = o.grown && o.crowd ? o.grown < o.crowd ? `${o.crowd}마리 중 ${o.grown}마리가 끝까지 자랐어요.` : `${o.grown}마리가 모두 자랐어요.` : `${total}마리가 자랐어요.`;
       const kept = Object.values(ST).includes('keep'), rest = btn(`나머지 모두 분양하기 · ${Core.priceAll(left())}코인`, sellAll, kept ? 'wide' : 'sub wide');
       if (all) GeneMap.help(p, left().some(k => Core.helps(k)) && [lampMark(), '등불에 보탬이 되는 아이'], left().some(filled) && [lampMark(true), LAMP_FULL], left().some(k => !k.novel && !(k.muts || []).length && fresh(k)) && [GeneMap.isNew(), '도감에 아직 없는 모습']);
-      p.fill(el('div', { class: 'tank' }, c), el('p', {}, !o.lit ? full : wave ? '색이 번져 가요!' : star ? `반짝이는 아이 ${star}마리` : left().length ? '누구와 함께 살까요?' : '모두 자기 자리를 찾았어요'),
-        !o.lit ? btn('색 보기', () => light(), 'wide') : star && !wave ? btn('반짝이는 아이 만나기', () => { const q = stars()[0]; q && peek(q); }, 'wide') : null, !wave && o.lit && (s.broods > 1 || met) && plainStars().length > 1 ? btn('한꺼번에 만나기', meetAll, 'sub wide') : null,
-        all && (kept || s.kept) && left().length ? rest : null, mumdad(o), all && left().some(Album.like) ? Album.wait(left()) : null, all ? Sift.grid(o.kids.slice(), k => { const i = o.kids.indexOf(k);   // 그림, 닮은 형제 수, 새로운 모습 표시
+      p.fill(el('div', { class: 'tank' }, c), mumdad(o), el('p', {}, !o.lit ? full : wave ? '색이 번져 가요!' : star ? `반짝이는 아이 ${star}마리` : left().length ? '누구와 함께 살까요?' : '모두 자기 자리를 찾았어요'),
+        !o.lit ? s.broods > 1 ? null : btn('색 보기', () => light(), 'wide') : star && !wave ? btn('반짝이는 아이 만나기', () => { const q = stars()[0]; q && peek(q); }, 'wide') : null, !wave && o.lit && (s.broods > 1 || met) && plainStars().length > 1 ? btn('한꺼번에 만나기', meetAll, 'sub wide') : null,
+        all && (kept || s.kept) && left().length ? rest : null, all && left().some(Album.like) ? Album.wait(left()) : null, all ? Sift.grid(o.kids.slice(), k => { const i = o.kids.indexOf(k);   // 그림, 닮은 형제 수, 새로운 모습 표시
           const st = ST[k.id], odd = k.novel || (k.muts || []).length, t = Genes.tier(k), what = [Core.breedName(k), Genes.TIERS[t], st ? st === 'keep' ? '간직했어요' : '좋은 집으로 갔어요' : null, o.many[i] > 1 ? `닮은 형제 ${o.many[i]}마리` : null, !st && fresh(k) ? '새로운 모습이에요' : null, !st && Core.helps(k) ? '등불에 보탬이 돼요' : filled(k) ? LAMP_FULL : null, odd ? '변이예요' : null, !st && Album.like(k) ? '옛 사진과 닮았어요' : null].filter(Boolean).join('. ');
           return el('button', { type: 'button', class: 'tile' + (st ? ' gone' : ''), 'aria-label': what, disabled: !!st, onclick: () => { Sound.tap(); choose(k); } }, el('span', { class: 'face' }, el('div', { class: 'tank' }, View.picture(k, 160, 118)), !st && Core.helps(k) ? lampMark() : filled(k) ? lampMark(true) : null, st ? null : Strain.mark(k, o), st ? null : Album.mark(k), st ? el('b', { class: 'badge' }, st === 'keep' ? icon('heart') : icon('check')) : o.many[i] > 1 ? el('b', { class: 'badge' }, `×${o.many[i]}`) : null, !st && (odd || fresh(k)) ? el('b', { class: 'new' }, odd ? pict('dna') : 'NEW') : null), t ? tier(k) : null);
         }, { few: 9, cls: 'tiles c3 brood', first: '태어난 순', sorts: [['새 모습 먼저', k => !ST[k.id] && (k.novel || (k.muts || []).length || fresh(k)) ? 1 : 0]], keep: look, after: () => BookArt.watch(p.box) }) : null,
         all ? Strain.result(o) : null, all && left().length && !left().some(Album.like) ? Album.wait(left()) : null, all ? learned() : null, all && left().some(Core.priceNote) ? el('p', { class: 'muted center' }, left().map(Core.priceNote).find(Boolean)) : null, all && !left().length ? btn('치어장 정리하기', finish, 'wide') : null); BookArt.watch(p.box);
       if (all && !s.kept) { const h = p.box.querySelector('.brood .tile'); h && Easy.poke(h); }
       if (all && kept && left().length) p.box.scrollTo({ top: rest.offsetTop - p.box.offsetTop - 12, behavior: 'smooth' });
-      if (all && !brought) { brought = 1; const b = rest.isConnected ? rest : p.box.querySelector('.mumdad, .brood'); b && p.box.scrollTo({ top: b.offsetTop - p.box.offsetTop - (rest.isConnected ? 12 : 44), behavior: 'smooth' }); }
+      if (all && !brought) { brought = 1; const b = p.box.querySelector('.mumdad') || (rest.isConnected ? rest : p.box.querySelector('.brood')); b && p.box.scrollTo({ top: b.offsetTop - p.box.offsetTop - 12, behavior: 'smooth' }); }
     }
     draw(); if (s.broods > 1 && !o.lit) setTimeout(() => { if (p.el.isConnected) light(); }, 900);   // 두 번째 배부터는 색이 저절로 번진다
   }

@@ -37,6 +37,17 @@ function below(box) {
   new MutationObserver(see).observe(box, { childList: true, subtree: true, characterData: true }); new ResizeObserver(see).observe(box); return cue;
 }
 const sheets = [];
+// 잘못 눌림 막기. 하나, 손가락이 닿을 때 열린 창은 그 손가락을 떼는 것으로 눌리지 않는다. 둘, 빠르게 두 번 누르는 사이에 같은 자리로 들어온 다른 단추는 눌리지 않는다
+let press = 0; {
+  let last = null; addEventListener('pointerdown', () => { press++; }, true);
+  addEventListener('click', e => {
+    if (!e.isTrusted || !e.detail || !e.target.closest) return; const inside = e.target.closest('#sheets'), top = e.target.closest('.sheet,.shade');
+    const on = e.target.closest('button,summary,a,label,input') || e.target, q = on.getBoundingClientRect(), o = top ? top.getBoundingClientRect() : { x: 0, y: 0 }, r = { x: q.x - o.x, y: q.y - o.y, width: q.width, height: q.height }, now = e.timeStamp, l = last;
+    const same = l && (l.on === on || ['x', 'y', 'width', 'height'].every(k => Math.abs(l.r[k] - r[k]) < 2)), slip = l && l.press !== press && now - l.t < 350 && Math.hypot(e.clientX - l.x, e.clientY - l.y) < 20 && !same;
+    if (inside && (top && top.born === press || slip)) { e.preventDefault(); e.stopImmediatePropagation(); if (slip) l.t = now; return; }
+    const me = last = { on, r, t: now, x: e.clientX, y: e.clientY, press }; requestAnimationFrame(() => requestAnimationFrame(() => { me.t = performance.now(); }));   // 느린 폰에서는 새 화면이 늦게 보이니, 보인 때부터 잰다
+  }, true);
+}
 function sheet(title, body, { full, foot, onclose, tabs, lock, ic, tap } = {}) {   // tap: 보기만 하는 창. 아무 데나 누르면 닫힌다
   const back = document.activeElement, shade = full ? null : el('div', { class: 'shade', onclick: () => lock || close() }), box = el('div', { class: 'in' }), purse = el('span', { class: 'sheetcoin', hidden: true });
   const money = () => { const on = full && !lock && Core.S && !box.querySelector('.purse,.won.big') && !!box.querySelector('.btn .won,.pack,.price .won,.cost .won,.price.won,.cost.won'); purse.hidden = !on; if (on) purse.replaceChildren(pict('coin'), el('b', {}, Core.S.coin.toLocaleString()), el('span', { class: 'vh' }, '코인 있음')); };
@@ -45,7 +56,7 @@ function sheet(title, body, { full, foot, onclose, tabs, lock, ic, tap } = {}) {
   const fill = (...k) => { const y = box.scrollTop; box.replaceChildren(...k.flat(3).filter(x => x != null && x !== false)); box.scrollTop = y; above(); };
   fill(body); money(); const api = { box, fill, close, el: s }; function close() { if (!s.isConnected) return; Sound.close(); s.remove(); shade && shade.remove(); sheets.splice(sheets.indexOf(api), 1); live(); try { back && back.isConnected && back.focus({ preventScroll: true }); } catch (e) {} onclose && onclose(); }
   if (tap) setTimeout(() => box.addEventListener('click', e => { if (!e.target.closest('button,input,summary,a')) close(); }), 350);   // 앞 창을 누르던 손가락에 바로 닫히지 않게
-  api.lock = lock; if (shade) $('#sheets').append(shade); $('#sheets').append(s); sheets.push(api); Sound.open(); live(); s.focus({ preventScroll: true }); return api;
+  s.born = press; if (shade) shade.born = press; api.lock = lock; if (shade) $('#sheets').append(shade); $('#sheets').append(s); sheets.push(api); Sound.open(); live(); s.focus({ preventScroll: true }); return api;
 }
 const above = () => { const q = sheets.at(-1), y = q && !q.el.classList.contains('full') ? q.el.offsetTop : 0; $('#toasts').style.top = y ? (y < 58 ? y + 62 : y - 54) + 'px' : ''; };
 const live = () => { above(); setTimeout(above, 60); setTimeout(above, 350); if (window.stage) stage.paused = sheets.some(s => s.el.classList.contains('full')); };

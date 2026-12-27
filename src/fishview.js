@@ -1,16 +1,20 @@
 // 베타 한 마리를 유전자대로 그린다. lib/paint.js(옆모습을 입체에 입히는 그리기)를 게임에 맞게 감싼 것
 const View = (() => {
   const WATER = ['tank'], LATER = ['field', 'canal'];  // art/flow/에 있는 물속 그림 이름: tank, field, canal
-  let style = 'wc'; const arts = {}, snaps = new Map(), looks = new WeakMap();
+  let style = 'wc'; const wilds = {}, arts = {}, snaps = new Map(), looks = new WeakMap();
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('그림을 불러오지 못했어요: ' + src)); i.src = src; });
+  // 야생 종의 그림 모음. 키우는 야생 종의 것은 다 받을 때까지 기다리고, 나머지는 틈이 날 때 한 장씩 받는다
+  const wildArt = (s, n) => wilds[s + n] ??= load(`art/wild-${s}${s === 'px' ? '' : '-' + n}.webp`).then(i => { ((PaintedBetta.wild ??= {})[s] ??= [])[n] = i; }, () => { delete wilds[s + n]; });
+  let asked = ''; const wildRest = async s => { for (const n of new Set(Object.keys(SUIT).map(k => suitSheet(k, s)))) if (asked === s) await wildArt(s, n); };
   async function use(s) {
+    asked = s; await Promise.all([...new Set((Core.S && Core.S.fish || []).map(suitName).filter(Boolean).map(k => suitSheet(k, s)))].map(n => wildArt(s, n))); setTimeout(() => wildRest(s), 1500);
     if (!arts[s]) { const water = {}, bg = new Image(), quill = load('art/flow/quill.webp').then(i => { PaintedBetta.quill = i; }, () => {}), more = () => { bg.src ||= `img/bg-${s}.webp`; }, [fish, face] = await Promise.all([...['fish', 'face'].map(n => load(`img/${n}-${s}.webp`)), ...WATER.map(n => load(`art/flow/${s}-water-${n}.webp`).then(i => water[n] = i, () => {}))]); await quill; if (!water.tank) { more(); await bg.decode().catch(() => {}); } arts[s] = { fish, face, bg, water }; setTimeout(async () => { more(); for (const n of LATER) await load(`art/flow/${s}-water-${n}.webp`).then(i => { water[n] = i; if (style === s && window.stage) stage.backdrop(); }, () => {}); }, 2500); }
     style = s; snaps.clear(); try { if (studio) studio.ready(); } catch (e) {}   // 다른 그림을 기다리는 동안 베타 그릴 준비를 마친다
   }
   const gray = (c, k) => { const l = c[0] * .3 + c[1] * .6 + c[2] * .1; return c.map((x, i) => x + (l * .7 + [.27, .26, .24][i] - x) * k); };
   // 색과 무늬. 새 변이, 야생 광택, 흐려진 색, 어린 모습을 더한다
   function lookOf(f, stage = 3) {
-    const nov = Core.shown(f, 'nov'), wild = !(f.g && Genes.species(f)) && Core.shown(f, 'wild'), dull = stage < 3 ? 0 : Math.max(Core.dull(f), typeof Stress === 'undefined' ? 0 : Stress.pale(f)), sig = [f.g ? Object.values(f.g).join() : '', nov, wild, dull.toFixed(2), stage, Feed.level(f), f.turn || 0, f.kin ? Object.entries(f.kin).join() : '', f.myth || ''].join('|');
+    const nov = Core.shown(f, 'nov'), wild = !(f.g && Genes.species(f)) && Core.shown(f, 'wild'), dull = stage < 3 ? 0 : Math.max(Core.dull(f), typeof Stress === 'undefined' ? 0 : Stress.pale(f)), sig = [f.g ? Object.values(f.g).join() : '', nov, wild, dull.toFixed(2), stage, Feed.level(f), f.turn || 0, f.kin ? Object.entries(f.kin).join() : '', stage > 2 ? suitOf(f) : '', f.myth || ''].join('|');
     const old = looks.get(f); if (old && old.sig === sig) return old.lk;
     const lk = look(f);
     if (wild) { lk.irid = rgb('#5f9e3a'); lk.shine = Math.max(lk.shine, .55); lk.finShine = Math.max(lk.finShine, .5); }
@@ -19,6 +23,7 @@ const View = (() => {
     if (stage < 3) { lk.pat = 0; lk.finp = 0; lk.face = 0; lk.pine = 0; lk.metal = 0; lk.shine *= .25; lk.finShine *= .25; const pale = rgb('#e9dcc8'); lk.pig = mix3(lk.pig, pale, .3); lk.finc = mix3(lk.finc, pale, .35); }
     if (stage > 2 && !f.myth) FeedUI.tint(f, lk);                 // 환상의 베타는 먹이로도 모습이 바뀌지 않는다
     if (dull) { for (const k of ['pig', 'irid', 'finc']) lk[k] = gray(lk[k], dull * 2.4); lk.coat = lk.coat.map((x, i) => i % 4 === 3 ? x : x + (.62 - x) * dull * 1.6); }
+    if (stage > 2 && (lk.suit = suitOf(f))) { lk.gillc ||= gillColor(lk); lk.dye = dyeOf(f); lk.pat = lk.finShine = lk.finp = 0; lk.finc = f.sex === 'f' && !/F$/.test(lk.suit) ? gray(rgb(SUIT[lk.suit].paw), .5) : rgb(SUIT[lk.suit].paw); if (dull) lk.dye = [lk.dye[0], lk.dye[1] * (1 - Math.min(.7, dull * 1.6)), lk.dye[2] * (1 + dull * .3)]; }
     looks.set(f, { sig, lk }); return lk;
   }
   // 모양: 꼬리 길이, 펼침, 지느러미, 몸 크기
@@ -28,17 +33,17 @@ const View = (() => {
   // 야생 종의 크기. 진짜 길이(Genes.CM)는 네 배 넘게 차이 나지만, 작은 종도 폰에서 보이게 차이를 줄여 그린다(3.3cm는 .72배, 15cm는 1.17배. 어항 폭을 넘지 않는 크기). 진짜 비율은 도감의 크기 견주기에서 본다
   const kinSize = f => Object.entries(f.kin).reduce((n, [k, v]) => n + (.92 * (Genes.CM[k] / 7) ** .32 - 1) * v / 16, 1) * (Genes.species(f) === 'pa' && Genes.formOf(f) === 2 ? .85 : 1);
   function shape(f, stage = 3) {
-    const n = Core.S && Core.S.novel[Core.shown(f, 'nov')], girl = girlish(f, stage), pk = PK.includes(Genes.traits(f).tail), o = { len: 1, reach: stage < 3 ? .88 + f.fin * .24 : 1 + (reachOf(Genes.traits(f).tail, f.fin) - 1) * (1 - .5 * girl), spread: 1, vent: 1, ramp: Genes.traits(f).tail === 'hmpk' ? 55 : 110, fins: .92 + f.fin * (.02 + .5 * (GROW[Genes.traits(f).tail] || .24)), size: .96 + f.fin * .08 };
+    const n = Core.S && Core.S.novel[Core.shown(f, 'nov')], girl = girlish(f, stage), pk = PK.includes(Genes.traits(f).tail), o = { len: 1, reach: stage < 3 ? .88 + f.fin * .24 : 1 + (reachOf(Genes.traits(f).tail, f.fin) - 1) * (1 - .5 * girl), spread: 1, vent: 1, ramp: Genes.traits(f).tail === 'hmpk' ? 55 : 110, fins: .92 + f.fin * (.02 + .5 * (GROW[Genes.traits(f).tail] || .24)), size: .96 + f.fin * .08 }, suit = stage > 2 && suitOf(f); if (suit) Object.assign(o, { reach: 1, len: (.95 + f.fin * .1) * SUIT[suit].grow, fins: .95 + f.fin * .1 });
     if (n) { o.len *= n.len; o.spread *= n.spread; o.fins *= n.fins; }
     if (stage > 2 && !f.myth) FeedUI.shape(f, o);
-    if (pk) o.vent = 1 + .3 * (1 - girl);                        // 플라캇 수컷은 배지느러미가 길다
-    if (girl) { const to = (k, x) => o[k] *= 1 + (x - 1) * girl; const two = Genes.traits(f).dbl === '2', T = tailOf(Genes.traits(f).tail, two); to('len', two ? pk ? .96 : .76 : pk ? .8 : .54); to('spread', two ? Math.min(1, .94 / T[1]) : pk ? .9 : Math.min(1, .68 / T[1])); o.ramp = Math.min(o.ramp, 110 - 55 * girl); to('fins', pk ? .82 : .6); to('size', .89 + .08 * wildness(f)); }   // 야생 베타는 암수의 몸이 비슷하다
-    if (f.kin) o.size *= 1 - .06 * wildness(f); if (f.kin) o.size *= kinSize(f); if (Genes.farOf(f)) { o.len *= .84; o.fins *= .8; o.vent = 1; if (Genes.SPEAR.includes(Genes.farOf(f))) { o.len *= .62; o.spread *= .62; o.fins *= .82; } }
+    if (suit) { if (girl) { o.size *= .97; if (!/F$/.test(suit)) { o.len *= .84; o.fins *= .72; } } } else if (pk) o.vent = 1 + .3 * (1 - girl);                        // 플라캇 수컷은 배지느러미가 길다
+    if (girl && !suit) { const to = (k, x) => o[k] *= 1 + (x - 1) * girl; const two = Genes.traits(f).dbl === '2', T = tailOf(Genes.traits(f).tail, two); to('len', two ? pk ? .96 : .76 : pk ? .8 : .54); to('spread', two ? Math.min(1, .94 / T[1]) : pk ? .9 : Math.min(1, .68 / T[1])); o.ramp = Math.min(o.ramp, 110 - 55 * girl); to('fins', pk ? .82 : .6); to('size', .89 + .08 * wildness(f)); }   // 야생 베타는 암수의 몸이 비슷하다
+    if (f.kin) o.size *= 1 - .06 * wildness(f); if (f.kin) o.size *= kinSize(f); if (!suit && Genes.farOf(f)) { o.len *= .84; o.fins *= .8; o.vent = 1; if (Genes.SPEAR.includes(Genes.farOf(f))) { o.len *= .62; o.spread *= .62; o.fins *= .82; } }
     const ail = stage < 3 || typeof Health === 'undefined' ? null : Health.look(f); if (ail && ail.needle) { o.spread *= 1 - .62 * ail.needle; o.len *= 1 + .06 * ail.needle; }
     if (stage < 3) { o.len *= .6; o.fins *= .55; o.spread *= .8; }
     o.size *= bigOf(f, stage); return o;
   }
-  const extent = (f, stage) => { const s = shape(f, stage), t = Genes.traits(f), two = t.dbl === '2', T = tailOf(t.tail, two), short = shortOf(f), tall = T[5] > .5 && T[3] > .1 || T[0] < .6 ? 0 : 206 * s.reach * (two && !(T[5] > 0) ? Math.min(1, T[0] * s.len) : Math.min(1, s.len + .1)) * (.35 + .65 * Math.min(1.1, T[1] * s.spread)); return { l: 500 - tailLen(short) - 215 * T[0] * s.len * s.reach, r: 507 + snoutLen(short, { long: 1, stub: -1 }[t.snout] || 0), up: Math.max(70 + 165 * T[2] * s.fins, tall), dn: Math.max(70 + 165 * T[2] * s.fins + T[3] * 90 * s.len, tall, stage < 3 ? 0 : 205 * s.vent / 1.3) }; };
+  const extent = (f, stage) => { const s = shape(f, stage), Q = (stage ?? 3) > 2 && SUIT[suitOf(f)]; if (Q) return { l: 322 - (322 - Q.box[0]) * s.len - 6, r: 744, up: 275 - Math.min(Q.box[1] + (1 - s.fins) * (Q.dors[1] - Q.box[1]), 275 - 70) + 8, dn: Q.box[3] - 275 + 10 }; const t = Genes.traits(f), two = t.dbl === '2', T = tailOf(t.tail, two), short = shortOf(f), tall = T[5] > .5 && T[3] > .1 || T[0] < .6 ? 0 : 206 * s.reach * (two && !(T[5] > 0) ? Math.min(1, T[0] * s.len) : Math.min(1, s.len + .1)) * (.35 + .65 * Math.min(1.1, T[1] * s.spread)); return { l: 500 - tailLen(short) - 215 * T[0] * s.len * s.reach, r: 507 + snoutLen(short, { long: 1, stub: -1 }[t.snout] || 0), up: Math.max(70 + 165 * T[2] * s.fins, tall), dn: Math.max(70 + 165 * T[2] * s.fins + T[3] * 90 * s.len, tall, stage < 3 ? 0 : 205 * s.vent / 1.3) }; };
 
   class Fish {                                                    // 화면 하나에 베타 한 마리
     constructor(canvas) { this.c = canvas; this.style = null; }
@@ -64,7 +69,7 @@ const View = (() => {
   // 도감, 카드, 목록에 쓰는 작은 그림
   function snap(f, w, h, { stage = 3, front = false, flare = .7, gill = flare < 1 ? 0 : 1, room = flare >= 1, zoom = null, part = null } = {}) {   // 목록 그림은 꼬리 종류가 보이게 조금 펴고, flare 1은 활짝 편 모습. room: 활짝 펼 자리를 남긴다
 
-    const key = [Health.sig(f), style, f.id, Object.values(f.g).join(), f.pt.seed, f.turn || 0, Core.dull(f).toFixed(1), Feed.level(f), Feed.power(f), w, h, stage, front, flare, gill, room].join('|');
+    const key = [Health.sig(f), style, suitOf(f), f.id, Object.values(f.g).join(), f.pt.seed, f.turn || 0, Core.dull(f).toFixed(1), Feed.level(f), Feed.power(f), w, h, stage, front, flare, gill, room].join('|');
     if (!zoom && !part && snaps.has(key)) return snaps.get(key);
     const e = zoom ? { ...zoom } : extent(f, stage); if (room && !zoom) { e.up = e.up * 1.12 + 12; e.dn = e.dn * 1.08 + 8; } const big = bigOf(f, stage), scale = zoom ? Math.min(w / (e.r - e.l), h / (e.up + e.dn)) / (zoom.same ? 1 : big) : Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) * (['ma', 'an', 'pa', 'be', 'un', 'wa', 'so'].includes(Genes.farOf(f)) ? .76 : Genes.dwarf(f) ? .68 : [.9, .95, 1][Genes.traits(f).size]) / big, d = density(scale) * (style === 'px' ? 1 : 1);
     studio = studio || new Fish(document.createElement('canvas')); studio.size(w, h, d);

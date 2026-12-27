@@ -71,7 +71,7 @@ const BookArt = (() => {
   // ---------- 화면에 보이는 것부터 한 번에 하나씩 그린다 ----------
   const done = new Map(); let style = '', wait = [], busy = 0, eye = null;
   const shade = c => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = View.style === 'px' ? '#1b566b' : '#7fa5a6'; g.fillRect(0, 0, c.width, c.height); return c; };
-  function fresh() { if (style !== View.style) { style = View.style; done.clear(); } }
+  function fresh() { const v = View.style + (typeof PaintedBetta !== 'undefined' && PaintedBetta.wild && PaintedBetta.wild[View.style] || []).filter(Boolean).length; if (style !== v) { style = v; done.clear(); } }   // 야생 종의 그림이 더 오면 새로 그린다
   const copy = s => { const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
   function put(slot, c, w, h) { if (c.parentNode) c = copy(c); c.className = 'pic'; c.style.cssText = `width:100%;aspect-ratio:${w}/${h}`; slot.prepend(c); slot.job = null; }
   // 그림 자리. draw는 새 캔버스를 돌려준다. hide면 실루엣과 물음표
