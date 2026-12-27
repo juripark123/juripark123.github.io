@@ -581,6 +581,7 @@ const Core = (() => {
     if (o.stamps) for (const [a, b] of [['화이트 코퍼', '화이트 플래티넘'], ['옐로 코퍼', '옐로 골드']]) if (o.stamps['color:' + a]) { o.stamps['color:' + b] ||= o.stamps['color:' + a]; delete o.stamps['color:' + a]; }   // 이름이 바뀐 도장
     let aging = Genes.fill;
     { const fill = v => { if (!v || typeof v !== 'object') return; if (v.g && v.g.pig && v.g.tail && v.temper) { const x = v.x && typeof v.x === 'object' ? v.x : {}; v.x = { ...x, wild: x.wild || [0, 0], nov: x.nov || [0, 0] }; } Object.values(v).forEach(fill); }; fill(o); }   // 야생의 피와 변이 칸이 없는 베타
+    for (const k of Object.keys(o.breedNames || {})) if (k.includes('야생형')) { o.breedNames[k.replace('야생형', '비늘점')] ||= o.breedNames[k]; delete o.breedNames[k]; }   // 무늬 이름이 바뀌었다. 지어 준 품종 이름은 이어 간다
     const walk = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) aging(x); Object.values(x).forEach(walk); };
     const old = o.wildPop && !o.wildPop.iris, gone = Genes.GONE, step = o.wildPop && !o.wildPop.size ? 0 : 1, few = !o.wildPop || (o.wildPop.finp || []).length === 4; if (few) aging = Genes.aged; walk(o);
     if (few && !old && o.wildPop) {                               // 지느러미 무늬가 네 가지이던 저장. 야생에서 그동안 변한 만큼은 이어 간다

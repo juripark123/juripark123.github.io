@@ -10,7 +10,7 @@ const Book = (() => {
   const called = key => CALLED[key] || (/^color:초콜릿/.test(key) ? '검은 색소와 노란 색소가 겹친 빛깔을 부르는 이름이에요.' : '');
   const needText = n => Object.entries(n).map(([k, v]) => k === 'pig' && v.length === 5 ? '화이트와 옐로가 아닌 바탕' : [].concat(v).map(x => k === 'bl' ? ['스틸', '로얄블루', '터콰이즈'][x] : k === 'si' ? ['광택 없음', '광택 절반', '넓은 광택'][x] : k === 'size' ? (x ? Genes.COD.size[x] : '보통 크기') : k === 'body' && x === 'solid' ? '비치지 않는 몸' : k === 'finp' && x === 'solid' ? '무늬 없는 지느러미' : k === 'met' ? x === 'n' ? '금속광이 아님' : '금속 유전자 두 개' : Genes.nameOf(k, x) + (k === 'finc' ? ' 지느러미' : k === 'pat' ? ' 무늬' : '')).join(' 또는 ')).join(' + ');
   // 도감의 차례. 큰 묶음 안에 비슷한 갈래를 모은다. 새 형질 자리(유전자)를 더하면 여기에 이름을 넣는다. 안 넣으면 맨 끝 '그 밖'에 보인다
-  const SHELF = [['색', ['color', 'tone', 'wild']], ['무늬와 비늘', ['pat', 'scale', 'body']], ['지느러미', ['tail', 'finc', 'finp', 'ear']], ['몸', ['size', 'len']], ['얼굴과 눈', ['face', 'snout', 'brow', 'eyes', 'iris']]];
+  const SHELF = [['색', ['color', 'tone']], ['무늬와 비늘', ['pat', 'scale', 'body']], ['지느러미', ['tail', 'finc', 'finp', 'ear']], ['몸', ['size', 'len']], ['얼굴과 눈', ['face', 'snout', 'brow', 'eyes', 'iris']], ['야생 베타', ['wild']]];
   const SHORT = ['plakat', 'hmpk'];                               // 짧은 꼬리. 새로 더하면 여기에도 적는다
   const kindOf = x => x.key.slice(0, x.key.indexOf(':')), valOf = x => x.key.slice(x.key.indexOf(':') + 1), odds = {};
   // 겉에 보일 확률. 유전자 빈도와 우열로 세므로 값이 바뀌거나 새 형질이 생기면 차례도 저절로 맞는다
@@ -55,7 +55,7 @@ const Book = (() => {
     function page() {
       const count = (n, all) => el('div', { class: 'row count', role: 'img', 'aria-label': `${n} / ${all}` }, el('div', { class: 'grow' }, meter(n, all)), el('b', {}, `${n}/${all}`));
       if (tab === 'stamp') {                                      // 묶음마다 그림 한 칸. 누르면 그 묶음의 도장이 모두 보인다
-        const L = Core.ALL_STAMPS.concat({ group: '야생', key: 'wild:moss', name: '이끼빛', hint: '초록 논 어딘가' }, Genes.KIN.map(([k, n]) => ({ group: '야생', key: 'wild:' + k, name: n, hint: { sp: '초록 논', si: '연꽃 연못', im: '숲속 개울', mh: '바닷가 야자 숲', sm: '잠긴 옛 사원', br: '붉은 습지', ma: '폭포 골짜기' }[k] }))), on = x => s.stamps[x.key];
+        const L = Core.ALL_STAMPS.concat({ group: '야생 모습', key: 'wild:moss', name: '이끼빛', hint: '초록 논 어딘가' }, Genes.KIN.map(([k, n]) => ({ group: '야생 모습', key: 'wild:' + k, name: n, hint: { sp: '초록 논', si: '연꽃 연못', im: '숲속 개울', mh: '바닷가 야자 숲', sm: '잠긴 옛 사원', br: '붉은 습지', ma: '폭포 골짜기' }[k] }))), on = x => s.stamps[x.key];
         p.fill(count(Core.stampCount(), Core.ALL_STAMPS.length), shelves(L).flatMap(([n, G]) => [el('h3', { class: 'part' }, n), el('div', { class: 'tiles c3 book' }, G.map(([g, , rows]) => { const M = rows.flatMap(r => r[1]), have = M.filter(on), x = have.find(x => /^finc:(blue|red|yellow)/.test(x.key)) || have.at(-1) || M[0]; return Easy.tile(BookArt.stamp(x.key, !have.length, g), g, () => groupOpen(g, rows), { full: `${g} 도장. ${have.length} / ${M.length}`, badge: have.length === M.length ? '✓' : `${have.length}/${M.length}` }); }))]));
       }
       if (tab === 'card') p.fill(count(Object.keys(s.cards).length, BREEDS.length), el('div', { class: 'two' }, BREEDS.map(c => { const g = s.cards[c.id]; return el('button', { type: 'button', class: 'fishcard', 'aria-label': `${c.name}. ${needText(c.need)}`, onclick: () => { Sound.tap(); cardOpen(c, g); } }, BookArt.card(c, g && thaw(g.g)), el('b', { style: 'white-space:normal' }, c.name)); })));

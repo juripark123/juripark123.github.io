@@ -137,7 +137,7 @@ const Home = (() => {
       const v = el('div', { class: 'shade dusk' }, pict('moon')); $('#sheets').append(v); Sound.sleep(); await new Promise(r => setTimeout(r, 750)); await Night.show(o.sold); const turn = (S().day - 1) % 14 === 0, last = turn && o.news.some(n => n === 'festival' || n === 'wish'); if (turn && !last) await Night.turn(); v.remove();
       if (window.place === 'tank') { tray = false; show(); } else World.room();
       for (const n of o.news) if (!['show', 'peddler', 'birth', 'fair', 'sky'].includes(n)) await World.news(n);   // 이 다섯은 하루 마무리 화면에 그림으로 나온다
-      if (last) await Night.turn();
+      if (last && !o.news.includes('festival')) await Night.turn();
     } else if (window.place === 'tank' && !mode) show(); else if (o && ['room', 'village', 'shop'].includes(window.place)) World.ui(true); else ui();   // 시간이 흘렀으면 배경의 빛도 바뀐다
     await World.lit(lit); ui(); if (o && o.days) await Invite.letter(); Diary.check(); Rival.check();
   }

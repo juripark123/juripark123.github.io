@@ -56,7 +56,7 @@ const BREEDS = [
   { id: 'onecolor', name: '한 붓 그림', need: { pat: 'solid', finp: 'solid', finc: 'match', body: 'solid', si: 0, face: ['n', 'mask'] }, text: '머리부터 꼬리 끝까지 다른 색이 하나도 섞이지 않았어요. 보기보다 훨씬 귀해요.' },
   { id: 'bluerim', name: '블루림', need: { pig: 'clear', si: [0, 1], finc: 'blue', finp: 'edge' }, text: '하얀 몸, 지느러미 끝에만 푸른 물이 들었어요. 흰 몸, 푸른 지느러미, 테두리가 모인 모습에 붙인 이름이에요.' },
   { id: 'blacklace', name: '블랙 레이스', need: { pig: 'black', si: [0, 1], finp: 'clear' }, text: '까만 지느러미의 끝이 레이스처럼 맑게 비쳐요.' },
-  { id: 'nativecard', name: '논물의 조상', need: { pat: 'native', tail: ['plakat', 'hmpk', 'round'] }, text: '갈색 몸에 청록 비늘 점, 아가미의 붉은 줄. 야생 베타의 모습이에요.' },
+  { id: 'nativecard', name: '논물의 조상', need: { pat: 'native', tail: ['plakat', 'hmpk', 'round'] }, text: '갈색 몸에 청록 비늘 점, 아가미의 붉은 줄. 야생 베타를 닮은 모습이에요.' },
   { id: 'grizzlecard', name: '싸락눈', need: { pat: 'grizzle' }, text: '고운 붓으로 턴 듯 밝은 빛이 온몸에 흩어졌어요.' },
   { id: 'roundcard', name: '둥근 부채', need: { tail: 'round' }, text: '꼬리 끝에 모난 곳 없이 동그래요.' },
   { id: 'combcard', name: '참빗 꼬리', need: { tail: 'comb' }, text: '꼬리 끝이 빗살처럼 조금씩 갈라졌어요. 크라운테일과 다른 긴 꼬리 사이에서 나와요.' },

@@ -31,6 +31,9 @@ const Hero = (() => {
     hand: [264, 640, 49, 86, 1009, 437],
     fist: [429, 640, 57, 67, 218, 304],
     pack: [225, 0, 206, 225, 132, 231] };
+  // 앉기, 집에서 하는 일, 뜰채질, 만세, 손 흔들기의 몸: 물건을 든 손, 소매, 옷까지 한 장으로 그린 Flow 그림(art/hero/{wc,px}-poses.webp). 머리만 부품을 얹는다. -zone은 색을 바꿀 자리(빨강 값 = 번호 x 20)
+  // [그림에서 x, y, 너비, 높이, 턱 끝에서 왼쪽 끝까지, 땅에서 위쪽 끝까지, 땅에서 턱 끝까지, 놓는 너비, 높이]. 합치기/코드그림바꾸기/poses.py가 만든 표
+  const BODY = {"wc":{"size":[1220,1744],"joy":[0,0,410,620,-226.1,-618.8,-464.4,410.0,620.0],"lift":[413,0,331,565,-127.0,-563.5,-465.1,331.0,565.0],"wipe":[747,0,331,529,-125.0,-528.0,-472.0,331.0,529.0],"wave":[0,623,285,508,-126.4,-506.8,-465.1,285.0,508.0],"hello":[288,623,280,472,-119.6,-470.6,-440.1,280.0,472.0],"sip":[571,623,273,464,-113.8,-462.8,-424.4,273.0,464.0],"tea":[847,623,266,448,-128.7,-447.2,-440.1,266.0,448.0],"sit":[0,1134,272,444,-119.6,-442.6,-434.2,272.0,444.0],"dip":[275,1134,378,440,-175.5,-438.2,-410.0,378.0,440.0],"read":[656,1134,281,427,-134.6,-425.8,-403.0,281.0,427.0],"note":[940,1134,268,418,-128.7,-416.6,-394.6,268.0,418.0],"dipS":[0,1581,133,163,-128.0,-424.1,-410.0,133.0,163.0],"waveS":[136,1581,135,157,-88.8,-456.9,-465.1,135.0,157.0],"joyS":[274,1581,122,157,-72.4,-456.2,-464.4,122.0,157.0],"liftS":[399,1581,137,157,-88.1,-456.9,-465.1,137.0,157.0],"wipeS":[539,1581,138,154,-91.5,-464.4,-472.0,138.0,154.0],"sipF":[680,1581,126,136,-24.7,-462.2,-424.4,126.0,136.0]},"px":{"size":[306,506],"joy":[0,0,103,155,-226.1,-618.8,-464.4,412.0,620.0],"lift":[106,0,83,141,-127.0,-563.5,-465.1,332.0,564.0],"wipe":[192,0,83,132,-125.0,-528.0,-472.0,332.0,528.0],"wave":[0,158,71,127,-126.4,-506.8,-465.1,284.0,508.0],"hello":[74,158,70,118,-119.6,-470.6,-440.1,280.0,472.0],"sip":[147,158,68,116,-113.8,-462.8,-424.4,272.0,464.0],"tea":[218,158,66,112,-128.7,-447.2,-440.1,264.0,448.0],"sit":[0,288,68,111,-119.6,-442.6,-434.2,272.0,444.0],"dip":[71,288,94,110,-175.5,-438.2,-410.0,376.0,440.0],"read":[168,288,70,107,-134.6,-425.8,-403.0,280.0,428.0],"note":[0,402,67,104,-128.7,-416.6,-394.6,268.0,416.0],"dipS":[70,402,33,41,-128.0,-424.1,-410.0,132.0,164.0],"waveS":[106,402,34,39,-88.8,-456.9,-465.1,136.0,156.0],"joyS":[143,402,31,39,-72.4,-456.2,-464.4,124.0,156.0],"liftS":[177,402,34,39,-88.1,-456.9,-465.1,136.0,156.0],"wipeS":[214,402,34,38,-91.5,-464.4,-472.0,136.0,152.0],"sipF":[251,402,32,34,-24.7,-462.2,-424.4,128.0,136.0]}};
   const TW = 640, TH = 752, TALL = 632, GROUND = 706, CX = 275, D = Math.PI / 180, TAU = Math.PI * 2;
   const sin = Math.sin, cos = Math.cos, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   const VIEW = { x: -90, y: -70, w: 800, h: 800 };                  // 그리는 창(그림 단위). 뜰채와 뛰는 높이까지 들어간다
@@ -55,8 +58,8 @@ const Hero = (() => {
   }
 
   // ---------- 그림 읽기와 WebGL ----------
-  const pics = {}, sheets = new Map(); let gl = null, cv, prog, vb, ib, uni, dead = false;
-  function load(style) { return (pics[style] ||= new Promise((ok, no) => { const im = new Image(); im.onload = () => { pics[style].im = im; ok(im); }; im.onerror = () => { delete pics[style]; no(); }; im.src = `art/hero/${style}-parts.webp`; })); }
+  const bodies = {}, pics = {}, sheets = new Map(); let gl = null, cv, prog, vb, ib, uni, dead = false;
+  function load(style) { return (pics[style] ||= new Promise((ok, no) => { const im = new Image(); im.onload = () => { pics[style].im = im; ok(im); }; im.onerror = () => { delete pics[style]; no(); }; im.src = `art/hero/${style}-parts.webp`; const b = bodies[style] = { n: 0 }; for (const [k, f] of [['im', 'poses'], ['zone', 'poses-zone']]) { const i = new Image(); i.onload = () => { b[k] = i; b.n++; }; i.src = `art/hero/${style}-${f}.webp`; } })); }
   function setup() {
     if (gl || dead) return !!gl; cv = document.createElement('canvas'); gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false }); if (!gl) { dead = true; return false; }
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; sheets.clear(); }); 
@@ -69,16 +72,23 @@ precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform f
     gl.useProgram(prog); vb = gl.createBuffer(); ib = gl.createBuffer(); uni = { v: gl.getUniformLocation(prog, 'v'), px: gl.getUniformLocation(prog, 'px') }; gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     const p = gl.getAttribLocation(prog, 'p'), l = gl.getAttribLocation(prog, 'l'); gl.enableVertexAttribArray(p); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(p, 4, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(l, 1, gl.FLOAT, false, 20, 16); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true;
   }
-  function sheet(style, look) {
-    const k = style + JSON.stringify(look); if (sheets.has(k)) return sheets.get(k); const im = pics[style] && pics[style].im; if (!im) { load(style).catch(() => {}); return null; }
-    if (sheets.size > 5) { const [o, t] = sheets.entries().next().value; gl.deleteTexture(t); sheets.delete(o); }
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dye(im, look)); gl.generateMipmap(gl.TEXTURE_2D);
+  // 몸 그림의 색 바꾸기. 자리는 -zone 그림이 알려 준다
+  function dyeBody(b, look) {
+    const w = b.im.naturalWidth, h = b.im.naturalHeight, get = im => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return g; }, Z = ['', 'skin', 'scarf', 'vest', 'shirt', 'pants', 'boots']; if (!Z.some(k => k && look[k])) return b.im;
+    const g = get(b.im), d = g.getImageData(0, 0, w, h), p = d.data, z = get(b.zone).getImageData(0, 0, w, h).data, lum = c => c[0] * .3 + c[1] * .59 + c[2] * .11, C = Z.map(k => k && look[k] ? { t: rgb(look[k]), b: BASE[k], l: lum(BASE[k]) } : null);
+    for (let i = 0; i < p.length; i += 4) { const q = p[i + 3] && C[Math.round(z[i] / 20)]; if (!q) continue; const l = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / q.l; for (let k = 0; k < 3; k++) { const v = l < 1 ? q.t[k] * l : q.t[k] + (255 - q.t[k]) * Math.min(.6, (l - 1) * .55), o = Math.min(255, p[i + k] * q.t[k] / q.b[k]); p[i + k] = v * .75 + o * .25; } }
+    g.putImageData(d, 0, 0); return g.canvas;
+  }
+  function sheet(style, look, body) {
+    const k = (body ? 'body' : '') + style + JSON.stringify(look); if (sheets.has(k)) return sheets.get(k); const im = pics[style] && pics[style].im, own = body && bodies[style]; if (!im) { load(style).catch(() => {}); return null; } if (body && !(own && own.n > 1)) return null;
+    if (sheets.size > 7) { const [o, t] = sheets.entries().next().value; gl.deleteTexture(t); sheets.delete(o); }
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, own ? dyeBody(own, look) : dye(im, look)); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, style === 'px' ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, style === 'px' ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR); sheets.set(k, t); return t;
   }
 
   // ---------- 자세 ----------
   // sh 어깨, el 팔꿈치, wr 손목: 앞으로 드는 쪽이 +. foot = [몸 가운데에서 앞으로, 땅에서 위로, 발끝 들기]
-  const REST = { dy: 0, dx: 0, lean: 0, breath: 0, head: 0, nod: 0, nsh: -4, nel: 10, nwr: 0, fsh: 6, fel: 12, fwr: 0, nfx: 0, nfy: 0, nfr: 0, ffx: 0, ffy: 0, ffr: 0, hip: 1, prof: 0, sway: 0, gaze: 0, tool: 0, grip: 0 };
+  const REST = { dy: 0, dx: 0, lean: 0, breath: 0, head: 0, nod: 0, nsh: -4, nel: 10, nwr: 0, fsh: 6, fel: 12, fwr: 0, nfx: 0, nfy: 0, nfr: 0, ffx: 0, ffy: 0, ffr: 0, hip: 1, prof: 0, sway: 0, gaze: 0, grip: 0, hop: 0, squat: 0 };
   const KEYS = Object.keys(REST);
   // 시간표 [[초, {자세}]...]를 부드럽게 잇는다
   function track(list, t) { let i = 0; while (i < list.length - 1 && t >= list[i + 1][0]) i++; const a = list[i], b = list[Math.min(i + 1, list.length - 1)], k = b === a ? 1 : ease((t - a[0]) / (b[0] - a[0])), o = {}; for (const n of new Set([...Object.keys(a[1]), ...Object.keys(b[1])])) o[n] = mix(a[1][n] ?? REST[n], b[1][n] ?? REST[n], k); return o; }
@@ -89,30 +99,29 @@ precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform f
     peek: { loop: true, at: t => { const s = sin(t * .9), k = ease((sin(t * .55) + .55) * 2.2); return { lean: 25 + s * 2, dy: 20, dx: 8 + s * 4, head: -3 + s * 5 + k * 5, nsh: 6 + s * 2, nel: 16, nwr: -14, fsh: 8 - s, fel: 20, fwr: -14, nfx: -14, ffx: 10, gaze: 1 }; } },
     // 먹이를 집어 솔솔 뿌린다
     feed: { len: 2.6, at: t => { const on = ease(t / .45) * ease((2.6 - t) / .5), q = track([[0, {}], [.4, { fsh: 34, fel: 88, lean: 3 }], [.8, { fsh: 66, fel: 26, lean: 9, dy: 5 }], [2.05, { fsh: 66, fel: 26, lean: 9, dy: 5 }], [2.6, {}]], t), k = t > .8 && t < 2.05 ? 1 : 0; q.fwr = -(q.fsh + q.fel) * .7 * on + k * sin(t * 24) * 10; q.fel += k * sin(t * 12) * 4; q.gaze = on; q.head = 5 * on; return q; }, crumb: t => t > .85 && t < 2.05 },
-    // 뜰채: 뒤로 뺐다가 물을 훑어 들어 올린다
-    scoop: { len: 1.9, tool: true, at: t => track([[0, { nsh: 38, nel: 50, fsh: 30, fel: 50, tool: 20 }], [.4, { nsh: -30, nel: 40, fsh: 2, fel: 40, lean: -5, dy: 10, nfx: -20, ffx: 16, tool: -18, head: 4 }], [.72, { nsh: 34, nel: 6, fsh: 40, fel: 10, lean: 27, dy: 46, nfx: -26, ffx: 34, tool: 16, head: -5, gaze: 1 }], [.95, { nsh: 62, nel: 4, fsh: 60, fel: 10, lean: 25, dy: 42, nfx: -26, ffx: 34, tool: 26, head: -3, gaze: 1 }], [1.35, { nsh: 74, nel: 30, fsh: 58, fel: 38, lean: 2, dy: 6, nfx: -14, ffx: 16, tool: 28, head: 3 }], [1.9, { nsh: 66, nel: 34, fsh: 52, fel: 40, tool: 26, head: 2 }]], t) },
+    // 뜰채: 들었다가 허리를 굽혀 물을 훑고, 들어 올려 본다
+    scoop: { len: 1.9, body: t => t > .2 && t < 1.08 ? 'dip' : 'lift', fast: 1, rub: t => t < .2 ? -ease(t / .2) * .5 : t < 1.08 ? mix(1.1, -1.5, ease((t - .3) / .6)) : mix(1, 0, ease((t - 1.08) / .3)), at: t => { const d = ease((t - .12) / .16) * ease((1.2 - t) / .16); return { lean: 22 * d, dy: 34 * d, nsh: 30, nel: 20, fsh: 34, fel: 20, head: mix(2, 8, d), gaze: d }; } },
     // 두 팔을 들고 폴짝폴짝
-    joy: { len: 1.75, glad: true, at: t => { const h = q => q < 0 || q > .42 ? 0 : 4 * (q / .42) * (1 - q / .42), up = Math.max(h(t - .26), h(t - .92)), squat = Math.max(...[.17, .77, 1.42].map(c => Math.max(0, 1 - Math.abs(t - c) / .13))), arm = ease(t / .3) * ease((1.75 - t) / .32), w = sin(t * 15) * 7 * arm;
-      return { dy: squat * 34 - up * 74, nsh: mix(-4, -148, arm) + w, nel: mix(10, -16, arm), fsh: mix(6, 148, arm) - w, fel: mix(12, 16, arm), nfy: up * 74, ffy: up * 74, nfr: -up * 26, ffr: -up * 26, nfx: -up * 12, ffx: up * 6, head: up * 5 - squat * 3, lean: squat * 6 }; } },
+    joy: { len: 1.75, glad: true, body: 'joy', fast: 1, rub: t => sin(t * 15), at: t => { const h = q => q < 0 || q > .42 ? 0 : 4 * (q / .42) * (1 - q / .42), up = Math.max(h(t - .26), h(t - .92)), squat = Math.max(...[.17, .77, 1.42].map(c => Math.max(0, 1 - Math.abs(t - c) / .13))); return { hop: up * 74, squat, dy: squat * 30, nfy: up * 74, ffy: up * 74, head: up * 5 - squat * 3 }; } },
     // 허리를 굽혀 줍고, 손에 든 것을 본다
     pick: { len: 2.1, at: t => track([[0, {}], [.5, { ...LOW, nsh: 14, nel: 2, fsh: -14, fel: 20, gaze: 1 }], [.75, { ...LOW, dy: 66, nsh: 20, nel: 4, fsh: -14, fel: 20, gaze: 1 }], [1.2, { nsh: 40, nel: 88, head: 6, lean: 2, gaze: 1 }], [1.75, { nsh: 42, nel: 90, head: 7, gaze: 1 }], [2.1, {}]], t) },
     // 손 흔들어 인사
-    wave: { len: 1.5, at: t => { const k = ease(t / .28) * ease((1.5 - t) / .3); return { fsh: mix(6, 132, k), fel: mix(12, 26 + sin(t * 15) * 22, k), fwr: sin(t * 15 - .7) * 14 * k, head: 4 * k, lean: 2 * k }; } },
+    wave: { len: 1.5, body: 'wave', fast: 1, rub: t => sin(t * 15), at: t => { const k = ease(t / .28) * ease((1.5 - t) / .3); return { fsh: 30 * k + 6, fel: 60 * k + 12, head: 4 * k, lean: 2 * k }; } },
     // ---- 집에서 하는 일. 의자(art/hero/{wc,px}-stool.webp)에 앉아서 하고, 그만두라고 할 때까지 이어진다 (자리는 world.js의 atHome) ----
-    sit: { loop: true, sit: true, at: t => ({ ...SIT, head: sin(t * .5) * 2, ffr: Math.max(0, sin(t * 3.1)) * 9 * ease(sin(t * .4) * 3) }) },
-    hello: { len: 1.7, sit: true, at: t => { const k = ease(t / .3) * ease((1.7 - t) / .35); return { ...SIT, fsh: mix(SIT.fsh, 126, k), fel: mix(SIT.fel, 26 + sin(t * 15) * 22, k), fwr: sin(t * 15 - .7) * 14 * k, head: 4 * k }; } },
+    sit: { loop: true, sit: true, body: 'sit', at: t => ({ ...SIT, head: sin(t * .5) * 2, ffr: Math.max(0, sin(t * 3.1)) * 9 * ease(sin(t * .4) * 3) }) },
+    hello: { len: 1.7, sit: true, body: 'hello', fast: 1, rub: t => sin(t * 15), at: t => { const k = ease(t / .3) * ease((1.7 - t) / .35); return { ...SIT, head: 4 * k }; } },
     // 어항 쪽으로 몸을 기울여 베타를 눈으로 따라간다. 가끔 손을 들어 가리킨다
-    watch: { loop: true, sit: true, at: t => { const s = sin(t * .7), k = ease(sin(t * .42 - 1) * 5 - 3.6); return { ...SIT, lean: 13 + s * 1.5, head: -13 + sin(t * .55) * 4, nsh: 20, nel: 20, fsh: mix(8, 76, k), fel: mix(14, 14, k) + sin(t * 5) * 3 * k, fwr: mix(30, -8, k), gaze: .6 }; } },
-    // 책 읽기. 여섯 숨에 한 번쯤 책장을 넘긴다
-    read: { loop: true, sit: true, prop: 'book', lids: .42, page: t => (t % 7.5 - 6) / .7, at: t => { const u = t % 7.5, k = ease((u - 5.7) / .4) * ease((7.1 - u) / .4); return { ...SIT, lean: 3, head: 9 + sin(t * .8) * 1.4, nsh: 18 + k * 10, nel: 66 + k * 14 + sin(t * .9), fsh: 20, fel: 64 + sin(t * .9), gaze: 1, grip: 1 }; } },
-    // 수첩에 적기. 적다가 어항을 한 번씩 올려다본다
-    note: { loop: true, sit: true, prop: 'note', lids: .38, look: t => t % 6.4 > 4.6, at: t => { const u = t % 6.4, up = ease((u - 4.4) / .4) * ease((6.4 - u) / .4), w = 1 - up; return { ...SIT, lean: 7 - up * 4, head: mix(12, -9, up), nsh: 16 + sin(t * 2.3) * 3 * w, nel: 54 + sin(t * 13) * 3 * w, fsh: 14, fel: 62, gaze: 1 - up * .4, grip: 1 }; } },
-    // 차 마시기
-    tea: { loop: true, sit: true, prop: 'cup', at: t => { const u = t % 7, k = ease((u - 2.6) / .8) * ease((6.2 - u) / .8); return { ...SIT, nsh: mix(20, 44, k), nel: mix(62, 104, k), fsh: 8, fel: 16, fwr: 20, head: mix(1, 7, k), lean: 2 - k * 3, grip: 1 }; }, sip: t => { const u = t % 7; return u > 3.4 && u < 5.4; } },
+    watch: { loop: true, sit: true, body: 'sit', at: t => { const s = sin(t * .7), k = ease(sin(t * .42 - 1) * 5 - 3.6); return { ...SIT, lean: 13 + s * 1.5, head: -13 + sin(t * .55) * 4, nsh: 20, nel: 20, fsh: mix(8, 76, k), fel: mix(14, 14, k) + sin(t * 5) * 3 * k, fwr: mix(30, -8, k), gaze: .6 }; } },
+    // 책 읽기. 두 손으로 양옆을 잡고, 가끔 고개를 들어 어항을 본다
+    read: { loop: true, sit: true, body: 'read', lids: .42, look: t => t % 9 > 7.2, at: t => { const u = t % 9, up = ease((u - 7) / .5) * ease((9 - u) / .5); return { ...SIT, head: mix(9, -7, up) + sin(t * .8) * 1.4, nel: 50, fel: 46, gaze: 1 - up * .5 }; } },
+    // 수첩에 적기. 적다가 어항을 한 번씩 올려다본다. pen은 연필 쥔 손이 움직이는 만큼
+    note: { loop: true, sit: true, body: 'note', lids: .38, look: t => t % 6.4 > 4.6, pen: t => { const u = t % 6.4; return 1 - ease((u - 4.2) / .3) * ease((6.4 - u) / .3); }, at: t => { const u = t % 6.4, up = ease((u - 4.4) / .4) * ease((6.4 - u) / .4); return { ...SIT, head: mix(12, -7, up), nel: 50, fel: 46, gaze: 1 - up * .4 }; } },
+    // 차 마시기. 두 손으로 감싸 쥐고 있다가 한 모금 마신다
+    tea: { loop: true, sit: true, body: t => t % 7 > 3 && t % 7 < 5.8 ? 'sip' : 'tea', steam: true, at: t => { const u = t % 7, k = ease((u - 2.6) / .6) * ease((6.2 - u) / .6); return { ...SIT, head: mix(1, 4, k) + sin(t * .7), nel: 50, fel: 46 }; }, sip: t => { const u = t % 7; return u > 3 && u < 5.8; } },
     // 꾸벅꾸벅 졸기
-    doze: { loop: true, sit: true, z: true, sip: t => t % 8 < 7.3, at: t => { const u = t % 8, d = ease(u / 6.6) * (1 - ease((u - 7.1) / .35)); return { ...SIT, lean: 3 + d * 11, head: 5 + d * 17 + sin(t * 1.7) * 1.2, nsh: 14 - d * 4, nel: 34, fsh: 8 - d * 4, fel: 14, fwr: 30, gaze: 1 }; } },
+    doze: { loop: true, sit: true, body: 'sit', z: true, sip: t => t % 8 < 7.3, at: t => { const u = t % 8, d = ease(u / 6.6) * (1 - ease((u - 7.1) / .35)); return { ...SIT, lean: 3 + d * 11, head: 5 + d * 17 + sin(t * 1.7) * 1.2, nsh: 14 - d * 4, nel: 34, fsh: 8 - d * 4, fel: 14, fwr: 30, gaze: 1 }; } },
     // 어항 유리 닦기(서서)
-    wipe: { loop: true, prop: 'cloth', at: t => { const a = t * 3.4, r = t % 6.5 > 5 ? 0 : 1; return { lean: 8 + sin(a) * 2 * r, dy: 5, nfx: -16, ffx: 16, nsh: 66 + sin(a) * 15 * r, nel: 26 + cos(a) * 13 * r, nwr: 4, fsh: 6, fel: 22, head: -4 + sin(a) * 2 * r, gaze: .4, grip: 1 }; } },
+    wipe: { loop: true, body: 'wipe', rub: t => t % 6.5 > 5 ? 0 : sin(t * 3.4), at: t => { const a = t * 3.4, r = t % 6.5 > 5 ? 0 : 1; return { fsh: 74 + sin(a) * 9 * r, fel: 16, head: -3 + sin(a) * 2 * r, gaze: .4 }; } },
   };
   // 걷기와 달리기. u는 한 걸음 안의 자리(0~1), 땅을 딛는 동안에는 발이 미끄러지지 않는다
   function step(u, C, duty, lift) {
@@ -144,67 +153,58 @@ precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform f
   // 두 마디 다리: 발목 자리에서 허벅지와 정강이 각도를 구한다. 무릎은 앞으로만 굽는다
   function reach(hx, hy, ax, ay, a, b) { const dx = ax - hx, dy = ay - hy, d = clamp(Math.hypot(dx, dy), 30, a + b - .5), base = Math.atan2(dx, dy), k = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1)), m = Math.acos(clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1)); return [base + k, base + k - (Math.PI - m), [hx + sin(base) * d, hy + cos(base) * d]]; }
 
-  function build(h, q, look) {
-    nv = ni = 0; const off = look.off || [], F = h.F, HF = h.HF, s = F < 0 ? -1 : 1, hs = HF < 0 ? -1 : 1, a = 1 - Math.abs(F), ha = 1 - Math.abs(HF), ya = a - q.prof, br = q.breath;
+  // body가 있으면 머리만 부품으로 만들고 목 아래는 몸 그림을 놓는다. 그리는 차례는 h.segs = [[시작, 끝, 몸 그림인지]]
+  const STAND = new Set(['wipe', 'wave', 'joy', 'lift', 'dip']);
+  function build(h, q, look, body) {
+    nv = ni = 0; const R = body && BODY[h.style][body], sat = !STAND.has(body), foot = GROUND + (sat ? 22 : 6), bx = CX + (sat ? 4 : body === 'dip' ? 76 : 6), chin = R && [bx, foot + R[6]], bend = R ? (sat ? (q.lean - SIT.lean) * .45 : h.rub * ({ dip: 7, lift: 4, wipe: 1.2 }[body] || 0)) * D : 0;
+    const warp = (x, y) => {                                         // x, y는 턱 끝에서, 땅에서
+      const hip = sat ? -236 : -262, k = clamp((hip - y) / 170, 0, 1); let X = x, Y = y - q.breath * 2.6 * k; if (sat) Y += 20 * Math.min(1, -y / 184);   // 의자 높이에 맞춰 정강이만 조금 줄인다
+      X += q.breath * (x + 30) * .008 * k;
+      if (h.pen && body === 'note') { const w = h.pen * Math.exp(-(((x - 2) / 40) ** 2) - ((y - R[6] - 146) / 34) ** 2); X += w * (sin(h.t * 13) * 2.4 + sin(h.t * 1.9) * 5); Y += w * cos(h.t * 13) * 1.6; }
+      if (body === 'wipe') { const w = ease((x - 40) / 52) * ease((R[6] + 150 - y) / 40); if (w) { const p = spin(X, Y, 30, R[6] + 42, h.rub * .17 * w); X = p[0]; Y = p[1]; } }
+      if (body === 'wave' || body === 'hello') { const e = R[6] + 116, w = ease((e - y) / 70) * ease((x - 58) / 24); if (w) { const p = spin(X, Y, sat ? 96 : 78, e, h.rub * .2 * w); X = p[0]; Y = p[1]; } }
+      if (body === 'joy') { const s = x < 0 ? -1 : 1, w = ease((Math.abs(x) - 84) / 60) * ease((R[6] + 70 - y) / 50); if (w) { const p = spin(X, Y, s * 86, R[6] + 50, s * h.rub * .1 * w); X = p[0]; Y = p[1]; } }
+      if (!sat) { X *= 1 + q.squat * .03; Y = Y * (1 - q.squat * .07) - q.hop; }
+      const p = spin(X, Y, sat ? -62 : -20, hip, bend * ease((hip + 20 - y) / 110)); return [bx + p[0], foot + p[1]]; }; const off = look.off || [], F = h.F, HF = h.HF, s = F < 0 ? -1 : 1, hs = HF < 0 ? -1 : 1, a = 1 - Math.abs(F), ha = 1 - Math.abs(HF), ya = a - q.prof, br = q.breath;
     const out = p => [CX + (p[0] - CX) * s + q.dx * s, p[1]], bulge = (x, R) => { const u = clamp((x - CX) / R, -1, 1); return 1 - u * u; }, lean = q.lean * D * (1 - a * .8), waist = [CX, 446];
     // 몸통: 앞으로 숙이고, 숨을 쉬고, 정면으로 돌 때 가운데가 옮겨 온다
     const chest = (x, y) => { const k = clamp((446 - y) / 180, -.1, 1); x -= 21 * ya * bulge(x, 84); y -= br * 3.4 * k; x += br * (x - CX) * .012 * k; const b = lean * ease((470 - y) / 90 * .9); const p = spin(x, y, waist[0], waist[1], b); return [p[0], p[1] + q.dy]; };
-    const neckAt = chest(290, 246), hr = lean * .45 + q.head * D * (1 - ha), hd = hs / s, H = (x, y, z = 1) => { let u = clamp((x - 275) / 84, -1, 1); const g = (y - 185) / 60; x -= z * 30 * (ha - q.gaze * .0) * (1 - u * u); y += q.gaze * 3 * z * (1 - u * u); const p = spin(x, y, 284, 240, hr); let X = p[0] - 284, Y = p[1] - 240; X -= 9 * ha; return [neckAt[0] - 6 * a + X * hd, neckAt[1] - 6 + Y]; };
+    const top = R && warp(0, R[6]), neckAt = R ? [top[0] - 16, top[1] - 5] : chest(290, 246), hr = R ? bend + q.head * D : lean * .45 + q.head * D * (1 - ha), hd = hs / s, H = (x, y, z = 1) => { let u = clamp((x - 275) / 84, -1, 1); const g = (y - 185) / 60; x -= z * 30 * (ha - q.gaze * .0) * (1 - u * u); y += q.gaze * 3 * z * (1 - u * u); const p = spin(x, y, 284, 240, hr); let X = p[0] - 284, Y = p[1] - 240; X -= 9 * ha; return [neckAt[0] - 6 * a + X * hd, neckAt[1] - 6 + Y]; };
     const leaf = (x, y) => { const p = H(x, y + (x - 275) * .24 * ha, .35); return [p[0], p[1] + q.sway * .5]; }, lock = (x, y) => { if (!off.includes('hat') && y < 160) { const c = ease((160 - y) / 50); x = 275 + (x - 275) * (1 - .2 * c); y += 14 * c; } const cut = look.cut, y0 = y; if (cut === 'long' && y > 200) { const d = y - 200; y = 200 + d * 2.5; x += (x < 275 ? -1 : 1) * Math.min(d, 16) * .3; } if (cut === 'short' || cut === 'tail') { if (y > 205) y = 205 + (y - 205) * .32; if (y > 196) x += (275 - x) * .07 * ease((y - 196) / 14); } const p = H(x, y, .55), k = clamp((y0 - 175) / 70, 0, 1); return [p[0] - q.sway * k * k * (cut === 'long' ? 3 : 1.6) * hd, p[1]]; };
     const tail = (x, y) => { const v = clamp((y - 165) / 90, 0, 1), p = H(x + ha * 40, y, .3); return [p[0] - q.sway * v * v * 5 * hd, p[1] + Math.abs(q.sway) * v * .6]; };   // 묶은 머리는 걸을 때 끝이 흔들린다
     const put = (n, c, f, l) => mesh(n, c, (x, y) => out(f(x, y)), l);
+    function head() {
+      put('face', 12, H); const blink = h.blink, glad = h.glad;
+      if (glad > .5) put('glad', 12, H); else if (blink > .75) put('shut', 12, H); else for (const n of ['eye0', 'eye1']) put(n, 10, (x, y) => { const k = 1 - blink * .75; return H(x + q.gaze * 2, 187 + (y - 187) * k); });
+      if (glad > .5) put('mouth', 12, H);
+      put('hair', 14, lock); if (!off.includes('hat')) put('hat', 18, leaf);
+    }
+    if (R) {
+      const flat = (x, y) => [neckAt[0] + x - 290, neckAt[1] + y - 246], S = BODY[h.style].size, part = n => { const r = BODY[h.style][n], nx = Math.round(r[7] / 12), ny = Math.round(r[8] / 12), b = nv; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, v = j / ny, p = out(warp(r[4] + r[7] * u, r[5] + r[8] * v)), o = nv++ * 5; V[o] = p[0]; V[o + 1] = p[1]; V[o + 2] = (r[0] + r[2] * u) * TW / S[0]; V[o + 3] = (r[1] + r[3] * v) * TH / S[1]; V[o + 4] = 1; } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const p = b + j * (nx + 1) + i, q = p + nx + 1; I[ni++] = p; I[ni++] = p + 1; I[ni++] = q; I[ni++] = p + 1; I[ni++] = q + 1; I[ni++] = q; } };
+      const bag = !sat && !off.includes('pack'); if (bag) { const w = body === 'dip' ? 24 * D : 0; put('pack', 40, (x, y) => spin(...flat(x - 4, y + 4 + q.sway * .6), neckAt[0], neckAt[1], w + bend)); }
+      if (!off.includes('hat')) put('brim', 26, leaf); if (look.cut === 'tail') put('lock', 11, tail); put('neck', 30, (x, y) => { const k = ease((y - 215) / 45), b = flat(x, y), t = H(x, y, .5); return [mix(t[0], b[0], k), mix(t[1], b[1], k)]; }); const a1 = ni; part(body); if (bag) part(body + 'S'); const a2 = ni; head(); const a3 = ni; if (BODY[h.style][body + 'F']) part(body + 'F'); h.segs = [[0, a1, 0], [a1, a2, 1], [a2, a3, 0], [a3, ni, 1]];
+      const c = body === 'tea' ? out(warp(31, R[6] + 66)) : null; h.cup = c; return;
+    }
     // 다리
     const hy = 468 + q.dy, near = CX + (239 - CX) * q.hip, far = CX + (311 - CX) * q.hip, turnFoot = 1 - .45 * a;
     const leg = (n, ax, hx, fx, fy, fr, base, l) => { const K = [[ax, 468], [ax, 560], [ax, 657]], pitch = fr * D, toe = pitch < 0 ? 1 : 0, px = toe ? 52 : -18, py = 48, c = cos(pitch), sn = sin(pitch); const ankX = hx + fx + px - (px * c + py * sn), ankY = GROUND + base - fy - (py * c - px * sn) - (GROUND - 657 - 48) , r = reach(hx, hy, ankX, ankY, 92, 97);
       const f = limb(K, [r[0], r[1]], [34], [hx, hy], r[2]), A = r[2], shin = r[1]; put(n, 13, (x, y) => { const p = f(x, y), k = ease((y - 640) / 26); if (!k) return p; const o = spin(A[0] + (x - ax) * turnFoot, A[1] + y - 657, A[0], A[1], -pitch); return [mix(p[0], o[0], k), mix(p[1], o[1], k)]; }, l); };
     // 팔
-    const SH = [1042, 286], arm = (sx, sy, a1, a2, a3, fist, l, tool) => { const p = chest(sx, sy), t = -lean, A = [a1 * D - t * .5, (a1 + a2) * D - t * .5]; const f = limb([SH, [1031, 372], [1030, 446]], A, [30], p), w = f.tip, ha2 = A[1] + a3 * D;
-      if (tool) net(w, tool.ang); if (fist) mesh('fist', 14, (x, y) => { const z = spin(x, y, 227, 356, -ha2 + 128 * D); return out([w[0] + (z[0] - 227) * 1, w[1] + z[1] - 356 - 2]); }, l); else mesh('hand', 14, (x, y) => { const X = x - 1029, Y = y - 446; return out([w[0] + X * cos(ha2) + Y * sin(ha2), w[1] - X * sin(ha2) + Y * cos(ha2)]); }, l);
+    const SH = [1042, 286], arm = (sx, sy, a1, a2, a3, fist, l) => { const p = chest(sx, sy), t = -lean, A = [a1 * D - t * .5, (a1 + a2) * D - t * .5]; const f = limb([SH, [1031, 372], [1030, 446]], A, [30], p), w = f.tip, ha2 = A[1] + a3 * D;
+      if (fist) mesh('fist', 14, (x, y) => { const z = spin(x, y, 227, 356, -ha2 + 128 * D); return out([w[0] + (z[0] - 227) * 1, w[1] + z[1] - 356 - 2]); }, l); else mesh('hand', 14, (x, y) => { const X = x - 1029, Y = y - 446; return out([w[0] + X * cos(ha2) + Y * sin(ha2), w[1] - X * sin(ha2) + Y * cos(ha2)]); }, l);
       mesh('sleeve', 13, (x, y) => out(f(x, y)), l); return [w[0] + sin(ha2) * 62, w[1] + cos(ha2) * 62]; };
-    h.tools = []; const net = (w, ang) => { h.tools.push({ at: out([w[0] + sin(ang) * 30, w[1] + cos(ang) * 30 - 2]), ang: ang * s, i: ni }); };
-    const grip = q.grip > .5, tool = q.tool ? { ang: (q.nsh + q.nel + q.tool) * D + lean * .5 } : null;
+    const grip = q.grip > .5;
     if (!off.includes('pack')) put('pack', 40, (x, y) => { const p = chest(x + 42 * a, y); return [p[0], p[1] + q.sway * .6]; });
     if (!off.includes('hat')) put('brim', 26, leaf); if (look.cut === 'tail') put('lock', 11, tail);
-    const f2 = arm(334, 292, q.fsh, q.fel, q.fwr, grip || !!tool, .9); leg('legF', 311, far, q.ffx, q.ffy, q.ffr, 0, .88); put('hips', 24, (x, y) => { const p = chest(CX + (x - CX) * mix(1, q.hip, .35), Math.max(y, 446)); return [p[0], p[1] + Math.min(0, y - 446)]; }); leg('legN', 230, near, q.nfx, q.nfy, q.nfr, 5, 1);
+    const f2 = arm(334, 292, q.fsh, q.fel, q.fwr, grip, .9); leg('legF', 311, far, q.ffx, q.ffy, q.ffr, 0, .88); put('hips', 24, (x, y) => { const p = chest(CX + (x - CX) * mix(1, q.hip, .35), Math.max(y, 446)); return [p[0], p[1] + Math.min(0, y - 446)]; }); leg('legN', 230, near, q.nfx, q.nfy, q.nfr, 5, 1);
     put('neck', 30, (x, y) => { const k = ease((y - 215) / 45), b = chest(x, y), t = H(x, y, .5); return [mix(t[0], b[0], k), mix(t[1], b[1], k)]; });
     const bare = off.includes('pack'); put(bare ? 'plain' : 'body', 13, chest);
-    put('face', 12, H); const blink = h.blink, glad = h.glad;
-    if (glad > .5) put('glad', 12, H); else if (blink > .75) put('shut', 12, H); else for (const n of ['eye0', 'eye1']) put(n, 10, (x, y) => { const k = 1 - blink * .75; return H(x + q.gaze * 2, 187 + (y - 187) * k); });
-    if (glad > .5) put('mouth', 12, H);
-    put('hair', 14, lock); if (!off.includes('hat')) put('hat', 18, leaf);
-    h.cut = ni; const p = arm(212, 288, q.nsh, q.nel, q.nwr, grip || !!tool, 1, tool); put(bare ? 'cape' : 'cap', 14, chest); h.hand = out(p); h.far = out(f2);
+    head();
+    const p = arm(212, 288, q.nsh, q.nel, q.nwr, grip, 1); put(bare ? 'cape' : 'cap', 14, chest); h.hand = out(p); h.far = out(f2);
   }
 
-  // 뜰채: 손 뒤에 그리는 나무 자루와 그물. 그림 단위로 그린다
-  function drawNet(g, t, px) {
-    g.save(); g.translate(t.at[0], t.at[1]); g.rotate(-t.ang); const ink = px ? '#26180f' : '#3a2418', W = px ? 5 : 4; g.lineCap = 'round'; g.lineJoin = 'round';
-    const pole = (w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(0, -62); g.lineTo(0, 128); g.stroke(); }; pole(15, ink); pole(15 - W * 1.5, '#b98a52'); g.strokeStyle = '#d9b27a'; g.lineWidth = 2; g.beginPath(); g.moveTo(-1.5, -58); g.lineTo(-1.5, 122); g.stroke();
-    // 그물 주머니는 늘 땅 쪽으로 처진다
-    const gx = sin(-t.ang) * 78, gy = cos(-t.ang) * 78, C = 170, tip = [gx, C + gy], nx = cos(t.ang), ny = sin(t.ang), rim = u => { const e = 1 / Math.hypot(nx * u / 46, ny * u / 38) ; return [nx * u * e * .97, C + ny * u * e * .97]; }, A = rim(-1), B = rim(1), bag = () => { g.beginPath(); g.moveTo(...A); g.quadraticCurveTo(A[0] * .9 + gx * .75, C + (A[1] - C) * .9 + gy * .75, ...tip); g.quadraticCurveTo(B[0] * .9 + gx * .75, C + (B[1] - C) * .9 + gy * .75, ...B); g.closePath(); };
-    bag(); g.fillStyle = 'rgba(243,239,222,.86)'; g.fill(); g.strokeStyle = 'rgba(110,92,70,.55)'; g.lineWidth = 2; for (let i = 1; i < 5; i++) { const k = i / 5, a = [mix(A[0], B[0], k), mix(A[1], B[1], k)]; g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(a[0] + gx * .7, a[1] + gy * .7, ...tip); g.stroke(); } for (const k of [.32, .6]) { const w = 1 - k * k; g.beginPath(); g.moveTo(A[0] * w + gx * k, C + (A[1] - C) * w + gy * k); g.lineTo(B[0] * w + gx * k, C + (B[1] - C) * w + gy * k); g.stroke(); }
-    bag(); g.strokeStyle = ink; g.lineWidth = W * .8; g.stroke(); g.fillStyle = 'rgba(214,206,182,.9)'; g.beginPath(); g.ellipse(0, C, 46, 38, 0, 0, TAU); g.fill();
-    const ring = (w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(0, C, 47, 39, 0, 0, TAU); g.stroke(); }; ring(11, ink); ring(11 - W * 1.4, '#c39a62'); g.restore();
-  }
-
-  // 손에 드는 것: 책, 수첩, 찻잔, 걸레. 가까운 쪽 손 뒤에 그린다. 그림 단위이고 원점은 두 손의 가운데(책, 수첩)나 가까운 손
-  function drawProp(g, h, px) {
-    const p = h.prop, s = h.F < 0 ? -1 : 1, a = h.hand, b = h.far, two = p === 'book' || p === 'note', x = two ? (a[0] + b[0]) / 2 : a[0], y = two ? (a[1] + b[1]) / 2 : a[1], ink = px ? '#26180f' : '#4a2f20', W = px ? 5 : 3.4, T = h.t, PX = px ? 5 : 2;
-    g.save(); g.translate(x, y); g.scale(s, 1); g.lineJoin = g.lineCap = 'round'; const fill = (c, w = W) => { g.fillStyle = c; g.fill(); if (w) { g.strokeStyle = ink; g.lineWidth = w; g.stroke(); } }, poly = (...q) => { g.beginPath(); q.forEach(v => g.lineTo(...v)); g.closePath(); }, bar = (x0, y0, x1, y1, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
-    if (p === 'book') {                                              // 표지가 이쪽으로 비스듬히 보이는 펼친 책
-      g.translate(-14, -14); g.rotate(-.12); poly([-52, -30], [0, -20], [54, -36], [58, 26], [2, 42], [-50, 32]); fill('#a6443a'); poly([-46, -37], [-2, -27], [-2, -16], [-46, -26]); fill('#f7eed6', W * .7); poly([2, -27], [48, -43], [50, -32], [2, -16]); fill('#efe2c2', W * .7);
-      const f = h.page || 0; if (f > 0 && f < 1) { const u = cos(f * Math.PI); poly([0, -26], [46 * u, -40 - sin(f * Math.PI) * 26], [46 * u, -30 - sin(f * Math.PI) * 26], [0, -16]); fill('#fff8e6', W * .7); }
-      bar(1, -14, 2, 38, ink, W * .8); bar(-40, -14, -12, -8, '#e0b35c', PX + 1); bar(-39, 18, -11, 25, '#e0b35c', PX + 1);
-    } else if (p === 'note') {                                       // 무릎 위 수첩과 연필
-      g.translate(-6, 10); poly([-46, 0], [32, -14], [54, 6], [-26, 22]); fill('#5f7f8c'); poly([-42, -5], [30, -18], [48, 1], [-25, 15]); fill('#f7eed6', W * .7); bar(-26, -2, 12, -9, '#b9a788', PX); bar(-18, 5, 22, -2, '#b9a788', PX);
-      g.translate(a[0] === x ? 0 : (a[0] - x) * s - 18, a[1] - y - 14); bar(6, 18, 26, -26, ink, px ? 17 : 11); bar(7, 15, 25, -24, '#e3ab45', px ? 9 : 11 - W * 1.4);
-    } else if (p === 'cup') {                                        // 김이 나는 찻잔
-      g.translate(4, -8); g.beginPath(); g.ellipse(25, 2, 13, 13, 0, 0, TAU); g.strokeStyle = ink; g.lineWidth = 12; g.stroke(); g.strokeStyle = '#eef3ee'; g.lineWidth = 12 - W * 1.7; g.stroke(); g.beginPath(); g.moveTo(-25, -22); g.lineTo(-20, 18); g.quadraticCurveTo(0, 30, 20, 18); g.lineTo(25, -22); g.closePath(); fill('#eef3ee'); bar(-20, -1, 20, -1, '#6f9fae', px ? 5 : 6); g.beginPath(); g.ellipse(0, -22, 25, 7, 0, 0, TAU); fill('#a86a36', W * .8);
-      for (let i = 0; i < 2; i++) { const k = (T * .45 + i * .5) % 1; g.globalAlpha = sin(k * Math.PI) * (px ? .85 : .7); g.strokeStyle = '#fffdf4'; g.lineWidth = px ? 5 : 6; g.beginPath(); for (let j = 0; j <= 6; j++) g.lineTo(-9 + i * 18 + sin(T * 2 + j * .9 + i) * 5, -36 - k * 30 - j * 5); g.stroke(); } g.globalAlpha = 1;
-    } else if (p === 'cloth') {                                      // 어항을 닦는 걸레
-      g.translate(-8, 0); const w = sin(T * 5) * 4; g.beginPath(); g.moveTo(-14, -30); g.quadraticCurveTo(10, -38, 22, -28); g.quadraticCurveTo(16, 2, 22 + w, 34); g.quadraticCurveTo(4, 28, -16 + w, 38); g.quadraticCurveTo(-8, 4, -14, -30); g.closePath(); fill('#f3d9a0'); bar(-9, 20, 16 + w * .6, 17, '#cf7f62', px ? 5 : 4); 
-    }
-    g.restore();
-  }
+  // 찻잔에서 오르는 김
+  function drawSteam(g, h, px) { const [x, y] = h.cup; g.save(); for (let i = 0; i < 2; i++) { const k = (h.t * .45 + i * .5) % 1; g.globalAlpha *= sin(k * Math.PI) * (px ? .85 : .55); g.strokeStyle = '#fffdf4'; g.lineCap = 'round'; g.lineWidth = px ? 5 : 6; g.beginPath(); for (let j = 0; j <= 6; j++) g.lineTo(x - 9 + i * 18 + sin(h.t * 2 + j * .9 + i) * 5, y - 8 - k * 26 - j * 5); g.stroke(); } g.restore(); }
   // 졸 때 머리 위로 떠오르는 z
   function drawZ(g, h, px) {
     const s = h.F < 0 ? -1 : 1; g.save(); g.lineJoin = g.lineCap = px ? 'butt' : 'round'; for (let i = 0; i < 3; i++) { const k = (h.t * .28 + i / 3) % 1, r = 8 + k * 13, x = CX + s * (78 + k * 46 + sin(k * 7 + i) * 7), y = 205 - k * 120; g.globalAlpha = px ? (k < .88 ? 1 : 0) : sin(k * Math.PI) ** .7; for (const [c, w] of [['rgba(60,44,40,.9)', px ? 13 : 10], ['#fff6da', px ? 5 : 4.5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y - r); g.lineTo(x - r, y + r); g.lineTo(x + r, y + r); g.stroke(); } } g.restore();
@@ -231,7 +231,9 @@ precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform f
       if (now !== tag) { h.sat = tag !== 'idle' && !tag.startsWith('go') && ACTS[tag].sit; off = {}; for (const k of KEYS) off[k] = q[k] - to[k]; ot = 0; tag = now; } if (off) { ot += dt; const k = 1 - ease(ot / (now.startsWith('go') ? .16 : h.sat || act && act.sit ? .5 : .24)); if (k <= 0) off = null; else for (const n of KEYS) to[n] += off[n] * k; }
       for (const n of KEYS) if (to[n] === undefined || Number.isNaN(to[n])) to[n] = REST[n]; q = to;
       h.bt -= dt; if (h.bt < 0) h.bt = Math.random() < .18 ? .28 : 2 + Math.random() * 3.4; h.blink = h.bt < .15 ? sin(h.bt / .15 * Math.PI) : 0; h.glad = act && act.glad && at > .12 && at < act.len - .15 ? 1 : 0;
-      h.prop = act && act.prop && at > .3 ? act.prop : null; h.z = act && act.z && at > 1.5; h.page = act && act.page ? act.page(at) : 0; if (act && act.lids && !(act.look && act.look(at))) h.blink = Math.max(h.blink, act.lids); if (act && act.sip && at > .6 && act.sip(at)) h.blink = 1;
+      h.z = act && act.z && at > 1.5; h.pen = act && act.pen ? act.pen(at) : 0; h.rub = act && act.rub ? act.rub(at) : 0;
+      // 몸 그림은 앉거나 다가선 뒤에 스르르 바뀐다. fade는 부품 몸에서 몸 그림으로, swap은 몸 그림끼리
+      const b = act && act.body && (act.fast || at > .42 || h.fade > 0) ? typeof act.body === 'function' ? act.body(at) : act.body : null, sitting = n => !!n && !STAND.has(n); if (b && (!h.fade || sitting(b) === sitting(h.body))) { if (b !== h.body && h.fade > .5) { h.was = h.body; h.swap = 0; } h.body = b; h.fade = Math.min(1, (h.fade || 0) + dt / (act.fast ? .1 : .2)); } else h.fade = Math.max(0, (h.fade || 0) - dt / (v > .05 ? .08 : .2)); h.swap = Math.min(1, (h.swap ?? 1) + dt / (act && act.fast ? .1 : .3)); if (act && act.lids && !(act.look && act.look(at))) h.blink = Math.max(h.blink, act.lids); if (act && act.sip && at > .6 && act.sip(at)) h.blink = 1;
       // 가만히 있으면 가끔 이쪽을 돌아본다
       if (!act && v < .05 && h.F === h.want) { h.gt -= dt; if (h.gt < 0) { h.gl = h.gl ? 0 : .34; h.gt = h.gl ? 1.3 + Math.random() : 3.5 + Math.random() * 5; } } else h.gl = 0; h.look1 = (h.look1 || 0) + (h.gl - (h.look1 || 0)) * Math.min(1, dt * 7);
       if (act && act.crumb && act.crumb(at) && h.far) for (let n = dt * 34 + Math.random(); n >= 1; n--) crumbs.push({ x: h.far[0] + (Math.random() - .5) * 12, y: h.far[1] + 4, vx: (Math.random() - .3) * 50 * Math.sign(h.F || 1), vy: 20 + Math.random() * 40, a: 1, r: 3 + Math.random() * 2.4 });
@@ -241,14 +243,16 @@ precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform f
       if (!setup()) return false; const tex = sheet(h.style, h.look); if (!tex) return false; const px = h.style === 'px', m = g.getTransform(), k = Math.hypot(m.a, m.b) || 1, u = tall / TALL;
       // 픽셀은 원래 그림의 점 크기로 작게 그린 뒤 키운다
       const res = px ? 1 / PIX : clamp(u * k, .1, 1.5), W = Math.ceil(VIEW.w * res), H = Math.ceil(VIEW.h * res); if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W); cv.height = Math.max(cv.height, H); }
-      const HF = h.HF; if (h.HF === h.want) h.HF = h.want * (1 - h.look1); build(h, q, h.look); h.HF = HF;
-      gl.viewport(0, cv.height - H, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform4f(uni.v, VIEW.x, VIEW.y, W / res, H / res); gl.uniform1f(uni.px, px ? 1 : 0);
-      gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, nv * 5), gl.STREAM_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I.subarray(0, ni), gl.STREAM_DRAW);
+      const own2 = h.fade > 0 && h.body ? sheet(h.style, h.look, 1) : null, fade = own2 ? px ? +(h.fade > .5) : h.fade : 0, HF = h.HF;
+      const make = body => { if (h.HF === h.want && !body) h.HF = h.want * (1 - h.look1); build(h, q, h.look, body); h.HF = HF; gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, nv * 5), gl.STREAM_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I.subarray(0, ni), gl.STREAM_DRAW); };
+      make(); gl.viewport(0, cv.height - H, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform4f(uni.v, VIEW.x, VIEW.y, W / res, H / res); gl.uniform1f(uni.px, px ? 1 : 0);
       const pass = (a, b) => { gl.clear(gl.COLOR_BUFFER_BIT); gl.drawElements(gl.TRIANGLES, b - a, gl.UNSIGNED_SHORT, a * 2); };
       // 뜰채가 있으면 몸, 뜰채, 앞쪽 손 순서로 나눠 그린다
       let c = g, bx = x - CX * u, by = y - GROUND * u, s = u; if (px) { tmp ||= document.createElement('canvas'); if (tmp.width !== W || tmp.height !== H) { tmp.width = W; tmp.height = H; } c = tmp.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false; s = res; bx = -VIEW.x * res; by = -VIEW.y * res; } else { g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }
       const blit = () => px ? c.drawImage(cv, 0, 0, W, H, 0, 0, W, H) : c.drawImage(cv, 0, 0, W, H, bx + VIEW.x * s, by + VIEW.y * s, W / res * s, H / res * s), own = f => { c.save(); c.translate(bx, by); c.scale(s, s); f(); c.restore(); };
-      if (h.tools.length) { pass(0, h.cut); blit(); own(() => drawNet(c, h.tools[0], px)); pass(h.cut, ni); blit(); } else if (h.prop) { pass(0, h.cut); blit(); own(() => drawProp(c, h, px)); pass(h.cut, ni); blit(); } else { pass(0, ni); blit(); }
+      if (fade < 1) { pass(0, ni); blit(); }
+      const figure = (body, a) => { if (a <= 0) return; make(body); gl.clear(gl.COLOR_BUFFER_BIT); for (const [i, j, b] of h.segs) if (j > i) { gl.bindTexture(gl.TEXTURE_2D, b ? own2 : tex); gl.drawElements(gl.TRIANGLES, j - i, gl.UNSIGNED_SHORT, i * 2); } gl.bindTexture(gl.TEXTURE_2D, tex); c.save(); c.globalAlpha *= a; blit(); if (h.cup) own(() => drawSteam(c, h, px)); c.restore(); h.cup = null; };
+      if (fade > 0) { const w = px ? +(h.swap > .5) : h.swap; if (w < 1 && h.was) figure(h.was, fade * Math.min(1, 2 - 2 * w)); figure(h.body, fade * (h.was ? Math.min(1, 2 * w) : 1)); }
       if (h.z) own(() => drawZ(c, h, px));
       if (crumbs.length) own(() => { for (const p of crumbs) { c.globalAlpha = px ? 1 : Math.min(1, p.a * 2); c.fillStyle = '#a5552f'; const r = px ? PIX / 2 : p.r; px ? c.fillRect(Math.round(p.x / PIX) * PIX, Math.round(p.y / PIX) * PIX, PIX, PIX) : (c.beginPath(), c.arc(p.x, p.y, r, 0, TAU), c.fill()); } });
       if (px) { g.save(); const near = u * k * PIX; g.imageSmoothingEnabled = near < 1.9; g.imageSmoothingQuality = 'high'; g.drawImage(tmp, x + (VIEW.x - CX) * u, y + (VIEW.y - GROUND) * u, W / res * u, H / res * u); } g.restore(); return true;

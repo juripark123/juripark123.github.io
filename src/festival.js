@@ -3,18 +3,20 @@ const Festival = (() => {
   const S = () => Core.S, wait = f => new Promise(ok => f(ok));
   const page = (title, body, b) => wait(ok => { const p = sheet(title, body, { lock: true, foot: [btn(b, () => p.close(), 'wide')], onclose: ok }); });
   async function play() {
-    const s = S(), n = s.lanterns.filter(Boolean).length, star = [...s.fish].sort((a, b) => b.love - a.love)[0]; Sound.ambient('festival'); Sound.big();
+    const s = S(), n = s.lanterns.filter(Boolean).length; Sound.ambient('festival'); Sound.big();
     if (s.mode === 'free') return page('한 해가 지났어요', [World.picScene(), el('p', {}, '마을에 물길이 이어졌어요. 이제 집 어항에서 물가까지 헤엄쳐 갈 수 있어요.')], '좋아요').then(open);
-    await page('등불 축제', [World.panorama(), Easy.pips(n, 4, 'lantern'), el('p', { class: 'center' }, ['작은 초가 하나둘 모였어요', '등불 하나가 따뜻하게 비쳐요', '등불 둘이 물 위에 비쳐요', '물속에서 빛이 깜박여요', '마을의 물이 밤새 빛나요'][n])], '광장으로');
-    const march = Parade.march(); if (march) await page('우리 집 초롱 행렬', [march], '함께 걷기');
-    await page('오늘의 주인공', [el('div', { class: 'tank' }, View.picture(star, 330, innerHeight < 640 ? 170 : 240, { flare: 1 })), World.portrait('granny', n === 4 ? '"물빛이 돌아왔구나. 네가 해냈어!"' : n ? '"남은 등불은 천천히 켜렴. 물은 기다려 준단다."' : '"괜찮다, 얘야. 등불은 언제든 켤 수 있어."')], '수로를 보러 가기'); await open();
+    const march = Parade.march(); await page('등불 축제', [World.panorama(), Easy.pips(n, 4, 'lantern'), el('p', { class: 'center' }, ['작은 초가 하나둘 모였어요', '등불 하나가 따뜻하게 비쳐요', '등불 둘이 물 위에 비쳐요', '물속에서 빛이 깜박여요', '마을의 물이 밤새 빛나요'][n]), World.portrait('granny', n === 4 ? '"물빛이 돌아왔구나. 네가 해냈어!"' : n ? '"남은 등불은 천천히 켜렴. 물은 기다려 준단다."' : '"괜찮다, 얘야. 등불은 언제든 켤 수 있어."')], march ? '광장으로' : '수로를 보러 가기');
+    if (march) await page('우리 집 초롱 행렬', [march], '함께 걷기');
+    await open();
   }
   async function open() {
-    const s = S(); s.act = 4; Core.save(); Sound.big(); await page('물길이 이어졌어요', [World.picScene('canal'), el('div', { class: 'tiles c3 mid' }, Easy.loot('water', '물길로 바깥 나들이', null), Easy.loot('shine', '빛으로 옛 그림 찾기', null, 1))], '좋아요'); await wish(); World.room();
+    const s = S(); s.act = 4; Core.save(); Sound.big(); await page('물길이 이어졌어요', [World.picScene('canal'), el('div', { class: 'tiles c3 mid' }, Easy.loot('water', '물길로 바깥 나들이', null), Easy.loot('shine', '빛으로 옛 그림 찾기', null, 1))], '좋아요'); await Ending.show(); World.room();
   }
   async function wish() {
-    const s = S(); await Ending.show(); if (s.mode === 'free' && !s.lanterns || !Core.openWishes().length) return; await wait(ok => { const p = sheet('올해의 소원', [el('p', { class: 'row', style: 'justify-content:center' }, '이루면', pict('coin'), el('b', {}, '+200'), pict('invite'), el('b', {}, '초대장 +1')), Core.openWishes().slice(0, 5).map(w => el('button', { class: 'choice', onclick: () => { s.wish = w.id; Core.save(); Sound.good(); p.close(); toast(`올해의 소원 : ${w.name}`, 3400); } }, el('span', { class: 'wishrow' }, pict(w.ic || { stamp: 'dna', card: 'book' }[w.id] || 'star'), el('span', {}, el('b', {}, w.name), meter(w.at(), w.n)), el('b', { style: 'white-space:nowrap' }, `${w.at()}/${w.n}`)))), btn('자유롭게 지내기', () => p.close(), 'sub wide')], { lock: true, onclose: ok }); });
+    const s = S(); if (s.mode === 'free' && !s.lanterns || !Core.openWishes().length) return; await wait(ok => { const p = sheet('올해의 소원', [el('p', { class: 'row', style: 'justify-content:center' }, '이루면', pict('coin'), el('b', {}, '+200'), pict('invite'), el('b', {}, '초대장 +1')), Core.openWishes().slice(0, 5).map(w => el('button', { class: 'choice', onclick: () => { s.wish = w.id; Core.save(); Sound.good(); p.close(); toast(`올해의 소원 : ${w.name}`, 3400); } }, el('span', { class: 'wishrow' }, pict(w.ic || { stamp: 'dna', card: 'book' }[w.id] || 'star'), el('span', {}, el('b', {}, w.name), meter(w.at(), w.n)), el('b', { style: 'white-space:nowrap' }, `${w.at()}/${w.n}`)))), btn('자유롭게 지내기', () => { s.wish = 'free'; Core.save(); p.close(); }, 'sub wide')], { lock: true, onclose: ok }); });
   }
+  // 새해 아침에는 창을 늘리지 않고, 소원 고르기는 사흘 동안 오늘 줄에서 기다린다
+  const todo = () => { const s = S(); return s.act >= 4 && !s.wish && Core.year() > 1 && Core.yearDay() < 4 && !(s.mode === 'free' && !s.lanterns) && Core.openWishes().length ? { pic: 'star', name: '올해의 소원 고르기', fn: () => wish().then(() => World.ui()) } : null; };
   const MURAL = ['달 아래에서 베타 한 마리가 호수를 돌고 있어요. "빛은 가장 깊은 곳에서 잠든다."', '네 개의 등불과 네 계절. 그 가운데에 이름 없는 물고기가 그려져 있어요.', '사람들이 물가에 모여 노래해요. "달이 물에 앉는 밤, 길이 열린다."', '숲과 습지를 지나는 물길 지도예요. 끝에는 둥근 호수가 빛나요. 달빛 호수예요.'];
   // 집에서 바깥 물가까지 끊김 없이 이어진 물길
   function canal() {
@@ -37,5 +39,5 @@ const Festival = (() => {
     g.translate(x, y); if (!wall.src) wall.src = 'art/flow/murals.webp'; if (!wall.bad) { if (wall.complete && wall.naturalWidth) { const n = wall.naturalWidth / 2; g.imageSmoothingEnabled = View.style !== 'px'; g.drawImage(wall, i % 2 * n, (i >> 1) * n, n, n, -r * 1.25, -r * 1.25, r * 2.5, r * 2.5); } return; } g.strokeStyle = '#ffe9a8'; g.lineWidth = Math.max(2, r * .05); g.lineCap = 'round'; g.lineJoin = 'round'; const fish = (fx, fy, s) => { g.beginPath(); g.ellipse(fx, fy, s, s * .42, 0, 0, 7); g.moveTo(fx - s, fy); g.quadraticCurveTo(fx - s * 2, fy - s * 1.1, fx - s * 2.1, fy); g.quadraticCurveTo(fx - s * 2, fy + s * 1.1, fx - s, fy); g.stroke(); };
     if (i === 0) { g.beginPath(); g.arc(0, -r * .5, r * .34, 0, 7); g.stroke(); fish(r * .2, r * .45, r * .32); } if (i === 1) { for (let j = 0; j < 4; j++) { const a = j * 1.5708 - .785, X = Math.cos(a) * r * .8, Y = Math.sin(a) * r * .8; g.beginPath(); g.arc(X, Y, r * .17, 0, 7); g.moveTo(X, Y - r * .17); g.lineTo(X, Y - r * .3); g.stroke(); } fish(r * .15, 0, r * .28); } if (i === 2) { for (let j = -2; j <= 2; j++) { g.beginPath(); g.arc(j * r * .38, -r * .35, r * .11, 0, 7); g.moveTo(j * r * .38, -r * .24); g.lineTo(j * r * .38, r * .15); g.stroke(); } for (let j = 0; j < 3; j++) { g.beginPath(); for (let q = 0; q <= 20; q++) g.lineTo((q / 10 - 1) * r, r * (.4 + j * .2) + Math.sin(q * .9 + j) * r * .06); g.stroke(); } } if (i === 3) { g.beginPath(); g.moveTo(-r, r * .7); g.bezierCurveTo(-r * .2, r * .8, -r * .7, -r * .2, 0, 0); g.bezierCurveTo(r * .5, r * .1, r * .1, -r * .5, r * .45, -r * .5); g.stroke(); g.beginPath(); g.arc(r * .72, -r * .55, r * .27, 0, 7); g.stroke(); for (const [a, b] of [[-.75, .1], [-.5, -.25], [.2, .5]]) { g.beginPath(); g.moveTo(a * r - r * .1, b * r + r * .15); g.lineTo(a * r, b * r - r * .15); g.lineTo(a * r + r * .1, b * r + r * .15); g.closePath(); g.stroke(); } }
   }
-  return { play, wish, canal };
+  return { play, wish, todo, canal };
 })();
