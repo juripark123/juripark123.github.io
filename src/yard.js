@@ -209,5 +209,7 @@ const Yard = (() => {
   }
   // 오늘 줄: 아직 모르는 사람에게 한 번, 그 뒤에는 놓을 수 있을 때만
   function todo() { const s = S(), d = s.yard; if (!d) return s.day > 1 && s.day - (s.tips.yard = s.tips.yard || s.day) < 3 ? { name: '할머니의 뜰 구경하기', fn: open2 } : null; return canBuild() && d.n < PLAN.length ? { name: '할머니의 뜰 꾸미기', fn: open2 } : null; }
-  return { LINE, YARDS, PLAN, FOLK, AFTER, MAX, N, COLS, FULL, cost, fresh, D, order, draw, fits, move, bubble, ready, give, toss, build, canBuild, free, nameOf, garden, board, open: open2, card, todo, scene, hints, clue, met };
+  // 오늘 줄의 그림: 빗자루질한 뜰의 돌등. 수초 가게의 풀 그림과 헷갈리지 않게
+  const pic = n => World.pic('lantern', n);
+  return { pic, LINE, YARDS, PLAN, FOLK, AFTER, MAX, N, COLS, FULL, cost, fresh, D, order, draw, fits, move, bubble, ready, give, toss, build, canBuild, free, nameOf, garden, board, open: open2, card, todo, scene, hints, clue, met };
 })();

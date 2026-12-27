@@ -61,8 +61,8 @@ const Wide = (() => {
   // 집: 오른쪽 벽 선반 세 칸에 다른 어항이 산다. 자리는 넓은 그림의 원래 크기로 적었다
   const SHELF = [[1054, 1330, 142, 220], [1054, 1330, 236, 310], [1054, 1330, 330, 406]];
   function shelves(sc, go) {
-    const f = sc.wide; if (!f) return null; const me = Home.cur(), L = Tanks.homes().filter(x => x !== me), s = f.aw / 1376, box = el('div', { class: 'wshelf' }); let n = 0;
-    for (const [x0, x1, y0, y1] of SHELF) { const h = (y1 - y0) * s, w = h * 1.12, gap = 6 * s, fit = Math.floor((x1 - x0) * s / (w + gap)); for (let i = 0; i < fit; i++) { const x = L[n++]; if (!x) break; const left = f.L + x0 * s + ((x1 - x0) * s - fit * (w + gap) + gap) / 2 + i * (w + gap); if (left + w > sc.W - 6) continue; box.append(el('button', { type: 'button', style: `left:${left}px;top:${f.T + y0 * s}px;width:${w}px;height:${h}px`, 'aria-label': `${nameOfFish(x)}의 어항 앞으로`, onclick: () => { Sound.tap(); go(x); } }, Tanks.tile(Core.tankFor(x), Math.round(w), Math.round(h)), nameTag(x))); } }
+    const f = sc.wide; if (!f) return null; const me = Home.cur(), L = Tanks.homes().filter(x => x !== me), s = f.aw / 1376, box = el('div', { class: 'wshelf' }); let n = 0; const T = f.T + 142 * s, up = Math.max(0, 66 - T);   // 낮은 창에서는 그림 위쪽이 잘려 맨 위 칸이 어항 수와 코인 표시 밑으로 들어간다. 가린 만큼 어항을 줄여 선반에 붙여 놓는다
+    for (const [x0, x1, y0, y1] of SHELF) { const cut = y0 === 142 ? up : 0, h = (y1 - y0) * s - cut, w = h * 1.12, gap = 6 * s, fit = Math.floor((x1 - x0) * s / (w + gap)); for (let i = 0; i < fit; i++) { const x = L[n++]; if (!x) break; const left = f.L + x0 * s + ((x1 - x0) * s - fit * (w + gap) + gap) / 2 + i * (w + gap); if (left + w > sc.W - 6) continue; box.append(el('button', { type: 'button', style: `left:${left}px;top:${f.T + y0 * s + cut}px;width:${w}px;height:${h}px`, 'aria-label': `${nameOfFish(x)}의 어항 앞으로`, onclick: () => { Sound.tap(); go(x); } }, Tanks.tile(Core.tankFor(x), Math.round(w), Math.round(h)), nameTag(x))); } }
     return box;
   }
   // 창을 줄이거나 늘려 폰 모양과 가로 모양이 바뀌면 어항 화면을 새로 놓는다(집, 마을, 길은 resize에서 스스로 다시 그린다)

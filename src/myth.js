@@ -54,7 +54,7 @@ const Myth = (() => {
     function ask() {
       const d = D(), first = !d.met[id]; d.met[id] = d.met[id] || S().day; delete d.wait[id]; d.n[id] = 0; Core.save(); let took = false; stage.home = [cx, H * .3];
       const room = Core.freeTanks().length ? 1 : Core.cups().length < Core.CUPS ? 2 : 0; MythWay.greeted(id, room); Core.save();
-      const p = sheet(`${K.name || Genes.mythName(f)}를 만났어요`, [el('div', { class: 'row' }, tier(f), el('span', {}, '이 게임에만 있는 아이예요')), el('p', {}, K.text), first ? el('p', { class: 'row muted' }, pict('book'), '도감에 환상의 베타 칸이 채워졌어요') : null, room === 2 ? el('p', { class: 'row muted' }, pict('tank'), '빈 어항이 없어서 잠시 통에 둬요') : room ? null : el('p', { class: 'row muted' }, pict('tank'), el('span', { class: 'grow' }, '빈 어항이 없어요. 자리를 만들면 다시 만나요'))],
+      const p = sheet(`${K.name || Genes.mythName(f)}를 만났어요`, [el('div', { class: 'row' }, tier(f), el('span', {}, '물빛이 깊은 날에만 나타나요')), el('p', {}, K.text), first ? el('p', { class: 'row muted' }, pict('book'), '도감에 환상의 베타 칸이 채워졌어요') : null, room === 2 ? el('p', { class: 'row muted' }, pict('tank'), '빈 어항이 없어서 잠시 통에 둬요') : room ? null : el('p', { class: 'row muted' }, pict('tank'), el('span', { class: 'grow' }, '빈 어항이 없어요. 자리를 만들면 다시 만나요'))],
         { lock: true, onclose: () => { if (!took) { if (!room) d.wait[id] = 1; Core.save(); } end(); }, foot: [btn(room ? '인사만 하기' : '다음에 만나기', () => p.close(), room ? 'sub' : 'wide'), room ? btn('데려가기', () => { const r = Core.keep(f, room === 2); if (typeof r === 'string') return toast(r); took = true; T.kin = f; Sound.big(); toast('얼른 집으로 데려가요'); p.close(); }) : null].filter(Boolean) });
       const dim = p.el.previousElementSibling; if (dim && dim.classList.contains('shade')) dim.style.background = 'none'; stage.home = [cx, Math.max(H * .2, Math.min(H * .3, (p.el.offsetTop + 50 * k) / 2))];   // 고르는 동안 베타가 어둡게 가려지지 않는다
     }
@@ -156,7 +156,7 @@ const Myth = (() => {
   // ---------- 도감 ----------
   // 진짜 품종과 야생 종의 칸이 끝난 뒤에 따로 둔다. 도장 수에는 넣지 않는다
   function shelf() {
-    const d = (S().myth || {}).met || {}; return [el('h3', { class: 'part' }, '환상의 베타'), el('p', { class: 'muted' }, '실제로는 없고 이 게임에만 사는 아이들이에요.'), MythGarden.door(), el('div', { class: 'tiles c3 book' }, PART.map(([t, say, ok]) => { const L = IDS.filter(ok), have = L.filter(id => d[id]), id = have.at(-1) || L[0]; return Easy.tile(BookArt.stamp('myth:' + id, !have.length, t), t, () => part(t, say, L), { full: `${t}. ${have.length} / ${L.length}`, badge: have.length === L.length ? '✓' : `${have.length}/${L.length}` }); }))];
+    const d = (S().myth || {}).met || {}; return [el('h3', { class: 'part' }, '환상의 베타'), el('p', { class: 'muted' }, '물빛이 깊은 날에만 나타나는 신비한 아이들이에요.'), MythGarden.door(), el('div', { class: 'tiles c3 book' }, PART.map(([t, say, ok]) => { const L = IDS.filter(ok), have = L.filter(id => d[id]), id = have.at(-1) || L[0]; return Easy.tile(BookArt.stamp('myth:' + id, !have.length, t), t, () => part(t, say, L), { full: `${t}. ${have.length} / ${L.length}`, badge: have.length === L.length ? '✓' : `${have.length}/${L.length}` }); }))];
   }
   const late = id => /째 해부터/.test(KIND[id].hint), PART = [['모험에서 만나는 아이', '모험하다가 아주 가끔 만나요.', id => !KIND[id].way && !late(id)], ['둘째 해부터 모험에서', '둘째 해가 되면 모험하다가 가끔 만나요.', id => !KIND[id].way && late(id)], ['찾아오는 아이', '귀띔에 적힌 일을 마치면 며칠 안에 집 앞 물가로 찾아와요.', id => KIND[id].way]];
   function part(t, say, L) {

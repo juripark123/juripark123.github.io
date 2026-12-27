@@ -4,6 +4,7 @@
 // 저장하는 것은 처음 한 번 알려 주었는지(S.tips['way-지역'])뿐이다
 const Shore = (() => {
   const S = () => Core.S, R = Math.random, pick = a => a[R() * a.length | 0], TAU = Math.PI * 2, px = () => View.style === 'px', K = 844 / 390, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const FLOAT = [['leafgreen'], ['leafgreen'], ['maple', 'almond', 'mapleaf'], []];   // 물에 떠내려오는 잎: 단풍은 가을에만
   const COVER = { field: ['rice', 1.05], lotus: ['leafcup', 1.05], forest: ['fern', .95], nipa: ['nipah', 1.15], marsh: ['reed', 1.1], falls: ['wetrock', .8], ruins: ['urn', .75], lake: ['moonbush', .95], wash: ['tub', .85], mill: ['sheaf', 1], farm: ['jars', .85], peat: ['pandan', 1.05], reed: ['cattail2', 1.2], maple: ['reed', 1], spring: ['tub', .85], warm: ['snowpile', .9] };
   // 새 장소의 물고기는 있던 방식을 빌린다: 물살 타고 내려오기, 뛰어오르기, 빛이 비칠 때만 보이기. 빨래터는 그림자 뜨기
   const WAY = { mill: 'forest', farm: 'falls', peat: 'lake', reed: 'marsh', maple: 'lotus', spring: 'lake', warm: 'forest' };
@@ -28,7 +29,7 @@ const Shore = (() => {
     for (const o of Z.o) if (o.k === 'bush') { o.land = at; o.p = R() * 9; }
     if (land === 'field') for (let i = 0; i < 3; i++) { const t = (.08 + R() * .5) * far, [x0, y] = Walk.along(M, t), x = x0 + (R() < .5 ? -1 : 1) * (.7 + R() * .3) * M.path[Math.round(t)][2]; if (x > v.l && x < v.r && y < v.b - .02 && !Walk.wet(M, x, y) && !Z.o.some(o => dist(o, { x, y }) < .1)) Z.o.push({ k: 'bush', x, y, p: R() * 9, land }); }
     if (land === 'lotus') { const L = spots(6, .13); L.forEach((a, i) => Z.o.push({ k: 'pad', x: a[0], y: a[1], p: i * 1.7, r: .85 + R() * .3, n: i })); fish.forEach(o => under(Z, o)); }
-    if (land === 'forest' || land === 'falls') { sh.flow = M.water.map(Q => course(Q, v)).filter(L => L.length > 3); if (land === 'forest' && sh.flow.length) { fish.forEach(o => { o.run = sh.flow[M.water.indexOf(o.Q)] || sh.flow[0]; o.u = R() * .3; }); for (let i = 0; i < 9; i++) sh.loose.push({ L: sh.flow[i % sh.flow.length], u: R(), v: .05 + R() * .03, w: R() * 2 - 1, id: pick(['maple', 'almond', 'mapleaf']) }); } }
+    if (land === 'forest' || land === 'falls') { sh.flow = M.water.map(Q => course(Q, v)).filter(L => L.length > 3); if (land === 'forest' && sh.flow.length) { fish.forEach(o => { o.run = sh.flow[M.water.indexOf(o.Q)] || sh.flow[0]; o.u = R() * .3; }); if (FLOAT[Core.season()].length) for (let i = 0; i < 9; i++) sh.loose.push({ L: sh.flow[i % sh.flow.length], u: R(), v: .05 + R() * .03, w: R() * 2 - 1, id: pick(FLOAT[Core.season()]) }); } }
     if (land === 'nipa') { sh.mid = M.water.map(Q => heart(Q, v)); sh.shells = spots(7, .1).map(a => ({ x: a[0], y: a[1], p: R() * 9, id: R() < .6 ? 'shell' : 'coin' })).filter(a => out(sh, M, a.x, a.y)); fish.forEach(o => { o.i = Math.max(0, M.water.indexOf(o.Q)); }); }
     if (land === 'marsh') fish.forEach(o => { o.bub = 1 + R(); });
     if (land === 'lake') for (const o of fish) for (let i = 0; i < 60 && o.Q !== M.water[0]; i++) { const a = Walk.inWater(M, v); if (a && a[2] === M.water[0]) { o.x = o.tx = a[0]; o.y = o.ty = a[1]; o.Q = a[2]; } }   // 빛은 첫째 물에만 비친다. 다른 물에 있으면 영영 안 보인다

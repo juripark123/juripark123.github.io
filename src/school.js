@@ -205,10 +205,11 @@ const School = (() => {
 
   // "오늘" 줄, 아침 창, 물 건너 지도
   function todo() {
-    if (!due()) return null; if (!M()) return { pic: pict('study'), name: '닫혀 있던 교실 문 열기', fn: open, why: 'star' }; const c = today(); if (c && !c.done) return { pic: face(c.who, 38), name: `${josa(kidName(c.who), '이', '가')} 교실에서 기다려요`, fn: open, why: 'study' };
-    return Across.has('bridge') ? null : { pic: pict('study'), name: '마을 교실', fn: open, why: 'star' };
+    if (!due()) return null; if (!M()) return { pic: front(), name: '닫혀 있던 교실 문 열기', fn: open, why: 'star' }; const c = today(); if (c && !c.done) return { pic: face(c.who, 38), name: `${josa(kidName(c.who), '이', '가')} 교실에서 기다려요`, fn: open, why: 'study' };
+    return Across.has('bridge') ? null : { pic: front(), name: '마을 교실', fn: open, why: 'star' };
   }
-  const chip = () => !due() ? null : !M() ? [pict('study'), '교실 문 열기'] : pupil() >= 0 ? [face(pupil(), 40), '교실'] : null;
+  const front = (n = 40) => Scenes.late(el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px` }), g => art(g, 'schoolhouse', n, n, n * 2));   // 공부의 돋보기와 헷갈리지 않게 건물 그림
+  const chip = () => !due() ? null : !M() ? [front(), '교실 문 열기'] : pupil() >= 0 ? [face(pupil(), 40), '교실'] : null;
   // 물 건너 지도의 학교 건물(그림 900x1600)
   const house = g => { if (due()) art(g, 'schoolhouse', 742, 330, 300, 1); };
   const sign = () => due() ? el('button', { type: 'button', class: 'spot2 scspot', style: 'left:66%;width:33%;top:3%;height:19%', 'aria-label': '마을 교실', onclick: () => { Sound.tap(); open(); } }, el('span', { class: 'acsign' }, '교실', !M() || !done() ? el('i', { class: 'dot' }) : null)) : null;

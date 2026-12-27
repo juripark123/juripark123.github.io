@@ -11,11 +11,12 @@ const Pics = (() => {
   }
   const spot = (id, st) => THINGS[st][SAME[id] || id];
   // 푸른 벼: 누런 벼 그림의 색만 바꾼다
-  const green = new Map(); function leafy(st, R, im) { let c = green.get(st); if (c) return c; c = document.createElement('canvas'); c.width = R[2]; c.height = R[3]; const q = c.getContext('2d'); q.drawImage(im, R[0], R[1], R[2], R[3], 0, 0, R[2], R[3]); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(70,150,60,.5)'; q.fillRect(0, 0, R[2], R[3]); green.set(st, c); return c; }
+  const TINT = { ricegreen: ['rice', 'rgba(70,150,60,.5)'], leafgreen: ['mapleaf', 'rgba(104,152,70,.8)'], greenpile: ['leafpile', 'rgba(96,142,66,.62)'] };
+  const green = new Map(); function leafy(st, R, im, id) { let c = green.get(st + id); if (c) return c; c = document.createElement('canvas'); c.width = R[2]; c.height = R[3]; const q = c.getContext('2d'); q.drawImage(im, R[0], R[1], R[2], R[3], 0, 0, R[2], R[3]); q.globalCompositeOperation = 'source-atop'; q.fillStyle = TINT[id][1]; q.fillRect(0, 0, R[2], R[3]); green.set(st + id, c); return c; }
   // 가운데(foot이면 바닥 가운데)를 원점에 둔다. size는 긴 쪽의 길이. 그렸거나 오는 중이면 참
   function draw(g, id, size, { style = View.style, foot = 0, turn = 0 } = {}) {
-    let R = spot(id === 'ricegreen' ? 'rice' : id, style); if (!R) return false; if (!(size > 0)) return true; let im = sheet(style, R[4]); if (im.bad) return false; if (!im.ok) { Scenes.miss++; return true; }
-    if (id === 'ricegreen') { im = leafy(style, R, im); R = [0, 0, R[2], R[3]]; } const [x, y, w, h] = R, k = size / Math.max(w, h), W = w * k, H = h * k; g.save(); if (turn) g.rotate(turn);
+    let R = spot(TINT[id] ? TINT[id][0] : id, style); if (!R) return false; if (!(size > 0)) return true; let im = sheet(style, R[4]); if (im.bad) return false; if (!im.ok) { Scenes.miss++; return true; }
+    if (TINT[id]) { im = leafy(style, R, im, id); R = [0, 0, R[2], R[3]]; } const [x, y, w, h] = R, k = size / Math.max(w, h), W = w * k, H = h * k; g.save(); if (turn) g.rotate(turn);
     if (style === 'px') { g.imageSmoothingEnabled = false; g.drawImage(im, x, y, w, h, -W / 2, foot ? -H : -H / 2, W, H); }
     else {                                                             // 작게 그릴 때 거칠지 않게 그 크기로 한 번 줄여 둔다
       const m = g.getTransform(), q = Math.min(w, Math.max(1, Math.ceil(W * Math.hypot(m.a, m.b) / 8) * 8)), key = id + q; let c = small.get(key);

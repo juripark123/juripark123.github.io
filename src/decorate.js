@@ -7,12 +7,12 @@ const Decorate = (() => {
   const info = id => DECOR.find(d => d.id === id) || { id, name: id, cat: 'deco', size: .3 };
   const CATS = [['plant', '수초'], ['stone', '돌'], ['wood', '나무'], ['home', '집'], ['deco', '장식'], ['floor', '바닥'], ['water', '배경지'], ['light', '조명']];
   const LIKES = { calm: 'plant', curious: 'deco', shy: 'home', brave: 'stone', glut: 'wood' };                    // 성격마다 좋아하는 칸
-  const tankOf = items => S() && (Object.values(S().tanks).find(t => t.items === items) || (typeof Birthday !== 'undefined' && Birthday.dressed(items)) || (typeof Visit !== 'undefined' && Visit.dressed(items)) || undefined);
+  const tankOf = items => S() && (Object.values(S().tanks).find(t => t.items === items) || (typeof Birthday !== 'undefined' && Birthday.dressed(items)) || (typeof Visit !== 'undefined' && Visit.dressed(items)) || (typeof Expo !== 'undefined' && Expo.dressed(items)) || undefined);
   const by = (T, k) => T.items.find(i => i.k === k), root = (T, i) => { let n = 0; while (i.on && by(T, i.on) && n++ < 20) i = by(T, i.on); return i; }, kids = (T, i) => T.items.filter(x => x.on && x.on === i.k).flatMap(x => [x, ...kids(T, x)]);
   const depth = y => clamp((y - BACK) / (FRONT - BACK), 0, 1), px = () => View.style === 'px';
   // 화면에서의 크기. 뒤에 있으면 작고 앞에 있으면 크다
   const sizeOf = (T, i, st) => i.s * (st.u || st.w) * (i.n && !info(i.id).base ? .82 + .3 * depth(root(T, i).y) : 1);
-  const used = id => Object.values(S().tanks).reduce((n, t) => n + t.items.filter(i => i.id === id).length, 0), left = id => (S().decor[id] || 0) - used(id);
+  const used = id => Object.values(S().tanks).reduce((n, t) => n + t.items.filter(i => i.id === id).length, 0), left = id => ed && ed.X ? ed.X.left(id) : (S().decor[id] || 0) - used(id);
   const sorted = T => T.items.map((i, n) => { const r = root(T, i); let up = 0, j = i; while (j !== r && up < 20) { j = by(T, j.on); up++; } return [i, (info(r.id).base ? 0 : r.y) + up * .0005 + n * 1e-6]; }).sort((a, b) => a[1] - b[1]).map(x => x[0]);
 
   // ---------- 그리기 ----------
@@ -178,10 +178,17 @@ const Decorate = (() => {
 
   // 목록에 쓰는 작은 어항 그림. 어항의 아래쪽을 w x h에 맞춰 한 번 그린다. part가 'back'이면 물, 바닥, 베타 뒤 장식만, 'front'면 앞 장식만, 없으면 모두
   function mini(g, T, w, h, part) {
-    const H = Math.max(h, w * 844 / 390), st = { items: T.items, W: w, H, w, h: H, fine: 1 }; g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.translate(0, h - H); g.imageSmoothingEnabled = !px();
+    const [W0, H0, u0, x0, x1] = T.dim || [390, 844, 390, 0, 1], z = Math.max(w / ((x1 - x0) * W0), h / H0), W = W0 * z, H = H0 * z, st = { items: T.items, W, H, w: W, h: H, u: u0 * z, fine: 1 }; g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.translate(w / 2 - (x0 + x1) / 2 * W, h - H); g.imageSmoothingEnabled = !px();
     if (part !== 'front') tank(st, g);
-    for (const i of sorted(T)) { const d = info(i.id), front = !!(i.n && !d.base && root(T, i).y >= NEAR); if (part && front !== (part === 'front')) continue; g.save(); g.translate(i.x * w, i.y * H); g.scale(i.flip ? -1 : 1, 1); try { Scenes.decor(g, i.id, sizeOf(T, i, st), { style: View.style, px: 1 }); } catch (e) {} g.restore(); }
+    for (const i of sorted(T)) { const d = info(i.id), front = !!(i.n && !d.base && root(T, i).y >= NEAR); if (part && front !== (part === 'front')) continue; g.save(); g.translate(i.x * W, i.y * H); g.scale(i.flip ? -1 : 1, 1); try { Scenes.decor(g, i.id, sizeOf(T, i, st), { style: View.style, px: 1 }); } catch (e) {} g.restore(); }
     g.restore();
+  }
+
+  // 장식이 덮은 곳을 작은 칸으로 잰다(전시회). 물 위에 뜬 것은 뺀다. x0~x1은 보는 너비
+  let maskC = null; function mask(T, st, cols, rows, x0 = 0, x1 = 1) {
+    const c = maskC ||= document.createElement('canvas'); c.width = cols; c.height = rows; const g = c.getContext('2d', { willReadFrequently: true }), W = (x1 - x0) * st.W; g.setTransform(cols / W, 0, 0, rows / st.H, -x0 * st.W * cols / W, 0);
+    for (const i of sorted(T)) { if (info(i.id).base === 'top') continue; g.save(); g.translate(i.x * st.W, i.y * st.H); g.scale(i.flip ? -1 : 1, 1); try { Scenes.decor(g, i.id, sizeOf(T, i, st), { style: View.style }); } catch (e) {} g.restore(); }
+    const d = g.getImageData(0, 0, cols, rows).data, a = new Uint8Array(cols * rows); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3]; return a;
   }
 
   // ---------- 놓기 ----------
@@ -232,10 +239,11 @@ const Decorate = (() => {
 
   // ---------- 꾸미기 화면 ----------
   let ed = null, cat = 'plant';
-  function open(f) {
-    const s = S(), st = stage; if (window.place !== 'tank' || !st.glass) { World.stageFull(); Home.enter(); }
-    const T = Core.tankFor ? Core.tankFor(f) : s.tanks[f.id] = s.tanks[f.id] || { items: [] }; if (!T || T.cup) return toast('먼저 어항에 자리를 마련해 주세요'); const own = s.tankOwn = s.tankOwn || {}; st.items = T.items; st.stageOf = 3; st.goal = null; const zoom = st.zoom; st.zoom = .5;
-    ed = { f, T, sel: null, drag: null, undo: [], scenes: new Set(scenesOf(T).map(x => x.id)), likes: 0, redraw: () => { list.dataset.key = ''; draw(); } };
+  // X: 전시회(expo.js)가 넘기는 것. 전시 어항, 빌려주는 장식, 점선, 별을 저쪽이 정한다
+  function open(f, X) {
+    const s = S(), st = stage; if (!X && (window.place !== 'tank' || !st.glass)) { World.stageFull(); Home.enter(); }
+    const T = X ? X.T : Core.tankFor ? Core.tankFor(f) : s.tanks[f.id] = s.tanks[f.id] || { items: [] }; if (!T || T.cup) return toast('먼저 어항에 자리를 마련해 주세요'); const own = s.tankOwn = s.tankOwn || {}; st.items = T.items; st.stageOf = 3; st.goal = null; const zoom = st.zoom; st.zoom = .5;
+    ed = { f, T, X, sel: null, drag: null, undo: [], scenes: new Set(scenesOf(T).map(x => x.id)), likes: 0, redraw: () => { list.dataset.key = ''; draw(); } };
     const box = $('#stage'), pad = el('div', { class: 'ui deco-pad', tabindex: '0', 'aria-label': '어항. 고른 장식은 화살표로 옮길 수 있어요' }), head = el('div', { class: 'top deco-top' }), tools = el('div', { class: 'deco-tools' }), tabs = el('div', { class: 'deco-tabs', role: 'group', 'aria-label': '장식 종류' }), list = el('div', { class: 'deco-list' }), mood = el('p', { class: 'deco-mood' }), drawer = el('div', { class: 'deco-drawer' }, mood, tabs, list);
     st.box.append(pad); $('#ui').replaceChildren(head, tools, drawer); $('#app').classList.add('decorating');
     let lift = 0; const setLift = () => { const up = Fit.wide ? 0 : ed.sel && info(ed.sel.id).base ? 0 : Math.max(0, drawer.offsetHeight - ($('#app').clientHeight - st.h)); if (up === lift) return; lift = up; box.style.transition = st.calm ? '' : 'transform .32s cubic-bezier(.3,.8,.3,1)'; box.style.transform = `translateY(${-lift}px)`; }; const view = () => st.h - lift;
@@ -243,7 +251,7 @@ const Decorate = (() => {
     const snap = () => { ed.undo.push(JSON.stringify([T.items, T.floor || '', T.water || '', T.light || ''])); if (ed.undo.length > 30) ed.undo.shift(); };
     const undo = () => { const u = ed.undo.pop(); if (!u) return; const [i, fl, w, li] = JSON.parse(u); T.light = li; T.items.splice(0, T.items.length, ...i); T.floor = fl; T.water = w; ed.sel = null; moves.clear(); st.backdrop(); changed(1); };
 
-    function changed(quiet) { dirty = true; Core.save(); draw(); Plants.check(T, f); if (!quiet) discover(); }
+    function changed(quiet) { dirty = true; Core.save(); if (X) { X.changed(); return draw(); } draw(); Plants.check(T, f); if (!quiet) discover(); }
     const seen = new Set(), look = () => { for (const [k, L] of [['floor', TANK_FLOORS], ['water', TANK_WATERS], ['light', TANK_LIGHTS]]) if (cat === k) L.forEach(o => seen.add(k + ':' + o.id)); for (const d of DECOR) if (d.cat === cat) seen.add(d.id); };   // 본 칸의 새것 표시는 다 꾸민 뒤에 지운다
     function discover() {
       const done = s.tankScenes = s.tankScenes || {}; for (const x of scenesOf(T)) if (!ed.scenes.has(x.id)) { ed.scenes.add(x.id); if (done[x.id]) continue; done[x.id] = s.day; s.coin += 30; Core.love(f, 2); Core.save(); Sound.big(); Sound.buzz(20); for (let n = 0; n < 6; n++) glad.push({ x: st.me.x + (Math.random() - .5) * 120, y: st.me.y - 20, t: st.t + n * .12 }); const b = el('div', { class: 'deco-found', role: 'status' }, el('small', {}, '풍경을 찾았어요'), el('b', {}, x.name), el('small', {}, '30코인을 받았어요')); $('#ui').append(b); const d = Math.max(0, (ed.late || 0) - Date.now()); ed.late = Date.now() + d + 2700; b.style.animationDelay = d + 'ms'; setTimeout(() => b.remove(), d + 2700); draw(); }
@@ -291,18 +299,19 @@ const Decorate = (() => {
     // 화면
     const tool = (n, fn) => el('button', { onclick: () => { Sound.tap(); snap(); fn(ed.sel); changed(); } }, n);
     function draw() {
-      if (!ed) return; const i = ed.sel, go = ed.drag && ed.drag.go, n = T.items.length ? Core.stars(f) : 0, done = Object.keys(s.tankScenes || {}).length;
-      head.replaceChildren(el('button', { class: 'chip', disabled: !ed.undo.length, 'aria-label': '되돌리기', onclick: () => { Sound.tap(); undo(); } }, pict('restart')), el('button', { class: 'chip', 'aria-label': '알아서 꾸미기', onclick: () => { Sound.tap(); auto(); } }, pict('shine')), el('button', { class: 'chip', 'aria-label': `풍경 ${done}/${TANK_SCENES.length}`, onclick: () => { Sound.tap(); book(); } }, pict('book'), `${done}/${TANK_SCENES.length}`), el('button', { class: 'chip deco-done', onclick: () => { Sound.tap(); finish(); } }, '다 했어요'));
-      mood.replaceChildren(el('span', { class: 'deco-stars', role: 'img', 'aria-label': `어울림 별 ${n}개` }, [1, 2, 3].map(k => el('i', { class: k <= n ? 'on' : '' }))), el('span', {}, go ? Fit.wide ? '서랍으로 옮기면 넣어 둬요' : '서랍으로 내리면 넣어 둬요' : i ? el('span', { class: 'deco-use' }, useMark(info(i.id)), info(i.id).name) : advice(f, T, n)));
+      if (!ed) return; const i = ed.sel, go = ed.drag && ed.drag.go, n = T.items.length && !X ? Core.stars(f) : 0, done = Object.keys(s.tankScenes || {}).length;
+      if (X) head.replaceChildren(el('button', { type: 'button', class: 'round', 'aria-label': '나가기', onclick: () => { Sound.tap(); close(); X.leave(); } }, icon('x')), el('span', { class: 'chip' }, el('b', {}, X.name)), el('button', { class: 'chip', disabled: !ed.undo.length, 'aria-label': '되돌리기', onclick: () => { Sound.tap(); undo(); } }, pict('restart')), el('button', { class: 'chip deco-done', onclick: () => { Sound.tap(); if (X.done()) close(); } }, '다 했어요'));
+      else head.replaceChildren(el('button', { class: 'chip', disabled: !ed.undo.length, 'aria-label': '되돌리기', onclick: () => { Sound.tap(); undo(); } }, pict('restart')), el('button', { class: 'chip', 'aria-label': '알아서 꾸미기', onclick: () => { Sound.tap(); auto(); } }, pict('shine')), el('button', { class: 'chip', 'aria-label': `풍경 ${done}/${TANK_SCENES.length}`, onclick: () => { Sound.tap(); book(); } }, pict('book'), `${done}/${TANK_SCENES.length}`), el('button', { class: 'chip deco-done', onclick: () => { Sound.tap(); finish(); } }, '다 했어요'));
+      if (X && !go) mood.replaceChildren(X.mood()); else mood.replaceChildren(X ? '' : el('span', { class: 'deco-stars', role: 'img', 'aria-label': `어울림 별 ${n}개` }, [1, 2, 3].map(k => el('i', { class: k <= n ? 'on' : '' }))), el('span', {}, go ? Fit.wide ? '서랍으로 옮기면 넣어 둬요' : '서랍으로 내리면 넣어 둬요' : i ? el('span', { class: 'deco-use' }, useMark(info(i.id)), info(i.id).name) : advice(f, T, n)));
       tools.replaceChildren(...(i && !go ? [tool('뒤로', x => shift(x, -.034)), tool('앞으로', x => shift(x, .034)), tool('작게', x => resize(x.s / 1.15)), tool('크게', x => resize(x.s * 1.15)), info(i.id).base === 'side' ? null : tool('뒤집기', x => { x.flip = x.flip ? 0 : 1; }), tool('넣기', away)].filter(Boolean) : []));
       if (i && !go) requestAnimationFrame(() => { if (!ed || ed.sel !== i) return; setLift(); const z = sizeOf(T, i, st), W = tools.offsetWidth, y = i.y * st.H - z * tall(i.id) - lift - 58; Object.assign(tools.style, { left: clamp(i.x * st.W - W / 2, 8, st.w - W - 8) + 'px', top: clamp(y, 62, view() - 130) + 'px' }); }); else setLift();
       if (tabs.dataset.key !== cat + View.style) tabs.dataset.key = cat + View.style, tabs.replaceChildren(...CATS.map(([k, t]) => el('button', { 'aria-label': t, title: t, 'aria-pressed': String(cat === k), onclick: () => { Sound.tap(); cat = k; list.scrollLeft = 0; draw(); look(); } }, k === 'water' ? el('i', { class: 'postermark' }) : k === 'light' ? pict('lantern') : k === 'floor' ? el('i', { class: 'grit' }) : Easy.decor({ plant: 'fern', stone: 'pebble', wood: 'drift', home: 'pot', deco: 'shellbed' }[k], 34))));
-      const x = list.scrollLeft, key = [cat, View.style, s.coin, JSON.stringify(own), T.floor, T.water, T.light, ...DECOR.map(d => left(d.id))].join(); if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(...(cat === 'floor' ? TANK_FLOORS : cat === 'light' ? TANK_LIGHTS : cat === 'water' ? TANK_WATERS.filter(w => (!w.act || s.act >= w.act) && hasPoster(w.id)) : null)?.filter(o => Stock.open(o) || own[cat + ':' + o.id] || (T[cat] || '') === o.id).map(swatch) || goods()); list.scrollLeft = x; }
+      const x = list.scrollLeft, key = [cat, View.style, s.coin, JSON.stringify(own), T.floor, T.water, T.light, ...DECOR.map(d => left(d.id))].join(); if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(...(cat === 'floor' ? TANK_FLOORS : cat === 'light' ? TANK_LIGHTS : cat === 'water' ? TANK_WATERS.filter(w => (!w.act || s.act >= w.act) && hasPoster(w.id)) : null)?.filter(o => X && X.free(cat, o.id) || Stock.open(o) || own[cat + ':' + o.id] || (T[cat] || '') === o.id).map(swatch) || goods()); list.scrollLeft = x; }
       const h = drawer.querySelector('.hand'); if (T.items.length || go || cat === 'floor' || cat === 'water' || cat === 'light' || !list.querySelector('.deco-item:not(.off)')) h && h.remove(); else if (!h) drawer.append(el('b', { class: 'hand pict p-hand pull', 'aria-hidden': 'true' }));
     }
     function goods() {
       const L = DECOR.filter(d => d.cat === cat), have = L.filter(d => left(d.id) > 0), more = s.act >= 2 ? Stock.sort(L.filter(d => left(d.id) <= 0 && (d.price || d.craft) && Stock.open(d))) : [];
-      const out = [...have.map(d => { const b = el('button', { class: 'deco-item', 'aria-label': `${d.name} 놓기${USE[d.use] ? '. 베타가 ' + USE[d.use][0] : ''}` }, World.pic(d.id, 62), useMark(d), el('small', {}, d.name), left(d.id) > 1 ? el('i', {}, left(d.id)) : null); grab(b, d.id); return b; }), ...more.map(d => el('button', { class: 'deco-item off', 'aria-label': `${d.name} ${d.price ? '사기' : '만들기'}`, onclick: () => get(d) }, World.pic(d.id, 62), Stock.badge(d.id), useMark(d), el('small', {}, d.name), el('em', {}, d.price ? `${d.price}코인` : '만들기')))];
+      const out = [...have.map(d => { const b = el('button', { class: 'deco-item', 'aria-label': `${d.name} 놓기${USE[d.use] ? '. 베타가 ' + USE[d.use][0] : ''}` }, World.pic(d.id, 62), useMark(d), el('small', {}, d.name), left(d.id) > 1 ? el('i', {}, left(d.id)) : null, X && X.lent(d.id) ? el('span', { class: 'exlend' }, '빌림') : null); grab(b, d.id); return b; }), ...more.map(d => el('button', { class: 'deco-item off', 'aria-label': `${d.name} ${d.price ? '사기' : '만들기'}`, onclick: () => get(d) }, World.pic(d.id, 62), Stock.badge(d.id), useMark(d), el('small', {}, d.name), el('em', {}, d.price ? `${d.price}코인` : '만들기')))];
       return out.length ? out : [el('p', {}, '이 칸의 장식은 모두 놓았어요.')];
     }
     // 톡 누르면 알맞은 자리에, 위로 끌면 손가락을 따라간다
@@ -317,7 +326,7 @@ const Decorate = (() => {
       if (!ed) return; s.decor[d.id] = (s.decor[d.id] || 0) + 1; put(d.id);
     }
     function swatch(o) {
-      const kind = cat, id = kind + ':' + o.id, ok = !o.price || own[id], c = Scenes.late(el('canvas', { width: 116, height: 116 }), g => { g.imageSmoothingEnabled = !px();
+      const kind = cat, id = kind + ':' + o.id, ok = !o.price || own[id] || !!X && X.free(kind, o.id), c = Scenes.late(el('canvas', { width: 116, height: 116 }), g => { g.imageSmoothingEnabled = !px();
       if (kind === 'floor') g.drawImage(floorArt(o.id, px() ? 195 : 390, px() ? 422 : 844, px()), 0, px() ? 340 : 680, px() ? 80 : 160, px() ? 80 : 160, 0, 0, 116, 116);
       else if (kind === 'water') { if (!poster(g, o.id, 0, 0, 116, 116)) { room(g, 0, -96, 116, 232); g.fillStyle = 'rgba(190,230,224,.3)'; g.fillRect(0, 0, 116, 116); } }
       else { room(g, 0, 0, 116, 170); g.fillStyle = 'rgba(40,80,90,.45)'; g.fillRect(0, 0, 116, 116); if (o.id) { const e = g.createLinearGradient(0, 24, 0, 116); e.addColorStop(0, `rgba(${LIGHT[o.id]},.95)`); e.addColorStop(1, `rgba(${LIGHT[o.id]},0)`); g.fillStyle = e; quad(g, [36, 30], [80, 30], [112, 116], [4, 116]); g.fill(); g.fillStyle = '#4b5358'; g.fillRect(28, 22, 60, 9); } } });
@@ -337,14 +346,15 @@ const Decorate = (() => {
       $('#ui').replaceChildren(el('div', { class: 'deco-end', onclick: e => { if (!e.target.closest('button')) out(); } }, el('div', {}, el('b', {}, `${nameOfFish(f)}의 어항`), w ? el('span', { class: 'muted' }, w.name) : null, T.items.length ? el('span', { class: 'deco-stars', role: 'img', 'aria-label': `어울림 별 ${n}개` }, [1, 2, 3].map(k => el('i', { class: k <= n ? 'on' : '' }))) : null, el('div', { class: 'two' }, btn('사진 찍기', () => { Book.shoot(f); out(); }, 'sub', 'camera'), btn('좋아요', out)))));
     }
     st.on = { draw: g => {
+      if (X) X.draw(g);
       const D = ed && ed.drag, i = ed && ed.sel; if (D && D.go && !D.out) { const o = D.i, t = settle(T, o, st), z = sizeOf(T, o, st); g.save(); g.strokeStyle = '#fffdf4'; g.fillStyle = 'rgba(255,253,244,.35)'; g.lineWidth = px() ? 3 : 2; g.setLineDash([6, 5]); g.beginPath(); g.ellipse(t.x * st.W, t.y * st.H, z * .42, z * .09, 0, 0, TAU); g.fill(); g.stroke(); if (t.y - o.y > .03) { g.beginPath(); g.moveTo(o.x * st.W, o.y * st.H); g.lineTo(t.x * st.W, t.y * st.H); g.stroke(); } g.restore(); }
       else if (i && !moves.has(i.k)) { const z = sizeOf(T, i, st), a = z * .56, h = z * tall(i.id) * 1.02, x = i.x * st.W, y = i.y * st.H + 6, c = 12; g.save(); g.strokeStyle = '#fffdf4'; g.lineWidth = 3; g.shadowColor = 'rgba(20,50,60,.6)'; g.shadowBlur = px() ? 0 : 4; g.beginPath(); for (const [sx, sy] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { const X = x + sx * a, Y = y - sy * h; g.moveTo(X, Y + (sy ? c : -c)); g.lineTo(X, Y); g.lineTo(X - sx * c, Y); } g.stroke(); g.restore(); }
       for (const h of glad) { const e = (st.t - h.t) / 1.5; if (e < 0 || e > 1) continue; heart(g, h.x + Math.sin(e * 6) * 6, h.y - e * 70, 9, Math.min(1, (1 - e) * 2)); } while (glad.length && st.t - glad[0].t > 1.5) glad.shift();
     } };
-    if (!s.tankGift) { s.tankGift = 1; for (const id of ['vallis', 'moss', 'drift', 'pot', 'fern']) s.decor[id] = (s.decor[id] || 0) + 1; Core.save(); toast('창고에서 장식 다섯 개를 찾았어요', 3600); }
+    if (!s.tankGift && !X) { s.tankGift = 1; for (const id of ['vallis', 'moss', 'drift', 'pot', 'fern']) s.decor[id] = (s.decor[id] || 0) + 1; Core.save(); toast('창고에서 장식 다섯 개를 찾았어요', 3600); }
     st.backdrop(); draw(); look(); setLift(); rest();
   }
   function advice(f, T, n) { const M = { warm: '따뜻한', cool: '시원한', dark: '짙은', light: '환한', green: '초록' }, m = [...Core.moodOf(f)][0]; return !T.items.length ? '' : n === 3 ? '베타와 아주 잘 어울려요' : m ? `${M[m]} 느낌의 장식이 잘 어울려요` : '마음껏 꾸며 보세요'; }
   function heart(g, x, y, r, a) { g.save(); g.globalAlpha = a; g.translate(x, y); g.fillStyle = '#e8705f'; if (px()) { for (const [u, v, w, h] of [[-3, -2, 2, 1], [1, -2, 2, 1], [-4, -1, 8, 2], [-3, 1, 6, 1], [-2, 2, 4, 1], [-1, 3, 2, 1]]) g.fillRect(u * r / 4, v * r / 4, w * r / 4, h * r / 4); } else { g.beginPath(); g.moveTo(0, r); g.bezierCurveTo(-r * 1.6, 0, -r * .9, -r * 1.2, 0, -r * .4); g.bezierCurveTo(r * .9, -r * 1.2, r * 1.6, 0, 0, r); g.fill(); } g.restore(); }
-  return { LIKES, sheetOf, open, paint, tank, pane, atHome, warm, floor, mini, spots, touch, at, TANK, get editing() { return !!ed; }, _: { settle, scenesOf, FOUND, sizeOf, by, get ed() { return ed; } } };
+  return { LIKES, sheetOf, mask, tall, refresh: () => ed && ed.redraw(), get dragging() { return !!(ed && ed.drag && ed.drag.go); }, open, paint, tank, pane, atHome, warm, floor, mini, spots, touch, at, TANK, get editing() { return !!ed; }, _: { settle, scenesOf, FOUND, sizeOf, by, get ed() { return ed; } } };
 })();

@@ -89,14 +89,19 @@ const BookArt = (() => {
   }
   const fish = (id, f, w, h, o, hide, name) => slot(id, w, h, () => { if (hide) return shadow(f(), w, h, o); const mono = isGray(id) || SHAPE.test(id), it = /^finc:(?!match)/.test(id) ? plainBody({ ...f() }) : f(), c = View.snap(it, w, h, o), k = o && o.zoom ? c : copy(c); return !mono ? k : SHAPE.test(id) ? gray(k) : ruler(light(gray(k, DEEP.test(id)), id, it, w, h, o), id, w, h, o); }, hide, name);
   const plainBody = f => { const lk = View.lookOf(f); lk.pig = [.62, .62, .62]; lk.irid = [.72, .72, .72]; return f; };
-  const stamp = (key, hide, name, w = 112, h = 84) => fish(key + w, () => sample(key), w, h, zoomOf(key) ? { zoom: zoomOf(key) } : {}, hide, name);
+  // 옷 그림이 아직 안 온 아이는 빈칸으로 두었다가 그림이 오면 그린다. 끝내 못 받으면 예전 그림으로 그린다
+  const tardy = (e, key) => {
+    const job = e.job; if (!job || !/^(myth|wild):/.test(key)) return e; const k = suitName(sample(key)); if (!k || suitArt(k, View.style)) return e;
+    e.job = () => { e.job = null; View.dress(sample(key)).then(() => { e.job = job; if (e.isConnected) { wait.push(e); go(); } }); }; return e;
+  };
+  const stamp = (key, hide, name, w = 112, h = 84) => tardy(fish(key + w, () => sample(key), w, h, zoomOf(key) ? { zoom: zoomOf(key) } : {}, hide, name), key);
   const card = (c, own, w = 160, h = 118) => (e => { if (own && own.sex && !/^book:/.test(own.id)) e.append(nameTag(own)); return e; })(fish('card:' + c.id + (own ? own.id : '') + w, () => own || sampleOf(c), w, h, {}, !own, c.name));
   // 진짜 비율로 나란히 보는 크기. 넓이 w가 15cm다
   const span = (k, hide, name, w = 270) => {
     const W = Math.round(w * Genes.CM[k] / 15), box = document.createElement('canvas'); let ratio = .5;
     const trim = c => { const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data; let l = c.width, r = 0, t = c.height, b = 0; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 40) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); } box.width = r - l + 1; box.height = b - t + 1; box.getContext('2d').drawImage(c, -l, -t); ratio = box.height / box.width; return copy(box); };
     const e = slot('span:' + k, W, Math.round(W * ratio), () => { const c = trim(View.snap(sample('wild:' + k), 260, 190, { flare: .55, gill: 0 })); return hide ? shade(c) : c; }, hide, name), job = e.job, fit = () => { const c = e.querySelector('canvas'); if (c) e.style.aspectRatio = c.style.aspectRatio = c.width + '/' + c.height; };
-    e.className = 'art span'; e.style.width = W + 'px'; if (job) e.job = () => { job(); fit(); }; else fit(); return e;
+    e.className = 'art span'; e.style.width = W + 'px'; if (job) e.job = () => { job(); fit(); }; else fit(); return tardy(e, 'wild:' + k);
   };
   const critter = (c, hide, w = 160, h = 118) => slot('life:' + c.id + w, w, h, () => { const px = View.style === 'px', d = px ? 1 : Math.min(2, window.devicePixelRatio || 1), k = document.createElement('canvas'); k.width = w * d; k.height = h * d; const g = k.getContext('2d'); g.scale(d, d); g.translate(w / 2, h / 2); Scenes.critter(g, c.id, h * .84, { style: View.style, px: 2 }); return hide ? shade(k) : k; }, hide, c.name);
   function step() {
