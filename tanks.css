@@ -37,9 +37,9 @@
 .px .under .more{border-radius:0;box-shadow:0 0 0 2px var(--ink)}
 .under .board{position:absolute;left:-3px;right:-3px;bottom:-9px;height:12px;box-shadow:0 0 0 1px rgba(60,38,24,.75),0 6px 6px rgba(50,30,15,.3)}
 .top .tankchip{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;gap:6px;padding:5px 10px;white-space:nowrap}
-.top .tankchip+.coin{margin-left:0}
-.tankchip i:not(.pict){width:19px;height:16px;border:2px solid var(--teal);border-top:0;border-radius:0 0 4px 4px;background:linear-gradient(transparent 28%,#9fd4d0 28%)}
-.px .tankchip i{border-radius:0}
+.top .tankchip+.coin{margin-left:0}.tankchip{position:relative}.tankchip .dot{top:-1px;right:6px}
+.tankchip i:not(.pict,.dot){width:19px;height:16px;border:2px solid var(--teal);border-top:0;border-radius:0 0 4px 4px;background:linear-gradient(transparent 28%,#9fd4d0 28%)}
+.px .tankchip i:not(.dot){border-radius:0}
 .leaving{position:absolute;inset:0;pointer-events:none}
 .between{position:absolute;top:0;bottom:0;background:#cfe6e2;border:solid #5f8f90;border-width:0 3px}
 .px .between{background:#2b6b7c;border-color:#1d3a48}

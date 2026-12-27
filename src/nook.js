@@ -9,7 +9,7 @@ const Nook = (() => {
     { id: 'moon', from: 37, name: '달밤', wall: [168, 178, 214], cloth: '#4b5a8c', deep: '#323d66', trim: '#f4dc92', text: '방 안에 별과 달을 걸어요' },
     { id: 'hanok', from: 10, name: '한옥', wall: [240, 232, 208], cloth: '#e9e2cf', deep: '#b7a98a', trim: '#3f6e74', text: '한지와 청사초롱으로 고즈넉하게' },
     { id: 'sea', from: 17, name: '바다', wall: [184, 218, 222], cloth: '#7ac0c8', deep: '#3f8f9c', trim: '#faeccf', text: '조개와 구슬이 찰랑이는 여름 바다' },
-    { id: 'berry', from: 24, name: '산딸기', wall: [206, 222, 178], cloth: '#92b06c', deep: '#5f8048', trim: '#c43e4e', text: '산딸기가 주렁주렁 열린 숲속 방' },
+    { id: 'berry', from: 27, name: '산딸기', wall: [206, 222, 178], cloth: '#92b06c', deep: '#5f8048', trim: '#c43e4e', text: '산딸기가 주렁주렁 열린 숲속 방' },
     { id: 'maple', from: 30, name: '단풍', wall: [246, 216, 174], cloth: '#e0924a', deep: '#9c5426', trim: '#803e22', text: '단풍잎과 알밤으로 포근한 가을' },
     { id: 'lotus', from: 1e9, gift: 1, name: '연꽃', wall: [206, 230, 218], cloth: '#7fbca4', deep: '#3f7f6a', trim: '#f6bec9', text: '집들이에 온 이웃들이 하나씩 가져다줘요' }].sort((a, b) => a.from - b.from), FIRST = ['cherry', 'xmas', 'moon', 'hanok'];
   const PART = [{ id: 'wall', name: '벽지', cost: 500 }, { id: 'curtain', name: '커튼', cost: 350 }, { id: 'top', name: '창문 위 장식', cost: 250 }, { id: 'hang', name: '천장 장식', cost: 300 }, { id: 'rug', name: '깔개', cost: 300 }, { id: 'seat', name: '의자 방석', cost: 200, late: 1 }, { id: 'table', name: '탁자보', cost: 200, late: 1 }], GIFT = 300;

@@ -33,7 +33,7 @@ const Bond = (() => {
     const p = sheet(`${v.name}에게 무엇을 줄까요`, [el('p', { class: 'center' }, `귀띔 : ${WHO[id].hint}`), el('div', { class: 'grid' }, L.map(i => el('button', { class: 'fishcard', onclick: () => { const b = B(id), n = worth(id, i); Core.give(i.id, -1); b.n += n; b.day = S().day; (b.seen = b.seen || {})[i.id] = 1; if (n === 3) b.like = 1; S().vital += 1; Core.save(); n > 1 ? Sound.love() : Sound.good(); p.close(); done(n === 3 ? WHO[id].yes : WHO[id].also === i.id ? WHO[id].yes2 : (SAY[id] || SAY.peddler)[i.season != null ? 1 : 0](i.name), n); } }, World.pic(i.id, 56, 'item'), el('b', {}, i.name), knows(id, i.id) || i.season != null && worth(id, i) === 2 ? hearts(worth(id, i)) : el('span', { class: 'muted' }, '?'))))]);
   }
   function tell(id) {
-    const b = B(id), k = b.told, [t, text] = WHO[id].tell[k]; b.told++; S().coin += COIN[k]; S().vital += 4; let d = ''; if (k === 1) { d = Core.GIFTS[id]; S().decor[d] = (S().decor[d] || 0) + 1; } Core.save(); Sound.big();
+    const b = B(id), k = b.told, [t, text] = WHO[id].tell[k]; b.told++; S().today.tale = 1; S().coin += COIN[k]; S().vital += 4; let d = ''; if (k === 1) { d = Core.GIFTS[id]; S().decor[d] = (S().decor[d] || 0) + 1; } Core.save(); Sound.big();
     World.alone(id); sheet(t, [World.portrait(id, `"${text}"`), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${COIN[k]}`), d ? Easy.loot(World.pic(d, 56), Core.decorOf(d).name, '+1', 1) : null)], { onclose: () => { World.alone(null); Home.ui(); if (k === 1) Boon.hello(id); } });   // 둘째 사연을 들으면 그 이웃만의 보답이 열린다
   }
   // 이야기 창에 들어가는 한 줄: 하트, 선물, 사연

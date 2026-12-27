@@ -17,7 +17,8 @@ const Aim = (() => {
     return s.act < 4 && s.lanterns.some(Boolean) && Core.lampNow() < 0 && !Parade.on();
   }
   function set(i) { let x; for (let j = 0; j < LIST.length; j++) { x = LIST[(i + j) % LIST.length]; if (!x.ok || x.ok()) break; } S().aim = { k: x.k, from: x.at(), n: x.n, i }; }
-  function now() { if (!on()) return null; if (!S().aim || !of(S().aim.k)) set(0); const a = S().aim, x = of(a.k), n = Math.max(0, Math.min(a.n, x.at() - a.from)); return { x, n, all: a.n, name: x.name(a.n), done: n >= a.n }; }
+  function now() { if (!on()) return null; if (!S().aim || !of(S().aim.k)) set(0); { const a = S().aim, x = of(a.k); if (x.ok && !x.ok() && x.at() <= a.from) set(a.i); }   // 쇼가 지나가 며칠 동안 못 하게 된 목표는 다음 것으로 바꾼다
+    const a = S().aim, x = of(a.k), n = Math.max(0, Math.min(a.n, x.at() - a.from)); return { x, n, all: a.n, name: x.name(a.n), done: n >= a.n }; }
   const act = a => a.done ? claim() : a.x.go();
   // 달력과 등불이 켜진 창에 들어가는 한 줄
   function card() {

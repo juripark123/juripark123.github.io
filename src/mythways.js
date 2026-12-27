@@ -29,7 +29,7 @@ const MythWay = (() => {
   // 새 아침: 조건을 마친 아이 하나가 물가에 온다. 한 번에 하나만 기다린다
   function morning() {
     const d = D(), day = S().day; for (const id in W) if (open(id)) done(id);
-    if (d.call && !home(d.call)) return ''; delete d.call; if (day < 4 || day < (d.last || 0) + GAP) return '';
+    if (d.call && !home(d.call)) return ''; delete d.call; if (day < 4 || day < (d.last || 0) + GAP || Contest.isDay(day)) return '';   // 쇼가 열리는 날에는 브리더와 새 물건도 와서, 이 손님은 다음 날 온다
     const L = Object.keys(W).filter(id => open(id) && done(id) && !home(id)); if (!L.length) return '';
     d.call = L[0]; d.last = day; return 'myth';
   }

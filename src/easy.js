@@ -146,7 +146,7 @@ const Easy = (() => {
   const wildNeed = () => Core.lampNow() === 1 && !wildOnes().length && ![...Core.broodsNow(), S().opened].some(n => n && n.kids.some(k => Core.helps(k)));   // 집에 야생 베타도, 그 새끼도 없다
   function wildStep() {
     const s = S(); if (Core.lampNow() > 1) return stampStep(); if (Core.lampNow() !== 1) return null; const L = wildOnes();
-    if (s.opened || Core.stage() === 3) return { why: 'fry', name: '여름 등불. 새끼 만나기', say: (n => n && !n.kids.some(k => Core.helps(k)))(s.opened || s.nursery) ? '먼저 태어난 새끼 만나기' : '새끼 만나기', fn: () => Home.breedOpen(1) };
+    if (s.opened || Core.stage() === 3) { const n = s.opened || s.nursery, other = n && !n.kids.some(k => Core.helps(k)); return { why: 'fry', pic: other && 'fry', name: other ? '새끼 만나기' : '여름 등불. 새끼 만나기', say: other ? '먼저 태어난 새끼 만나기' : '새끼 만나기', fn: () => Home.breedOpen(1) }; }
     if (Core.broodsNow().some(n => n.kids.some(k => Core.helps(k)))) return null;
     if (!L.length) return s.slot < 3 ? { find: 1, name: `여름 등불. ${Land.of(Land.needAt()).name}에서 야생 베타 찾기`, say: '모험 가기', fn: () => Trip.start() } : null;
     return Core.penFree() && L.some(f => Core.ready(f) && !Health.sick(f)) ? { why: 'breed', name: '여름 등불. 야생 베타와 교배하기', say: '교배하기', fn: () => Home.breedOpen(1) } : null;
