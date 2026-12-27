@@ -30,10 +30,11 @@ const Aqua = (() => {
       L.length ? btn('자리 바꾸기', () => World.pickFish('누구와 바꿀까요', L, x => { if (!put(key, x)) return toast('빈 어항이 하나 있어야 바꿀 수 있어요'); q.close(); then(); }, x => Core.tankFor(x).girls ? '큰 어항' : Core.withMate(x) ? '짝과 함께 살아요' : Core.breedName(x)), 'sub') : btn('나중에', () => q.close(), 'sub'),
       n ? btn(`어항 사기 · ${n.cost.toLocaleString()}코인`, () => { if (!Core.buyNext()) return toast('코인이 부족해요'); Sound.coin(); home(key); q.close(); then(); }) : null] });
   }
+  function visit(f) { const key = keyOf(f); if (!key) return; at = ROOMS.findIndex(r => key.startsWith(r.id)); open(); }   // 그 아이가 있는 전시실로 간다
   // 어항 방에서 수족관 아이를 만난다
   function meet(f, then) {
     const key = keyOf(f); if (!key) return; const r = ROOMS.find(r => key.startsWith(r.id)), q = sheet(nameOfFish(f), [el('div', { class: 'tank' }, View.picture(f, 330, 220, { flare: 1 })), el('p', { class: 'row' }, pict('tank'), el('b', { class: 'grow' }, `물빛 수족관 ${r.name}`), el('span', {}, Core.TEMPERS[f.temper] || ''))],
-      { foot: [btn('수족관 가기', () => { q.close(); at = ROOMS.indexOf(r); open(); }, 'sub'), btn('집으로 데려오기', () => bring(f, () => { q.close(); Sound.plop(); then && then(); }))] });
+      { foot: [btn('수족관 가기', () => { q.close(); visit(f); }, 'sub'), btn('집으로 데려오기', () => bring(f, () => { q.close(); Sound.plop(); then && then(); }))] });
   }
   function buyRoom() { const a = A(), r = ROOMS[a.rooms]; if (!r || S().coin < r.cost) return false; S().coin -= r.cost; a.rooms++; S().vital += 4; Core.save(); return true; }
   function prize() { const a = A(), p = PRIZE[a.prize]; if (!p || total() < p[0]) return null; a.prize++; S().coin += p[2]; S().decor[p[3]] = (S().decor[p[3]] || 0) + 1; Core.save(); return p; }
@@ -134,5 +135,5 @@ const Aqua = (() => {
     const W = 360, H = 118, c = el('canvas', { width: W * 2, height: H * 2, class: 'aqfolk', 'aria-hidden': 'true' }), g = c.getContext('2d'), help = Pal.count(1), folk = ['guest1', 'guest2', 'guest3', 'guest4', 'peddler', 'boat'].filter((id, i) => help.includes(id) || i < 1 + total() / 6).map((id, i, L) => ({ id, x: W * (i + .5) / L.length, go: null, t: i * 1.3, d: 1, s: 0 }));
     Games.run(c, dt => { g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H); for (const f of folk) { f.t -= dt; if (f.t < 0) { f.t = 2 + Math.random() * 4; f.go = Math.random() < .6 ? 24 + Math.random() * (W - 48) : null; } if (f.go != null) { const d = f.go - f.x; if (Math.abs(d) < 2) { f.go = null; f.s = 0; } else { f.d = Math.sign(d); f.x += f.d * 20 * dt; f.s += dt * 6; } } World.put(g, f.id, f.x, H - 6, f.id === 'guest3' ? 78 : 98, f.s, f.d); } }); return c;
   }
-  return { ROOMS, PRIZE, has, open, put, welcome, lack, home, bring, meet, pay, buyRoom, prize, show, lend, stars, total, rate, fits, odds, pairFor, todo, week, over, days, topics, hold, mine, myLeft, all: () => S().aqua ? all() : [] };
+  return { ROOMS, PRIZE, has, open, put, welcome, lack, home, bring, meet, visit, pay, buyRoom, prize, show, lend, stars, total, rate, fits, odds, pairFor, todo, week, over, days, topics, hold, mine, myLeft, all: () => S().aqua ? all() : [] };
 })();

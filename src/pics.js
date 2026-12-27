@@ -40,8 +40,20 @@ const Pics = (() => {
     if (!c) { c = document.createElement('canvas'); c.width = Math.max(4, Math.round(W * D)); c.height = Math.round(H * D); const q = c.getContext('2d'), h = c.width / 2; q.imageSmoothingQuality = 'high'; q.beginPath(); q.rect(front ? h : 0, 0, h, c.height); q.clip(); q.drawImage(a.im, a.x, a.y, a.w, a.h, 0, 0, c.width, c.height); if (!front) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(110,62,14,.34)'; q.fillRect(0, 0, c.width, c.height); } if (px) hard(c); if (rings.size > 40) rings.clear(); rings.set(key, c); }
     g.save(); g.imageSmoothingEnabled = !px; g.drawImage(c, x - W / 2, y - r * 1.2, W, H); g.restore(); return true;
   }
+  // 돌 상자. 바닥 가운데가 원점이다. open이면 같은 그림의 아래쪽 몸통에 젖혀진 뚜껑과 빈 속을 그린다. gold는 속에서 나오는 빛(0~1)
+  function chest(g, size, open, gold = 0) {
+    if (!open) return draw(g, 'stonechest', size, { foot: 1 }); const a = art('stonechest'); if (a === null) return false; if (!a) return true;
+    const k = size / 150, P = (...L) => { g.beginPath(); L.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); }, ink = '#3a1a16', fill = (c, w, ...L) => { P(...L); g.fillStyle = c; g.fill(); if (w) { g.strokeStyle = ink; g.lineWidth = w; g.stroke(); } };
+    g.save(); g.translate(-75 * k, -143 * k); g.scale(k, k); g.lineJoin = 'round'; g.imageSmoothingEnabled = View.style !== 'px';
+    fill('#a39a7c', 5, [9, 68], [-7, 46], [-9, 22], [2, 4], [86, -22], [97, -8], [101, 16], [94, 42]);                       // 젖혀진 뚜껑의 등
+    fill('#cfc4a4', 3, [9, 68], [3, 12], [87, -14], [94, 42]); fill('#5b4632', 2.5, [17, 59], [12, 19], [80, -2], [86, 38]);   // 테와 우묵한 안쪽
+    g.fillStyle = '#8fa24a'; for (const [x, y, r] of [[-3, 30, 8], [40, -8, 9], [96, 4, 7]]) { g.beginPath(); g.ellipse(x, y, r, r * .5, -.3, 0, 7); g.fill(); }
+    fill('#cfc4a4', 5, [9, 68], [94, 42], [143, 64], [59, 90]); fill('#33241c', 2.5, [22, 68], [92, 47], [130, 64], [60, 82]);
+    if (gold > 0) { g.globalAlpha = gold; fill('#ffd966', 0, [22, 68], [92, 47], [130, 64], [60, 82]); g.globalAlpha = 1; }
+    P([0, 65], [9, 68], [59, 90], [143, 64], [150, 61], [150, 143], [0, 143]); g.clip(); g.drawImage(a.im, a.x, a.y, a.w, a.h, 0, 0, 150, 143); g.restore(); return true;
+  }
   // 픽셀 그림을 줄인 뒤 흐린 가장자리를 없앤다
   function hard(c) { const q = c.getContext('2d'), im = q.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 100 ? 255 : 0; q.putImageData(im, 0, 0); }
   for (const k of ['item', 'critter']) { const old = Scenes[k]; Scenes[k] = (g, id, size, o = {}) => { if (!draw(g, id, size * .96, { style: o.style || 'wc' })) old(g, id, size, o); }; }
-  return { draw, art, fit, wave, ring, hard, came, load: st => sheet(st), ready: st => !!(sheets[st] && sheets[st].ok && sheets[st + 1] && sheets[st + 1].ok) };
+  return { draw, chest, art, fit, wave, ring, hard, came, load: st => sheet(st), ready: st => !!(sheets[st] && sheets[st].ok && sheets[st + 1] && sheets[st + 1].ok) };
 })();

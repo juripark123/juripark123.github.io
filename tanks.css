@@ -61,8 +61,8 @@
 @media(prefers-reduced-motion:reduce){.mover,.tk canvas.shoal{animation:none}}
 /* 어항 방의 정보 보기 */
 .factbtn{display:flex;align-items:center;gap:5px;padding-left:12px;padding-right:14px}.factbtn .pict{width:24px;height:24px}.factbtn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.facts{display:grid;gap:8px}.fact{display:grid;grid-template-columns:86px minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center;width:100%;padding:6px 10px 6px 6px;border-radius:14px;background:var(--paper);text-align:left;font-size:14px;line-height:1.3}.px .fact{border-radius:0;box-shadow:0 0 0 1.5px var(--line)}
-.fact .tank{grid-row:1/4}.fact .tank canvas{width:100%;display:block}.fact .who{display:none}
+.facts{display:grid;gap:8px}.fact{display:grid;grid-template-columns:86px minmax(0,1fr);column-gap:10px;align-items:stretch;width:100%;padding:6px 10px 6px 6px;border-radius:14px;background:var(--paper);text-align:left;font-size:14px;line-height:1.3}.px .fact{border-radius:0;box-shadow:0 0 0 1.5px var(--line)}
+.fact .tank canvas{width:100%;display:block}.fact .who{display:none}
 .factline{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap}.fact .nm{display:flex;align-items:center;gap:3px;font-size:16px;min-width:0;overflow:hidden}.fact .at{margin-left:auto;color:var(--soft);font-size:13px}
 .fact .love{gap:0}.fact .love i,.fact .love .icon{width:16px;height:16px}.fact .state{display:flex;align-items:center;gap:3px;margin-left:auto;font-size:13px;font-weight:700}.fact .state .pict{width:18px;height:18px}
 .factline.sub{color:var(--soft);font-size:13px}.fact .kind{overflow:hidden;text-overflow:ellipsis;min-width:0}.power{display:flex;gap:6px;margin-left:auto;flex:none}.power b{margin-left:2px;color:var(--ink)}
@@ -75,3 +75,8 @@
 .coupletile .tk{border-radius:14px}.px .coupletile .tk{border-radius:0}.couplenames{justify-content:center;gap:5px}.couplenames .icon{width:18px;height:18px;color:var(--coral);margin:0 4px}
 .coupleline{flex-wrap:nowrap}.coupleline .tank{flex:none;width:72px;border-radius:10px;overflow:hidden}.px .coupleline .tank{border-radius:0}.coupleline .tank .who{display:none}.coupleline .grow{display:grid;text-align:left}.coupleline .sx{margin-right:3px}
 .coupletag{display:inline-flex;align-items:center;gap:3px}.coupletag .icon{width:12px;height:12px;color:var(--coral)}
+/* 정보 줄: 그림을 누르면 그 어항으로, 글을 누르면 자세한 정보로 */
+.factgo{display:grid;justify-items:center;align-content:center;min-width:0}.factgo .tank{width:100%}.factto{margin-top:-7px;position:relative;padding:0 8px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:12px;line-height:21px;font-weight:700;white-space:nowrap}.px .factto{border-radius:0}
+.factlook{display:grid;align-content:center;row-gap:3px;min-width:0;text-align:left}
+.dealbtn{display:flex;align-items:center;justify-content:center;gap:6px;padding-left:8px;padding-right:8px;white-space:nowrap}.dealbtn .pict{width:24px;height:24px}
+.infobtn{position:absolute;right:12px;top:calc(174px + env(safe-area-inset-top));z-index:1;align-content:center}.infobtn .pict{width:23px;height:23px}.infobtn span{font-size:11px;line-height:12px;font-weight:700}

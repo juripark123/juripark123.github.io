@@ -40,7 +40,7 @@ const Girls = (() => {
     const css = getComputedStyle($('#ui')), v = k => css.getPropertyValue(k).trim(), px = View.style === 'px', font = `700 12px ${v('--body') || 'sans-serif'}`; g.save(); g.textBaseline = 'middle'; g.textAlign = 'left';
     for (const p of P) {
       if (!p.side) continue; const t = nameOfFish(p.f); if (p.tw == null || p.tn !== t + font) { g.font = font; p.tw = g.measureText(t).width; p.tn = t + font; }
-      const n = p.tw + 25, x = Math.max(3, Math.min(W - n - 3, p.x - n / 2)), y = Math.max(3, Math.min(H - 21, p.y + (p.low || h * .36))); g.globalAlpha = .9; g.fillStyle = v('--paper'); g.beginPath(); px ? g.rect(x, y, n, 18) : g.roundRect(x, y, n, 18, 9); g.fill(); if (p.on) { g.strokeStyle = v('--teal'); g.lineWidth = 1.5; g.stroke(); } else if (px) { g.strokeStyle = v('--ink'); g.lineWidth = 1; g.strokeRect(x, y, n, 18); }
+      const n = p.tw + 25, x = Math.max(3, Math.min(W - n - 3, p.x - n / 2)), y = Math.max(3, Math.min(H - 21, p.y + (p.low || h * .36))); p.tag = [x, y, n]; g.globalAlpha = .9; g.fillStyle = v('--paper'); g.beginPath(); px ? g.rect(x, y, n, 18) : g.roundRect(x, y, n, 18, 9); g.fill(); if (p.on) { g.strokeStyle = v('--teal'); g.lineWidth = 1.5; g.stroke(); } else if (px) { g.strokeStyle = v('--ink'); g.lineWidth = 1; g.strokeRect(x, y, n, 18); }
       g.globalAlpha = 1; const boy = p.f.sex === 'm'; g.fillStyle = boy ? '#2f6f95' : '#b8405c'; g.font = '700 13px sans-serif'; g.fillText(boy ? '♂' : '♀', x + 5, y + 9.5); g.fillStyle = v('--ink'); g.font = font; g.fillText(t, x + 18, y + 9.5);
     }
     g.restore();
@@ -112,6 +112,11 @@ const Girls = (() => {
     if (!layer || !crew) return false; const m = stage.me, far = q => Math.hypot((q.x - x) / (q.w * .5), (q.y - y) / (q.h * .5)), q = crew.P.slice().sort((a, b) => far(a) - far(b))[0]; if (!q || far(q) > 1 || Math.hypot(m.x - x, m.y - y) < Math.hypot(q.x - x, q.y - y)) return false;
     crew.me = { f: stage.f, x: m.x, y: m.y, dir: m.face }; Object.assign(m, { x: q.x, y: q.y - q.mid, vx: 0, vy: 0, face: q.dir }); chosen = q.f.id; S().cur = S().fish.indexOf(q.f); Sound.pop(); Home.show(); return true;
   }
+  // 물속의 이름표를 누르면 그 아이의 정보가 열린다
+  function label(x, y) {
+    if (!layer || !crew || Decorate.editing) return false; x -= stage.cam[0]; y -= stage.cam[1]; const off = ([a, b, n]) => Math.hypot(Math.max(a - x, 0, x - a - n), Math.max(b - y, 0, y - b - 18)), q = [...crew.P, crew.mine].filter(p => p && p.tag).sort((a, b) => off(a.tag) - off(b.tag))[0];
+    if (!q || off(q.tag) > 9) return false; Sound.tap(); meet(q.f); Home.ui(); Home.detail(q.f); return true;
+  }
   const choose = f => { chosen = f && together(f) ? f.id : ''; }, open1 = f => together(f) && chosen !== f.id;   // open1: 아직 아무도 고르지 않았다
   function meet(f) { choose(f); if (Home.cur() === f) return; S().cur = S().fish.indexOf(f); Home.show(); }
   const one = (title, fn) => { const f = Home.cur(); if (!open1(f)) return fn(f); World.pickFish(title, list(), x => { meet(x); fn(x); }, x => Core.TEMPERS[x.temper]); };
@@ -120,10 +125,10 @@ const Girls = (() => {
     const L = list(); if (layer) { layer.remove(); tags.remove(); layer = null; } if (!together(f)) { crew = null; chosen = ''; return; }
     const c = layer = el('canvas', { class: 'fx girls', 'aria-hidden': 'true' }); stage.box.insertBefore(c, stage.mateC); const n = tags = el('canvas', { class: 'fx girls', 'aria-hidden': 'true' }); stage.box.append(n); const W = stage.w, H = stage.h, d = View.style === 'px' ? 1 : Math.min(1.5, devicePixelRatio || 1), was = crew, look = x => [x.id, View.style, S().day, x.ill ? x.ill.id + x.ill.phase : '', Core.dull(x)].join(), P = L.filter(x => x !== f).map(x => {
       const p = measure(mate(x, W, H), W), o = was && (was.P.find(o => o.f === x) || was.me && was.me.f === x && was.me); p.look = look(x); if (!o) return p; p.kept = 1; p.x = o.x * W / was.W; p.y = o.y * H / was.H + (o === was.me ? p.mid : 0); p.dir = o.dir; if (o.look === p.look && Math.abs(o.w - p.w) < 1) { p.side = o.side; p.front = o.front; } return p; }), w = P.reduce((a, p) => a + p.w, 0) / P.length, h = w * .76; c.width = n.width = W * d; c.height = n.height = H * d; const gn = n.getContext('2d'); gn.scale(d, d);
-    const g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = View.style !== 'px'; let odd = 0, sum = 0, late = 0; crew = { P, W, H }; const lo = Math.min(H * .4, 112 + h * .42), hi = H * .8, mine = { f, side: 1 }; spread(P, W, w, h, lo, hi, stage.me);
+    const g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = View.style !== 'px'; let odd = 0, sum = 0, late = 0; crew = { P, W, H }; const lo = Math.min(H * .4, 112 + h * .42), hi = H * .8, mine = { f, side: 1 }; crew.mine = mine; spread(P, W, w, h, lo, hi, stage.me);
     Games.run(c, dt => { if (layer !== c || window.place !== 'tank' || stage.f !== f) { c.remove(); n.remove(); if (layer === c) layer = null; return; } if (stage.w !== W || stage.h !== H) { if ((late += dt) > .3 && !stage.on.drop) { stage.zoom = zoom(f); friends(f); } return; } sum += dt; if ((odd ^= 1) || stage.paused) return; const hush = Decorate.editing || Home.mode === 'mirror'; ready(P, w, h); if (!stage.calm) swim(P, sum, W, H, w, true, stage.me, h, lo, hi); sum = 0; g.clearRect(0, 0, W, H); gn.clearRect(0, 0, W, H); if (!hush) { P.forEach(q => put(g, q, w, h)); const m = stage.me; Object.assign(mine, { x: m.x - stage.cam[0], y: m.y - stage.cam[1], low: View.extent(f, 3).dn * stage.scaleOf() * View.bigOf(f), on: chosen === f.id }); names(gn, stage.hideMe || m.strike ? P : [...P, mine], w, h, W, H); } });
   }
-  return { open, tile, friends, list, zoom, WHY, called, together, pick, choose, meet, one, some };
+  return { open, tile, friends, list, zoom, WHY, called, together, pick, label, choose, meet, one, some };
 })();
 
 // 야생 베타 한 쌍: 같은 야생 종의 암수가 교배해 짝이 되면 한 어항에서 함께 산다. 쇼베타와 집 잃은 베타는 한 어항에 한 마리 그대로다
