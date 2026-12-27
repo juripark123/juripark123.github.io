@@ -109,3 +109,59 @@
     peat: { name: '등불로 찾기', tip: '끌어서 비춰요. 숨은 베타를 잠깐 비춰요', art: 'peat', low: 1, gift: 'rootgate', items: ['wood', 'almond', 'wood'], make: seek } });
   Object.assign(Scenic.PIC, { wash: [['slabb', -.02, .16, .78], ['bat', .16, -.14, .6, .7]], mill: [['wheel', 0, 0, .82]], farm: [['ctank', 0, .1, .72], ['valve', .02, -.27, .4]], peat: [['pandan', -.12, .16, .62], ['lantern2', .16, 0, .66]] });
 })();
+
+// ===== 겨울 모험 =====
+// 겨울 모험. 바깥 물가는 얼어 베타를 만나지 않고, 얼음 구멍을 들여다보고 눈더미를 파고 눈 속 보물을 찾는다
+// 따뜻한 남쪽(야자 숲, 붉은 습지, 검은 물 숲)은 얼지 않아 겨울에도 야생 베타를 만난다
+const Winter = (() => {
+  const R = Math.random, TAU = Math.PI * 2, px = () => View.style === 'px', pick = a => a[R() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ICE = ['wash', 'lotus', 'mill', 'field', 'farm', 'forest', 'ruins', 'falls', 'lake'], GIFT = ['frost', 'frost', 'relic', 'marble', 'stone'];
+  const frozen = id => !!Core.S && Core.season() === 3 && ICE.includes(id), key = T => frozen(T.land) ? 'snow' : T.land, gift = () => pick(GIFT);
+
+  // ---------- 걷는 길 ----------
+  // 물가에 놓였던 것과 풀숲을 눈더미로 바꾼다
+  function fill(Z, more) {
+    Z.o = Z.o.filter(o => !o.Q && o.k !== 'dive'); for (const o of Z.o) if (o.k === 'bush') o.k = 'dig'; for (let n = Z.o.filter(o => o.k === 'dig').length; n < 5; n++) more('dig'); for (const o of Z.o) if (o.k === 'item' && R() < .4) o.id = 'frost';
+    Z.holes = []; Z.luck = 2; return Z;
+  }
+  const quiet = L => { const q = L.filter(k => ['trail', 'squirrel', 'sparrow', 'star', 'lamp'].includes(k)); return q.length || !L.length ? q : ['trail']; };
+  // 겨울 그림이 따로 없는 곳은 물 자리에 살얼음 빛을 덮는다
+  function glaze(g, w, h, M) { const c = el('canvas', { width: 48, height: 104 }), q = c.getContext('2d'); q.fillStyle = 'rgba(232,243,250,.6)'; for (const Q of M.water) { q.beginPath(); Q.forEach(([x, y], i) => q[i ? 'lineTo' : 'moveTo'](x * 48, y * 104)); q.closePath(); q.fill(); } g.save(); g.imageSmoothingEnabled = true; g.drawImage(c, 0, 0, w, h); g.restore(); }
+  // 얼음을 톡 누르면 하얀 서리가 걷히고 물속이 잠깐 보인다
+  function peek(A, x, y, a, b) {
+    const { Z, w } = A; if (Z.holes.some(h => Math.hypot(A.X(h.x) - x, A.Y(h.y) - y) < 40)) return; if (Z.holes.length > 3) Z.holes.shift(); const h = { x: a, y: b, t: 0, dir: R() < .5 ? 1 : -1, p: R() * 6 }; Z.holes.push(h); w.face = a < Z.x ? -1 : 1; w.busy = .3; w.me.hero.act('pick'); Sound.stamp ? Sound.stamp() : Sound.tap(); Sound.buzz(12); A.spark(x, y, '#ffffff', 10);
+    if (Z.luck > 0 && R() < .55) { Z.luck--; setTimeout(() => { if (Walk.W !== w) return; const c = R() < .5 ? Trip.meet('mid') || Trip.meet('floor') : null; if (c) { w.pops.push({ x: A.X(a), y: A.Y(b) - 16, c: c.id, s: c.name, t: 2.2 }); Sound.good(); } else A.gain({ x: a, y: b }, 'frost'); }, 520); }
+  }
+  function holes(g, A, dt) {
+    for (const h of A.Z.holes || []) { h.t += dt; const x = A.X(h.x), y = A.Y(h.y), r = Math.max(20, A.tall(h.y) * A.sc.h * .3) * Math.min(1, h.t * 5), rim = clamp((9 - h.t) / 2, 0, 1); if (r <= 0 || !rim) continue; g.save(); g.globalAlpha = rim; g.beginPath(); g.ellipse(x, y, r, r * .56, 0, 0, TAU); g.save(); g.clip(); const q = g.createRadialGradient(x, y, r * .1, x, y, r); q.addColorStop(0, '#2f6b80'); q.addColorStop(.75, '#5f9db0'); q.addColorStop(1, '#cfe8f1'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = rim * .85; g.translate(x + Math.sin(h.t * .9 + h.p) * r * .8, y + Math.sin(h.t * 1.7) * r * .1); g.scale(Math.cos(h.t * .9 + h.p) < 0 ? -1 : 1, 1); Pics.draw(g, 'minnow', r * .8); g.restore(); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = px() ? 4 : 3; g.stroke(); g.restore(); }
+    A.Z.holes = (A.Z.holes || []).filter(h => h.t < 9);
+  }
+  function mound(g, x, y, h) { const s = Math.max(30, h * .5); g.save(); g.translate(x, y + s * .14); const ok = Pics.draw(g, 'snowpile', s, { foot: 1 }); g.restore(); return ok; }
+
+  // ---------- 대표 놀이: 눈 속 보물찾기. 파낸 자리의 발자국 수는 둘레 여덟 칸에 묻힌 보물 수다 ----------
+  function snow(C) {
+    const { W, H, k, lv, man } = C, N = 5, M = H / W > 1.5 ? 6 : 5, HAVE = 6, DIG = Math.max(12, 16 - (lv >> 1)), top = 172 * k, low = H - 20 * k, s = Math.min((W - 24 * k) / N, (low - top) / M), X0 = (W - s * N) / 2, Y0 = top + (low - top - s * M) / 2, cell = Array.from({ length: N * M }, (_, i) => ({ i, c: i % N, r: i / N | 0, x: X0 + (i % N + .5) * s, y: Y0 + ((i / N | 0) + .5) * s, j: (R() - .5) * .1 })), KIND = ['frost', 'marble', 'relic', 'stone', 'frost', 'marble'];
+    const round = a => cell.filter(b => b !== a && Math.abs(a.c - b.c) < 2 && Math.abs(a.r - b.r) < 2); let left = DIG, n = 0, over = 0, set = 0; man.hide = 1;
+    // 첫 삽은 언제나 빈 자리이고 둘레에 보물이 하나쯤 있다
+    const bury = a => { set = 1; const safe = [a], L = cell.filter(b => !safe.includes(b)).sort(() => R() - .5); const by = L.find(b => round(a).includes(b)); by.has = KIND[0]; let q = 1; for (const b of L) if (q < HAVE && !b.has) b.has = KIND[q++]; };
+    const star = () => n >= HAVE - 1 ? 3 : n >= 3 ? 2 : 1;
+    return { star, score: () => n, rise: 1, cell, bare: 0, get left() { return left; }, go: () => 1, part: q => clamp(q === 3 ? (n - 3) / (HAVE - 4) : q === 2 ? n / 3 : n, 0, 1),
+      down(x, y) {
+        if (over) return; const a = cell.find(b => Math.abs(b.x - x) < s / 2 && Math.abs(b.y - y) < s / 2); if (!a || a.open) return; if (!set) bury(a); a.open = .01; left--; Sound.dig(); Sound.buzz(12); C.spark(a.x, a.y, '#ffffff', 12);
+        if (a.has) { n++; Sound.bite(Math.min(9, n + 2)); C.spark(a.x, a.y, '#ffe48a', 14); C.say(n === HAVE ? '모두 찾았다!' : '찾았다!', a.x, a.y - s * .5, '#ffe48a', 1.1); } if (n === HAVE || !left) over = .01;
+      },
+      tick(dt) { for (const a of cell) if (a.open) a.open += dt; C.set(n, left / DIG); if (over && (over += dt) > 1.1 && !C.fin) { C.fin = 1; C.end(star()); } },
+      draw(g) {
+        const pad = 8 * k; g.fillStyle = px() ? '#a9bfcc' : 'rgba(150,176,194,.6)'; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3 * k; g.beginPath(); px() ? g.rect(X0 - pad, Y0 - pad, s * N + pad * 2, s * M + pad * 2) : g.roundRect(X0 - pad, Y0 - pad, s * N + pad * 2, s * M + pad * 2, 16 * k); g.fill(); g.stroke();
+        for (const a of cell) {
+          g.fillStyle = (a.c + a.r) % 2 ? 'rgba(120,98,78,.34)' : 'rgba(120,98,78,.24)'; if (a.open || over) { g.fillRect(a.x - s / 2 + 2, a.y - s / 2 + 2, s - 4, s - 4); }
+          if (!a.open && !(over && a.has)) { g.save(); g.globalAlpha = over ? .55 : 1; g.translate(a.x, a.y + s * .4); g.scale(1 + a.j, 1); Pics.draw(g, 'snowpile', s * 1.02, { foot: 1 }); g.restore(); continue; }
+          if (a.has) { const u = Math.min(1, (a.open || 1) * 5); g.save(); g.globalAlpha = a.open ? 1 : .6; if (a.open) { const q = g.createRadialGradient(a.x, a.y, 1, a.x, a.y, s * .55); q.addColorStop(0, 'rgba(255,236,160,.9)'); q.addColorStop(1, 'rgba(255,236,160,0)'); g.fillStyle = q; g.fillRect(a.x - s / 2, a.y - s / 2, s, s); } C.item(g, a.has, a.x, a.y, s * .72 * (.6 + .4 * u)); g.restore(); continue; }
+          const q = set ? round(a).filter(b => b.has).length : 0; if (!q) continue; g.font = `700 ${s * .5}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 5 * k; g.strokeStyle = 'rgba(40,58,70,.85)'; g.fillStyle = ['#d5f1ff', '#ffe48a', '#ffb27a', '#ff8f7a'][Math.min(3, q - 1)]; g.strokeText(q, a.x, a.y + 2 * k); g.fillText(q, a.x, a.y + 2 * k); g.textBaseline = 'alphabetic';
+        }
+      } };
+  }
+  Scenic.LIST.snow = { name: '눈 속 보물찾기', tip: '숫자는 둘레에 묻힌 보물 수예요', art: 'field1', cold: 1, items: ['frost', 'marble', 'frost'], make: snow };
+  Scenic.PIC.snow = [['snowpile', 0, .14, .9], ['frost', .02, -.2, .46]];
+  return { ICE, frozen, key, fill, quiet, glaze, peek, holes, mound, gift };
+})();

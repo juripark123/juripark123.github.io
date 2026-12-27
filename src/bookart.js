@@ -28,7 +28,7 @@ const BookArt = (() => {
   const memo = new Map(), keep = (id, f) => { if (!memo.has(id) || memo.get(id).cared !== Core.S.day) memo.set(id, f()); return memo.get(id); };
   // 꼬리 도장의 견본은 기본 모습으로(크라운은 싱글 레이, 하프문은 180도)
   const basic = f => (f.pt.v[1] = .2, f);
-  const sample = key => keep(key, () => key.startsWith('myth:') ? Core.dress({ ...Genes.makeMyth(key.slice(5)), id: 'book:' + key }, { temper: 'calm', cared: Core.S.day }) : /^tail:(crown|rose|half)/.test(key) ? basic(make(key, want(key))) : key === 'size:dwarf' ? { ...make(key, want('size:0')), bulk: .05 } : key === 'ear:big' ? { ...make(key, want('ear:d')), ear: .3 } : key === 'ear:d' ? { ...make(key, want(key)), ear: .85 } : /^wild:(?!moss)/.test(key) ? Core.dress({ ...Genes.wildKin(key.slice(5), () => .42, 'm'), id: 'book:' + key, seed: 7, fin: .6, tint: .3, pt: Genes.pattern(num(key) % Genes.SEEDS) }, { temper: 'calm', cared: Core.S.day }) : key === 'wild:moss' ? make(key, SHOW.wild, { wild: ['moss', 'moss'], nov: [0, 0] }) : make(key, want(key)));
+  const sample = key => keep(key, () => key.startsWith('myth:') ? Core.dress({ ...Genes.makeMyth(key.slice(5)), id: 'book:' + key }, { temper: 'calm', cared: Core.S.day }) : /^tail:(crown|rose|half)/.test(key) ? basic(make(key, want(key))) : key === 'size:dwarf' ? { ...make(key, want('size:0')), bulk: .05 } : key === 'ear:big' ? { ...make(key, want('ear:d')), ear: .3 } : key === 'ear:d' ? { ...make(key, want(key)), ear: .85 } : /^wild:(?!moss)/.test(key) ? Core.dress({ ...Genes.wildKin(key.slice(5), () => .42, 'm'), id: 'book:' + key, seed: 7, fin: .6, tint: .3, pt: (q => (Genes.FORMS[key.slice(5)] && (q.v[1] = .2), q))(Genes.pattern(num(key) % Genes.SEEDS)) }, { temper: 'calm', cared: Core.S.day }) : key === 'wild:moss' ? make(key, SHOW.wild, { wild: ['moss', 'moss'], nov: [0, 0] }) : make(key, want(key)));
   const sampleOf = card => keep('card:' + card.id, () => make('card:' + card.id, SHAPE.test('card:' + card.id) ? { pig: 'orange', ...card.need } : card.need));
   // 색이 주제인 도장만 색으로 그리고, 무늬나 모양처럼 색과 상관없는 도장은 회색으로 그린다. 지느러미 색은 몸만 회색
   const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card', 'myth'], kindOf = key => key.split(':')[0], isGray = key => !key.startsWith('iris:albino') && !HUED.includes(kindOf(key));
@@ -91,6 +91,13 @@ const BookArt = (() => {
   const plainBody = f => { const lk = View.lookOf(f); lk.pig = [.62, .62, .62]; lk.irid = [.72, .72, .72]; return f; };
   const stamp = (key, hide, name, w = 112, h = 84) => fish(key + w, () => sample(key), w, h, zoomOf(key) ? { zoom: zoomOf(key) } : {}, hide, name);
   const card = (c, own, w = 160, h = 118) => (e => { if (own && own.sex && !/^book:/.test(own.id)) e.append(nameTag(own)); return e; })(fish('card:' + c.id + (own ? own.id : '') + w, () => own || sampleOf(c), w, h, {}, !own, c.name));
+  // 진짜 비율로 나란히 보는 크기. 넓이 w가 15cm다
+  const span = (k, hide, name, w = 270) => {
+    const W = Math.round(w * Genes.CM[k] / 15), box = document.createElement('canvas'); let ratio = .5;
+    const trim = c => { const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data; let l = c.width, r = 0, t = c.height, b = 0; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 40) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); } box.width = r - l + 1; box.height = b - t + 1; box.getContext('2d').drawImage(c, -l, -t); ratio = box.height / box.width; return copy(box); };
+    const e = slot('span:' + k, W, Math.round(W * ratio), () => { const c = trim(View.snap(sample('wild:' + k), 260, 190, { flare: .55, gill: 0 })); return hide ? shade(c) : c; }, hide, name), job = e.job, fit = () => { const c = e.querySelector('canvas'); if (c) e.style.aspectRatio = c.style.aspectRatio = c.width + '/' + c.height; };
+    e.className = 'art span'; e.style.width = W + 'px'; if (job) e.job = () => { job(); fit(); }; else fit(); return e;
+  };
   const critter = (c, hide, w = 160, h = 118) => slot('life:' + c.id + w, w, h, () => { const px = View.style === 'px', d = px ? 1 : Math.min(2, window.devicePixelRatio || 1), k = document.createElement('canvas'); k.width = w * d; k.height = h * d; const g = k.getContext('2d'); g.scale(d, d); g.translate(w / 2, h / 2); Scenes.critter(g, c.id, h * .84, { style: View.style, px: 2 }); return hide ? shade(k) : k; }, hide, c.name);
   function step() {
     busy = 0; let e; while ((e = wait.shift()) && !(e.job && e.isConnected && e.near)); if (!e) return;
@@ -103,5 +110,5 @@ const BookArt = (() => {
     eye = new IntersectionObserver(L => { for (const x of L) { x.target.near = x.isIntersecting; if (x.isIntersecting && x.target.job && !wait.includes(x.target)) wait.push(x.target); } go(); }, { root: box, rootMargin: '260px 0px' });
     box.querySelectorAll('.art').forEach(e => e.job && eye.observe(e));
   }
-  return { stamp, card, critter, watch, sample, sampleOf, want };
+  return { stamp, card, span, critter, watch, sample, sampleOf, want };
 })();

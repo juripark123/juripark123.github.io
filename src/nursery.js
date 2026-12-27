@@ -94,8 +94,8 @@ const Nursery = (() => {
     ['teen', 40, '다 커 가는 베타', '지느러미가 길어졌어요. 조금만 더 기다리면 숨은 색이 드러나요.', '진짜 베타는 서너 달쯤 수컷이 뚜렷해지고, 그때부터 따로 지내요.']];
   const crowdOf = n => n.crowd || 48;
   // 마크로스토마처럼 거품집을 짓지 않고 아빠가 입에 알을 무는 종. 날수는 저마다 다르다(compare/야생일곱/결정.md)
-  const HOLD = { ma: '이 주에서 다섯 주까지', ch: '열흘에서 스무하루쯤', di: '열흘에서 이 주쯤', an: '이 주에서 삼 주쯤', rb: '열흘에서 열이레쯤' };
-  const mouthy = n => !!n && Genes.mouthy(n.kids[0]), MOUTH = k => [['', 0, '알', '거품집이 없어요. 아빠가 알을 모두 입에 물고 지켜요.', `진짜 ${Genes.kinName(k)} 아빠는 ${HOLD[k]} 알을 물고 지내요.`], ['larva', 15, '막 깨어난 새끼', '깨어난 새끼들이 아직 아빠 입안에 있어요. 다 자라면 밖으로 나와요.', '아빠는 새끼를 뱉을 때까지 거의 먹지 않아요.']];
+  const HOLD = { ma: '이 주에서 다섯 주까지', ch: '열흘에서 스무하루쯤', di: '열흘에서 이 주쯤', an: '이 주에서 삼 주쯤', rb: '열흘에서 열이레쯤', md: '여드레에서 이 주쯤', fo: '여드레에서 이 주쯤', st: '열이틀에서 열이레쯤', al: '열흘에서 스무하루쯤', pa: '열이틀에서 열이레쯤', mm: '이 주에서 삼 주쯤', un: '열흘에서 이 주쯤' };
+  const mouthy = n => !!n && Genes.mouthy(n.kids[0]), MOUTH = k => [['', 0, '알', '거품집이 없어요. 아빠가 알을 모두 입에 물고 지켜요.', HOLD[k] ? `진짜 ${Genes.kinName(k)} 아빠는 ${HOLD[k]} 알을 물고 지내요.` : '입에 알을 무는 베타 아빠는 한두 주 넘게 알을 물고 지내요.'], ['larva', 15, '막 깨어난 새끼', '깨어난 새끼들이 아직 아빠 입안에 있어요. 다 자라면 밖으로 나와요.', '아빠는 새끼를 뱉을 때까지 거의 먹지 않아요.']];
   const growing = n => mouthy(n) && n.step < 2 ? MOUTH(Genes.farOf(n.kids[0]))[n.step] : GROWING[Math.min(5, n.step)];
   function open(which) {
     const n = Core.broodsNow().includes(which) && which.step < Core.GROW ? which : S().nursery; if (!n) return Home.breedOpen(); if (n.step >= Core.GROW) return reveal();

@@ -6,7 +6,7 @@ const Trip = (() => {
   const get = (id, n = 1) => { T.got[id] = (T.got[id] || 0) + n; };
   function meet(where) { const L = FIELD.critters.filter(c => c.where === where && !S().critters[c.id]), c = L.length ? pick(L) : null; if (!c || Math.random() < .25) return null; S().critters[c.id] = S().day; T.life.push(c); return c; }
   function start() {
-    const s = S(); Land.choose(land => { const take = f => { const fresh = land === 'lake' && !s.lake; if (fresh && !f) return toast('호수의 길은 베타가 찾아 줘요', 3000); if (fresh && !Land.gate(f)) return; Scenes.load(View.style, Scenic.LIST[land].art).catch(() => {}); Sea.load(); T = { land, f, n: 0, max: 3, cost: 1, got: {}, water: 0, life: [], wild: null, jar: 0, plan: null, seenWild: 0, girl: 0, sure: Yard.clue(land) ? 1 : 0 }; Sound.go(); fresh ? Land.opened(path) : path(); }; who(land, take); });
+    const s = S(); Land.choose(land => { const take = f => { const fresh = land === 'lake' && !s.lake; if (fresh && !f) return toast('호수의 길은 베타가 찾아 줘요', 3000); if (fresh && !Land.gate(f)) return; Scenes.load(View.style, Scenic.LIST[land].art).catch(() => {}); Sea.load(); T = { land, f, n: 0, max: 3, cost: 1, got: {}, water: 0, life: [], wild: null, jar: 0, plan: null, seenWild: 0, girl: 0, sure: Yard.clue(land) && !Winter.frozen(land) ? 1 : 0 }; Sound.go(); fresh ? Land.opened(path) : path(); }; who(land, take); });
   }
   // 누구와 갈까. 이곳에서 잘하는 아이가 앞에 오고, 쉬는 아이와 아픈 아이는 까닭과 함께 뒤에 온다. 모두 쉬는 날에는 혼자 걸을 수 있다
   function who(land, take) {

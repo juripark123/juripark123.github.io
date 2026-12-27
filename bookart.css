@@ -1,4 +1,6 @@
 /* 도감 그림 */
+.spans{display:grid;gap:12px;overflow:hidden}.spans>div{display:grid;gap:2px;justify-items:start}.spans .art.span{position:relative;background:none}.spans .art.span>span{display:none}
+.spans p{margin:0;display:flex;gap:8px;align-items:baseline;font-size:15px}.spans p i{font-style:normal;font-size:14px;opacity:.8}.rule{position:relative;height:9px;border:2px solid currentColor;border-top:0;opacity:.6}
 .art{width:100%}.art>span:not(.who){position:absolute;inset:0;display:grid;place-items:center;font:700 26px var(--title);color:#fffdf4;text-shadow:0 1px 3px #35575c}
 .px .art>span:not(.who){text-shadow:2px 2px 0 #123d4d}
 .stamp.has{padding:4px 4px 7px;display:flex;flex-direction:column;gap:5px;min-height:0;width:100%;place-items:stretch;justify-content:flex-start}

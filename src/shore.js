@@ -21,6 +21,7 @@ const Shore = (() => {
 
   // ---------- 화면에 놓기. walk.js와 wander.js가 놓은 뒤에 한 번 ----------
   function fill(T, M, v, Z) {
+    if (Winter.frozen(T.land)) { Z.sh = { land: '', at: 'field', t: 0, steps: [], loose: [] }; return; }   // 언 물가
     const at = COVER[T.land] ? T.land : 'field', land = WAY[at] || at, sh = Z.sh = { land, at, t: R() * 9, steps: [], loose: [] }, fish = Z.o.filter(o => o.k === 'betta'), far = M.path.length - 1;
     const spots = (n, gap) => { const L = []; for (let i = 0; i < n * 14 && L.length < n; i++) { const a = Walk.inWater(M, v); if (a && a[1] > v.t + (i < n * 11 ? .04 : 0) && !L.some(b => Math.hypot(a[0] - b[0], (a[1] - b[1]) * K) < gap)) L.push(a); } return L; };
     for (const o of fish) for (let i = 0; i < 40 && o.y < v.t + .05; i++) { const a = Walk.inWater(M, v); if (a) { o.x = o.tx = a[0]; o.y = o.ty = a[1]; o.Q = a[2]; } }   // 짧은 화면에서 위쪽 표시에 가리지 않게

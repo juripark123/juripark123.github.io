@@ -16,7 +16,7 @@ const Wander = (() => {
     const luck = mix(d.pair.shift().map(k => LUCK[k])), V = VISIT[land], N = V.filter(k => !d.was.includes(k)), guest = pick(N.length ? N : V), rest = mix(LUCK.filter(k => !luck.includes(k)));
     const three = [[own[i], luck[0]], [], [own[1 - i], luck[1]]];   /* 가운데는 그곳만의 놀이(scenic.js)라 비워 둔다 */ d.was = [own[i], guest, ...luck]; Core.save(); return [...three, [guest], [rest[0]]];   // 넷째, 다섯째 화면은 더 멀리 갔을 때
   }
-  const plan = T => (T.way = T.way || today(T))[T.n % 5];
+  const plan = T => (L => Winter.frozen(T.land) ? Winter.quiet(L) : L)((T.way = T.way || today(T))[T.n % 5]);
   // 화면 다섯의 차례. 지난번에 본 풍경은 뒤로 보낸다
   function order() { const d = (S().way = S().way || { own: {}, pair: [], was: [], bg: [] }), L = mix([1, 2, 3, 4, 5]), o = [...L.filter(n => !d.bg.includes(n)), ...L.filter(n => d.bg.includes(n))]; d.bg = o.slice(0, 3); return o; }
   function fill(T, M, v, Z) {

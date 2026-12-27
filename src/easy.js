@@ -148,7 +148,7 @@ const Easy = (() => {
     const s = S(); if (Core.lampNow() > 1) return stampStep(); if (Core.lampNow() !== 1) return null; const L = wildOnes();
     if (s.opened || Core.stage() === 3) return { why: 'fry', name: '여름 등불. 새끼 만나기', say: (n => n && !n.kids.some(k => Core.helps(k)))(s.opened || s.nursery) ? '먼저 태어난 새끼 만나기' : '새끼 만나기', fn: () => Home.breedOpen(1) };
     if (Core.broodsNow().some(n => n.kids.some(k => Core.helps(k)))) return null;
-    if (!L.length) return s.slot < 3 ? { find: 1, name: '여름 등불. 초록 논에서 야생 베타 찾기', say: '모험 가기', fn: () => Trip.start() } : null;
+    if (!L.length) return s.slot < 3 ? { find: 1, name: `여름 등불. ${Land.of(Land.needAt()).name}에서 야생 베타 찾기`, say: '모험 가기', fn: () => Trip.start() } : null;
     return Core.penFree() && L.some(f => Core.ready(f) && !Health.sick(f)) ? { why: 'breed', name: '여름 등불. 야생 베타와 교배하기', say: '교배하기', fn: () => Home.breedOpen(1) } : null;
   }
   // 지금 켤 수 있는 등불 하나와 얼마나 했는지. 누르면 달력의 등불이 열린다

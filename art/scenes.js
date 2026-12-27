@@ -562,6 +562,9 @@ const FLOW = {
   // 한눈에 보는 마을. 긴 화면은 map, 짧은 화면은 square. fill은 자르지 않고 그림 전체를 쓴다. when은 미리 받아 둘 화면
   'village-map': { spots: {}, fill: 1, when: () => innerHeight >= innerWidth * 1.72, glows: [[.3, .24, 34], [.82, .27, 40], [.2, .43, 40], [.9, .5, 34], [.52, .56, 44], [.22, .68, 40, '#8fe0e0'], [.65, .87, 34]] },
   'village-square': { spots: {}, fill: 1, when: () => innerHeight < innerWidth * 1.72, glows: [[.23, .25, 34], [.54, .24, 46], [.8, .28, 30], [.22, .54, 40], [.5, .56, 46], [.8, .54, 34], [.21, .82, 40, '#8fe0e0'], [.78, .81, 30]] } };
+// 물이 언 겨울 그림이 따로 있는 곳. 모두 art/flow/{wc,px}-lands-ice.webp 한 장에 이 차례로 나란히(한 칸 780 x 1688) 있고, 겨울에 갈 때만 읽어 그 칸만 떼어 둔다
+const ICED = ['wash', 'mill', 'lotus', 'forest', 'falls', 'ruins', 'lake'];
+const iceTile = (i, name) => { const c = document.createElement('canvas'); c.width = 780; c.height = 1688; c.getContext('2d').drawImage(i, ICED.indexOf(name.slice(0, -4)) * 780, 0, 780, 1688, 0, 0, 780, 1688); return c; };
 // 그림이 오는 중이면 코드 그림을 대신 보이지 않고 비워 두었다가, 도착하면 부드럽게 나타낸다. 끝내 못 받은 그림(BAD)만 코드 그림이 나온다
 const BAD = {}, LATE = new Set();
 // 한 번 그려 두는 그림판. draw가 아직 안 온 그림을 만나면(api.miss가 늘면) 도착한 뒤 스스로 다시 그린다
@@ -579,7 +582,7 @@ const FIXED = { 'px-village': 'px-village-day' };   // 노란 낮 하늘을 푸�
 let CODE;
 function fit(name, art) { CODE ||= JSON.parse(JSON.stringify([SPOTS, GROUND])); Object.assign(SPOTS[name], CODE[0][name], art && FLOW[name].spots); if (GROUND[name]) GROUND[name] = art && FLOW[name].ground || CODE[1][name]; }
 // 그림 한 장 읽기. 이미 읽는 중이면 그것을 기다리고, 실패했으면 다음에 다시 시도한다
-const fetchArt = (style, name) => { const key = style + '-' + name; return WAIT[key] ||= new Promise(ok => { const i = new Image(); i.onload = () => { IMG[key] = i; delete BAD[key]; ok(true); arrive(); if (api.onart) api.onart(name, style); }; i.onerror = () => { delete WAIT[key]; const again = BAD[key]; BAD[key] = 1; ok(false); arrive(); if (!again && api.onart) api.onart(name, style); }; i.src = `${BASE}flow/${FIXED[key] || key}.webp`; }); };
+const fetchArt = (style, name) => { const key = style + '-' + name; return WAIT[key] ||= new Promise(ok => { const i = new Image(); const ice = name.endsWith('-ice'); i.onload = () => { IMG[key] = ice ? iceTile(i, name) : i; delete BAD[key]; ok(true); arrive(); if (api.onart) api.onart(name, style); }; i.onerror = () => { delete WAIT[key]; const again = BAD[key]; BAD[key] = 1; ok(false); arrive(); if (!again && api.onart) api.onart(name, style); }; i.src = `${BASE}flow/${ice ? style + '-lands-ice' : FIXED[key] || key}.webp`; }); };
 // load(스타일, 지금 장면)은 그 한 장이 준비되면 끝나고, 나머지는 집과 마을부터 뒤에서 읽는다. 장면을 안 적으면 집이다. 값 없이 부르면 모두 기다린다
 let turn = 0;
 async function load(style, now = 'home') {
@@ -594,7 +597,7 @@ async function load(style, now = 'home') {
 const RAMP = { 1: ['#24452f', '#5f9446', '#bcd688'], 2: ['#5c3a24', '#c98a3a', '#f3d68c'], 22: ['#5a2a24', '#c8602f', '#f2b765'], 3: ['#5b7080', '#c2d1d9', '#fcfdfc'] };
 const seasoned = new Map();
 function recolor(im, key, name, own) {
-  if (!se) return im; const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
+  if (!se || key.endsWith('-ice')) return im; const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
   const f = own || FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], bloom = f.bloom || [], areas = f.views && f.glass ? [...f.views, ...behindTank(f.glass)] : f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
   const snow = se === 3 && name === 'home';   // 겨울 창밖: 옅은 나뭇잎까지 희게, 지붕과 벽에도 눈빛
   const lut = k => { const [a, b, d] = RAMP[k].map(hex); return Array.from({ length: 256 }, (_, i) => { const t = i / 127.5; return [0, 1, 2].map(n => t < 1 ? a[n] + (b[n] - a[n]) * t : b[n] + (d[n] - b[n]) * (t - 1)); }); }, A = lut(se), B = se === 2 ? lut(22) : A, st = (v, a, b) => { v = (v - a) / (b - a); return v < 0 ? 0 : v > 1 ? 1 : v; };
@@ -655,9 +658,9 @@ function villageExtra() {
 function paint(ctx, name, w, h, o = {}) {
   const same = name.slice(0, -1); if (name.endsWith('2') && FLOW[same]) { ctx.save(); ctx.translate(w, 0); ctx.scale(-1, 1); paint(ctx, same, w, h, o); return ctx.restore(); }
   if (FLOW[name]?.always) o = { ...o, phase: 1 };
-  const px = o.style === 'px', W = name === 'village' ? VW : HW, key = (px ? 'px-' : 'wc-') + name, im = IMG[key]; if (!im && !BAD[key]) { fetchArt(px ? 'px' : 'wc', name); api.miss++; fit(name, true); ctx.save(); ctx.fillStyle = INSIDE[name] ? '#e9dcc4' : px ? '#cfe0cf' : '#e9ecd9'; ctx.fillRect(0, 0, w, h); ctx.restore(); return; } fit(name, im);
+  const px = o.style === 'px', W = name === 'village' ? VW : HW, st = px ? 'px' : 'wc', art = o.season === 3 && ICED.includes(name) && !BAD[`${st}-${name}-ice`] ? name + '-ice' : name, key = st + '-' + art, im = IMG[key]; if (!im && !BAD[key]) { fetchArt(st, art); api.miss++; fit(name, true); ctx.save(); ctx.fillStyle = INSIDE[name] ? '#e9dcc4' : px ? '#cfe0cf' : '#e9ecd9'; ctx.fillRect(0, 0, w, h); ctx.restore(); return; } fit(name, im);
   const all = c => using(c, hash(name), o, () => { after = [];
-    if (im) flowArt(im, (px ? 'px-' : 'wc-') + name, name, W, o); else DRAW[name]();
+    if (im) flowArt(im, key, name, W, o); else DRAW[name]();
     grade(W, HH, INSIDE[name]); if (!px && !im) paper(W, HH); });
   if (px && !im) { const c = canvas(W / 2, HH / 2), x = c.getContext('2d', { willReadFrequently: true }); x.scale(c.width / W, c.height / HH); all(x); pixelate(c, name === 'village' ? 72 : 60); ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(c, 0, 0, w, h); ctx.restore(); }
   else { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip(); ctx.scale(w / W, h / HH); all(ctx); ctx.restore(); }
@@ -700,6 +703,6 @@ const GROUND = { village: .764 };
    SPOTS와 GROUND는 paint를 부를 때 그 그림에 맞게 바뀌므로, paint 뒤에 읽는다 */
 // 마을 말고 다른 지도 그림도 같은 계절 빛깔로. 봄이면 그대로 돌려준다
 const inSeason = (im, key, season) => { const o = se; se = season; try { return recolor(im, key, 'across', { below: 1 }); } finally { se = o; } };
-const api = { miss: 0, inSeason, late, arrive, soft: fadeIn, paint, decor, item, critter, person, load, SPOTS, GROUND, FLOW, SCENES: Object.keys(DRAW), DECOR: Object.keys(Dc), ITEMS: Object.keys(It), PEOPLE: Object.keys(FOLK), WIDE: { village: 2.4 } };
+const api = { miss: 0, inSeason, late, arrive, soft: fadeIn, iced: n => ICED.includes(n.replace(/2$/, '')), paint, decor, item, critter, person, load, SPOTS, GROUND, FLOW, SCENES: Object.keys(DRAW), DECOR: Object.keys(Dc), ITEMS: Object.keys(It), PEOPLE: Object.keys(FOLK), WIDE: { village: 2.4 } };
 return api;
 })();
