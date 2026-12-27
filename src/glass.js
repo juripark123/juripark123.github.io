@@ -49,22 +49,23 @@ const Glass = (() => {
   const pay = (i, st) => !regs()[i] ? 80 : (S().today.glass ? 0 : 15) + st * 5;             // 처음 만든 모양, 아니면 오늘 첫 유리의 덤과 별
   function open() {
     const p = sheet('유리 공방', [], { full: true, ic: 'glass' }); Sound.hold('shop', p.el);
-    const tile = i => {
+    const n = left(), tile = i => {
       const w = peek()[i], ok = open1(i); return el('button', { type: 'button', class: 'tile gltile' + (w ? '' : ok ? ' next' : ' yet'), 'aria-label': w ? `${LIST[i][0]}. 별 ${w.st}개` : ok ? `${LIST[i][0]}. 아직 안 만들었어요` : '아직 안 열린 모양', onclick: () => { Sound.tap(); if (w) return look(i, p); if (!ok) return toast('하나 만들 때마다 새 모양이 하나 열려요', 3000); start(i, p); } },
-        el('span', { class: 'face' }, pic(i, 84, w && w.c)), el('span', { class: 'nm' }, ok ? LIST[i][0] : '?'), w ? Easy.pips(w.st, 3, 'star') : ok ? el('span', { class: 'glgo' }, '만들기') : null);
+        el('span', { class: 'face' }, pic(i, 84, w && w.c)), el('span', { class: 'nm' }, ok ? LIST[i][0] : '?'), w ? Easy.pips(w.st, 3, 'star') : ok && n ? el('span', { class: 'glgo' }, '만들기') : null);
     };
-    const n = left(); p.fill(smith(n ? made() ? '오늘은 누구 빛깔로 불어 볼까?' : '자네 베타의 빛깔로 유리를 불어 보게. 모양을 하나 골라 보게나.' : '오늘 유리는 다 썼네. 내일 또 불을 피워 두지.'), el('div', { class: 'row gltop' }, el('b', { class: 'grow' }, `모은 장식 ${made()} / ${COUNT}`), el('span', { class: 'row', role: 'img', 'aria-label': `오늘 남은 유리 ${n}개` }, '남은 유리', Array.from({ length: TRIES }, (_, i) => el('i', { class: 'glgob' + (i < n ? '' : ' no') }))) ), el('div', { class: 'tiles c3' }, ORDER.map(tile))); return p;
+    p.fill(smith(n ? made() ? '오늘은 누구 빛깔로 불어 볼까?' : '자네 베타의 빛깔로 유리를 불어 보게. 모양을 하나 골라 보게나.' : '오늘 유리는 다 썼네. 내일 또 불을 피워 두지.'), el('div', { class: 'row gltop' }, el('b', { class: 'grow' }, `모은 장식 ${made()} / ${COUNT}`), el('span', { class: 'row', role: 'img', 'aria-label': `오늘 남은 유리 ${n}개` }, '남은 유리', Array.from({ length: TRIES }, (_, i) => el('i', { class: 'glgob' + (i < n ? '' : ' no') }))) ), made() < COUNT ? el('div', { class: 'row glgoal' }, el('span', { class: 'row' }, '새 모양', pict('coin'), el('b', {}, '+80')), regs() && Object.keys(regs()).length < COUNT ? el('span', { class: 'row' }, '다 모으면', Easy.decor('pavilion', 34), el('b', {}, Core.decorOf('pavilion').name)) : null) : null, el('div', { class: 'tiles c3' }, ORDER.map(tile))); return p;
   }
   function start(i, from) {
     if (!left()) return toast('오늘 유리는 다 썼어요. 내일 또 만들어요', 3000);
     World.pickFish('누구 빛깔로 만들까요', S().fish, f => { from && from.close(); blow(i, f); }, f => drops(colors(f)));
   }
   function look(i, from) {
-    const w = peek()[i], p = sheet(LIST[i][0], [el('div', { class: 'glbig' }, pic(i, BIG(), w.c), Easy.pips(w.st, 3, 'star')), el('p', { class: 'center' }, el('b', {}, w.n), '의 빛깔 ', drops(w.c)), el('p', { class: 'center' }, `${LIST[i][1]}: "${LIST[i][2]}"`)], { ic: 'glass', foot: [el('div', { class: 'two' }, left() ? btn('다시 만들기', () => { p.close(); start(i, from); }, 'sub') : null, btn('어항에 놓기', () => { p.close(); place(i, from); }))] });
+    const w = peek()[i], p = sheet(LIST[i][0], [el('div', { class: 'glbig' }, pic(i, BIG(), w.c), Easy.pips(w.st, 3, 'star')), el('p', { class: 'center' }, el('b', {}, w.n), '의 빛깔 ', drops(w.c)), el('p', { class: 'center' }, `${LIST[i][1]}: "${LIST[i][2]}"`)], { ic: 'glass', foot: [left() ? btn('다시 만들기', () => { p.close(); start(i, from); }, 'sub') : null, btn(homeOf(i) ? '어항에서 보기' : '어항에 놓기', () => { p.close(); place(i, from); }, left() ? '' : 'wide')] });
   }
   // 고른 베타의 어항을 꾸미는 화면으로 간다. 장식은 물속에 바로 떨어진다
+  const homes = () => S().fish.filter(f => { const t = Core.tankFor(f); return t && !t.cup; }), homeOf = i => homes().find(f => Core.tankFor(f).items.some(x => x.id === id(i)));   // 이미 놓인 어항의 베타
   function place(i, from) {
-    const s = S(), L = s.fish.filter(f => { const t = Core.tankFor(f); return t && !t.cup; }), at = L.find(f => Core.tankFor(f).items.some(x => x.id === id(i))); const go = f => { from && from.close(); s.cur = Math.max(0, s.fish.indexOf(f)); Home.enter(); Decorate.open(f, null, id(i)); };
+    const s = S(), L = homes(), at = homeOf(i); const go = f => { from && from.close(); s.cur = Math.max(0, s.fish.indexOf(f)); Home.enter(); Decorate.open(f, null, id(i)); };
     if (at) { toast(`${nameOfFish(at)}의 어항에 있어요`, 2600); return go(at); } World.pickFish('누구 어항에 놓을까요', L, go);
   }
 

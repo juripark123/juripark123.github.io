@@ -30,6 +30,8 @@ const Mail = (() => {
   function open() {
     const p = sheet('안부 편지', [], { full: true }), draw = () => p.fill(box().length ? [Visit.line(), ...box().slice().reverse().map(m => el('button', { class: 'choice', onclick: () => { Sound.tap(); read(m, () => { draw(); Home.ui(); }); } }, el('span', { class: 'letter' }, Core.byId(m.f) ? el('span', { class: 'tank' }, View.picture(m.kids ? Grand.face(m) : Core.byId(m.f), 92, 68)) : null, el('b', {}, m.name || '베타', m.kids ? '의 새끼들' : '', el('small', { style: 'display:block' }, from(m)), Grand.open(m) && m.read ? el('small', { style: 'display:block' }, '하나 골라 주세요') : null), m.read ? null : pict('mail'), m.read ? null : Easy.vh('새 편지'))))] : el('p', {}, '떠나보낸 베타의 소식이 여기로 와요.')); draw();
   }
-  const news = () => { const m = box()[box().length - 1]; if (m && !m.read) toast(`${from(m)}에서 ${m.kids ? Grand.word(m) + ' 소식이' : '안부 편지가'} 왔어요. 더보기에서 읽어요`.replace(/(할머니|오빠|동생|박사|뱃사공|상인|아주머니|청년|꼬마|할아버지)에서/, '$1에게서'), 4200); };
-  return { FROM, sent, morning, unread, open, news };
+  const news = () => { const m = box()[box().length - 1]; if (m && !m.read) toast(m.kids ? `${m.name || '떠나보낸 아이'}에게 새끼가 생겼대요! 편지가 왔어요` : `${from(m)}에서 안부 편지가 왔어요. 더보기에서 읽어요`.replace(/(할머니|오빠|동생|박사|뱃사공|상인|아주머니|청년|꼬마|할아버지)에서/, '$1에게서'), 4200); };
+  // 오늘 줄: 막 온 편지는 사흘 동안 보이고, 읽으면 사라진다
+  const todo = () => { const m = (S().mail || []).at(-1); return m && !m.read && S().day - m.day < 3 ? { pic: 'mail', name: m.kids ? `${m.name || '떠나보낸 아이'}의 새끼 소식` : '안부 편지 읽기', fn: () => read(m, () => Home.ui()), why: m.kids ? 'fry' : 'heart' } : null; };
+  return { FROM, sent, morning, unread, open, news, todo };
 })();

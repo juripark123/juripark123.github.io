@@ -28,6 +28,7 @@ const Night = (() => {
   // 새 날의 특별한 일. [그림, 짧은 말]
   function ahead() {
     const s = S(), L = [], b = Birthday.today(), k = Daily.kind(), w = Weather.now(), n = s.nursery;
+    { const id = Annex.fresh(); if (id) L.push([pict('home'), `${Annex.ROOM[id].name} 완성`]); }
     const goods = Stock.today(); if (goods) L.push([goods.pic(40), goods.short]);
     if (S().today.box) L.push([FeedUI.pic('pellet', 38), '배달 왔어요']);
     { const h = Helper.did(); if (h & 1) L.push([Helper.face(40), '먹이 줬어요']); if (h & 2 && (h === 2 || L.length < 1)) L.push([Helper.pic(38), '물이 맑아요']); }

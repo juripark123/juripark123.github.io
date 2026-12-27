@@ -45,15 +45,15 @@ const Grand = (() => {
   }
   function one(m, k, done) {
     const f = grown(m, k), p = sheet('이 아이로 할까요', [el('div', { class: 'tank' }, View.picture(f, 330, 210, { flare: .5 })), el('label', { class: 'namer' }, icon('pen'), el('input', { type: 'text', maxlength: 8, value: f.name, 'aria-label': '이름', enterkeyhint: 'done', onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); }, oninput: e => { f.name = e.target.value.trim(); } })),
-      el('div', { class: 'row' }, tier(f), sexMark(f), el('span', { class: 'grow' }, Core.breedName(f))), like(k, m),
-      el('p', { class: 'muted center' }, `이름을 지어 주면 그 집에서 대를 이어요 +${COIN}코인`)],
+      el('div', { class: 'row' }, tier(f), sexMark(f), el('span', { class: 'grow' }, Core.breedName(f))),
+      el('div', { class: 'gsonway' }, el('p', { class: 'row' }, pict('home'), el('span', { class: 'grow' }, '데려오면 우리집 어항에서 살아요')), el('p', { class: 'row' }, pict('mail'), el('span', { class: 'grow' }, '이름을 지어 주면 그 집에 살며 다음 소식을 보내요'), pict('coin'), el('b', {}, `+${COIN}`))), like(k, m)],
       { foot: [btn('데려오기', () => { const n = f.name || k.name || Core.freshName(); f.name = n; Tanks.keep(f, r => { came(m, f); p.close(); done(true); Arrive.play(f, () => { Book.got(r); toast(`${josa(n, '이', '가')} 우리집 식구가 됐어요`); Home.ui(); }); }); }, 'sub'), btn('이름 지어 주기', () => { const n = f.name || Core.freshName(); named(m, k, n); Sound.love(); p.close(); done(); toast(`${josa(n, '이', '가')} 새 이름을 받았어요. +${COIN}코인`); })] }); BookArt.watch(p.box);
   }
   function read(m, after) {
     const f = Core.byId(m.f), n = f && f.name || m.name || '이 아이', dad = f.sex === 'm'; let p = null; if (!m.read) { m.read = 1; Core.save(); } Sound.paper();
     const who = x => el('div', { class: 'fishcard' }, el('div', { class: 'tank' }, View.picture(x, 130, 90)), el('b', {}, x.name || Core.breedName(x)));
     const draw = () => { const k = live(m); p.fill(el('div', { class: 'gsonpair' }, who(f), icon('heart'), who(m.mate)), el('p', {}, `${josa(n, '이', '가')} ${dad ? '아빠' : '엄마'}가 됐어요! `, dad ? Genes.mouthy(f) ? '알을 입에 물고 지켜 냈어요.' : '거품집 밑에서 새끼들을 돌봤어요.' : '새끼들이 벌써 다 자랐어요.'),
-      el('b', { class: 'gsonwhich' }, !m.own ? '마음에 드는 아이를 하나 골라 주세요' : m.came ? `${josa(k.name, '은', '는')} 우리집으로 왔어요` : `${josa(k.name, '이', '가')} 이 집에서 대를 이어요`),
+      el('b', { class: 'gsonwhich' }, !m.own ? '한 아이를 골라 이름을 지어 주거나 데려와요' : m.came ? `${josa(k.name, '은', '는')} 우리집으로 왔어요` : `${josa(k.name, '이', '가')} 이 집에 살며 다음 소식을 보내요`),
       el('div', { class: 'gsonkids' }, m.kids.map((k, i) => el(m.own ? 'div' : 'button', { class: 'fishcard' + (m.own === k.id ? ' gsonown' : m.own ? ' gsonoff' : ''), type: m.own ? null : 'button', 'aria-label': `${word(m)} ${i + 1}. ${Core.breedName(k)}`, onclick: m.own ? null : () => { Sound.tap(); one(m, k, gone => { if (gone) { after = null; p.close(); while (sheets.length) { const q = sheets.at(-1); q.close(); if (sheets.at(-1) === q) break; } } else draw(); }); } }, photo(m, k, i + 1), el('span', { class: 'gsonname' }, sexMark(k), m.own === k.id ? el('b', {}, live(m).name) : Core.breedName(k))))),
       m.own && !m.came ? btn(`${live(m).name} 보러 가기`, () => { after = null; p.close(); Visit.go({ ...m, f: m.own, name: live(m).name, temper: live(m).temper }); }) : !m.own ? btn(`${n} 보러 가기`, () => { after = null; p.close(); Visit.go(m); }, 'sub') : null); };
     p = sheet(`${word(m)} 소식`, [], { onclose: () => after && after() }); draw();

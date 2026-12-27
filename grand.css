@@ -3,3 +3,5 @@
 .gsonkids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gsonkids .fishcard{min-width:0}.gsonkids button.fishcard{box-shadow:inset 0 0 0 1.5px var(--line)}.gsonname{display:flex;align-items:center;gap:4px;font-size:14px;line-height:1.3;word-break:keep-all}.gsonkids .gsonown{box-shadow:0 0 0 3px var(--coral)}.gsonkids .gsonoff{opacity:.6}
 .gsonkin{display:grid;gap:6px}.gsonkin .traits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(min-width:700px){.gsonkids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gsonway{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--paper2);font-size:15px}.gsonway p{margin:0;gap:8px;flex-wrap:nowrap;word-break:keep-all}.gsonway .pict{width:26px;height:26px;flex:none}.px .gsonway{border-radius:0}
+.annexwhy{margin:8px 0 4px;word-break:keep-all}.brewway{display:flex;align-items:center;justify-content:center;gap:12px}.brewway>.icon{width:20px;height:20px;color:var(--soft)}.brewleaf{display:grid;justify-items:center;gap:4px;min-width:74px}.brewleaf .pict{width:58px;height:58px}.brewleaf .short{color:var(--coral)}
