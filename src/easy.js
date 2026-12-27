@@ -127,7 +127,7 @@ const Easy = (() => {
   const calm = () => Core.lampNow() < 0 && S().act >= 2 && S().day > 14;
   function giftRow(m, f) {
     if (Core.lampNow() < 2 && !calm()) return null; const x = gifts(m, f), L = x.L.slice(0, 4), name = k => Core.ALL_STAMPS.find(s => s.key === k)?.name || ''; if (!L.length) return null;
-    return el('div', { class: 'note gifts', role: 'group', 'aria-label': `새 도장이 나올 수 있어요: ${L.map(name).join(', ')}` }, el('b', {}, '도감에 없는 모습이 나올 수 있어요'), pict(calm() ? 'book' : 'lampoff'), L.map(k => el('div', { class: 'trait' }, BookArt.stamp(k, false, name(k), 84, 62), GeneMap.isNew(), el('span', { class: 'nm' }, name(k)))));
+    return Home.peek(calm() ? 'book' : 'lampoff', '새 모습', L.slice(0, 2).map(k => BookArt.stamp(k, false, name(k), 56, 42)), () => el('div', { class: 'note gifts', role: 'group', 'aria-label': `새 도장이 나올 수 있어요: ${L.map(name).join(', ')}` }, el('b', {}, '도감에 없는 모습이 나올 수 있어요'), pict(calm() ? 'book' : 'lampoff'), L.map(k => el('div', { class: 'trait' }, BookArt.stamp(k, false, name(k), 84, 62), GeneMap.isNew(), el('span', { class: 'nm' }, name(k))))));
   }
   // 가을과 겨울 등불의 다음 걸음
   function stampStep() {

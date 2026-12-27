@@ -369,3 +369,21 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .nookbuy{display:flex;align-items:center;justify-content:space-between;gap:6px;height:46px}.nookbuy .btn{flex:none;height:44px;min-height:0;padding:0 8px;font-size:15px;line-height:1;white-space:nowrap}.nookbuy .chip.coin{margin:0;box-shadow:none}.nookbuy .set{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:8px}.nookbuy .set .pips{flex:1;max-width:190px}.nookbuy .set .pict{width:26px;height:26px}
 .nookrow{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .nookitem{flex:1 0 56px;min-width:0;max-width:96px;display:grid;justify-items:center;gap:1px;border-radius:12px;padding:3px 3px 4px;font-size:13px;line-height:1.25}.nookitem canvas{width:100%;height:auto;border-radius:9px}.nookitem b{font-weight:500;white-space:nowrap}.nookitem small{min-height:18px;display:flex;align-items:center;font-size:12px}.nookitem small .icon{width:16px;height:16px}.nookitem[aria-pressed=true]{outline:3px solid var(--coral);outline-offset:-1px;background:var(--paper2)}.px .nookitem,.px .nookitem canvas{border-radius:0}
+/* 치어와 함께 보이는 아빠와 엄마(합치기/부모와치어.py) */
+.mumdad{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:6px;align-items:center}.mumdad>.pict.pict{width:22px;height:22px}
+.parent{display:flex;align-items:center;gap:8px;min-width:0;min-height:60px;padding:5px;border:0;border-radius:14px;background:var(--paper2);color:inherit;font:inherit;text-align:left}.px .parent{border-radius:0}
+.parent>.tank{flex:0 0 68px;width:68px;border-radius:10px}.px .parent>.tank{border-radius:0}.parent .who{display:none}.parent>.lost{height:51px;display:grid;place-items:center;font:700 22px var(--title);color:var(--soft)}
+.parent>span{min-width:0;font-size:14px;line-height:1.25}.parent small{display:flex;align-items:center;gap:3px;color:var(--soft);font-size:13px}.parent b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:keep-all}
+@media(max-width:340px){.parent{gap:5px}.parent>.tank{flex-basis:52px;width:52px}.parent>span{font-size:13px}}
+/* 교배 창의 작은 줄들(합치기/교배창줄이기.py) */
+.bchips{display:flex;flex-wrap:wrap;gap:8px}.bchips:empty{display:none}.bchips>*{flex:1 1 auto}
+.bchip{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 9px;border:0;border-radius:14px;background:var(--paper2);color:inherit;font:inherit;font-size:14px;white-space:nowrap}.px .bchip{border-radius:0}.bchip .pict.pict{width:24px;height:24px;flex:none}
+.bthumbs{display:flex;gap:4px}.bthumbs>.tank{width:40px;border-radius:8px}.px .bthumbs>.tank{border-radius:0}.bthumbs .who{display:none}
+.bchip.memo{width:100%;padding:4px 11px;gap:8px}.bchips>.bchip.memo,.bchips>.turner,.bchips>.stline{flex-basis:100%}.bchip.memo>span{flex:1;min-width:0;text-align:left;white-space:normal;line-height:1.25;word-break:keep-all}.bchip.memo .icon{width:18px;height:18px}
+.bchips>.gfold{min-width:0}.bchips>.gfold:has([aria-expanded=true]){flex-basis:100%}.bchips .gbrief{min-height:44px;padding:4px 11px}.bchips .gftop{gap:6px;font-size:14px;white-space:nowrap}.bchips .gftop>b{font-weight:inherit}.bchips .gfq{padding:0 7px}
+.bchips .stline{padding:6px 11px}.bchips .stline .btn{min-height:40px}
+.bchips>.turner{border-radius:14px;background:var(--paper2);font-size:14px}.px .bchips>.turner{border-radius:0}.bchips>.turner .round{width:44px;height:44px;box-shadow:none;border:0}
+.bchips>.gfold>.bchip{width:calc(100% - 20px);margin:0 10px 10px;background:var(--paper)}.bchip .dancehearts{display:inline-flex;align-items:center;gap:3px}.bchip .dancehearts .icon{width:16px;height:16px}
+.bchips .tmid{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:14px;white-space:nowrap}
+.pens:has(~.pairing) .pen{min-height:40px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:6px;padding:3px 6px}.pens:has(~.pairing) .pen .pict.pict{width:24px;height:24px;flex:none}.pens:has(~.pairing) .penbar{flex:0 1 56px}
+@media(max-width:360px){.bchips .tmid>.pict{display:none}}

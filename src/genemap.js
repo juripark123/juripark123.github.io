@@ -11,6 +11,7 @@ const GeneMap = (() => {
   const words = (cls, big, name) => el('div', { class: 'trait ' + cls }, el('div', { class: 'tank none' }, big), el('span', { class: 'nm' }, name));
   const isNew = () => el('b', { class: 'new' }, 'NEW');
   const newKey = (text = '도감에 아직 없는 모습') => el('p', { class: 'row newkey' }, isNew(), text);
+  const keys = (...L) => { L = L.filter(Boolean); return L.length ? el('div', { class: 'markkeys' }, L.map(([m, text]) => el('p', { class: 'row newkey' }, m, text))) : null; };   // 그림 표시의 뜻. [표시, 글]
   const plain = (k, v) => !['tail', 'pig'].includes(k) && (COD[k] ? !v : v === Genes.plain(k));
 
   // ---------- 유전자 두 칸 ----------
@@ -62,20 +63,22 @@ const GeneMap = (() => {
   const pc = p => Math.round(p * 100), say = (o, pct) => pct ? o.lo === o.hi ? `${pc(o.lo)}%` : `${pc(o.lo)}~${pc(o.hi)}%` : o.lo === o.hi ? { 1: '모두', .75: '많이', .5: '절반', .25: '조금' }[o.lo] : o.lo >= .5 ? '절반 이상' : o.lo > 0 && o.hi >= .5 ? '자주' : '어쩌면';
   function row(a, b, k) {
     const w = winner(a, b, k), O = odds(a, b, k), pct = level(k) >= 3, mine = [lookOf(a, k), lookOf(b, k)], main = O.filter(o => o.lo > 0 || mine.includes(o.v)).slice(0, 4), more = O.length > main.length;
-    const side = (f, win) => { const [x, y] = twoOf(f, k); if (win) { x.classList.add('strong'); x.append(el('b', { class: 'badge dom' }, '우성')); } return [x, y]; };
+    const side = (f, win) => { const [x, y] = twoOf(f, k); if (win) { x.classList.add('strong'); x.append(el('b', { class: 'dom' }, '우성')); } return [x, y]; };
     return el('button', { type: 'button', class: 'gduo', 'aria-label': `${L[k].label}. ${w === 'a' ? nameOfFish(a) + '의 ' + Easy.called(k, mine[0]) + ' 우성' : w === 'b' ? nameOfFish(b) + '의 ' + Easy.called(k, mine[1]) + ' 우성' : w ? '섞여요' : '서로 같아요'}. 눌러서 우성 순서 보기`, onclick: () => { Sound.tap(); one(k, a, b); } },
       el('b', { class: 'glabel' }, L[k].label, w === 'mix' ? el('small', {}, '섞여요') : null), side(a, w === 'a'), el('i', { class: 'gmid', 'aria-hidden': 'true' }, w === 'a' ? '›' : w === 'b' ? '‹' : w ? '+' : '='), side(b, w === 'b'),
       el('span', { class: 'gkids' }, pict('fry'), main.map(o => el('span', { class: 'gout' }, Easy.called(k, o.v), el('b', {}, say(o, pct)))), more ? el('span', { class: 'gout' }, '그 밖에', el('b', {}, '?')) : null));
   }
-  // 짝 바로 아래의 한 줄: 꼬리와 바탕색에서 우성인 쪽. 누르면 자세한 견주기로 내려간다
-  function brief(a, b) {
-    if (!a || !b || !S().broods) return null;
-    return el('button', { type: 'button', class: 'gbrief', 'aria-label': '우성인 모습 자세히 보기', onclick: e => { Sound.tap(); const v = e.currentTarget.closest('.in'), t = v.querySelector('.gcouple'); v.scrollTop = t.offsetTop - v.offsetTop - 8; } }, el('b', { class: 'dom' }, '우성'),
-      ['tail', 'pig'].map(k => { const w = winner(a, b, k), f = w === 'b' ? b : a; return el('span', { class: 'gone1' }, Easy.trait(k, lookOf(f, k), 60, 44), el('span', {}, w === 'mix' ? '섞여요' : [w ? sexMark(f) : null, Easy.called(k, lookOf(f, k))])); }), icon('down'));
-  }
-  function couple(a, b, redraw) {
+  // 접힌 유전 정보. 접혀 있을 때는 아직 모르는 곳의 수만 보인다. 펴 둔 것은 짝을 바꿔도 그대로다
+  let spread = false;
+  function fold(a, b, redraw, more) {                              // more: 펴면 맨 아래에 붙는 것
     if (!a || !b || !S().broods) return null;                     // 첫 교배는 가볍게
-    const both = k => [a, b].some(f => !plain(k, lookOf(f, k)) || Core.knows(f, k) && !COD[k] && Core.hiddenOf(f, k) !== Genes.lead(f, k)), K = Genes.KEYS.filter(both), first = ['tail', 'pig'], rest = K.filter(k => !first.includes(k)).sort((x, y) => (winner(b, a, x) ? 0 : 1) - (winner(b, a, y) ? 0 : 1));
+    const box = el('div', { class: 'gfold' }), n = rows(a, b).filter(k => !COD[k]).reduce((n, k) => n + [a, b].filter(f => !Core.knows(f, k)).length, 0);
+    const show = () => box.replaceChildren(...[el('button', { type: 'button', class: 'gbrief', 'aria-expanded': String(spread), 'aria-label': `유전 정보 ${spread ? '접기' : '펴기'}${n ? `. 아직 모르는 곳 ${n}` : ''}`, onclick: () => { Sound.tap(); spread = !spread; show(); const v = box.closest('.in'); v && BookArt.watch(v); } },
+      el('span', { class: 'gftop' }, pict('dna'), el('b', {}, '유전 정보'), n ? el('span', { class: 'gfq' }, el('b', {}, '?'), n) : null, icon('down'))), spread ? couple(a, b, redraw) : null, spread ? more : null].filter(Boolean)); show(); return box;
+  }
+  const rows = (a, b) => Genes.KEYS.filter(k => ['tail', 'pig'].includes(k) || [a, b].some(f => !plain(k, lookOf(f, k)) || Core.knows(f, k) && !COD[k] && Core.hiddenOf(f, k) !== Genes.lead(f, k)));   // 견줄 자리. 둘 다 보통인 것은 뺀다
+  function couple(a, b, redraw) {
+    const first = ['tail', 'pig'], rest = rows(a, b).filter(k => !first.includes(k)).sort((x, y) => (winner(b, a, x) ? 0 : 1) - (winner(b, a, y) ? 0 : 1));
     const who = f => el('span', {}, sexMark(f), el('b', {}, nameOfFish(f)));
     const box = el('div', { class: 'gcouple' }, el('div', { class: 'gmhead' }, who(a), who(b)), el('div', { class: 'gmhead' }, head(), head()), first.map(k => row(a, b, k)), el('p', { class: 'row gsay' }, el('b', { class: 'dom' }, '우성'), '새끼에게 더 잘 보이는 쪽'),
       rest.length ? el('details', { class: 'pmore', ontoggle: () => { const v = box.closest('.in'); v && BookArt.watch(v); } }, el('summary', {}, `다른 모습 ${rest.length}가지`), rest.map(k => row(a, b, k))) : null, el('div', { class: 'gtests' }, [a, b].filter(f => !f.family).map(f => testBtn(f, redraw, 'sub', 1)))); return box;
@@ -131,5 +134,5 @@ const GeneMap = (() => {
     const p = sheet('초록 논의 야생 베타', [el('p', { class: 'note row' }, pict('boat'), el('b', {}, '초록 논에서 베타 100마리를 만나면')), G.some(([k, A]) => A.some(([id]) => lack(k, id))) ? newKey() : null,
       G.map(([k, A]) => [el('h3', {}, L[k].label), el('div', { class: 'traits grid4 wildpop' }, A.map(([id, n]) => el('div', { class: 'trait' }, Easy.trait(k, id), lack(k, id) ? isNew() : null, el('span', { class: 'nm' }, Easy.called(k, id)), el('b', {}, count(n)), meter(n, 1))))]), Easy.more('계절이 바뀔 때마다 야생 베타의 색도 조금씩 변해요. 내가 놓아준 베타의 유전자도 퍼져요.')]); BookArt.watch(p.box);
   }
-  return { tab, brief, couple, odds, winner, order, one, map, wild, test, isNew, newKey };
+  return { tab, fold, couple, odds, winner, order, one, map, wild, test, isNew, newKey, keys };
 })();

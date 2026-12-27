@@ -30,3 +30,13 @@
 .gone1>span{overflow-wrap:normal}@media(max-width:370px){.gbrief{grid-template-columns:auto auto auto 18px;justify-content:space-between;gap:5px;font-size:13px}.gone1{gap:4px}.gone1>.tank{flex-basis:38px;width:38px}}
 .traits:has(.vs){align-items:flex-start}
 @media(max-width:370px){.top .clock:has(>.pict) .suns .pict:not(.now){width:13px;height:13px}.top:has(.clock>.pict){gap:6px}}
+/* 접힌 유전 정보, 그림 표시의 뜻, 채운 등불(합치기/등불과교배창.py) */
+.gfold{border-radius:16px;background:var(--paper2)}.px .gfold{border-radius:0}.gfold .gcouple{padding-top:4px}
+.gfold .gbrief{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:10px 12px;background:none;font-size:14px}
+.gftop{display:flex;align-items:center;gap:7px;font-size:16px}.gftop .pict.pict{width:24px;height:24px}.gftop>.icon{margin-left:auto}.gbrief[aria-expanded=true] .gftop>.icon{transform:rotate(180deg)}
+.gfq{display:inline-flex;align-items:center;gap:5px;padding:1px 9px;border:1.5px dashed var(--coral);border-radius:99px;color:var(--coral);font-size:13px;white-space:nowrap}.px .gfq{border-radius:0}
+.gfrow{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center}
+.gduo{gap:5px 11px;grid-template-columns:1fr 1fr 8px 1fr 1fr}.gduo .trait.strong{display:grid;justify-items:center;align-content:start}.gduo .trait.strong>.tank{width:100%}.gduo .dom{margin-top:3px}
+.markkeys{display:grid;justify-content:center;justify-items:start;gap:4px}.markkeys>p{margin:0}.markkeys>p>:first-child:not(.new){margin:0 8px}.newkey .lampy{position:static;flex:none;width:24px;height:24px}.newkey .lampy .pict.pict{width:17px;height:17px}
+.lampy.full{background:#e9e4d6;box-shadow:none}.lampy.full .pict{filter:grayscale(1);opacity:.5}.px .lampy.full{box-shadow:0 0 0 2px var(--soft)}.row>.lampy.full{position:static;flex:none}
+.brood .lampy~.stmark{top:32px}.brood .lampy~.stmark~.memomark{top:64px}

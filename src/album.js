@@ -83,19 +83,25 @@ const Album = (() => {
   // 사진 속 아이와 닮은 아이를 기다린다
   function want() {
     const q = page(), a = A(), L = fits(), need = needNow(), b = L.length ? null : Aqua.pairFor(need);
-    const p = sheet('사진 속 아이', [el('div', { class: 'shots one' }, frame([q.who], a.f, 1, 260, 180)), el('div', { class: 'traits' }, Easy.wants(need)), waited() >= ANY ? null : el('b', { class: 'center' }, called(need)), el('p', { class: 'center' }, waited() >= ANY ? '이제 마음에 드는 아이면 누구든 좋아요' : waited() >= PATIENT ? '꼬리만 닮아도 좋아요' : L.length ? '닮은 아이를 보여 주세요' : Core.penFree() ? '닮은 아이가 태어나면 보여 주세요' : Core.stage() === 3 || S().opened ? '다 자란 새끼들부터 만나 봐요' : '치어가 다 자라면 알맞은 짝을 알려 드려요')],
+    const p = sheet('옛 사진과 닮은 아이', [el('div', { class: 'shots one' }, frame([q.who], a.f, 1, 260, 180)), el('div', { class: 'traits' }, Easy.wants(need)), waited() >= ANY ? null : el('b', { class: 'center' }, called(need)), el('p', { class: 'center' }, waited() >= ANY ? '이제 마음에 드는 아이면 누구든 좋아요' : waited() >= PATIENT ? '꼬리만 닮아도 좋아요' : L.length ? '닮은 아이를 보여 주세요' : Core.penFree() ? '닮은 아이가 태어나면 보여 주세요' : Core.stage() === 3 || S().opened ? '다 자란 새끼들부터 만나 봐요' : '치어가 다 자라면 알맞은 짝을 알려 드려요'), prize()],
       { ic: 'star', foot: [L.length ? btn('보여 주기', () => { const go = f => { p.close(); reveal(show(f), f); }; L.length === 1 ? go(L[0]) : World.pickFish('누가 닮았나요', L, go); }, 'wide') : b ? btn('닮은 새끼가 나올 짝 보기', () => { p.close(); Home.breedOpen(b); }, 'wide') : S().nursery || S().opened ? btn('치어장 가기', () => { p.close(); S().opened || Core.stage() === 3 ? Nursery.reveal() : Nursery.open(); }, 'wide') : btn('좋아요', () => p.close(), 'sub wide')], onclose: () => Home.ui() }); BookArt.watch(p.box);
   }
   const OF = { finc: ' 지느러미', finp: ' 지느러미', pat: ' 무늬' }, called = need => Object.entries(need).map(([k, v]) => Genes.seen(k, v) + (OF[k] || '')).join(', ');
-  const line = (small, ...more) => el('div', { class: 'note memo' }, bit(40), el('span', { class: 'grow' }, el('b', {}, `사진 속 아이: ${called(needNow())}`), el('small', {}, small)), more);
+  // 교배 창과 치어장의 작은 줄. 누르면 옛 사진과 닮아야 할 모습, 보여 주면 받는 것이 나온다. b: 더 알맞은 짝
+  const line = (text, small, b, set) => el('button', { type: 'button', class: 'bchip memo', onclick: () => { Sound.tap(); about(small, b, set); } }, bit(26), el('span', {}, text), icon('right'));
+  const prize = () => el('div', { class: 'tiles c2 mid' }, Easy.loot('coin', null, `+${PAY}`), Easy.loot('tank', '사진 속 어항', '+1', 1));
+  function about(small, b, set) {
+    const p = sheet('옛 사진과 닮은 아이', [el('div', { class: 'shots one' }, frame([page().who], A().f, 1, 230, 160, '옛 사진')), el('b', { class: 'center' }, called(needNow())), small ? el('p', { class: 'center' }, small) : null, el('p', { class: 'center muted' }, '닮은 아이가 태어나 보여 주면 받아요'), prize()],
+      { ic: 'camera2', foot: [b ? btn('나올 수 있는 짝으로 바꾸기', () => { p.close(); set(b.m, b.f); }, 'wide') : btn('좋아요', () => p.close(), 'sub wide')] });
+  }
   // 교배 창의 한 줄: 이 짝에게서 사진 속 아이가 나올까. 안 나올 짝이면 알맞은 짝으로 바꿔 준다
   function hope(m, f, set) {
     if (!seeking() || m.family || f.family) return null; const need = needNow(), o = Aqua.odds(m, f, need), b = o.p > 0 ? null : Aqua.pairFor(need), n = Math.max(1, Math.round((1 - (1 - o.p) ** 8) * 100));
-    return line(o.p > 0 ? o.sure ? `한 배에서 ${n}%쯤 나와요` : '이 짝에게서 나올 수 있어요' : o.sure ? '이 짝에게서는 나오지 않아요' : '이 짝에게서는 나오기 어려워요', b ? btn('알맞은 짝', () => set(b.m, b.f), 'sub') : null);
+    return o.p > 0 ? line('옛 사진과 닮은 아이가 나올 수 있어요', o.sure ? `이 짝의 한 배에서 ${n}%쯤 나와요` : '이 짝에게서 나올 수 있어요') : b ? line('옛 사진과 닮은 아이가 나올 짝 보기', '지금 짝에게서는 나오기 어려워요', b, set) : null;
   }
   // 치어장의 한 줄: 자라는 동안에는 무엇을 기다리는지, 다 자라면 닮은 아이가 있는지
-  const wait = kids => !seeking() ? null : line(!kids ? '닮은 아이가 있는지 자라면 알려 드려요' : kids.some(like) ? '닮은 아이가 있어요!' : '이번에는 없어요. 다음 배를 기다려요');
-  const mark = k => like(k) ? el('span', { class: 'memomark', role: 'img', 'aria-label': '사진 속 아이와 닮았어요' }, bit(26)) : null;
+  const wait = kids => !seeking() ? null : line(!kids ? '옛 사진과 닮은 아이가 있을까요?' : kids.some(like) ? '옛 사진과 닮은 아이가 있어요!' : '이번에는 옛 사진과 닮은 아이가 없어요', !kids ? '다 자라면 알려 드려요' : kids.some(like) ? '사진 표시가 있는 아이를 눌러 보세요' : '다음 배를 기다려요');
+  const mark = k => like(k) ? el('span', { class: 'memomark', role: 'img', 'aria-label': '옛 사진과 닮았어요' }, bit(26)) : null;
   const pair = i => { const d = A().done[i]; return el('div', { class: 'shots' }, frame([PAGES[i].who], d.old, 1, 200, 156, '옛 사진'), frame([PAGES[i].who], d.f, 0, 200, 156, nameOfFish(d.f))); };
   function reveal(r, f, then = () => Home.ui()) {
     if (!r) return; Sound.big(); Easy.hearts && window.place === 'tank' && Easy.hearts(5);
@@ -117,7 +123,7 @@ const Album = (() => {
     if (!open4() || S().act < 4) return null; if (!A()) return { pic: 'gift', name: '새해 선물 열기', fn: gift, why: 'star' }; if (!ready()) return null; const a = A();
     if (a.got < SIZE) return !S().today.albumtown ? { pic: 'camera2', name: `사진 조각 찾기 ${a.got}/${SIZE}`, fn: () => a.got >= SIZE ? puzzle() : S().today.albumtown ? toast('오늘 마을에서는 다 주웠어요. 모험에도 있어요') : window.place === 'village' ? toast('마을 어딘가에 반짝이는 사진 조각이 있어요') : World.village(), why: 'village' } : null;
     if (!a.day) return { pic: 'camera2', name: '사진 맞추기', fn: puzzle, why: 'star' };
-    return fits().length ? { pic: 'camera2', name: '사진 속 닮은 아이 보여 주기', fn: want, why: 'star' } : mateable() ? { pic: 'camera2', name: '사진 속 아이와 닮은 새끼 교배하기', fn: want, why: 'breed' } : null;
+    return fits().length ? { pic: 'camera2', name: '옛 사진과 닮은 아이 보여 주기', fn: want, why: 'star' } : mateable() ? { pic: 'camera2', name: '옛 사진과 닮은 새끼 교배하기', fn: want, why: 'breed' } : null;
   }
   let memo = {}; function mateable() { const s = S(), k = [s.day, s.fish.length, !!s.nursery, !!s.opened, at()].join(); if (memo.k !== k) memo = { k, v: Core.penFree() && !!Aqua.pairFor(needNow()) }; return memo.v; }
   const row = go => A() ? go(bit(44), '사진첩', book, { full: `옛 사진첩 ${at()} / ${PAGES.length}`, badge: `${at()}/${PAGES.length}` }) : null;

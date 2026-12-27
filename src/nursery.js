@@ -96,7 +96,7 @@ const Nursery = (() => {
   const growing = n => GROWING[Math.min(5, n.step)];
   function open(which) {
     const n = Core.broodsNow().includes(which) && which.step < Core.GROW ? which : S().nursery; if (!n) return Home.breedOpen(); if (n.step >= Core.GROW) return reveal();
-    const H = fit($('#app').clientHeight * .12 + 284, 48, 130, 280), G = growing(n), px = View.style === 'px', { c, g, d } = board(H, '치어장: ' + G[2]), bg = back(H, d), seed = parseInt(n.kids[0].id.slice(0, 6), 36) | 0, st = Math.min(5, n.step), hasNest = st < 2, N = hasNest ? nest(d, seed, st === 0) : null, foods = [];
+    const H = fit($('#app').clientHeight * .12 + 284 + (mumdad(n) ? 78 : 0), 48, 130, mumdad(n) ? 220 : 280), G = growing(n), px = View.style === 'px', { c, g, d } = board(H, '치어장: ' + G[2]), bg = back(H, d), seed = parseInt(n.kids[0].id.slice(0, 6), 36) | 0, st = Math.min(5, n.step), hasNest = st < 2, N = hasNest ? nest(d, seed, st === 0) : null, foods = [];
     const long = i => st === 5 && i % 2 ? .7 : 1, P = Array.from({ length: st ? crowdOf(n) : 0 }, (_, i) => Object.assign(one(H, 40), { i, long: long(i) }));
     if (st === 1) P.forEach((p, i) => { const q = N.spots[i * 3 % N.spots.length]; p.hx = q[0]; p.hy = q[1] + 14; p.x = p.hx; p.y = p.hy; });
     const dad = hasNest && [n.a, n.b].map(Core.byId).find(f => f && f.sex === 'm'), D = { x: W * .4, y: Math.min(170, H - 50), dir: 1, a: 0, z: 1, egg: 0, t: 0 }, pop = dad && View.snap(dad, 104, 78), popF = dad && View.snap(dad, 104, 78, { front: true }); let egg = null, wait = 1.4;
@@ -140,7 +140,7 @@ const Nursery = (() => {
     }
     const buy = () => FeedUI.buyer('brine', () => serve('brine'));   // 잡화점까지 가지 않고 여기서 바로 산다
     function draw(say) {
-      p.fill(el('div', { class: 'tank' }, c), strip(p, n), Album.wait(), NestGame.can(n) ? el('div', { class: NestGame.trust(n) ? 'two' : '' }, NestGame.trust(n) ? btn('아빠에게 맡기기', () => { NestGame.leave(n); p.close(); open(n); }, 'wide') : null, btn('아빠 베타 돕기', () => { p.close(); NestGame.play(n); }, 'sub wide')) : null, food(say), el('div', { class: 'row' }, pict('fry'), el('b', { class: 'grow' }, G[2] + (st ? ` · ${crowdOf(n)}마리` : '')), S().jar ? pict('gift') : null), el('div', { class: 'growth' }, el('small', {}, '알'), Easy.pips(n.step, Core.GROW), el('small', {}, '다 자람')), Core.penFree() ? null : btn('다음 짝 맞춰 보기', () => { p.close(); Home.breedOpen('try'); }, 'sub wide'), el('details', {}, el('summary', { class: 'muted' }, '실제로는?'), el('p', { class: 'muted' }, `${G[3]} ${G[4]}`)));
+      p.fill(el('div', { class: 'tank' }, c), mumdad(n), strip(p, n), Album.wait(), NestGame.can(n) ? el('div', { class: NestGame.trust(n) ? 'two' : '' }, NestGame.trust(n) ? btn('아빠에게 맡기기', () => { NestGame.leave(n); p.close(); open(n); }, 'wide') : null, btn('아빠 베타 돕기', () => { p.close(); NestGame.play(n); }, 'sub wide')) : null, food(say), el('div', { class: 'row' }, pict('fry'), el('b', { class: 'grow' }, G[2] + (st ? ` · ${crowdOf(n)}마리` : '')), S().jar ? pict('gift') : null), el('div', { class: 'growth' }, el('small', {}, '알'), Easy.pips(n.step, Core.GROW), el('small', {}, '다 자람')), Core.penFree() ? null : btn('다음 짝 맞춰 보기', () => { p.close(); Home.breedOpen('try'); }, 'sub wide'), el('details', {}, el('summary', { class: 'muted' }, '실제로는?'), el('p', { class: 'muted' }, `${G[3]} ${G[4]}`)));
     }
     draw();
   }
@@ -197,9 +197,12 @@ const Nursery = (() => {
     const plainStars = () => stars().filter(q => !kid(q).novel);
     function meetAll() { const L = plainStars(); if (!L.length) return; for (const q of L) { q.on = true; SEEN[kid(q).id] = 1; pops.push({ x: q.x, y: q.y, t: 0 }); } Core.save(); Sound.reveal(4); Sound.buzz(20); draw(); }
     const fresh = k => Core.stampsOf(k).some(x => !s.stamps[x]);
+    // 등불에 보탬이 되던 아이를 적어 둔다. 한 마리를 간직해서 자리가 채워지면 등불을 지우지 않고 흐리게 남겨 까닭을 알린다. 등불이 바뀌면 새로 적는다
+    const lamps = () => { const i = Core.lampNow(), L = left().filter(k => Core.helps(k)).map(k => k.id); if (!o.lamps || o.lamps.i !== i) o.lamps = { i, L }; else for (const id of L) if (!o.lamps.L.includes(id)) o.lamps.L.push(id); };
+    const filled = k => !ST[k.id] && !!o.lamps && o.lamps.i === Core.lampNow() && o.lamps.L.includes(k.id) && !Core.helps(k);
     function show(k) {
       const nov = k.novel && s.novel[k.novel], mut = (k.muts || []).length, first = moonKid(k);
-      sheet(nov ? '세상에 없던 변이예요' : first ? '숨은 꼬리가 나타났어요' : mut ? '돌연변이가 태어났어요' : `${Genes.TIERS[Genes.tier(k)]} 베타예요`, [el('div', { class: 'tank pop' }, View.picture(k, 330, 240, { flare: 1 })), el('p', {}, Core.breedName(k)),
+      sheet(nov ? '세상에 없던 변이예요' : first ? '숨은 꼬리가 나타났어요' : mut ? '돌연변이가 태어났어요' : `${Genes.TIERS[Genes.tier(k)]} 베타예요`, [el('div', { class: 'tank pop' }, View.picture(k, 330, 240, { flare: 1 })), el('p', {}, Core.breedName(k)), mumdad(o),
         nov ? el('label', { class: 'field' }, '처음 발견했으니 이름을 지어 주세요', el('input', { type: 'text', maxlength: 10, value: nov.name, oninput: e => { nov.name = e.target.value.trim() || nov.name; Core.save(); } })) : null, nov ? el('p', { class: 'muted' }, nov.dom ? '엄마나 아빠 한쪽만 물려줘도 새끼에게 보여요.' : '엄마와 아빠가 모두 물려줘야 새끼에게 보여요.') : first ? el('p', { class: 'muted' }, '부모에게 숨어 있던 꼬리예요') : mut ? el('p', { class: 'muted' }, `부모에게 없던 유전자예요: ${k.muts.map(m => { const L = Genes.LOCI[m], usual = L.a.slice().sort((x, y) => y[2] - x[2])[0][0], t = Genes.traits(k)[m]; return L.label + (t === usual ? ' (겉으로는 안 보이고 숨어 있어요)' : ''); }).join(', ')}`) : null], { onclose: draw });
     }
     function choose(k, j = 0) {                                   // 닮은 형제 가운데 마음에 드는 한 마리를 고른다
@@ -208,11 +211,11 @@ const Nursery = (() => {
         f.name = name; const ok = r => { if (typeof r === 'string') return toast(r); if (f !== k) { f.base = o.kids[i].base || k.id; o.kids[i] = f; SEEN[f.id] = 1; } ST[f.id] = 'keep'; Core.save(); q.close(); Book.got(r); };
         typeof Tanks !== 'undefined' && Tanks.keep ? Tanks.keep(f, ok) : ok(Core.keep(f));
       })], onclose: draw });
-      const paint = () => q.fill(el('div', { class: 'tank' }, View.picture(f, 330, short() ? 150 : 230)), n > 1 ? el('div', {}, el('div', { class: 'grid', style: `grid-template-columns:repeat(${Math.min(n, 6)},1fr);gap:6px` }, L.map((x, m) => el('button', { class: 'fishcard', type: 'button', style: 'padding:3px;min-height:44px', 'aria-pressed': String(x === f), 'aria-label': `${m + 1}번째 형제`, onclick: () => { Sound.tap(); f = x; paint(); } }, View.picture(x, 72, 54))))) : null,
-        Core.helps(k) ? el('div', { class: 'row' }, pict('lantern'), el('b', {}, '등불에 보탬이 돼요')) : null, Album.like(k) ? btn('사진 속 아이로 보여 주기', () => { q.close(); Album.reveal(Album.show(k), k, () => { Home.ui(); draw(); choose(k); }); }, 'wide') : null, el('div', { class: 'row' }, tier(f), el('span', {}, `${f.sex === 'm' ? '수컷' : '암컷'} · ${Core.TEMPERS[f.temper]}`)), el('label', { class: 'field' }, '이름', el('input', { type: 'text', maxlength: 8, value: name, oninput: e => name = e.target.value.trim() }))); paint();
+      const paint = () => q.fill(el('div', { class: 'tank' }, View.picture(f, 330, short() ? 150 : 210)), mumdad(o), n > 1 ? el('div', {}, el('div', { class: 'grid', style: `grid-template-columns:repeat(${Math.min(n, 6)},1fr);gap:6px` }, L.map((x, m) => el('button', { class: 'fishcard', type: 'button', style: 'padding:3px;min-height:44px', 'aria-pressed': String(x === f), 'aria-label': `${m + 1}번째 형제`, onclick: () => { Sound.tap(); f = x; paint(); } }, View.picture(x, 72, 54))))) : null,
+        Core.helps(k) ? el('div', { class: 'row' }, pict('lantern'), el('b', {}, '등불에 보탬이 돼요')) : filled(k) ? el('div', { class: 'row muted' }, lampMark(true), LAMP_FULL) : null, Album.like(k) ? btn('옛 사진과 닮은 아이로 보여 주기', () => { q.close(); Album.reveal(Album.show(k), k, () => { Home.ui(); draw(); choose(k); }); }, 'wide') : null, el('div', { class: 'row' }, tier(f), el('span', {}, `${f.sex === 'm' ? '수컷' : '암컷'} · ${Core.TEMPERS[f.temper]}`)), el('label', { class: 'field' }, '이름', el('input', { type: 'text', maxlength: 8, value: name, oninput: e => name = e.target.value.trim() }))); paint();
     }
     async function sellAll() {
-      if (!s.kept) return toast('먼저 한 마리를 간직해 주세요'); if (left().some(Album.like) && !await ask('사진 속 아이와 닮은 새끼가 있어요', '그래도 모두 보낼까요?', '모두 보내기')) return; const lamp = left().some(k => Core.helps(k)), odd = left().some(fresh); if ((lamp || odd) && !left().some(k => k.novel || Genes.tier(k) >= 3) && !await ask(lamp ? '등불에 보탬이 되는 아이가 있어요' : '도감에 아직 없는 모습이 있어요', lamp ? '그래도 모두 보낼까요?' : '간직하면 도감에 찍혀요. 모두 보낼까요?', '모두 보내기')) return; if (left().some(k => k.novel || Genes.tier(k) >= 3) && !await ask('귀한 아이가 있어요', '희귀한 아이나 새 변이가 섞여 있어요. 모두 보낼까요?', '모두 보내기')) return;
+      if (!s.kept) return toast('먼저 한 마리를 간직해 주세요'); if (left().some(Album.like) && !await ask('옛 사진과 닮은 새끼가 있어요', '그래도 모두 보낼까요?', '모두 보내기')) return; const lamp = left().some(k => Core.helps(k)), odd = left().some(fresh); if ((lamp || odd) && !left().some(k => k.novel || Genes.tier(k) >= 3) && !await ask(lamp ? '등불에 보탬이 되는 아이가 있어요' : '도감에 아직 없는 모습이 있어요', lamp ? '그래도 모두 보낼까요?' : '간직하면 도감에 찍혀요. 모두 보낼까요?', '모두 보내기')) return; if (left().some(k => k.novel || Genes.tier(k) >= 3) && !await ask('귀한 아이가 있어요', '희귀한 아이나 새 변이가 섞여 있어요. 모두 보낼까요?', '모두 보내기')) return;
       let coin = 0; for (const k of left()) { coin += Core.adopt(k); ST[k.id] = 'go'; } Sound.coin(); toast(`${coin}코인을 받았어요`); finish();
     }
     function finish() { s.opened = null; Core.save(); p.close(); if (window.place === 'tank') Home.show(); setTimeout(() => { Strain.check(); Diary.check(); Rival.check(); }, 500); }
@@ -222,18 +225,18 @@ const Nursery = (() => {
       if (known.length) out.push(el('b', {}, '부모가 숨기고 있던 것'), el('div', { class: 'traits' }, known.map(x => el('div', { class: 'hid2', role: 'img', 'aria-label': `${nameOfFish(x.f)}: ${Genes.nameOf(x.k, x.a)}` }, el('div', { class: 'tank' }, View.picture(x.f, 72, 54)), icon('right'), Genes.COD[x.k] ? el('b', {}, Genes.nameOf(x.k, x.a)) : Easy.chip(x.k, x.a))))); return out.length ? el('div', { class: 'note learned' }, out) : null;
     }
     function draw() {
-      if (!p.el.isConnected) return; const some = left().some(k => !Core.helps(k)), star = stars().length, all = o.lit && !wave && !star, full = o.grown && o.crowd ? o.grown < o.crowd ? `${o.crowd}마리 중 ${o.grown}마리가 끝까지 자랐어요.` : `${o.grown}마리가 모두 자랐어요.` : `${total}마리가 자랐어요.`;
+      if (!p.el.isConnected) return; lamps(); const star = stars().length, all = o.lit && !wave && !star, full = o.grown && o.crowd ? o.grown < o.crowd ? `${o.crowd}마리 중 ${o.grown}마리가 끝까지 자랐어요.` : `${o.grown}마리가 모두 자랐어요.` : `${total}마리가 자랐어요.`;
       const kept = Object.values(ST).includes('keep'), rest = btn(`나머지 모두 분양하기 · ${Core.priceAll(left())}코인`, sellAll, kept ? 'wide' : 'sub wide');
       p.fill(el('div', { class: 'tank' }, c), el('p', {}, !o.lit ? full : wave ? '색이 번져 가요!' : star ? `반짝이는 아이 ${star}마리` : left().length ? '누구와 함께 살까요?' : '모두 자기 자리를 찾았어요'),
         !o.lit ? btn('색 보기', () => light(), 'wide') : star && !wave ? btn('반짝이는 아이 만나기', () => { const q = stars()[0]; q && peek(q); }, 'wide') : null, !wave && o.lit && (s.broods > 1 || met) && plainStars().length > 1 ? btn('한꺼번에 만나기', meetAll, 'sub wide') : null,
-        all && (kept || s.kept) && left().length ? rest : null, all ? Strain.result(o) : null, all && left().length ? Album.wait(left()) : null, all && left().some(k => !k.novel && !(k.muts || []).length && fresh(k)) ? GeneMap.newKey() : null, all ? Sift.grid(o.kids.slice(), k => { const i = o.kids.indexOf(k);   // 그림, 닮은 형제 수, 새로운 모습 표시
-          const st = ST[k.id], odd = k.novel || (k.muts || []).length, t = Genes.tier(k), what = [Core.breedName(k), Genes.TIERS[t], st ? st === 'keep' ? '간직했어요' : '좋은 집으로 갔어요' : null, o.many[i] > 1 ? `닮은 형제 ${o.many[i]}마리` : null, !st && fresh(k) ? '새로운 모습이에요' : null, !st && Core.helps(k) ? '등불에 보탬이 돼요' : null, odd ? '변이예요' : null, !st && Album.like(k) ? '사진 속 아이와 닮았어요' : null].filter(Boolean).join('. ');
-          return el('button', { type: 'button', class: 'tile' + (st ? ' gone' : ''), 'aria-label': what, disabled: !!st, onclick: () => { Sound.tap(); choose(k); } }, el('span', { class: 'face' }, el('div', { class: 'tank' }, View.picture(k, 160, 118)), !st && some && Core.helps(k) ? lampMark() : null, st ? null : Strain.mark(k, o), st ? null : Album.mark(k), st ? el('b', { class: 'badge' }, st === 'keep' ? icon('heart') : icon('check')) : o.many[i] > 1 ? el('b', { class: 'badge' }, `×${o.many[i]}`) : null, !st && (odd || fresh(k)) ? el('b', { class: 'new' }, odd ? pict('dna') : 'NEW') : null), t ? tier(k) : null);
+        all && (kept || s.kept) && left().length ? rest : null, mumdad(o), all ? Strain.result(o) : null, all && left().length ? Album.wait(left()) : null, all ? GeneMap.keys(left().some(k => Core.helps(k)) && [lampMark(), '등불에 보탬이 되는 아이'], left().some(filled) && [lampMark(true), LAMP_FULL], left().some(k => !k.novel && !(k.muts || []).length && fresh(k)) && [GeneMap.isNew(), '도감에 아직 없는 모습']) : null, all ? Sift.grid(o.kids.slice(), k => { const i = o.kids.indexOf(k);   // 그림, 닮은 형제 수, 새로운 모습 표시
+          const st = ST[k.id], odd = k.novel || (k.muts || []).length, t = Genes.tier(k), what = [Core.breedName(k), Genes.TIERS[t], st ? st === 'keep' ? '간직했어요' : '좋은 집으로 갔어요' : null, o.many[i] > 1 ? `닮은 형제 ${o.many[i]}마리` : null, !st && fresh(k) ? '새로운 모습이에요' : null, !st && Core.helps(k) ? '등불에 보탬이 돼요' : filled(k) ? LAMP_FULL : null, odd ? '변이예요' : null, !st && Album.like(k) ? '옛 사진과 닮았어요' : null].filter(Boolean).join('. ');
+          return el('button', { type: 'button', class: 'tile' + (st ? ' gone' : ''), 'aria-label': what, disabled: !!st, onclick: () => { Sound.tap(); choose(k); } }, el('span', { class: 'face' }, el('div', { class: 'tank' }, View.picture(k, 160, 118)), !st && Core.helps(k) ? lampMark() : filled(k) ? lampMark(true) : null, st ? null : Strain.mark(k, o), st ? null : Album.mark(k), st ? el('b', { class: 'badge' }, st === 'keep' ? icon('heart') : icon('check')) : o.many[i] > 1 ? el('b', { class: 'badge' }, `×${o.many[i]}`) : null, !st && (odd || fresh(k)) ? el('b', { class: 'new' }, odd ? pict('dna') : 'NEW') : null), t ? tier(k) : null);
         }, { cls: 'tiles c3 brood', first: '태어난 순', sorts: [['새 모습 먼저', k => !ST[k.id] && (k.novel || (k.muts || []).length || fresh(k)) ? 1 : 0]], keep: look, after: () => BookArt.watch(p.box) }) : null,
         all ? learned() : null, all && left().some(Core.priceNote) ? el('p', { class: 'muted center' }, left().map(Core.priceNote).find(Boolean)) : null, all && !left().length ? btn('치어장 정리하기', finish, 'wide') : null); BookArt.watch(p.box);
       if (all && !s.kept) { const h = p.box.querySelector('.brood .tile'); h && Easy.poke(h); }
       if (all && kept && left().length) p.box.scrollTo({ top: rest.offsetTop - p.box.offsetTop - 12, behavior: 'smooth' });
-      if (all && !brought) { brought = 1; const b = rest.isConnected ? rest : p.box.querySelector('.brood'); b && p.box.scrollTo({ top: b.offsetTop - p.box.offsetTop - (rest.isConnected ? 12 : 44), behavior: 'smooth' }); }
+      if (all && !brought) { brought = 1; const b = rest.isConnected ? rest : p.box.querySelector('.mumdad, .brood'); b && p.box.scrollTo({ top: b.offsetTop - p.box.offsetTop - (rest.isConnected ? 12 : 44), behavior: 'smooth' }); }
     }
     draw(); if (s.broods > 1 && !o.lit) setTimeout(() => { if (p.el.isConnected) light(); }, 900);   // 두 번째 배부터는 색이 저절로 번진다
   }
@@ -263,6 +266,15 @@ const Nursery = (() => {
     }));
   }
   // 치어장 줄: 떼마다 한 칸, 빈 치어장, 늘리기. 교배 창과 치어장 창에 같이 나온다. on은 지금 보는 떼
+  // 이 떼의 아빠와 엄마. 분양했거나 선물했거나 수족관에 있어도 찾는다. 둘 다 모르는 예전 저장이면 보이지 않는다
+  const kinOf = id => id && (Core.byId(id) || (typeof Aqua !== 'undefined' && Aqua.all().find(f => f.id === id))) || null;
+  function mumdad(n) {
+    const L = [n.a, n.b].map(kinOf), dad = L.find(f => f && f.sex === 'm'), mum = L.find(f => f && f.sex === 'f'); if (!dad && !mum) return null;
+    const name = f => f.name || Core.breedName(f), one = (f, who) => f
+      ? el('button', { type: 'button', class: 'parent', 'aria-label': `${who} ${name(f)} 크게 보기`, onclick: () => { Sound.tap(); sheet(`${who} ${name(f)}`, [el('div', { class: 'tank' }, View.picture(f, 330, short() ? 170 : 230)), el('div', { class: 'row' }, tier(f), el('span', {}, Core.breedName(f)))]); } }, el('div', { class: 'tank' }, View.picture(f, 120, 90)), el('span', {}, el('small', {}, sexMark(f), who), el('b', {}, name(f))))
+      : el('div', { class: 'parent' }, el('div', { class: 'tank lost' }, '?'), el('span', {}, el('small', {}, who), '몰라요'));
+    return el('div', { class: 'mumdad', role: 'group', 'aria-label': '부모' }, one(dad, '아빠'), pict('breed'), one(mum, '엄마'));
+  }
   function strip(p, on) {
     const s = S(), L = Core.broodsNow(), all = Core.pools(), cost = Core.poolCost(); if (s.broods < 2 && !L.length) return null;
     const hop = fn => () => { Sound.tap(); p.close(); fn(); };

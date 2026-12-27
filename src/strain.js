@@ -56,7 +56,7 @@ const Strain = (() => {
   function check() { const y = S().strain && D().done.find(y => y.new); if (!y) return; if (sheets.length) return void setTimeout(check, 900); delete y.new; Core.save(); Sound.big(); show(y, 1); }
   // 교배 창의 한 줄. use(수컷, 암컷)는 그 짝으로 바꾼다
   function line(m, f, use) {
-    const x = now(); if (!x) return S().broods > 2 && S().day > 7 ? btn('내 품종 만들기', () => open(), 'sub wide') : null; const g = m && f ? Math.max(genOf(m), genOf(f)) : -1, b = pair(), same = b && b.m === m && b.f === f;
+    const x = now(); if (!x) return S().broods > 2 && S().day > 7 ? el('button', { type: 'button', class: 'bchip', 'aria-label': '내 품종 만들기', onclick: () => { Sound.tap(); open(); } }, pict('star'), el('span', {}, '내 품종')) : null; const g = m && f ? Math.max(genOf(m), genOf(f)) : -1, b = pair(), same = b && b.m === m && b.f === f;
     return el('div', { class: 'note row stline' }, el('button', { type: 'button', class: 'grow', 'aria-label': `내 품종 ${x.name} 보기`, onclick: () => { Sound.tap(); open(); } }, el('b', {}, x.name), el('span', { class: 'muted' }, g >= 0 ? `${g + 1}세대가 태어나요` : '이 짝은 이어지지 않아요')), b && !same ? btn('이을 짝', () => { Sound.pop(); use(b.m, b.f); }, 'sub') : same ? icon('check') : null);
   }
   const result = o => { if (!o || !o.line) return null; const y = now() || D().done[0]; return el('div', { class: 'note stnow' }, el('b', {}, y ? y.name : '내 품종'), row(o.line)); };

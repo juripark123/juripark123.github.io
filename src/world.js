@@ -199,9 +199,10 @@ const World = (() => {
   }
   function askOne(q) { const p = sheet(`${person(q.who).name}의 부탁`, [portrait(q.who, q.ask), questCard(q, () => p.close(), 1)], { ic: 'note' }); BookArt.watch(p.box); }   // 부탁 하나만. 선물과 사연은 여기 섞지 않는다
   const questList = () => { const s = S(), L = s.quests.map(x => QUESTS.find(y => y.id === x)).filter(Boolean), p = sheet('주민들의 부탁', [L.length ? L.map(q => questCard(q, () => p.close())) : el('p', {}, '내일 또 와요')], { ic: 'note' }); };
-  function pickFish(title, list, fn, sub, lamp, o = {}) {          // o: 정렬에 더할 순서(sift.js)
+  function pickFish(title, list, fn, sub, lamp, o = {}) {          // o: 정렬에 더할 순서(sift.js), key: 그림 표시의 뜻을 위에 적는다
     const p = sheet(title, [], { full: true }), lit = new Map(lamp ? list.map(f => [f, lamp(f)]) : []), card = f => fishCard(f, { lamp: lit.get(f), sub: sub ? sub(f) : list.length > 6 ? nameOfFish(f) : Core.breedName(f), onclick: () => { p.close(); fn(f); } });
-    p.fill(list.length ? Sift.grid(list, card, lamp ? { ...o, sorts: [['좋은 짝 먼저', f => lit.get(f) ? 1 : 0], ...(o.sorts || [])] } : o) : el('p', {}, '알맞은 베타가 없어요.'));
+    const marks = [...lit.values()];
+    p.fill(o.key ? GeneMap.keys(marks.includes(true) && [lampMark(), '등불에 보탬이 되는 짝'], marks.some(m => m && m !== true) && [cardMark(), '새 품종 카드가 나올 짝']) : null, list.length ? Sift.grid(list, card, lamp ? { ...o, sorts: [['좋은 짝 먼저', f => lit.get(f) ? 1 : 0], ...(o.sorts || [])] } : o) : el('p', {}, '알맞은 베타가 없어요.'));
   }
 
   // ---------- 가게 안 ----------
