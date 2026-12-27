@@ -18,7 +18,7 @@ const Post = (() => {
     const b = []; for (const c of q) { const v = ABC.indexOf(c); if (v < 0) return null; for (let i = 4; i >= 0; i--) b.push(v >> i & 1); } return { b, code: HEAD + t.slice(0, 2 + n) };
   }
 
-  const putPattern = (o, p) => { p.v.forEach(x => o.put(clamp(x, 0, 1) * 127, 7)); p.col.forEach(c => o.put(c < 0 ? 15 : c, 4)); }, getPattern = i => ({ v: Array.from({ length: 9 }, () => i.get(7) / 127), col: Array.from({ length: 3 }, () => { const c = i.get(4); if (c > 13 && c < 15) throw new Error('없는 색'); return c === 15 ? -1 : c; }) });
+  const putPattern = (o, p) => { p.v.forEach(x => o.put(clamp(x, 0, 1) * 127, 7)); p.col.forEach(c => o.put(c < 0 ? 15 : c, 4)); }, getPattern = i => ({ v: Array.from({ length: 9 }, () => i.get(7) / 127), col: Array.from({ length: 3 }, () => { const c = i.get(4); if (c < 0) throw new Error('없는 색'); return c === 15 ? -1 : c; }) });
   const putMarks = (o, m) => { o.put(m ? 1 : 0, 1); ['color', 'swim', 'flare'].forEach(k => o.put(m ? Math.max(0, STEP.indexOf(m[k])) : 0, 3)); o.put(m && m.care ? 1 : 0, 1); }, getMarks = i => { const has = i.get(1), a = [i.get(3), i.get(3), i.get(3)], c = i.get(1); if (a.some(x => x > 4)) throw new Error('없는 점수'); return has ? { color: STEP[a[0]], swim: STEP[a[1]], flare: STEP[a[2]], care: c * 3 } : null; };
   // 놀이 기록: 놀이마다의 가장 좋은 점수(층, 점, 판). 새 놀이는 끝에만 더한다
   const GAMES = ['tower', 'foam', 'sort', 'trio', 'hunt', 'trick'];

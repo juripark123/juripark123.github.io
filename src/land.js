@@ -74,5 +74,5 @@ const Land = (() => {
   const opened = then => { Sound.big(); const c = el('canvas', { width: 700, height: 460, style: 'width:100%;display:block;border-radius:var(--r)' }), h = 700 * 844 / 390; Scenes.late(c, g => { g.translate(0, -h * .06); Scenes.paint(g, 'lake', 700, h, World.look()); }); sheet('달빛 호수를 찾았어요', [c, el('p', {}, '물이 스르르 갈라지며 은빛 길이 나타났어요. 할머니의 할머니만 알던 비밀 호수예요. 이제 언제든 갈 수 있어요.'), el('p', { class: 'muted' }, '물가에서 300코인을 찾았어요.')], { foot: [btn('들어가 보기', () => sheets[sheets.length - 1].close(), 'wide')], onclose: then }); };
   // 집에 올 때: 모험을 세고, 지도 조각을 찾는다. 새로 열린 곳이 있으면 이름을 돌려준다
   function back(id) { const s = S(), was = trips(), out = []; s.trips = was + 1; const l = LIST.find(x => x.need === s.trips); if (l) out.push(`뱃사공이 새 길을 알려 줬어요. 이제 '${l.name}'에 갈 수 있어요.`); if ((id === 'forest' || id === 'marsh') && map() < 4 && (R() < .6 || s.mapMiss)) { s.map = map() + 1; s.mapMiss = 0; out.push(`낡은 지도 조각을 찾았어요. (${s.map}/4)`); } else if (id === 'forest' || id === 'marsh') s.mapMiss = 1; Core.save(); return out; }
-  return { LIST, STAR, of, open, choose, gate, opened, grade, water, air, wild, back, trips };
+  return { LIST, STAR, KIN, of, open, choose, gate, opened, grade, water, air, wild, back, trips };
 })();
