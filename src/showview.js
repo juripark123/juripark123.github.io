@@ -93,7 +93,8 @@ const Show = (() => {
   }
   function table(g, W, H, t, P) {                                 // 어항을 올려 둔 긴 탁자와 천
     const y = t.h - H * .02; g.fillStyle = P ? '#8a5a38' : '#a9794f'; g.fillRect(0, y - H * .05, W, H * .09); g.fillStyle = 'rgba(255,240,210,.25)'; g.fillRect(0, y - H * .05, W, 3); g.fillStyle = P ? '#efe3c2' : '#f7efdc'; g.fillRect(0, y + H * .035, W, H); g.fillStyle = P ? '#a13829' : 'rgba(171,71,52,.75)'; g.fillRect(0, y + H * .035, W, P ? 6 : 5);
-    for (let i = 0; i < 9; i++) { const x = (i + .5) * W / 9, l = g.createLinearGradient(x - 16, 0, x + 16, 0); l.addColorStop(0, 'rgba(120,95,60,0)'); l.addColorStop(.5, `rgba(120,95,60,${P ? .1 : .13})`); l.addColorStop(1, 'rgba(120,95,60,0)'); g.fillStyle = l; g.fillRect(x - 16, y + H * .05, 32, H); }
+    const hang = Pics.art('cloth'); if (hang) { const y1 = y + H * .035 + 5; g.save(); g.globalCompositeOperation = 'multiply'; for (let x = 0; x < W; x += (H - y1) * 1.6) g.drawImage(hang.im, hang.x, hang.y, hang.w, hang.h, x, y1, (H - y1) * 1.6 + 1, H - y1); g.restore(); }
+    for (let i = hang ? 9 : 0; i < 9; i++) { const x = (i + .5) * W / 9, l = g.createLinearGradient(x - 16, 0, x + 16, 0); l.addColorStop(0, 'rgba(120,95,60,0)'); l.addColorStop(.5, `rgba(120,95,60,${P ? .1 : .13})`); l.addColorStop(1, 'rgba(120,95,60,0)'); g.fillStyle = l; g.fillRect(x - 16, y + H * .05, 32, H); }
     g.fillStyle = 'rgba(40,30,20,.22)'; g.beginPath(); g.ellipse(W / 2, y + H * .012, t.w * .51, 8, 0, 0, TAU); g.fill();
   }
   // 어항 뒤에 거는 천. 물속이라 조금 푸르게 비친다
@@ -101,10 +102,11 @@ const Show = (() => {
     G.cloth = col; stage.world(1, 1, G.studio ? Strike.cloth(G.f) : back(G, col));   // 사진 심사 동안은 사진관의 천
   }
   const back = (g, col) => g.nature ? WildShow.water(g.nature) : curtain(col);   // 야생 부문은 천 대신 물가
+  Pics.came.push(() => { if (window.stage && stage.paint) stage.backdrop(); });   // 천 그림이 늦게 오면 다시 건다
   function curtain(col) {
     const c = rgb(col), P = px(); return (g, W, H) => {
-      const css = (k, a = 1) => `rgba(${c.map(x => Math.round(clamp(x * k, 0, 1) * 255)).join()},${a})`; g.fillStyle = css(1); g.fillRect(0, 0, W, H);
-      for (let i = 0; i < 10; i++) { const x = (i + .35 + .25 * Math.sin(i * 2.3)) * W / 10, w = W / 22; if (P) { g.fillStyle = css(.86); g.fillRect(Math.round(x), 0, Math.round(w * .8), H); g.fillStyle = css(1.1); g.fillRect(Math.round(x + w), 0, 4, H); } else { const l = g.createLinearGradient(x - w, 0, x + w, 0); l.addColorStop(0, css(1.12, 0)); l.addColorStop(.35, css(1.14, .7)); l.addColorStop(.6, css(.8, .55)); l.addColorStop(1, css(.8, 0)); g.fillStyle = l; g.fillRect(x - w, 0, w * 2, H); } }
+      const css = (k, a = 1) => `rgba(${c.map(x => Math.round(clamp(x * k, 0, 1) * 255)).join()},${a})`; g.fillStyle = css(1); g.fillRect(0, 0, W, H); const hang = Pics.art('cloth'); if (hang) { g.drawImage(hang.im, hang.x, hang.y, hang.w, hang.h, 0, 0, W, H); g.globalCompositeOperation = 'multiply'; g.fillStyle = css(1); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+      for (let i = hang ? 10 : 0; i < 10; i++) { const x = (i + .35 + .25 * Math.sin(i * 2.3)) * W / 10, w = W / 22; if (P) { g.fillStyle = css(.86); g.fillRect(Math.round(x), 0, Math.round(w * .8), H); g.fillStyle = css(1.1); g.fillRect(Math.round(x + w), 0, 4, H); } else { const l = g.createLinearGradient(x - w, 0, x + w, 0); l.addColorStop(0, css(1.12, 0)); l.addColorStop(.35, css(1.14, .7)); l.addColorStop(.6, css(.8, .55)); l.addColorStop(1, css(.8, 0)); g.fillStyle = l; g.fillRect(x - w, 0, w * 2, H); } }
       const l = g.createLinearGradient(0, 0, 0, H); l.addColorStop(0, 'rgba(255,255,255,.2)'); l.addColorStop(.2, 'rgba(150,205,205,.10)'); l.addColorStop(1, 'rgba(20,60,70,.24)'); g.fillStyle = l; g.fillRect(0, 0, W, H);
       g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, H * .055); g.lineTo(W, H * .055); g.stroke(); g.strokeStyle = P ? '#22303f' : '#6f9a99'; g.lineWidth = P ? 6 : 5; g.strokeRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(W * .03, H * .12, 5, H * .5);
     };

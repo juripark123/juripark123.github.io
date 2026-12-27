@@ -361,7 +361,7 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .tray>button .tag2{position:absolute;left:50%;top:calc(100% - 10px);transform:translateX(-50%);padding:0 5px;border-radius:9px;background:var(--paper);font-size:11px;font-weight:700;line-height:14px;white-space:nowrap}.px .tray>button .tag2{border-radius:0}
 .tray.tight .tag2{top:calc(100% - 7px)!important;padding:0 3px;font-size:11px!important;line-height:14px}.tray.tight .why{display:none}.tray.tight>button b{bottom:auto;top:-6px}
 .undone{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.undone .chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700}
-.psay{position:absolute;left:50%;top:calc(74% + 44px);transform:translateX(-50%);width:max-content;max-width:92%;padding:7px 15px;border-radius:20px;background:rgba(20,48,58,.8);color:#fffaf0;font-weight:700;text-align:center;word-break:keep-all;pointer-events:none!important;z-index:2}.px .psay{border-radius:0}.psay.up{top:74px}
+.psay{position:absolute;left:50%;top:calc(74% + 44px);transform:translateX(-50%);width:max-content;max-width:92%;padding:7px 15px;border-radius:20px;background:rgba(20,48,58,.8);color:#fffaf0;font-weight:700;text-align:center;word-break:keep-all;pointer-events:none!important;z-index:2}.px .psay{border-radius:0}.psay.up{top:102px}
 .ahead .come small{text-align:center}
 .pgoal{display:grid;gap:4px;justify-items:start}.pgoal small{color:var(--soft)}
 .gobuild{justify-self:center;padding:5px 18px;border-radius:99px;background:var(--coral);color:var(--coral-ink);font-size:14px;font-weight:700}.px .gobuild{border-radius:0}

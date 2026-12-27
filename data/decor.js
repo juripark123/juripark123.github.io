@@ -4,7 +4,7 @@
 const DECOR = [
   { id: 'fern', name: '고사리 수초', cat: 'plant', size: 0.38, use: 'weave', sway: 0.5, price: 30, craft: null, mood: ['green'], text: '잎이 잘게 갈라진 푹신한 수초예요.' },
   { id: 'vallis', name: '긴 수초', cat: 'plant', size: 0.6, use: 'weave', sway: 1, price: 40, craft: null, mood: ['green', 'cool'], text: '수면까지 길게 자라 하늘하늘 흔들려요.' },
-  { id: 'lily', name: '연잎', cat: 'plant', size: 0.5, use: 'rest', pad: [.26, .72], sway: 0.6, price: 50, craft: null, mood: ['green', 'light'], text: '베타가 올라앉아 쉬기 좋은 둥근 잎이에요.' },
+  { id: 'lily', name: '연꽃', cat: 'plant', size: 0.5, use: 'rest', pad: [.26, .72], sway: 0.6, price: 50, craft: null, mood: ['green', 'light'], text: '베타가 올라앉아 쉬기 좋은 둥근 잎이에요.' },
   { id: 'moss', name: '이끼 공', cat: 'plant', size: 0.24, use: 'push', nose: [.5, .5], ledge: [.18, .96], price: null, craft: { weed: 2 }, mood: ['green'], text: '물풀을 동글동글 뭉쳐 만든 초록 공이에요.' },
   { id: 'pebble', name: '자갈 더미', cat: 'stone', size: 0.3, use: 'peck', price: 30, craft: null, mood: ['cool'], text: '매끈한 자갈을 소복이 쌓았어요.' },
   { id: 'bigrock', name: '큰 돌', cat: 'stone', size: 0.5, use: 'around', ledge: [.25, .7], price: 80, craft: null, mood: ['dark', 'cool'], text: '뒤에 숨기 좋은 듬직한 돌이에요.' },
@@ -109,7 +109,7 @@ const TANK_SCENES = [
   { id: 'hamlet', name: '물속 작은 마을', hint: '집과 다리, 그리고 밤길을 비출 것.' },
   { id: 'treasure', name: '보물이 쏟아진 바닥', hint: '반짝이는 것 두 가지를 가까이 모아 봐요.' },
   { id: 'nap', name: '낮잠 자는 자리', hint: '들어가 쉴 곳 양옆을 수초로 가려 주세요.' },
-  { id: 'pond', name: '연꽃 핀 연못', hint: '연잎은 혼자보다 둘이 좋아요.' },
+  { id: 'pond', name: '연꽃 핀 연못', hint: '연꽃은 혼자보다 둘이 좋아요.' },
   { id: 'gate', name: '돌문 너머 숲', hint: '돌 아치 바로 뒤에 수초를 심어 봐요.' },
   { id: 'tower', name: '아슬아슬 물속 탑', hint: '올리고, 그 위에 또 올려 봐요.' },
   { id: 'night', name: '등불 켜진 밤', hint: '물등불은 밤에 더 예뻐요.' },

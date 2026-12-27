@@ -14,6 +14,7 @@ const Wander = (() => {
     const s = S(), d = s.way = s.way || { own: {}, pair: [], was: [], bg: [] }, land = BY[T.land] ? T.land : 'field', own = BY[land], i = d.own[land] == null ? R() * 2 | 0 : d.own[land]; d.own[land] = 1 - i;
     if (!d.pair.length) { d.pair = mix([0, 1, 2, 3].flatMap(a => [0, 1, 2, 3].filter(b => b > a).map(b => [a, b]))); if (d.pair[0].every(k => d.was.includes(LUCK[k]))) d.pair.push(d.pair.shift()); }
     const luck = mix(d.pair.shift().map(k => LUCK[k])), V = VISIT[land], N = V.filter(k => !d.was.includes(k)), guest = pick(N.length ? N : V), rest = mix(LUCK.filter(k => !luck.includes(k)));
+    if (s.day < 6 || Core.season() === 3) { const at = luck.indexOf('rain'), dry = rest.filter(k => k !== 'rain'); if (at >= 0) luck[at] = dry.shift(); rest.splice(0, 9, ...dry); }   // 첫 닷새는 맑고(weather.js) 겨울에는 눈이 온다. 마을과 다르게 물가에만 비가 오지 않게
     const three = [[own[i], luck[0]], [], [own[1 - i], luck[1]]];   /* 가운데는 그곳만의 놀이(scenic.js)라 비워 둔다 */ d.was = [own[i], guest, ...luck]; Core.save(); return [...three, [guest], [rest[0]]];   // 넷째, 다섯째 화면은 더 멀리 갔을 때
   }
   const plan = T => (L => Winter.frozen(T.land) ? Winter.quiet(L) : L)((T.way = T.way || today(T))[T.n % 5]);
@@ -23,6 +24,7 @@ const Wander = (() => {
     const on = Z.way = {}, far = M.path.length - 1, put = (k, at, more) => { if (!at) return null; const o = { k, x: at[0], y: at[1], p: R() * 9, ...more }; Z.o.push(o); return o; };
     const spot = (lo, hi) => { for (let i = 0; i < 160; i++) { if (i === 80) { lo = .04; hi = .85; } const t = (lo + R() * (hi - lo)) * far, [x0, y] = Walk.along(M, t), x = x0 + (R() * 2 - 1) * .7 * M.path[Math.round(t)][2]; if (x > v.l && x < v.r && y < v.b - .02 && !Walk.wet(M, x, y) && !Z.o.some(o => Math.hypot(o.x - x, (o.y - y) * K) < .08)) return [x, y]; } return null; };
     const swim = (k, more) => { const a = Walk.inWater(M, v); return a && put(k, a, { Q: a[2], tx: a[0], ty: a[1], still: .4, face: 1, ...more }); }, l = Land.of(T.land);
+    if (Weather.rain()) on.rain = 1;   // 달력에 비가 온다고 한 날은 물가에도 온다
     for (const e of plan(T)) {
       if (e === 'frog') put('frog', spot(.12, .3), { left: 3, j: 0 });
       if (e === 'sparrow') { const a = spot(.25, .6); if (a) for (let i = 0; i < 7; i++) put('bird', [a[0] + (i % 4 - 1.5) * .09 + (i / 4 | 0) * .045 + R() * .015, a[1] + (i / 4 | 0) * .032 + R() * .008], { face: R() < .5 ? 1 : -1, flock: 1 }); }

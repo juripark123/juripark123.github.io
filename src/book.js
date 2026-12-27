@@ -2,7 +2,7 @@
 const Book = (() => {
   const S = () => Core.S;
   function got(r) {                                               // 새 도장과 카드를 알린다
-    if (!r || !r.stamps) return; if (r.stamps.length) { S().newStamp = 1; Sound.good(); toast(`새 형질 도장 ${r.stamps.length}개 · ${r.coin}코인`); } for (const c of r.cards) cardGot(c); Home.ui();
+    if (!r || !r.stamps) return; if (r.stamps.length) { S().newStamp = 1; Sound.good(); toast(`새 형질 도장 ${r.stamps.length}개 · ${r.coin - r.cards.length * 100}코인`); } for (const c of r.cards) cardGot(c); Home.ui();
   }
   function cardGot(c) { Sound.big(); const g = S().cards[c.id].g, p = sheet(`새 카드 · ${c.name}`, [el('div', { class: 'tank pop' }, View.picture(Core.dress({ ...g }, { x: g.x }), 330, 230, { flare: 1 })), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, '+100'), c.decor ? Easy.loot(Easy.decor(c.decor, 56), Core.decorOf(c.decor).name, '+1', 1) : null)], { tap: 1, foot: [btn('좋아요', () => p.close(), 'wide')] }); }
   // 유전자 이름이 아니라 부르는 이름이거나, 다른 이름이 있는 형질. 근거: compare/블루림이름/결정.md

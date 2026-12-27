@@ -6,7 +6,7 @@ const hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul
 
 // g 그릴 곳, R 난수, after 어둠을 씌운 뒤에 그릴 불빛. 그림을 시작할 때마다 새로 정한다
 // PX 픽셀 스타일인가, UNIT 픽셀 한 칸 굵기에 맞춘 선 배율
-let g, R, after = null, PX = false, UNIT = 1;
+let g, R, after = null, PX = false, UNIT = 1, wet = false;
 const rr = (a, b) => a + R() * (b - a), pick = a => a[floor(R() * a.length)];
 const lit = f => { if (after) after.push(f); else f(); };
 
@@ -531,7 +531,7 @@ function pixelate(c, n, cut, sat = 1.3) {
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, Math.round(w)); c.height = max(1, Math.round(h)); return c; };
 const DRAW = { home, village, adopt, goods, lab, plants: () => goods(), canal, field1: () => field(1), field2: () => field(2), field3: () => field(3), field4: () => field(4), field5: () => field(5), lotus: () => field(3), nipa: () => field(5), falls: () => field(2), ruins: () => field(4), wash: () => field(1), mill: () => field(2), farm: () => field(3), peat: () => field(4), forest: () => field(2), marsh: () => field(4), lake: () => field(3), 'village-map': village, 'village-square': village }, INSIDE = { home: 1, adopt: 1, goods: 1, lab: 1, plants: 1 };
 // 그리는 동안만 공통 값을 바꾸고 끝나면 되돌린다
-function using(ctx, seed, o, f) { const old = [g, R, after, S, ph, se, vit, lan, PX, UNIT]; g = ctx; R = rng(seed); after = null; ph = o.phase ?? 1; se = o.season ?? 0; vit = o.vitality ?? 1; lan = o.lanterns ?? 0; S = SEASON[se] || SEASON[se = 0]; PX = o.style === 'px'; UNIT = o.unit || 1; g.save(); try { f(); } finally { g.restore(); [g, R, after, S, ph, se, vit, lan, PX, UNIT] = old; } }
+function using(ctx, seed, o, f) { const old = [g, R, after, S, ph, se, vit, lan, PX, UNIT, wet]; wet = !!o.rain; g = ctx; R = rng(seed); after = null; ph = o.phase ?? 1; se = o.season ?? 0; vit = o.vitality ?? 1; lan = o.lanterns ?? 0; S = SEASON[se] || SEASON[se = 0]; PX = o.style === 'px'; UNIT = o.unit || 1; g.save(); try { f(); } finally { g.restore(); [g, R, after, S, ph, se, vit, lan, PX, UNIT, wet] = old; } }
 
 // Google Flow 그림. 장면마다 flow/wc-이름.webp와 flow/px-이름.webp가 있고 구도가 같을 때만 여기에 적는다. 자리는 모두 화면에 대한 비율이다.
 // spots 누를 자리, lamps 코드로 매다는 등, glows 밤에 빛날 곳 [x, y, 반지름, 색], views 창밖이 보이는 유리, panes 밤에 불이 켜질 창, moon 달 자리, extra 겹쳐 그릴 것
@@ -618,6 +618,13 @@ function overlay(W, o, f) {
 }
 // 창밖의 저녁과 밤 빛. 유리 칸만 물들이고 창틀은 둔다. 어항은 창 앞에 있으므로 어항 너머의 칸은 옅게, 물속은 더 옅게 비친다
 function behindTank({ cols, rows, tank: [left, rim] }) { return cols.flatMap(([l, r]) => rows.filter(([, b]) => b > rim).map(([t, b]) => { const x = max(l, left + 12), y = max(t, rim + 8); return [x / 780, y / 1688, (r - x) / 780, (b - y) / 1688, .8]; })); }
+// 비 오는 날 유리에 흐르는 빗줄기. 어항 앞쪽에는 그리지 않는다
+function windowRain({ cols, rows, tank: [left, rim] }, W) {
+  const kx = W / 780, ky = HH / 1688; g.save(); g.beginPath();
+  for (const [l, r] of cols) for (const [t, b] of rows) { if (t < rim) g.rect(l * kx, t * ky, (r - l) * kx, (min(b, rim) - t) * ky); if (l < left && b > rim) g.rect(l * kx, max(t, rim) * ky, (min(r, left) - l) * kx, (b - max(t, rim)) * ky); }
+  g.clip(); g.strokeStyle = PX ? 'rgba(226,240,248,.8)' : 'rgba(244,250,253,.75)'; g.lineWidth = max(1, (PX ? 3 : 2.2) * kx); g.beginPath(); const x0 = cols[0][0], x1 = cols.at(-1)[1], y0 = rows[0][0], y1 = rows.at(-1)[1];
+  for (let i = 0; i < 90; i++) { const x = x0 + (i * 71.3 % (x1 - x0)), y = y0 + (i * 137.5 % (y1 - y0)); g.moveTo(x * kx, y * ky); g.lineTo((x - (PX ? 0 : 5)) * kx, (y + 20 + i % 3 * 7) * ky); } g.stroke(); g.restore();
+}
 function windowLight({ cols, rows, tank: [left, rim], water }, out, W) {
   const kx = W / 780, ky = HH / 1688, y0 = rows[0][0], y1 = rows.at(-1)[1], night = ph === 3, soft = PX ? 1 : 4;
   const part = (l, t, r, b, a) => { if (r <= l || b <= t) return; g.globalAlpha = a / soft; for (let i = 0; i < soft; i++) g.fillRect((l + i) * kx, (t + i) * ky, (r - l - i * 2) * kx, (b - t - i * 2) * ky); };
@@ -633,8 +640,8 @@ function flowArt(src, key, name, W, o) {
   put(); const tint = [null, null, '#fff3e4', '#eef2f9'][se]; if (tint) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = tint; g.fillRect(0, 0, W, HH); g.restore(); }
   // 저녁 하늘: 푸른 하늘 위쪽을 노을빛으로 덮는다
   if (ph === 2 && !INSIDE[name] && !f.fill) { const y = HH * (f.below ? .16 : .36); g.save(); g.fillStyle = lin(0, 0, 0, y, 'rgba(240,150,128,.68)', 'rgba(250,178,120,.5)', 'rgba(255,205,140,0)'); g.fillRect(0, 0, W, y); g.restore(); }
-  const out = [null, null, ['#ffc48c', '#f0a58c'], ['#56659f', '#6473a8']][ph]; if (out) for (const [x, y, w, h] of f.glass ? [] : f.views || []) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = lin(0, y * HH, 0, (y + h) * HH, ...out); g.fillRect(x * W, y * HH, w * W, h * HH); g.restore(); }
-  if (out && f.glass) windowLight(f.glass, out, W);
+  const out = [null, null, ['#ffc48c', '#f0a58c'], ['#56659f', '#6473a8']][ph] || (wet ? ['#b3c2cd', '#c8d2d3'] : null); if (out) for (const [x, y, w, h] of f.glass ? [] : f.views || []) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = lin(0, y * HH, 0, (y + h) * HH, ...out); g.fillRect(x * W, y * HH, w * W, h * HH); g.restore(); }
+  if (out && f.glass) windowLight(f.glass, out, W); if (wet && f.glass) windowRain(f.glass, W);
   if (f.moon && ph === 3) { const [mx, my] = [f.moon[0] * W, f.moon[1] * HH]; glow(mx, my, 100, '#9fb0ea', .4); lit(() => { const Q = rng(77); g.save(); g.fillStyle = '#fff6d8'; for (let i = 0; i < W / 6; i++) { g.globalAlpha = .25 + Q() * .6; g.beginPath(); g.arc(Q() * W, Q() * HH * (name === 'canal' ? .05 : .2), .5 + Q(), 0, TAU); g.fill(); } g.globalAlpha = .95; g.fillStyle = '#fff3cf'; g.beginPath(); g.arc(mx, my, name === 'canal' ? 12 : 19, 0, TAU); g.fill(); g.restore(); }); }
   // 불 켜진 창: 어둡게 하기 전 그림을 그 자리에 다시 놓고 노란빛을 더한다
   if (nightish()) for (const [x, y, w, h] of f.panes || []) { lit(() => { g.save(); g.beginPath(); g.rect(x * W, y * HH, w * W, h * HH); g.clip(); g.globalAlpha = ph === 3 ? .85 : .5; put(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = ph === 3 ? .62 : .42; g.fillStyle = '#d99a3c'; g.fillRect(x * W, y * HH, w * W, h * HH); g.restore(); }); glow((x + w / 2) * W, (y + h / 2) * HH, max(w * W, h * HH) * 1.7, '#ffb65c', ph === 3 ? .4 : .22); }

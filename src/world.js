@@ -3,7 +3,7 @@ const World = (() => {
   const S = () => Core.S, TAU = Math.PI * 2;
   let scene = null, walk = null, inside = null;
   const person = id => VILLAGERS.find(v => v.id === id) || { id, name: '', lines: [], season: [] };
-  const look = () => ({ phase: S().slot, season: Core.season(), vitality: Core.vitality(), lanterns: S().lanterns.filter(Boolean).length, style: View.style });
+  const look = () => ({ phase: S().slot, season: Core.season(), vitality: Core.vitality(), lanterns: S().lanterns.filter(Boolean).length, style: View.style, rain: Weather.rain() });
   // 배경을 화면에 맞춰 잘라 그린다. 마을은 mapdrop이 그린다
   function backdrop(name) {
     const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, px = View.style === 'px', w = Math.max(W, H * 390 / 844), h = w * 844 / 390, x = (W - w) / 2, y = (H - h) * (W > H * .72 && /^(goods|adopt|lab|tea|plants)/.test(name) ? .34 : .5);   // 넓적한 화면에서는 가게 사람의 얼굴이 보이게 위쪽을 남긴다
@@ -228,10 +228,9 @@ const World = (() => {
   }
   function newcomer() {
     const r = Core.gift(); if (!r) return; if (typeof r === 'string') return toast(r + '. 어항을 하나 비우거나 사고 나서 분양소로 오면 맞이할 수 있어요', 5000); Sound.good(); const was = r.f.name = r.f.name || Core.freshName();
-    const p = sheet('할머니가 맡긴 아이', [portrait('granny', S().fish.some(f => f.parents) ? '"새끼까지 잘 키웠구나. 이 아이도 부탁하마."' : '"두 아이를 잘 돌봤구나. 이 아이도 부탁하마."'), el('div', { class: 'tank pop' }, View.picture(r.f, 330, innerHeight < 640 ? 110 : 190)),
-      el('label', { class: 'field' }, '이름을 지어 주세요', el('input', { type: 'text', maxlength: 8, value: r.f.name, 'aria-label': '이름', oninput: e => { r.f.name = e.target.value.trim() || was; } })),
-      el('div', { class: 'fromher' }, Easy.chip('tail', Genes.traits(r.f).tail), r.tank ? Easy.loot('tank', '어항도 하나', '+1', 3) : null),
-      S().lanterns[0] ? null : el('div', { class: 'note goalbox side' }, pict('lantern'), Easy.vh('봄 등불'), el('div', {}, Easy.goalArt(0)))], { onclose: () => { const s = S(); Core.save(); s.cur = Math.max(0, s.fish.indexOf(r.f)); Arrive.play(r.f, () => { if (window.place !== 'room') { Home.enter(); room(); } Book.got(r.got); Truth.after('bag'); }); } }); BookArt.watch(p.box);   // 새 식구가 있는 집으로 간다
+    const p = sheet('할머니가 맡긴 아이', [portrait('granny', S().fish.some(f => f.parents) ? '"새끼까지 잘 키웠구나. 이 아이도 부탁하마."' : '"두 아이를 잘 돌봤구나. 이 아이도 부탁하마."'), el('div', { class: 'tank pop' }, View.picture(r.f, 330, innerHeight < 640 ? 110 : 160)),
+      el('label', { class: 'field' }, '이름을 지어 주세요', el('input', { type: 'text', maxlength: 8, value: r.f.name, 'aria-label': '이름', oninput: e => { r.f.name = e.target.value.trim() || was; const tag = p.box.querySelector('.tank .who b'); if (tag) tag.textContent = r.f.name; } })),
+      el('div', { class: 'fromher' }, Easy.chip('tail', Genes.traits(r.f).tail), r.tank ? Easy.loot('tank', '어항도 하나', '+1', 3) : null)], { foot: [btn('함께 살기', () => p.close(), 'wide')], onclose: () => { const s = S(); Core.save(); s.cur = Math.max(0, s.fish.indexOf(r.f)); Arrive.play(r.f, () => { if (window.place !== 'room') { Home.enter(); room(); } Book.got(r.got); Truth.after('bag'); }); } }); BookArt.watch(p.box);   // 새 식구가 있는 집으로 간다
   }
   function order() {
     const s = S(), o = s.order; if (!o || o.done) return sheet('떠돌이 상인의 주문', el('p', {}, o ? '오늘 주문을 마쳤어요. 고마워요.' : '오늘은 주문이 없어요.')); const L = s.fish.filter(f => !f.family && Core.fits(f, o));
