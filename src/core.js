@@ -467,7 +467,8 @@ const Core = (() => {
     { id: 'card2', after: 'card', ic: 'book', name: '품종 카드 30장 모으기', at: () => Object.keys(S.cards).length, n: 30 },
     { id: 'stamp2', after: 'stamp', ic: 'dna', name: '형질 도장 100개 찍기', at: () => stampCount(), n: 100 },
     { id: 'strain3', after: 'strain', ic: 'breed', name: '내 품종 세 가지 완성하기', at: () => ((S.strain || {}).done || []).length, n: 3 },
-    { id: 'marsh', from: 3, ic: 'plant', name: '옛 연못 손님 열둘 찍기', at: () => Object.keys((S.marsh || {}).pic || {}).filter(k => !/^x/.test(k)).length, n: 12 }];
+    { id: 'marsh', from: 3, ic: 'plant', name: '옛 연못 손님 열둘 찍기', at: () => Object.keys((S.marsh || {}).pic || {}).filter(k => !/^x/.test(k)).length, n: 12 },
+    { id: 'school', from: 4, ic: 'study', name: '교실에서 어항 열다섯 고치기', at: () => (S.school || {}).n || 0, n: 15 }];
   // 아직 이루지 못한 소원만 고를 수 있다. 하나를 이루면 그 자리에서 다음 소원을 고른다
   const wishOf = () => WISHES.find(w => w.id === S.wish), wishOn = () => { const w = wishOf(); return w && !S.wishDone.includes(w.id + year()) ? w : null; };
   const openWishes = () => WISHES.filter(w => w.at() < w.n && !(w.from > year()) && !(w.after && (x => x.at() < x.n)(WISHES.find(x => x.id === w.after))));

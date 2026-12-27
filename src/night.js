@@ -31,7 +31,7 @@ const Night = (() => {
     const goods = Stock.today(); if (goods) L.push([goods.pic(40), goods.short]);
     if (S().today.box) L.push([FeedUI.pic('pellet', 38), '배달 왔어요']);
     { const h = Helper.did(); if (h & 1) L.push([Helper.face(40), '먹이 줬어요']); if (h & 2 && (h === 2 || L.length < 1)) L.push([Helper.pic(38), '물이 맑아요']); }
-    { const m = Marsh.chip(); if (m) L.push(m); } if (b && !Birthday.done()) L.push([Easy.face(b, 40), '생일']); if (Market.on()) L.unshift([pict('boat'), '밤배 장터']); if (Warm.on()) L.unshift([pict('snow'), '추운 날']); if (Fair.on()) L.push([pict('lantern'), '축제']); if (Contest.isDay(s.day)) L.push([pict('show'), '베타 쇼']); if (Breeder.here()) L.unshift([Easy.face('breeder', 40), '브리더']); if (s.day % 7 === 0) L.push([pict('plant'), '장식 수레']);
+    { const m = Marsh.chip(); if (m) L.push(m); const c = School.chip(); if (c) L.unshift(c); } if (b && !Birthday.done()) L.push([Easy.face(b, 40), '생일']); if (Market.on()) L.unshift([pict('boat'), '밤배 장터']); if (Warm.on()) L.unshift([pict('snow'), '추운 날']); if (Fair.on()) L.push([pict('lantern'), '축제']); if (Contest.isDay(s.day)) L.push([pict('show'), '베타 쇼']); if (Breeder.here()) L.unshift([Easy.face('breeder', 40), '브리더']); if (s.day % 7 === 0) L.push([pict('plant'), '장식 수레']);
     if (n) L.push([pict('fry'), Core.nurseryStage ? Core.nurseryStage() : '새끼들']); if (w === 'rain' && Myth.rainy()) L.unshift([BookArt.stamp('myth:drop', !((s.myth || {}).met || {}).drop, '비 오는 날에만 만나는 아이', 60, 45), '비 손님']); if (w) L.push([pict(w), w === 'rain' ? '교배 반값' : '눈']);
     L.push([Daily.icon(k.id === 'item' ? Daily.item() : k.id, 34), { betta: '물가의 베타', coin: '동전', dig: '묻힌 것', item: '재료', life: '풀숲 친구' }[k.id]]);
     // 자리가 남으면 사흘 안에 올 일을 흐리게 미리 보여 준다

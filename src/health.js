@@ -105,8 +105,8 @@ const Health = (() => {
 
   // 그림에 넘기는 값. 건강하면 null. 나아 갈수록 옅어진다
   const memo = new WeakMap();                                     // 매 프레임 부르므로 상태가 바뀔 때만 새로 만든다
-  function look(f) { const w = typeof Warm !== 'undefined' && Warm.look(f); if (w) return w; if (!sick(f)) return X().look(f); const key = sig(f), m = memo.get(f); if (m && m.key === key) return m.o; const k = of(f.ill.id), p = f.ill.phase === 'care' ? .25 + .55 * f.ill.left / k.days : 1, o = { white: 0, gold: 0, ragged: 0, belly: 0, dark: 0, clamp: 0, slow: 0, low: 0, top: 0, tilt: 0, rub: 0, needle: 0 }; for (const x in k.look) o[x] = k.look[x] * p; memo.set(f, { key, o }); return o; }
-  const sig = f => sick(f) ? f.ill.id + (f.ill.phase === 'care' ? f.ill.left : 'x') : X().level(f) || '';
+  function look(f) { if (f.sore) return f.sore; const w = typeof Warm !== 'undefined' && Warm.look(f); if (w) return w; if (!sick(f)) return X().look(f); const key = sig(f), m = memo.get(f); if (m && m.key === key) return m.o; const k = of(f.ill.id), p = f.ill.phase === 'care' ? .25 + .55 * f.ill.left / k.days : 1, o = { white: 0, gold: 0, ragged: 0, belly: 0, dark: 0, clamp: 0, slow: 0, low: 0, top: 0, tilt: 0, rub: 0, needle: 0 }; for (const x in k.look) o[x] = k.look[x] * p; memo.set(f, { key, o }); return o; }
+  const sig = f => f.sore ? 'sc' + f.soreKey : sick(f) ? f.ill.id + (f.ill.phase === 'care' ? f.ill.left : 'x') : X().level(f) || '';
 
   return { risks, risk, whyText, RATE, GOODS, diff, H, of, sick, patient, on, set, morning, fall, chance, weights, observe: look4, canGuess, guess, choices, treat, buy, look, sig, gut, set rnd(r) { R = r; } };
 })();
