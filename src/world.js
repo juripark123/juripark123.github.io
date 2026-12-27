@@ -65,7 +65,7 @@ const World = (() => {
   const paint = ui; ui = r => { paint(r); if (['room', 'village'].includes(window.place)) { Easy.oneDot($('#app')); } else if (window.place === 'shop') $('#ui').querySelectorAll('.bar .dot').forEach(d => d.remove()); };
   // 배경 그림이 뒤늦게 도착하면 지금 보이는 장면만 다시 그린다
   function arrived(name, style) {
-    if (!scene || (scene.art || scene.name) !== name.replace(/2$/, '') || style !== View.style || !scene.c.isConnected) return;
+    if (!scene || (scene.art || scene.name) !== name.replace(/-ice$/, '').replace(/2$/, '') || style !== View.style || !scene.c.isConnected) return;
     if (window.place === 'trip') Trip.redraw(); else if (window.place === 'village') village(walk && walk.at); else if (['room', 'shop'].includes(window.place)) ui(true); Scenes.soft($('#scene'));
   }
   function leave() { walk = null; inside = null; $('#front')?.remove(); $('#scene').replaceChildren(); $('#stage').style.transition = ''; }

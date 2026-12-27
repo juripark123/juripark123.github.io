@@ -567,10 +567,12 @@ const FLOW = {
   'village-square': { spots: {}, fill: 1, when: () => innerHeight < innerWidth * 1.72, glows: [[.23, .25, 34], [.54, .24, 46], [.8, .28, 30], [.22, .54, 40], [.5, .56, 46], [.8, .54, 34], [.21, .82, 40, '#8fe0e0'], [.78, .81, 30]] } };
 // 물이 언 겨울 그림이 따로 있는 곳. 모두 art/flow/{wc,px}-lands-ice.webp 한 장에 이 차례로 나란히(한 칸 780 x 1688) 있고, 겨울에 갈 때만 읽어 그 칸만 떼어 둔다
 const ICED = ['wash', 'mill', 'lotus', 'forest', 'falls', 'ruins', 'lake'];
+// 나중에 그린 언 그림 [파일, 칸]. {wc,px}-{파일}-ice.webp
+const ICED2 = { farm: ['farm', 0], reed: ['farm', 1], maple: ['farm', 2], field1: ['field', 0], field2: ['field', 1], field3: ['field', 2], field4: ['field', 3], field5: ['field', 4] }, iced = n => ICED.includes(n) || !!ICED2[n];
 // 한 파일에 나란히 있는 풍경 [파일, 칸]. 게임 링크의 파일 수를 아끼려고 두 장에 셋씩 담았다
 const SIDE = { farm: ['farm', 0], reed: ['farm', 1], maple: ['farm', 2], peat: ['peat', 0], spring: ['peat', 1], warm: ['peat', 2] };
 const sideTile = (i, name) => { const c = document.createElement('canvas'); c.width = 780; c.height = 1688; c.getContext('2d').drawImage(i, SIDE[name][1] * 780, 0, 780, 1688, 0, 0, 780, 1688); return c; };
-const iceTile = (i, name) => { const c = document.createElement('canvas'); c.width = 780; c.height = 1688; c.getContext('2d').drawImage(i, ICED.indexOf(name.slice(0, -4)) * 780, 0, 780, 1688, 0, 0, 780, 1688); return c; };
+const iceTile = (i, name) => { const c = document.createElement('canvas'); c.width = 780; c.height = 1688; c.getContext('2d').drawImage(i, (ICED2[name.slice(0, -4)] ? ICED2[name.slice(0, -4)][1] : ICED.indexOf(name.slice(0, -4))) * 780, 0, 780, 1688, 0, 0, 780, 1688); return c; };
 // 그림이 오는 중이면 코드 그림을 대신 보이지 않고 비워 두었다가, 도착하면 부드럽게 나타낸다. 끝내 못 받은 그림(BAD)만 코드 그림이 나온다
 const BAD = {}, LATE = new Set();
 // 한 번 그려 두는 그림판. draw가 아직 안 온 그림을 만나면(api.miss가 늘면) 도착한 뒤 스스로 다시 그린다
@@ -588,7 +590,7 @@ const FIXED = { 'px-village': 'px-village-day' };   // 노란 낮 하늘을 푸�
 let CODE;
 function fit(name, art) { CODE ||= JSON.parse(JSON.stringify([SPOTS, GROUND])); Object.assign(SPOTS[name], CODE[0][name], art && FLOW[name].spots); if (GROUND[name]) GROUND[name] = art && FLOW[name].ground || CODE[1][name]; }
 // 그림 한 장 읽기. 이미 읽는 중이면 그것을 기다리고, 실패했으면 다음에 다시 시도한다
-const fetchArt = (style, name) => { const key = style + '-' + name; return WAIT[key] ||= new Promise(ok => { const i = new Image(); const ice = name.endsWith('-ice'); i.onload = () => { IMG[key] = ice ? iceTile(i, name) : SIDE[name] ? sideTile(i, name) : i; delete BAD[key]; ok(true); arrive(); if (api.onart) api.onart(name, style); }; i.onerror = () => { delete WAIT[key]; const again = BAD[key]; BAD[key] = 1; ok(false); arrive(); if (!again && api.onart) api.onart(name, style); }; i.src = `${BASE}flow/${ice ? style + '-lands-ice' : SIDE[name] ? style + '-' + SIDE[name][0] : FIXED[key] || key}.webp`; }); };
+const fetchArt = (style, name) => { const key = style + '-' + name; return WAIT[key] ||= new Promise(ok => { const i = new Image(); const ice = name.endsWith('-ice'); i.onload = () => { IMG[key] = ice ? iceTile(i, name) : SIDE[name] ? sideTile(i, name) : i; delete BAD[key]; ok(true); arrive(); if (api.onart) api.onart(name, style); }; i.onerror = () => { delete WAIT[key]; const again = BAD[key]; BAD[key] = 1; ok(false); arrive(); if (!again && api.onart) api.onart(name, style); }; i.src = `${BASE}flow/${ice ? style + '-' + (ICED2[name.slice(0, -4)] || ['lands'])[0] + '-ice' : SIDE[name] ? style + '-' + SIDE[name][0] : FIXED[key] || key}.webp`; }); };
 // load(스타일, 지금 장면)은 그 한 장이 준비되면 끝나고, 나머지는 집과 마을부터 뒤에서 읽는다. 장면을 안 적으면 집이다. 값 없이 부르면 모두 기다린다
 let turn = 0;
 async function load(style, now = 'home') {
@@ -671,7 +673,7 @@ function villageExtra() {
 function paint(ctx, name, w, h, o = {}) {
   const same = name.slice(0, -1); if (name.endsWith('2') && FLOW[same]) { ctx.save(); ctx.translate(w, 0); ctx.scale(-1, 1); paint(ctx, same, w, h, o); return ctx.restore(); }
   if (FLOW[name]?.always) o = { ...o, phase: 1 };
-  const px = o.style === 'px', W = name === 'village' ? VW : HW, st = px ? 'px' : 'wc', art = o.season === 3 && ICED.includes(name) && !BAD[`${st}-${name}-ice`] ? name + '-ice' : name, key = st + '-' + art, im = IMG[key]; if (!im && !BAD[key]) { fetchArt(st, art); api.miss++; fit(name, true); ctx.save(); ctx.fillStyle = INSIDE[name] ? '#e9dcc4' : px ? '#cfe0cf' : '#e9ecd9'; ctx.fillRect(0, 0, w, h); ctx.restore(); return; } fit(name, im);
+  const px = o.style === 'px', W = name === 'village' ? VW : HW, st = px ? 'px' : 'wc', art = o.season === 3 && iced(name) && !BAD[`${st}-${name}-ice`] ? name + '-ice' : name, key = st + '-' + art, im = IMG[key]; if (!im && !BAD[key]) { fetchArt(st, art); api.miss++; fit(name, true); ctx.save(); ctx.fillStyle = INSIDE[name] ? '#e9dcc4' : px ? '#cfe0cf' : '#e9ecd9'; ctx.fillRect(0, 0, w, h); ctx.restore(); return; } fit(name, im);
   const all = c => using(c, hash(name), o, () => { after = [];
     if (im) flowArt(im, key, name, W, o); else DRAW[name]();
     grade(W, HH, INSIDE[name]); if (!px && !im) paper(W, HH); });
@@ -716,6 +718,6 @@ const GROUND = { village: .764 };
    SPOTS와 GROUND는 paint를 부를 때 그 그림에 맞게 바뀌므로, paint 뒤에 읽는다 */
 // 마을 말고 다른 지도 그림도 같은 계절 빛깔로. 봄이면 그대로 돌려준다
 const inSeason = (im, key, season) => { const o = se; se = season; try { return recolor(im, key, 'across', { below: 1 }); } finally { se = o; } };
-const api = { miss: 0, inSeason, late, arrive, soft: fadeIn, iced: n => ICED.includes(n.replace(/2$/, '')), paint, decor, item, critter, person, load, SPOTS, GROUND, FLOW, SCENES: Object.keys(DRAW), DECOR: Object.keys(Dc), ITEMS: Object.keys(It), PEOPLE: Object.keys(FOLK), WIDE: { village: 2.4 } };
+const api = { miss: 0, inSeason, late, arrive, soft: fadeIn, iced: n => iced(n) || iced(n.replace(/2$/, '')), paint, decor, item, critter, person, load, SPOTS, GROUND, FLOW, SCENES: Object.keys(DRAW), DECOR: Object.keys(Dc), ITEMS: Object.keys(It), PEOPLE: Object.keys(FOLK), WIDE: { village: 2.4 } };
 return api;
 })();
