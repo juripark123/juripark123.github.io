@@ -106,7 +106,7 @@ const Easy = (() => {
   }
   const GIFT = new Map(), KIDS = 8, TRY = 40;
   function gifts(a, b) {
-    const s = S(), no = { L: [], v: 0, c: 0 }; if (!a || !b || a.family || b.family) return no;
+    const s = S(), no = { L: [], v: 0, c: 0 }; if (!a || !b || a.family || b.family || Genes.apart(a, b)) return no;   // 새끼가 안 생기는 짝(먼 야생 종)은 셀 것이 없다
     const mark = [s.day, Core.stampCount(), Object.keys(s.cards).length, Object.values(s.study).join()].join('|'), key = a.id + '+' + b.id; if (GIFT.mark !== mark) { GIFT.clear(); GIFT.mark = mark; } if (GIFT.has(key)) return GIFT.get(key);
     const P = Core.predict(a, b), seen = {}, add = (m, k) => m[k] = (m[k] || 0) + 1, card = Core.cardsFrom(a, b)[0];
     for (let i = 0; i < TRY; i++) {
