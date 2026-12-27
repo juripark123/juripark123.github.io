@@ -22,6 +22,7 @@ const Idle = (() => {
     play:   { base: 10, slot: [1, 1.1, 1.1, .3] },                                                       // 꾸민 장식에서 놀기. 하는 일은 장식마다 다르다 (TOYS)
     snug:   { base: 0, calm: 1.3, slot: [.8, 1, 1.3, 1.3] },                                            // 좋아하는 장식 곁에서 편히 쉬기. 지치면 더 자주
     rub:    { base: 0, slot: [1, 1, 1, 1] },                                                            // 아플 때만: 장식이나 바닥에 살짝 스치기
+    habit:  { base: 0, slot: [1, 1, 1, .4] },                                                           // 오래 함께 살면 생기는 그 아이만의 버릇 (long.js)
     dance:  { base: 0, slot: [1, 1, 1, .3] },                                                           // 친해지면(30부터) 물결 춤
   };
   const C = { x: 0, y: 0, pull: .3, stop: 24, face: 0, front: false };                                 // 매번 새로 만들지 않고 돌려쓴다
@@ -256,18 +257,21 @@ const Idle = (() => {
       begin(st, m, a) { const b = st.limits(), it = spots(st, ['hide', 'look']), s = m.x < st.W / 2 ? 1 : -1; a.y = it ? clamp(it.y, b.t, b.b) : ground(st) - st.h * .1; a.x = it ? clamp(it.x - s * 50, b.l, b.r) : m.x; a.f = s; a.to = clamp(a.x + s * st.w * .3, b.l, b.r); a.go = 0; },
       step(st, m, a) { C.y = a.y; if (!a.go) { C.x = a.x; C.pull = .6; if (reach(m) < 22 || a.t > 8) a.go = a.t; return; } const e = a.t - a.go; C.x = a.to; C.face = a.f; C.pull = .7; a.roll = .24 * bump(e, .1, 1.3) * a.f; if (e > .5 && !a.dust) { a.dust = 1; puff(st, m.x, m.y + 60 * st.scaleOf(), 2, 2); } return e > 1.7; },
     },
+    habit: { begin(st, m, a) { Long.begin(st, m, a); }, step(st, m, a) { return Long.step(KIT, st, m, a); } },
     dance: { begin(st, m, a) { const b = st.limits(); a.x = clamp(m.x, b.l + 20, b.r - 20); a.y = clamp(m.y, b.t + 40, b.b - 40); a.r = Math.min(st.w * .2, (b.r - b.l) / 2); }, step(st, m, a) { const q = a.t * 1.5; C.x = a.x + Math.sin(q) * a.r; C.y = a.y + Math.sin(q * 2) * st.h * .05; C.pull = .9; C.stop = 4; a.fan = .8 * Math.min(1, a.t) * (1 - ease((a.t - 7) / 1)); a.pace = 1.4; return a.t > 8.2; } },
   };
   function doze(m, a, e, dt) { C.y += Math.sin(e * 1.1) * 2.5; const q = Math.min(1, dt * 1.6); m.x += (C.x - m.x) * q; m.y += (C.y - m.y) * q; m.vx *= 1 - q; m.vy *= 1 - q;   // 잎에 살며시 내려앉는다
     C.pull = .2; C.stop = 2; C.face = m.face; a.lean = .05 + Math.sin(e * 1.1) * .025; a.pace = .32; a.gape = .16 * Math.max(0, Math.sin(e * 1.1)); }
 
+  const KIT = { C, clamp, ease, bump, reach, lips };
   const LIVELY = /dart|parade|dance|bubble|beg|nest|explore|play/;                                            // 아프면 덜 하는 일
   function choose(st) {
+    if (Long.due(st)) return 'habit';
     const h = st.me.ill, weak = h ? Math.max(of(h, 'slow'), of(h, 'low'), of(h, 'tilt'), of(h, 'top') * .6) : 0;
     const f = st.f, slot = slotOf(), last = st.me.lastAct, love = f.love || 0; let sum = 0; const list = [], fun = st.stageOf >= 3 && toys(st).length, cozy = fun && hasBed(st);
     for (const [k, w] of Object.entries(MIX)) {
       if (k === last || (k === 'nest' && (f.sex !== 'm' || wild(st))) || (k === 'nap' && st.rest) || (st.stageOf < 3 && /nest|parade|dance/.test(k))) continue;
-      let v = (k === 'dance' ? (love >= 30 ? .8 : 0) : w.base) * (w[f.temper] || 1) * w.slot[slot]; if (k === 'peek' && love >= 10) v *= 1.8; if (k === 'play' && !fun) v = 0; if (fun && /explore|hide/.test(k)) v *= .3; if (k === 'nap' && !cozy) v *= .4; if (weak) v *= LIVELY.test(k) ? (1 - weak) ** 2 : /hover|nap/.test(k) ? 1 + weak * 2 : 1; if (k === 'rub') v = 5 * of(h, 'rub'); if (k === 'snug') v = st.stageOf >= 3 && dear(st).length ? (3 + 6 * of(h, 'hush')) * (w[f.temper] || 1) * w.slot[slot] : 0; if (!(v > 0)) continue; if (h && h.hush) { if (k === 'hide') v += 6 * h.hush; if (/nest|parade|dance|dart|bubble/.test(k)) v *= 1 - h.hush; } if (v > 0) { list.push([k, v]); sum += v; }
+      let v = (k === 'dance' ? (love >= 30 ? .8 : 0) : w.base) * (w[f.temper] || 1) * w.slot[slot]; if (k === 'peek' && love >= 10) v *= 1.8; if (k === 'play' && !fun) v = 0; if (fun && /explore|hide/.test(k)) v *= .3; if (k === 'nap' && !cozy) v *= .4; if (weak) v *= LIVELY.test(k) ? (1 - weak) ** 2 : /hover|nap/.test(k) ? 1 + weak * 2 : 1; if (k === 'rub') v = 5 * of(h, 'rub'); if (k === 'habit') v = Long.want(st, f) * w.slot[slot]; if (k === 'snug') v = st.stageOf >= 3 && dear(st).length ? (3 + 6 * of(h, 'hush')) * (w[f.temper] || 1) * w.slot[slot] : 0; if (!(v > 0)) continue; if (h && h.hush) { if (k === 'hide') v += 6 * h.hush; if (/nest|parade|dance|dart|bubble/.test(k)) v *= 1 - h.hush; } if (v > 0) { list.push([k, v]); sum += v; }
     }
     let r = Math.random() * sum; for (const [k, v] of list) if ((r -= v) <= 0) return k; return 'hover';
   }

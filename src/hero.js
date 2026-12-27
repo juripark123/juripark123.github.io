@@ -44,9 +44,12 @@ const Hero = (() => {
     hand: [264, 640, 49, 86, 1009, 437],
     fist: [429, 640, 57, 67, 218, 304],
     pack: [225, 0, 206, 225, 132, 231] };
-  // 앉기, 집에서 하는 일, 뜰채질, 만세, 손 흔들기의 몸: 물건을 든 손, 소매, 옷까지 한 장으로 그린 Flow 그림(art/hero/{wc,px}-poses.webp). 머리만 부품을 얹는다. -zone은 색을 바꿀 자리(빨강 값 = 번호 x 20)
-  // [그림에서 x, y, 너비, 높이, 턱 끝에서 왼쪽 끝까지, 땅에서 위쪽 끝까지, 땅에서 턱 끝까지, 놓는 너비, 높이]. 합치기/코드그림바꾸기/poses.py가 만든 표
-  const BODY = {"wc":{"size":[1220,1744],"joy":[0,0,410,620,-226.1,-618.8,-464.4,410.0,620.0],"lift":[413,0,331,565,-127.0,-563.5,-465.1,331.0,565.0],"wipe":[747,0,331,529,-125.0,-528.0,-472.0,331.0,529.0],"wave":[0,623,285,508,-126.4,-506.8,-465.1,285.0,508.0],"hello":[288,623,280,472,-119.6,-470.6,-440.1,280.0,472.0],"sip":[571,623,273,464,-113.8,-462.8,-424.4,273.0,464.0],"tea":[847,623,266,448,-128.7,-447.2,-440.1,266.0,448.0],"sit":[0,1134,272,444,-119.6,-442.6,-434.2,272.0,444.0],"dip":[275,1134,378,440,-175.5,-438.2,-410.0,378.0,440.0],"read":[656,1134,281,427,-134.6,-425.8,-403.0,281.0,427.0],"note":[940,1134,268,418,-128.7,-416.6,-394.6,268.0,418.0],"dipS":[0,1581,133,163,-128.0,-424.1,-410.0,133.0,163.0],"waveS":[136,1581,135,157,-88.8,-456.9,-465.1,135.0,157.0],"joyS":[274,1581,122,157,-72.4,-456.2,-464.4,122.0,157.0],"liftS":[399,1581,137,157,-88.1,-456.9,-465.1,137.0,157.0],"wipeS":[539,1581,138,154,-91.5,-464.4,-472.0,138.0,154.0],"sipF":[680,1581,126,136,-24.7,-462.2,-424.4,126.0,136.0],"noteH":[812,1584,100,67,-68.7,-294.6,-394.6,100.0,67.0]},"px":{"size":[306,506],"joy":[0,0,103,155,-226.1,-618.8,-464.4,412.0,620.0],"lift":[106,0,83,141,-127.0,-563.5,-465.1,332.0,564.0],"wipe":[192,0,83,132,-125.0,-528.0,-472.0,332.0,528.0],"wave":[0,158,71,127,-126.4,-506.8,-465.1,284.0,508.0],"hello":[74,158,70,118,-119.6,-470.6,-440.1,280.0,472.0],"sip":[147,158,68,116,-113.8,-462.8,-424.4,272.0,464.0],"tea":[218,158,66,112,-128.7,-447.2,-440.1,264.0,448.0],"sit":[0,288,68,111,-119.6,-442.6,-434.2,272.0,444.0],"dip":[71,288,94,110,-175.5,-438.2,-410.0,376.0,440.0],"read":[168,288,70,107,-134.6,-425.8,-403.0,280.0,428.0],"note":[0,402,67,104,-128.7,-416.6,-394.6,268.0,416.0],"dipS":[70,402,33,41,-128.0,-424.1,-410.0,132.0,164.0],"waveS":[106,402,34,39,-88.8,-456.9,-465.1,136.0,156.0],"joyS":[143,402,31,39,-72.4,-456.2,-464.4,124.0,156.0],"liftS":[177,402,34,39,-88.1,-456.9,-465.1,136.0,156.0],"wipeS":[214,402,34,38,-91.5,-464.4,-472.0,136.0,152.0],"sipF":[251,402,32,34,-24.7,-462.2,-424.4,128.0,136.0],"noteH":[204,470,24,16,-68.7,-292.6,-394.6,96.0,64.0]}};
+  // 앉기, 집에서 하는 일, 뜰채질, 만세, 손 흔들기의 팔(N 가까운 쪽, F 먼 쪽), 물건 위로 나오는 손가락(T), 손에 든 것(P), 앉은 다리(leg). Flow 그림에서 떼어 낸 것(art/hero/{wc,px}-poses.webp). 머리와 몸통은 언제나 부품이다. -zone은 색을 바꿀 자리(빨강 값 = 번호 x 20)
+  // [그림에서 x, y, 너비, 높이, 원래 몸 그림에서의 왼쪽, 위, 너비, 높이]. 합치기/팔만움직이게/cut.py가 만든 표
+  const BODY = {"wc":{"size":[1100,1039],"sitN":[180,335,156,217,9,33,156,217],"readN":[152,564,154,169,0,29,154,169],"noteN":[467,564,159,165,0,25,159,165],"teaN":[273,772,165,151,0,32,165,151],"sipN":[630,564,151,160,9,21,151,160],"helloN":[0,564,148,204,0,56,148,204],"waveN":[531,0,71,253,0,55,71,253],"wipeN":[456,0,71,257,0,73,71,257],"joyN":[780,0,163,243,0,0,163,243],"liftN":[310,564,153,168,0,114,153,168],"dipN":[435,335,144,209,41,16,144,209],"sitF":[850,335,130,208,111,29,130,208],"noteF":[638,772,122,144,103,27,122,144],"sipF":[170,772,99,154,115,10,99,154],"helloF":[785,564,165,159,111,0,165,159],"waveF":[0,772,166,158,119,1,166,158],"wipeF":[442,772,192,145,119,16,192,145],"joyF":[0,335,176,225,233,0,176,225],"liftF":[764,772,102,137,121,112,102,137],"dipF":[340,335,91,217,139,31,91,217],"readT":[527,934,34,40,226,132,34,40],"teaT":[498,934,25,57,177,92,25,57],"legN":[270,0,182,262,20,186,182,262],"legF":[606,0,170,251,96,179,170,251],"wipeT":[61,934,49,87,262,17,49,87],"liftT":[450,934,44,60,179,131,44,60],"dipT":[565,934,41,28,186,221,41,28],"readP":[870,772,179,123,102,89,179,123],"noteP":[274,934,172,61,73,154,172,61],"teaP":[114,934,86,78,126,68,86,78],"sipP":[204,934,66,71,122,2,66,71],"wipeP":[0,934,57,105,274,0,57,105],"liftP":[0,0,266,331,65,0,266,331],"dipP":[583,335,263,209,115,183,263,209]},"px":{"size":[276,262],"sitN":[70,85,38,53,12,36,152,212],"readN":[39,142,38,42,0,28,152,168],"noteN":[79,142,39,41,0,24,156,164],"teaN":[67,195,41,37,0,32,164,148],"sipN":[0,195,38,39,8,24,152,156],"helloN":[0,142,37,51,0,56,148,204],"waveN":[115,0,18,63,0,56,72,252],"wipeN":[135,0,17,63,0,76,68,252],"joyN":[198,0,41,60,0,0,164,240],"liftN":[120,142,38,41,0,116,152,164],"dipN":[110,85,36,52,40,16,144,208],"sitF":[148,85,32,52,112,28,128,208],"noteF":[110,195,30,35,104,28,120,140],"sipF":[40,195,25,38,116,12,100,152],"helloF":[160,142,41,40,112,0,164,160],"waveF":[203,142,41,40,120,0,164,160],"wipeF":[142,195,47,35,120,20,188,140],"joyF":[0,85,44,55,232,4,176,220],"liftF":[191,195,26,34,120,112,104,136],"dipF":[46,85,22,54,140,32,88,216],"readT":[135,236,8,9,228,136,32,36],"teaT":[128,236,5,13,180,96,20,52],"legN":[68,0,45,65,20,188,180,260],"legF":[154,0,42,62,96,180,168,248],"wipeT":[17,236,11,21,264,20,44,84],"liftT":[71,236,11,15,180,132,44,60],"dipT":[145,236,10,7,184,220,40,28],"readP":[219,195,44,30,104,92,176,120],"noteP":[84,236,42,15,76,156,168,60],"teaP":[30,236,21,19,128,68,84,76],"sipP":[53,236,16,17,124,4,64,68],"wipeP":[0,236,15,26,272,0,60,104],"liftP":[0,0,66,83,68,0,264,332],"dipP":[182,85,65,52,116,184,260,208]}};
+  // 떼어 내기 전 몸 그림에서의 마디 자리: 가까운 쪽 [어깨, 팔꿈치, 손목, 손끝 쪽], 먼 쪽 [어깨, 팔꿈치, 손목, 손끝 쪽]
+  const JOINT = {"sit":[[40,58],[38,138],[88,186],[140,225],[158,55],[180,128],[196,178],[222,222]],"read":[[38,60],[26,142],[74,166],[135,166],[156,50],[182,134],[190,144],[212,152]],"note":[[32,60],[28,140],[74,164],[130,168],[148,55],[172,125],[182,150],[205,158]],"tea":[[34,65],[30,142],[84,134],[135,112],[160,60],[190,188],[185,160],[187,130]],"sip":[[36,85],[50,165],[100,112],[138,48],[160,75],[186,152],[190,110],[196,45]],"hello":[[28,85],[30,165],[74,210],[125,232],[152,72],[196,145],[232,92],[240,40]],"wave":[[32,85],[28,160],[44,238],[52,285],[162,75],[204,145],[236,90],[248,45]],"wipe":[[30,105],[30,180],[44,258],[52,305],[164,95],[214,140],[266,95],[290,45]],"joy":[[142,190],[100,145],[66,98],[38,45],[268,185],[318,140],[346,96],[372,45]],"lift":[[34,145],[24,232],[82,248],[128,254],[168,140],[192,232],[194,198],[202,155]],"dip":[[74,50],[88,130],[126,172],[160,202],[184,55],[192,125],[196,178],[208,225]]};
+  const LEG = { legN: [[40, 222], [136, 246], [128, 397], [180, 445]], legF: [[100, 215], [208, 240], [200, 380], [252, 428]] };
   const WIGS = ["bob", "short", "curl", "tail", "braid", "long", "part", "block", "crew"], boy = look => look.who === 'boy', wig = look => look.cut === 'none' ? null : WIGS.includes(look.cut) ? look.cut : boy(look) ? 'part' : 'bob';
   const SWAY = { bob: 1.6, short: .6, curl: 1, tail: 2.6, braid: 2.6, long: 2.6, part: .6, block: .8, crew: 0 };
   const TW = 640, TH = 1256, TALL = 632, GROUND = 706, CX = 275, D = Math.PI / 180, TAU = Math.PI * 2;
@@ -62,8 +65,10 @@ const Hero = (() => {
     if (n === 'sleeve') return 'shirt'; if (n === 'hips') return 'pants'; if (n === 'legF' || n === 'legN') return y > 622 ? 'boots' : 'pants'; if (n === 'pack') return 'pack'; if (/^[eb][01]$|^eye/.test(n)) return r > 150 && r - b > 40 ? 'skin' : null; return null;
   }
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-  function dye(im, look) {
+  const ARM = { wc: { sleeve: [1.02, 1, .97], hand: [.985, .975, .965], fist: [.985, .975, .965] }, px: { sleeve: [1.04, 1.01, .92], hand: [1, .96, .89], fist: [1, .96, .89] } };   // 부품 소매와 손의 색을 떼어 낸 팔에 맞춘다
+  function dye(im, look, style) {
     const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+    for (const n in ARM[style]) { const a = ART[n], d = g.getImageData(a[0], a[1], a[2], a[3]), p = d.data, t = ARM[style][n]; for (let i = 0; i < p.length; i += 4) for (let k = 0; k < 3; k++) p[i + k] *= t[k]; g.putImageData(d, a[0], a[1]); }
     if (!Object.keys(BASE).some(k => look[k])) return c;
     const deep = look.skin && rgb(look.skin).reduce((x, v) => x + v) < 330, FACE = ['bare', 'bareB', 'eye0', 'eye1', 'e0', 'e1', 'b0', 'b1', 'shut', 'glad', 'mouth'];   // 짙은 피부에서는 눈, 코, 입의 선을 더 또렷하게
     for (const [n, a] of Object.entries(ART)) { if (WIGS.includes(n) && n !== wig(look)) continue; const d = g.getImageData(a[0], a[1], a[2], a[3]), p = d.data; for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const z = zone(n, p[i], p[i + 1], p[i + 2], a[5] + (i / 4 / a[2] | 0), a[4] + i / 4 % a[2]); if (deep && FACE.includes(n)) { const m = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11); if (m < 128) { const k = n === 'mouth' && p[i] > p[i + 1] * 1.7 ? 1.12 : .3; p[i] *= k; p[i + 1] *= k; p[i + 2] *= k; if (k < 1) continue; } else if (z !== 'skin' && Math.min(p[i], p[i + 1], p[i + 2]) > 165) { p[i] = p[i + 1] = 255; p[i + 2] = 250; } } if (!z || !look[z]) continue; const t = rgb(look[z]), b = BASE[z], lum = c => c[0] * .3 + c[1] * .59 + c[2] * .11, l = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / lum(b);
@@ -82,9 +87,9 @@ const Hero = (() => {
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, `#version 300 es
 in vec4 p; in float l; uniform vec4 v; out vec2 uv; out float sh; void main(){ uv = p.zw / vec2(${TW}., ${TH}.); sh = l; vec2 q = (p.xy - v.xy) / v.zw * 2. - 1.; gl_Position = vec4(q.x, -q.y, 0, 1); }`));
     gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#version 300 es
-precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform float px, keep; uniform sampler2D zone; out vec4 o; void main(){ if (keep > .5) { float n = texture(zone, uv).r * 255.; if (keep < 1.5 ? n > 3.5 || textureLod(t, uv, 0.).a < .3 : n < 90.) discard; } vec4 c = texture(t, uv); if (px > .5) { if (c.a < .5) discard; c = vec4(c.rgb / c.a, 1.); } o = vec4(c.rgb * sh, c.a); }`));
+precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform float px; out vec4 o; void main(){ vec4 c = texture(t, uv); if (px > .5) { if (c.a < .5) discard; c = vec4(c.rgb / c.a, 1.); } o = vec4(c.rgb * sh, c.a); }`));
     gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; dead = true; return false; }
-    gl.useProgram(prog); vb = gl.createBuffer(); ib = gl.createBuffer(); uni = { v: gl.getUniformLocation(prog, 'v'), px: gl.getUniformLocation(prog, 'px'), keep: gl.getUniformLocation(prog, 'keep') }; gl.uniform1i(gl.getUniformLocation(prog, 'zone'), 1); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.useProgram(prog); vb = gl.createBuffer(); ib = gl.createBuffer(); uni = { v: gl.getUniformLocation(prog, 'v'), px: gl.getUniformLocation(prog, 'px') }; gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     const p = gl.getAttribLocation(prog, 'p'), l = gl.getAttribLocation(prog, 'l'); gl.enableVertexAttribArray(p); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(p, 4, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(l, 1, gl.FLOAT, false, 20, 16); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true;
   }
   const TONE = { 3: [.93, .99, 1.06], 5: [.9, .97, 1.03], 6: [.99, 1.08, 1.18] };   // 픽셀 몸 그림의 조끼, 바지, 신발을 걷는 몸의 색에 맞춘다
@@ -95,44 +100,42 @@ precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform f
     for (let i = 0; i < p.length; i += 4) { const n = Math.round(z[i] / 20), e = tone && p[i + 3] && tone[n]; if (e) for (let k = 0; k < 3; k++) p[i + k] *= e[k]; const q = p[i + 3] && C[n]; if (!q) continue; const l = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / q.l; for (let k = 0; k < 3; k++) { const v = l < 1 ? q.t[k] * l : q.t[k] + (255 - q.t[k]) * Math.min(.6, (l - 1) * .55), o = Math.min(255, p[i + k] * q.t[k] / q.b[k]); p[i + k] = v * .75 + o * .25; } }
     g.putImageData(d, 0, 0); return g.canvas;
   }
-  // 몸 그림의 자리 번호를 그대로 올린 그림. 손에 든 것만, 다리만 그릴 때 셰이더가 본다(keep)
-  function zones(style) {
-    const k = 'zone' + style; if (!sheets.has(k)) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, bodies[style].zone); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_MIN_FILTER, style === 'px' ? gl.NEAREST : gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); sheets.set(k, t); }
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sheets.get(k)); gl.activeTexture(gl.TEXTURE0);
-  }
   function sheet(style, look, body) {
     const k = (body ? 'body' : '') + style + JSON.stringify(look); if (sheets.has(k)) return sheets.get(k); const im = pics[style] && pics[style].im, own = body && bodies[style]; if (!im) { load(style).catch(() => {}); return null; } if (body && !(own && own.n > 1)) return null;
     if (sheets.size > 8) { const [o, t] = sheets.entries().next().value; gl.deleteTexture(t); sheets.delete(o); }
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, own ? dyeBody(own, look, style === 'px' && TONE) : dye(im, look)); gl.generateMipmap(gl.TEXTURE_2D);
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, own ? dyeBody(own, look, style === 'px' && TONE) : dye(im, look, style)); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, style === 'px' ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, style === 'px' ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR); sheets.set(k, t); return t;
   }
 
   // ---------- 자세 ----------
   // sh 어깨, el 팔꿈치, wr 손목: 앞으로 드는 쪽이 +. foot = [몸 가운데에서 앞으로, 땅에서 위로, 발끝 들기]
-  const REST = { dy: 0, dx: 0, lean: 0, breath: 0, head: 0, nod: 0, nsh: -4, nel: 10, nwr: 0, fsh: 6, fel: 12, fwr: 0, nfx: 0, nfy: 0, nfr: 0, ffx: 0, ffy: 0, ffr: 0, hip: 1, prof: 0, sway: 0, gaze: 0, grip: 0, hop: 0, squat: 0, over: 0, fore: 1, bag: 1, lit: 0, bend: 0, tilt: 0, ux: 0, uy: 0 };
+  const REST = { dy: 0, dx: 0, lean: 0, breath: 0, head: 0, nod: 0, nsh: -4, nel: 10, nwr: 0, fsh: 6, fel: 12, fwr: 0, nfx: 0, nfy: 0, nfr: 0, ffx: 0, ffy: 0, ffr: 0, hip: 1, prof: 0, sway: 0, gaze: 0, grip: 0, hop: 0, squat: 0, over: 0, fore: 1, bag: 1, lit: 0, bend: 0, tilt: 0, ux: 0, uy: 0, nu: 1, nf: 1, fu: 1, ff: 1, own: 0, sdx: 122, sdy: 4, seat: 0, tl: 0 };
   const KEYS = Object.keys(REST);
   // 시간표 [[초, {자세}]...]를 부드럽게 잇는다
   function track(list, t) { let i = 0; while (i < list.length - 1 && t >= list[i + 1][0]) i++; const a = list[i], b = list[Math.min(i + 1, list.length - 1)], k = b === a ? 1 : ease((t - a[0]) / (b[0] - a[0])), o = {}; for (const n of new Set([...Object.keys(a[1]), ...Object.keys(b[1])])) o[n] = mix(a[1][n] ?? REST[n], b[1][n] ?? REST[n], k); return o; }
   const SIT = { dy: 67, dx: -33, nfx: 76, ffx: 92, nfy: -9, ffy: -9, hip: .7, nsh: 16, nel: 30, fsh: 8, fel: 16, fwr: 26, lean: 2 };      // 의자에 앉은 자세
-  // 몸 그림(BODY)마다, 뼈대가 그 그림과 똑같은 모양이 되는 자세. 동작이 바뀔 때 팔다리가 여기까지 움직인 뒤에 그림으로 바뀐다
-  // 새 몸 그림을 넣으면 합치기/몸으로이어지게/fit.mjs가 이 줄을 구해 준다. over는 먼 쪽 팔이 몸 앞(1), 얼굴 앞(2)에 오는지, fore는 소매의 어디부터 앞에 오는지
+  // 동작마다 몸통과 다리의 자세. 팔은 JOINT에서 셈한다(posed). 새 동작을 넣으면 이 한 줄, JOINT 한 줄, 떼어 낸 그림을 더한다
   const HOLD = {
-    sit: { prof: -0.02, nfr: -7.4, ffr: 5.5, nwr: 39.6, fwr: 44.1, nfx: 72.3, ffx: 77.1, lean: -4.6, dx: -22, dy: 62.5, nfy: -14.9, ffy: -2.4, hip: 1.04, nsh: 13.1, nel: 21.6, fsh: 11.3, fel: 8.7, over: 1, fore: 0.75 },
-    hello: { prof: 0.11, nfr: 1.6, ffr: -3.1, nwr: 7.1, fwr: -2, nfx: 75.1, ffx: 74.5, lean: -1.6, dx: -24.8, dy: 62.9, nfy: -7.6, ffy: 3.7, hip: 1.05, nsh: -2.4, nel: 48.3, fsh: 19.2, fel: 137.6 },
-    read: { prof: -0.21, nfr: -7, ffr: 2.8, nwr: -3.8, fwr: 33.4, nfx: 78.7, ffx: 75, lean: 7.7, dx: -27, dy: 80.4, nfy: -14.6, ffy: -8.3, hip: 1.02, nsh: -22, nel: 90.9, fsh: -19.3, fel: 118.2, over: 1, fore: 0.45 },
-    note: { prof: 0.31, nfr: -17.4, ffr: -4.2, nwr: 19.8, fwr: 44, nfx: 83.6, ffx: 84, lean: 11.6, dx: -37.3, dy: 74.5, nfy: -12.9, ffy: -3, hip: 0.99, nsh: -8.3, nel: 61.8, fsh: -32, fel: 91.8, over: 1, fore: 0.45 },
-    tea: { prof: 0.07, nfr: -12.2, ffr: -5.5, nwr: 37.2, fwr: 44, nfx: 69.8, ffx: 65.2, lean: 0.4, dx: -23.8, dy: 66.3, nfy: -9.3, ffy: -1.3, hip: 1.04, nsh: -12.4, nel: 97.4, fsh: -34.2, fel: 158.5, over: 1, fore: 0.45 },
-    sip: { nfr: -11.4, ffr: -6.6, nwr: -19.7, fwr: 14.5, nfx: 75.1, ffx: 79.4, lean: 6.8, dx: -26.3, dy: 64.3, nfy: -10.1, ffy: 2.7, hip: 1.04, nsh: 5.4, nel: 131.6, fsh: -0.4, fel: 155, over: 2, fore: 0.45 },
-    wipe: { prof: -0.13, nfr: -4.9, ffr: -1.6, nwr: 16.3, fwr: 44.9, nfx: -7.8, ffx: -3.5, dx: 10.4, dy: -2.2, ffy: -8.3, hip: 1, nsh: 0.3, nel: -0.3, fsh: 56.1, fel: 74.8 },
-    wave: { nfr: -8, ffr: -3.4, nwr: 30.2, fwr: -22.4, nfx: -9.9, ffx: -1.1, lean: -0.1, dx: 7.2, dy: -1.6, nfy: -2.9, ffy: -7.3, hip: 0.93, nsh: 1.9, nel: -5.7, fsh: 27.8, fel: 142.2 },
-    joy: { prof: -0.38, nfr: -1.1, ffr: 0.6, nwr: 35.7, fwr: -11.4, nfx: -4.9, ffx: 0.1, lean: -5.1, dx: 8.3, ffy: -4.9, hip: 1, nsh: -132.5, nel: -32.8, fsh: 135, fel: 20.1 },
-    lift: { prof: -0.13, nfr: 4.2, ffr: 3, nwr: 12, fwr: 11.1, nfx: -2.8, ffx: -3.4, lean: 1.7, dx: 11.1, dy: -2.1, nfy: 4.7, ffy: -4.9, hip: 1.02, nsh: -15.7, nel: 85.8, fsh: -35.6, fel: 160.1, over: 1, fore: 0.6 },
-    dip: { prof: 0.23, nfr: -14.3, ffr: 0.7, nwr: 14.4, fwr: 27.5, nfx: -14.7, ffx: 35.9, lean: 24.1, dx: -2.3, dy: -4.8, nfy: 4.3, ffy: 13.7, hip: 0.96, nsh: -3.9, nel: 29.9, fsh: -35, fel: 55, over: 1, fore: 0.6 } };
-  const HELD = { read: ['book', 0], note: ['note', 0], tea: ['cup', 0], sip: ['cup', -24], wipe: ['sponge', 0, 1], lift: ['net', -53], dip: ['net', 26] };   // 손에 든 것: [무엇, 기울기, 먼 쪽 손인지]. 같은 것끼리는 들고 있는 채로 이어진다
-  // 몸 그림 b를 보여 줄 때의 자세 p를 뼈대의 자세로 바꾼다
+    sit: { prof: -0.02, nfr: -7.4, ffr: 5.5, nfx: 72.3, ffx: 77.1, lean: -4.6, dx: -22, dy: 62.5, nfy: -14.9, ffy: -2.4, hip: 1.04, ux: 11.5, uy: 0.8 },
+    hello: { prof: 0.11, nfr: 1.6, ffr: -3.1, nfx: 75.1, ffx: 74.5, lean: -1.6, dx: -24.8, dy: 62.9, nfy: -7.6, ffy: 3.7, hip: 1.05, ux: 1.2, uy: -5.6 },
+    read: { prof: -0.21, nfr: -7, ffr: 2.8, nfx: 78.7, ffx: 75, lean: 7.7, dx: -27, dy: 80.4, nfy: -14.6, ffy: -8.3, hip: 1.02, ux: -22.4, uy: 10.4 },
+    note: { prof: 0.31, nfr: -17.4, ffr: -4.2, nfx: 83.6, ffx: 84, lean: 11.6, dx: -37.3, dy: 74.5, nfy: -12.9, ffy: -3, hip: 0.99, ux: -30.8, uy: 19.5 },
+    tea: { prof: 0.07, nfr: -12.2, ffr: -5.5, nfx: 69.8, ffx: 65.2, lean: 0.4, dx: -23.8, dy: 66.3, nfy: -9.3, ffy: -1.3, hip: 1.04, ux: 6, uy: -9.5 },
+    sip: { nfr: -11.4, ffr: -6.6, nfx: 75.1, ffx: 79.4, lean: 6.8, dx: -26.3, dy: 64.3, nfy: -10.1, ffy: 2.7, hip: 1.04, ux: -24.3, uy: 5.1 },
+    wipe: { prof: -0.13, nfr: -4.9, ffr: -1.6, nfx: -7.8, ffx: -3.5, dx: 10.4, dy: -2.2, ffy: -8.3, hip: 1, ux: -4.8, uy: -8.8 },
+    wave: { nfr: -8, ffr: -3.4, nfx: -9.9, ffx: -1.1, lean: -0.1, dx: 7.2, dy: -1.6, nfy: -2.9, ffy: -7.3, hip: 0.93, ux: -3.9, uy: -2.5 },
+    joy: { prof: -0.38, nfr: -1.1, ffr: 0.6, nfx: -4.9, ffx: 0.1, lean: -5.1, dx: 8.3, ffy: -4.9, hip: 1, ux: 20.2, uy: -3.5 },
+    lift: { prof: -0.13, nfr: 4.2, ffr: 3, nfx: -2.8, ffx: -3.4, lean: 1.7, dx: 11.1, dy: -2.1, nfy: 4.7, ffy: -4.9, hip: 1.02, ux: -11.4, uy: -2.5 },
+    dip: { prof: 0.23, nfr: -14.3, ffr: 0.7, nfx: -14.7, ffx: 35.9, lean: 24.1, dx: -2.3, dy: -4.8, nfy: 4.3, ffy: 13.7, hip: 0.96, ux: -9.3, uy: 30.3 } };
+  const HELD = { read: 'book', note: 'note', tea: 'cup', sip: 'cup', wipe: 'sponge', lift: 'net', dip: 'net' }, TWO = { tea: 0, sip: 1, lift: 0, dip: 1 }, LATE = { lift: .8, tea: .8, sip: .8 };   // 손에 든 것. 같은 것끼리는 든 채로 이어진다. LATE는 팔이 크게 접히는 그림이라 팔이 거의 다 왔을 때 바꾸는 것
+  // 물건마다: 보이는 그림들, 붙는 손목(먼 쪽이면 1), 기울기, 넣어 둘 때 돌아가는 각도와 크기
+  const PROP = { book: { b: ['read'], far: 0, tilt: [0], rot: 50, size: .5 }, note: { b: ['note'], far: 1, tilt: [0], rot: 40, size: .55 }, cup: { b: ['tea', 'sip'], far: 0, tilt: [0, -24], rot: 0, size: .75 }, sponge: { b: ['wipe'], far: 1, tilt: [0], rot: -60, size: .8 }, net: { b: ['lift', 'dip'], far: 0, tilt: [-53, 26], rot: -37, size: .5 } };
+  const hyp = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), dir = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / D, UP = 86.7, LOWER = 74;
+  // 동작 b의 자세 p를 뼈대의 자세로 바꾼다
   function posed(b, p, rub) {
-    const H = HOLD[b], sat = !STAND.has(b), bend = sat ? ((p.lean ?? SIT.lean) - SIT.lean) * .45 : rub * ({ dip: 7, lift: 4, wipe: 1.2 }[b] || 0), hop = p.hop || 0, sq = p.squat || 0, o = { ...H, head: p.head || 0, gaze: p.gaze || 0, hop, squat: sq, lit: 1, bag: sat ? 0 : 1, bend, lean: (H.lean || 0) + bend, tilt: bend * .55 - (H.lean || 0) * .45, dy: (H.dy || 0) + sq * 30 - hop, nfy: (H.nfy || 0) + hop, ffy: (H.ffy || 0) + hop };
-    if (b === 'wave' || b === 'hello') o.fel -= rub * 11.5; if (b === 'joy') { o.fel -= rub * 5.7; o.nel -= rub * 5.7; } if (b === 'wipe') o.fsh -= rub * 9.7; return o;
+    const H = HOLD[b], J = JOINT[b], sat = !STAND.has(b), bend = sat ? ((p.lean ?? SIT.lean) - SIT.lean) * .45 : rub * ({ dip: 7, lift: 4, wipe: 1.2 }[b] || 0), hop = p.hop || 0, sq = p.squat || 0, o = { ...H, head: p.head || 0, gaze: p.gaze || 0, hop, squat: sq, lit: 1, bag: sat ? 0 : 1, bend, lean: (H.lean || 0) + bend, tilt: bend * .55 - (H.lean || 0) * .45, dy: (H.dy || 0) + sq * 30 - hop, nfy: (H.nfy || 0) + hop, ffy: (H.ffy || 0) + hop, own: 1, sdx: J[4][0] - J[0][0], sdy: J[4][1] - J[0][1], seat: sat ? 1 : 0 };
+    for (const [n, i] of [['n', 0], ['f', 4]]) { const a = dir(J[i], J[i + 1]), e = dir(J[i + 1], J[i + 2]), w = dir(J[i + 2], J[i + 3]), near = a => a - Math.round(a / 360) * 360; o[n + 'sh'] = a - (H.lean || 0) * .5; o[n + 'el'] = near(e - a); o[n + 'wr'] = near(w - e); o[n + 'u'] = hyp(J[i], J[i + 1]) / UP; o[n + 'f'] = hyp(J[i + 1], J[i + 2]) / LOWER; }
+    if (b in TWO) o.tl = TWO[b]; if (b === 'wave' || b === 'hello') o.fel -= rub * 11.5; if (b === 'joy') { o.fel -= rub * 5.7; o.nel += rub * 5.7; } if (b === 'wipe') { o.fsh -= rub * 9.7; } return o;
   }
   const LOW = { dy: 62, lean: 30, head: -4, nfx: -8, ffx: 14 };
   const ACTS = {
@@ -191,59 +194,60 @@ precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform f
       const k = clamp(s / L * N, 0, N), i = Math.min(N - 1, k | 0), t = k - i, a = mix(T[i], T[i + 1], t), over = s < 0 ? s : s > L ? s - L : 0; return [mix(P[i][0], P[i + 1][0], t) + cos(a) * off + sin(a) * over, mix(P[i][1], P[i + 1][1], t) - sin(a) * off + cos(a) * over]; };
     f.tip = P[N]; f.ang = T[N]; return f;
   }
+  // 떼어 낸 팔다리를 옮긴다. A는 그림 속 마디 넷, B는 갈 자리 넷. 마디가 제자리면 그림도 그대로다
+  function skin(A, B, soft = [20, 13]) {
+    const T = [0, 1, 2].map(i => { const a = A[i], b = B[i], l = hyp(a, A[i + 1]), m = hyp(b, B[i + 1]) || 1, u = [(A[i + 1][0] - a[0]) / l, (A[i + 1][1] - a[1]) / l], v = [(B[i + 1][0] - b[0]) / m, (B[i + 1][1] - b[1]) / m], k = i < 2 ? m / l : 1; return { u, f: (x, y) => { const X = x - a[0], Y = y - a[1], d = (X * u[0] + Y * u[1]) * k, o = X * u[1] - Y * u[0]; return [b[0] + v[0] * d + v[1] * o, b[1] + v[1] * d - v[0] * o]; } }; });
+    const W = [1, 2].map(i => { let x = T[i - 1].u[0] + T[i].u[0], y = T[i - 1].u[1] + T[i].u[1]; const l = Math.hypot(x, y) || 1; return (X, Y) => ease(((X - A[i][0]) * x + (Y - A[i][1]) * y) / l / soft[i - 1] / 2 + .5); });
+    const f = (x, y) => { const w = W[0](x, y), z = w * W[1](x, y), p = w < 1 ? T[0].f(x, y) : [0, 0], q = w && z < 1 ? T[1].f(x, y) : [0, 0], r = z ? T[2].f(x, y) : [0, 0]; return [p[0] * (1 - w) + q[0] * (w - z) + r[0] * z, p[1] * (1 - w) + q[1] * (w - z) + r[1] * z]; }; f.low = W[0]; return f;
+  }
   // 두 마디 다리: 발목 자리에서 허벅지와 정강이 각도를 구한다. 무릎은 앞으로만 굽는다
   function reach(hx, hy, ax, ay, a, b) { const dx = ax - hx, dy = ay - hy, d = clamp(Math.hypot(dx, dy), 30, a + b - .5), base = Math.atan2(dx, dy), k = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1)), m = Math.acos(clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1)); return [base + k, base + k - (Math.PI - m), [hx + sin(base) * d, hy + cos(base) * d]]; }
 
-  // body가 있으면 머리만 부품으로 만들고 목 아래는 몸 그림을 놓는다. 그리는 차례는 h.segs = [[시작, 끝, 몸 그림인지]]
-  const STAND = new Set(['wipe', 'wave', 'joy', 'lift', 'dip']), FOOT = { tea: 12, note: 5 };   // FOOT: 앉은 그림의 신발이 'sit' 그림과 같은 자리에 오도록 옆으로 옮기는 만큼
-  function build(h, q, look, body) {
-    nv = ni = 0; const R = body && BODY[h.style][body], sat = !STAND.has(body), foot = GROUND + (sat ? 22 : 6), bx = CX + (sat ? 4 + (FOOT[body] || 0) : body === 'dip' ? 104 : 34), chin = R && [bx, foot + R[6]], bend = q.bend * D;
-    const warp = (x, y) => {                                         // x, y는 턱 끝에서, 땅에서
-      const hip = sat ? -236 : -262, k = clamp((hip - y) / 170, 0, 1); let X = x, Y = y - q.breath * 2.6 * k; if (sat) Y += 20 * Math.min(1, -y / 184);   // 의자 높이에 맞춰 정강이만 조금 줄인다
-      X += q.breath * (x + 30) * .008 * k;
-      if (body === 'wipe') { const w = ease((x - 40) / 52) * ease((R[6] + 150 - y) / 40); if (w) { const p = spin(X, Y, 30, R[6] + 42, h.rub * .17 * w); X = p[0]; Y = p[1]; } }
-      if (body === 'wave' || body === 'hello') { const e = R[6] + 116, w = ease((e - y) / 70) * ease((x - 58) / 24); if (w) { const p = spin(X, Y, sat ? 96 : 78, e, h.rub * .2 * w); X = p[0]; Y = p[1]; } }
-      if (body === 'joy') { const s = x < 0 ? -1 : 1, w = ease((Math.abs(x) - 84) / 60) * ease((R[6] + 70 - y) / 50); if (w) { const p = spin(X, Y, s * 86, R[6] + 50, s * h.rub * .1 * w); X = p[0]; Y = p[1]; } }
-      if (!sat) { X *= 1 + q.squat * .03; Y = Y * (1 - q.squat * .07) - q.hop; }
-      const p = spin(X, Y, sat ? -62 : -20, hip, bend * ease((hip + 20 - y) / 110)); return [bx + p[0], foot + p[1]]; }; const off = look.off || [], F = h.F, HF = h.HF, s = F < 0 ? -1 : 1, hs = HF < 0 ? -1 : 1, a = 1 - Math.abs(F), ha = 1 - Math.abs(HF), ya = a - q.prof, br = q.breath;
-    const out = p => [CX + (p[0] - CX) * s + (R ? 0 : q.dx * s), p[1]], bulge = (x, R) => { const u = clamp((x - CX) / R, -1, 1); return 1 - u * u; }, lean = q.lean * D * (1 - a * .8), waist = [CX, 446];
+  // 머리와 몸통은 언제나 부품 한 벌이다. 동작이 바뀔 때는 팔과 물건만 움직인다. 그리는 차례는 h.segs = [[시작, 떼어 낸 그림인지]]
+  const STAND = new Set(['wipe', 'wave', 'joy', 'lift', 'dip']);
+  function build(h, q, look) {
+    nv = ni = 0; h.segs = [[0, 0]]; let sheetNow = 0; const art = h.bare ? null : h.art, seat = h.bare ? 0 : q.seat, use = n => { if (n !== sheetNow) { h.segs.push([ni, n]); sheetNow = n; } }, off = look.off || [], F = h.F, HF = h.HF, s = F < 0 ? -1 : 1, hs = HF < 0 ? -1 : 1, a = 1 - Math.abs(F), ha = 1 - Math.abs(HF), ya = a - q.prof, br = q.breath;
+    const out = p => [CX + (p[0] - CX) * s + q.dx * s, p[1]], bulge = (x, R) => { const u = clamp((x - CX) / R, -1, 1); return 1 - u * u; }, lean = q.lean * D * (1 - a * .8), waist = [CX, 446];
     // 몸통: 앞으로 숙이고, 숨을 쉬고, 정면으로 돌 때 가운데가 옮겨 온다
     const chest = (x, y) => { const k = clamp((446 - y) / 180, -.1, 1); x -= 21 * ya * bulge(x, 84); y -= br * 3.4 * k; x += br * (x - CX) * .012 * k; const b = lean * ease((470 - y) / 90 * .9); const p = spin(x, y, waist[0], waist[1], b), m = ease((476 - y) / 230); return [p[0] + q.ux * m, p[1] + q.dy + q.uy * m]; };
-    { const c = R ? warp(0, R[6]) : chest(290, 246), n = R ? [c[0] - 16, c[1] - 5] : [c[0] + q.dx, c[1]]; if (h.probe) return n; }
-    const top = R && warp(0, R[6]), neckAt = R ? [top[0] - 16, top[1] - 5] : chest(290, 246), hr = R ? bend + q.head * D : lean * .45 + (q.head + q.tilt) * D * (1 - ha), hd = hs / s, H = (x, y, z = 1) => { let u = clamp((x - 275) / 84, -1, 1); const g = (y - 185) / 60; x -= z * 30 * (ha - q.gaze * .0) * (1 - u * u); y += q.gaze * 3 * z * (1 - u * u); const p = spin(x, y, 284, 240, hr); let X = p[0] - 284, Y = p[1] - 240; X += 9 * ha; return [neckAt[0] - 6 * (1 - a) + (CX - neckAt[0]) * a + X * hd, neckAt[1] - 6 + Y]; };
+    const neckAt = chest(290, 246), hr = lean * .45 + (q.head + q.tilt) * D * (1 - ha), hd = hs / s, H = (x, y, z = 1) => { let u = clamp((x - 275) / 84, -1, 1); const g = (y - 185) / 60; x -= z * 30 * (ha - q.gaze * .0) * (1 - u * u); y += q.gaze * 3 * z * (1 - u * u); const p = spin(x, y, 284, 240, hr); let X = p[0] - 284, Y = p[1] - 240; X += 9 * ha; return [neckAt[0] - 6 * (1 - a) + (CX - neckAt[0]) * a + X * hd, neckAt[1] - 6 + Y]; };
     const leaf = (x, y) => { const p = H(x, y + (x - 275) * .24 * ha, .35); return [p[0], p[1] + q.sway * .5]; }, under = (x, y) => { if (!off.includes('hat') && y < 160) { const c = ease((160 - y) / 50); x = 275 + (x - 275) * (1 - .22 * c); y += 20 * c; } return [x, y]; }, lock = (x, y) => { const y0 = y; [x, y] = under(x, y); const p = wig(look) === 'crew' ? H(x, y) : H(x, y, .55), k = clamp((y0 - 175) / 70, 0, 1); return [p[0] - q.sway * k * k * SWAY[wig(look)] * hd, p[1]]; };
-    const put = (n, c, f, l) => mesh(n, c, (x, y) => out(f(x, y)), l);
+    const put = (n, c, f, l, cut) => { use(0); mesh(n, c, (x, y) => out(f(x, y)), l, cut); };
+    const S = BODY[h.style].size, piece = (n, c, f, l = 1, ok) => { use(1); const r = BODY[h.style][n], nx = Math.max(1, Math.round(r[6] / c)), ny = Math.max(1, Math.round(r[7] / c)), b = nv, at = (i, j) => [r[4] + r[6] * i / nx, r[5] + r[7] * j / ny]; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const p = out(f(...at(i, j))), o = nv++ * 5; V[o] = p[0]; V[o + 1] = p[1]; V[o + 2] = (r[0] + r[2] * i / nx) * TW / S[0]; V[o + 3] = (r[1] + r[3] * j / ny) * TH / S[1]; V[o + 4] = l; } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (ok && ok(...at(i + .5, j + .5)) < .5) continue; const p = b + j * (nx + 1) + i, q = p + nx + 1; I[ni++] = p; I[ni++] = p + 1; I[ni++] = q; I[ni++] = p + 1; I[ni++] = q + 1; I[ni++] = q; } };
     function head() {
       put(boy(look) && ART.bareB ? 'bareB' : 'bare', 12, (x, y) => H(...under(x, y))); const blink = h.blink, glad = h.glad;
       if (glad > .5) put('glad', 12, H); else if (blink > .75) put('shut', 12, H); else for (const n of h.style === 'px' ? ['eye0', 'eye1'] : boy(look) && ART.b0 ? ['b0', 'b1'] : ['e0', 'e1']) put(n, 10, (x, y) => { const k = 1 - blink * .75; return H(x + q.gaze * 2, 187 + (y - 187) * k); });
       if (glad > .5) put('mouth', 12, H);
       if (wig(look)) put(wig(look), 12, lock); if (!off.includes('hat')) put('hat', 18, leaf);
     }
-    // 적는 손: 손목만 따라 휘고 손과 연필은 모양 그대로 줄을 따라 간다(-H 그림. 합치기/몸으로이어지게/pen.py)
-    const pen = (x, y) => { const u = h.t * .5 % 1, go = u < .84, a = go ? mix(-5, 5, u / .84) : mix(5, -5, ease((u - .84) / .16)), w = h.pen * ease((x - BODY[h.style].noteH[4]) / 30); return [x + w * (a + (go ? sin(h.t * 19) * .9 : 0)), y + w * (-a * .28 + (go ? sin(h.t * 27) * 1.2 : -2.5 * sin((u - .84) / .16 * Math.PI)))]; };
-    if (R) {
-      const flat = (x, y) => [neckAt[0] + x - 290, neckAt[1] + y - 246], S = BODY[h.style].size, part = (n, shift) => { const r = BODY[h.style][n], nx = Math.round(r[7] / 12), ny = Math.round(r[8] / 12), b = nv; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, v = j / ny, at = [r[4] + r[7] * u, r[5] + r[8] * v], p = out(warp(...shift ? shift(...at) : at)), o = nv++ * 5; V[o] = p[0]; V[o + 1] = p[1]; V[o + 2] = (r[0] + r[2] * u) * TW / S[0]; V[o + 3] = (r[1] + r[3] * v) * TH / S[1]; V[o + 4] = 1; } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const p = b + j * (nx + 1) + i, q = p + nx + 1; I[ni++] = p; I[ni++] = p + 1; I[ni++] = q; I[ni++] = p + 1; I[ni++] = q + 1; I[ni++] = q; } };
-      const bag = !sat && !off.includes('pack'); if (bag) { const w = body === 'dip' ? 24 * D : 0; put('pack', 40, (x, y) => spin(...flat(x - 4, y + 4 + q.sway * .6), neckAt[0], neckAt[1], w + bend)); }
-      if (!off.includes('hat')) put('brim', 26, leaf); put('neck', 30, (x, y) => { const k = ease((y - 215) / 45), b = flat(x, y), t = H(x, y, .5); return [mix(t[0], b[0], k), mix(t[1], b[1], k)]; }); const a1 = ni; part(body); if (body === 'note') part('noteH', pen); if (bag) part(body + 'S'); const a2 = ni; head(); const a3 = ni; if (BODY[h.style][body + 'F']) part(body + 'F'); h.segs = [[0, a1, 0], [a1, a2, 1], [a2, a3, 0], [a3, ni, 1]];
-      const c = body === 'tea' ? out(warp(31, R[6] + 66)) : null; h.cup = c; return;
-    }
-    // 다리
-    const lap = h.lap && !h.probe; if (!lap) h.segs = [[0, 0, 0]];
-    const hy = 468 + q.dy, near = CX + (239 - CX) * q.hip, far = CX + (311 - CX) * q.hip, turnFoot = 1 - .45 * a;
-    const leg = (n, ax, hx, fx, fy, fr, base, l) => { const K = [[ax, 468], [ax, 560], [ax, 657]], pitch = fr * D, toe = pitch < 0 ? 1 : 0, px = toe ? 52 : -18, py = 48, c = cos(pitch), sn = sin(pitch); const ankX = hx + fx + px - (px * c + py * sn), ankY = GROUND + base - fy - (py * c - px * sn) - (GROUND - 657 - 48) , r = reach(hx, hy, ankX, ankY, 92, 97);
+    // 다리. 앉은 다리는 떼어 낸 그림이고, 일어서는 길의 반에서 마디가 같은 자리일 때 부품 다리와 바뀐다
+    const hy = 468 + q.dy, near = CX + (239 - CX) * q.hip, far = CX + (311 - CX) * q.hip, turnFoot = 1 - .45 * a, sits = seat > .5, sk = ease(seat * 2 - 1), chair = (x, y) => [CX - 112.7 + x - q.dx, GROUND + 22 + y - 447.2 + 20 * Math.min(1, (447.2 - y) / 184)];
+    const leg = (n, ax, hx, fx, fy, fr, base, l, low) => { const K = [[ax, 468], [ax, 560], [ax, 657]], pitch = fr * D, toe = pitch < 0 ? 1 : 0, px = toe ? 52 : -18, py = 48, c = cos(pitch), sn = sin(pitch); const ankX = hx + fx + px - (px * c + py * sn), ankY = GROUND + base - fy - (py * c - px * sn) - (GROUND - 657 - 48) , r = reach(hx, hy, ankX, ankY, 92, 97);
+      if (sits) { const A = LEG[n].map(p => chair(...p)), to = [[hx, hy], [hx + sin(r[0]) * 92, hy + cos(r[0]) * 92], r[2], [r[2][0] + 52 * c + 48 * sn, r[2][1] + 48 * c - 52 * sn]], f = sk < 1 && skin(A, A.map((p, i) => [mix(to[i][0], p[0], sk), mix(to[i][1], p[1], sk)]), [26, 16]); piece(n, 14, (x, y) => { const p = chair(x, y); return f ? f(...p) : p; }, l, low); return; }
       const f = limb(K, [r[0], r[1]], [34], [hx, hy], r[2]), A = r[2], shin = r[1]; put(n, 13, (x, y) => { const p = f(x, y), k = ease((y - 640) / 26), m = a ? a * (f(ax, Math.min(y, 657))[0] - hx) : 0; if (!k) return [p[0] - m, p[1]]; const o = spin(A[0] + (x - ax) * turnFoot, A[1] + y - 657, A[0], A[1], -pitch); return [mix(p[0], o[0], k) - m, mix(p[1], o[1], k)]; }, l); };
-    // 팔
-    const SH = [1042, 286], arm = (sx, sy, a1, a2, a3, fist, l, cut) => { const p = chest(sx, sy), t = -lean, A = [a1 * D - t * .5, (a1 + a2) * D - t * .5]; const f = limb([SH, [1031, 372], [1030, 446]], A, [30], p), w = f.tip, ha2 = A[1] + a3 * D;
-      if (fist) mesh('fist', 14, (x, y) => { const z = spin(x, y, 227, 356, -ha2 + 128 * D); return out([w[0] + (z[0] - 227) * 1, w[1] + z[1] - 356 - 2]); }, l); else mesh('hand', 14, (x, y) => { const X = x - 1029, Y = y - 446; return out([w[0] + X * cos(ha2) + Y * sin(ha2), w[1] - X * sin(ha2) + Y * cos(ha2)]); }, l);
-      mesh('sleeve', 13, (x, y) => out(f(x, y)), l, cut); return [w[0] + sin(ha2) * 62, w[1] + cos(ha2) * 62]; };
-    const grip = q.grip > .5;
+    // 팔: 어깨에서 손끝까지 마디 넷의 자리. own은 두 어깨 사이를 떼어 낸 그림에 맞추는 만큼
+    const s0 = chest(212, 288), s1 = chest(334, 292), wd = [mix(s1[0] - s0[0], q.sdx, q.own) / 2, mix(s1[1] - s0[1], q.sdy, q.own) / 2], md = [(s0[0] + s1[0]) / 2, (s0[1] + s1[1]) / 2], SH = [1042, 286];
+    const bones = (S, n) => { const A = [q[n + 'sh'] * D + lean * .5]; A[1] = A[0] + q[n + 'el'] * D; A[2] = A[1] + q[n + 'wr'] * D; const P = [S]; [UP * q[n + 'u'], LOWER * q[n + 'f'], 50].forEach((l, i) => P.push([P[i][0] + sin(A[i]) * l, P[i][1] + cos(A[i]) * l])); P.A = A; return P; };
+    const N = bones([md[0] - wd[0], md[1] - wd[1]], 'n'), R = bones([md[0] + wd[0], md[1] + wd[1]], 'f');
+    // 적는 손: 팔꿈치부터 손까지 그대로 줄을 따라 조금씩 움직인다
+    if (art === 'note' && h.pen) { const u = h.t * .5 % 1, go = u < .84, A = go ? mix(-6, 6, u / .84) : mix(6, -6, ease((u - .84) / .16)), w = h.pen * h.kk, X = w * (A + (go ? sin(h.t * 19) * .9 : 0)), Y = w * (-A * .28 + (go ? sin(h.t * 27) * 1.2 : -3 * sin((u - .84) / .16 * Math.PI))); for (const [i, k] of [[1, .35], [2, 1], [3, 1]]) { N[i][0] += X * k; N[i][1] += Y * k; } }
+    const grip = q.grip > .5, arm = (P, far, l, low) => {
+      if (art) { const b = far ? { read: 'sit', tea: 'sip' }[art] || art : art, f = skin(JOINT[b].slice(far ? 4 : 0, far ? 8 : 4), P); piece(b + (far ? 'F' : 'N'), 10, f, l, low && f.low); return; } if (low) return;
+      const f = limb([SH, [1031, 372], [1030, 446]], P.A.slice(0, 2), [30], P[0], P[2]), w = P[2], g = P.A[2];
+      if (grip) put('fist', 14, (x, y) => { const z = spin(x, y, 227, 356, -g + 128 * D); return [w[0] + z[0] - 227, w[1] + z[1] - 356 - 2]; }, l); else put('hand', 14, (x, y) => { const X = x - 1029, Y = y - 446; return [w[0] + X * cos(g) + Y * sin(g), w[1] - X * sin(g) + Y * cos(g)]; }, l); put('sleeve', 13, f, l); };
+    // 손에 든 것: 손목에 붙어 다니고, 안 쓸 때는 무릎 너머나 등 뒤에 있다. h.has[이름]이 0이면 넣어 둔 것, 1이면 든 것
+    const things = []; h.cup = null; if (!h.bare) for (const n in PROP) { const e = h.has[n]; if (!e || e < .16 && q.seat && n !== 'net' && n !== 'sponge') continue; const P = PROP[n], two = P.b.length > 1, i = two && q.tl > .5 ? 1 : 0, b = P.b[i], hand = P.far ? R : N, m = two ? q.tl : 0, o = P.far ? 4 : 0;
+      const pin = b => { const r = BODY.wc[b + 'P']; return n === 'net' ? JOINT[b][3] : [r[4] + r[6] / 2, r[5] + r[7] / 2]; }, info = b => { const c = pin(b), W = JOINT[b][o + 2]; return [c[0] - W[0], c[1] - W[1], dir(W, JOINT[b][o + 3])]; }, x = info(P.b[0]), y = info(P.b[P.b.length - 1]), g = [0, 1, 2].map(j => mix(x[j], y[j], m)), k = ease(n === 'sponge' ? e * 1.6 : e), turn = art === 'note' ? 0 : -(hand.A[2] - g[2] * D), t0 = turn * k, c = cos(t0), sn = sin(t0), W = hand[2], to = [W[0] + g[0] * c - g[1] * sn, W[1] + g[0] * sn + g[1] * c];
+      const home = n === 'net' ? chest(262, 440) : n === 'sponge' ? [CX - 6, 440 + q.dy] : chair(n === 'cup' ? 172 : 158, 250), size = mix(P.size, 1, ease(e * 1.25)), rot = t0 + (mix(P.tilt[0], P.tilt[P.tilt.length - 1], m) - P.tilt[i] + (1 - k) * P.rot) * D, at = [mix(home[0], to[0], k), mix(home[1], to[1], k) - sin(Math.PI * k) * (seat > .5 ? 58 : 0)], C = pin(b), cr = cos(rot) * size, sr = sin(rot) * size;
+      const f = (x, y) => { const X = x - C[0], Y = y - C[1]; return [at[0] + X * cr - Y * sr, at[1] + X * sr + Y * cr]; }; things.push([k < (n === 'net' ? .5 : n === 'sponge' ? .35 : .7) ? sits ? 2 : 0 : 1, () => piece(b + 'P', 60, f)]); if (b === 'tea' && e >= 1 && h.kk >= 1) h.cup = out(f(159, 66)); }
+    for (const t of things) if (!t[0]) t[1]();
     if (!off.includes('pack') && q.bag > .03) put('pack', 40, (x, y) => { const p = chest(mix(262, x + 42 * a, q.bag), mix(300, y, q.bag)); return [p[0], p[1] + q.sway * .6]; });
     if (!off.includes('hat')) put('brim', 26, leaf);
-    let f2; const back = cut => { f2 = arm(334, 292, q.fsh, q.fel, q.fwr, grip, mix(.9, 1, q.lit), cut); }; back(); if (lap) { const r = BODY[h.style].tea, S = BODY[h.style].size, b = nv, n = 14; h.segs = [[0, ni, 0]]; for (let j = 0; j <= n; j++) for (let i = 0; i < 2; i++) { const v = .4 + .6 * j / n, Y = r[5] + r[8] * v, o = nv++ * 5, p = out([CX + 4 + FOOT.tea + r[4] + r[7] * i - q.dx, GROUND + 22 + Y + 20 * Math.min(1, -Y / 184)]); V[o] = p[0]; V[o + 1] = p[1]; V[o + 2] = (r[0] + r[2] * i) * TW / S[0]; V[o + 3] = (r[1] + r[3] * v) * TH / S[1]; V[o + 4] = 1; } for (let j = 0; j < n; j++) { const p = b + j * 2; for (const k of [0, 1, 2, 1, 3, 2]) I[ni++] = p + k; } h.segs.push([h.segs[0][1], ni, 1], [ni, 0, 0]); } else leg('legF', 311, far, q.ffx, q.ffy, q.ffr, 0, mix(.88, 1, q.lit)); if (!lap) put('hips', 24, (x, y) => { const p = chest(CX + (x - CX) * mix(1, q.hip, .35), Math.max(y, 446)); return [p[0], p[1] + Math.min(0, y - 446)]; }); if (!lap) leg('legN', 230, near, q.nfx, q.nfy, q.nfr, 5, 1);
-    put('neck', 30, (x, y) => { const k = ease((y - 215) / 45), b = chest(x, y), t = H(x, y, .5); return [mix(t[0], b[0], k), mix(t[1], b[1], k)]; });
-    const bare = off.includes('pack') || q.bag < .5; put(bare ? 'plain' : 'body', 13, chest);
-    if (q.over >= .5 && q.over < 1.5) back(q.fore); head(); if (q.over >= 1.5) back(q.fore);
-    const p = arm(212, 288, q.nsh, q.nel, q.nwr, grip, 1); put(bare ? 'cape' : 'cap', 14, chest); if (lap) h.segs[2][1] = ni; h.hand = out(p); h.far = out(f2);
+    const lit = mix(.9, 1, q.lit), legs = low => { leg('legF', 311, far, q.ffx, q.ffy, q.ffr, 0, mix(.88, 1, q.lit), low); if (!low) put('hips', 24, (x, y) => { const p = chest(CX + (x - CX) * mix(1, q.hip, .35), Math.max(y, 446)); return [p[0], p[1] + Math.min(0, y - 446) - (sits ? sk * .45 * Math.max(0, y - 446) : 0)]; }); leg('legN', 230, near, q.nfx, q.nfy, q.nfr, 5, 1, low); }; if (!art) arm(R, 1, lit); legs();
+    if (art) arm(R, 1, lit); put('neck', 30, (x, y) => { const k = ease((y - 215) / 45), b = chest(x, y), t = H(x, y, .5); return [mix(t[0], b[0], k), mix(t[1], b[1], k)]; });
+    const bare = off.includes('pack') || q.bag < .5; put(bare ? 'plain' : 'body', 13, chest); head(); if (art === 'sip') arm(R, 1, lit, 1);
+    for (const t of things) if (t[0]) { t[1](); if (t[0] > 1) legs((x, y) => x > 165 || y > 222 ? 1 : 0); } if (art && BODY.wc[art + 'T']) { piece(art + 'T', 12, skin(JOINT[art].slice(4), R), lit); }
+    arm(N, 0, 1); put(bare ? 'cape' : 'cap', 14, chest); const tip = P => out([P[2][0] + sin(P.A[2]) * 62, P[2][1] + cos(P.A[2]) * 62]); h.hand = tip(N); h.far = tip(R);
   }
 
   // 찻잔에서 오르는 김
@@ -254,13 +258,11 @@ precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform f
   }
 
   // ---------- 한 사람 ----------
-  let tmp = null; const grips = {};
+  let tmp = null;
   function create(o = {}) {
-    const h = { style: o.style || 'wc', look: o.look || {}, F: o.face || 1, HF: o.face || 1, want: o.face || 1, ph: 0, t: Math.random() * 9, blink: 0, glad: 0, bt: 1.5, gt: 4, gl: 0, act: null, still: !!o.still };
+    const h = { style: o.style || 'wc', look: o.look || {}, F: o.face || 1, HF: o.face || 1, want: o.face || 1, ph: 0, t: Math.random() * 9, blink: 0, glad: 0, bt: 1.5, gt: 4, gl: 0, act: null, still: !!o.still, has: { book: 0, note: 0, cup: 0, sponge: 0, net: 0 }, art: null, goal: null, kk: 1, len: .3 };
     let act = null, at = 0, done = null, tag = 'idle', last = null, off = null, ot = 0, q = { ...REST }, sp = 0, crumbs = []; const N = n => act && act.n === n;
     h.act = (n, fn) => { const A = n && ACTS[n]; done = fn || null; act = A ? { n, ...A } : null; at = 0; return h; }; h.doing = () => act && act.n; h.length = n => ACTS[n].len;
-    const neck = (q, body) => { h.probe = 1; const n = build(h, q, h.look, body); h.probe = 0; return n; };
-    h.fit = (q, b) => { const n = neck(q, b), m = neck(q); q.ux = n[0] - m[0]; q.uy = n[1] - m[1]; return q; };
     h.update = (dt, m = {}) => {
       dt = Math.min(dt, .1); h.t += dt; const v = m.speed || 0; if (m.face) h.want = m.face > 0 ? 1 : -1; if (v > .05 && act) act = null;
       // 고개가 먼저, 몸이 뒤따라 돈다
@@ -273,15 +275,16 @@ precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform f
         const mv = Math.abs(h.F - h.want); if (mv > .02 && (!act || now === 'turn')) { const k = sin(clamp(1 - mv / 2, 0, 1) * Math.PI); to.nfy = 22 * k; to.dy += 7 * k; }        // 돌아설 때 발을 살짝 뗀다
       }
       // 동작이 바뀌면 지금 자세와의 차이를 빠르게 줄여 끊기지 않게 한다
-      const b = act && act.body && now !== 'turn' && now !== 'idle' ? typeof act.body === 'function' ? act.body(at) : act.body : null; h.rub = act && act.rub ? act.rub(at) : 0; h.pen = act && act.pen ? act.pen(at) : 0;
-      if (b) { to = { ...REST, breath: to.breath, sway: to.sway, ...posed(b, to, h.rub) }; h.fit(to, b); now += b; }
-      if (now !== tag) { const sat = p => p && !STAND.has(p); h.len = sat(b) || sat(h.goal) ? .46 : now.startsWith('go') ? .18 : .26; off = {}; for (const k of KEYS) off[k] = q[k] - to[k]; ot = 0; tag = now; h.from = h.goal || null; h.held = h.now || (h.kk > .5 ? h.goal : h.kk ? h.held : null); h.goal = b; }
+      let b = act && act.body && now !== 'turn' && now !== 'idle' ? typeof act.body === 'function' ? act.body(at) : act.body : null; h.rub = act && act.rub ? act.rub(at) : 0; h.pen = act && act.pen ? act.pen(at) : 0;
+      if (h.pass) { if (!b || h.kk >= 1 && h.goal === 'sit') h.pass = false; else b = 'sit'; } else if (b && !STAND.has(b) && HELD[b] && HELD[h.goal] && HELD[b] !== HELD[h.goal]) { h.pass = true; b = 'sit'; }   // 들고 있던 것을 먼저 넣고 다음 것을 꺼낸다
+      const tl = q.tl; if (b) { to = { ...REST, breath: to.breath, sway: to.sway, tl, ...posed(b, to, h.rub) }; now += b; } else to.tl = tl;
+      if (now !== tag) { const sat = p => p && !STAND.has(p); h.len = sat(h.goal) && now.startsWith('go') ? .32 : sat(b) || sat(h.goal) ? HELD[b] === HELD[h.goal] ? .46 : .56 : now.startsWith('go') ? .18 : .28; off = {}; for (const k of KEYS) off[k] = q[k] - to[k]; ot = 0; tag = now; h.swap = LATE[b] || (LATE[h.goal] ? .14 : .5); h.goal = b; }
       h.kk = 1; if (off) { ot += dt; h.kk = ease(ot / h.len); if (h.kk >= 1) off = null; else for (const n of KEYS) to[n] += off[n] * (1 - h.kk); }
       for (const n of KEYS) if (to[n] === undefined || Number.isNaN(to[n])) to[n] = REST[n]; q = to;
       h.bt -= dt; if (h.bt < 0) h.bt = Math.random() < .18 ? .28 : 2 + Math.random() * 3.4; h.blink = h.bt < .15 ? sin(h.bt / .15 * Math.PI) : 0; h.glad = act && act.glad && at > .12 && at < act.len - .15 ? 1 : 0;
       h.z = act && act.z && at > 1.5;
-      // 몸 그림은 뼈대가 그 모양에 다 온 뒤에 갈아 끼운다. 겹쳐서 흐려지게 하지 않는다
-      h.now = b && !off && h.F === h.want ? b : null; if (act && act.lids && !(act.look && act.look(at))) h.blink = Math.max(h.blink, act.lids); if (act && act.sip && at > .6 && act.sip(at)) h.blink = 1;
+      // 팔 그림은 움직이는 길의 가운데서, 두 그림의 마디가 같은 자리일 때 바뀐다
+      if (h.kk >= (h.swap || .5)) h.art = b; for (const n in h.has) h.has[n] = clamp(h.has[n] + (HELD[b] === n ? dt : b ? -dt : -dt * 1.9) / h.len, 0, 1); if (act && act.lids && !(act.look && act.look(at))) h.blink = Math.max(h.blink, act.lids); if (act && act.sip && at > .6 && act.sip(at)) h.blink = 1;
       // 가만히 있으면 가끔 이쪽을 돌아본다
       if (!act && v < .05 && h.F === h.want) { h.gt -= dt; if (h.gt < 0) { h.gl = h.gl ? 0 : .34; h.gt = h.gl ? 1.3 + Math.random() : 3.5 + Math.random() * 5; } } else h.gl = 0; h.look1 = (h.look1 || 0) + (h.gl - (h.look1 || 0)) * Math.min(1, dt * 7);
       if (act && act.crumb && act.crumb(at) && h.far) for (let n = dt * 34 + Math.random(); n >= 1; n--) crumbs.push({ x: h.far[0] + (Math.random() - .5) * 12, y: h.far[1] + 4, vx: (Math.random() - .3) * 50 * Math.sign(h.F || 1), vy: 20 + Math.random() * 40, a: 1, r: 3 + Math.random() * 2.4 });
@@ -291,23 +294,12 @@ precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform f
       if (!setup()) return false; const tex = sheet(h.style, h.look); if (!tex) return false; const px = h.style === 'px', m = g.getTransform(), k = Math.hypot(m.a, m.b) || 1, u = tall / TALL;
       // 픽셀은 원래 그림의 점 크기로 작게 그린 뒤 키운다
       const res = px ? 1 / PIX : clamp(u * k, .1, 1.5), W = Math.ceil(VIEW.w * res), H = Math.ceil(VIEW.h * res); if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W); cv.height = Math.max(cv.height, H); }
-      const own2 = h.goal || h.held ? sheet(h.style, h.look, 1) : null, HF = h.HF;
-      const make = body => { if (h.HF === h.want && !body) h.HF = h.want * (1 - h.look1); build(h, q, h.look, body); h.HF = HF; gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, nv * 5), gl.STREAM_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I.subarray(0, ni), gl.STREAM_DRAW); };
+      const own2 = h.goal || h.art || q.seat > .4 || Object.values(h.has).some(e => e) ? sheet(h.style, h.look, 1) : null, HF = h.HF; h.bare = !own2;
+      const make = () => { if (h.HF === h.want && !h.goal) h.HF = h.want * (1 - h.look1); build(h, q, h.look); h.HF = HF; gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, nv * 5), gl.STREAM_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I.subarray(0, ni), gl.STREAM_DRAW); };
       gl.viewport(0, cv.height - H, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform4f(uni.v, VIEW.x, VIEW.y, W / res, H / res); gl.uniform1f(uni.px, px ? 1 : 0);
-      const pass = (a, b) => { gl.clear(gl.COLOR_BUFFER_BIT); gl.drawElements(gl.TRIANGLES, b - a, gl.UNSIGNED_SHORT, a * 2); };
-      // 뜰채가 있으면 몸, 뜰채, 앞쪽 손 순서로 나눠 그린다
       let c = g, bx = x - CX * u, by = y - GROUND * u, s = u; if (px) { tmp ||= document.createElement('canvas'); if (tmp.width !== W || tmp.height !== H) { tmp.width = W; tmp.height = H; } c = tmp.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false; s = res; bx = -VIEW.x * res; by = -VIEW.y * res; } else { g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }
       const blit = () => px ? c.drawImage(cv, 0, 0, W, H, 0, 0, W, H) : c.drawImage(cv, 0, 0, W, H, bx + VIEW.x * s, by + VIEW.y * s, W / res * s, H / res * s), own = f => { c.save(); c.translate(bx, by); c.scale(s, s); f(); c.restore(); };
-      // 자세가 바뀌는 동안 손에 든 것: 손을 따라 움직이고, 꺼낼 때 커지고 넣을 때 작아진다
-      const held = () => {
-        const A = HELD[h.held], B = HELD[h.goal], k = h.kk, one = A && B && A[0] === B[0], b = one ? k < .5 ? h.held : h.goal : k < .5 ? h.held : h.goal, P = HELD[b]; if (!P) return; const size = one ? 1 : ease(Math.abs(k - .5) * 2.6 - .1); if (size < .05) return;
-        const tilt = one ? mix(A[1], B[1], k) - P[1] : (b === h.goal ? 1 - k : k) * -30, key = h.style + b, at = P[2] ? h.far : h.hand, F = h.F; if (!grips[key]) { const [a, c, f] = [h.hand, h.far, h.F]; h.F = 1; build(h, h.fit({ ...REST, ...posed(b, {}, 0) }, b), h.look); grips[key] = P[2] ? h.far : h.hand; h.hand = a; h.far = c; h.F = f; }
-        const g0 = grips[key], s = F < 0 ? -1 : 1, t = tilt * D, S = BODY[h.style].size, sat = !STAND.has(b), ox = CX + (sat ? 4 + (FOOT[b] || 0) : b === 'dip' ? 104 : 34), oy = GROUND + (sat ? 22 : 6); nv = ni = 0;
-        for (const R of [BODY[h.style][b], BODY[h.style][b + 'H']]) { if (!R) continue; const p = nv; for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const x = ox + R[4] + R[7] * u - g0[0], y = oy + R[5] + R[8] * v - g0[1], o = nv++ * 5; V[o] = at[0] + s * size * (x * cos(t) - y * sin(t)); V[o + 1] = at[1] + size * (x * sin(t) + y * cos(t)); V[o + 2] = (R[0] + R[2] * u) * TW / S[0]; V[o + 3] = (R[1] + R[3] * v) * TH / S[1]; V[o + 4] = 1; } for (const i of [0, 1, 2, 1, 3, 2]) I[ni++] = p + i; }
-        gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, nv * 5), gl.STREAM_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I.subarray(0, ni), gl.STREAM_DRAW); zones(h.style); gl.bindTexture(gl.TEXTURE_2D, own2); gl.uniform1f(uni.keep, 1); gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0); gl.uniform1f(uni.keep, 0); gl.bindTexture(gl.TEXTURE_2D, tex);
-      };
-      if (own2 && h.now) { make(h.now); gl.clear(gl.COLOR_BUFFER_BIT); for (const [i, j, b] of h.segs) if (j > i) { gl.bindTexture(gl.TEXTURE_2D, b ? own2 : tex); gl.drawElements(gl.TRIANGLES, j - i, gl.UNSIGNED_SHORT, i * 2); } gl.bindTexture(gl.TEXTURE_2D, tex); blit(); if (h.cup) own(() => drawSteam(c, h, px)); h.cup = null; }
-      else { h.lap = !!(own2 && h.goal && h.held && !STAND.has(h.goal) && !STAND.has(h.held) && h.F === h.want); make(); if (h.lap) { zones(h.style); gl.clear(gl.COLOR_BUFFER_BIT); for (const [i, j, b] of h.segs) { gl.bindTexture(gl.TEXTURE_2D, b ? own2 : tex); gl.uniform1f(uni.keep, b ? 2 : 0); gl.drawElements(gl.TRIANGLES, j - i, gl.UNSIGNED_SHORT, i * 2); } gl.uniform1f(uni.keep, 0); } else pass(0, ni); h.lap = false; if (own2) held(); blit(); }
+      make(); gl.clear(gl.COLOR_BUFFER_BIT); h.segs.forEach(([i, b], n) => { const j = n + 1 < h.segs.length ? h.segs[n + 1][0] : ni; if (j > i) { gl.bindTexture(gl.TEXTURE_2D, b ? own2 : tex); gl.drawElements(gl.TRIANGLES, j - i, gl.UNSIGNED_SHORT, i * 2); } }); blit(); if (h.cup) own(() => drawSteam(c, h, px));
       if (h.z) own(() => drawZ(c, h, px));
       if (crumbs.length) own(() => { for (const p of crumbs) { c.globalAlpha = px ? 1 : Math.min(1, p.a * 2); c.fillStyle = '#a5552f'; const r = px ? PIX / 2 : p.r; px ? c.fillRect(Math.round(p.x / PIX) * PIX, Math.round(p.y / PIX) * PIX, PIX, PIX) : (c.beginPath(), c.arc(p.x, p.y, r, 0, TAU), c.fill()); } });
       if (px) { g.save(); const near = u * k * PIX; g.imageSmoothingEnabled = near < 1.9; g.imageSmoothingQuality = 'high'; g.drawImage(tmp, x + (VIEW.x - CX) * u, y + (VIEW.y - GROUND) * u, W / res * u, H / res * u); } g.restore(); return true;

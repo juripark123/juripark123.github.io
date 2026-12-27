@@ -9,6 +9,7 @@
   let sheet0 = null; const load = () => { if (!sheet0) { sheet0 = new Image(); sheet0.src = 'art/myth-prop.webp'; } return sheet0; };
   // 이름, 가운데 x y, 긴 쪽의 길이. o: a 진하기, rot 기울기, sx sy 늘리기, ax ay 그림의 어디를 (x, y)에 둘지(0~1)
   function pic(g, name, x, y, size, o = {}) { const im = load(), b = PROP[name]; if (!im.complete || !im.naturalWidth || (o.a ?? 1) <= .01) return; const s = size / Math.max(b[2], b[3]), w = b[2] * s, h = b[3] * s; g.save(); g.globalAlpha = o.a ?? 1; g.translate(x, y); g.rotate(o.rot || 0); g.scale(o.sx ?? 1, o.sy ?? 1); g.drawImage(im, ...b, -w * (o.ax ?? .5), -h * (o.ay ?? .5), w, h); g.restore(); }
+  Myth.kit.pic = pic; Myth.kit.load = load;   // 환상의 정원(mythgarden.js)이 같은 소품을 쓴다
   const ring = (g, x, y, r, c, w, a) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); };
   const note = i => { Sound.glow(i); Sound.buzz(12); };
   // 여기를 만지라는 은은한 빛

@@ -54,7 +54,7 @@ const Wide = (() => {
   function side(ui, f) {
     if (!Fit.wide) return; const tray = ui.querySelector('.tray'), L = Tanks.homes(), cam = ui.querySelector('.snapper'), box = el('aside', { class: 'pcside', 'aria-label': '어항 정보' });
     box.append(el('header', {}, el('div', {}, el('h2', {}, sexMark(f), nameOfFish(f)), el('p', { class: 'muted' }, `${Core.breedName(f)} · ${Core.TEMPERS[f.temper]}`)), Easy.love(f) || '', cam || ''), tray || '');
-    const info = [btn('자세히 보기', () => Home.detail(f), 'sub', 'eye')]; box.append(el('div', { class: 'wcards' }, ...[Able.card(f), Tricks.card(f), Show.card(f)].filter(Boolean)), ...info);
+    const info = [btn('자세히 보기', () => Home.detail(f), 'sub', 'eye')]; box.append(el('div', { class: 'wcards' }, ...[Long.chip(f, () => Home.detail(f, 'life')), Able.card(f), Tricks.card(f), Show.card(f)].filter(Boolean)), ...info);
     if (L.length > 1) box.append(el('h3', {}, `다른 어항 ${L.length - 1}`), el('div', { class: 'wtanks' }, L.filter(x => x !== f).map(x => el('button', { type: 'button', 'aria-label': `${nameOfFish(x)}의 어항 보기`, onclick: () => { Sound.tap(); Tanks.visit(x); } }, Tanks.tile(Core.tankFor(x), 108, 92), nameTag(x)))));
     ui.append(box);
   }
