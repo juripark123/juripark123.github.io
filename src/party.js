@@ -3,7 +3,7 @@
 // S.party = { last: 마지막 집들이 날, now: { id, day, want: [[자리, 테마, 말 번호] 셋] }, got: { 주민: { day, n: 마음 1~4, look: { 자리: 테마 } } } }
 const Party = (() => {
   const S = () => Core.S, R = Math.random, px = () => View.style === 'px', GAP = 4, NEED = 5, GIFTS = ['seat', 'table', 'rug', 'curtain', 'top', 'hang', 'wall'], PAY = 40;
-  const FEEL = { cherry: ['봄이 온 듯한', '꽃잎 날리는'], xmas: ['눈 오는 밤 같은', '선물이 기다리는'], moon: ['밤하늘 같은', '별을 세고 싶은'], hanok: ['옛날이야기 같은', '한지처럼 담백한'], sea: ['파도 소리 들리는', '조개가 떠오르는'], berry: ['숲속 같은', '새콤한 향이 나는'], maple: ['낙엽 밟는 듯한', '알밤이 떠오르는'], lotus: ['연못가 같은', '물 위의 꽃 같은'] };
+  const FEEL = { cherry: ['봄이 온 듯한', '꽃잎 날리는'], xmas: ['눈 오는 밤 같은', '선물이 기다리는'], moon: ['밤하늘 같은', '별을 세고 싶은'], hanok: ['옛날이야기 같은', '한지처럼 담백한'], sea: ['파도 소리 들리는', '조개가 떠오르는'], berry: ['숲속 같은', '새콤한 향이 나는'], maple: ['낙엽 밟는 듯한', '알밤이 떠오르는'], lotus: ['연못가 같은', '물 위의 꽃 같은'], sunny: ['햇살 가득한', '해를 닮은'], rain: ['빗소리 들리는', '수국이 떠오르는'], cake: ['달콤한 냄새가 나는', '딸기 크림 같은'], book: ['책 냄새가 나는', '조용히 책 읽고 싶은'], mush: ['이끼 낀 숲 같은', '버섯이 자라는'], betta: ['물속에 있는 듯한', '베타 지느러미 같은'] };
   const P = () => S().party = S().party || { last: -9, now: null, got: {} }, name = id => World.person(id).name, part = id => Nook.PART.find(p => p.id === id), short = id => part(id).name.replace('의자 ', ''), say = ([p, t, k]) => `${FEEL[t][k]} ${short(p)}`;
   // 가진 것: 자리마다 고를 수 있는 테마
   const have = () => { const own = (S().nook || {}).own || {}; return Nook.PART.map(p => [p.id, Nook.THEME.filter(t => own[t.id + ':' + p.id]).map(t => t.id)]).filter(x => x[1].length); };
@@ -52,7 +52,7 @@ const Party = (() => {
   const bare = {}; function stool(g, look) {
     let own; Nook.as(look, () => { own = Nook.stool(); }); let im = own && own.im, at = own && own.at; if (own === 0) return;
     if (!own) { const st = View.style; im = bare[st] || (bare[st] = Object.assign(new Image(), { src: `art/hero/${st}-stool.webp` })); if (!im.complete || !im.naturalWidth) return; at = [0, 0, im.naturalWidth, im.naturalHeight]; }
-    const w = 89, h = w * at[3] / at[2]; stand(g, 196, 640); g.drawImage(im, ...at, 196 - w / 2, 645 - h, w, h);
+    const w = 89 * (own ? own.wide : 1), h = w * at[3] / at[2]; stand(g, 196, 640); g.drawImage(im, ...at, 196 - w / 2, 645 - h, w, h);
   }
   const stand = (g, x, y) => { g.fillStyle = 'rgba(52,30,16,.24)'; g.beginPath(); g.ellipse(x, y, 46, 9, 0, 0, 7); g.fill(); };
   // 다녀간 날의 방과 손님 한 장
