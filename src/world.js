@@ -10,6 +10,8 @@ const World = (() => {
     const d = px ? 1 : Math.min(2, devicePixelRatio || 1), c = el('canvas', { width: Math.round(w * d), height: Math.round(h * d), style: `width:${w}px;height:${h}px;left:${x}px;top:${y}px` }), g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = !px;
     Scenes.paint(g, name, w, h, look()); if (name === 'home') Nook.draw(g, w, h); scene = { name, art: name.replace(/2$/, ''), c, x, y, w, h, W, H }; box.replaceChildren(c); return scene;
   }
+  // 방 안의 것을 바꾸면 사람과 베타는 그대로 두고 배경만 다시 그린다
+  function redress() { if (!scene || scene.name !== 'home') return; const g = scene.c.getContext('2d'); Scenes.paint(g, 'home', scene.w, scene.h, look()); Nook.draw(g, scene.w, scene.h); const a = $('#scene .air'); if (a) a.remove(); Nook.air(); if (reseat) reseat(); }
   const spot = n => { const [x, y, w, h] = Scenes.SPOTS[scene.name][n]; return { x: scene.x + x * scene.w, y: scene.y + y * scene.h, w: w * scene.w, h: h * scene.h }; };
   const dark = () => ['', '', 'brightness(.92) sepia(.15)', 'brightness(.62) saturate(.85)'][S().slot];
 
@@ -18,10 +20,25 @@ const World = (() => {
     const d = Math.min(2, devicePixelRatio || 1), w = Math.ceil(tall * 1.5), h = Math.ceil(tall * 1.32), c = el('canvas', { width: Math.round(w * d), height: Math.round(h * d), style: `width:${w}px;height:${h}px;left:0;top:0;pointer-events:none;filter:${dark()}` }), g = c.getContext('2d'), hero = Hero.create({ style: View.style, look: { ...(S().look || {}), ...(off ? { off } : {}) } });
     let rest = 0, shown = false; return { c, hero, draw(dt, x, y, m) { hero.update(dt, m); c.style.transform = `translate3d(${Math.round((x - w / 2) * d) / d}px,${Math.round((y - h + 6) * d) / d}px,0)`; rest += dt; const lag = Games.slow, still = !(m && m.speed > .05); if (shown && rest < (lag ? still ? .075 : .045 : still ? .031 : 0)) return true; rest = 0; const e = lag && View.style !== 'px' ? Math.min(d, 1.2) : d, cw = Math.round(w * e); if (c.width !== cw) { c.width = cw; c.height = Math.round(h * e); } g.setTransform(e, 0, 0, e, 0, 0); g.clearRect(0, 0, w, h); return shown = hero.draw(g, w / 2, h - 6, tall); } };
   }
-  // 집에서는 모자와 배낭을 벗고 어항을 들여다본다
-  function atHome() {
-    const me = heroBox(scene.h * .262, ['hat', 'pack']), sc = scene; $('#scene').append(me.c); let t = .8, on = false; me.hero.act('wave');
-    Games.run(me.c, dt => { if (scene !== sc || Games.busy || sheets.some(q => q.el.classList.contains('full'))) return; t -= dt; if (t < 0 && !(me.hero.doing() === 'wave')) { on = !on; me.hero.act(on ? 'peek' : null); t = on ? 6 + Math.random() * 5 : 2.5 + Math.random() * 3; } me.draw(dt, sc.x + sc.w * .165, sc.y + sc.h * .735, { face: 1 }); });
+  // 집에서는 모자와 배낭을 벗고 의자에 앉아 쉬거나, 책을 읽거나, 어항을 닦는다. 하는 일은 시간대마다 다르고, 방을 다시 그려도 이어서 한다
+  const stools = {}, CHORE = [['tea', 'wipe', 'note'], ['read', 'watch', 'wipe'], ['watch', 'tea', 'note'], ['read', 'doze']]; let busyAt = null, reseat = null;
+  function stool() { const st = View.style; if (stools[st]) return stools[st]; const i = stools[st] = new Image(); i.onload = () => { i.ok = 1; }; i.onerror = () => setTimeout(() => delete stools[st], 9000); i.src = `art/hero/${st}-stool.webp`; return i; }
+  function atHome(again) {
+    const tall = scene.h * .262, me = heroBox(tall, ['hat', 'pack']), sc = scene, u = tall / 632, slot = S().slot, L = S().fish.some(f => Health.sick(f)) ? ['watch', 'note'] : CHORE[slot], X = { sit: sc.x + sc.w * .143, wipe: sc.x + sc.w * .2 }, Y = sc.y + sc.h * .735, d = Math.min(2, devicePixelRatio || 1);
+    if (!busyAt || !L.includes(busyAt.n) || busyAt.slot !== slot) busyAt = { n: L[(S().day + slot) % L.length], slot, t: 0 }; let hi = !again, x = X[busyAt.n] || X.sit, seat = null;
+    // 의자는 몸 뒤에 한 번만 그린다. 바닥 그림자까지
+    const W = Math.ceil(300 * u), H = Math.ceil(220 * u), c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), style: `width:${W}px;height:${H}px;left:${Math.round(X.sit - 8 * u - W / 2)}px;top:${Math.round(Y - H + 30 * u)}px;pointer-events:none;filter:${dark()}` });
+    reseat = () => { if (scene === sc) seat = null; };
+    const put = (im, at) => { const g = c.getContext('2d'), px = View.style === 'px', k = d * u; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = 'rgba(52,30,16,.26)'; g.beginPath(); if (px) g.rect(62, 176, 208, 26); else g.ellipse(166, 188, 112, 16, 0, 0, Math.PI * 2); g.fill(); g.imageSmoothingEnabled = !px || k < 1; g.imageSmoothingQuality = 'high'; if (at) { if (px) g.imageSmoothingEnabled = false; g.drawImage(im, ...at, 52, 28, 196, 168); } else g.drawImage(im, 52, 28, 196, 168); };
+    $('#scene').append(c, me.c); me.hero.act(X[busyAt.n] ? null : 'sit'); for (let i = 0; i < 7; i++) me.hero.update(.1, {});   // 처음부터 앉아 있게
+    Games.run(me.c, dt => {
+      if (scene !== sc || Games.busy || sheets.some(q => q.el.classList.contains('full'))) return; if (!seat) { const own = Nook.stool(), im = stool(); if (im.ok) { put(...(own ? [own.im, own.at] : [im])); if (own !== 0) seat = im; } else return; }
+      const n = busyAt.n, to = X[n] || X.sit, gap = to - x, go = Math.abs(gap) > .5; busyAt.t += dt;
+      if (go) { if (me.hero.doing()) me.hero.act(null); x += Math.sign(gap) * Math.min(Math.abs(gap), dt * tall * .32); return void me.draw(dt, x, Y, { speed: .32, face: gap }); }
+      const now = me.hero.doing(); if (hi && !X[n]) { hi = false; me.hero.act('hello', () => me.hero.act(n)); } else if (now !== n && now !== 'hello') me.hero.act(n);
+      if (busyAt.t > 26 && L.length > 1) busyAt = { n: L[(L.indexOf(n) + 1) % L.length], slot, t: 0 };
+      me.draw(dt, x, Y, { face: 1 });
+    });
   }
 
   // ---------- 집 안 ----------
@@ -31,14 +48,14 @@ const World = (() => {
   }
   function stageFull() { const b = $('#stage'); b.style.cssText = ''; stage.glass = stage.soft = 0; $('#app').classList.remove('tanked'); }
   function room(slow) {
-    leave(); window.place = 'room'; backdrop('home'); atHome(); Nook.air(); const t = spot('tank'), s = S(), f = Home.cur();
+    const again = window.place === 'room'; leave(); window.place = 'room'; backdrop('home'); atHome(again); Nook.air(); const t = spot('tank'), s = S(), f = Home.cur();
     if (slow) Object.assign($('#stage').style, { inset: 'auto', left: 0, top: 0, width: scene.W + 'px', height: scene.H + 'px' }), $('#stage').offsetWidth;
     $('#stage').style.visibility = ''; stage.on = {}; stage.foods = []; stage.other = null; stage.goal = null; stage.hungry = 0; stage.flaring = 0; stage.zoom = .62; stage.shade = ''; stage.rest = null; stage.wander = true; stage.home = null; stage.air = 0; stage.items = Core.tankFor(f).items; if (stage.f !== f) stage.put(f); stage.stageOf = 3; stageAt({ x: t.x + t.w * .02, y: t.y + t.h * .1, w: t.w * .96, h: t.h * .88 }, slow); stage.world(1, 1, g => Decorate.atHome(stage, g)); Sound.ambient('tank'); ui();
   }
   function label(r, text, fn, dot, low, k) { const l = Math.max(8, r.x), b = Math.min(r.y + r.h, scene.H - 88), edge = r.x < 24 ? 'flex-start' : r.x + r.w > scene.W - 24 ? 'flex-end' : 'center'; r = { x: l, y: r.y, w: Math.min(r.x + r.w, scene.W - 8) - l, h: Math.max(30, b - r.y) }; return el('button', { class: 'spot', style: `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;align-items:${low < 0 ? 'flex-start' : low ? 'flex-end' : 'center'};justify-content:${edge}`, 'aria-label': text, onclick: () => { Sound.tap(); k && Easy.learned('r' + k); fn(); } }, k ? Easy.sign(k, text, dot, 'r' + k) : el('span', {}, text, dot ? el('i', { class: 'dot' }) : null)); }
   function ui(repaint) {
     const box = $('#ui'), s = S(), p = window.place; if (p === 'tank') return Home.ui(); if (p === 'room' && stage.f !== Home.cur()) return room(); if (repaint) { if (p === 'room') return room(); if (p === 'village') return village(walk && walk.at); if (p === 'shop') return enter(inside); }
-    if (p === 'room') box.replaceChildren(...[Home.top(), (b => { b.querySelector('span').prepend(sexMark(Home.cur())); return b; })(label(spot('tank'), nameOfFish(Home.cur()), () => { stageFull(); Home.enter(); }, !Core.cared(), true)), s.cap > 1 ? Tanks.shelf({ x: scene.x + .336 * scene.w, y: scene.y + .618 * scene.h, w: .515 * scene.w, h: .074 * scene.h }) : null, label(spot('breed'), '교배', Home.breedOpen, 0, true, 'breed'), label(spot('fry'), '치어장', Home.breedOpen, s.opened || Core.stage() === 3, true, 'fry'), label(spot('book'), '도감', () => Book.open(), s.newStamp, true, 'book'), label(spot('desk'), '공부', () => Book.study(), 0, true, 'desk'), label(spot('calendar'), '달력', Home.dayOpen, 0, 0, 'calendar'), label(spot('door'), '마을로', () => village(), 0, -1, 'door'), Daily.strip(), Home.bar()].filter(Boolean));
+    if (p === 'room') box.replaceChildren(...[Home.top(), (b => { b.querySelector('span').prepend(sexMark(Home.cur())); return b; })(label(spot('tank'), nameOfFish(Home.cur()), () => { stageFull(); Home.enter(); }, !Core.cared(), true)), s.cap > 1 ? Tanks.shelf({ x: scene.x + .336 * scene.w, y: scene.y + .618 * scene.h, w: .515 * scene.w, h: .074 * scene.h }) : null, label(spot('breed'), '교배', Home.breedOpen, 0, true, 'breed'), label(spot('fry'), '치어장', Home.breedOpen, s.opened || Core.stage() === 3, true, 'fry'), label(spot('book'), '도감', () => Book.open(), s.newStamp, true, 'book'), label(spot('desk'), '공부', () => Book.study(), 0, true, 'desk'), label(spot('calendar'), '달력', Home.dayOpen, 0, 0, 'calendar'), label(spot('door'), '마을로', () => village(), 0, -1, 'door'), s.act >= 2 ? el('button', { class: 'spot', 'aria-label': '집 꾸미기', style: `left:${scene.x + .112 * scene.w}px;top:${scene.y + .54 * scene.h}px;width:${.15 * scene.w}px;height:${.19 * scene.h}px`, onclick: () => { Sound.tap(); Nook.open(); } }) : null, Daily.strip(), Home.bar()].filter(Boolean));
     if (p === 'room') { const st = box.querySelector('.today'), end = box.querySelector('.bar').offsetTop - 8; const head = st.childElementCount ? st.offsetTop + st.offsetHeight + 4 : box.querySelector('.top').offsetHeight + 8; for (const b of box.querySelectorAll('.spot')) { const y0 = b.offsetTop, y1 = Math.min(end, y0 + b.offsetHeight), y = Math.max(head, Math.min(y0, end - 44)); if (y !== y0 || y1 < y0 + b.offsetHeight) { b.style.top = y + 'px'; b.style.height = Math.max(44, y1 - y) + 'px'; } } const t = box.querySelector('.spot'), todo = box.querySelector('.today .todo:not(.bed)'), to = s.day > 3 ? null : !Core.cared() ? t : s.broods === 0 || (s.opened || Core.stage() === 3) && s.broods < 3 ? box.querySelector(`.spot[aria-label="${s.broods ? '치어장' : '교배'}"]`).firstChild : s.day < 3 && !s.today.trip || s.day === 1 && todo && s.slot < 3 ? todo : s.day === 1 && s.slot > 1 || s.slot > 2 ? box.querySelector('.todo.bed') || box.querySelector('.clock') : null; if (to) Easy.hand(to); }   // 아래 줄, 위 줄에 가리지 않게
     if (p === 'village') box.replaceChildren(...[Home.top(), el('div', { class: 'tray' + (scene && scene.name === 'village' && !scene.sky && Daily.list().length > (s.slot > 2 ? 2 : 4) ? ' tight' : ''), style: 'bottom:calc(84px + env(safe-area-inset-bottom));justify-content:flex-end;align-items:center' }, scene && scene.sky ? null : Daily.strip(), Easy.lampBtn(), el('button', { onclick: questList }, pict('note'), el('b', {}, s.quests.length), el('small', { class: 'tag2' }, '부탁'))), scene && scene.sky ? Daily.strip() : null, Home.bar()].filter(Boolean));
     if (p === 'shop') { shopUi(); if (s.day === 1 && s.gift) { const h = box.querySelector('.bar .p-home'); if (h) Easy.hand(h.parentNode); } }
@@ -267,5 +284,5 @@ const World = (() => {
     if (n === 'festival') await Festival.play(); if (n === 'wish') await Festival.wish();
   }
   const toStand = () => { village('stand'); stand(); };
-  return { ahead, stand, toStand, arrived, portrait, enter, newcomer, peddler, ready, room: r => { room(r === true); }, village, ui, calendar, decorate: f => Decorate.open(f), bag, news, lit, stageFull, talk, person, askOne, BLOOM, put, heroBox, backdrop, spot, pic, pickFish, picScene, panorama, look, leave, dark, get scene() { return scene; } };
+  return { redress, ahead, stand, toStand, arrived, portrait, enter, newcomer, peddler, ready, room: r => { room(r === true); }, village, ui, calendar, decorate: f => Decorate.open(f), bag, news, lit, stageFull, talk, person, askOne, BLOOM, put, heroBox, backdrop, spot, pic, pickFish, picScene, panorama, look, leave, dark, get scene() { return scene; } };
 })();

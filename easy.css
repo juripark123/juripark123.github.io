@@ -356,3 +356,16 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .many .love{gap:0;max-width:100%}.many .love i,.many .love .icon{width:19px;height:19px}
 .showbox .btn.hold:not(.now):not(.on){opacity:.72}.showbox .btn.hold.now{animation:nowgo .4s ease-in-out infinite alternate}@keyframes nowgo{to{transform:scale(1.03);filter:brightness(1.12)}}@media(prefers-reduced-motion:reduce){.showbox .btn.hold.now{animation:none}}
 .today .todo.past{opacity:.6;box-shadow:none;color:var(--teal);pointer-events:none}.today .todo.past svg{width:22px;height:22px;fill:none;stroke:currentColor}
+
+/* 집 꾸미기: 방이 보이게 아래에 낮게 놓는 창 */
+.shade.clear{background:none}
+#app.nooking #ui{opacity:0;pointer-events:none}#app.nooking #ui *{pointer-events:none!important}
+#scene,#stage{transition:translate .35s cubic-bezier(.3,.7,.3,1)}
+.sheet.nook{box-shadow:0 -6px 22px rgba(30,24,16,.28)}
+.sheet.nook>header{position:absolute;right:4px;top:0;padding:3px;z-index:1}.sheet.nook>header h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.nooktabs{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px 6px 4px 12px;margin-right:50px}
+.nooktabs button{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 11px 4px 6px;border-radius:99px;font-size:15px}.nooktabs i{width:24px;height:24px;border-radius:50%;border:5px solid;box-sizing:border-box}.nooktabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}.px .nooktabs button,.px .nooktabs i{border-radius:0}
+.sheet.nook>.in{gap:6px;padding:0 10px calc(8px + env(safe-area-inset-bottom));overflow:hidden}
+.nookbuy{display:flex;align-items:center;justify-content:space-between;gap:6px;height:46px}.nookbuy .btn{flex:none;height:44px;min-height:0;padding:0 8px;font-size:15px;line-height:1;white-space:nowrap}.nookbuy .chip.coin{margin:0;box-shadow:none}.nookbuy .set{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:8px}.nookbuy .set .pips{flex:1;max-width:190px}.nookbuy .set .pict{width:26px;height:26px}
+.nookrow{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.nookitem{flex:1 0 56px;min-width:0;max-width:96px;display:grid;justify-items:center;gap:1px;border-radius:12px;padding:3px 3px 4px;font-size:13px;line-height:1.25}.nookitem canvas{width:100%;height:auto;border-radius:9px}.nookitem b{font-weight:500;white-space:nowrap}.nookitem small{min-height:18px;display:flex;align-items:center;font-size:12px}.nookitem small .icon{width:16px;height:16px}.nookitem[aria-pressed=true]{outline:3px solid var(--coral);outline-offset:-1px;background:var(--paper2)}.px .nookitem,.px .nookitem canvas{border-radius:0}
