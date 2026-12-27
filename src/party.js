@@ -51,18 +51,19 @@ const Party = (() => {
   }
   const stand = (g, x, y) => { g.fillStyle = 'rgba(52,30,16,.24)'; g.beginPath(); g.ellipse(x, y, 26, 6, 0, 0, 7); g.fill(); };
   // 다녀간 날의 방과 손님 한 장
-  function photo(id, look) {
-    const R0 = room(look), c = el('canvas', { width: 680, height: 640, class: 'pic', style: 'width:100%;border-radius:12px', role: 'img', 'aria-label': `${name(id)}의 집들이 사진` }), hero = Hero.create({ style: View.style, look: S().look, face: 1 }).update(.016);
-    const g = c.getContext('2d'), paint = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = !px(); g.drawImage(R0, 0, 560, 780, 734, 0, 0, 680, 640); g.scale(680 / 390, 680 / 390); g.translate(0, -280); stool(g, look); stand(g, 64, 634); hero.draw(g, 64, 634, 132); stand(g, 142, 640); World.put(g, id, 142, 640, 150, 0, 1); }; paint(); [60, 200, 500, 1000, 1800, 3200].forEach(t => setTimeout(() => c.isConnected && paint(), t)); return c;   // 사람과 방 그림이 늦게 와도 채워진다
+  function photo(id, look, low) {   // low: 키가 낮은 화면의 결과 창. 어항을 줄이고 사람 쪽을 넓게 담는다
+    const H = low ? 335 : 640, top = low ? 462 : 280;
+    const R0 = room(look), c = el('canvas', { width: 680, height: H, class: 'pic', style: `width:100%;border-radius:12px${low ? ';height:auto' : ''}`, role: 'img', 'aria-label': `${name(id)}의 집들이 사진` }), hero = Hero.create({ style: View.style, look: S().look, face: 1 }).update(.016);
+    const g = c.getContext('2d'), paint = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = !px(); g.drawImage(R0, 0, top * 2, 780, H * 780 / 680, 0, 0, 680, H); g.scale(680 / 390, 680 / 390); g.translate(0, -top); stool(g, look); stand(g, 64, 634); hero.draw(g, 64, 634, 132); stand(g, 142, 640); World.put(g, id, 142, 640, 150, 0, 1); }; paint(); [60, 200, 500, 1000, 1800, 3200].forEach(t => setTimeout(() => c.isConnected && paint(), t)); return c;   // 사람과 방 그림이 늦게 와도 채워진다
   }
   const love = n => el('span', { class: 'hearts', role: 'img', 'aria-label': `마음 ${n} / 4` }, Array.from({ length: 4 }, (_, i) => { const h = icon('heart'); if (i >= n) h.style.opacity = .25; return h; }));
   function result(id, n, coin, piece, look) {
-    Sound.win(n > 2 ? 3 : 2); sheet(`${josa(name(id), '과', '와')} 집들이`, [el('div', { class: 'tank fairbox' }, photo(id, look)), el('p', { class: 'center' }, love(n)), el('div', { class: 'tiles' }, Easy.loot('coin', null, '+' + coin), piece ? Easy.loot(thumb(piece), `연꽃 ${part(piece).name}`, '선물', 1) : null), piece ? el('p', { class: 'center' }, '이웃이 집들이 선물을 가져왔어요. 집 꾸미기의 연꽃 테마에 있어요') : null], { tap: 1, onclose: () => { World.room(); Home.ui(); } });
+    Sound.win(n > 2 ? 3 : 2); sheet(`${josa(name(id), '과', '와')} 집들이`, [el('div', { class: 'tank fairbox' }, photo(id, look, innerHeight < 620)), el('p', { class: 'center' }, love(n)), el('div', { class: 'tiles', style: 'grid-template-columns:repeat(auto-fit,84px);justify-content:center' }, Easy.loot('coin', null, '+' + coin), piece ? Easy.loot(thumb(piece), `연꽃 ${part(piece).name}`, '선물', 1) : null), piece ? el('p', { class: 'center' }, '이웃이 집들이 선물을 가져왔어요. 집 꾸미기의 연꽃 테마에 있어요') : null], { tap: 1, onclose: () => { World.room(); Home.ui(); } });
   }
   const thumb = k => { const c = Nook.thumb(Nook.THEME.find(t => t.id === 'lotus'), part(k)); c.style.cssText = 'width:64px;height:auto;border-radius:8px'; return c; };
   // 도감 사진 탭의 갈래. 다녀간 이웃을 누르면 그날의 방을 본다
   function pages() {
-    const p = P(), L = VILLAGERS.filter(v => v.id !== 'peddler').map(v => v.id); return [el('p', { class: 'muted' }, `다녀간 이웃 ${Object.keys(p.got).length} / ${L.length}`), el('div', { class: 'note gbook' }, el('div', { class: 'gfaces' }, L.map(id => { const x = p.got[id]; return el('button', { type: 'button', class: x ? '' : 'yet', disabled: !x, 'aria-label': x ? `${name(id)}. 마음 ${x.n}` : `${name(id)}. 아직이에요`, onclick: () => { Sound.tap(); sheet(`${x.day}일째 집들이`, [el('div', { class: 'tank fairbox' }, photo(id, x.look)), el('p', { class: 'center' }, love(x.n))], { tap: 1 }); } }, Easy.face(id, 50), x ? love(x.n) : null); })))];
+    const p = P(), L = VILLAGERS.filter(v => v.id !== 'peddler').map(v => v.id); return [el('p', { class: 'muted' }, `다녀간 이웃 ${Object.keys(p.got).length} / ${L.length}`), el('div', { class: 'note gbook' }, el('div', { class: 'gfaces' }, L.map(id => { const x = p.got[id]; return el('button', { type: 'button', class: x ? '' : 'yet', disabled: !x, 'aria-label': x ? `${name(id)}. 마음 ${x.n}` : `${name(id)}. 아직이에요`, onclick: () => { Sound.tap(); sheet(`${x.day}일째 집들이`, [el('div', { class: 'tank fairbox' }, photo(id, x.look, innerHeight < 620)), el('p', { class: 'center' }, love(x.n))], { tap: 1 }); } }, Easy.face(id, 50), x ? love(x.n) : null); })))];
   }
   return { bar, todo, now, can, wait, start, pages, count: () => Object.keys((S().party || {}).got || {}).length, say, photo };
 })();

@@ -55,7 +55,7 @@ const Daily = (() => {
     const deco = Nook.todo(); if (deco) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict('nook'), name: deco.name, fn: deco.fn, dot: 1, why: 'star' });
     const expo = Expo.todo(); if (expo) L.splice(s.today.trip ? 0 : 1, 0, { ...expo, dot: 1 });
     const more = Annex.todo(); if (more) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict(more.pic), name: more.name, fn: more.fn, dot: 1, why: 'star' });
-    const post = Mail.todo(); if (post) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict(post.pic), name: post.name, fn: post.fn, dot: 1, why: post.why });
+    const post = Mail.todo(); if (post) once(pict(post.pic), post.name, post.fn, 1, post.why);   // 오늘만 있는 일들의 맨 뒤에 선다
     const kinline = Strain.todo(); if (kinline) add(pict(kinline.pic), kinline.name, kinline.fn, 1, kinline.why);
     const memo = Album.todo(); if (memo) L.splice(s.today.trip ? 0 : 1, 0, { pic: memo.pic === 'camera2' ? Album.bit(38) : pict(memo.pic), name: memo.name, fn: memo.fn, dot: 1, why: memo.why, once: memo.pic === 'gift' }); const aid = Helper.todo(); if (aid) add(aid.pic, aid.name, aid.fn, 1, aid.why);
     const yard = Yard.todo(); if (yard) L.splice(s.today.trip ? 0 : 1, 0, { pic: Yard.pic(40), name: yard.name, fn: yard.fn, dot: 1, why: 'star' }); const old = Marsh.todo(); if (old) L.splice(s.today.trip ? 0 : 1, 0, { ...old, dot: 1 }); const cls = School.todo(); if (cls) L.splice(s.today.trip ? 0 : 1, 0, { ...cls, dot: 1 }); const far = Across.news() || Across.todo(); if (far) L.splice(s.today.trip ? 0 : 1, 0, { pic: far.pic === 'bridge' ? Easy.decor('bridge', 40) : pict(far.pic), name: far.name, fn: far.fn, dot: 1, why: far.why });
