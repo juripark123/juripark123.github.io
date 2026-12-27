@@ -122,7 +122,7 @@ const Decorate = (() => {
     if (st.glass === 2) { g.beginPath(); g.rect(0, L.rim * H - 2, W, H); g.clip(); } room(g, 0, 0, W, H); if (poster(g, id, 0, back, W, by - L.rim * H + H * .012)) { g.fillStyle = 'rgba(40,60,60,.16)'; g.fillRect(0, back, W, (L.top - L.rim) * H - H * .006); }
     const tint = TINT[id] || ['206,238,232,.12', '110,180,180,.14'], e = g.createLinearGradient(0, wy, 0, H); e.addColorStop(0, `rgba(${tint[0]})`); e.addColorStop(1, `rgba(${tint[1]})`); g.fillStyle = e; g.fillRect(0, wy, W, H - wy);
     g.save(); floor(st, g); const sh = g.createLinearGradient(0, by - H * .01, 0, by + H * .05); sh.addColorStop(0, 'rgba(40,60,56,.3)'); sh.addColorStop(1, 'rgba(40,60,56,0)'); g.fillStyle = sh; g.fillRect(0, by - H * .01, W, H * .06); g.restore();
-    if (T.light) beam(g, T.light, W, H);
+    Tea.tint(g, T, W, H, wy); if (T.light) beam(g, T.light, W, H);
   }
   function beam(g, id, W, H) { const c = LIGHT[id], y = TANK.rim * H; if (!c) return; g.save(); g.globalCompositeOperation = px() ? 'source-over' : 'lighter'; const e = g.createLinearGradient(0, y, 0, H * .9), k = [.3, .24, .36, .5][S() ? S().slot : 1]; e.addColorStop(0, `rgba(${c},${k})`); e.addColorStop(1, `rgba(${c},0)`); g.fillStyle = e; for (const [a, b] of [[.3, .02], [.36, .16]]) { quad(g, [W * a, y], [W * (1 - a), y], [W * (1 - b), H * .9], [W * b, H * .9]); g.fill(); } g.restore(); }
   // 앞 유리: 테두리, 물결선, 비친 빛. 베타 앞에 한 장으로 얹는다. 유리 어항이면 true
@@ -131,6 +131,7 @@ const Decorate = (() => {
     const P = px(), q = P ? .5 : Math.min(2, window.devicePixelRatio || 1), W = st.w, H = st.h, L = TANK, T = tankOf(st.items); c.width = Math.round(W * q); c.height = Math.round(H * q); const g = c.getContext('2d'); g.scale(q, q);
     const ry = L.rim * H, wy = L.top * H, wb = wy + H * .013, u = clamp(W / 300, .45, 1), line = (y, w, s) => { w = Math.max(1, w * u); g.fillStyle = s; g.fillRect(0, Math.round(y), W, w); };
     if (!st.ebb) { quad(g, [0, wy], [W, wy], [W, wb], [0, wb]); const e = g.createLinearGradient(0, wy, 0, wb); e.addColorStop(0, 'rgba(255,255,255,.62)'); e.addColorStop(1, 'rgba(178,226,222,.4)'); g.fillStyle = e; g.fill(); line(wy - 1, P ? 2 : 1.6, 'rgba(255,255,255,.9)'); g.strokeStyle = 'rgba(48,112,116,.5)'; g.lineWidth = P ? 2 : 1.2; g.beginPath(); g.moveTo(0, wy + 2.5); g.lineTo(W, wy + 2.5); g.moveTo(0, wb); g.lineTo(W, wb); g.stroke(); }   // 물갈이하는 동안 물결선은 rinse.js가 그린다
+    if (!st.ebb) Tea.front(g, T, W, H, wb);
     if (T.light) { const w = W * .5, x = (W - w) / 2, y = ry - 9 * u; g.fillStyle = P ? '#22303f' : '#4b5358'; g.beginPath(); if (P || !g.roundRect) g.rect(x, y, w, 12 * u); else g.roundRect(x, y, w, 12 * u, 5 * u); g.fill(); g.fillStyle = `rgb(${LIGHT[T.light]})`; g.fillRect(x + 8 * u, y + 9 * u, w - 16 * u, 4 * u); }
     quad(g, [0, ry], [W, ry], [W, ry + H * .018], [0, ry + H * .018]); g.fillStyle = 'rgba(224,246,242,.3)'; g.fill(); line(ry - 2 * u, 5, P ? '#d9f3ee' : 'rgba(240,252,249,.92)'); line(ry + 3 * u, P ? 2 : 1.3, 'rgba(52,104,108,.75)'); line(ry - 3.2 * u, P ? 2 : 1.2, 'rgba(52,104,108,.6)');
     for (const d of [0, 1]) { const X = (x, w) => d ? W - x - w : x; g.fillStyle = 'rgba(236,251,248,.62)'; g.fillRect(X(0, 5 * u), ry, 5 * u, H - ry); g.fillStyle = 'rgba(44,96,100,.6)'; g.fillRect(X(5 * u, P ? 2 : 1.3), ry, P ? 2 : 1.3, H - ry); }
@@ -140,7 +141,7 @@ const Decorate = (() => {
     return true;
   }
   // 집 안에서 보이는 어항에도 고른 배경지와 바닥이 보인다
-  function atHome(st, g) { const T = tankOf(st.items); if (!T) return; const W = st.W, H = st.H; if (T.water) { g.save(); g.globalAlpha = .9; poster(g, T.water, W * .02, H * .12, W * .96, H * .7); g.restore(); } if (T.floor) floor(st, g); }
+  function atHome(st, g) { const T = tankOf(st.items); if (!T) return; const W = st.W, H = st.H; if (T.water) { g.save(); g.globalAlpha = .9; poster(g, T.water, W * .02, H * .12, W * .96, H * .7); g.restore(); } if (T.floor) floor(st, g); Tea.home(g, T, W, H); }
   const warm = () => setTimeout(() => { pic('home'); }, 1200);
   const hasPoster = id => !/^(rock|root|jungle|coral)$/.test(id) || (DECOR_ART.posters || []).includes(id);
   // 바닥재. 배경의 돌과 풀 밑동을 덮어 심긴 것처럼 보이게 한다
@@ -344,5 +345,5 @@ const Decorate = (() => {
   }
   function advice(f, T, n) { const M = { warm: '따뜻한', cool: '시원한', dark: '짙은', light: '환한', green: '초록' }, m = [...Core.moodOf(f)][0]; return !T.items.length ? '' : n === 3 ? '베타와 아주 잘 어울려요' : m ? `${M[m]} 느낌의 장식이 잘 어울려요` : '마음껏 꾸며 보세요'; }
   function heart(g, x, y, r, a) { g.save(); g.globalAlpha = a; g.translate(x, y); g.fillStyle = '#e8705f'; if (px()) { for (const [u, v, w, h] of [[-3, -2, 2, 1], [1, -2, 2, 1], [-4, -1, 8, 2], [-3, 1, 6, 1], [-2, 2, 4, 1], [-1, 3, 2, 1]]) g.fillRect(u * r / 4, v * r / 4, w * r / 4, h * r / 4); } else { g.beginPath(); g.moveTo(0, r); g.bezierCurveTo(-r * 1.6, 0, -r * .9, -r * 1.2, 0, -r * .4); g.bezierCurveTo(r * .9, -r * 1.2, r * 1.6, 0, 0, r); g.fill(); } g.restore(); }
-  return { LIKES, sheetOf, open, paint, tank, pane, atHome, warm, floor, mini, spots, touch, at, get editing() { return !!ed; }, _: { settle, scenesOf, FOUND, sizeOf, by, get ed() { return ed; } } };
+  return { LIKES, sheetOf, open, paint, tank, pane, atHome, warm, floor, mini, spots, touch, at, TANK, get editing() { return !!ed; }, _: { settle, scenesOf, FOUND, sizeOf, by, get ed() { return ed; } } };
 })();

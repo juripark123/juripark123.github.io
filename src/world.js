@@ -227,7 +227,7 @@ const World = (() => {
     const her = portrait('granny', '').firstChild, p = sheet('할머니가 보내 준 아이', [el('div', { class: 'tank pop' }, View.picture(r.f, 330, innerHeight < 640 ? 135 : 230)),
       el('label', { class: 'field' }, '이름을 지어 주세요', el('input', { type: 'text', maxlength: 8, value: r.f.name, 'aria-label': '이름', oninput: e => { r.f.name = e.target.value.trim() || was; } })),
       el('div', { class: 'fromher' }, el('div', { class: 'her' }, her, '잘 부탁한다'), Easy.chip('tail', Genes.traits(r.f).tail), r.tank ? Easy.loot('tank', '어항도 하나', '+1', 3) : null),
-      S().lanterns[0] ? null : el('div', { class: 'note goalbox side' }, pict('lantern'), Easy.vh('봄 등불'), el('div', {}, Easy.goalArt(0)))], { onclose: () => { const s = S(); Core.save(); s.cur = Math.max(0, s.fish.indexOf(r.f)); Home.enter(); room(); Book.got(r.got); } }); BookArt.watch(p.box);   // 새 식구가 있는 집으로 간다
+      S().lanterns[0] ? null : el('div', { class: 'note goalbox side' }, pict('lantern'), Easy.vh('봄 등불'), el('div', {}, Easy.goalArt(0)))], { onclose: () => { const s = S(); Core.save(); s.cur = Math.max(0, s.fish.indexOf(r.f)); Arrive.play(r.f, () => { if (window.place !== 'room') { Home.enter(); room(); } Book.got(r.got); Truth.after('bag'); }); } }); BookArt.watch(p.box);   // 새 식구가 있는 집으로 간다
   }
   function order() {
     const s = S(), o = s.order; if (!o || o.done) return sheet('떠돌이 상인의 주문', el('p', {}, o ? '오늘 주문을 마쳤어요. 고마워요.' : '오늘은 주문이 없어요.')); const L = s.fish.filter(f => !f.family && Core.fits(f, o));

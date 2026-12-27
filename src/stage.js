@@ -181,7 +181,7 @@ class Stage {
     // 먹이, 거품, 물방울
     const c = this.fx, fd = px ? 1 / 2.4 : Math.min(2, devicePixelRatio || 1), cw = Math.round(this.w * fd), ch = Math.round(this.h * fd); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
     const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.setTransform(fd, 0, 0, fd, -this.cam[0] * fd, -this.cam[1] * fd);
-    this.on.under && this.on.under(g); Idle.draw(this, g, px); this.foods.forEach(f => drawFood(g, f, t, this.w / 390, px));
+    this.on.under && this.on.under(g); Tea.draw(this, g, dt); Idle.draw(this, g, px); this.foods.forEach(f => drawFood(g, f, t, this.w / 390, px));
     if (!this.calm && !this.on.dry && Math.random() < dt * .9) this.bits.push({ x: this.cam[0] + Math.random() * this.w, y: this.cam[1] + this.h * (.7 + Math.random() * .3), vx: 0, vy: -26 - Math.random() * 22, r: 1.5 + Math.random() * 3.5, life: 1, k: .13, up: 1 });
     g.lineWidth = 1.2;
     for (const b of this.bits) { if (this.ebb && b.up && b.y < this.ebb) b.life = 0; b.life -= dt * b.k; b.x += (b.vx + (b.up ? Math.sin(t * 2 + b.r * 9) * 8 : 0)) * dt; b.y += b.vy * dt; if (!b.up) { b.vx *= .96; b.vy = b.vy * .96 - 30 * dt; } if (b.life <= 0) continue; g.globalAlpha = Math.min(1, b.life * 1.6) * .75; bubble(g, b.x, b.y, b.r, px, b.col); }

@@ -1,0 +1,11 @@
+/* 어린 베타의 첫 무대 */
+.fan{position:absolute;transform:translateX(-50%);transition:transform .25s ease-out}
+.fan img{height:100%;width:auto;display:block;pointer-events:none}
+.fan.up{transform:translate(-50%,-7px)}
+.fan .gaze{left:50%;top:-2px;font-size:14px}
+.fan:nth-of-type(1) .gaze{left:0;transform:translate(-22%,-100%)}
+.fan:nth-of-type(3) .gaze{left:auto;right:0;transform:translate(14%,-100%)}
+.fan .gaze.oops{animation:fanoops .3s}@keyframes fanoops{25%{margin-left:-6px}75%{margin-left:6px}}
+.firstwin{display:flex;align-items:center;justify-content:center;gap:10px}.firstwin .tank{flex:1;max-width:230px}
+.firstsay{display:grid;gap:8px}.firstsay .row{flex-wrap:nowrap}
+@media (prefers-reduced-motion:reduce){.fan{transition:none}.fan .gaze.oops{animation:none}}

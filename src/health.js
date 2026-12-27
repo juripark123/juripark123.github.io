@@ -7,7 +7,7 @@ const Health = (() => {
   // 돌봄 용품. short는 가게에서 보이는 한 줄. from, fresh는 stock.js. uses는 쓰면 없어지는 것(살 때마다 재료 가방에 uses개). 효과는 모두 게임 속 효과
   const GOODS = {
     net: { name: '새 식구용 뜰채', price: 80, short: '기생충이 덜 옮아요', text: '기생충이 다른 어항으로 옮는 일을 크게 줄여요' },
-    almond: { name: '아몬드잎 3장', price: 30, uses: 3, fresh: 1, short: '지친 베타를 쉬게 해요', text: '돌보기에서 물에 띄우면 색이 또렷해지고 푹 쉬어요' },
+    almond: { name: '아몬드잎 3장', price: 30, uses: 3, fresh: 1, short: '지친 베타를 쉬게 해요', text: '돌보기에서 물에 띄우면 물이 홍차빛이 되고 며칠 동안 푹 쉬어요' },
     pipette: { name: '스포이트', price: 70, from: 'path', fresh: 1, short: '남긴 먹이를 치워서 물 때문에 덜 아파요', text: '바닥에 남은 먹이를 쏙 빨아들여요' },
     heater: { name: '히터와 온도계', price: 120, from: 'three', short: '찬물 탈을 막아요', text: '물이 차가워져서 생기는 탈을 막고, 바늘꼬리병도 줄여요' },
     hatch: { name: '알 깨우는 부화병', price: 90, from: 'baby', fresh: 1, short: '브라인쉬림프 한 봉지로 세 번 더 줘요', text: '알이 더 많이 깨어나요' },

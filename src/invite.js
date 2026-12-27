@@ -80,8 +80,8 @@ const Invite = (() => {
     } draw();
   }
   function meet(decor, f) {
-    const s = Core.S; if (!s.invites) return; if (!f.name) f.name = '우리 아이'; f.cared = s.day; Core.reveal(f); s.invites--; const home = Core.house(f, decor ? undefined : Core.freeTanks().find(t => t.items.length)); s.fish.push(f); if (decor) home.items.push({ id: decor, x: .3, y: .9, s: .32, flip: 0 }); s.cur = s.fish.length - 1; Core.save(); World.stageFull(); World.leave(); Home.enter(); stage.me.x = -stage.w * .3; stage.home = null; Sound.big(); toast(`${josa(f.name, '이', '가')} 우리 집에 왔어요`, 2300);
-    setTimeout(() => sheet('봉투가 열렸어요', [el('div', { class: 'tank pop' }, View.picture(f, 330, 240, { flare: 1 })), el('p', {}, `${josa(f.name, '은', '는')} 이제 우리 가족이에요. 분양하지 않고 언제나 함께 지내요.`), el('p', { class: 'muted' }, '새끼에게는 내가 도감에서 찾은 모습만 이어져요. 아직 못 찾은 모습은 잠든 유전자로 기다리고 있어요.')]), 2600);
+    const s = Core.S; if (!s.invites) return; if (!f.name) f.name = '우리 아이'; f.cared = s.day; Core.reveal(f); s.invites--; const home = Core.house(f, decor ? undefined : Core.freeTanks().find(t => t.items.length)); s.fish.push(f); if (decor) home.items.push({ id: decor, x: .3, y: .9, s: .32, flip: 0 }); s.cur = s.fish.length - 1; Core.save(); World.stageFull(); World.leave(); Home.enter(); stage.home = null; Arrive.play(f, () => { Sound.big(); toast(`${josa(f.name, '이', '가')} 우리 집에 왔어요`, 2300);
+    setTimeout(() => sheet('봉투가 열렸어요', [el('div', { class: 'tank pop' }, View.picture(f, 330, 240, { flare: 1 })), el('p', {}, `${josa(f.name, '은', '는')} 이제 우리 가족이에요. 분양하지 않고 언제나 함께 지내요.`), el('p', { class: 'muted' }, '새끼에게는 내가 도감에서 찾은 모습만 이어져요. 아직 못 찾은 모습은 잠든 유전자로 기다리고 있어요.')]), 900); }, 1);
   }
   return { open };
 })();

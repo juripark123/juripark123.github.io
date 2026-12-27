@@ -42,7 +42,7 @@ const Stress = (() => {
   function night({ clean, dirty = 0, cold = 0 } = {}) {
     for (const f of S().fish) {
       if (!feels(f)) { delete f.st; continue; }
-      if (f.st) calm(f, soothe(f) + beloved(f) + NIGHT.base + (f.st.d < S().day - 1 ? NIGHT.quiet : 0) + (clean ? NIGHT.clean : 0) + (shelter(f) ? NIGHT.hide : 0) + (typeof Plants !== 'undefined' ? Plants.rest(f) : 0) + (kit('timer') ? REST : 0));
+      if (f.st) calm(f, soothe(f) + beloved(f) + NIGHT.base + (typeof Tea !== 'undefined' ? Tea.rest(f) : 0) + (f.st.d < S().day - 1 ? NIGHT.quiet : 0) + (clean ? NIGHT.clean : 0) + (shelter(f) ? NIGHT.hide : 0) + (typeof Plants !== 'undefined' ? Plants.rest(f) : 0) + (kit('timer') ? REST : 0));
       if (dirty >= 2) put(f, 'dirty', COST.dirty * Math.min(3, dirty) * ease1(f, 'dirty')); if (cold && !(typeof Able !== 'undefined' && Able.get(f, 'grit') > 2)) put(f, 'cold', COST.cold * ease1(f, 'cold'));
     }
   }
