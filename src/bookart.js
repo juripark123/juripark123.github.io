@@ -26,7 +26,7 @@ const BookArt = (() => {
     return L[k] ? { ...base, [k]: Genes.COD[k] ? +v : v } : base;
   }
   const memo = new Map(), keep = (id, f) => { if (!memo.has(id) || memo.get(id).cared !== Core.S.day) memo.set(id, f()); return memo.get(id); };
-  const sample = key => keep(key, () => key === 'ear:big' ? { ...make(key, want('ear:d')), ear: .3 } : key === 'ear:d' ? { ...make(key, want(key)), ear: .85 } : /^wild:(?!moss)/.test(key) ? Core.dress({ ...Genes.wildKin(key.slice(5), () => .42, 'm'), id: 'book:' + key, seed: 7, fin: .6, tint: .3, pt: Genes.pattern(num(key) % Genes.SEEDS) }, { temper: 'calm', cared: Core.S.day }) : key === 'wild:moss' ? make(key, SHOW.wild, { wild: ['moss', 'moss'], nov: [0, 0] }) : make(key, want(key)));
+  const sample = key => keep(key, () => key === 'size:dwarf' ? { ...make(key, want('size:0')), bulk: .05 } : key === 'ear:big' ? { ...make(key, want('ear:d')), ear: .3 } : key === 'ear:d' ? { ...make(key, want(key)), ear: .85 } : /^wild:(?!moss)/.test(key) ? Core.dress({ ...Genes.wildKin(key.slice(5), () => .42, 'm'), id: 'book:' + key, seed: 7, fin: .6, tint: .3, pt: Genes.pattern(num(key) % Genes.SEEDS) }, { temper: 'calm', cared: Core.S.day }) : key === 'wild:moss' ? make(key, SHOW.wild, { wild: ['moss', 'moss'], nov: [0, 0] }) : make(key, want(key)));
   const sampleOf = card => keep('card:' + card.id, () => make('card:' + card.id, SHAPE.test('card:' + card.id) ? { pig: 'orange', ...card.need } : card.need));
   // 색이 주제인 도장만 색으로 그리고, 무늬나 모양처럼 색과 상관없는 도장은 회색으로 그린다. 지느러미 색은 몸만 회색
   const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card'], kindOf = key => key.split(':')[0], isGray = key => !HUED.includes(kindOf(key));

@@ -12,7 +12,7 @@ const Starter = (() => {
   const pick = (o, R) => { let r = R(); for (const k in o) if ((r -= o[k]) < 0) return k; return Object.keys(o)[0]; };
 
   function one(sex, R, extra) {
-    const f = Genes.random(R, sex); f.g = {};
+    const f = Genes.random(R, sex); f.g = {}; f.bulk = Math.max(.3, f.bulk);
     for (const k of Genes.KEYS) f.g[k] = PLAIN[k] ? [pick(PLAIN[k], R), pick(PLAIN[k], R)] : [Genes.plain(k), Genes.plain(k)];
     if (f.g.pat.every(x => x === 'koi')) f.g.pat[1] = 'solid';
     const T = f.g.tail; if (T.includes('plakat')) T[1] = T[0]; if (T.includes('crown')) T[0] = T[1] = T[0] === 'crown' ? 'crown' : T[0];   // 첫째가 플라캇이면 순종, 아니면 플라캇을 숨기지 않는다

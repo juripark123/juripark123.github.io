@@ -93,18 +93,20 @@ const Nursery = (() => {
     ['young', 34, '어린 베타', '지느러미가 돋아나요. 아직은 모두 비슷하게 생겼어요.', '어릴 때는 한곳에서 여럿이 지내도 괜찮아요.'],
     ['teen', 40, '다 커 가는 베타', '지느러미가 길어졌어요. 조금만 더 기다리면 숨은 색이 드러나요.', '진짜 베타는 서너 달쯤 수컷이 뚜렷해지고, 그때부터 따로 지내요.']];
   const crowdOf = n => n.crowd || 48;
-  const growing = n => GROWING[Math.min(5, n.step)];
+  // 마크로스토마는 거품집을 짓지 않고 아빠가 입에 알을 문다
+  const mouthy = n => !!n && Genes.farOf(n.kids[0]) === 'ma', MOUTH = [['', 0, '알', '거품집이 없어요. 아빠가 알을 모두 입에 물고 지켜요.', '진짜 마크로스토마 아빠는 이 주에서 다섯 주까지 알을 물고 지내요.'], ['larva', 15, '막 깨어난 새끼', '깨어난 새끼들이 아직 아빠 입안에 있어요. 다 자라면 밖으로 나와요.', '아빠는 새끼를 뱉을 때까지 거의 먹지 않아요.']];
+  const growing = n => mouthy(n) && n.step < 2 ? MOUTH[n.step] : GROWING[Math.min(5, n.step)];
   function open(which) {
     const n = Core.broodsNow().includes(which) && which.step < Core.GROW ? which : S().nursery; if (!n) return Home.breedOpen(); if (n.step >= Core.GROW) return reveal();
-    const H = fit($('#app').clientHeight * .12 + 284 + (mumdad(n) ? 78 : 0), 48, 130, mumdad(n) ? 220 : 280), G = growing(n), px = View.style === 'px', { c, g, d } = board(H, '치어장: ' + G[2]), bg = back(H, d), seed = parseInt(n.kids[0].id.slice(0, 6), 36) | 0, st = Math.min(5, n.step), hasNest = st < 2, N = hasNest ? nest(d, seed, st === 0) : null, foods = [];
-    const long = i => st === 5 && i % 2 ? .7 : 1, P = Array.from({ length: st ? crowdOf(n) : 0 }, (_, i) => Object.assign(one(H, 40), { i, long: long(i) }));
+    const H = fit($('#app').clientHeight * .12 + 284 + (mumdad(n) ? 78 : 0), 48, 130, mumdad(n) ? 220 : 280), G = growing(n), px = View.style === 'px', { c, g, d } = board(H, '치어장: ' + G[2]), bg = back(H, d), seed = parseInt(n.kids[0].id.slice(0, 6), 36) | 0, st = Math.min(5, n.step), calf = mouthy(n) && st < 2, hasNest = st < 2 && !calf, N = hasNest ? nest(d, seed, st === 0) : null, foods = [];
+    const long = i => st === 5 && i % 2 ? .7 : 1, P = Array.from({ length: st && !calf ? crowdOf(n) : 0 }, (_, i) => Object.assign(one(H, 40), { i, long: long(i) }));
     if (st === 1) P.forEach((p, i) => { const q = N.spots[i * 3 % N.spots.length]; p.hx = q[0]; p.hy = q[1] + 14; p.x = p.hx; p.y = p.hy; });
-    const dad = hasNest && [n.a, n.b].map(Core.byId).find(f => f && f.sex === 'm'), D = { x: W * .4, y: Math.min(170, H - 50), dir: 1, a: 0, z: 1, egg: 0, t: 0 }, pop = dad && View.snap(dad, 104, 78), popF = dad && View.snap(dad, 104, 78, { front: true }); let egg = null, wait = 1.4;
+    const dad = st < 2 && [n.a, n.b].map(Core.byId).find(f => f && f.sex === 'm'), D = { x: W * .4, y: Math.min(170, H - 50), dir: 1, a: 0, z: 1, egg: 0, t: 0 }, pop = dad && View.snap(dad, 104, 78), popF = dad && View.snap(dad, 104, 78, { front: true }); let egg = null, wait = 1.4;
     Games.run(c, (dt, t) => {
       g.imageSmoothingEnabled = !px; g.drawImage(bg, 0, 0, W, H);
       const bob = Math.sin(t * 1.3) * 1.3; if (N) g.drawImage(N.c, 0, bob, W, N.NH);
       if (dad) {                                                  // 떨어진 알(새끼)을 물어다 다시 올리는 수컷
-        if (!egg && (wait -= dt) < 0) egg = { x: rnd(W * .3, W * .7), y: 52, held: 0 };
+        if (!egg && !calf && (wait -= dt) < 0) egg = { x: rnd(W * .3, W * .7), y: 52, held: 0 };
         const tx = egg ? egg.held ? egg.hx : egg.x : W / 2 + Math.sin(t * .5) * 70, ty = egg ? egg.held ? 82 : egg.y : Math.min(150, H - 56) + Math.sin(t * .8) * 12, mx = D.x + D.dir * 40, dx = tx - mx, dy = ty - D.y, k = Math.min(1, dt * (egg ? 1.9 : .8));
         if (egg && !egg.held) { egg.y = Math.min(H - 26, egg.y + dt * 13); if (Math.hypot(dx, dy) < 9) { egg.held = 1; egg.hx = rnd(W * .35, W * .65); } } else if (egg && Math.hypot(dx, dy) < 11) { egg = null; wait = rnd(2, 4.5); }
         D.turn = Math.max(0, (D.turn || 0) - dt); if (Math.abs(tx - D.x) > 16 && Math.sign(tx - D.x) !== D.dir && !D.turn) { D.dir = Math.sign(tx - D.x); D.turn = .22; }
@@ -246,7 +248,8 @@ const Nursery = (() => {
     const px = View.style === 'px', d = px ? 1 : Math.min(2, window.devicePixelRatio || 1), grown = n && (n.many || n.step >= Core.GROW), st = n ? Math.min(5, n.step || 0) : 0, open = grown && n.lit, box = el('div', { class: 'tk', style: `aspect-ratio:${w}/${h}` }), r = dice(n ? parseInt(n.kids[0].id.slice(0, 6), 36) | 0 : 7);
     const lay = (cls, fn, late) => { const c = el('canvas', { class: cls, width: Math.round(w * d), height: Math.round(h * d) }), g = c.getContext('2d'), go = g => { g.imageSmoothingEnabled = !px; fn(g); }; if (late) Scenes.late(c, g => { g.save(); g.scale(d, d); go(g); g.restore(); }); else { g.scale(d, d); go(g); } box.append(c); return c; };
     lay('', g => { View.water('tank')(g, w, h); g.fillStyle = S().slot === 3 ? 'rgba(18,28,74,.3)' : 'rgba(255,255,255,.12)'; g.fillRect(0, 0, w, h); }); if (!n) return box;
-    if (!grown && st < 2) lay('', g => {                          // 거품집과 알, 매달린 새끼
+    if (!grown && st < 2 && mouthy(n)) lay('', g => { const d = [n.a, n.b].map(Core.byId).find(f => f && f.sex === 'm') || Genes.wildKin('ma', () => .42, 'm'), z = Math.min(w * .7, h * 1.3); g.drawImage(View.snap(d, z, z * .74), (w - z) / 2, (h - z * .74) / 2, z, z * .74); }, 1);   // 알을 문 아빠
+    else if (!grown && st < 2) lay('', g => {                     // 거품집과 알, 매달린 새끼
       const wide = Math.min(w * .8, 200), top = h * .06; for (let i = 0; i < wide * .7; i++) { const x = w / 2 + (r() - .5) * wide, y = top + r() * h * .2 * (1.1 - Math.abs(x - w / 2) / wide * 1.6), R = 2.6 + r() * 2.4; g.save(); g.translate(x, y); if (!Pics.draw(g, 'bubble', R * 2.15)) bubble(g, 0, 0, R, px); g.restore(); }
       for (let i = 0, N = Math.round(wide / 7); i < N; i++) { const x = w / 2 + (i / (N - 1) - .5) * wide * .8, y = top + h * (.2 + r() * .09); g.save(); g.translate(x, y); if (st) { g.rotate(-1.4); drawYoung(g, 13, 'larva', i, px); } else if (!Pics.draw(g, 'egg', 7)) { g.fillStyle = '#f6ecd2'; g.beginPath(); g.arc(0, 0, 2.8, 0, 7); g.fill(); } g.restore(); }
     }, 1);

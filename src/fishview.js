@@ -22,7 +22,7 @@ const View = (() => {
     looks.set(f, { sig, lk }); return lk;
   }
   // 모양: 꼬리 길이, 펼침, 지느러미, 몸 크기
-  const BIG = [1, 1.13, 1.28], bigOf = (f, stage = 3) => { const b = BIG[Genes.traits(f).size]; return stage < 3 ? 1 + (b - 1) * .4 : b; };   // 하프자이언트, 자이언트. 어릴 때는 조금만 크다
+  const BIG = [1, 1.2, 1.42], bigOf = (f, stage = 3) => { const b = BIG[Genes.traits(f).size]; return (stage < 3 ? 1 + (b - 1) * .4 : b) * (stage < 3 ? 1 : Genes.bulkSize(f)); };   // 하프자이언트, 자이언트. 어릴 때는 조금만 크다
   // 암컷의 꼬리와 지느러미가 수컷의 몇 배인지. 플라캇은 수컷도 짧아 차이가 작다. 어릴 때는 암수가 거의 같다
   const PK = ['plakat', 'hmpk'], girlish = (f, stage = 3) => f.sex === 'f' ? stage < 2 ? 0 : stage < 3 ? .35 : 1 : 0;
   function shape(f, stage = 3) {
@@ -31,7 +31,7 @@ const View = (() => {
     if (stage > 2) FeedUI.shape(f, o);
     if (pk) o.vent = 1 + .3 * (1 - girl);                        // 플라캇 수컷은 배지느러미가 길다
     if (girl) { const to = (k, x) => o[k] *= 1 + (x - 1) * girl; to('len', pk ? .8 : .54); to('spread', pk ? .9 : Math.min(1, .68 / TAILS[Genes.traits(f).tail][1])); o.ramp = Math.min(o.ramp, 110 - 55 * girl); to('fins', pk ? .82 : .6); to('size', .89); }
-    if (f.kin) o.size *= 1 - .18 * ((f.kin.im || 0) + (f.kin.si || 0)) / 16;   // 임벨리스와 시암오리엔탈리스는 몸이 더 작다
+    if (f.kin) o.size *= 1 - .18 * ((f.kin.im || 0) + (f.kin.si || 0)) / 16 - .3 * (f.kin.br || 0) / 16 + .2 * (f.kin.ma || 0) / 16; if (Genes.farOf(f)) { o.len *= .84; o.fins *= .8; o.vent = 1; }   // 브라우노룸은 3cm쯤, 마크로스토마는 10cm쯤 자란다   // 임벨리스와 시암오리엔탈리스는 몸이 더 작다
     const ail = stage < 3 || typeof Health === 'undefined' ? null : Health.look(f); if (ail && ail.needle) { o.spread *= 1 - .62 * ail.needle; o.len *= 1 + .06 * ail.needle; }
     if (stage < 3) { o.len *= .6; o.fins *= .55; o.spread *= .8; }
     o.size *= bigOf(f, stage); return o;
@@ -64,7 +64,7 @@ const View = (() => {
 
     const key = [Health.sig(f), style, f.id, Object.values(f.g).join(), f.pt.seed, f.turn || 0, Core.dull(f).toFixed(1), Feed.level(f), Feed.power(f), w, h, stage, front, flare, gill, room].join('|');
     if (!zoom && !part && snaps.has(key)) return snaps.get(key);
-    const e = zoom ? { ...zoom } : extent(f, stage); if (room && !zoom) { e.up = e.up * 1.12 + 12; e.dn = e.dn * 1.08 + 8; } const big = bigOf(f, stage), scale = zoom ? Math.min(w / (e.r - e.l), h / (e.up + e.dn)) / (zoom.same ? 1 : big) : Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) * [.9, .95, 1][Genes.traits(f).size] / big, d = density(scale) * (style === 'px' ? 1 : 1);
+    const e = zoom ? { ...zoom } : extent(f, stage); if (room && !zoom) { e.up = e.up * 1.12 + 12; e.dn = e.dn * 1.08 + 8; } const big = bigOf(f, stage), scale = zoom ? Math.min(w / (e.r - e.l), h / (e.up + e.dn)) / (zoom.same ? 1 : big) : Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) * (Genes.farOf(f) === 'ma' ? .76 : Genes.dwarf(f) ? .68 : [.9, .95, 1][Genes.traits(f).size]) / big, d = density(scale) * (style === 'px' ? 1 : 1);
     studio = studio || new Fish(document.createElement('canvas')); studio.size(w, h, d);
     const r = studio.ready(); r.turn = front ? { from: 0, to: Math.PI / 2, t0: -9 } : { from: 0, to: 0, t0: -9 }; r.curl = front ? -1 : 0;
     const cx = front ? 500 : (e.l + e.r) / 2, cy = 275 + (e.dn - e.up) / 2;

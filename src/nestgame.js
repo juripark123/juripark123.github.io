@@ -2,7 +2,7 @@
 const NestGame = (() => {
   const S = () => Core.S, ALL = 14, GOOD = 10, MOUTH = 3;
   const dadOf = n => n && [n.a, n.b].map(Core.byId).find(f => f && f.sex === 'm' && S().fish.includes(f));
-  const fits = n => { const d = dadOf(n); return !!(n && n.step < 1 && d && !n.helped && !Health.sick(d)); }, brood = () => Core.broodsNow().find(fits);   // 치어장이 여럿이면 알이 있는 떼
+  const fits = n => { const d = dadOf(n); return !!(n && n.step < 1 && Genes.farOf(d) !== 'ma' && d && !n.helped && !Health.sick(d)); }, brood = () => Core.broodsNow().find(fits);   // 치어장이 여럿이면 알이 있는 떼
   const can = n => n ? fits(n) : !!brood();
   function play(which) {
     const n = which && fits(which) ? which : brood(), f = dadOf(n); if (!n) return; Home.arena(f, .42);

@@ -32,7 +32,7 @@ const Core = (() => {
   const NEW = ['size', 'len', 'face', 'tone', 'scale', 'snout', 'brow', 'eyes', 'iris'];       // 나중에 생긴 자리
   const stampsOf = f => {
     const t = Genes.traits(f);
-    return ['color:' + colorName(f), 'pat:' + t.pat, 'finc:' + t.finc, 'body:' + t.body, 'finp:' + t.finp, 'tail:' + t.tail + t.dbl, 'ear:' + (t.ear === 'd' && Genes.bigEar(f) ? 'big' : t.ear), ...NEW.map(k => k + ':' + t[k])];
+    return ['color:' + colorName(f), 'pat:' + t.pat, 'finc:' + t.finc, 'body:' + t.body, 'finp:' + t.finp, 'tail:' + t.tail + t.dbl, 'ear:' + (t.ear === 'd' && Genes.bigEar(f) ? 'big' : t.ear), ...NEW.map(k => k + ':' + (k === 'size' && Genes.dwarf(f) ? 'dwarf' : t[k]))];
   };
   const ALL_STAMPS = (() => {
     const L = Genes.LOCI, sh = ['스틸', '로얄블루', '터콰이즈', '코퍼'], out = [];
@@ -46,7 +46,7 @@ const Core = (() => {
     for (const p of L.finp.a) add('지느러미 무늬', 'finp:' + p[0], p[1]);
     for (const p of L.body.a) add('몸 비침', 'body:' + p[0], p[1]);
     for (const [k, n] of [['n', '보통'], ['big', '빅이어'], ['d', '덤보']]) add('가슴지느러미', 'ear:' + k, n);
-    for (const k of NEW) (COD[k] ? COD[k].map((n, i) => [i, n]) : L[k].a).forEach(p => add(L[k].label, k + ':' + p[0], p[1]));
+    for (const k of NEW) (COD[k] ? [...COD[k].map((n, i) => [i, n]), ['dwarf', '드워프']] : L[k].a).forEach(p => add(L[k].label, k + ':' + p[0], p[1]));
     return out;
   })();
   const matches = (f, need) => { const t = Genes.traits(f); return Object.entries(need).every(([k, v]) => [].concat(v).includes(t[k])); };
@@ -89,9 +89,9 @@ const Core = (() => {
   }
   // 교배 예상. 모르는 자리가 있으면 unknown
   function predict(a, b) {
-    const ga = awake(a), gb = awake(b);
+    const ga = awake(a), gb = awake(b), none = !!Genes.apart(a, b);   // 새끼가 안 생기는 짝은 나올 것이 없다
     return Genes.KEYS.map(k => {
-      const L = Genes.LOCI[k].a, sure = knows(a, k) && knows(b, k), map = {};
+      const L = Genes.LOCI[k].a, sure = knows(a, k) && knows(b, k), map = {}; if (none) return { k, label: Genes.LOCI[k].label, sure: true, odds: [], pct: true };
       if (sure) for (const x of ga.g[k]) for (const y of gb.g[k]) {
         const id = COD[k] ? [x, y].filter(z => z === L[0][0]).length : Genes.clue(k, x, y); map[id] = (map[id] || 0) + .25;
       } else for (const p of [ga, gb]) map[Genes.traits(p)[k]] = 0;
@@ -168,6 +168,7 @@ const Core = (() => {
   function whyNot(a, b) {
     if (!penFree()) return '치어장이 모두 찼어요';
     if (!a || !b) return '수컷과 암컷을 골라 주세요';
+    if (Genes.apart(a, b)) return Genes.apart(a, b);
     if (ill(a) || ill(b)) return '몸이 나을 때까지 쉬어요';
     if (!ready(a) || !ready(b)) return '오늘은 쉬는 베타예요';
     if (S.coin < fee() && S.broods > 0 && S.helpDay === S.day) return '코인이 부족해요';
@@ -223,7 +224,7 @@ const Core = (() => {
     if (typeof DECOR !== 'undefined') { const L = DECOR.filter(d => d.craft && !d.fresh); out.cards.forEach(c => { const d = c.decor = L[BREEDS.indexOf(c) % L.length].id; S.decor[d] = (S.decor[d] || 0) + 1; }); }   // 카드마다 장식 하나
     S.coin += out.coin; return out;
   }
-  const slim = f => ({ ...(f.ear != null ? { ear: f.ear } : {}), ...(f.kin ? { kin: f.kin } : {}), ...(f.turn ? { turn: f.turn } : {}), ...(f.tail0 ? { tail0: f.tail0 } : {}), ...(f.was ? { was: f.was } : {}), ...(f.pat0 ? { pat0: f.pat0 } : {}), id: f.id, name: f.name, g: f.g, sex: f.sex, seed: f.seed, fin: f.fin, tint: f.tint, pt: f.pt, x: f.x, parents: f.parents, gen: f.gen });
+  const slim = f => ({ ...(f.ear != null ? { ear: f.ear } : {}), ...(f.bulk != null ? { bulk: f.bulk } : {}), ...(f.kin ? { kin: f.kin } : {}), ...(f.turn ? { turn: f.turn } : {}), ...(f.tail0 ? { tail0: f.tail0 } : {}), ...(f.was ? { was: f.was } : {}), ...(f.pat0 ? { pat0: f.pat0 } : {}), id: f.id, name: f.name, g: f.g, sex: f.sex, seed: f.seed, fin: f.fin, tint: f.tint, pt: f.pt, x: f.x, parents: f.parents, gen: f.gen });
   const stampCount = () => Object.keys(S.stamps).filter(k => !k.startsWith('wild')).length;
 
   // ---------- 어항: 한 어항에 한 마리 ----------
@@ -408,6 +409,7 @@ const Core = (() => {
   const wildKin = (id, sex) => dress(Genes.wildKin(id, R, sex), { x: { wild: id === 'sp' ? ['moss', R() < .35 ? 'moss' : 0] : [0, 0], nov: [0, 0] }, wild: 1 });
   // 물속에서 짝을 맺음: 알 여덟 개를 병에 담아 온다
   function jarMate(mine, other) {
+    if (Genes.apart(mine, other)) return false;
     const kids = brood(mine, other), n = { kids, step: 0, a: mine.id, b: other.id, crowd: crowd() };
     S.past[other.id] = { ...slim(other), poss: {}, met: S.day }; mine.rest = S.day + 1;
     if (penFree()) settleIn(n); else if (!S.jar) S.jar = n; else return false;

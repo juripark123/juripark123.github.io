@@ -85,7 +85,7 @@ const Friend = (() => {
   }
   // 친구 베타와 새끼 보기. 친구의 베타는 친구 집에 그대로 있고, 알은 우리 치어장에서 자란다
   function brood(p, c, f, q) {
-    const s = S(), want = c.f.sex === 'm' ? 'f' : 'm', left = p.kid ? WAIT - (s.day - p.kid) : 0, L = mine().filter(x => x.sex === want && Core.ready(x)), fee = Core.fee();
+    const s = S(), want = c.f.sex === 'm' ? 'f' : 'm', left = p.kid ? WAIT - (s.day - p.kid) : 0, L = mine().filter(x => x.sex === want && Core.ready(x) && !Genes.apart(x, c.f)), fee = Core.fee();
     const no = !s.broods ? '우리집 첫 새끼를 본 다음에 할 수 있어요' : left > 0 ? `${left}일 뒤에 또 할 수 있어요` : !Core.eggRoom() ? '치어장이 모두 찼어요' : !L.length ? `오늘 짝을 맺을 수 있는 ${want === 'm' ? '수컷' : '암컷'}이 없어요` : s.coin < fee ? '코인이 부족해요' : ''; if (no) return toast(no, 3200);
     const go = m => { const y = sheet('새끼 보기', [el('div', { class: 'two' }, fishCard(c.f), fishCard(m)), el('p', { class: 'center' }, '새끼는 우리집에서 자라요')], { foot: [btn('다음에', () => y.close(), 'sub'), btn(`알 받기 · ${fee}코인`, () => { y.close(); if (!Core.jarMate(m, c.f)) return toast('치어장이 모두 찼어요'); s.coin -= fee; p.kid = s.day; Core.save(); q.close(); Sound.big(); toast(s.jar && s.jar.b === c.f.id ? '알을 병에 담아 두었어요. 치어장이 비면 옮겨져요' : '치어장에 알이 생겼어요', 3400); Home.ui(); })] }); };
     if (f && L.includes(f)) go(f); else if (L.length === 1) go(L[0]); else choose('누구와 짝을 맺을까요', L, go);
