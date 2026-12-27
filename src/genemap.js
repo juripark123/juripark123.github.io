@@ -12,6 +12,11 @@ const GeneMap = (() => {
   const isNew = () => el('b', { class: 'new' }, 'NEW');
   const newKey = (text = '도감에 아직 없는 모습') => el('p', { class: 'row newkey' }, isNew(), text);
   const keys = (...L) => { L = L.filter(Boolean); return L.length ? el('div', { class: 'markkeys' }, L.map(([m, text]) => el('p', { class: 'row newkey' }, m, text))) : null; };   // 그림 표시의 뜻. [표시, 글]
+  // 창 제목 옆의 작은 ?. 누르면 표시의 뜻이 나온다. 창을 다시 그릴 때마다 부르면 지금 보이는 표시에 맞춘다
+  function help(p, ...L) {
+    const h = p.el.querySelector('header'), old = h.querySelector('.helpq'), box = keys(...L); if (old) old.remove(); if (!box) return;
+    h.insertBefore(el('button', { type: 'button', class: 'helpq', 'aria-label': '그림 표시의 뜻 보기', onclick: () => { Sound.tap(); sheet('표시의 뜻', box, { tap: 1 }); } }, el('span', {}, '?')), h.querySelector('.close'));
+  }
   const plain = (k, v) => !['tail', 'pig'].includes(k) && (COD[k] ? !v : v === Genes.plain(k));
 
   // ---------- 유전자 두 칸 ----------
@@ -131,8 +136,8 @@ const GeneMap = (() => {
   function wild() {
     const s = S(), G = ['pig', 'pat', 'tail'].map(k => [k, Genes.chances(k, s.wildPop[k]).map((n, i) => [L[k].a[i][0], n]).sort((a, b) => b[1] - a[1])]), lack = (k, id) => !s.stamps[STAMP[k](id)];
     const count = n => n >= .01 ? `${Math.round(n * 100)}마리` : '아주 드묾';
-    const p = sheet('초록 논의 야생 베타', [el('p', { class: 'note row' }, pict('boat'), el('b', {}, '초록 논에서 베타 100마리를 만나면')), G.some(([k, A]) => A.some(([id]) => lack(k, id))) ? newKey() : null,
-      G.map(([k, A]) => [el('h3', {}, L[k].label), el('div', { class: 'traits grid4 wildpop' }, A.map(([id, n]) => el('div', { class: 'trait' }, Easy.trait(k, id), lack(k, id) ? isNew() : null, el('span', { class: 'nm' }, Easy.called(k, id)), el('b', {}, count(n)), meter(n, 1))))]), Easy.more('계절이 바뀔 때마다 야생 베타의 색도 조금씩 변해요. 내가 놓아준 베타의 유전자도 퍼져요.')]); BookArt.watch(p.box);
+    const p = sheet('초록 논의 야생 베타', [el('p', { class: 'note row' }, pict('boat'), el('b', {}, '초록 논에서 베타 100마리를 만나면')), 
+      G.map(([k, A]) => [el('h3', {}, L[k].label), el('div', { class: 'traits grid4 wildpop' }, A.map(([id, n]) => el('div', { class: 'trait' }, Easy.trait(k, id), lack(k, id) ? isNew() : null, el('span', { class: 'nm' }, Easy.called(k, id)), el('b', {}, count(n)), meter(n, 1))))]), Easy.more('계절이 바뀔 때마다 야생 베타의 색도 조금씩 변해요. 내가 놓아준 베타의 유전자도 퍼져요.')]); help(p, G.some(([k, A]) => A.some(([id]) => lack(k, id))) && [isNew(), '도감에 아직 없는 모습']); BookArt.watch(p.box);
   }
-  return { tab, fold, couple, odds, winner, order, one, map, wild, test, isNew, newKey, keys };
+  return { tab, fold, couple, odds, winner, order, one, map, wild, test, isNew, newKey, help };
 })();

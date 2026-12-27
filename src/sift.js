@@ -31,9 +31,9 @@ const Sift = (() => {
     }
     show(); return { el: box, pass: f => pass(f), on, view, sorted: () => by ? by[0] : '' };
   }
-  // 거르는 줄이 달린 베타 칸들. card(베타)는 한 번만 부르고 다시 쓴다. o는 make와 같고, cls: 칸을 늘어놓는 모양, after: 다시 늘어놓은 뒤
+  // 거르는 줄이 달린 베타 칸들. card(베타)는 한 번만 부르고 다시 쓴다. o는 make와 같고, cls: 칸을 늘어놓는 모양, after: 다시 늘어놓은 뒤, few: 이만큼까지는 거르는 줄 없이
   function grid(list, card, o = {}) {
-    const made = new Map(), get = f => made.get(f) || (made.set(f, card(f)), made.get(f)), cls = o.cls || 'two' + (list.length > 6 ? ' many' : ''); if (list.length <= MANY) return el('div', { class: cls }, list.map(get));
+    const made = new Map(), get = f => made.get(f) || (made.set(f, card(f)), made.get(f)), cls = o.cls || 'two' + (list.length > 6 ? ' many' : ''); if (list.length <= (o.few || MANY)) return el('div', { class: cls }, list.map(get));
     const box = el('div', { class: 'sifted' }), body = el('div', {}), draw = () => { const L = s.view(list); body.replaceChildren(L.length ? el('div', { class: cls }, L.map(get)) : el('p', { class: 'center' }, '이런 아이는 없어요')); o.after && o.after(); }, s = make(list, draw, o); draw(); box.append(s.el, body); return box;
   }
   return { make, grid, MANY };
