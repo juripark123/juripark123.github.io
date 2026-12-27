@@ -539,8 +539,8 @@ const FLOW = {
   home: { spots: { tank: [.295, .344, .635, .247], calendar: [0, .255, .1, .112], book: [.83, .21, .17, .195], door: [0, .4, .11, .33], desk: [0, .775, .4, .15], breed: [.41, .77, .25, .15], fry: [.68, .8, .32, .12] },
     lamps: [[.5, .165]], glows: [[.61, .47, 170, '#7fd0d0'], [.2, .8, 90, '#ffb65c']], views: [[.252, .252, .5, .091], [.252, .343, .042, .137]], // glass: 창의 유리 칸과 그 앞의 어항. 그림의 원래 크기(780 x 1688)로 적은 자리다
     glass: { cols: [[198, 284], [289, 378], [404, 492], [498, 582]], rows: [[426, 549], [554, 680], [684, 812]], tank: [228, 580], water: 632 } },
-  adopt: { spots: { who: [.3, .33, .4, .24], counter: [0, .57, 1, .25] }, lamps: [[.5, .125]], glows: [[.07, .53, 60, '#8fe0e0'], [.93, .53, 60, '#8fe0e0']], views: [[.282, .163, .425, .17]] },
-  goods: { spots: { who: [.3, .35, .4, .207], counter: [0, .557, 1, .23] }, lamps: [[.5, .115]], glows: [[.085, .42, 70, '#ffb65c'], [.925, .42, 70, '#ffb65c']], views: [[.325, .16, .35, .155]] },
+  adopt: { spots: { who: [.3, .33, .4, .24], counter: [0, .57, 1, .25] }, lamps: [[.5, .125]], glows: [[.07, .53, 60, '#8fe0e0'], [.93, .53, 60, '#8fe0e0']], views: [[.282, .163, .425, .17]], bloom: [[.29, .24, .39, .33], [.612, .288, .705, .33]] },
+  goods: { spots: { who: [.3, .35, .4, .207], counter: [0, .557, 1, .23] }, lamps: [[.5, .115]], glows: [[.085, .42, 70, '#ffb65c'], [.925, .42, 70, '#ffb65c']], views: [[.325, .16, .35, .155]], bloom: [[.5, .16, .675, .225], [.325, .195, .425, .262], [.325, .29, .425, .315], [.58, .28, .675, .315]] },
   plants: { spots: { who: [.3, .44, .4, .246], counter: [0, .672, 1, .16] }, lamps: [[.5, .115]], glows: [[.06, .5, 60, '#8fe0e0'], [.94, .5, 60, '#8fe0e0']], views: [[.07, .02, .86, .29]] },
   lab: { spots: { who: [.32, .37, .36, .247], counter: [0, .617, 1, .24] }, lamps: [[.5, .15]] },
   village: { ground: .752, spots: { home: [.025, .36, .135, .37], stand: [.16, .535, .083, .195], adopt: [.243, .325, .157, .405], goods: [.413, .365, .148, .37], plaza: [.563, .27, .127, .46], lab: [.693, .28, .13, .45], empty: [.825, .415, .105, .315], gate: [.932, .465, .068, .265] },
@@ -594,13 +594,13 @@ const RAMP = { 1: ['#24452f', '#5f9446', '#bcd688'], 2: ['#5c3a24', '#c98a3a', '
 const seasoned = new Map();
 function recolor(im, key, name) {
   if (!se) return im; const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
-  const f = FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], areas = f.views && f.glass ? [...f.views, ...behindTank(f.glass)] : f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
+  const f = FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], bloom = f.bloom || [], areas = f.views && f.glass ? [...f.views, ...behindTank(f.glass)] : f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
   const lut = k => { const [a, b, d] = RAMP[k].map(hex); return Array.from({ length: 256 }, (_, i) => { const t = i / 127.5; return [0, 1, 2].map(n => t < 1 ? a[n] + (b[n] - a[n]) * t : b[n] + (d[n] - b[n]) * (t - 1)); }); }, A = lut(se), B = se === 2 ? lut(22) : A, st = (v, a, b) => { v = (v - a) / (b - a); return v < 0 ? 0 : v > 1 ? 1 : v; };
   try { for (const [ax, ay, aw, ah, thin = 1] of areas) { const X0 = Math.round(ax * w), Y0 = Math.round(ay * h), W1 = Math.round(aw * w), H1 = Math.round(ah * h), m = x.getImageData(X0, Y0, W1, H1), d = m.data;
     for (let y = 0, i = 0; y < H1; y++) { const v = (y + Y0) / h, path = se === 3 && all && !f.below && (name === 'village' ? v > .725 && v < .8 : v > .4);
       for (let u = 0; u < W1; u++, i += 4) { const r = d[i], G = d[i + 1], b = d[i + 2], M = max(r, G, b), n = min(r, G, b), D = M - n; if (D < 12) continue;
         const hue = 60 * (M === r ? (G - b) / D : M === G ? 2 + (b - r) / D : 4 + (r - G) / D), s = D / M; let k = st(hue, 46, 62) * (1 - st(hue, 140, 165)) * st(s, .1, .26);
-        if ((f.pink || !all) && (hue < 8 || hue > 320) && n > 95) k = max(k, st(s, .08, .2)); if (path && hue > 18 && hue < 50) k = max(k, st(r * .3 + G * .59 + b * .11, 120, 175) * .75); if (k <= 0) continue;
+        if ((f.pink || !all) && (hue < 8 || hue > 320) && n > 95) k = max(k, st(s, .08, .2)); if ((hue < 25 || hue > 300) && n > 140 && bloom.some(([a, b, c, e]) => (u + X0) / w > a && (u + X0) / w < c && v > b && v < e)) k = max(k, st(s, .03, .08)); if (path && hue > 18 && hue < 50) k = max(k, st(r * .3 + G * .59 + b * .11, 120, 175) * .75); if (k <= 0) continue;
         const L = min(255, r * .3 + G * .59 + b * .11 + (se === 3 ? 42 : 0)) | 0, q = se === 2 ? .5 + .5 * sin((u + X0) / w * 9 + sin(v * 13) * 2) : 0, p = A[L], o = B[L]; k *= thin * (se === 1 && hue > 40 && hue < 170 ? .6 : .92);
         for (let z = 0; z < 3; z++) d[i + z] += (p[z] + (o[z] - p[z]) * q - d[i + z]) * k; } }
     x.putImageData(m, X0, Y0); } } catch (e) { return im; }   // 파일을 바로 연 경우처럼 그림을 읽을 수 없으면 색조만 바꾼다

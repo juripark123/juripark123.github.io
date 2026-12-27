@@ -13,6 +13,11 @@ const Bond = (() => {
     guest2: { like: 'relic', also: 'shell', hint: '세월이 묻은 오래된 것', yes: '옛 물건이네요. 이 색은 물감으로 못 만들어요.', yes2: '조개 안쪽의 분홍색, 꼭 그려 보고 싶었어요.', tell: [['안 그려지는 그림', '전시회에서 떨어지고 나서 한 해 동안 아무것도 못 그렸어요. 여기 와서 물에 번진 노을을 봤을 때 손이 먼저 움직였어요.'], ['첫 초대장', '도시에서 전시를 하자는 편지가 왔어요. 제목은 정했어요. 물빛 마을. 첫 그림은 당신 어항이에요. 괜찮죠?']] },
     guest3: { like: 'stone', also: 'shell', hint: '반짝반짝 빛나는 것', yes: '우아, 반짝반짝! 내 보물 상자 일 번이야!', yes2: '귀에 대니까 바다 소리 난다!', tell: [['보물 지도', '이거 비밀 지도야. 여기는 개구리 집, 여기는 제일 큰 나무. 그리고 여기 별표는 네 집이야. 베타가 있으니까!'], ['꼬마 육종가', '나 커서 뭐 될지 정했어. 너처럼 베타 키우는 사람! 이름도 정했어. 첫 베타는 별표라고 부를 거야.']] },
     guest4: { like: 'mapleaf', also: 'almond', hint: '가을에 붉게 물든 것', yes: '참 붉구먼. 친구와 줍던 그 잎이 생각나네.', yes2: '낙엽 냄새가 나는구먼. 차 끓일 때 생각나겠어.', tell: [['낚시를 그만둔 날', '예전엔 낚시꾼이었지. 어느 날 잡은 물고기가 나를 빤히 보더군. 그대로 놓아주고, 그날부터 낚싯대 대신 의자만 들고 나온다네.'], ['빈 의자 하나', '의자를 늘 두 개 들고 나오지. 하나는 먼저 간 친구 자리야. 요즘은 자네가 앉아 주니 그 친구도 좋아할 걸세.']] } };
+  // 흔한 선물을 받았을 때의 말: [보통, 제철]. 사람마다 말투가 다르다
+  const SAY = {
+    granny: [n => `${n}? 고맙구나. 잘 쓰마.`, n => `${josa(n, '이로구나', '로구나')}. 이 계절이 다 들어 있네.`], bro: [n => `${n}? 고마워! 잘 쓸게.`, n => `우와, ${n}! 딱 이 계절 빛깔이네.`], sis: [n => `${n}? 고마워. 잘 쓸게.`, n => `${n}! 이 계절이 다 들어 있네.`],
+    doctor: [n => `오, ${n}! 고맙네. 잘 쓰겠네.`, n => `오, ${n}! 이 계절이 다 들어 있군.`], boat: [n => `${josa(n, '이군', '군')}. 고맙다. 잘 쓰마.`, n => `${josa(n, '이군', '군')}. 벌써 그 계절이다.`], peddler: [n => `${n}? 고마워요. 잘 쓸게요.`, n => `우와, ${n}! 이 계절이 다 들어 있네요.`], guest2: [n => `${n}? 고마워요. 잘 쓸게요.`, n => `우와, ${n}! 이 계절이 다 들어 있네요.`],
+    guest1: [n => `${n}? 고마워라. 잘 쓸게.`, n => `어머, ${n}! 이 계절이 다 들어 있구나.`], guest3: [n => `${n}! 나 주는 거야? 고마워!`, n => `우아, ${n}! 내 보물 할래!`], guest4: [n => `${n}? 고맙구먼. 잘 쓰겠네.`, n => `${josa(n, '이구먼', '구먼')}. 이 계절이 다 들었네.`] };
   const B = id => { const b = S().bond = S().bond || {}; return b[id] = b[id] || { n: 0, day: 0, told: 0 }; }, peek = id => (S().bond || {})[id] || { n: 0, day: 0, told: 0 };
   const points = id => peek(id).n + 2 * (S().friend[id] || 0), next = id => NEED[peek(id).told], ready = id => peek(id).told < NEED.length ? points(id) >= next(id) : Pal.ready(id);
   // 선물 하나가 주는 마음과, 전에 드려 봐서 아는지. 예전 저장의 like는 가장 좋아하는 것을 알아냈다는 표시
@@ -23,11 +28,11 @@ const Bond = (() => {
   const heart = id => { const k = peek(id).told; return '♥'.repeat(k) + '♡'.repeat(NEED.length - k); };
   function give(id, done) {
     const v = World.person(id), L = stuff(); if (!L.length) return toast('선물할 재료가 없어요. 모험에서 주워 와요');
-    const p = sheet(`${v.name}에게 선물`, [el('p', { class: 'center' }, `귀띔 : ${WHO[id].hint}`), el('div', { class: 'grid' }, L.map(i => el('button', { class: 'fishcard', onclick: () => { const b = B(id), n = worth(id, i); Core.give(i.id, -1); b.n += n; b.day = S().day; (b.seen = b.seen || {})[i.id] = 1; if (n === 3) b.like = 1; S().vital += 1; Core.save(); n > 1 ? Sound.love() : Sound.good(); p.close(); done(n === 3 ? WHO[id].yes : WHO[id].also === i.id ? WHO[id].yes2 : i.season != null ? `우와, ${i.name}! 이 계절이 다 들어 있네요.` : `${i.name}? 고마워요. 잘 쓸게요.`, n); } }, World.pic(i.id, 56, 'item'), el('b', {}, i.name), knows(id, i.id) || i.season != null && worth(id, i) === 2 ? hearts(worth(id, i)) : el('span', { class: 'muted' }, '?'))))]);
+    const p = sheet(`${v.name}에게 선물`, [el('p', { class: 'center' }, `귀띔 : ${WHO[id].hint}`), el('div', { class: 'grid' }, L.map(i => el('button', { class: 'fishcard', onclick: () => { const b = B(id), n = worth(id, i); Core.give(i.id, -1); b.n += n; b.day = S().day; (b.seen = b.seen || {})[i.id] = 1; if (n === 3) b.like = 1; S().vital += 1; Core.save(); n > 1 ? Sound.love() : Sound.good(); p.close(); done(n === 3 ? WHO[id].yes : WHO[id].also === i.id ? WHO[id].yes2 : (SAY[id] || SAY.peddler)[i.season != null ? 1 : 0](i.name), n); } }, World.pic(i.id, 56, 'item'), el('b', {}, i.name), knows(id, i.id) || i.season != null && worth(id, i) === 2 ? hearts(worth(id, i)) : el('span', { class: 'muted' }, '?'))))]);
   }
   function tell(id) {
     const b = B(id), k = b.told, [t, text] = WHO[id].tell[k]; b.told++; S().coin += COIN[k]; S().vital += 4; let d = ''; if (k === 1) { d = Core.GIFTS[id]; S().decor[d] = (S().decor[d] || 0) + 1; } Core.save(); Sound.big();
-    sheet(t, [World.portrait(id, `"${text}"`), el('div', { class: 'row note' }, d ? World.pic(d, 56) : null, el('p', { class: 'grow' }, `${COIN[k]}코인${d ? `과 '${Core.decorOf(d).name}' 장식을` : '을'} 받았어요.`))], { onclose: () => Home.ui() });
+    World.alone(id); sheet(t, [World.portrait(id, `"${text}"`), el('div', { class: 'row note' }, d ? World.pic(d, 56) : null, el('p', { class: 'grow' }, `${COIN[k]}코인${d ? `과 '${Core.decorOf(d).name}' 장식을` : '을'} 받았어요.`))], { onclose: () => { World.alone(null); Home.ui(); } });
   }
   // 이야기 창에 들어가는 한 줄: 하트, 선물, 사연
   function row(id, close, again) {

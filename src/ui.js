@@ -25,7 +25,7 @@ function icon(n) { const s = document.createElementNS('http://www.w3.org/2000/sv
 const pict = n => el('i', { class: 'pict p-' + n, 'aria-hidden': 'true' });
 const btn = (label, onclick, cls = '', ic) => el('button', { class: 'btn ' + cls, type: 'button', onclick: e => { Sound.tap(); onclick(e); } }, ic ? icon(ic) : null, label);
 // 받침에 맞는 조사
-const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
+const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 || /[013678lmnr]$/i.test(w) ? a : b); };   // 숫자와 로마자는 소리 나는 대로: 새끼18이, 새끼2가
 function toast(text, ms = 2600) {
   if (typeof text === 'string') { const m = /^(\d[\d,]*)코인을 받았어요$/.exec(text); if (m) text = el('span', { class: 'tell' }, el('b', {}, `+${m[1]}코인`)); if (/^코인이 부족해요/.test(text)) { const c = $('#ui .coin'); if (c) { c.classList.remove('lack'); void c.offsetWidth; c.classList.add('lack'); } } }
   const t = el('div', {}, text); above(); $('#toasts').append(t); while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove(); setTimeout(() => t.remove(), ms); }
@@ -54,7 +54,7 @@ function ask(title, text, yes, no = '아니요') { return new Promise(ok => { le
 const tier = f => { const n = Genes.tier(f); return el('span', { class: 'tier t' + n }, Genes.TIERS[n]); };
 const nameOfFish = f => f.name || Core.breedName(f);
 const sexMark = f => el('i', { class: 'sx ' + f.sex, role: 'img', 'aria-label': f.sex === 'm' ? '수컷' : '암컷' }, f.sex === 'm' ? '♂' : '♀');
-const nameTag = f => el('span', { class: 'who' }, sexMark(f), f.name ? el('b', {}, f.name) : null);
+const nameTag = f => el('span', { class: 'who' }, sexMark(f), el('b', {}, nameOfFish(f)));
 // 헤엄치는 베타를 따라다니는 이름표. 이름이 이미 화면에 적혀 있는 방과 어항에서는 숨긴다
 const Swimmers = (() => {
   const T = {}; let n = 0, off = false;
@@ -64,7 +64,7 @@ const Swimmers = (() => {
     const x = q.x - st.cam[0], y = q.y - st.cam[1] + View.extent(f, stage).dn * st.scaleOf() + 6; t.e.style.display = ''; t.e.style.transform = `translate(${Math.max(34, Math.min(st.w - 34, x)).toFixed(1)}px,${Math.max(8, Math.min(st.h - 28, y)).toFixed(1)}px) translateX(-50%)`;
   }
   function show(st) {
-    if (n++ % 12 === 0) off = !!st.glass || ['room', 'shop'].includes(window.place) || !!document.querySelector('#ui .name') && !(Girls.list().length > 1 && Girls.list().includes(st.f));
+    if (n++ % 12 === 0) off = !!st.glass || ['room', 'shop'].includes(window.place) || !!document.querySelector('.intro') || !!document.querySelector('#ui .name') && !(Girls.list().length > 1 && Girls.list().includes(st.f));
     const o = st.other; put(st, 'me', off || st.hideMe || st.me && st.me.strike ? null : st.f, st.me, st.stageOf); put(st, 'other', o && !st.glass && !o.shadow && (o.a == null || o.a > .5) ? o.f : null, o, 3);
   }
   return { show };

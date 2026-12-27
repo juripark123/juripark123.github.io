@@ -176,7 +176,7 @@ const Marsh = (() => {
     draw(); return q;
   }
   function buy(k, then) {
-    const s = S(), q = sheet(k.name, [el('div', { class: 'note buyplan' }, kitPic(k, 110), el('span', { class: 'price' }, `${k.coin}코인`), el('div', { class: 'stuff' }, Object.entries(k.mats).map(([i, n]) => el('span', { class: (s.mats[i] || 0) >= n ? 'ok' : '', role: 'img', 'aria-label': `${ITEMS.find(x => x.id === i).name} ${s.mats[i] || 0}/${n}` }, World.pic(i, 34, 'item'), el('b', {}, `${Math.min(n, s.mats[i] || 0)}/${n}`)))))], { foot: [btn('가져다 놓기', () => { if (!make(k.id)) return toast(s.coin < k.coin ? '코인이 부족해요' : '재료가 모자라요. 모험에서 주워 와요'); q.close(); Sound.build(); then(); }, can(k) ? 'wide' : 'sub wide')] });
+    const s = S(), q = sheet(k.name, [el('div', { class: 'note buyplan' }, kitPic(k, 110), el('span', { class: 'price' }, `${k.coin}코인`), el('div', { class: 'stuff' }, Object.entries(k.mats).map(([i, n]) => el('span', { class: (s.mats[i] || 0) >= n ? 'ok' : '', role: 'img', 'aria-label': `${ITEMS.find(x => x.id === i).name} ${s.mats[i] || 0}/${n}` }, World.pic(i, 34, 'item'), el('b', {}, `${s.mats[i] || 0}/${n}`)))))], { foot: [btn('가져다 놓기', () => { if (!make(k.id)) return toast(s.coin < k.coin ? '코인이 부족해요' : '재료가 모자라요. 모험에서 주워 와요'); q.close(); Sound.build(); then(); }, can(k) ? 'wide' : 'sub wide')] });
   }
 
   // ---------- 찰칵 ----------

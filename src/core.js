@@ -484,17 +484,18 @@ const Core = (() => {
   function refillQuests() {
     if (S.act < 2 || typeof QUESTS === 'undefined') return;
     const of = id => QUESTS.find(q => q.id === id), open = q => q && (!q.who.startsWith('guest') || S.lanterns.some(Boolean)) && (q.season == null || q.season === season());
-    // 이레마다 어려운 부탁 하나가 바뀐다. 처음 보름은 지금 할 수 있는 부탁만 온다
-    if (S.day % 7 === 1) { const hard = S.quests.find(id => !makeable(of(id))); S.quests = S.quests.filter(id => id !== hard); }
+    // 오래 못 들어준 부탁은 하루에 하나씩 저절로 물러난다: 지금 가진 베타로 못 하면 이레, 할 수 있으면 열흘. 물러난 부탁은 보름 동안 다시 오지 않는다
+    const since = S.askSince = S.askSince || {}, away = S.askAway = S.askAway || {}; for (const id of Object.keys(since)) if (!S.quests.includes(id)) delete since[id];
+    if (S.askOn !== S.day) { S.quests.forEach(id => { since[id] = since[id] || S.day; }); const old = S.quests.find(id => S.day - since[id] >= (of(id) && makeable(of(id)) ? 10 : 7)); if (old) { away[old] = S.day; S.quests = S.quests.filter(id => id !== old); } }
     // 처음에는 셋, 그다음부터는 아침마다 하나씩 새로 온다. 이야기가 있는 부탁이 먼저고, 되풀이되는 작은 부탁은 한 번에 하나만
     S.quests = S.quests.filter(id => { const q = of(id); return q && (q.season == null || q.season === season()); });   // 제철이 지난 부탁은 거둔다
     if (S.quests.length >= 2 && S.askOn === S.day) return; const start = !S.askOn && !S.quests.length, room = start ? 3 : Math.min(3, Math.max(2, S.quests.length + 1)); S.askOn = S.day;
-    const past = S.asked = S.asked || {}, lately = q => q.rep && itemsOf(q).some(([k]) => S.day - ((S.askedItem || {})[k] || -9) < 5), all = QUESTS.filter(q => !S.quests.includes(q.id) && open(q) && (q.rep ? S.day - (past[q.id] || -9) > 9 && !lately(q) && makeable(q) : !S.questLog.includes(q.id)) && (S.day > 14 || makeable(q)));
+    const past = S.asked = S.asked || {}, lately = q => q.rep && itemsOf(q).some(([k]) => S.day - ((S.askedItem || {})[k] || -9) < 5), all = QUESTS.filter(q => !S.quests.includes(q.id) && open(q) && S.day - (away[q.id] || -99) > 15 && (q.rep ? S.day - (past[q.id] || -9) > 9 && !lately(q) && makeable(q) : !S.questLog.includes(q.id)) && (S.day > 14 || makeable(q)));
     // 한꺼번에 같은 재료나 같은 사람의 부탁이 겹치지 않게 고른다. 적어도 하나는 재료 부탁
     while (S.quests.length < room) {
       const now = S.quests.map(of).filter(Boolean), left = all.filter(q => !S.quests.includes(q.id) && !(q.rep && now.some(x => x.rep))), clear = left.filter(q => !now.some(x => x.who === q.who || itemsOf(x).some(([k]) => itemsOf(q).some(y => y[0] === k)))), F = left.find(q => q.first); if (!left.length) break;
       const items = clear.filter(q => itemsOf(q).length), base = now.some(x => itemsOf(x).length) || !items.length ? clear.length ? clear : left : items, story = base.filter(q => !q.rep), small = base.filter(q => q.rep), L = !small.length || story.length && (start || R() > .4) ? story : small;
-      S.quests.push((F || L[Math.floor(R() * L.length)]).id);
+      const add = (F || L[Math.floor(R() * L.length)]).id; S.quests.push(add); since[add] = S.day;
     }
     if (!S.quests.length && !QUESTS.some(q => !q.rep && !S.questLog.includes(q.id))) S.questLog = [];
   }
@@ -505,7 +506,7 @@ const Core = (() => {
     return Object.entries(q.need.fish).every(([k, v]) => k === 'size' ? [].concat(v).includes(0) || own.some(g => g.size.includes('G')) : COD[k] || [].concat(v).some(id => own.some(g => g[k].includes(id))));
   }
   // 어려운 부탁은 하루에 한 번 다른 부탁과 바꿀 수 있다
-  function swapQuest(id) { const L = QUESTS.filter(q => !q.rep && !S.questLog.includes(q.id) && !S.quests.includes(q.id) && (!q.who.startsWith('guest') || S.lanterns.some(Boolean))), easy1 = L.filter(makeable), q = pick(easy1.length ? easy1 : L); if (!q) return 0; S.quests = S.quests.map(x => x === id ? q.id : x); S.today.swap = 1; save(); return q.id; }
+  function swapQuest(id) { const L = QUESTS.filter(q => !q.rep && !S.questLog.includes(q.id) && !S.quests.includes(q.id) && S.day - ((S.askAway || {})[q.id] || -99) > 15 && (!q.who.startsWith('guest') || S.lanterns.some(Boolean))), easy1 = L.filter(makeable), q = pick(easy1.length ? easy1 : L); if (!q) return 0; S.quests = S.quests.map(x => x === id ? q.id : x); (S.askAway = S.askAway || {})[id] = S.day; S.today.swap = 1; save(); return q.id; }
   // 주민과 친해지면 받는 것. 두 번째 부탁에는 장식, 나머지는 아직 없는 품종 카드의 귀띔
   const GIFTS = { granny: 'nest', bro: 'lantern', sis: 'shellbed', doctor: 'glass', boat: 'bridge', peddler: 'arch', guest1: 'pot', guest2: 'maple', guest3: 'moss', guest4: 'lily' };
   function thank(who) {

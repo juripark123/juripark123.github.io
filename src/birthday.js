@@ -28,9 +28,10 @@ const Birthday = (() => {
     const s = S(), L = s.fish.filter(f => !f.family); if (s.fish.length <= 2) return toast('마지막 두 마리는 곁에 두어요');
     World.pickFish('누구를 선물할까요', L, async f => { if (!await ask('선물할까요?', `${josa(nameOfFish(f), '은', '는')} ${World.person(id).name} 곁에서 살아요. 언제든 보러 가고, 짝도 맞출 수 있어요.`, '선물하기')) return; if (!Core.present(f, id)) return toast('마지막 두 마리는 곁에 두어요'); close(); finish(id, YES[id], el('div', { class: 'tank pop' }, View.picture(f, 330, 220, { flare: .6 }))); });
   }
+  const THANKS = { granny: '내 생일을 기억해 주었구나. 고맙다.', bro: '생일을 기억해 줬네! 고마워!', sis: '기억하고 있었어? 고마워.', doctor: '생일을 기억해 주다니, 고맙네!', boat: '기억해 줬군. 고맙다.', guest1: '생일을 기억해 줬구나! 고마워.', guest3: '내 생일 알고 있었어? 최고야!', guest4: '내 생일을 다 기억하고, 고맙구먼.' };
   function things(id, close) {
     const L = ITEMS.filter(i => S().mats[i.id] > 0); if (!L.length) return toast('선물할 재료가 없어요. 모험에서 주워 와요');
-    const p = sheet('무엇을 선물할까요', el('div', { class: 'grid' }, L.map(i => el('button', { class: 'fishcard', onclick: () => { Core.give(i.id, -1); S().friend[id] = (S().friend[id] || 0) + 1; p.close(); close(); finish(id, Bond.WHO[id].like === i.id ? Bond.WHO[id].yes : '생일을 기억해 줘서 고마워요!', el('div', { class: 'kindheart' }, World.pic(i.id, 70, 'item'), icon('heart'), icon('heart'), icon('heart'), Easy.vh('마음이 많이 가까워졌어요'))); } }, World.pic(i.id, 56, 'item'), el('b', {}, `${i.name} ${S().mats[i.id]}`)))));
+    const p = sheet('무엇을 선물할까요', el('div', { class: 'grid' }, L.map(i => el('button', { class: 'fishcard', onclick: () => { Core.give(i.id, -1); S().friend[id] = (S().friend[id] || 0) + 1; p.close(); close(); finish(id, Bond.WHO[id].like === i.id ? Bond.WHO[id].yes : (THANKS[id] || '생일을 기억해 줘서 고마워요!'), el('div', { class: 'kindheart' }, World.pic(i.id, 70, 'item'), icon('heart'), icon('heart'), icon('heart'), Easy.vh('마음이 많이 가까워졌어요'))); } }, World.pic(i.id, 56, 'item'), el('b', {}, `${i.name} ${S().mats[i.id]}`)))));
   }
   function guests() { return Object.keys(S().homes || {}).map(id => { const f = at(id).f, old = S().past[f.id]; f.poss = old && old.poss || f.poss || {}; if (old) old.poss = f.poss; f.rest = f.rest || 0; f.love = f.love || 0; return f; }); }
   const hostOf = f => Object.keys(S().homes || {}).find(id => at(id).f === f), hostName = f => World.person(hostOf(f)).name.split(' ').pop();   // '분양소 할머니'는 '할머니'로 짧게

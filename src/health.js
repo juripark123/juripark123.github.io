@@ -33,7 +33,7 @@ const Health = (() => {
 
   const gut = f => typeof Feed !== 'undefined' && !!(Feed.status && Feed.status(f).gut);   // 유산균을 먹여 속이 편한지
   // 앓을 까닭. 까닭이 없는 베타는 앓지 않는다. 모험, 쇼, 교배, 플레어링, 낯선 물, 거른 물갈이, 찬물은 모두 숨은 스트레스(stress.js) 하나로 모이고, 과식만 따로다. [까닭, 무게]를 큰 것부터 돌려준다
-  const WHY = { trip: '모험이 조금 고됐나 봐요', show: '쇼에 나가느라 긴장했나 봐요', mate: '짝짓기를 하고 기운이 빠졌나 봐요', flare: '지느러미를 너무 오래 펴고 있었나 봐요', dirty: '물갈이를 거른 날이 있었어요', guest: '낯선 물에 익숙해지는 중이에요', cold: '밤 물이 차가웠나 봐요', glut: '너무 많이 먹었나 봐요' };
+  const WHY = { trip: '모험이 조금 고됐나 봐요', show: '쇼에 나가느라 긴장했나 봐요', mate: '짝짓기를 하고 기운이 빠졌나 봐요', flare: '지느러미를 너무 오래 펴고 있었나 봐요', dirty: '물갈이를 거른 날이 있었어요', guest: '낯선 물에 익숙해지는 중이에요', cold: '밤 물이 차가웠나 봐요', glut: '먹보라서 탈이 나기 쉬워요' };
   function risks(f) {
     const L = [], n = X().risk(f); if (n) L.push([X().why(f), n]); if (f.temper === 'glut' && !gut(f)) L.push(['glut', .2]);
     return L.sort((a, b) => b[1] - a[1]);

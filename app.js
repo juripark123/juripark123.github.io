@@ -11,7 +11,9 @@
   let asked = 0, gone = 0, bar = null; const TRIED = 'betta-app-tried';
   const calm = () => { try { return window.place === 'room' && !sheets.length && !Decorate.editing && !!document.querySelector('#ui .top .coin') && !document.querySelector('#veil'); } catch (e) { return false; } };
   function swap(v) { try { if (Core.S && Core.S.kept) Core.save(); } catch (e) {} try { sessionStorage.setItem(TRIED, v); } catch (e) {} location.reload(); }
-  function tell(v) { if (bar) return; bar = mk('button', pill + ';position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999', '새 판 받기', () => swap(v)); bar.type = 'button'; document.body.append(bar); }
+  // 창을 열어 고르는 중이거나 놀이를 하는 중이면 숨긴다. 가리지 않게 하고, 눌러서 하던 것이 사라지지 않게 한다. 알 수 없으면 보여 준다
+  const hush = () => { try { return sheets.length > 0 || Decorate.editing || ['swim', 'show', 'trip'].includes(window.place); } catch (e) { return false; } };
+  function tell(v) { if (bar) return; bar = mk('button', pill + ';position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999', '새 판 받기', () => swap(v)); bar.type = 'button'; const see = () => { bar.style.display = hush() ? 'none' : ''; }; see(); setInterval(see, 300); document.body.append(bar); }
   async function look(back) {
     if (!here || document.hidden || Date.now() - asked < 15000) return; asked = Date.now();
     try {

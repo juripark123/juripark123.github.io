@@ -9,7 +9,7 @@ const Invite = (() => {
   };
   const far = (a, b) => { const h = c => { const [r, g, b] = c, m = Math.max(r, g, b), n = Math.min(r, g, b), d = m - n; let q = 0; if (d) q = m === r ? ((g - b) / d + 6) % 6 : m === g ? (b - r) / d + 2 : (r - g) / d + 4; return [Math.cos(q * 1.047) * d * 1.3, Math.sin(q * 1.047) * d * 1.3, m]; }, x = h(a), y = h(b); return Math.hypot(...x.map((v, i) => v - y[i])); };
   const near = (c, map) => Object.entries(map).map(([k, v]) => [k, far(c, rgb(v))]).sort((a, b) => a[1] - b[1])[0];
-  const SAFE = '사진은 이 폰 안에서 색만 읽어요. 저장하거나 밖으로 보내지 않아요.';
+  const SAFE = '사진은 이 폰 안에서만 읽어요. 저장하거나 밖으로 보내지 않아요.';
   function open() {
     const s = Core.S; if (s.first && !s.first.saw) { s.first.saw = 1; Core.save(); } if (!s.invites) return how(); if (kit()) return photo(''); const room = Core.freeTanks(); if (!room.length) return need('빈 어항이 필요해요', '새 식구가 지낼 어항을 먼저 준비해 주세요.', '어항 방 가기', () => Tanks.open()); if (room.some(t => t.items.length)) return photo('');
     const free = DECOR.filter(d => (s.decor[d.id] || 0) - Object.values(s.tanks).reduce((n, t) => n + t.items.filter(i => i.id === d.id).length, 0) > 0); if (!free.length) return need('장식이 하나 필요해요', '새 식구의 어항에 놓을 장식을 하나 구해 오세요.', '잡화점 가기', () => World.enter('goods'));
@@ -17,7 +17,7 @@ const Invite = (() => {
   }
   // ---------- 첫 초대장 ----------
   const kit = () => { const s = Core.S; return !!(s.first && s.first.kit && s.invites); }, due = () => { const s = Core.S; return !!s && !s.first && s.day > 2 && s.fish.length > 0; };
-  const steps = () => el('div', { class: 'invsteps' }, [[el('span', { class: 'invpic' }, icon('camera')), '사진 고르기'], [el('span', { class: 'invpic invtap' }, el('b', {}), el('b', {}), pict('hand')), '색 콕콕'], [el('span', { class: 'invfish' }, copy(View.snap(Core.S.fish[0], 110, 82, { flare: .8 }))), '닮은 베타']].flatMap(([p, t], n) => [n ? el('i', { class: 'invarrow', 'aria-hidden': 'true' }, '→') : null, el('div', {}, p, el('small', {}, t))]));
+  const steps = () => el('div', { class: 'invsteps' }, [[el('span', { class: 'invpic' }, icon('camera')), '사진 고르기'], [el('span', { class: 'invpic invtap' }, el('b', {}), el('b', {}), pict('hand')), '눈, 꼬리 콕콕'], [el('span', { class: 'invfish' }, copy(View.snap(Core.S.fish[0], 110, 82, { flare: .8 }))), '닮은 베타']].flatMap(([p, t], n) => [n ? el('i', { class: 'invarrow', 'aria-hidden': 'true' }, '→') : null, el('div', {}, p, el('small', {}, t))]));
   // 한 번만 준다. 창을 닫으면 끝나는 약속을 돌려준다
   function letter() {
     if (!due()) return Promise.resolve(); const s = Core.S; s.first = { day: s.day, kit: 1 }; s.invites++; Core.save(); Sound.paper();
@@ -43,56 +43,76 @@ const Invite = (() => {
   }
   const copy = c => { const n = el('canvas', { width: c.width, height: c.height }); n.getContext('2d').drawImage(c, 0, 0); return n; };
 
-  // ---------- 사진에서 몸통과 지느러미를 누른다. 끌면 움직이고, 막대나 두 손가락으로 키운다 ----------
-  const PW = 660, PH = 600;
-  function photo(decor) {
-    const c = el('canvas', { width: PW, height: PH, class: 'invphoto', role: 'img', 'aria-label': '고른 사진' }), g = c.getContext('2d', { willReadFrequently: true }), msg = el('p', { class: 'invmsg', 'aria-live': 'polite' }, '옆모습이 잘 나온 사진을 골라 주세요'), input = el('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: e => { const f = e.target.files[0]; e.target.value = ''; load(f); } }), size = el('input', { type: 'range', min: 0, max: 100, value: 0, class: 'invsize', 'aria-label': '사진 크기', oninput: () => zoom(lo * Math.pow(6, size.value / 100), PW / 2, PH / 2) });
-    let img = null, body = null, fin = null, k = 1, lo = 1, ox = 0, oy = 0; const hold = new Map(); let moved = 0, gap = 0;
-    const next = btn('다음', () => { if (!body || !fin) return toast(img ? '몸통과 지느러미를 차례로 눌러 주세요' : '먼저 사진을 골라 주세요'); paint(true); const shot = c.toDataURL('image/jpeg', .85); p.close(); match(decor, body, fin, shot); });
-    const p = sheet('우리집 베타 사진', [msg, c, size, input, el('p', { class: 'muted' }, SAFE)], { full: true, foot: [btn('사진 고르기', () => input.click(), 'sub'), next] }); paint();
+  // ---------- 사진에서 눈과 꼬리가 시작되는 곳을 누른다. 끌면 움직이고, 막대나 두 손가락으로 키운다 ----------
+  const PW = 660, PH = 600, SPOT = [['눈', '#ef7d52'], ['꼬리 시작', '#2a78c8']];
+  // 어디를 누를지 우리 베타 그림에 점으로 보여 준다
+  function guide() {
+    const c = el('canvas', { width: 264, height: 174, class: 'invguide', 'aria-hidden': 'true' }), f = Likeness.plain(); f.g.tail = ['hmpk', 'hmpk']; const pic = View.snap(f, 264, 174, { flare: .5, zoom: Likeness.FRAME, part: {} });
+    return [c, n => { const g = c.getContext('2d'); g.clearRect(0, 0, 264, 174); g.imageSmoothingEnabled = View.style !== 'px'; g.drawImage(pic, 0, 0, 264, 174); [Likeness.EYE, Likeness.BASE].forEach(([x, y], i) => { if (n !== i && n < 2) return; g.beginPath(); g.arc(x * 2, y * 2, 15, 0, 7); g.fillStyle = SPOT[i][1]; g.globalAlpha = .55; g.fill(); g.globalAlpha = 1; g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 2; g.strokeStyle = '#33413f'; g.stroke(); }); }];
+  }
+  function photo(decor, was) {
+    const c = el('canvas', { width: PW, height: PH, class: 'invphoto', role: 'img', 'aria-label': '고른 사진' }), g = c.getContext('2d'), msg = el('p', { class: 'invmsg', 'aria-live': 'polite' }), [pic, point] = guide(), input = el('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: e => { const f = e.target.files[0]; e.target.value = ''; load(f); } }), size = el('input', { type: 'range', min: 0, max: 100, value: 0, class: 'invsize', 'aria-label': '사진 크기', oninput: () => zoom(lo * Math.pow(6, size.value / 100), PW / 2, PH / 2) });
+    let img = null, spot = [], k = 1, lo = 1, ox = 0, oy = 0; const hold = new Map(); let moved = 0, gap = 0;
+    const next = btn('닮은 베타 찾기', () => { if (!img) return toast('먼저 사진을 골라 주세요'); if (spot.length < 2) return toast(`${SPOT[spot.length][0]} 자리를 눌러 주세요`); if (Math.hypot(spot[0].x - spot[1].x, spot[0].y - spot[1].y) * k < 60) return toast('두 자리가 너무 가까워요. 사진을 키워서 다시 눌러 주세요'); p.close(); seek(decor, { img, spot }); });
+    const p = sheet('우리집 베타 사진', [el('div', { class: 'invask' }, pic, msg), c, size, input, el('p', { class: 'muted' }, SAFE)], { full: true, foot: [btn('사진 고르기', () => input.click(), 'sub'), next] }); if (was) { img = was.img; spot = was.spot; start(); } else { say(); paint(); }
     async function load(f) {
       if (!f) return; msg.textContent = '사진을 여는 중이에요'; let i = null;
       try { i = await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch (e) { const u = URL.createObjectURL(f); i = await new Promise(ok => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => ok(null); m.src = u; }); setTimeout(() => URL.revokeObjectURL(u), 1000); }
       if (!i) { say(); return toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요'); }
-      const W = i.naturalWidth || i.width, H = i.naturalHeight || i.height, q = Math.min(1, 2000 / Math.max(W, H)); img = el('canvas', { width: Math.round(W * q), height: Math.round(H * q) }); img.getContext('2d').drawImage(i, 0, 0, img.width, img.height); if (i.close) i.close();
-      body = fin = null; lo = Math.min(PW / img.width, PH / img.height); k = Math.max(PW / img.width, PH / img.height); ox = (PW - img.width * k) / 2; oy = (PH - img.height * k) / 2; fit(); c.classList.add('on'); say(); paint();
+      const W = i.naturalWidth || i.width, H = i.naturalHeight || i.height, q = Math.min(1, 2000 / Math.max(W, H)); img = el('canvas', { width: Math.round(W * q), height: Math.round(H * q) }); img.getContext('2d').drawImage(i, 0, 0, img.width, img.height); if (i.close) i.close(); spot = []; start();
     }
-    function say() { msg.replaceChildren(...(!img ? ['옆모습이 잘 나온 사진을 골라 주세요'] : !body ? [el('b', {}, '몸통'), '을 톡 눌러 주세요. 끌면 사진이 움직여요'] : !fin ? ['이번에는 ', el('b', {}, '지느러미'), '를 톡 눌러 주세요'] : ['색을 읽었어요. 다시 누르면 처음부터 골라요'])); next.classList.toggle('dim', !(body && fin)); }
+    function start() { lo = Math.min(PW / img.width, PH / img.height); k = Math.max(PW / img.width, PH / img.height); if (spot.length > 1) k = Math.min(k, PW * .75 / Math.max(1, Math.abs(spot[0].x - spot[1].x))); const m = spot.length > 1 ? [(spot[0].x + spot[1].x) / 2, (spot[0].y + spot[1].y) / 2] : [img.width / 2, img.height / 2]; ox = PW / 2 - m[0] * k; oy = PH / 2 - m[1] * k; fit(); c.classList.add('on'); say(); paint(); Likeness.load().catch(() => {}); }
+    function say() { const n = spot.length; msg.replaceChildren(...(!img ? ['옆모습이 잘 나온 사진을 골라 주세요'] : n < 2 ? [el('b', {}, n ? '꼬리가 시작되는 곳' : '눈'), n ? '을 톡 눌러 주세요' : '을 톡 눌러 주세요. 끌면 사진이 움직여요'] : ['다 됐어요! 자리가 틀렸으면 맞는 곳을 다시 눌러요'])); point(img ? n : 2); next.classList.toggle('dim', n < 2); }
     function fit() { k = Math.max(lo, Math.min(lo * 6, k)); const w = img.width * k, h = img.height * k; ox = w < PW ? (PW - w) / 2 : Math.max(PW - w, Math.min(0, ox)); oy = h < PH ? (PH - h) / 2 : Math.max(PH - h, Math.min(0, oy)); size.value = Math.log(k / lo) / Math.log(6) * 100; }
     function zoom(to, x, y) { if (!img) return; to = Math.max(lo, Math.min(lo * 6, to)); ox = x - (x - ox) * to / k; oy = y - (y - oy) * to / k; k = to; fit(); paint(); }
-    function paint(plain) {
+    function paint() {
       g.fillStyle = '#efe6d2'; g.fillRect(0, 0, PW, PH); if (img) { g.imageSmoothingQuality = 'high'; g.drawImage(img, ox, oy, img.width * k, img.height * k); }
       else { g.save(); g.setLineDash([14, 10]); g.lineWidth = 4; g.strokeStyle = 'rgba(60,80,85,.6)'; g.translate(0, 50); g.beginPath(); g.ellipse(400, 240, 170, 62, 0, 0, 7); g.moveTo(235, 240); g.quadraticCurveTo(90, 60, 80, 240); g.quadraticCurveTo(90, 420, 235, 240); g.stroke(); g.restore(); }
-      if (!plain) for (const [m, t] of [[body, '몸통'], [fin, '지느러미']]) if (m) mark(ox + m.x * k, oy + m.y * k, t, m.col);
+      spot.forEach((m, i) => mark(ox + m.x * k, oy + m.y * k, ...SPOT[i]));
     }
-    function read(x, y) { paint(true); const n = 11, d = g.getImageData(Math.max(0, x - n), Math.max(0, y - n), n * 2, n * 2).data, a = [[], [], []]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) a[j].push(d[i + j]); return a.map(q => q.sort((m, n) => m - n)[q.length >> 1] / 255); }
-    function pick(x, y) {
-      const u = (x - ox) / k, v = (y - oy) / k; if (u < 0 || v < 0 || u > img.width || v > img.height) return; if (body && fin) body = fin = null; const at = { col: read(x, y), x: u, y: v }; if (!body) body = at; else fin = at; Sound.pop(); say(); paint();
-    }
+    // 둘 다 고른 뒤에 누르면 가까운 쪽을 옮긴다
+    function pick(x, y) { const at = { x: (x - ox) / k, y: (y - oy) / k }; if (at.x < 0 || at.y < 0 || at.x > img.width || at.y > img.height) return; if (spot.length < 2) spot = [...spot, at]; else { const d = spot.map(m => Math.hypot(m.x - at.x, m.y - at.y)); spot = spot.map((m, i) => i === (d[0] < d[1] ? 0 : 1) ? at : m); } Sound.pop(); say(); paint(); }
     const at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * PW, (e.clientY - r.top) / r.height * PH]; }, span = () => { const [a, b] = [...hold.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
     c.onpointerdown = e => { if (!img) return; if (!hold.size) moved = 0; hold.set(e.pointerId, at(e)); try { c.setPointerCapture(e.pointerId); } catch (x) {} if (hold.size === 2) { gap = span(); moved = 99; } };
     c.onpointermove = e => { const o = hold.get(e.pointerId); if (!o) return; const n = at(e); hold.set(e.pointerId, n); if (hold.size === 2) { const [a, b] = [...hold.values()], q = span(); if (gap > 0) zoom(k * q / gap, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); gap = q; return; } moved += Math.hypot(n[0] - o[0], n[1] - o[1]); if (moved > 16) { ox += n[0] - o[0]; oy += n[1] - o[1]; fit(); paint(); } };
     c.onpointerup = c.onpointercancel = e => { const was = hold.delete(e.pointerId); if (was && e.type === 'pointerup' && !hold.size && moved <= 16) pick(...at(e)); }; c.onclick = () => { if (!img) input.click(); };
-    function mark(x, y, t, col) { g.save(); g.lineWidth = 6; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, y, 20, 0, 7); g.stroke(); g.lineWidth = 2.5; g.strokeStyle = '#33413f'; g.stroke(); g.font = '700 30px sans-serif'; const w = g.measureText(t).width + 62, l = Math.max(6, Math.min(PW - w - 6, x + (x > PW / 2 ? -34 - w : 34))), q = Math.max(6, Math.min(PH - 52, y - 23)); g.fillStyle = 'rgba(255,253,244,.94)'; g.fillRect(l, q, w, 46); g.fillStyle = `rgb(${col.map(v => Math.round(v * 255))})`; g.fillRect(l + 8, q + 8, 30, 30); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.5; g.strokeRect(l + 8, q + 8, 30, 30); g.fillStyle = '#33413f'; g.textBaseline = 'middle'; g.fillText(t, l + 48, q + 24); g.restore(); }
+    function mark(x, y, t, col) { g.save(); g.lineWidth = 7; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x, y, 20, 0, 7); g.stroke(); g.lineWidth = 4; g.strokeStyle = col; g.stroke(); g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fillStyle = '#fff'; g.fill(); g.font = '700 30px sans-serif'; const w = g.measureText(t).width + 24, l = Math.max(6, Math.min(PW - w - 6, x - w / 2)), q = y > 90 ? y - 78 : y + 32; g.fillStyle = 'rgba(255,253,244,.94)'; g.fillRect(l, q, w, 44); g.fillStyle = '#33413f'; g.textBaseline = 'middle'; g.fillText(t, l + 12, q + 23); g.restore(); }
   }
-  function match(decor, body, fin, shot) {
-    const s = Core.S, f = Core.dress(Genes.random(Math.random, 'm'), { family: 1, name: '' }), set = (k, v) => f.g[k] = [v, v], [pig, si, bl] = readBody(body.col); for (const k of Genes.KEYS) set(k, Genes.plain(k)); set('pat', 'solid'); set('finp', 'solid'); set('tail', 'veil');
-    set('pig', pig); f.g.si = [['s', 's'], ['S', 's'], ['S', 'S']][si]; f.g.bl = [['b', 'b'], ['B', 'b'], ['B', 'B']][bl]; const fn = near(fin.col, rgbOf.fin), same = far(body.col, fin.col) < .28; set('finc', same ? 'match' : fn[0]); f.tint = .4;
+  // ---------- 닮은 베타 넷을 먼저 보여 준다 ----------
+  const side = f => { const s = View.snap(f, 264, 174, { flare: .5, zoom: Likeness.FRAME, part: {} }), c = copy(s); c.className = 'pic invside'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', '닮은 베타'); return c; };   // 사진과 같은 자리, 같은 크기로 놓아 견주기 쉽게
+  function seek(decor, was) {
+    const spot = was.spot.map(m => [m.x, m.y]), shot = Likeness.place(was.img, ...spot, 4).toDataURL('image/png'), born = Core.dress(Genes.random(Math.random, 'm'), { family: 1, name: '' }), bar = el('i', {}), pics = el('div', { class: 'grid invfour' }), say = el('p', { class: 'invmsg', 'aria-live': 'polite' }, '사진을 보고 닮은 베타를 찾고 있어요'), wait = el('div', { class: 'invwait', role: 'progressbar', 'aria-label': '찾는 중' }, bar);
+    let L = [], sel = 0; const same = o => ({ ...born, g: JSON.parse(JSON.stringify(o.g)), pt: JSON.parse(JSON.stringify(o.pt)), tint: .4, fin: .5, seed: 50, bulk: .5, ear: .5 }), go = tab => { if (!L.length) return toast('조금만 기다려 주세요'); p.close(); match(decor, same(L[sel]), shot, tab); };
+    const fix = btn('조금 고치기', () => go(0), 'sub dim'), take = btn('이 아이로 하기', () => go(6), 'dim'), p = sheet('우리 아이와 닮았나요?', [el('img', { class: 'invmine', src: shot, alt: '고른 사진' }), say, wait, pics, btn('사진에서 다시 누르기', () => { p.close(); photo(decor, was); }, 'sub wide')], { full: true, foot: [fix, take] });
+    const draw = () => pics.replaceChildren(...L.map((o, i) => el('button', { type: 'button', class: 'fishcard', 'aria-pressed': String(i === sel), 'aria-label': `${i + 1}번째로 닮은 베타`, onclick: () => { Sound.tap(); sel = i; draw(); } }, el('span', { class: 'tank' }, side(same(o)))))), gone = () => !p.el.isConnected;
+    (async () => {
+      await new Promise(r => setTimeout(r, 260)); if (gone()) return; let R = [];
+      try { await Likeness.load(); const eye = spot[0], P = Likeness.read(was.img, eye, spot[1]); R = await Likeness.find(P, q => { if (gone()) throw 0; bar.style.width = Math.round(q * 100) + '%'; }); } catch (e) { if (gone()) return; R = [rough(was.img, spot)]; }
+      if (gone()) return; L = R; wait.remove(); say.replaceChildren(L.length > 1 ? '가장 닮은 아이를 골라 주세요' : '색만 맞췄어요. 조금 고쳐 주세요', el('br', {}), el('small', {}, '꼬리 모양과 얼굴은 다를 수 있어요')); fix.classList.remove('dim'); take.classList.remove('dim'); Sound.pop(); draw();
+    })();
+  }
+  // 목록을 못 받았을 때는 몸과 꼬리의 색 하나씩만 읽는다
+  function rough(img, spot) {
+    const { W, H } = Likeness, d = Likeness.place(img, ...spot).getContext('2d').getImageData(0, 0, W, H).data, med = (x, y) => { const a = [[], [], []]; for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) for (let j = 0; j < 3; j++) a[j].push(d[((y + v) * W + x + u) * 4 + j]); return a.map(q => q.sort((m, n) => m - n)[q.length >> 1] / 255); }, body = med(72, 40), fin = med(32, 42), f = Likeness.plain(), [pig, si, bl] = readBody(body);
+    f.g.pig = [pig, pig]; f.g.si = [['s', 's'], ['S', 's'], ['S', 'S']][si]; f.g.bl = [['b', 'b'], ['B', 'b'], ['B', 'B']][bl]; const c = far(body, fin) < .28 ? 'match' : near(fin, rgbOf.fin)[0]; f.g.finc = [c, c]; return f;
+  }
+  const TIP = { 2: '꼬리 모양은 사진과 다를 수 있어요', 3: '사진에서 가슴지느러미가 크면 여기서 골라 주세요', 4: '얼굴과 눈은 사진으로 읽지 못해요' };
+  function match(decor, f, shot, start) {
     // 한 갈래씩, 지금 모습에 그 특징만 바꾼 그림을 보고 고른다
     const L = Genes.LOCI, TABS = [
       ['몸 색', () => [one('pig'), dose('si', '파란 광택', [['0', '없음'], ['1', '절반'], ['2', '온몸']], [['s', 's'], ['S', 's'], ['S', 'S']]), Genes.traits(f).si ? dose('bl', '광택색', [['0', '스틸'], ['1', '로얄블루'], ['2', '터콰이즈']], [['b', 'b'], ['B', 'b'], ['B', 'B']]) : null, one('tone'), one('met')]],
-      ['무늬', () => [one('pat'), Genes.traits(f).pat !== 'solid' ? btn('무늬 자리 바꾸기', () => { f.pt = Genes.pattern(Math.random() * Genes.SEEDS | 0); draw(); }, 'sub wide') : null, one('scale'), one('body')]],
+      ['무늬', () => [one('pat'), Genes.traits(f).pat !== 'solid' ? btn('무늬 자리 바꾸기', () => { f.pt = { ...Genes.pattern(Math.random() * Genes.SEEDS | 0), col: f.pt.col }; draw(); }, 'sub wide') : null, ['marble', 'koi', 'dragon', 'samurai'].includes(Genes.traits(f).pat) ? btn('무늬 색 바꾸기', () => { const was = f.pt.col.join(); let n = 9; do f.pt = { ...f.pt, col: Genes.pattern(Math.random() * Genes.SEEDS | 0).col }; while (f.pt.col.join() === was && n--); draw(); }, 'sub wide') : null, one('scale'), one('body')]],
       ['꼬리', () => [one('tail'), one('dbl')]], ['지느러미', () => [one('finc'), one('finp'), one('ear')]], ['얼굴', () => [one('face'), one('snout'), one('brow'), one('eyes'), one('iris')]],
       ['몸집', () => [dose('size', '몸 크기', Genes.COD.size.map((n, i) => [String(i), n]), [['n', 'n'], ['G', 'n'], ['G', 'G']]), one('len')]],
       ['이름', () => [el('label', { class: 'field' }, '이름', el('input', { type: 'text', maxlength: 8, value: f.name, placeholder: '우리 아이', enterkeyhint: 'done', onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); }, oninput: e => f.name = e.target.value.trim() })), words('성별', [['m', '수컷'], ['f', '암컷']], 'sex'), words('성격', Object.entries(Core.TEMPERS), 'temper')]]];
-    let tab = 0, run = 0, queue = []; const go = btn('다음', () => { if (tab < TABS.length - 1) return to(tab + 1); p.close(); meet(decor, f); }), back = btn('이전', () => to(tab - 1), 'sub'), bar = el('div', { class: 'row invtabs', role: 'tablist' }), pair = el('div', { class: 'two invpair' }), list = el('div', { class: 'invlist' }), p = sheet('닮게 맞춰 주세요', [el('div', { class: 'invtop' }, pair, bar), list], { full: true, foot: [back, go] });
+    const look = new Set([2, 3, 4]); let tab = start || 0, run = 0, queue = []; const go = btn('다음', () => { if (tab < TABS.length - 1) return to(tab + 1); p.close(); meet(decor, f); }), back = btn('이전', () => to(tab - 1), 'sub'), bar = el('div', { class: 'row invtabs', role: 'tablist' }), pair = el('div', { class: 'two invpair' }), list = el('div', { class: 'invlist' }), p = sheet('닮게 맞춰 주세요', [el('div', { class: 'invtop' }, pair, bar), list], { full: true, foot: [back, go] });
     const like = g => ({ ...f, id: 'invite', g: { ...f.g, ...g } }), cell = (v, n, on, g, set) => { const c = el('canvas', { width: 200, height: 150, class: 'pic' }); queue.push([c, like(g)]); return el('button', { type: 'button', class: 'trait', 'aria-pressed': String(on), 'aria-label': n, onclick: () => { Sound.tap(); set(); draw(); } }, el('span', { class: 'tank' }, c), el('span', { class: 'nm' }, n)); };
     const box = (t, ...x) => el('div', {}, el('h3', {}, t), el('div', { class: 'traits grid4 inv3' }, x)), one = k => { const T = Genes.traits(f); return box(L[k].label, ...L[k].a.map(([v, n]) => cell(v, n, T[k] === v, { [k]: [v, v] }, () => f.g[k] = [v, v]))); }, dose = (k, t, names, G) => { const T = Genes.traits(f); return box(t, ...names.map(([v, n], i) => cell(v, n, String(T[k]) === v, { [k]: G[i] }, () => f.g[k] = [...G[i]]))); };
     const words = (t, o, k) => el('div', {}, el('h3', {}, t), el('div', { class: 'row' }, o.map(([v, n]) => el('button', { type: 'button', class: 'fchip', 'aria-pressed': String(f[k] === v), onclick: () => { Sound.tap(); f[k] = v; draw(); } }, n))));
     const to = n => { tab = n; draw(); p.box.scrollTop = 0; };
     function draw() {
-      queue = []; const y = p.box.scrollTop, my = ++run; pair.replaceChildren(el('img', { src: shot, alt: '고른 사진' }), el('div', { class: 'tank' }, View.picture({ ...f, id: 'invite' }, 200, 182))); bar.replaceChildren(...TABS.map(([n], i) => el('button', { type: 'button', role: 'tab', class: 'fchip', 'aria-pressed': String(i === tab), onclick: () => { Sound.tap(); to(i); } }, n))); const on = bar.children[tab]; bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
-      list.replaceChildren(...TABS[tab][1]().filter(Boolean)); p.box.scrollTop = y; back.style.display = tab ? '' : 'none'; go.textContent = tab < TABS.length - 1 ? '다음' : '만나러 가기';
+      queue = []; const y = p.box.scrollTop, my = ++run; look.delete(tab); pair.replaceChildren(el('img', { src: shot, alt: '고른 사진' }), el('div', { class: 'tank' }, side({ ...f, id: 'invite' }))); bar.replaceChildren(...TABS.map(([n], i) => el('button', { type: 'button', role: 'tab', class: 'fchip' + (look.has(i) ? ' invlook' : ''), 'aria-pressed': String(i === tab), onclick: () => { Sound.tap(); to(i); } }, n))); const on = bar.children[tab]; bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
+      list.replaceChildren(...[TIP[tab] ? el('p', { class: 'muted center' }, TIP[tab]) : null, ...TABS[tab][1]()].filter(Boolean)); p.box.scrollTop = y; back.style.display = tab ? '' : 'none'; go.textContent = tab < TABS.length - 1 ? '다음' : '만나러 가기';
       const step = () => { if (my !== run || !p.el.isConnected || !queue.length) return; const [c, x] = queue.shift(), q = View.snap(x, 200, 150, { flare: .8, part: {} }); c.width = q.width; c.height = q.height; c.getContext('2d').drawImage(q, 0, 0); requestAnimationFrame(step); }; requestAnimationFrame(step);   // 한 번에 한 장씩 그려 버벅이지 않게
     } draw();
   }
