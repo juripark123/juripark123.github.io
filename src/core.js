@@ -233,7 +233,7 @@ const Core = (() => {
   const DESK = 6, RACK = 6, DESK_COST = [50, 120, 220, 350], RACK_COST = [500, 1200, 1600], WITH = 2, CELL_COST = [120, 200, 350], cellCost = n => CELL_COST[Math.min(n, CELL_COST.length) - 1];   // 축양장 수에는 끝이 없다. 넷째부터는 rackCost가 값을 정한다
   const tankList = () => Object.values(S.tanks).filter(t => !t.girls && !t.cup).sort((a, b) => a.rack - b.rack || a.slot - b.slot), inRack = n => tankList().filter(t => t.rack === n);
   const girlTank = () => S.tanks.girls || null, tankFor = f => tankList().find(t => t.fish === f.id) || (girlTank() && girlTank().girls.includes(f.id) ? girlTank() : S.tanks['c_' + f.id]), freeTanks = () => tankList().filter(t => !t.fish);
-  const tankCost = n => n > S.racks || inRack(n).length >= (n ? RACK : DESK) ? 0 : n ? cellCost(n) : DESK_COST[Math.max(0, inRack(0).length - 2)];   // 0이면 자리가 없다
+  const tankCost = n => n > S.racks || inRack(n).length >= (n ? RACK : DESK) ? 0 : n ? cellCost(n) : DESK_COST[Math.max(0, inRack(0).length - 2 - (S.first && S.first.desk ? 1 : 0))];   // 0이면 자리가 없다
   const rackCost = () => RACK_COST[S.racks] || Math.min(3000, 1900 + 300 * Math.max(0, S.racks - RACK_COST.length));
   function addTank(n) {                                           // 자리를 정하지 않으면 빈 곳에, 없으면 축양장을 더해서 놓는다
     if (n == null) { n = 0; while (n <= S.racks && inRack(n).length >= (n ? RACK : DESK)) n++; if (n > S.racks) S.racks = n; }

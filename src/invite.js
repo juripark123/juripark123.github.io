@@ -11,10 +11,27 @@ const Invite = (() => {
   const near = (c, map) => Object.entries(map).map(([k, v]) => [k, far(c, rgb(v))]).sort((a, b) => a[1] - b[1])[0];
   const SAFE = '사진은 이 폰 안에서 색만 읽어요. 저장하거나 밖으로 보내지 않아요.';
   function open() {
-    const s = Core.S; if (!s.invites) return how(); const room = Core.freeTanks(); if (!room.length) return need('빈 어항이 필요해요', '새 식구가 지낼 어항을 먼저 준비해 주세요.', '어항 방 가기', () => Tanks.open()); if (room.some(t => t.items.length)) return photo('');
+    const s = Core.S; if (s.first && !s.first.saw) { s.first.saw = 1; Core.save(); } if (!s.invites) return how(); if (kit()) return photo(''); const room = Core.freeTanks(); if (!room.length) return need('빈 어항이 필요해요', '새 식구가 지낼 어항을 먼저 준비해 주세요.', '어항 방 가기', () => Tanks.open()); if (room.some(t => t.items.length)) return photo('');
     const free = DECOR.filter(d => (s.decor[d.id] || 0) - Object.values(s.tanks).reduce((n, t) => n + t.items.filter(i => i.id === d.id).length, 0) > 0); if (!free.length) return need('장식이 하나 필요해요', '새 식구의 어항에 놓을 장식을 하나 구해 오세요.', '잡화점 가기', () => World.enter('goods'));
     let sel = null; const p = sheet('새 어항에 무엇을 놓을까요', [], { full: true }), draw = () => p.fill(el('div', { class: 'grid' }, free.map(d => el('button', { class: 'fishcard', 'aria-pressed': String(sel === d.id), onclick: () => { sel = d.id; Sound.tap(); draw(); } }, World.pic(d.id, 70), el('b', {}, d.name)))), sel ? btn('사진 고르러 가기', () => { p.close(); photo(sel); }, 'wide') : null, el('p', { class: 'muted' }, SAFE)); draw();
   }
+  // ---------- 첫 초대장 ----------
+  const kit = () => { const s = Core.S; return !!(s.first && s.first.kit && s.invites); }, due = () => { const s = Core.S; return !!s && !s.first && s.day > 2 && s.fish.length > 0; };
+  const steps = () => el('div', { class: 'invsteps' }, [[el('span', { class: 'invpic' }, icon('camera')), '사진 고르기'], [el('span', { class: 'invpic invtap' }, el('b', {}), el('b', {}), pict('hand')), '색 콕콕'], [el('span', { class: 'invfish' }, copy(View.snap(Core.S.fish[0], 110, 82, { flare: .8 }))), '닮은 베타']].flatMap(([p, t], n) => [n ? el('i', { class: 'invarrow', 'aria-hidden': 'true' }, '→') : null, el('div', {}, p, el('small', {}, t))]));
+  // 한 번만 준다. 창을 닫으면 끝나는 약속을 돌려준다
+  function letter() {
+    if (!due()) return Promise.resolve(); const s = Core.S; s.first = { day: s.day, kit: 1 }; s.invites++; Core.save(); Sound.paper();
+    return new Promise(ok => {
+      let now = false; const p = sheet('할머니의 초대장', [World.portrait('granny', '"집에서 진짜로 키우는 베타가 있니? 그 아이도 데려오렴."'), steps(), el('div', { class: 'tiles c2 mid' }, Easy.loot('invite', '초대장', '+1'), Easy.loot('tank', '어항도 함께', null, 1)), el('p', { class: 'muted' }, SAFE)],
+        { ic: 'invite', foot: [btn('나중에', () => p.close(), 'sub'), btn('사진 고르기', () => { now = true; p.close(); })], onclose: () => { ok(); if (now) return open(); later(); } });
+    });
+  }
+  // 나중에 하기로 하면 어디 있는지 손가락으로 가리킨다
+  function later() { if (window.place === 'room') World.ui(); toast(el('span', { class: 'tell' }, pict('more'), el('b', {}, '더보기 → 초대에 넣어 뒀어요')), 3600); setTimeout(() => { const m = $('#ui .bar .p-more'); if (m && !sheets.length) Easy.hand(m.parentNode); }, 60); }
+  // 게임을 켰을 때: 다른 창이 모두 닫히고 집에 있을 때 건넨다
+  function knock() { if (!due()) return; if (!sheets.length && window.place === 'room') return letter(); setTimeout(knock, 700); }
+  const fresh = () => { const f = Core.S.first; return !!(f && f.kit && !f.saw && Core.S.invites); };                          // 더보기에서 초대를 가리킬까
+  const todo = () => kit() && Core.S.day - Core.S.first.day < 2 ? { pic: 'invite', name: '우리집 베타 초대하기', fn: open } : null;   // 받은 날과 다음 날만 오늘 줄에
   function need(t, text, b, fn) { const q = sheet(t, [el('p', {}, text), btn(b, () => { q.close(); fn(); }, 'wide')]); }
   // 초대장이 없을 때: 무엇을 하는 곳이고 초대장은 어떻게 받는지 보여 준다
   function how() {
@@ -80,8 +97,8 @@ const Invite = (() => {
     } draw();
   }
   function meet(decor, f) {
-    const s = Core.S; if (!s.invites) return; if (!f.name) f.name = '우리 아이'; f.cared = s.day; Core.reveal(f); s.invites--; const home = Core.house(f, decor ? undefined : Core.freeTanks().find(t => t.items.length)); s.fish.push(f); if (decor) home.items.push({ id: decor, x: .3, y: .9, s: .32, flip: 0 }); s.cur = s.fish.length - 1; Core.save(); World.stageFull(); World.leave(); Home.enter(); stage.home = null; Arrive.play(f, () => { Sound.big(); toast(`${josa(f.name, '이', '가')} 우리 집에 왔어요`, 2300);
+    const s = Core.S; if (!s.invites) return; if (!f.name) f.name = '우리 아이'; f.cared = s.day; Core.reveal(f); s.invites--; const own = s.first && s.first.kit ? Core.addTank() : null; if (own) { s.first.kit = 0; if (!own.rack) s.first.desk = 1; s.decor.fern = (s.decor.fern || 0) + 1; own.items.push({ id: 'fern', x: .3, y: .9, s: .32, flip: 0 }); } const home = Core.house(f, own || decor ? own || undefined : Core.freeTanks().find(t => t.items.length)); s.fish.push(f); if (decor) home.items.push({ id: decor, x: .3, y: .9, s: .32, flip: 0 }); s.cur = s.fish.length - 1; Core.save(); World.stageFull(); World.leave(); Home.enter(); stage.home = null; Arrive.play(f, () => { Sound.big(); toast(`${josa(f.name, '이', '가')} 우리 집에 왔어요`, 2300);
     setTimeout(() => sheet('봉투가 열렸어요', [el('div', { class: 'tank pop' }, View.picture(f, 330, 240, { flare: 1 })), el('p', {}, `${josa(f.name, '은', '는')} 이제 우리 가족이에요. 분양하지 않고 언제나 함께 지내요.`), el('p', { class: 'muted' }, '새끼에게는 내가 도감에서 찾은 모습만 이어져요. 아직 못 찾은 모습은 잠든 유전자로 기다리고 있어요.')]), 900); }, 1);
   }
-  return { open };
+  return { open, letter, knock, fresh, todo };
 })();

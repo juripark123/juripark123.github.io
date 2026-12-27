@@ -139,7 +139,7 @@ const Home = (() => {
       for (const n of o.news) if (!['show', 'peddler', 'birth', 'fair', 'sky'].includes(n)) await World.news(n);   // 이 다섯은 하루 마무리 화면에 그림으로 나온다
       if (last) await Night.turn();
     } else if (window.place === 'tank' && !mode) show(); else if (o && ['room', 'village', 'shop'].includes(window.place)) World.ui(true); else ui();   // 시간이 흘렀으면 배경의 빛도 바뀐다
-    await World.lit(lit); ui(); Diary.check(); Rival.check();
+    await World.lit(lit); ui(); if (o && o.days) await Invite.letter(); Diary.check(); Rival.check();
   }
   const spend = n => pass(Core.step(n));
 
@@ -238,7 +238,7 @@ const Home = (() => {
     const p = sheet('더보기', [Easy.tiles(
       s.mode === 'story' ? tile('moon', '잠자기', bed, { full: '잠자기. 오늘을 마쳐요' }) : null,
       go('어항 방', `베타 ${s.fish.length}마리 · 어항 ${s.cap}개`, listOpen), go('공부하기', '한 칸을 쓰고 유전 지도를 밝혀요', () => Book.study()), s.act >= 2 ? go('도감', '도장과 품종 카드를 모아요', () => Book.open()) : null,
-      tile(Helper.pic(44), '도우미', Helper.open, { full: '돌보기 도우미. 여과기와 연못 꼬마' }), tile('family', '친구', () => Friend.open(), { full: '친구 베타. 엽서로 베타를 주고받아요' }), tile('invite', '초대', () => Invite.open(), { full: `우리집 베타 초대하기. ${s.invites ? `초대장 ${s.invites}장` : '초대장이 필요해요'}`, badge: s.invites || null }),
+      tile(Helper.pic(44), '도우미', Helper.open, { full: '돌보기 도우미. 여과기와 연못 꼬마' }), tile('family', '친구', () => Friend.open(), { full: '친구 베타. 엽서로 베타를 주고받아요' }), (t => Invite.fresh() ? Easy.poke(t) : t)(tile('invite', '초대', () => Invite.open(), { full: `우리집 베타 초대하기. ${s.invites ? `초대장 ${s.invites}장` : '초대장이 필요해요'}`, badge: s.invites || null })),
       group('nook', '꾸미기', '꾸미기. 집, 내 캐릭터, 재료와 장식', [s.act >= 2 ? go('집 꾸미기', '벽지, 커튼, 깔개, 방석을 바꿔요', () => Nook.open()) : null, go('내 캐릭터', '머리와 옷을 바꿔요', () => Maker.open()), go('재료와 장식', '모은 것을 보고 장식을 만들어요', () => World.bag())]),
       group('note', '기록', '기록. 건강 수첩, 일지, 편지, 지난 이야기', [go('건강 수첩', '베타에게 생기는 탈과 돌보는 법', HealthView.book), Diary.fresh() ? null : diary, Mail.unread() ? null : mail, Truth.row(tile), Album.row(tile), Ending.row(go)]),
       go('설정과 백업', '그림 스타일, 소리, 난이도, 백업 코드', () => Book.settings()),
