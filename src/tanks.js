@@ -127,7 +127,7 @@ const Tanks = (() => {
           T.push(Easy.tile('gift', '분양하기', () => makeRoom(null, draw)));
           T.push(Easy.tile('nook', '직접 정리', () => { p.close(); open(true); }, { full: '어항 방에서 직접 정리하기' }));
         }
-        p.fill(el('div', { class: 'cells wrap' }, L.map(f => el('div', { class: 'cell cupcell' }, tile({ n: 0, f, with: pal(f), items: [] }, 100, pal(f) ? 112 : 74), pal(f) ? el('span', { class: 'plate coupleplate' }, Couple.plates(f)) : el('span', { class: 'plate' }, sexMark(f), nameOfFish(f))))), el('p', { class: 'center' }, less > 0 ? `어항이 ${less}개 모자라요` : '빼 둔 아이를 어항에 넣고 자요'),
+        p.fill(el('div', { class: 'cells wrap' }, L.map(f => el('div', { class: 'cell cupcell' }, tile({ n: 0, f, with: pal(f), items: [] }, 100, pal(f) ? 112 : 74), pal(f) ? el('span', { class: 'plate coupleplate' }, Couple.plates(f)) : el('span', { class: 'plate' }, sexMark(f), nameOfFish(f))))), el('p', { class: 'center' }, less > 0 ? `어항이 ${less}개 모자라요. 어떻게 할까요?` : '빼 둔 아이를 어항에 넣고 자요'),
           less > 0 ? el('div', { class: 'tiles ' + (T.length > 2 && T.length !== 4 ? 'c3' : 'c2') }, T) : el('div', { class: 'two' }, btn('직접 정리', () => { p.close(); open(true); }, 'sub'), btn('모두 넣고 자기', () => { if (Core.putBack()) return draw(); Sound.plop(); end(); })));
       }
       draw();

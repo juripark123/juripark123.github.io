@@ -95,7 +95,7 @@ const Gather = (() => {
     }
     function draw() {
       const wait = q.who.map((_, i) => i).filter(i => !q.seat.includes(i)), pos = posOf(q), n = q.wish.filter(w => met(w, pos, q.cols)).length;
-      p.fill(el('div', { class: 'row gtop' }, Easy.face(q.host, 38), el('b', { class: 'grow' }, `${called(q.host)}의 ${title.split(' ')[1]}`), el('span', { role: 'img', 'aria-label': `바람 ${q.wish.length}개 가운데 ${n}개를 들어줬어요`, class: 'row' }, icon('heart'), el('b', {}, `${n}/${q.wish.length}`))),
+      p.fill(el('div', { class: 'row gtop' }, Easy.face(q.host, 38), el('b', { class: 'grow' }, '바라는 자리에 앉혀 주세요'), el('span', { role: 'img', 'aria-label': `바람 ${q.wish.length}개 가운데 ${n}개를 들어줬어요`, class: 'row' }, icon('heart'), el('b', {}, `${n}/${q.wish.length}`))),
         el('div', { class: 'gseats', style: `--n:${q.cols}` }, q.items.map(x => el('div', { class: 'gthing', role: 'img', 'aria-label': nameOf(x) }, thing(x, q.cols > 3 ? 72 : 92, 1))), q.seat.map((i, s) => el('div', { class: 'gseat' + (i < 0 ? ' empty' : '') + (hold >= 0 && i < 0 ? ' glow' : ''), 'data-seat': s }, i < 0 ? el('button', { type: 'button', 'aria-label': `${nameOf(q.items[s % q.cols])} 줄 ${s < q.cols ? '앞' : '뒤'}자리`, onclick: () => { if (over) return; if (hold < 0) return toast('앉힐 사람을 먼저 눌러요'); place(hold, s); } }) : card(i)))),
         el('div', { class: 'gtray', style: `--n:${q.cols}` }, wait.length ? wait.map(card) : null),
         el('div', { class: 'row gkey', role: 'note' }, KEYS.filter(k => q.wish.some(w => w[0] === k[0])).map(([k, t]) => el('span', { class: 'row' }, k === 'n' || k === 'f' ? el('span', { class: 'gmark ' + k }, icon(k === 'n' ? 'heart' : 'x')) : k === 's' ? el('span', { class: 'gsee' }, thing(q.items[0], 30)) : plan(k, k === 'e' ? 1 : 0, q.cols), t))));

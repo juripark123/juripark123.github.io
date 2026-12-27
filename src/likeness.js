@@ -13,10 +13,11 @@ const Likeness = (() => {
   function lab(d, i) { const r = lin[d[i]], g = lin[d[i + 1]], b = lin[d[i + 2]], x = cb((.4124 * r + .3576 * g + .1805 * b) / .9505), y = cb(.2126 * r + .7152 * g + .0722 * b), z = cb((.0193 * r + .1192 * g + .9505 * b) / 1.089); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; }
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   // 사진을 틀에 놓는다. 머리가 왼쪽이면 좌우를 바꾼다
-  function place(img, eye, base, k = 1) {
+  // mirror: 좌우를 바꿀지(-1) 말지(1). 없으면 사진 그대로에서 머리가 어느 쪽인지로 정한다
+  function place(img, eye, base, k = 1, mirror = 0) {
     let src = img, s = 1; const len = Math.hypot(eye[0] - base[0], eye[1] - base[1]), to = Math.hypot(EYE[0] - BASE[0], EYE[1] - BASE[1]) * k;
     while (len * s > to * 2) { const n = canvas(Math.max(1, src.width >> 1), Math.max(1, src.height >> 1)); n.getContext('2d').drawImage(src, 0, 0, n.width, n.height); src = n; s /= 2; }   // 반씩 줄여야 잔무늬가 깨지지 않는다
-    const m = eye[0] < base[0] ? -1 : 1, a = Math.atan2(EYE[1] - BASE[1], EYE[0] - BASE[0]) - Math.atan2(eye[1] - base[1], (eye[0] - base[0]) * m), z = to / (len * s), c = canvas(W * k, H * k), g = c.getContext('2d', { willReadFrequently: true });
+    const m = mirror || (eye[0] < base[0] ? -1 : 1), a = Math.atan2(EYE[1] - BASE[1], EYE[0] - BASE[0]) - Math.atan2(eye[1] - base[1], (eye[0] - base[0]) * m), z = to / (len * s), c = canvas(W * k, H * k), g = c.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingQuality = 'high'; g.translate(BASE[0] * k, BASE[1] * k); g.rotate(a); g.scale(z * m, z); g.translate(-base[0] * s, -base[1] * s); g.drawImage(src, 0, 0); return c;
   }
   const labs = d => { const L = new Float32Array(N * 3), a = new Float32Array(N); for (let i = 0; i < N; i++) { const q = lab(d, i * 4); L[i * 3] = q[0]; L[i * 3 + 1] = q[1]; L[i * 3 + 2] = q[2]; a[i] = d[i * 4 + 3] / 255; } return { L, a }; };
@@ -38,8 +39,8 @@ const Likeness = (() => {
     for (let t = 0; t < 3; t++) prior = blur1(prior, 2); return prior;
   }
   function blur1(a, r) { const t = new Float32Array(N), o = new Float32Array(N); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let k = -r; k <= r; k++) if (x + k >= 0 && x + k < W) { s += a[y * W + x + k]; n++; } t[y * W + x] = s / n; } for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let k = -r; k <= r; k++) if (y + k >= 0 && y + k < H) { s += t[(y + k) * W + x]; n++; } o[y * W + x] = s / n; } return o; }
-  function read(img, eye, base) {
-    const c = place(img, eye, base), { L, a } = labs(c.getContext('2d').getImageData(0, 0, W, H).data), P = hope(); let m = new Float32Array(N), core = [], out = [];
+  function read(img, eye, base, mirror) {
+    const c = place(img, eye, base, 1, mirror), { L, a } = labs(c.getContext('2d').getImageData(0, 0, W, H).data), P = hope(); let m = new Float32Array(N), core = [], out = [];
     for (let i = 0; i < N; i++) { const z = ZONE[i] < 4; m[i] = a[i] < .5 ? 0 : z ? .97 : Math.min(.75, P[i]); if (a[i] < .5) continue; if (z) core.push(i); else if (P[i] < .06) out.push(i); }
     for (let t = 0; t < 6; t++) {
       const fg = [], bg = []; for (let i = 0; i < N; i++) { if (a[i] < .5) continue; if (m[i] > .62) fg.push(i); else if (m[i] < .3) bg.push(i); }

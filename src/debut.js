@@ -13,10 +13,10 @@ const Debut = (() => {
 
   // ---------- 보고 싶은 곳. at은 그림의 자리(가로는 머리 쪽이 크다) ----------
   const PART = {
-    face: { ask: '얼굴 보고 싶어!', at: () => [655, 0], say: f => ({ calm: '느긋한 눈이네', curious: '눈이 반짝반짝해!', shy: '수줍은 얼굴이야', brave: '씩씩한 얼굴이네!', glut: '입이 오물오물해' }[f.temper] || '눈이 참 맑아') },
-    body: { ask: '빛깔 보여 줘!', at: () => [430, 0], say: f => `${Core.colorName(f)} 빛이 곱다!` },
-    tail: { ask: '꼬리 보여 줘!', at: e => [e.l * .62 + 70, 0], say: f => { const t = Genes.traits(f); return `${t.dbl === '2' ? '더블 ' : ''}${Genes.nameOf('tail', t.tail)} 꼬리네!`; } },
-    back: { ask: '등지느러미는?', at: e => [350, -e.up * .62], say: () => '깃발처럼 활짝 폈네!' } };
+    face: { tap: '얼굴을', ask: '얼굴 보고 싶어!', at: () => [655, 0], say: f => ({ calm: '느긋한 눈이네', curious: '눈이 반짝반짝해!', shy: '수줍은 얼굴이야', brave: '씩씩한 얼굴이네!', glut: '입이 오물오물해' }[f.temper] || '눈이 참 맑아') },
+    body: { tap: '몸을', ask: '빛깔 보여 줘!', at: () => [430, 0], say: f => `${Core.colorName(f)} 빛이 곱다!` },
+    tail: { tap: '꼬리를', ask: '꼬리 보여 줘!', at: e => [e.l * .62 + 70, 0], say: f => { const t = Genes.traits(f); return `${t.dbl === '2' ? '더블 ' : ''}${Genes.nameOf('tail', t.tail)} 꼬리네!`; } },
+    back: { tap: '등지느러미를', ask: '등지느러미는?', at: e => [350, -e.up * .62], say: () => '깃발처럼 활짝 폈네!' } };
   const mixup = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } return L; };
   // 할머니와, 나와 가장 친한 이웃 둘
   const crowd = () => { const fr = S().friend || {}; return ['granny', ...['bro', 'sis', 'doctor', 'boat', 'guest1', 'guest2', 'guest3', 'guest4'].map(id => [id, (fr[id] || 0) + (fr['met' + id] ? .5 : 0) + ((S().day * 7 + id.length * 3 + id.charCodeAt(id.length - 1)) % 9) / 20]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0])]; };
@@ -36,7 +36,8 @@ const Debut = (() => {
     G.folk = G.who.map((id, i) => { const im = el('img', { src: src(id), alt: World.person(id).name, draggable: 'false' }), say = el('span', { class: 'gaze' }), e = el('div', { class: 'fan', style: `left:${W * (.19 + i * .31)}px;top:${foot - ph}px;height:${ph}px` }, im, say); im.onerror = () => { im.onerror = null; im.replaceWith(Easy.face(id, Math.round(ph * .5))); }; box.append(e); return { e, say, im, id }; });
     Object.assign($('#stage').style, { transition: '', inset: 'auto', left: t.x + 'px', top: t.y + 'px', width: t.w + 'px', height: t.h + 'px' }); stage.world(1, 1, cloth(G.cloth));
     const pips = el('span', { class: 'palpips hipips' }), hearts = () => [0, 1, 2].map(i => el('i', { class: 'h' + (i < G.n ? ' on' : '') }, icon('heart'))); pips.append(...hearts()); G.pips = () => pips.replaceChildren(...hearts());
-    $('#ui').replaceChildren(el('div', { class: 'top' }, el('div', { class: 'chip row', style: 'flex-wrap:nowrap;gap:8px' }, el('b', {}, '첫인사'), pips), el('button', { class: 'round', style: 'margin-left:auto', 'aria-label': '그만하기', onclick: () => leave() }, icon('x'))));
+    const cue = G.cue || (G.cue = el('div', { class: 'hicue', 'aria-live': 'polite' })); cue.style.top = Math.max(66, t.y - 56) + 'px';
+    $('#ui').replaceChildren(cue, el('div', { class: 'top' }, el('div', { class: 'chip row', style: 'flex-wrap:nowrap;gap:8px' }, el('b', {}, '첫인사'), pips), el('button', { class: 'round', style: 'margin-left:auto', 'aria-label': '그만하기', onclick: () => leave() }, icon('x'))));
   }
   // 할머니네 분양소 앞. 배경은 조금 옅게 해서 무대가 먼저 보이게 한다
   function yard(g, W, H, P) { const h = Math.max(H, W * 844 / 390), w = h * 390 / 844; g.save(); g.translate((W - w) / 2, -(h - H) * .3); Scenes.paint(g, 'adopt', w, h, { ...World.look(), phase: 1 }); g.restore(); g.fillStyle = P ? 'rgba(244,236,210,.36)' : 'rgba(251,246,234,.5)'; g.fillRect(0, 0, W, H); }
@@ -59,15 +60,15 @@ const Debut = (() => {
   async function play(g) {
     const m = stage.me, f = g.f; let want = '', late = 0, hit = null, to = [.5, .52];
     const base = { idle: false, tap: () => true, down: (x, y) => { if (!want || hit || gone(g)) return true; const e = View.extent(f, 3), d = Object.keys(PART).map(k => { const [a, b] = spot(k); return [Math.hypot(x - a, y - b), k]; }).sort((a, b) => a[0] - b[0]), mine = d.find(q => q[1] === want)[0]; if (d[0][0] > (e.r - e.l) * stage.scaleOf() * .55) return true; if (mine < d[0][0] * 1.25 + 8) hit = want; else miss(); return true; },
-      tick: dt => { if (gone(g)) return; if (want && !hit) late += dt; const q = 1 - Math.exp(-dt * 2.4), x = stage.w * to[0], y = stage.h * to[1] + Math.sin(stage.t * 1.7) * stage.h * .018; m.x += (x - m.x) * q; m.y += (y - m.y) * q; m.vx = m.vy = 0; if (late > 8) hit = want; },
+      tick: dt => { if (gone(g)) return; if (want && !hit) late += dt; const q = 1 - Math.exp(-dt * 2.4), x = stage.w * to[0], y = stage.h * to[1] + Math.sin(stage.t * 1.7) * stage.h * .018; m.x += (x - m.x) * q; m.y += (y - m.y) * q; m.vx = m.vy = 0; if (late > 10) hit = want; },
       draw: c => { if (!want || hit || late < 2.6) return; const [x, y] = spot(want), r = stage.w * .085 * (1 + Math.sin(stage.t * 5) * .1); c.save(); c.globalAlpha = Math.min(1, (late - 2.6) * 2); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = 'rgba(255,240,170,.3)'; c.fill(); c.lineWidth = px() ? 7 : 5; c.strokeStyle = px() ? '#22303f' : 'rgba(120,80,20,.45)'; c.stroke(); c.lineWidth = 3; c.strokeStyle = '#ffe58a'; c.stroke(); c.restore(); } };
     const miss = () => { Sound.pop(); const p = g.folk[g.n]; p.say.classList.remove('oops'); void p.say.offsetWidth; p.say.classList.add('oops'); late = Math.max(late, 2); };
     stage.on = base; m.face = 1; await nap(g, 1100); if (gone(g)) return; stage.splash(m.x, m.y, 8); g.folk.forEach(p => p.e.classList.add('up')); await nap(g, 500); if (gone(g)) return; g.folk.forEach(p => p.e.classList.remove('up'));
     for (let i = 0; i < 3; i++) {
       const k = g.ask[i], p = g.folk[i]; if (i) m.face = -m.face; to = [.5 + .03 * m.face, .52]; await nap(g, 450); if (gone(g)) return;
-      late = 0; hit = null; p.e.classList.add('up'); talk(p, PART[k].ask, 'look'); Sound.pop(); want = k; if (!i && !S().tips.debut) { S().tips.debut = 1; late = 2.2; }
+      late = 0; hit = null; p.e.classList.add('up'); talk(p, PART[k].ask, 'look'); Sound.pop(); want = k; late = i ? 1.2 : 2.6; g.cue.replaceChildren(pict('hand'), el('b', {}, `베타의 ${PART[k].tap} 톡 눌러 주세요`)); g.cue.classList.add('on');   // 어디를 누를지 말하고, 첫 자리는 바로 빛난다
       while (!hit) { await wait(40); if (gone(g)) return; }
-      want = ''; Sound.good(); Sound.buzz(15); const [x, y] = spot(k); stage.splash(x, y, 12, ['#f0bd4e', '#ffd9c9', '#fff3d6'][i]); g.n = i + 1; g.pips(); const line = PART[k].say(f); g.got.push([p.id, line]); talk(p, line, 'talk');
+      want = ''; g.cue.classList.remove('on'); Sound.good(); Sound.buzz(15); const [x, y] = spot(k); stage.splash(x, y, 12, ['#f0bd4e', '#ffd9c9', '#fff3d6'][i]); g.n = i + 1; g.pips(); const line = PART[k].say(f); g.got.push([p.id, line]); talk(p, line, 'talk');
       await show(g, k); if (gone(g)) return; hush(p);
     }
     finish(g);

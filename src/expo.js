@@ -120,7 +120,7 @@ const Expo = (() => {
       leave() { live = null; Core.save(); out(); open(); },
       done() { if (T.items.length < FEW) { toast(`장식을 ${FEW}개는 놓아 주세요`); return false; } sure(p, T, f, j); return true; },
     };
-    Decorate.open(f, X); X.changed(); Decorate.refresh(); if (!S().tips.expo) { S().tips.expo = 1; Core.save(); toast('점선에 닿게 장식을 쌓아 봐요', 3200); }
+    Decorate.open(f, X); X.changed(); Decorate.refresh(); if (!T.items.length) toast('점선에 닿게 장식을 쌓아 봐요', 4200);   // 아직 하나도 안 놓았으면 올 때마다 알려 준다
   }
   const tip = j => sheet('베타가 편한 어항', Object.keys(NEEDS).map(k => el('div', { class: 'row note' }, need(k, j.home[k], 40), el('b', { class: 'grow' }, NEEDS[k][0]), j.home[k] ? icon('check') : el('span', { class: 'muted' }, { hide: '항아리, 집, 문', rest: '넓은 잎', swim: '가운데 비우기' }[k]))), { tap: 1 });
   // 다 꾸민 뒤: 걸기 전에 한 번 본다

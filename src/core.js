@@ -160,7 +160,7 @@ const Core = (() => {
     return kids;
   }
   const fee = () => typeof Weather !== 'undefined' && Weather.rain() ? BREED / 2 : BREED;   // 비 오는 날은 반값
-  const byId = id => S.fish.find(f => f.id === id) || S.past[id];
+  const byId = id => S.fish.find(f => f.id === id) || myths().find(f => f.id === id) || S.past[id];
   const ill = f => typeof Health !== 'undefined' && Health.sick(f), ready = f => f.rest <= S.day && !ill(f);
   // 치어장. S.nursery가 가장 많이 자란 떼이고 나머지는 S.pens에 있다. S.pools는 치어장 수(없으면 1)
   const POOL_COST = [300, 900], POOLS = 3, pools = () => Math.min(POOLS, S.pools || 1), broodsNow = () => [S.nursery, ...(S.pens || [])].filter(Boolean), penFree = () => broodsNow().length < pools(), eggRoom = () => penFree() || !S.jar;   // eggRoom: 모험에서 알을 더 담아 올 자리가 있는가
@@ -313,6 +313,20 @@ const Core = (() => {
     for (const id of [...t.girls]) { const f = S.fish.find(f => f.id === id), to = freeTanks()[0]; quit(f); if (to) to.fish = id; else cupIn(f); } save(); return true;
   }
   function swapTanks(a, b) { const x = folk(a); sit(a, folk(b)); sit(b, x); save(); }
+  // ---------- 환상의 베타는 어항이 아니라 환상의 정원에서 산다 (mythgarden.js) ----------
+  // S.dream.home = { 아이: 베타 }. 한 종에 한 마리. S.fish에 없으니 돌보기, 어항 수, 쇼, 부탁과 상관없다
+  const garden = () => { const d = S.dream = S.dream || { day: 0, in: [], got: {} }; return d.home = d.home || {}; };
+  const myths = () => Object.values((S.dream || {}).home || {}), mythOf = id => ((S.dream || {}).home || {})[id] || S.fish.find(f => f.myth === id) || null;
+  function toGarden(f) { const h = garden(); if (!h[f.myth]) { if (f.since == null) f.since = S.day; h[f.myth] = f; } save(); return h[f.myth]; }
+  // 예전 저장: 어항에 살던 아이는 이름과 친밀도 그대로 옮기고 어항은 장식째 비운다. 전에 만났지만 함께 살지 않던 아이도 온다
+  // 저장에는 보통 베타가 한 마리는 있어야 해서, 환상의 베타뿐이면 마지막 한 마리는 식구가 생길 때까지 어항에 남는다
+  function toDream() {
+    const met = (S.myth || {}).met || {}; if (!S.fish.some(f => f.myth) && Object.keys(met).every(mythOf)) return;
+    const h = garden(), me = S.fish[S.cur]; let L = S.fish.filter(f => f.myth); if (L.length === S.fish.length) L = L.slice(1);
+    for (const f of L) { quit(f); delete f.ill; S.fish = S.fish.filter(x => x !== f); S.stand = (S.stand || []).map(s => s && s.id === f.id ? null : s); if (h[f.myth]) continue; h[f.myth] = f; (S.dream.moved = S.dream.moved || []).push(f.myth); }
+    S.cur = Math.max(0, S.fish.indexOf(me));
+    for (const id of Object.keys(met)) if (Genes.MYTH[id] && !mythOf(id)) { const f = dress(Genes.makeMyth(id, R)); f.since = met[id]; h[id] = f; }
+  }
   function settle() {                                             // 예전 저장을 옮기고, 집 없는 베타가 없게 한다
     const old = S.tanks, L = Object.values(old);
     if (!L.length || L.some(t => t.fish == null)) { S.tanks = {}; S.racks = 0; const n = Math.max(2, S.fish.length, Math.min(DESK + RACK * RACK_COST.length, S.fish.length + Math.max(0, (S.cap || 0) - 6))); for (let i = 0; i < n; i++) { const t = addTank(), f = S.fish[i]; if (f) Object.assign(t, old[f.id] || {}, { fish: f.id }); } }   // 예전에 돈 주고 늘린 칸도 어항으로 돌려준다
@@ -321,7 +335,7 @@ const Core = (() => {
     if (girlTank()) girlTank().girls = girlTank().girls.filter((id, i, a) => a.indexOf(id) === i && S.fish.some(f => f.id === id) && !tankList().some(t => t.fish === id || t.mate === id));
     for (const c of cups()) if (!S.fish.some(f => f.id === c.fish) || tankFor({ id: c.fish }) !== c) for (const k of Object.keys(S.tanks)) if (S.tanks[k] === c) delete S.tanks[k];
     for (const f of S.fish) if (!tankFor(f)) house(f, freeTanks()[0] || addTank());
-    S.cap = tankList().length; oldPairs();
+    S.cap = tankList().length; oldPairs(); toDream();
   }
 
   // ---------- 분양과 진열 ----------
@@ -669,7 +683,7 @@ const Core = (() => {
       rescued = ''; j = got(SAVE()); const r = j && load(j); if (r) { mine = true; return r; } const d = got(DAY()); if (!d) { if (j) put(BAD(), j); return null; }
       if (j) put(BAD(), j); const q = load(d); if (q) { rescued = 'day'; mine = true; save(); } return q;
     }
-    try { const o = JSON.parse(j); if (o.v !== 1 || !Array.isArray(o.fish) || !o.fish.length) return null; grow(o); const base = fresh(); S = Object.assign(base, { tanks: {}, racks: 0, giftDay: 0, couples: 0 }, o); for (const f of S.fish) if (f.myth) Genes.fixMyth(f); settle(); if (S.act < 3) S.act = 3; late = false; try { today(); } catch (e) { late = true; } if (typeof Long !== 'undefined') Long.mark(); return S; } catch (e) { S = null; return null; }
+    try { const o = JSON.parse(j); if (o.v !== 1 || !Array.isArray(o.fish) || !o.fish.length) return null; grow(o); const base = fresh(); S = Object.assign(base, { tanks: {}, racks: 0, giftDay: 0, couples: 0 }, o); for (const f of [...S.fish, ...myths()]) if (f.myth) Genes.fixMyth(f); settle(); if (S.act < 3) S.act = 3; late = false; try { today(); } catch (e) { late = true; } if (typeof Long !== 'undefined') Long.mark(); return S; } catch (e) { S = null; return null; }
   }
   function importText(t) { const old = S; if (load(t)) { mine = false; save(); return true; } S = old; return false; }
   const exportCode = () => btoa(unescape(encodeURIComponent(thin(S))));
@@ -678,7 +692,7 @@ const Core = (() => {
   return { get turned() { return turned; }, COMMON, get S() { return S; }, set rnd(r) { R = r; }, set onSave(f) { hook = f; }, get failed() { return failed; }, get rescued() { return rescued; }, oldOne, takeOld, ripen, moveTo, files, clear, revive, get mine() { return mine; }, get file() { return file; }, get SAVE() { return SAVE(); },
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, wishOn, openWishes, ALL_STAMPS, STEPS,
     GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
-    folk, kindred, mateOf, withMate, bond, moveIn, split, leaves, CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, bigFit, keepBig, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
+    myths, mythOf, toGarden, folk, kindred, mateOf, withMate, bond, moveIn, split, leaves, CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, bigFit, keepBig, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
     price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
