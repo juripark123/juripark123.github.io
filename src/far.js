@@ -16,7 +16,7 @@ const Far = (() => {
     lantern: () => `등불이 ${lit()}개나 켜졌다는 소문을 듣고 왔어요.`,
     stand: f => `진열대에서 ${josa(nameOfFish(f), '을', '를')} 한참 구경했어요. 어쩜 저렇게 고울까요.`,
     show: f => `베타 쇼에서 금 리본을 받은 마을이 여기 맞지요?`,
-    tea: () => '베타 찻집이 유명하다고 해서 들렀어요.', map: () => '물 건너 동네까지 둘러보고 오는 길이에요.', plaza: () => '활기찬 마을이라는 말이 정말이네요.' };
+    tea: () => '베타 빛깔 유리를 만드는 공방이 유명하다면서요?', map: () => '물 건너 동네까지 둘러보고 오는 길이에요.', plaza: () => '활기찬 마을이라는 말이 정말이네요.' };
   // 마을에서 볼거리가 된 것. 외지인마다 하나씩 보러 온다
   const why = () => { const s = S(); return [lit() && 'lantern', Keep.shown().length && 'stand', Object.keys((s.show || {}).gold || {}).length && 'show', Town.has('tea') && 'tea', Across.has('bridge') && 'map', 'plaza'].filter(Boolean); };
   // 마을이 얼마나 알려졌나(0~8): 활기 2단계와 4단계, 등불 하나마다, 다리, 둘째 해

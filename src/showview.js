@@ -72,7 +72,7 @@ const Show = (() => {
     Scenes.late(c, g => { g.scale(d, d); venue(g, W, H, G ? G.place : 0, P); bunting(g, W, H, P); });
     box.replaceChildren(c);
     G.judges = G.bench.map((id, i) => { const jh = Math.round(H * .31), jw = Math.round(jh * .594), im = judgePic(id, i), say = el('span', { class: 'gaze' }), e = el('div', { class: 'judge', style: `left:${Math.round((Fit.wide ? t.x + t.w * (.17 + i * .33) : W * (.18 + i * .32)) - jw / 2)}px;top:${Math.round(t.y - jh * .72)}px;width:${jw}px;height:${jh}px` }, im, say); box.append(e); return { e, say, id }; });
-    const b = el('canvas', { width: Math.round(W * d), height: Math.round((H - t.y) * d), style: `width:${W}px;height:${H - t.y}px;top:${t.y}px` }), q = b.getContext('2d'); q.scale(d, d); table(q, W, H - t.y, t, P); box.append(b);
+    const b = el('canvas', { width: Math.round(W * d), height: Math.round((H - t.y) * d), style: `width:${W}px;height:${H - t.y}px;top:${t.y}px` }), q = b.getContext('2d'); Scenes.late(b, g => { g.save(); g.scale(d, d); table(g, W, H - t.y, t, P); g.restore(); }); box.append(b);
     Object.assign($('#stage').style, { transition: '', inset: 'auto', left: t.x + 'px', top: t.y + 'px', width: t.w + 'px', height: t.h + 'px', pointerEvents: '' }); drape(G.cloth); beside(t);
   }
   // 짝은 바로 옆 작은 어항에서 함께 나온다
@@ -93,7 +93,9 @@ const Show = (() => {
     for (let i = 0; i < n; i++) { const x = (i + .5) * W / n, y = at(x), w = W / n * .4, h = w * 1.9; g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + w, y); g.lineTo(x, y + h); g.closePath(); g.fillStyle = C[i % 5]; g.globalAlpha = P ? 1 : .92; g.fill(); g.globalAlpha = 1; g.lineWidth = P ? 2 : 1; g.stroke(); }
   }
   function table(g, W, H, t, P) {                                 // 어항을 올려 둔 긴 탁자와 천
-    const y = t.h - H * .02; g.fillStyle = P ? '#8a5a38' : '#a9794f'; g.fillRect(0, y - H * .05, W, H * .09); g.fillStyle = 'rgba(255,240,210,.25)'; g.fillRect(0, y - H * .05, W, 3); g.fillStyle = P ? '#efe3c2' : '#f7efdc'; g.fillRect(0, y + H * .035, W, H); g.fillStyle = P ? '#a13829' : 'rgba(171,71,52,.75)'; g.fillRect(0, y + H * .035, W, P ? 6 : 5);
+    const y = t.h - H * .02, T = Pics.art('showtable'); if (T === 0) return;
+    if (T) { const w = W * 1.06, x = (W - w) / 2, k = w / T.w, cut = Math.round(T.h * .33), y0 = y - cut * k * .55, y1 = y0 + cut * k; g.save(); g.imageSmoothingEnabled = !P; g.drawImage(T.im, T.x, T.y + cut, T.w, T.h - cut, x, y1 - .5, w, Math.max((T.h - cut) * k, H - y1 + (T.h - cut) * k * .1)); g.drawImage(T.im, T.x, T.y, T.w, cut, x, y0, w, cut * k); g.restore(); g.fillStyle = 'rgba(40,30,20,.22)'; g.beginPath(); g.ellipse(W / 2, y + H * .006, t.w * .5, 7, 0, 0, TAU); return g.fill(); }
+    g.fillStyle = P ? '#8a5a38' : '#a9794f'; g.fillRect(0, y - H * .05, W, H * .09); g.fillStyle = 'rgba(255,240,210,.25)'; g.fillRect(0, y - H * .05, W, 3); g.fillStyle = P ? '#efe3c2' : '#f7efdc'; g.fillRect(0, y + H * .035, W, H); g.fillStyle = P ? '#a13829' : 'rgba(171,71,52,.75)'; g.fillRect(0, y + H * .035, W, P ? 6 : 5);
     const hang = Pics.art('cloth'); if (hang) { const y1 = y + H * .035 + 5; g.save(); g.globalCompositeOperation = 'multiply'; for (let x = 0; x < W; x += (H - y1) * 1.6) g.drawImage(hang.im, hang.x, hang.y, hang.w, hang.h, x, y1, (H - y1) * 1.6 + 1, H - y1); g.restore(); }
     for (let i = hang ? 9 : 0; i < 9; i++) { const x = (i + .5) * W / 9, l = g.createLinearGradient(x - 16, 0, x + 16, 0); l.addColorStop(0, 'rgba(120,95,60,0)'); l.addColorStop(.5, `rgba(120,95,60,${P ? .1 : .13})`); l.addColorStop(1, 'rgba(120,95,60,0)'); g.fillStyle = l; g.fillRect(x - 16, y + H * .05, 32, H); }
     g.fillStyle = 'rgba(40,30,20,.22)'; g.beginPath(); g.ellipse(W / 2, y + H * .012, t.w * .51, 8, 0, 0, TAU); g.fill();

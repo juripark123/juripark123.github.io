@@ -4,12 +4,13 @@
 const Annex = (() => {
   const S = () => Core.S, px = () => View.style === 'px', GIFT = 500, HOME = '거실';
   const shared = id => Nook.PART.find(p => p.id === id);
+  // 크기는 방 그림의 가구에 맞춘다: 뒤쪽 책상이 75cm쯤이면 사람(tall)은 그 두 배 남짓이고, 앞에 놓이는 침대와 식탁은 가까운 만큼 더 크다(오른쪽 끝은 화면 밖으로 나간다)
   // 자리는 방 그림을 390 x 844로 본 값. at: 물건 [가운데 x, 발밑 y, 너비](걸린 것은 위쪽 y), span: 꾸밀 때 꼭 보여야 하는 높이
   const ROOM = {
-    myroom: { id: 'myroom', name: '내 방', cost: 6000, pic: 'moon', chore: [['read', 'note'], ['note', 'read'], ['read', 'tea'], ['doze', 'read']], hero: [.15, .805], win: [30, 183, 168, 150], rug: [84, 668, 196, 56],
-      own: [{ id: 'bed', name: '침대', cost: 900, own: 1, at: [288, 752, 184], span: [570, 756] }, { id: 'lamp', name: '스탠드', cost: 500, own: 1, at: [346, 493, 54], span: [405, 505] }, { id: 'frame', name: '벽걸이', cost: 500, own: 1, hang: 1, at: [286, 258, 64], span: [240, 350] }] },
-    kitchen: { id: 'kitchen', name: '주방', cost: 12000, pic: 'tea', chore: [['tea', 'read'], ['tea', 'note'], ['tea', 'read'], ['tea', 'doze']], hero: [.15, .805], win: [32, 183, 178, 146], rug: [84, 672, 200, 58],
-      own: [{ id: 'dine', name: '식탁', cost: 900, own: 1, at: [288, 752, 172], span: [580, 756] }, { id: 'rack', name: '그릇 선반', cost: 700, own: 1, hang: 1, at: [268, 234, 114], span: [220, 345] }, { id: 'kettle', name: '주전자', cost: 500, own: 1, at: [302, 461, 58], span: [395, 475] }] } }, IDS = Object.keys(ROOM);
+    myroom: { id: 'myroom', name: '내 방', cost: 6000, pic: 'moon', chore: [['read', 'note'], ['note', 'read'], ['read', 'tea'], ['doze', 'read']], tall: .35, hero: [.17, .8], win: [30, 183, 168, 150], rug: [70, 706, 210, 62],
+      own: [{ id: 'bed', name: '침대', cost: 900, own: 1, at: [284, 836, 304], span: [544, 790] }, { id: 'lamp', name: '스탠드', cost: 500, own: 1, at: [346, 493, 54], span: [405, 505] }, { id: 'frame', name: '벽걸이', cost: 500, own: 1, hang: 1, at: [286, 258, 64], span: [240, 350] }] },
+    kitchen: { id: 'kitchen', name: '주방', cost: 12000, pic: 'tea', chore: [['tea', 'read'], ['tea', 'note'], ['tea', 'read'], ['tea', 'doze']], tall: .36, hero: [.17, .8], win: [32, 183, 178, 146], rug: [84, 716, 220, 62],
+      own: [{ id: 'dine', name: '식탁', cost: 900, own: 1, at: [292, 832, 254], span: [592, 790] }, { id: 'rack', name: '그릇 선반', cost: 700, own: 1, hang: 1, at: [268, 234, 114], span: [220, 345] }, { id: 'kettle', name: '주전자', cost: 500, own: 1, at: [302, 461, 58], span: [395, 475] }] } }, IDS = Object.keys(ROOM);
   let at = '';                                                    // 지금 있는 방. 비어 있으면 거실
   const N = () => S().annex = S().annex || {}, my = id => (S().annex || {})[id], built = id => !!my(id), parts = id => [...['wall', 'curtain', 'rug'].map(shared), ...ROOM[id].own];
   const next = () => IDS.find(id => !built(id)), working = () => (S().annex || {}).work;
@@ -63,17 +64,17 @@ const Annex = (() => {
   }
   // 방 그림 위에 벽지, 커튼, 가구를 얹는다. look을 주면 그 차림으로
   function dress(id, look, tall) {
-    return (g, w, h) => {
-      const R = ROOM[id], o = look || { ...my(id).on, ...Nook.trying }, th = k => Nook.THEME.find(t => t.id === o[k]); const where = o.wall && mask(id, Fit.wide && !tall); if (where) Nook.ART.wall(g, th('wall'), where);
-      const k = px() ? .5 : g.canvas.width / w, c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const q = c.getContext('2d'); q.scale(c.width / 390, c.height / 844);
+    const fn = (g, w, h, part) => {   // part: 1 벽지만, 2 그 위에 놓는 것만. 넓은 창에서는 가구가 방 그림의 오른쪽 끝을 넘어가서 나누어 그린다(wide.js)
+      const R = ROOM[id], o = look || { ...my(id).on, ...Nook.trying }, th = k => Nook.THEME.find(t => t.id === o[k]); const where = o.wall && part !== 2 && mask(id, Fit.wide && !tall); if (where) Nook.ART.wall(g, th('wall'), where); if (part === 1) return;
+      const k = px() ? .5 : part ? Math.min(2, devicePixelRatio || 1) : g.canvas.width / w, c = document.createElement('canvas'); c.width = Math.round(w * k * 1.2); c.height = Math.round(h * k); const q = c.getContext('2d'); q.scale(c.width / 468, c.height / 844);
       const box = ([x, y, a, b], [X, Y, A, B], fn) => { q.save(); q.translate(X, Y); q.scale(A / a, B / b); q.translate(-x, -y); fn(); q.restore(); };
-      if (o.curtain) drape(q, th('curtain'), R.win); if (o.rug) box([176, 607, 172, 46], R.rug, () => Nook.ART.rug(q, th('rug')));
-      for (const p of [...R.own].sort((a, b) => (b.hang || 0) - (a.hang || 0) || a.at[1] - b.at[1])) { const [x, y, W] = p.at; if (p.id === 'bed' || p.id === 'dine') { const b = p.id === 'bed'; q.fillStyle = 'rgba(52,30,16,.2)'; q.beginPath(); q.ellipse(x - (b ? 4 : 0), y - (b ? 40 : 18), W * (b ? .46 : .4), b ? 26 : 16, 0, 0, 7); q.fill(); } if (o[p.id] || p.id !== 'frame') piece(q, `${o[p.id] || 'plain'}-${p.id}`, x, y, W, p.hang); }
+      if (o.curtain) drape(q, th('curtain'), R.win); const up = part === 2 ? 34 : 0; if (o.rug) box([176, 607, 172, 46], [R.rug[0], R.rug[1] - up, R.rug[2], R.rug[3]], () => Nook.ART.rug(q, th('rug')));
+      for (const p of [...R.own].sort((a, b) => (b.hang || 0) - (a.hang || 0) || a.at[1] - b.at[1])) { const low = p.id === 'bed' || p.id === 'dine', [x, y0, W] = p.at, y = low ? y0 - up : y0; if (low) { const b = p.id === 'bed'; q.fillStyle = 'rgba(52,30,16,.2)'; q.beginPath(); q.ellipse(x - (b ? 4 : 0), y - (b ? 40 : 18), W * (b ? .46 : .4), b ? 26 : 16, 0, 0, 7); q.fill(); } if (o[p.id] || p.id !== 'frame') piece(q, `${o[p.id] || 'plain'}-${p.id}`, x, y, W, p.hang); }
       if (id === 'myroom' && gifted()) try { Boon.frame(q, ...FRAME); } catch (e) {}
       if (px()) { const im = q.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 110 ? 255 : d[i] > 30 ? 60 : 0; q.putImageData(im, 0, 0); }
-      g.save(); const s = S().slot; g.imageSmoothingEnabled = !px(); if (s > 1) g.filter = s === 3 ? 'brightness(.62) saturate(.85)' : 'brightness(.94) sepia(.12)'; g.drawImage(c, 0, 0, w, h); g.restore();
+      g.save(); const s = S().slot; g.imageSmoothingEnabled = !px(); if (s > 1) g.filter = s === 3 ? 'brightness(.62) saturate(.85)' : 'brightness(.94) sepia(.12)'; g.drawImage(c, 0, 0, w * 1.2, h); g.restore();
       if (id === 'myroom' && s > 1) { const [x, y, W] = R.own[1].at, X = x / 390 * w, Y = (y - W * .95) / 844 * h, r = w * .34, e = g.createRadialGradient(X, Y, 0, X, Y, r); e.addColorStop(0, `rgba(255,206,120,${s === 3 ? .62 : .34})`); e.addColorStop(1, 'rgba(255,190,100,0)'); g.save(); g.globalCompositeOperation = px() ? 'source-over' : 'lighter'; g.globalAlpha = px() ? .5 : .75; g.fillStyle = e; g.fillRect(X - r, Y - r, r * 2, r * 2); g.restore(); }   // 저녁부터 스탠드가 켜진다
-    };
+    }; return Object.assign(fn, { split: 1 });
   }
   // 화가가 그려 준 그림(boon.js)은 내 방 협탁 위 벽에 걸린다
   const FRAME = [352, 330, 62], gifted = () => typeof Boon !== 'undefined' && Boon.portrait && Boon.portrait();
@@ -112,6 +113,6 @@ const Annex = (() => {
   // 어항이 없는 방에서는 무대를 숨긴다
   const show = () => { const f = fishOf(at); if (!f) $('#stage').style.visibility = 'hidden'; stage.glass = 2; stage.world(1, 1); };
   // 집 꾸미기 창이 지금 방의 것을 다루게 한다
-  const now = () => at && built(at) ? { ...ROOM[at], parts: parts(at), on: my(at).on, full: my(at).full, gift: GIFT, spans: { wall: [170, 480], curtain: [170, 330], rug: [660, 770], ...Object.fromEntries(ROOM[at].own.map(p => [p.id, p.span])) } } : null;
+  const now = () => at && built(at) ? { ...ROOM[at], parts: parts(at), on: my(at).on, full: my(at).full, gift: GIFT, spans: { wall: [170, 480], curtain: [170, 330], rug: [700, 780], ...Object.fromEntries(ROOM[at].own.map(p => [p.id, p.span])) } } : null;
   return { ROOM, GIFT, enter, leave, go, now, dress, thumb, piece, open, sign, ui, show, choose, morning, news, todo, holds, where, roomOf, built, tankOf, is: id => IDS.includes(id), set at(v) { at = v; }, get at() { return at; }, art };
 })();

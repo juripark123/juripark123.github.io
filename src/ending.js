@@ -23,7 +23,7 @@ const Ending = (() => {
     const s = S(), y = Core.year() - 1; if (y < 1 || titles().some(t => t.y === y) || !s.fish.length) return Promise.resolve(); const n = steps(), t = { y, id: best(n).id, n }, again = titles().some(x => x.id === t.id); titles().push(t); s.base = now(); if (!again) s.coin += 200; Core.save(); Sound.big();
     return new Promise(ok => { const p = sheet(`${y}년째 이름: ${of(t.id).name}`, [body(t), again ? null : el('p', { class: 'row', style: 'justify-content:center' }, pict('gift'), el('b', {}, '200코인'))], { full: true, foot: [btn('소중히 간직하기', () => p.close(), 'wide')], onclose: ok }); });
   }
-  function open() { const p = sheet('지난해 이야기', [el('div', { class: 'tiles c2' }, LIST.map(l => { const t = titles().filter(t => t.id === l.id).at(-1); return t ? Easy.tile(Easy.face(l.who, 60), l.name, () => { Sound.page(); sheet(`${t.y}년째 이름: ${l.name}`, body(t), { full: true }); }, { badge: t.y }) : el('div', { class: 'tile off' }, el('span', { class: 'face' }, el('b', { style: 'font-size:26px' }, '?'))); })), el('p', { class: 'muted center' }, '그해 가장 많이 한 일이 이름이 돼요')]); }
+  function open() { const p = sheet('지난해 이야기', [el('div', { class: 'tiles c2' }, LIST.map(l => { const t = titles().filter(t => t.id === l.id).at(-1); return t ? Easy.tile(Easy.face(l.who, 60), l.name, () => { Sound.page(); sheet(`${t.y}년째 이름: ${l.name}`, body(t), { full: true }); }, { badge: t.y }) : el('div', { class: 'tile off' }, el('span', { class: 'face' }, el('b', { style: 'font-size:26px' }, '?'))); })), el('p', { class: 'muted center' }, '한 해가 끝날 때마다, 그해 가장 많이 한 일이 이야기 한 편으로 남아요')]); }
   const row = go => (S().titles || []).length ? go('지난해 이야기', of(titles().at(-1).id).name, open) : null;
   return { LIST, show, open, row, best, steps };
 })();

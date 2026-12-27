@@ -1,0 +1,8 @@
+/* 유리 공방 (glass.js) */
+.p-glass{background-image:url(art/ui/wc-glass.webp)}.px .p-glass{background-image:url(art/ui/px-glass.webp)}
+.glhost{flex-wrap:nowrap;gap:12px}.glhost p{margin:0;word-break:keep-all}.glsmith{flex:none;width:84px;height:94px;object-fit:cover;object-position:top}
+.gltop{gap:8px}.gltop .row{gap:5px;font-size:15px;color:var(--soft);white-space:nowrap}.glgob{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe89a,#f08a2c 70%);box-shadow:0 0 0 1.5px #8a4a1e}.glgob.no{background:var(--line);opacity:.45;box-shadow:none}.px .glgob{border-radius:0}
+.gltile .face{min-height:84px}.gltile.next .face canvas{opacity:.62}.gltile.yet .face canvas{filter:brightness(.55);opacity:.28}.gltile .pips .pict.pict{width:20px;height:20px}.gltile>.pict{width:22px;height:22px;opacity:.6}
+.glgo{padding:3px 12px;border-radius:99px;background:var(--coral);color:var(--coral-ink);font-size:14px;font-weight:700}.px .glgo{border-radius:0}
+.glbig{display:grid;justify-items:center;gap:4px}.glside{display:grid;justify-items:center;gap:4px;min-width:0}.glside small{color:var(--soft);word-break:keep-all;text-align:center}.gldrops{display:inline-flex;vertical-align:middle}
+.glplay .nmgoal .pips .pict.pict{width:22px;height:22px}.glplay .nmtip{bottom:calc(26px + env(safe-area-inset-bottom))}

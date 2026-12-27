@@ -258,12 +258,13 @@ const Idle = (() => {
       step(st, m, a) { C.y = a.y; if (!a.go) { C.x = a.x; C.pull = .6; if (reach(m) < 22 || a.t > 8) a.go = a.t; return; } const e = a.t - a.go; C.x = a.to; C.face = a.f; C.pull = .7; a.roll = .24 * bump(e, .1, 1.3) * a.f; if (e > .5 && !a.dust) { a.dust = 1; puff(st, m.x, m.y + 60 * st.scaleOf(), 2, 2); } return e > 1.7; },
     },
     habit: { begin(st, m, a) { Long.begin(st, m, a); }, step(st, m, a) { return Long.step(KIT, st, m, a); } },
+    native: { begin(st, m, a) { Native.begin(KIT, st, m, a); }, step(st, m, a, dt) { return Native.step(KIT, st, m, a, dt); } },   // 고향에서 하던 모습 (homeland.js)
     dance: { begin(st, m, a) { const b = st.limits(); a.x = clamp(m.x, b.l + 20, b.r - 20); a.y = clamp(m.y, b.t + 40, b.b - 40); a.r = Math.min(st.w * .2, (b.r - b.l) / 2); }, step(st, m, a) { const q = a.t * 1.5; C.x = a.x + Math.sin(q) * a.r; C.y = a.y + Math.sin(q * 2) * st.h * .05; C.pull = .9; C.stop = 4; a.fan = .8 * Math.min(1, a.t) * (1 - ease((a.t - 7) / 1)); a.pace = 1.4; return a.t > 8.2; } },
   };
   function doze(m, a, e, dt) { C.y += Math.sin(e * 1.1) * 2.5; const q = Math.min(1, dt * 1.6); m.x += (C.x - m.x) * q; m.y += (C.y - m.y) * q; m.vx *= 1 - q; m.vy *= 1 - q;   // 잎에 살며시 내려앉는다
     C.pull = .2; C.stop = 2; C.face = m.face; a.lean = .05 + Math.sin(e * 1.1) * .025; a.pace = .32; a.gape = .16 * Math.max(0, Math.sin(e * 1.1)); }
 
-  const KIT = { C, clamp, ease, bump, reach, lips };
+  const KIT = { C, clamp, ease, bump, reach, lips, ring, surface, aimMouth, TOYS, ACTS };
   const LIVELY = /dart|parade|dance|bubble|beg|nest|explore|play/;                                            // 아프면 덜 하는 일
   function choose(st) {
     if (Long.due(st)) return 'habit';
@@ -284,12 +285,13 @@ const Idle = (() => {
     const m = st.me; m.air = (m.air == null ? rand(12, 30) : m.air) - dt;                                // 다음 숨까지 남은 시간
     if (m.actOf !== st.f) { m.actOf = st.f; m.act = null; m.rested = 0; m.wait = rand(2, 4); m.seen = 99; }
     const now = performance.now(); if (now - (m.last || 0) > 1500) m.seen = 99; m.last = now; m.seen = (m.seen || 0) + dt;      // 어항을 막 열었으면 먼저 나를 알아본다
-    const busy = st.flaring || st.other || st.hungry || st.on.idle === false || (typeof Decorate !== 'undefined' && Decorate.editing && !m.demo); if (busy || (st.calm && !st.rest)) { stop(m); return null; }
+    const home = Native.due(st), busy = st.flaring || st.other && !home || st.hungry || st.on.idle === false || (typeof Decorate !== 'undefined' && Decorate.editing && !m.demo); if (busy || (st.calm && !st.rest)) { stop(m); return null; }
     const ill = m.ill = illOf(st.f);
     C.front = false; C.face = 0; C.pull = .3; C.stop = 24;
     if (!m.act) {
       m.rested = (m.rested || 0) + dt; const wait = (m.wait == null ? 2.5 : m.wait) * (PACE[st.f.temper] || PACE.glut)[0];
       if (force && m.rested > .2) start(st, m, force); else if (m.want) { const k = m.want; m.want = ''; start(st, m, k); }
+      else if (home) { if (m.rested > .4) start(st, m, 'native'); }
       else if (st.calm) {} else if (m.air <= 0 && m.rested > .8) { m.air = (st.rest ? rand(70, 120) : rand(38, 70)) * (1 - .65 * of(ill, 'top')); start(st, m, 'breathe'); }
       else if (!st.rest && !wild(st) && (m.seen > 90 ? m.rested > .5 : m.seen > (toys(st).length ? 36 : 24) && m.rested > .8)) start(st, m, 'peek');
       else if (!st.rest && m.rested > wait) start(st, m, choose(st));

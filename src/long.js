@@ -59,11 +59,13 @@ const Long = (() => {
   // 아직 모르는 버릇을 하는 동안 머리 위에 반짝이는 말풍선. 다른 그리기(전설의 빛)가 있으면 이어서 그린다
   function glow(f, also) {
     let on = 0; return (g, dt) => {
-      also && also(g, dt); const m = stage.me, a = m && m.act, h = a && a.k === 'habit' && !sheets.length && habits(f).find(h => h[0] === a.h); on += ((h && !h[1] ? 1 : 0) - on) * Math.min(1, dt * 6); if (on < .03) return;
-      const k = (stage.u || stage.w) / 390, P = View.style === 'px', R = 17 * k * on, t = stage.t, x = Math.max(stage.cam[0] + 26 * k, Math.min(stage.cam[0] + stage.w - 26 * k, m.x + m.face * 34 * k)), y = Math.max(stage.cam[1] + 130, m.y - Math.min(150, View.extent(f, 3).up) * stage.scaleOf() * View.bigOf(f) - 24 * k) + Math.sin(t * 4) * 3 * k; g.save(); g.globalAlpha = on;
-      g.fillStyle = P ? '#f4ecd2' : '#fffaf0'; g.strokeStyle = P ? '#22303f' : 'rgba(90,80,60,.55)'; g.lineWidth = P ? 3 : 1.4; if (P) { g.fillRect(x - R, y - R, R * 2, R * 2); g.strokeRect(x - R, y - R, R * 2, R * 2); } else { g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.stroke(); }
-      const s = R * (.62 + .1 * Math.sin(t * 7)); g.beginPath(); for (let i = 0; i < 8; i++) { const q = i / 8 * TAU - TAU / 4, r = i % 2 ? s * .34 : s; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(q) * r, y + Math.sin(q) * r); } g.closePath(); g.fillStyle = '#e9a92f'; g.fill(); g.restore();
+      also && also(g, dt); const m = stage.me, a = m && m.act, h = a && a.k === 'habit' && !sheets.length && habits(f).find(h => h[0] === a.h); on += ((h && !h[1] ? 1 : 0) - on) * Math.min(1, dt * 6); if (on < .03) return; star(g, f, on);
     };
+  }
+  function star(g, f, on) {
+    const m = stage.me, k = (stage.u || stage.w) / 390, P = View.style === 'px', R = 17 * k * on, t = stage.t, x = Math.max(stage.cam[0] + 26 * k, Math.min(stage.cam[0] + stage.w - 26 * k, m.x + m.face * 34 * k)), y = Math.max(stage.cam[1] + 130, m.y - Math.min(150, View.extent(f, 3).up) * stage.scaleOf() * View.bigOf(f) - 24 * k) + Math.sin(t * 4) * 3 * k; g.save(); g.globalAlpha = on;
+    g.fillStyle = P ? '#f4ecd2' : '#fffaf0'; g.strokeStyle = P ? '#22303f' : 'rgba(90,80,60,.55)'; g.lineWidth = P ? 3 : 1.4; if (P) { g.fillRect(x - R, y - R, R * 2, R * 2); g.strokeRect(x - R, y - R, R * 2, R * 2); } else { g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.stroke(); }
+    const s = R * (.62 + .1 * Math.sin(t * 7)); g.beginPath(); for (let i = 0; i < 8; i++) { const q = i / 8 * TAU - TAU / 4, r = i % 2 ? s * .34 : s; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(q) * r, y + Math.sin(q) * r); } g.closePath(); g.fillStyle = '#e9a92f'; g.fill(); g.restore();
   }
   // 어항을 열었을 때: 함께한 마디를 지났으면 한 번 축하한다. 한 번에 하나, 다른 일이 없을 때만
   let wait = 0; function hello(f) {
@@ -94,6 +96,6 @@ const Long = (() => {
     return [pair(f), el('h3', {}, '이 아이만의 버릇'), el('div', { class: 'tiles c3' }, OPEN.map((_, i) => slot(i))), H.some(h => !h[1]) ? el('p', { class: 'muted center' }, '어항에서 반짝일 때 톡 눌러요') : null,
       el('h3', {}, '함께한 추억'), el('ol', { class: 'longmem' }, memories(f).map(x => el('li', {}, x.sign ? sign(x.sign, 30) : pict(x.ic), el('b', {}, x.t), el('span', { class: 'muted' }, x.d ? when(x.d) + (x.est ? '쯤' : '') : '예전에')))), Easy.more('함께 지낸 지 두 해가 될 때까지 몸이 조금씩 커지고 굵어져요. 자라는 정도와 버릇은 게임에서 정한 것이에요.')];
   }
-  return { HABIT, OPEN, days, grown, size, stout, stamp, mark, habits, want, due, begin, step, caught, glow, hello, play, chip, tab, steps, taste };
+  return { HABIT, OPEN, days, grown, size, stout, stamp, mark, habits, want, due, begin, step, caught, glow, star, hello, play, chip, tab, steps, taste };
 })();
 if (typeof module !== 'undefined') module.exports = Long;

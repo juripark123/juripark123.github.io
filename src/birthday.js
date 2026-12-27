@@ -1,7 +1,7 @@
 // 주민의 생일. 그날 베타를 선물하면 그 사람의 가게나 곁에서 계속 산다. 한 사람에게 한 마리만 선물할 수 있다
 // S.homes = { 주민: { f: 선물한 베타, day: 선물한 날 } }
 const Birthday = (() => {
-  const S = () => Core.S, DAY = { sis: 5, granny: 10, doctor: 16, guest3: 19, boat: 24, bro: 29, guest1: 33, peddler: 42, guest2: 45, guest4: 51 };
+  const S = () => Core.S, DAY = { sis: 6, granny: 13, doctor: 16, guest3: 19, boat: 24, bro: 29, guest1: 33, peddler: 42, guest2: 45, guest4: 51 };
   const today = () => Object.keys(DAY).find(id => DAY[id] === Core.yearDay()) || null, at = id => (S().homes || {})[id] || null;
   const SHOP = { adopt: ['granny'], goods: ['bro', 'sis'], lab: ['doctor'] }, done = () => (S().today.birth || 0) > 0;
   const YES = {

@@ -10,7 +10,7 @@
   function bat(C) {
     const { W, H, k, lv, man } = C, X = W * .43, Y = H * .66, S = 250 * k, NEED = 6, COLOR = ['slabb', 'slabp', 'slabw'], beats = [], WIN = .17, SHOW = 1.05;
     let t = 0, at = 1.5, i = 0; while (at < 25) { const gap = Math.max(.5, .98 - lv * .03 - at * .012); beats.push({ at, i: i++ }); if (at > 6 && R() < .2 + lv * .03) beats.push({ at: at + gap / 2, i: i++ }), at += gap; at += gap; }
-    const END = beats.at(-1).at + .5, all = beats.length; let n = 0, clean = 0, no = 0, swing = 0, squash = 0, pile = [], foam = [], slide = 0; man.x = W * .84; man.y = H * .9; man.face = -1;
+    const END = beats.at(-1).at + .5, all = beats.length; let n = 0, clean = 0, no = 0, swing = 0, squash = 0, pile = [], foam = [], slide = 0; man.hide = 1;
     const star = () => n >= all * .78 ? 3 : n >= all * .5 ? 2 : 1;
     return { star, score: () => n, beats, now: () => t, WIN, rise: 1, go: () => t / END,
       down() {
@@ -35,7 +35,7 @@
 
   // ---------- 물레방앗간: 물레 돌리기. 손가락으로 빙글빙글 돌려 알맞은 빠르기를 지킨다 ----------
   function wheel(C) {
-    const { W, H, k, lv, man } = C, X = W / 2, Y = H * .45, S = Math.min(W * .72, H * .42), TIME = 25, WIDE = Math.max(1, 1.5 - lv * .06), MAX = 11, FILL = 2.6; let t = 0, w = 0, a = 0, last = null, push = 0, idle = 0, good = 0, bag = 0, bags = 0, near = 0, told = 0, drops = []; man.x = W * .86; man.y = H * .95; man.face = -1; man.z = .9;
+    const { W, H, k, lv, man } = C, X = W / 2, Y = H * .45, S = Math.min(W * .72, H * .42), TIME = 25, WIDE = Math.max(1, 1.5 - lv * .06), MAX = 11, FILL = 2.6; let t = 0, w = 0, a = 0, last = null, push = 0, idle = 0, good = 0, bag = 0, bags = 0, near = 0, told = 0, drops = []; man.hide = 1;
     const mid = () => 5 + Math.sin(t * .35 + lv) * (.5 + Math.min(1.1, lv * .16)) * Math.min(1, t / 6), ok = () => Math.abs(w - mid()) < WIDE, star = () => good >= TIME * .72 ? 3 : good >= TIME * .42 ? 2 : 1;
     return { star, score: () => bags + (good > 1.2 ? 1 : 0), rise: 1, mid, get w() { return w; }, X, Y, S,
       down(x, y) { last = Math.atan2(y - Y, x - X); push = 0; }, up() { last = null; push = 0; },
@@ -58,7 +58,7 @@
   // ---------- 옛 양어장: 물 맞추기. 누르고 있으면 물이 차고, 줄에서 손을 뗀다 ----------
   const IN = [.115, .2, .885, .865];                               // 수조 그림에서 유리 안쪽의 자리
   function pour(C) {
-    const { W, H, k, lv, man } = C, S = Math.min(W * .74, H * .42), a0 = 272 / 260, X = W * .46, Y = H * .8, w = a0 > 1 ? S : S * a0, h = w / a0, N = 6, speed = .3 + lv * .022; let no = 0, on = 0, lv0 = 0, v = 0, goal = 0, wait = 0, sum = 0, n = 0, t = 0, slide = 1, best = null, kids = []; man.x = W * .9; man.y = H * .95; man.face = -1; man.z = .9;
+    const { W, H, k, lv, man } = C, S = Math.min(W * .74, H * .42), a0 = 272 / 260, X = W * .46, Y = H * .8, w = a0 > 1 ? S : S * a0, h = w / a0, N = 6, speed = .3 + lv * .022; let no = 0, on = 0, lv0 = 0, v = 0, goal = 0, wait = 0, sum = 0, n = 0, t = 0, slide = 1, best = null, kids = []; man.hide = 1;
     const next = () => { goal = .34 + R() * .5; lv0 = v = 0; wait = 0; best = null; t = 0; slide = 1; }; next(); const star = () => sum >= 13 ? 3 : sum >= 7 ? 2 : 1, L = X - w / 2 + w * IN[0], RR = X - w / 2 + w * IN[2], T0 = Y - h + h * IN[1], B = Y - h + h * IN[3], at = u => B - (B - T0) * u;
     function stop() {
       if (wait) return; on = 0; const e = Math.abs(lv0 - goal), p = e < .035 ? 3 : e < .08 ? 2 : e < .14 ? 1 : 0; sum += p; best = p; wait = 1.05; if (p) { n++; p > 1 ? Sound.good() : Sound.pop(); Sound.buzz(p * 12); C.say(['', '아슬아슬!', '좋아요!', '딱 맞아요!'][p], X, T0 - 26 * k, p === 3 ? '#ffe48a' : '#fff', p === 3 ? 1.2 : 1); C.spark(X, at(lv0), p === 3 ? '#ffe48a' : '#dff6fb', p * 9); if (p === 3) C.hero.act('joy'); } else { Sound.no(); C.say(lv0 > goal ? '너무 많아요' : '조금 모자라요', X, T0 - 26 * k, '#ffc0ae'); }

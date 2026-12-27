@@ -94,7 +94,7 @@ const Easy = (() => {
   }
 
   // ---------- 등불 목표 ----------
-  const springSay = g => `꼬리 모양이 다른 베타 셋을 진열대에. ${g.own} 마리는 우리 집에서 태어난 아이로`;
+  const springSay = g => { const L = S().stand.filter(Boolean).map(x => Core.byId(x.id)).filter(f => f && !f.family), kids = (g.own === '한' ? 1 : 2) - L.filter(f => f.parents).length, tails = 3 - new Set(L.map(f => Genes.traits(f).tail)).size; if (L.length > 2 && g.at() < g.n) return '더 필요해요 : ' + [kids > 0 ? `우리 집에서 태어난 아이 ${kids > 1 ? '둘' : '하나'}` : '', tails > 0 ? `다른 꼬리 ${tails > 1 ? '둘' : '하나'}` : ''].filter(Boolean).join(', '); return `꼬리 모양이 다른 베타 셋을 진열대에. ${g.own} 마리는 우리 집에서 태어난 아이로`; };
   // 달력의 등불에서 바로 다음 걸음으로
   const lampGo = (at, box) => { if (Core.lampNow() !== at) return null; const st = at ? wildStep() : { say: '진열대에 놓기', fn: World.toStand }; return st ? btn(st.say, () => { sheets.slice().forEach(p => p.close()); st.fn(); }, 'sub wide') : S().nursery ? el('p', { class: 'muted center' }, '새끼가 자라는 중이에요') : null; };
   const slotPic = f => el('div', { class: 'trait' }, f ? el('div', { class: 'tank' }, View.picture(f, 84, 62)) : el('div', { class: 'tank none' }, '?'));
@@ -153,8 +153,8 @@ const Easy = (() => {
   }
   // 지금 켤 수 있는 등불 하나와 얼마나 했는지. 누르면 달력의 등불이 열린다
   function lampBtn() {
-    const s = S(); if (s.act < 2 || s.mode !== 'story') return null; const L = [0, 1, 2, 3].filter(i => !s.lanterns[i] && Core.opens(i)), i = L.includes(Core.season()) ? Core.season() : L[0], w = Core.wishOn();
-    if (i == null) return !w ? null : el('button', { class: 'lampbtn', 'aria-label': `올해의 소원. ${w.name}. ${w.at()} / ${w.n}`, onclick: () => { Sound.tap(); Home.dayOpen(); } }, pict('star'), el('b', {}, `${Math.min(w.at(), w.n)}/${w.n}`), el('small', { class: 'tag2' }, '소원'));
+    const s = S(); if (s.act < 2 || s.mode !== 'story') return Aim.button(); const L = [0, 1, 2, 3].filter(i => !s.lanterns[i] && Core.opens(i)), i = L.includes(Core.season()) ? Core.season() : L[0], w = Core.wishOn();
+    if (i == null) return !w ? Aim.button() : el('button', { class: 'lampbtn', 'aria-label': `올해의 소원. ${w.name}. ${w.at()} / ${w.n}`, onclick: () => { Sound.tap(); Home.dayOpen(); } }, pict('star'), el('b', {}, `${Math.min(w.at(), w.n)}/${w.n}`), el('small', { class: 'tag2' }, '소원'));
     const g = Core.GOALS[i], n = Math.min(g.at(), g.n); return el('button', { class: 'lampbtn forlamp', 'aria-label': `${g.name}. ${g.text}. ${n} / ${g.n}`, onclick: () => { Sound.tap(); Home.dayOpen(); } }, pict('lampoff'), el('b', {}, `${n}/${g.n}`), el('small', { class: 'tag2' }, /남음|까지/.test(Daily.lampTag(g.name)) ? Daily.lampTag(g.name) : '등불'));
   }
   // 등불 하나의 목표 카드
@@ -162,7 +162,7 @@ const Easy = (() => {
   // 그 계절에 생일이 있는 이웃들. 지난 날은 흐리게, 오늘은 테두리로
   function births(q) {
     const now = Core.yearDay(), L = Object.entries(Birthday.DAY).filter(([, d]) => Math.floor((d - 1) / 14) === q).sort((a, b) => a[1] - b[1]);
-    return L.length ? el('div', { class: 'births' }, el('span', { class: 'bq' }, pict('gift'), '생일'), L.map(([id, d]) => { const n = (d - 1) % 14 + 1, name = World.person(id).name, today = d === now, done = d < now || today && Birthday.done(), f = World.portrait(id, '').firstChild; f.style.cssText = 'width:47px;height:52px;display:block'; return el('button', { type: 'button', class: 'born' + (today ? ' now' : '') + (done ? ' past' : ''), 'aria-label': `${name}의 생일 ${Core.SEASONS[q]} ${n}일${done ? ', 지났어요' : ''}`, onclick: () => { Sound.tap(); if (today && !done) { sheets.slice().forEach(p => p.close()); return World.talk(id); } toast(`${name} · ${Core.SEASONS[q]} ${n}일`); } }, f, el('b', { class: 'badge' }, n)); })) : null;
+    return L.length ? el('div', { class: 'births' }, el('span', { class: 'bq' }, pict('gift'), '생일'), L.map(([id, d]) => { const n = (d - 1) % 14 + 1, name = World.person(id).name, today = d === now, done = d < now || today && Birthday.done(), f = World.portrait(id, '').firstChild; f.style.cssText = 'width:47px;height:52px;display:block'; return el('button', { type: 'button', class: 'born' + (today ? ' now' : '') + (done ? ' past' : ''), 'aria-label': `${name}의 생일 ${Core.SEASONS[q]} ${n}일${done ? ', 지났어요' : ''}`, onclick: () => { Sound.tap(); if (today && !done) { sheets.slice().forEach(p => p.close()); return World.talk(id); } toast(`${name} · ${Core.SEASONS[q]} ${n}일`); } }, f, el('b', { class: 'badge' }, n + '일')); })) : null;
   }
   // 등불을 다 켠 뒤의 다음 목표: 첫해에는 축제 등불 줄, 그다음 해부터는 올해의 소원
   function nextGoal() {
@@ -173,7 +173,7 @@ const Easy = (() => {
   const WISHGO = { rare: () => World.toStand(), show: () => Show.open(), strain: () => Home.breedOpen(), strain3: () => Home.breedOpen(), aqua: () => Across.open(), life: () => Trip.start(), marsh: () => Marsh.open(), school: () => School.open() };
   function lanterns() {
     const s = S(), box = el('div', { class: 'lamps' }); let at = s.lanterns.findIndex((x, i) => !x && Core.opens(i)); if (at < 0) at = Core.season(); if (Core.lampNow() >= 0) at = Core.lampNow(); let q = Core.season();
-    const next = nextGoal(), draw = () => {
+    const next = nextGoal() || Aim.card(), draw = () => {
       const g = Core.GOALS[at], on = s.lanterns[at], left = (at + 1) * 14 - s.day, w = Core.WISHES.find(x => x.id === s.wish);
       box.replaceChildren(next || '', el('div', { class: 'tiles' }, Core.GOALS.map((x, i) => tile(s.lanterns[i] ? 'lantern' : 'lampoff', Core.SEASONS[i], () => { at = q = i; draw(); }, { full: `${x.name}. ${x.text}. ${s.lanterns[i] ? '켜졌어요' : `${Math.min(x.at(), x.n)} / ${x.n}`}`, on: at === i }))),
         on && next ? '' : el('div', { class: 'note goalbox' }, on ? el('p', { class: 'center' }, pict('lantern'), '켜졌어요') : [goalArt(at), el('p', { class: 'muted center' }, !Core.opens(at) ? `${josa(Core.SEASONS[at], '이', '가')} 오면 켜져요` : left > 0 ? `${left}일 남음` : left === 0 ? `${Core.SEASONS[at]}의 마지막 날` : '이 등불은 언제든 켤 수 있어요'), lampGo(at)]), births(q) || '',
@@ -182,11 +182,11 @@ const Easy = (() => {
     draw(); return box;
   }
   // 치어가 다 자랄 때까지
-  const fry = () => { const n = S().nursery; return n ? el('div', { class: 'note row' }, pict('fry'), el('span', { class: 'grow' }, pips(n.step, Core.GROW))) : null; };
+  const fry = () => { const n = S().nursery; return n ? el('div', { class: 'note row' }, pict('fry'), el('span', { class: 'grow' }, el('small', { class: 'fryat' }, Core.stage() === 3 ? '새끼가 다 자랐어요' : `${Core.STAGE[Core.stage()]}${Core.stage() ? '가 자라는 중' : '을 돌보는 중'}`), pips(n.step, Core.GROW))) : null; };
 
   // ---------- 자리 표지 ----------
   // 언제나 그림과 이름. 그림만 남기면 어디였는지 잊는다
-  const SIGN = { plants: 'plant', home: 'home', stand: 'stand', adopt: 'adopt', goods: 'basket', plaza: 'plaza', lab: 'lab', empty: 'empty', gate: 'boat', tea: 'tea', breed: 'breed', fry: 'fry', book: 'book', desk: 'study', calendar: 'cal', door: 'village', tank: 'tank', living: 'home', myroom: 'moon', kitchen: 'tea', annex: 'home', nook: 'nook' };
+  const SIGN = { plants: 'plant', home: 'home', stand: 'stand', adopt: 'adopt', goods: 'basket', plaza: 'plaza', lab: 'lab', empty: 'empty', gate: 'boat', tea: 'glass', breed: 'breed', fry: 'fry', book: 'book', desk: 'study', calendar: 'cal', door: 'village', tank: 'tank', living: 'home', myroom: 'moon', kitchen: 'tea', annex: 'home', nook: 'nook' };
   const sign = (k, name, dot, id) => el('span', { class: 'sign' }, pict(SIGN[k] || 'star'), el('em', {}, name), dot ? el('i', { class: 'dot' }) : null);
 
   // 빨간 점은 한 화면에 하나만: 오늘 줄, 아래 막대, 나머지 차례로 가장 먼저 할 일에 남긴다

@@ -192,9 +192,10 @@ const Lens = (() => {
     function deal() {
       set++; const n = [2, 3, 4, 6][Math.min(3, set)], P = mix(L).slice(0, n), tail = ['half', 'crown', 'plakat', 'veil', 'spade', 'rose']; C = mix(P.flatMap((a, i) => [0, 1].map(j => ({ a, tail: set < 2 || !j ? 'half' : tail[1 + (i + set) % 5], seen: 0, done: 0 })))); left = n; open = []; wait = miss = 0; room = Math.max(2, n + 1 - (set >> 1)); Z.fuse(1); peek = 1 + n * .25;
       const N = n * 2, col = N <= 4 ? 2 : stage.w / stage.h > .9 && N > 6 ? 4 : N === 8 && stage.h > 560 ? 2 : 3, row = Math.ceil(N / col), bw = Z.box.clientWidth, bh = Z.box.clientHeight - 58, cw = (bw - 8 * (col - 1)) / col, ch = Math.min((bh - 8 * (row - 1)) / row, cw * .86); grid.style.gridTemplateColumns = `repeat(${col},1fr)`;
-      grid.replaceChildren(...C.map((c, i) => { const f0 = BookArt.sample(c.a[0]), f = { ...f0, id: 'sh:' + c.a[0] + c.tail, g: { ...f0.g, tail: [c.tail, c.tail] } }, s = View.snap(f, Math.round(cw), Math.round(ch), { flare: 1 }), e = el('canvas', { width: s.width, height: s.height }); e.getContext('2d').drawImage(s, 0, 0); return el('button', { class: 'lcard gflip up', 'aria-label': `${i + 1}번째 칸`, style: `height:${ch}px`, onclick: () => tap(i) }, e, el('i', { class: 'gback' }), el('span', { class: 'lcap' })); }));
+      grid.replaceChildren(...C.map((c, i) => { const f0 = BookArt.sample(c.a[0]), f = { ...f0, id: 'sh:' + c.a[0] + c.tail, g: { ...f0.g, tail: [c.tail, c.tail] } }, s = View.snap(f, Math.round(cw), Math.round(ch), { flare: 1 }), e = el('canvas', { width: s.width, height: s.height }); e.getContext('2d').drawImage(s, 0, 0); return el('button', { class: 'lcard gflip up', 'aria-label': `${i + 1}번째 칸`, style: `height:${ch}px`, onclick: () => tap(i) }, e, back(cw, ch), el('span', { class: 'lcap' })); }));
       board(Z, [{ name: set < 2 ? '같은 빛끼리 짝을 찾아요' : '꼬리가 달라도 빛이 같으면 짝이에요' }]);
     }
+    function back(w, h) { const e = el('canvas', { class: 'gback', width: Math.round(w * 2), height: Math.round(h * 2) }); return Scenes.late(e, g => { Pics.fit(g, 'cardback', w, h, w * 2, h * 2); }); }
     const up = (i, v) => grid.children[i].classList.toggle('up', v);
     function tap(i) {
       if (Z.over || Z.dying || peek > 0 || wait > 0 || C[i].done || open.includes(i)) return; Z.touch(); up(i, true); Sound.tap(); open.push(i); if (open.length < 2) { return; }

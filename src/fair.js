@@ -74,7 +74,7 @@ const Fair = (() => {
           if (c.gold) art(g, 'fallen', x + s * .36, y - s * .62, s * .36); }
         for (const f of fly) { g.save(); g.translate(f.x, f.y); g.rotate(f.a); Pics.draw(g, f.k, 36); g.restore(); }
         for (const o of drops) { const k = o.k, x = o.x + (o.tx - o.x) * k, y = o.y + (o.ty - o.y) * k - Math.sin(k * Math.PI) * 46, r = 5.4 - k * 2; g.fillStyle = px() ? '#e8fbff' : 'rgba(226,248,255,.95)'; if (px()) g.fillRect(Math.round(x - r / 2), Math.round(y - r / 2), Math.round(r + 1), Math.round(r + 1)); else { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } }
-        const a = at ? Math.atan2(at[1] - GUN[1], at[0] - GUN[0]) + Math.PI / 2 : 0; g.save(); g.translate(GUN[0], GUN[1]); g.rotate(clamp(a, -1, 1)); g.lineWidth = 3; g.strokeStyle = px() ? '#22303f' : '#4a5a50'; g.fillStyle = '#7fa65a'; for (const [w, y, h] of [[24, -34, 40], [28, -12, 6]]) { g.beginPath(); px() ? g.rect(-w / 2, y, w, h) : g.roundRect(-w / 2, y, w, h, 5); g.fill(); g.stroke(); } g.fillStyle = '#a9c97a'; g.fillRect(-7, -30, 4, 30); g.restore();
+        const a = at ? Math.atan2(at[1] - GUN[1], at[0] - GUN[0]) + Math.PI / 2 : 0; g.save(); g.translate(GUN[0], GUN[1]); g.rotate(clamp(a, -1, 1)); art(g, 'squirt', 0, 6, 132); g.restore();
         if (at) { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2.5; g.beginPath(); g.arc(at[0], Math.min(at[1], 380), 17, 0, TAU); g.stroke(); }
       } };
   }

@@ -21,7 +21,7 @@
 .aqneed{justify-content:center}.aqstar{opacity:.45;filter:grayscale(1)}.aqstar.on{opacity:1;filter:none}.aqstar .pict{width:24px;height:24px}
 .aqfolk{width:100%;aspect-ratio:360/118;display:block}
 .lilypond{width:100%;aspect-ratio:360/170;display:block;border-radius:var(--r);border:3px solid #8b8a78}.px .lilypond{border-radius:0;border-color:var(--ink)}
-.tubs .face{background:#a9d3cf;box-shadow:inset 0 0 0 4px #9a6c43}.tubs .plus{font-size:30px}.grow2 .pict.pict{width:34px;height:34px}
+.tubs .face{background:none;box-shadow:none}.tubs .face>*{position:relative}.tubs .face>.badge{position:absolute}.tubs .face>.dot{position:absolute;top:28%}.tubs .lilytub{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto}.tubs .plus{font-size:30px;top:9px}.tubs .grow2,.tubs .face>canvas:not(.lilytub){top:5px}.grow2 .pict.pict{width:34px;height:34px}
 .lilyask canvas{flex:none}.lilybig{display:grid;place-items:center;padding:10px;border-radius:var(--r);background:#a9d3cf}.px .lilybig{border-radius:0}
 .lilymix{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;text-align:center}.lilymix .face{display:grid;place-items:center;aspect-ratio:1/.9;border-radius:16px;background:#a9d3cf}.px .lilymix .face{border-radius:0}.lilymix canvas{max-width:94%;height:auto!important}.lilymix .glow{box-shadow:0 0 12px 4px rgba(255,205,96,.8)}
 .teacup{display:grid;place-items:center}.parcel{width:100%;position:relative;text-align:left}.parcel .pict{width:34px;height:34px}.parcel .dot{position:static}

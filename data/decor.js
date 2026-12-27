@@ -101,6 +101,7 @@ const TANK_WATERS = [
   { id: '', name: '맑은 유리', price: 0 }, { id: 'hill', name: '물풀 언덕', price: 0 }, { id: 'clear', name: '맑은 물', price: 0 }, { id: 'blue', name: '파란 필름', price: 30 }, { id: 'black', name: '검은 필름', price: 30 },
   { id: 'dusk', name: '노을 물', from: 'lamp', price: 70 }, { id: 'deep', name: '깊은 물', from: 'deep', price: 90 }, { id: 'rock', name: '이끼 돌벽', from: 'help', price: 100 }, { id: 'jungle', name: '수초 숲', from: 'pair', price: 100 }, { id: 'bloom', name: '벚꽃 연못', from: 'three', price: 110 }, { id: 'forest', name: '숲속 물길', from: 'forest', price: 110 },
   { id: 'root', name: '나무뿌리', from: 'nurse', price: 120 }, { id: 'coral', name: '산호 바위', from: 'cards', price: 120 }, { id: 'marsh', name: '노을 들판', from: 'town', price: 120 }, { id: 'lake', name: '달밤 호수', from: 'lamp3', price: 140 }, { id: 'field', name: '초록 논', price: 0, act: 3 }, { id: 'canal', name: '옛 물길', price: 0, act: 4 },
+  { id: 'paddy', name: '연꽃 늪', home: 'paddy', price: 0 }, { id: 'nipa', name: '야자 물가', home: 'nipa', price: 0 }, { id: 'peat', name: '검은 물 숲', home: 'peat', price: 0 }, { id: 'stream', name: '숲 그늘 폭포', home: 'stream', price: 0 },   // 고향 어항(homeland.js)에서 받는다
 ];
 // 어항 위에 다는 조명
 const TANK_LIGHTS = [{ id: '', name: '없음', price: 0 }, { id: 'white', name: '맑은 등', price: 60 }, { id: 'warm', name: '따뜻한 등', from: 'lamp', price: 60 }, { id: 'rose', name: '노을 등', from: 'lamp2', price: 90 }, { id: 'moon', name: '달빛 등', from: 'lamp3', price: 90 }];

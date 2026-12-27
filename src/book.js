@@ -38,7 +38,7 @@ const Book = (() => {
     return [...SHELF, ['그 밖', more]].map(([n, ks]) => [n, ks.filter(k => G.has(k)).map(k => [G.get(k)[0].group, k, rowsOf(k, G.get(k))])]).filter(x => x[1].length);
   }
   // 사진첩의 갈래: [이름, 보일 때, 담긴 것(다시 그리기, 창 닫기)]. 옛 사진, 모임, 연못은 저마다의 파일이 그린다
-  const SHOTS = { mine: ['내 베타', () => 1, draw => S().photos.length ? [el('p', { class: 'muted' }, `사진 ${S().photos.length}장`), album(S().photos, draw)] : [el('div', { class: 'note' }, '어항에서 카메라를 누르면 사진이 여기 모여요.')]], old: ['옛 사진', () => S().album, (draw, shut) => Album.pages(shut)], meet: ['모임', () => S().gather && Object.keys(S().gather.got || {}).length, () => Gather.pages()], party: ['집들이', () => Party.count(), () => Party.pages()], dream: ['환상의 정원', () => MythGarden.on(), () => MythGarden.pages()], expo: ['전시회', () => Expo.count(), () => Expo.pages()], pond: ['옛 연못', () => typeof Marsh !== 'undefined' && Marsh.pages && S().marsh, () => Marsh.pages()] };
+  const SHOTS = { mine: ['내 베타', () => 1, draw => S().photos.length ? [el('p', { class: 'muted' }, `사진 ${S().photos.length}장`), album(S().photos, draw)] : [el('div', { class: 'note' }, '어항에서 카메라를 누르면 사진이 여기 모여요.')]], old: ['옛 사진', () => S().album, (draw, shut) => Album.pages(shut)], meet: ['모임', () => S().gather && Object.keys(S().gather.got || {}).length, () => Gather.pages()], party: ['집들이', () => Party.count(), () => Party.pages()], dream: ['환상의 정원', () => MythGarden.on(), () => MythGarden.pages()], home: ['고향', () => Native.count(), () => Native.pages()], expo: ['전시회', () => Expo.count(), () => Expo.pages()], pond: ['옛 연못', () => typeof Marsh !== 'undefined' && Marsh.pages && S().marsh, () => Marsh.pages()] };
   // 내가 거는 액자는 베타(S.hall)와 사진(사진 기록의 hung: 건 차례)을 더해 HANG개까지. 사진 기록이 지워지거나 다른 기기로 옮기며 빠지면 액자도 같이 내려간다
   const HANG = 12, hung = () => S().hall.length + S().photos.filter(x => x.hung).length, full = () => hung() >= HANG && (toast(`액자 ${HANG}개를 다 걸었어요. 하나를 내리고 걸어 주세요`), true);
   function hangPhoto(x) { if (x.hung) delete x.hung; else { if (full()) return false; x.hung = Math.max(0, ...S().photos.map(y => y.hung || 0)) + 1; Sound.good(); toast('액자에 걸었어요'); } Core.save(); return true; }
@@ -110,15 +110,15 @@ const Book = (() => {
     show();
   }
   // 화면의 어항을 보이는 그대로 찍는다. 모든 층을 보이는 차례대로 겹친다
-  function shoot(f) {
-    if (!Shots.room()) return toast('사진첩이 가득 찼어요. 도감에서 정리해 주세요');
+  function shoot(f) { if (!Shots.room()) return toast('사진첩이 가득 찼어요. 도감에서 정리해 주세요'); keep(frame(), nameOfFish(f)); }
+  function frame() {
     const px = View.style === 'px', w = Math.round(px ? Math.min(420, stage.w) : Shots.wide ? Math.min(720, Math.max(420, stage.bg.width)) : 420), h = Math.round(w * stage.h / stage.w), c = el('canvas', { width: w, height: h }), g = c.getContext('2d'); stage.show(0); g.imageSmoothingEnabled = !px; g.imageSmoothingQuality = 'high';
     if (stage.y0) { const q = w / stage.w; Decorate.room(g, 0, -stage.y0 * q, w, h + stage.y0 * q); }
     for (const l of stage.box.querySelectorAll(':scope > canvas')) {
       if (l.width < 2 || l.style.display === 'none' || l.style.opacity === '0' || l === stage.mateC && !stage.other) continue; const all = l === stage.bg, k = l.width / (all ? stage.W : stage.w), v = l === stage.fishC && stage.over && stage.over.part && stage.over.clip; g.save();
-      if (v) { const x = v[0] * w / stage.w; g.beginPath(); v[1] > 0 ? g.rect(x, 0, w, h) : g.rect(0, 0, x, h); g.clip(); } g.drawImage(l, all ? stage.cam[0] * k : 0, all ? stage.cam[1] * k : 0, stage.w * k, stage.h * k, 0, 0, w, h); g.restore();
+      if (v) { const x = v[0] * w / stage.w; g.beginPath(); v[1] > 0 ? g.rect(x, 0, w, h) : g.rect(0, 0, x, h); g.clip(); } if (l === stage.fishC && l.classList.contains('natglow') && 'filter' in g) g.filter = 'saturate(1.5) brightness(1.06)'; g.drawImage(l, all ? stage.cam[0] * k : 0, all ? stage.cam[1] * k : 0, stage.w * k, stage.h * k, 0, 0, w, h); g.restore();
     }
-    keep(c, nameOfFish(f));
+    return c;
   }
   // 그림 한 장을 사진첩에 넣는다. open이면 바로 크게 보여 준다. 넣었으면 그 사진을 돌려준다
   function keep(c, name, open) {
@@ -169,5 +169,5 @@ const Book = (() => {
   }
   const stylePick = (now, fn) => [['wc', '수채화'], ['px', '픽셀']].map(([k, n]) => el('button', { type: 'button', style: `background-image:url(img/bg-${k}.webp)`, 'aria-pressed': String(now === k), onclick: () => { Sound.tap(); fn(k); } }, n));
   async function setStyle(k) { try { Pics.load(k); await Promise.all([View.use(k), Scenes.load(k, window.place === 'village' ? Scenes.FLOW['village-map'].when() ? 'village-map' : 'village-square' : 'home').catch(() => {})]); } catch (e) { return toast(e.message); } if (S()) { S().set.style = k; if (Core.mine) Core.save(); } $('#app').className = k; World.ahead(); stage.resize(); if (S() && window.place && ['room', 'village', 'shop'].includes(window.place)) World.ui(true); }
-  return { shelves, needText, open, got, shoot, keep, photo, card, hall, tree, study, settings, setStyle, stylePick, saveImage };
+  return { shelves, needText, open, got, shoot, frame, keep, photo, card, hall, tree, study, settings, setStyle, stylePick, saveImage };
 })();

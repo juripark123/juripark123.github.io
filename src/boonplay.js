@@ -248,5 +248,5 @@ const BoonPlay = (() => {
     const s = Boon.B(), first = L.filter(id => !s.seat[id]), had = Boon.SEATS.every(id => s.seat[id]); for (const id of L) s.seat[id] = 1; const all = !had && Boon.SEATS.every(id => s.seat[id]); for (const f of S().fish) Stress.calm(f, 14 + L.length * 2); Boon.used('guest4');
     const n = Boon.SEATS.filter(id => s.seat[id]).length; finish('빈 의자', 'guest4', all ? '모두 다녀갔구먼. 이 작은 의자는 자네 베타 자리일세.' : L.length ? '가만히 있으니 다들 오는구먼.' : '바람 소리도 좋지 않은가.', [...L.map((id, i) => Easy.loot(Boon.pic(id, 54), CALLED[id], first.includes(id) ? 'NEW' : null, i)), all ? deco('emptyseat', 5) : null].filter(Boolean), { extra: el('p', { class: 'center' }, '베타들도 푹 쉬었어요 ', el('b', {}, `${n} / ${Boon.SEATS.length}`)) });
   }
-  return { granny, boat, bro, sis, doctor, peddler, guest1, guest2, guest3, guest4, sibling, hopes, chosen };
+  return { granny, boat, bro, sis, doctor, peddler, guest1, guest2, guest3, guest4, sibling, hopes, chosen, board };   // board는 유리 공방(glass.js)도 쓴다
 })();

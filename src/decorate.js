@@ -96,16 +96,17 @@ const Decorate = (() => {
   const RND = n => () => (n = Math.imul(n ^ n >>> 15, 1 | n), n ^= n + Math.imul(n ^ n >>> 7, 61 | n), ((n ^ n >>> 14) >>> 0) / 4294967296);
   // 어항은 앞에서 들여다본 유리 상자다. 뒤 유리는 앞 유리보다 조금 작고, 배경지는 뒤 유리에 붙는다. 배경지가 없으면 방이 흐릿하게 비친다
   const TANK = { rim: .078, top: .14, back: BACK - .012, foot: .985 };
-  // 배경지: [그림 파일, 그림에서 쓸 위쪽 끝, 아래쪽 끝, 덮는 물빛]. 그림이 없는 것은 색 필름 [위 색, 아래 색]
+  // 배경지: [그림 파일, 그림에서 쓸 위쪽 끝, 아래쪽 끝, 덮는 물빛, 가로로 여러 장이 붙은 그림이면 몇 장인지(맨 왼쪽을 쓴다)]. 그림이 없는 것은 색 필름 [위 색, 아래 색]
   const POSTER = {
     hill: ['water-tank', .02, .8], clear: ['tank-clear', 0, .8], dusk: ['tank-dusk', 0, .8], deep: ['tank-deep', 0, .8], field: ['water-field', 0, .82], canal: ['water-canal', .12, .86],
     forest: ['forest', 0, .62, '34,70,64,.2'], lake: ['lake', .02, .62, '30,50,110,.12'], bloom: ['field3', .14, .74, '196,232,226,.24'], marsh: ['marsh', .1, .7, '244,214,180,.2'],
     rock: ['poster-rock', 0, 1, '205,222,236,.16'], root: ['poster-root', 0, 1, '240,222,192,.16'], jungle: ['poster-jungle', 0, 1], coral: ['poster-coral', 0, 1],
+    paddy: ['lotus', .1, .68, '150,206,190,.26'], nipa: ['nipa', .08, .64, '150,190,140,.26'], peat: ['peat', 0, .56, '84,48,22,.36', 4], stream: ['falls', 0, .58, '60,120,104,.26'],
   };
   const FILM = { black: ['#39434b', '#12181d'], blue: ['#7cc6e4', '#1f5f9c'], clear: ['#d9f1ea', '#a9d7d2'], dusk: ['#f8cfae', '#b9758c'], deep: ['#2f6f94', '#12305a'] };
   const TINT = { '': ['214,240,235,.5', '138,200,196,.46'], black: ['120,170,180,.1', '20,40,50,.1'], deep: ['60,130,170,.12', '16,44,90,.16'], dusk: ['255,214,170,.12', '150,80,110,.14'], lake: ['110,130,210,.12', '30,40,110,.16'], forest: ['150,200,160,.12', '20,60,50,.14'] };
   const LIGHT = { warm: '255,214,140', white: '236,250,255', moon: '120,170,255', rose: '255,150,170' };
-  const pics = {}, pic = name => { const k = View.style + '-' + name; if (!pics[k]) { const i = pics[k] = new Image(); i.onload = () => { i.ok = 1; if (window.stage && (stage.glass || window.place === 'room')) stage.backdrop(); if (ed) ed.redraw(); }; i.src = `art/flow/${k}.webp`; } return pics[k].ok ? pics[k] : null; };
+  const pics = {}, pic = name => { const k = View.style + '-' + name; if (!pics[k]) { const i = pics[k] = new Image(); i.onload = () => { i.ok = 1; Scenes.arrive(); if (window.stage && (stage.glass || window.place === 'room')) stage.backdrop(); if (ed) ed.redraw(); }; i.src = `art/flow/${k}.webp`; } return pics[k].ok ? pics[k] : null; };
   const rooms = {}; function room(g, x, y, w, h) {                  // 유리 너머의 우리 집. 작게 줄였다 늘려 흐릿하게 만든다
     const P = px(), s = View.style, far = Wide.beyond(g, x, y, w, h, pic); if (far) return; if (!rooms[s]) { const im = pic('home'); if (!im) { const e = g.createLinearGradient(0, y, 0, y + h); e.addColorStop(0, '#d9c19a'); e.addColorStop(1, '#b8946a'); g.fillStyle = e; g.fillRect(x, y, w, h); return; }
       const c = rooms[s] = document.createElement('canvas'); c.width = P ? 90 : 120; c.height = P ? 180 : 240; const q = c.getContext('2d'), a = document.createElement('canvas'); a.width = c.width * 2; a.height = c.height * 2; const b = a.getContext('2d'); b.imageSmoothingQuality = q.imageSmoothingQuality = 'high'; b.drawImage(im, 196, 130, 262, 524, 0, 0, a.width, a.height); b.fillStyle = 'rgba(255,250,236,.16)'; b.fillRect(0, 0, a.width, a.height); q.drawImage(a, 0, 0, c.width, c.height); if (!P) { b.drawImage(c, 0, 0, a.width / 2.4, a.height / 2.4); q.drawImage(a, 0, 0, a.width / 2.4, a.height / 2.4, 0, 0, c.width, c.height); } }
@@ -114,7 +115,7 @@ const Decorate = (() => {
   function poster(g, id, x, y, w, h) {                             // 배경지 한 장. 붙였으면 true
     const A = POSTER[id], F = FILM[id]; if (!A && !F) return false; const im = A && pic(A[0]);
     if (!im) { const C = F || ['#cfe6de', '#8fbcb4'], e = g.createLinearGradient(0, y, 0, y + h); e.addColorStop(0, C[0]); e.addColorStop(1, C[1]); g.fillStyle = e; g.fillRect(x, y, w, h); return true; }
-    const y0 = im.height * A[1], ih = im.height * (A[2] - A[1]), k = Math.max(w / im.width, h / ih), sw = w / k, sh = h / k; g.save(); g.imageSmoothingEnabled = !px(); g.drawImage(im, (im.width - sw) / 2, y0 + (ih - sh) * .7, sw, sh, x, y, w, h); if (A[3]) { g.fillStyle = `rgba(${A[3]})`; g.fillRect(x, y, w, h); } g.restore(); return true;
+    const y0 = im.height * A[1], ih = im.height * (A[2] - A[1]), iw = im.width / (A[4] || 1), k = Math.max(w / iw, h / ih), sw = w / k, sh = h / k; g.save(); g.imageSmoothingEnabled = !px(); g.drawImage(im, (iw - sw) / 2, y0 + (ih - sh) * .7, sw, sh, x, y, w, h); if (A[3]) { g.fillStyle = `rgba(${A[3]})`; g.fillRect(x, y, w, h); } g.restore(); return true;
   }
   const quad = (g, ...p) => { g.beginPath(); p.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); };
   // 유리 상자 안: 방, 물, 배경지, 바닥. 배경지는 좌우 끝까지 꽉 찬다. 목록의 작은 어항도 같은 그림을 쓴다
@@ -147,6 +148,8 @@ const Decorate = (() => {
   }
   // 집 안에서 보이는 어항에도 고른 배경지와 바닥이 보인다
   function atHome(st, g) { const T = tankOf(st.items); if (!T) return; const W = st.W, H = st.H; if (T.water) { g.save(); g.globalAlpha = .9; poster(g, T.water, W * .02, H * .12, W * .96, H * .7); g.restore(); } if (T.floor) floor(st, g); Tea.home(g, T, W, H); }
+  // 바닥재 한 조각의 그림
+  const grit = (id, n) => Scenes.late(el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px`, class: 'natgrit' }), g => { const P = px(); g.imageSmoothingEnabled = !P; g.drawImage(floorArt(id, P ? 195 : 390, P ? 422 : 844, P), 0, P ? 340 : 680, P ? 80 : 160, P ? 80 : 160, 0, 0, n * 2, n * 2); });
   const warm = () => setTimeout(() => { pic('home'); }, 1200);
   const hasPoster = id => !/^(rock|root|jungle|coral)$/.test(id) || (DECOR_ART.posters || []).includes(id);
   // 바닥재. 배경의 돌과 풀 밑동을 덮어 심긴 것처럼 보이게 한다
@@ -244,9 +247,9 @@ const Decorate = (() => {
   // ---------- 꾸미기 화면 ----------
   let ed = null, cat = 'plant';
   // X: 전시회(expo.js)가 넘기는 것. 전시 어항, 빌려주는 장식, 점선, 별을 저쪽이 정한다
-  function open(f, X) {
+  function open(f, X, gift) {   // gift: 열자마자 물에 넣을 장식(유리 공방)
     const s = S(), st = stage; if (!X && (window.place !== 'tank' || !st.glass)) { World.stageFull(); Home.enter(); }
-    const T = X ? X.T : Core.tankFor ? Core.tankFor(f) : s.tanks[f.id] = s.tanks[f.id] || { items: [] }; if (!T || T.cup) return toast('먼저 어항에 자리를 마련해 주세요'); const own = s.tankOwn = s.tankOwn || {}; st.items = T.items; st.stageOf = 3; st.goal = null; const zoom = st.zoom; st.zoom = .5;
+    const T = X ? X.T : Core.tankFor ? Core.tankFor(f) : s.tanks[f.id] = s.tanks[f.id] || { items: [] }; if (!T || T.cup) return toast('먼저 어항에 자리를 마련해 주세요'); const own = s.tankOwn = s.tankOwn || {}; st.items = T.items; Native.mark(f); st.stageOf = 3; st.goal = null; const zoom = st.zoom; st.zoom = .5;
     ed = { f, T, X, sel: null, drag: null, undo: [], scenes: new Set(scenesOf(T).map(x => x.id)), likes: 0, redraw: () => { list.dataset.key = ''; draw(); } };
     const box = $('#stage'), pad = el('div', { class: 'ui deco-pad', tabindex: '0', 'aria-label': '어항. 고른 장식은 화살표로 옮길 수 있어요' }), head = el('div', { class: 'top deco-top' }), tools = el('div', { class: 'deco-tools' }), tabs = el('div', { class: 'deco-tabs', role: 'group', 'aria-label': '장식 종류' }), list = el('div', { class: 'deco-list' }), mood = el('p', { class: 'deco-mood' }), drawer = el('div', { class: 'deco-drawer' }, mood, tabs, list);
     st.box.append(pad); $('#ui').replaceChildren(head, tools, drawer); $('#app').classList.add('decorating');
@@ -255,7 +258,7 @@ const Decorate = (() => {
     const snap = () => { ed.undo.push(JSON.stringify([T.items, T.floor || '', T.water || '', T.light || ''])); if (ed.undo.length > 30) ed.undo.shift(); };
     const undo = () => { const u = ed.undo.pop(); if (!u) return; const [i, fl, w, li] = JSON.parse(u); T.light = li; T.items.splice(0, T.items.length, ...i); T.floor = fl; T.water = w; ed.sel = null; moves.clear(); st.backdrop(); changed(1); };
 
-    function changed(quiet) { dirty = true; Core.save(); if (X) { X.changed(); return draw(); } draw(); Plants.check(T, f); if (!quiet) discover(); }
+    function changed(quiet) { dirty = true; Core.save(); if (X) { X.changed(); return draw(); } draw(); Plants.check(T, f); Native.check(f); if (!quiet) discover(); }
     const seen = new Set(), look = () => { for (const [k, L] of [['floor', TANK_FLOORS], ['water', TANK_WATERS], ['light', TANK_LIGHTS]]) if (cat === k) L.forEach(o => seen.add(k + ':' + o.id)); for (const d of DECOR) if (d.cat === cat) seen.add(d.id); };   // 본 칸의 새것 표시는 다 꾸민 뒤에 지운다
     function discover() {
       const done = s.tankScenes = s.tankScenes || {}; for (const x of scenesOf(T)) if (!ed.scenes.has(x.id)) { ed.scenes.add(x.id); if (done[x.id]) continue; done[x.id] = s.day; s.coin += 30; Core.love(f, 2); Core.save(); Sound.big(); Sound.buzz(20); for (let n = 0; n < 6; n++) glad.push({ x: st.me.x + (Math.random() - .5) * 120, y: st.me.y - 20, t: st.t + n * .12 }); const b = el('div', { class: 'deco-found', role: 'status' }, el('small', {}, '풍경을 찾았어요'), el('b', {}, x.name), el('small', {}, '30코인을 받았어요')); $('#ui').append(b); const d = Math.max(0, (ed.late || 0) - Date.now()); ed.late = Date.now() + d + 2700; b.style.animationDelay = d + 'ms'; setTimeout(() => b.remove(), d + 2700); draw(); }
@@ -306,11 +309,11 @@ const Decorate = (() => {
       if (!ed) return; const i = ed.sel, go = ed.drag && ed.drag.go, n = T.items.length && !X ? Core.stars(f) : 0, done = Object.keys(s.tankScenes || {}).length;
       if (X) head.replaceChildren(el('button', { type: 'button', class: 'round', 'aria-label': '나가기', onclick: () => { Sound.tap(); close(); X.leave(); } }, icon('x')), el('span', { class: 'chip' }, el('b', {}, X.name)), el('button', { class: 'chip', disabled: !ed.undo.length, 'aria-label': '되돌리기', onclick: () => { Sound.tap(); undo(); } }, pict('restart')), el('button', { class: 'chip deco-done', onclick: () => { Sound.tap(); if (X.done()) close(); } }, '다 했어요'));
       else head.replaceChildren(el('button', { class: 'chip', disabled: !ed.undo.length, 'aria-label': '되돌리기', onclick: () => { Sound.tap(); undo(); } }, pict('restart')), el('button', { class: 'chip', 'aria-label': '알아서 꾸미기', onclick: () => { Sound.tap(); auto(); } }, pict('shine')), el('button', { class: 'chip', 'aria-label': `풍경 ${done}/${TANK_SCENES.length}`, onclick: () => { Sound.tap(); book(); } }, pict('book'), `${done}/${TANK_SCENES.length}`), el('button', { class: 'chip deco-done', onclick: () => { Sound.tap(); finish(); } }, '다 했어요'));
-      if (X && !go) mood.replaceChildren(X.mood()); else mood.replaceChildren(X ? '' : el('span', { class: 'deco-stars', role: 'img', 'aria-label': `어울림 별 ${n}개` }, [1, 2, 3].map(k => el('i', { class: k <= n ? 'on' : '' }))), el('span', {}, go ? Fit.wide ? '서랍으로 옮기면 넣어 둬요' : '서랍으로 내리면 넣어 둬요' : i ? el('span', { class: 'deco-use' }, useMark(info(i.id)), info(i.id).name) : advice(f, T, n)));
+      if (X && !go) mood.replaceChildren(X.mood()); else mood.replaceChildren(X ? '' : el('span', { class: 'deco-stars', role: 'img', 'aria-label': `어울림 별 ${n}개` }, [1, 2, 3].map(k => el('i', { class: k <= n ? 'on' : '' }))), el('span', {}, go ? Fit.wide ? '서랍으로 옮기면 넣어 둬요' : '서랍으로 내리면 넣어 둬요' : i ? el('span', { class: 'deco-use' }, useMark(info(i.id)), info(i.id).name) : Native.kin(f) ? '' : advice(f, T, n)), X || go || i || !Native.kin(f) ? '' : Native.bar(f));
       tools.replaceChildren(...(i && !go ? [tool('뒤로', x => shift(x, -.034)), tool('앞으로', x => shift(x, .034)), tool('작게', x => resize(x.s / 1.15)), tool('크게', x => resize(x.s * 1.15)), info(i.id).base === 'side' ? null : tool('뒤집기', x => { x.flip = x.flip ? 0 : 1; }), tool('넣기', away)].filter(Boolean) : []));
       if (i && !go) requestAnimationFrame(() => { if (!ed || ed.sel !== i) return; setLift(); const z = sizeOf(T, i, st), W = tools.offsetWidth, y0 = st.y0 || 0, y = y0 + i.y * st.H - z * tall(i.id) - lift - 58; Object.assign(tools.style, { left: clamp(i.x * st.W - W / 2, 8, st.w - W - 8) + 'px', top: clamp(y, 62, y0 + view() - 130) + 'px' }); }); else setLift();
       if (tabs.dataset.key !== cat + View.style) tabs.dataset.key = cat + View.style, tabs.replaceChildren(...CATS.map(([k, t]) => el('button', { 'aria-label': t, title: t, 'aria-pressed': String(cat === k), onclick: () => { Sound.tap(); cat = k; list.scrollLeft = 0; draw(); look(); } }, k === 'water' ? el('i', { class: 'postermark' }) : k === 'light' ? pict('lantern') : k === 'floor' ? el('i', { class: 'grit' }) : Easy.decor({ plant: 'fern', stone: 'pebble', wood: 'drift', home: 'pot', deco: 'shellbed' }[k], 34))));
-      const x = list.scrollLeft, key = [cat, View.style, s.coin, JSON.stringify(own), T.floor, T.water, T.light, ...DECOR.map(d => left(d.id))].join(); if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(...(cat === 'floor' ? TANK_FLOORS : cat === 'light' ? TANK_LIGHTS : cat === 'water' ? TANK_WATERS.filter(w => (!w.act || s.act >= w.act) && hasPoster(w.id)) : null)?.filter(o => X && X.free(cat, o.id) || Stock.open(o) || own[cat + ':' + o.id] || (T[cat] || '') === o.id).map(swatch) || goods()); list.scrollLeft = x; }
+      const x = list.scrollLeft, key = [cat, View.style, s.coin, JSON.stringify(own), T.floor, T.water, T.light, ...DECOR.map(d => left(d.id))].join(); if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(...(cat === 'floor' ? TANK_FLOORS : cat === 'light' ? TANK_LIGHTS : cat === 'water' ? TANK_WATERS.filter(w => (!w.home || Native.gave(w.home)) && (!w.act || s.act >= w.act) && hasPoster(w.id)) : null)?.filter(o => X && X.free(cat, o.id) || Stock.open(o) || own[cat + ':' + o.id] || (T[cat] || '') === o.id).map(swatch) || goods()); list.scrollLeft = x; }
       const h = drawer.querySelector('.hand'); if (T.items.length || go || cat === 'floor' || cat === 'water' || cat === 'light' || !list.querySelector('.deco-item:not(.off)')) h && h.remove(); else if (!h) drawer.append(el('b', { class: 'hand pict p-hand pull', 'aria-hidden': 'true' }));
     }
     function goods() {
@@ -356,9 +359,9 @@ const Decorate = (() => {
       for (const h of glad) { const e = (st.t - h.t) / 1.5; if (e < 0 || e > 1) continue; heart(g, h.x + Math.sin(e * 6) * 6, h.y - e * 70, 9, Math.min(1, (1 - e) * 2)); } while (glad.length && st.t - glad[0].t > 1.5) glad.shift();
     } };
     if (!s.tankGift && !X) { s.tankGift = 1; for (const id of ['vallis', 'moss', 'drift', 'pot', 'fern']) s.decor[id] = (s.decor[id] || 0) + 1; Core.save(); toast('창고에서 장식 다섯 개를 찾았어요', 3600); }
-    st.backdrop(); draw(); look(); setLift(); rest();
+    if (gift) cat = info(gift).cat; st.backdrop(); draw(); look(); setLift(); rest(); if (gift) setTimeout(() => { if (ed && left(gift) > 0) put(gift); }, 450);
   }
   function advice(f, T, n) { const M = { warm: '따뜻한', cool: '시원한', dark: '짙은', light: '환한', green: '초록' }, m = [...Core.moodOf(f)][0]; return !T.items.length ? '' : n === 3 ? '베타와 아주 잘 어울려요' : m ? `${M[m]} 느낌의 장식이 잘 어울려요` : '마음껏 꾸며 보세요'; }
   function heart(g, x, y, r, a) { g.save(); g.globalAlpha = a; g.translate(x, y); g.fillStyle = '#e8705f'; if (px()) { for (const [u, v, w, h] of [[-3, -2, 2, 1], [1, -2, 2, 1], [-4, -1, 8, 2], [-3, 1, 6, 1], [-2, 2, 4, 1], [-1, 3, 2, 1]]) g.fillRect(u * r / 4, v * r / 4, w * r / 4, h * r / 4); } else { g.beginPath(); g.moveTo(0, r); g.bezierCurveTo(-r * 1.6, 0, -r * .9, -r * 1.2, 0, -r * .4); g.bezierCurveTo(r * .9, -r * 1.2, r * 1.6, 0, 0, r); g.fill(); } g.restore(); }
-  return { room, LIKES, sheetOf, mask, tall, refresh: () => ed && ed.redraw(), get dragging() { return !!(ed && ed.drag && ed.drag.go); }, open, paint, tank, pane, atHome, warm, floor, mini, spots, touch, at, TANK, get editing() { return !!ed; }, _: { settle, scenesOf, FOUND, sizeOf, by, get ed() { return ed; } } };
+  return { room, LIKES, sheetOf, mask, tall, refresh: () => ed && ed.redraw(), get dragging() { return !!(ed && ed.drag && ed.drag.go); }, open, poster, grit, pic: id => pic(POSTER[id][0]), paint, tank, pane, atHome, warm, floor, mini, spots, touch, at, TANK, get editing() { return !!ed; }, _: { settle, scenesOf, FOUND, sizeOf, by, get ed() { return ed; } } };
 })();
