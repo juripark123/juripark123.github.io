@@ -16,7 +16,7 @@ const Able = (() => {
   // 모험을 다녀온 다음 날은 쉰다. 다녀온 그날에 한 번 더 나서는 것은 된다. f.went: 마지막으로 다녀온 날, f.trips: 그날 다녀온 횟수
   const resting = f => f.went != null && f.went === Core.S.day - 1;
   const fit = f => !Health.sick(f) && !resting(f);
-  const went = f => { const d = Core.S.day; f.trips = f.went === d ? (f.trips || 1) + 1 : 1; f.went = d; };
+  const went = f => { const d = Core.S.day; f.trips = f.went === d ? (f.trips || 1) + 1 : 1; f.went = d; if (typeof Stress !== 'undefined') Stress.trip(f); };
   const word = k => LIST.find(x => x[0] === k)[1];
   const bars = (f, like) => { const v = of(f); return el('span', { class: 'able', role: 'img', 'aria-label': LIST.map(([k, n]) => `${n} ${v[k]}`).join(', ') }, LIST.map(([k, n]) => el('span', { class: k === like ? 'like' : '' }, el('b', {}, n), el('i', {}, Array.from({ length: 5 }, (_, i) => el('u', { class: i < v[k] ? 'on' : '' })))))); };
   // 베타 창에 놓는 카드

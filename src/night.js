@@ -28,6 +28,7 @@ const Night = (() => {
   // 새 날의 특별한 일. [그림, 짧은 말]
   function ahead() {
     const s = S(), L = [], b = Birthday.today(), k = Daily.kind(), w = Weather.now(), n = s.nursery;
+    if (S().today.box) L.push([FeedUI.pic('pellet', 38), '배달 왔어요']);
     { const h = Helper.did(); if (h & 1) L.push([Helper.face(40), '먹이 줬어요']); if (h & 2 && (h === 2 || L.length < 1)) L.push([Helper.pic(38), '물이 맑아요']); }
     if (b && !Birthday.done()) L.push([Easy.face(b, 40), '생일']); if (Fair.on()) L.push([pict('lantern'), '축제']); if (Contest.isDay(s.day)) L.push([pict('show'), '베타 쇼']); if (s.day % 7 === 0) L.push([pict('plant'), '장식 수레']);
     if (n) L.push([pict('fry'), Core.nurseryStage ? Core.nurseryStage() : '새끼들']); if (w) L.push([pict(w), w === 'rain' ? '교배 반값' : '눈']);

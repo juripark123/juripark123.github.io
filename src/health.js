@@ -5,8 +5,8 @@ const Health = (() => {
   let R = Math.random;
   const RATE = { less: { name: '드물게', gap: 11, base: .07 }, mid: { name: '보통', gap: 6, base: .12 }, more: { name: '자주', gap: 3, base: .26 } };
   const GOODS = { heater: { name: '히터와 온도계', price: 120, text: '물이 차가워져서 생기는 탈을 막고, 바늘꼬리병도 줄여요' }, net: { name: '새 식구용 뜰채', price: 80, text: '기생충이 다른 어항으로 옮는 일을 크게 줄여요' } };
-  const PUSH = .7;                                                // 56일에 보통 난이도로 네 번쯤이 되도록 맞춘 값(test/health.test.js)
-  const S = () => Core.S;
+  const PUSH = 1.15;                                               // 56일에 보통 난이도로 네 번쯤이 되도록 맞춘 값(test/health.test.js)
+  const S = () => Core.S, NONE = { risk: () => 0, why: () => '', look: () => null, level: () => 0, weary: () => 0, night() {}, newcomer() {}, clear() {} }, X = () => typeof Stress === 'undefined' ? NONE : Stress;   // stress.js 없이 규칙만 시험할 때도 돌아간다
   const diff = () => S().diff = Object.assign({ ill: 1, rate: 'mid', lantern: 1, fry: 1 }, S().diff);
   const H = () => S().health && 'all' in S().health ? S().health : S().health = Object.assign({ last: 0, count: 0, dirty: 0, guest: 0, known: null, book: {}, heater: 0, net: 0, told: 0, all: 0 }, S().health);
   const of = id => ILLNESS.find(x => x.id === id);
@@ -15,16 +15,14 @@ const Health = (() => {
   const on = () => !!diff().ill;
 
   // 난이도 조절. 끄면 앓던 베타도 바로 낫는다
-  function set(k, v) { diff()[k] = v; let n = 0; if (k === 'ill' && !v) for (const f of S().fish) if (f.ill) { delete f.ill; n++; } Core.save(); return n; }
+  function set(k, v) { diff()[k] = v; let n = 0; if (k === 'ill' && !v) for (const f of S().fish) { delete f.st; if (f.ill) { delete f.ill; n++; } } Core.save(); return n; }
 
   const gut = f => typeof Feed !== 'undefined' && !!(Feed.status && Feed.status(f).gut);   // 유산균을 먹여 속이 편한지
-  // 앓을 까닭. 까닭이 없는 베타는 앓지 않는다. 힘이 좋은 아이는 덜, 약한 아이는 더 앓는다. [까닭, 무게]를 큰 것부터 돌려준다
-  const WHY = { trip: '모험이 조금 고됐나 봐요', dirty: '물갈이를 거른 날이 있었어요', guest: '낯선 물에 익숙해지는 중이에요', cold: '밤 물이 차가웠나 봐요', glut: '너무 많이 먹었나 봐요' };
+  // 앓을 까닭. 까닭이 없는 베타는 앓지 않는다. 모험, 쇼, 교배, 플레어링, 낯선 물, 거른 물갈이, 찬물은 모두 숨은 스트레스(stress.js) 하나로 모이고, 과식만 따로다. [까닭, 무게]를 큰 것부터 돌려준다
+  const WHY = { trip: '모험이 조금 고됐나 봐요', show: '쇼에 나가느라 긴장했나 봐요', mate: '짝짓기를 하고 기운이 빠졌나 봐요', flare: '지느러미를 너무 오래 펴고 있었나 봐요', dirty: '물갈이를 거른 날이 있었어요', guest: '낯선 물에 익숙해지는 중이에요', cold: '밤 물이 차가웠나 봐요', glut: '너무 많이 먹었나 봐요' };
   function risks(f) {
-    const h = H(), s = S(), L = [], cold = Core.season() >= 2 && !h.heater, grit = typeof Able !== 'undefined' ? Able.get(f, 'grit') : 3, soft = [1.5, 1.25, 1, .75, .5][grit - 1];
-    if (f.went != null && s.day - f.went <= 2) L.push(['trip', .8 + .5 * ((f.trips || 1) - 1)]); if (h.dirty >= 2) L.push(['dirty', .3 * Math.min(3, h.dirty)]); if (f.wild && s.day <= h.guest && (h.fresh || []).includes(f.id)) L.push(['guest', h.net ? .25 : .8]);
-    if (cold && grit <= 2) L.push(['cold', .4]); if (f.temper === 'glut' && !gut(f)) L.push(['glut', .3]);
-    return L.map(([k, v]) => [k, v * soft]).sort((a, b) => b[1] - a[1]);
+    const L = [], n = X().risk(f); if (n) L.push([X().why(f), n]); if (f.temper === 'glut' && !gut(f)) L.push(['glut', .2]);
+    return L.sort((a, b) => b[1] - a[1]);
   }
   const risk = f => risks(f).reduce((n, x) => n + x[1], 0), whyText = f => f.ill && WHY[f.ill.why] || '';
   // 무엇에 걸리기 쉬운지. 돌본 모습에 따라 달라지고, 아직 못 만난 병이 조금 더 잘 나온다
@@ -33,7 +31,7 @@ const Health = (() => {
       ich: guest ? 3 : .6, velvet: guest ? 2 : .5, finrot: h.dirty ? 2.5 : .7, ammonia: h.dirty ? 4 : .4, needle: h.dirty ? 3 : 1.1,
       chill: h.heater ? 0 : [.3, .1, 1.2, 2.5][se], bloat: (f.temper === 'glut' ? 3 : 1.9) * (gut(f) ? .15 : 1) };   // 변비는 흔한 편. 유산균을 먹이면 드물다
     if (typeof Feed !== 'undefined' && Feed.status && Feed.status(f).left > 0) w.ammonia *= 1.6;   // 남긴 먹이가 물을 흐린다
-    const why = (risks(f)[0] || [])[0]; if (why === 'trip') { w.ich *= 2.5; w.velvet *= 2; w.finrot *= 1.6; } if (why === 'glut') w.bloat *= 4; if (why === 'cold') w.chill *= 2;   // 까닭에 어울리는 병이 온다
+    const why = (risks(f)[0] || [])[0]; if (/trip|show|mate|flare/.test(why)) { w.ich *= 2.5; w.velvet *= 2; w.finrot *= why === 'trip' || why === 'show' ? 1.6 : 3; } if (why === 'glut') w.bloat *= 4; if (why === 'cold') w.chill *= 2;   // 까닭에 어울리는 병이 온다
     if (h.net) { w.ich *= .25; w.velvet *= .25; }
     if (h.heater) w.needle *= .6;
     for (const k in w) if (!h.book[k]) w[k] *= 1.8;
@@ -52,20 +50,22 @@ const Health = (() => {
     if (!S()) return []; const h = H(), s = S(), out = [];
     h.dirty = clean ? 0 : h.dirty + 1;
     const ids = s.fish.map(f => f.id); if (h.known) { const N = s.fish.filter(f => f.wild && !h.known.includes(f.id)).map(f => f.id); if (N.length) { h.guest = s.day + 3; h.fresh = N; } } h.known = ids;
-    if (!on()) { for (const f of s.fish) delete f.ill; return out; }
+    if (!on()) { for (const f of s.fish) { delete f.ill; delete f.st; } return out; }
+    X().night({ clean, dirty: h.dirty, cold: Core.season() >= 2 && !h.heater }); if (h.guest === s.day + 3) for (const f of s.fish) if ((h.fresh || []).includes(f.id)) X().newcomer(f, h.net);
     const p = patient();
     if (p) {
       const i = p.ill; if (i.phase === 'care' && (i.tended || clean || cared)) { i.left -= i.id === 'bloat' && gut(p) ? 2 : 1; i.tended = 0; }
       if (i.phase === 'care' && i.left <= 0) { out.push(recover(p, 1)); } else if (s.day - i.day >= 8) out.push(recover(p, 0));   // 놓아두어도 할머니가 돌봐 준다
       return out;
     }
+    if (!busy && !h.worn) { const f = s.fish.find(X().weary); if (f) { h.worn = s.day; out.push('worn:' + f.id); return out; } }   // 처음 한 번만 할머니가 알려 준다
     if (busy || s.act < 2 || s.day < 4 || s.day - h.last < (RATE[diff().rate] || RATE.mid).gap && h.count) return out;
     const sell = s.stand.filter(x => x && x.sell).map(x => x.id), L = s.fish.filter(f => !f.family && !sell.includes(f.id) && s.day - (f.well || -99) >= 10 && risk(f) > 0); if (!L.length || R() >= chance(L)) return out;
     let at = R() * L.reduce((n, f) => n + risk(f), 0); const f = L.find(f => (at -= risk(f)) < 0) || L[0], w = weights(f); let r = R() * Object.values(w).reduce((a, b) => a + b, 0), id = 'bloat';
     for (const k in w) if ((r -= w[k]) < 0) { id = k; break; }
     fall(f, id); out.push('ill:' + f.id); return out;
   }
-  function recover(f, mine) { const id = f.ill.id; f.well = S().day; H().last = S().day; delete f.ill; if (mine) Core.love(f, 3); return `well:${f.id}:${id}:${mine}`; }
+  function recover(f, mine) { const id = f.ill.id; f.well = S().day; H().last = S().day; delete f.ill; X().clear(f); if (mine) Core.love(f, 3); return `well:${f.id}:${id}:${mine}`; }
 
   // ---------- 살피고, 맞히고, 돌보기 ----------
   function look4(f, where) { f.ill.seen[where] = 1; Core.save(); return of(f.ill.id).clues[where]; }
@@ -82,15 +82,15 @@ const Health = (() => {
     return i.cards;
   }
   function treat(f, c) {
-    const i = f.ill, k = of(i.id); if (k.care.includes(c)) { if (!i.done.includes(c)) i.done.push(c); const go = k.care.every(x => i.done.includes(x)); if (go) { i.phase = 'care'; i.tended = 1; } Core.save(); return { ok: 1, go }; }
+    const i = f.ill, k = of(i.id); if (k.care.includes(c)) { if (!i.done.includes(c)) { i.done.push(c); if (c === 'med' && typeof Feed !== 'undefined') Feed.take('med'); } const go = k.care.every(x => i.done.includes(x)); if (go) { i.phase = 'care'; i.tended = 1; } Core.save(); return { ok: 1, go }; }
     return { ok: 0, why: k.also.includes(c) ? '해도 괜찮지만, 먼저 할 일이 따로 있어요.' : c === 'med' ? '약은 꼭 필요할 때만 써요. 이번에는 다른 돌봄이 맞아요.' : c === 'fast' ? '잘 먹는 것도 힘이 돼요. 이번에는 굶길 까닭이 없어요.' : '나쁜 일은 아니지만 이번 까닭과는 맞지 않아요.' };
   }
   function buy(k) { const s = S(), h = H(), g = GOODS[k]; if (h[k] || s.coin < g.price) return false; s.coin -= g.price; h[k] = 1; Core.save(); return true; }
 
   // 그림에 넘기는 값. 건강하면 null. 나아 갈수록 옅어진다
   const memo = new WeakMap();                                     // 매 프레임 부르므로 상태가 바뀔 때만 새로 만든다
-  function look(f) { if (!sick(f)) return null; const key = sig(f), m = memo.get(f); if (m && m.key === key) return m.o; const k = of(f.ill.id), p = f.ill.phase === 'care' ? .25 + .55 * f.ill.left / k.days : 1, o = { white: 0, gold: 0, ragged: 0, belly: 0, dark: 0, clamp: 0, slow: 0, low: 0, top: 0, tilt: 0, rub: 0, needle: 0 }; for (const x in k.look) o[x] = k.look[x] * p; memo.set(f, { key, o }); return o; }
-  const sig = f => sick(f) ? f.ill.id + (f.ill.phase === 'care' ? f.ill.left : 'x') : '';
+  function look(f) { if (!sick(f)) return X().look(f); const key = sig(f), m = memo.get(f); if (m && m.key === key) return m.o; const k = of(f.ill.id), p = f.ill.phase === 'care' ? .25 + .55 * f.ill.left / k.days : 1, o = { white: 0, gold: 0, ragged: 0, belly: 0, dark: 0, clamp: 0, slow: 0, low: 0, top: 0, tilt: 0, rub: 0, needle: 0 }; for (const x in k.look) o[x] = k.look[x] * p; memo.set(f, { key, o }); return o; }
+  const sig = f => sick(f) ? f.ill.id + (f.ill.phase === 'care' ? f.ill.left : 'x') : X().level(f) || '';
 
   return { risks, risk, whyText, RATE, GOODS, diff, H, of, sick, patient, on, set, morning, fall, chance, weights, observe: look4, canGuess, guess, choices, treat, buy, look, sig, gut, set rnd(r) { R = r; } };
 })();

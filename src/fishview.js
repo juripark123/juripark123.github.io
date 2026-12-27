@@ -10,7 +10,7 @@ const View = (() => {
   const gray = (c, k) => { const l = c[0] * .3 + c[1] * .6 + c[2] * .1; return c.map((x, i) => x + (l * .7 + [.27, .26, .24][i] - x) * k); };
   // 색과 무늬. 새 변이, 야생 광택, 흐려진 색, 어린 모습을 더한다
   function lookOf(f, stage = 3) {
-    const nov = Core.shown(f, 'nov'), wild = Core.shown(f, 'wild'), dull = stage < 3 ? 0 : Core.dull(f), sig = [f.g ? Object.values(f.g).join() : '', nov, wild, dull.toFixed(2), stage, Feed.level(f), f.turn || 0].join('|');
+    const nov = Core.shown(f, 'nov'), wild = Core.shown(f, 'wild'), dull = stage < 3 ? 0 : Math.max(Core.dull(f), typeof Stress === 'undefined' ? 0 : Stress.pale(f)), sig = [f.g ? Object.values(f.g).join() : '', nov, wild, dull.toFixed(2), stage, Feed.level(f), f.turn || 0].join('|');
     const old = looks.get(f); if (old && old.sig === sig) return old.lk;
     const lk = look(f);
     if (wild) { lk.irid = rgb('#5f9e3a'); lk.shine = Math.max(lk.shine, .55); lk.finShine = Math.max(lk.finShine, .5); }

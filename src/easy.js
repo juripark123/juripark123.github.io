@@ -49,11 +49,7 @@ const Easy = (() => {
   }
   // 유리에 낀 이끼. 손을 대면 그 자리에서부터 닦는다
   function algae(fn) {
-    const px = View.style === 'px'; return [['l', 3], ['r', 8]].map(([side, seed]) => {
-      const N = 60, c = el('canvas', { width: px ? N / 2 : N * 2, height: px ? N / 2 : N * 2 }), g = c.getContext('2d'); let r = seed * 7919; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647; Scenes.late(c, g => { g.scale(c.width / N, c.width / N); g.imageSmoothingEnabled = !px; r = seed * 7919; const m = Pics.art('algae'); if (m === 0) return; if (m) { for (let i = 0; i < 4; i++) { const R = 17 + rnd() * 11, a = i * 1.7 + rnd(), d = i ? 5 + rnd() * 9 : 0; g.save(); g.globalAlpha = i ? .34 : .5; g.translate(N / 2 + Math.cos(a) * d, N / 2 + Math.sin(a) * d); if (!px) g.rotate(rnd() * 6.28); g.drawImage(m.im, m.x, m.y, m.w, m.h, -R, -R * m.h / m.w, R * 2, R * 2 * m.h / m.w); g.restore(); } return; }
-      for (let i = 0; i < 34; i++) { const d = Math.pow(rnd(), .7) * 25, a = rnd() * 6.28, q = 2.5 + rnd() * 6 * (1 - d / 32); g.fillStyle = `rgba(${66 + rnd() * 40 | 0},${118 + rnd() * 34 | 0},${58 + rnd() * 20 | 0},${px ? .62 : .3})`; const X = N / 2 + Math.cos(a) * d, Y = N / 2 + Math.sin(a) * d; if (px) g.fillRect(Math.round((X - q) / 2) * 2, Math.round((Y - q) / 2) * 2, Math.ceil(q) * 2, Math.ceil(q) * 2); else { g.beginPath(); g.arc(X, Y, q, 0, 7); g.fill(); } } });
-      return el('button', { type: 'button', class: 'moss ' + side, 'aria-label': '이끼 닦기 (물갈이)', onpointerdown: e => { e.preventDefault(); fn(e); }, onclick: e => { if (!e.detail) fn(); } }, c);
-    });
+    Rinse.warm(); return [['l', 3], ['r', 8]].map(([side, seed]) => el('button', { type: 'button', class: 'moss ' + side, 'aria-label': '이끼 닦기 (물갈이)', onpointerdown: e => { e.preventDefault(); fn(e); }, onclick: e => { if (!e.detail) fn(); } }, Rinse.patch(110, seed)));
   }
   // 위쪽의 작은 막대. 얼마나 했는지만 보인다
   function gauge(ic, label, end) { const bar = el('i', {}), box = el('span', { class: 'gauge', role: 'progressbar', 'aria-label': label }, pict(ic), el('span', { class: 'meter' }, bar), end ? pict(end) : null); return { box, set(p) { bar.style.width = Math.max(0, Math.min(1, p)) * 100 + '%'; box.setAttribute('aria-valuenow', Math.round(p * 100)); } }; }

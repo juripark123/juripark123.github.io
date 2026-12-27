@@ -26,6 +26,7 @@ const Daily = (() => {
     const s = S(), L = [], add = (pic, name, fn, dot, why) => L.push({ pic, name, fn, dot, why }), once = (...a) => { add(...a); L.at(-1).once = 1; }, k = kind(), b = Birthday.today();
     if (!s.today.trip) add(pict('boat'), `모험 떠나기. ${k.text}`, () => Trip.start(), 1, icon(k.id === 'item' ? item() : k.id, 21));
     if (!s.gift) add(face('granny'), '할머니가 새 식구를 맡기고 싶대요', () => { World.enter('adopt'); World.newcomer(); }, 1, 'tank');
+    const out = Feed.low().find(id => s.coin >= Feed.cost(id)); if (out) add(FeedUI.pic(out, 38), `${josa(Feed.item(out).name, '이', '가')} 곧 떨어져요`, () => FeedUI.shop(out), 0, 'basket');
     if (Guest.due()) { const c = View.picture(s.guest.f, 40, 30); c.style.cssText = 'width:40px;height:30px'; add(c, '지친 손님 돌보기', Guest.open, 1, 'care'); }
     if (b && !Birthday.done()) once(face(b), `${World.person(b).name}의 생일`, () => World.talk(b), 1, 'gift');
     if (s.day % 7 === 0) once(face('peddler'), '떠돌이 상인의 장식 수레', World.peddler, 0, 'plant');
@@ -56,7 +57,7 @@ const Daily = (() => {
     if (s.slot < 3) return L.slice(0, 6); return [{ pic: pict('moon'), name: '잠자기', fn: Home.bed, bed: 1 }, ...L.slice(0, s.act >= 4 ? 5 : 4)];
   }
   // 그림만으로는 무슨 일인지 몰라서 두세 글자 이름을 붙인다
-  const TAG = [[/의 뜰/, '뜰'], [/^새해 선물/, '선물'], [/사진/, '사진'], [/꼬마가 도와|여과기/, '도우미'], [/생일/, '생일'], [/모험|찾으러/, '모험'], [/세울 수|다리/, '짓기'], [/잠자기/, '잠자기'], [/새 식구/, '새 식구'], [/손님/, '손님'], [/수레/, '상인'], [/베타 쇼/, '쇼'], [/^마을 축제/, '축제'], [/축양장|새 어항/, '어항'], [/부탁/, '들어주기'], [/사연/, '사연'], [/소원/, '소원'], [/걸기/, '등불'], [/새끼 만나기/, '새끼'], [/교배|이어 가기/, '교배'], [/특별전|전시/, '전시'], [/소포/, '소포'], [/수련이/, '수련'], [/돌보기/, '돌보기'], [/놀기/, '놀이'], [/물길/, '물길'], [/나들이|꽃구경|다과회|모임|소풍/, '모임']];
+  const TAG = [[/곧 떨어져요/, '장보기'], [/의 뜰/, '뜰'], [/^새해 선물/, '선물'], [/사진/, '사진'], [/꼬마가 도와|여과기/, '도우미'], [/생일/, '생일'], [/모험|찾으러/, '모험'], [/세울 수|다리/, '짓기'], [/잠자기/, '잠자기'], [/새 식구/, '새 식구'], [/손님/, '손님'], [/수레/, '상인'], [/베타 쇼/, '쇼'], [/^마을 축제/, '축제'], [/축양장|새 어항/, '어항'], [/부탁/, '들어주기'], [/사연/, '사연'], [/소원/, '소원'], [/걸기/, '등불'], [/새끼 만나기/, '새끼'], [/교배|이어 가기/, '교배'], [/특별전|전시/, '전시'], [/소포/, '소포'], [/수련이/, '수련'], [/돌보기/, '돌보기'], [/놀기/, '놀이'], [/물길/, '물길'], [/나들이|꽃구경|다과회|모임|소풍/, '모임']];
   const LAMP = /^(봄|여름|가을|겨울) 등불/, tag = n => { const d = LAMP.test(n) && 14 - (Core.yearDay() - 1) % 14; return d ? d < 6 && Core.lampNow() === Core.season() ? d > 1 ? `등불 ${d - 1}일` : '등불 오늘' : LAMP.exec(n)[0] : name(n); }, name = n => (TAG.find(x => x[0].test(n)) || [0, ''])[1];
   // 한 가지를 마쳐도 옆 그림이 당겨지지 않게, 하루 동안(밤이 되면 새로) 저마다의 자리를 지킨다. 빈자리는 새 일이나 체크가 채운다
   // 모험이나 사진처럼 며칠 이어지는 일은 다음 날에도 어제 자리로 돌아간다. s.seats: 이름 -> [자리, 마지막으로 본 날]

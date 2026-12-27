@@ -56,7 +56,7 @@ const Home = (() => {
         s.fish.length > 1 ? el('button', { class: 'round', 'aria-label': '다음 어항', onclick: () => flip(1) }, icon('right')) : null),
       ...(s.fedClean[1] || tray ? [] : Easy.algae(clean)),
       tray ? '' : ill ? Easy.need('health', `${nameOfFish(f)} 살펴보기`, () => HealthView.open(f)) : hungry ? Easy.need('feed', '배고파요. 먹이 주기', feed) : '',
-      ...(tray ? [el('div', { class: 'tray' }, HealthView.button(), el('button', { class: s.fedClean[0] ? 'done' : '', 'aria-label': s.fedClean[0] ? '먹이 줬어요' : null, onclick: feed }, pict('feed'), '먹이', s.fedClean[0] ? tick() : null), el('button', { class: s.fedClean[1] ? 'done' : '', 'aria-label': s.fedClean[1] ? '깨끗해요' : null, onclick: () => clean() }, pict('water'), '물갈이', s.fedClean[1] ? tick() : null), el('button', { onclick: mirror }, pict('mirror'), '거울'), s.slot === 3 || ill ? null : el('button', { onclick: () => call(f) }, pict('talk'), '부르기'), el('button', { onclick: () => World.decorate(f) }, pict('plant'), '꾸미기'), (s.mats.almond && Core.dull(f)) ? el('button', { onclick: () => { Core.give('almond', -1); f.cared = s.day; Core.save(); Easy.tell('shine', '색이 또렷해졌어요'); ui(); } }, World.pic('almond', 28, 'item'), '아몬드잎') : null)] : []),
+      ...(tray ? [el('div', { class: 'tray' }, HealthView.button(), el('button', { class: s.fedClean[0] ? 'done' : '', 'aria-label': s.fedClean[0] ? '먹이 줬어요' : null, onclick: feed }, pict('feed'), '먹이', s.fedClean[0] ? tick() : null), el('button', { class: s.fedClean[1] ? 'done' : '', 'aria-label': s.fedClean[1] ? '깨끗해요' : null, onclick: () => clean() }, pict('water'), '물갈이', s.fedClean[1] ? tick() : null), el('button', { onclick: mirror }, pict('mirror'), '거울'), s.slot === 3 || ill ? null : el('button', { onclick: () => call(f) }, pict('talk'), '부르기'), el('button', { onclick: () => World.decorate(f) }, pict('plant'), '꾸미기'), (s.mats.almond && (Core.dull(f) || Stress.level(f))) ? el('button', { onclick: () => { Core.give('almond', -1); f.cared = s.day; const perk = Stress.leaf(f); Core.save(); if (perk) Idle.next(stage, 'dart'); Easy.tell('shine', perk ? '기운을 차렸어요' : '색이 또렷해졌어요'); ui(); } }, World.pic('almond', 28, 'item'), '아몬드잎') : null)] : []),
       tray || ill ? '' : HealthView.chip(f) || '', bar());
     Easy.oneDot(box); const go = tray ? null : hint(); if (go && go[0]) Easy.hand(...go);
   }
@@ -69,25 +69,19 @@ const Home = (() => {
 
   // 먹이: 수면을 톡톡 치면 먹이가 떨어지고 다가와 받아먹는다
   function feed() {
-    if (S().fedClean[0]) return Easy.tell('feed', '배불러요');
+    if (S().fedClean[0]) return Easy.tell('feed', '배불러요'); if (!Feed.any()) return FeedUI.need('pellet', feed);
     const fast = x => Health.sick(x) && x.ill.phase === 'care' && Health.of(x.ill.id).care.includes('fast'), L = S().fish.filter(x => !fast(x));   // 먹이를 쉬기로 한 아이는 빼고 준다
     if (L.length && fast(cur())) { const n = nameOfFish(cur()); S().cur = S().fish.indexOf(L[0]); show(); Easy.tell('nofeed', `${josa(n, '은', '는')} 오늘 쉬어요`, '다른 아이들에게 먹이를 줘요', 3000); }
     mode = 'feed'; stage.soft = 0; const f = cur();
-    FeedUI.feed(f, { list: L.length ? L : S().fish, done, after: r => { if (mode !== 'feed') return; S().tips.fed = 1; const o = Core.care(0); toast(FeedUI.praise(r)); done(); o && pass(o); } });
+    FeedUI.feed(f, { list: L.length ? L : S().fish, done, after: r => { if (mode !== 'feed') return; S().tips.fed = 1; const o = Core.care(0); toast(FeedUI.praise(r)); done(); if (r.perk) { Idle.next(stage, 'dart'); Easy.tell('heart', '기운을 차렸어요'); } o && pass(o); } });
   }
   // 물갈이: 이끼를 문질러 지운다
   function clean(ev) {
-    if (S().fedClean[1]) return Easy.tell('water', '맑아요');
-    mode = 'clean'; const G = Easy.gauge('water', '이끼 닦기'); work(G.box, stopIt); if (!ev || ev.type !== 'pointerdown') Easy.hand([.5, .5], 'rub'); const c = el('canvas', { style: 'position:absolute;inset:0;width:100%;height:100%;touch-action:none' }), w = c.width = View.style === 'px' ? 180 : 300, h = c.height = Math.round(180 * stage.h / stage.w), g = c.getContext('2d');
-    const px = View.style === 'px', moss = Pics.art('algae'); g.imageSmoothingEnabled = !px; if (moss) for (let i = 0; i < 46; i++) { const r = w * (.09 + Math.random() * .13), a = (i % 6 + Math.random()) / 6 * w, b = h * (.12 + (Math.floor(i / 6) + Math.random()) / 8 * .76); g.save(); g.globalAlpha = .5 + Math.random() * .3; g.translate(a, b); g.scale(Math.random() < .5 ? -1 : 1, 1); if (!px) g.rotate(Math.random() * 6.28); g.drawImage(moss.im, moss.x, moss.y, moss.w, moss.h, -r, -r * .9, r * 2, r * 1.8); g.restore(); } else for (let i = 0; i < 190; i++) { const a = Math.random() * w, b = h * (.13 + Math.random() * .74), r = 6 + Math.random() * 15; g.fillStyle = `rgba(${70 + Math.random() * 45 | 0},${120 + Math.random() * 40 | 0},${62 + Math.random() * 20 | 0},${px ? .42 : .2})`; if (px) g.fillRect(a - r, b - r, r * 2 - r * 2 % 4, r * 2 - r * 2 % 4); else { g.beginPath(); g.arc(a, b, r, 0, 7); g.fill(); } }
-    const sum = () => { const d = g.getImageData(0, 0, w, h).data; let n = 0; for (let i = 3; i < d.length; i += px ? 32 : 88) if (d[i] > 20) n++; return n; }, all = sum(); let last = null, tick = 0, over = false, paw = null; stage.box.append(c); stage.on = { ...stage.on, tick: dt => { if (!paw || over) return; const q = stage.goal || [stage.me.x, stage.me.y], e = 1 - Math.exp(-dt * 3); stage.goal = [q[0] + (paw[0] - q[0]) * e, q[1] + (paw[1] - q[1]) * e]; } }; /* 베타가 닦는 손을 따라다닌다 */ c.classList.add('ui');
-    function stopIt() { stage.goal = null; c.remove(); done(); }
-    c.onpointerdown = e => { last = null; Easy.hand(null); rub(e); c.setPointerCapture(e.pointerId); }; if (ev && ev.type === 'pointerdown') { try { c.setPointerCapture(ev.pointerId); } catch (e) {} rub(ev); } c.onpointermove = e => { if (e.buttons || e.pointerType === 'touch') rub(e); };
-    function rub(e) {
-      if (over) return; const r = c.getBoundingClientRect(); paw = [e.clientX - r.left, e.clientY - r.top]; const x = (e.clientX - r.left) / r.width * w, y = (e.clientY - r.top) / r.height * h; g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineWidth = w * .322; g.beginPath(); g.moveTo(...(last || [x, y])); g.lineTo(x + .1, y); g.stroke(); last = [x, y]; if (tick++ % 4) return; if (Math.random() < .7) stage.splash(paw[0], paw[1], 2, 'rgba(255,255,255,.85)');
-      Sound.wipe(); const p = 1 - sum() / all; G.set(p / .74);
-      if (p > .74) { over = true; stage.goal = null; c.style.transition = 'opacity .35s'; c.style.opacity = 0; Sound.good(); Sound.buzz(30); shine(); const o = Core.care(1); setTimeout(() => { stopIt(); Easy.tell(['water', 'shine'], '반짝!', '물이 맑아지고 색이 또렷해졌어요'); o && pass(o); Idle.next(stage, 'dart'); }, 480); }
-    }
+    if (S().fedClean[1]) return Easy.tell('water', '맑아요'); if (!Feed.have('cond')) { const buy = () => FeedUI.need('cond', () => clean()); return ev && ev.type === 'pointerdown' ? addEventListener('pointerup', () => setTimeout(buy, 60), { once: true }) : buy(); }   // 누른 손가락을 뗀 뒤에 열어야 창이 바로 닫히지 않는다
+    mode = 'clean'; let o = null; const G = Easy.gauge('water', '이끼 닦기'), W = Rinse.start(stage, { ev, shine,
+      progress: p => { Easy.hand(null); G.set(p); }, washed: () => { if (Feed.take) Feed.take('cond'); o = Core.care(1); G.set(1); },          // 다 닦은 순간 물갈이약을 쓰고 저장한다. 물이 차는 동안 나가도 그대로다
+      end: ok => { stage.on = {}; done(); if (!ok) return; Easy.tell(['water', 'shine'], '반짝!', '물이 맑아지고 색이 또렷해졌어요'); o && pass(o); Idle.next(stage, 'dart'); } });
+    work(G.box, W.stop); $('#ui .snapper').remove(); stage.on = { ...stage.on, tick: W.tick }; if (!ev || ev.type !== 'pointerdown') Easy.hand([.5, .5], 'rub');
   }
   // 맑아진 물에 빛이 한 번 쓸고 지나간다
   function shine() { const e = el('div', { class: 'gleam', 'aria-hidden': 'true' }); stage.box.append(e); setTimeout(() => e.remove(), 900); for (let i = 0; i < 16; i++) stage.splash(stage.w * Math.random(), stage.h * (.2 + Math.random() * .6), 1, 'rgba(255,250,214,.95)'); }

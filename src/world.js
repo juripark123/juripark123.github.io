@@ -255,7 +255,7 @@ const World = (() => {
   function panorama() { const H = 600, c = el('canvas', { width: H * 2.4, height: 363 }); Scenes.late(c, g => { g.translate(0, -H * .34); Scenes.paint(g, 'village', H * 2.4, H, { ...look(), phase: 3 }); }); return el('div', { class: 'pano' }, c); }   // 축제: 네 등불을 모두 천천히 비춘다
   function picScene(name = 'village', x0 = .5) { const c = el('canvas', { width: 700, height: 460, style: 'width:100%;display:block;border-radius:var(--r)' }), H = 760; return Scenes.late(c, g => { if (name !== 'village') { const h = 700 * 844 / 390; g.translate(0, -h * .34); return Scenes.paint(g, name, 700, h, { ...look(), phase: 0 }); } g.translate(-H * 2.4 * x0, -H * .34); Scenes.paint(g, name, H * 2.4, H, { ...look(), phase: 3 }); }); }
   async function news(n) {
-    if (/^(ill|well):/.test(n)) return HealthView.news(n);
+    if (/^(ill|well|worn):/.test(n)) return HealthView.news(n);
     const say = (t, body, b = '좋아요') => wait(ok => { const p = sheet(t, body, { foot: [btn(b, () => p.close(), 'wide')], onclose: ok }); });
     if (n === 'mail') return Mail.news(); if (n === 'guest') return Guest.news(); if (n === 'fair') return Fair.news(); if (n === 'rival') return Rival.news(); if (n === 'sky') return Weather.news();
     if (n === 'show') Show.news(); if (n === 'peddler') toast('떠돌이 상인이 광장에 장식 수레를 폈어요', 3400); if (n === 'birth') toast(`오늘은 ${person(Birthday.today()).name}의 생일이에요`, 3400);

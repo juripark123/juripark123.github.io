@@ -81,7 +81,7 @@ const Contest = (() => {
   const prize = d => d.id === 'grand' ? [150, 90, 60, 40] : COIN.map(c => Math.round(c * [1, 1.5, 2][level(d.id)]));   // 큰 쇼일수록 상이 크다
   function finish(d, f, marks, others0, practice) {
     const list = table(f, marks, others0), rank = list.findIndex(x => x.me), out = { list, rank, coin: 0, first: false, star: rank === 0 && list[0].sum <= 3, lead: false };
-    if (practice) return out; const s = S(), D = data(), pay = prize(d); out.first = D.best[d.id] == null || rank < D.best[d.id];
+    if (typeof Stress !== 'undefined') Stress.show(f, practice); if (practice) return out; const s = S(), D = data(), pay = prize(d); out.first = D.best[d.id] == null || rank < D.best[d.id];
     D.n++; if (out.first) D.best[d.id] = rank; if (!rank) D.gold[d.id] = (D.gold[d.id] || 0) + 1; D.log.unshift({ day: s.day, div: d.id, id: f.id, name: f.name || Core.breedName(f), rank, star: out.star ? 1 : 0 }); D.log.length = Math.min(30, D.log.length);
     const P = others(s.day, others0.map(x => x.who)); list.forEach((x, i) => { P[x.me ? 'me' : x.who] = POINT[i]; }); D.pts = Object.fromEntries(Object.entries(D.pts || {}).filter(([k]) => yearOf(+k) === yearOf(s.day))); D.pts[s.day] = P;
     if (d.id === 'grand') { if (!rank) (D.crown = D.crown || []).push({ year: yearOf(s.day) + 1, id: f.id, name: f.name || Core.breedName(f) }); out.lead = league()[0].who === 'me'; if (out.lead) s.decor.crown = (s.decor.crown || 0) + 1; }

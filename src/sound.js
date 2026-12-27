@@ -212,7 +212,7 @@ const Sound = (() => {
     lantern: fx('lantern', 300, t => { duck(2.4); const g = wet(.8); hiss(g, t, .5, 700, 2400, .5, .6); for (const n of ['D4', 'A4', 'D5', 'F#5']) INS.pad(g, hz(n), t + .15, 1.5, .09); chime(g, t + .3, ['D5', 'F#5', 'A5', 'D6'], .19, .14); }), // 등불
     coin: fx('coin', 60, t => { for (const [n, d, l] of [['B5', 0, .1], ['E6', .075, .32]]) { osc(sfx, 'triangle', hz(n), t + d, l, .16, .003); osc(sfx, 'sine', hz(n) * 2.76, t + d, l * .4, .035, .002); } }),
     photo: fx('photo', 200, t => { hiss(sfx, t, .04, 3200, 2200, 1.6, 1); hiss(sfx, t + .1, .05, 2400, 1500, 1.4, 1); }),                                                     // 사진 찍기
-    no: fx('no', 90, t => { osc(sfx, 'triangle', 247, t, .13, .15, .008, 225); osc(sfx, 'triangle', 196, t + .11, .19, .15, .008, 175); }), wipe: fx('wipe', 55, t => { hiss(sfx, t, .1, rnd(900, 1500), rnd(1700, 2500), .45, 1.4); }), // 이끼 닦기
+    no: fx('no', 90, t => { osc(sfx, 'triangle', 247, t, .13, .15, .008, 225); osc(sfx, 'triangle', 196, t + .11, .19, .15, .008, 175); }), pour: fx('pour', 110, t => { hiss(sfx, t, .24, rnd(700, 1000), rnd(1300, 1900), .5, .7); bubbles(sfx, t + .04, 3, .06); }), wipe: fx('wipe', 55, t => { hiss(sfx, t, .1, rnd(900, 1500), rnd(1700, 2500), .45, 1.4); }), // 이끼 닦기
     buzz: ms => { if (set() && set().buzz && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} },
     hold, land: (id, sea, rain) => ambient(inLand(id, sea), rain),
     // 발소리. 있는 곳의 바닥에 따라 다르다

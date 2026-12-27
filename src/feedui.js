@@ -49,7 +49,7 @@ const FeedUI = (() => {
 
   // ---------- 작은 그림 ----------
   function pic(id, n = 48) {
-    const c = el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px`, 'aria-hidden': 'true' }), g = c.getContext('2d'), px = View.style === 'px', x = Feed.food(id), s = Feed.supp(id); if (THINGS.wc[id] && !(Pics.load(View.style).bad)) return Scenes.late(c, g => { g.translate(n, n); Pics.draw(g, id, n * 1.9); }); g.scale(n / 24, n / 24); g.translate(24, 24);
+    const c = el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px`, 'aria-hidden': 'true' }), g = c.getContext('2d'), px = View.style === 'px', x = Feed.food(id), s = Feed.supp(id) || Feed.kit(id); if (THINGS.wc[id] && !(Pics.load(View.style).bad)) return Scenes.late(c, g => { g.translate(n, n); Pics.draw(g, id, n * 1.9); }); g.scale(n / 24, n / 24); g.translate(24, 24);
     if (s) {
       const r = px ? 0 : 4; g.strokeStyle = px ? '#3b2418' : '#5a4636'; g.lineWidth = px ? 2.4 : 1.4; const box = (a, b, w, h, col, q = r) => { g.fillStyle = col; g.beginPath(); g.roundRect(a, b, w, h, q); g.fill(); g.stroke(); };
       box(-4, -19, 8, 9, '#6b5748', px ? 0 : 3); box(-10, -10, 20, 28, 'rgba(255,255,255,.85)'); g.fillStyle = s.color; g.fillRect(-8, -1, 16, 17); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(-5, 3, 10, 7); return c;
@@ -63,11 +63,11 @@ const FeedUI = (() => {
   // ---------- 먹이 주기 ----------
   // 고른 먹이와 영양제는 다음 끼니에도 이어진다. 먹는 중에도 아래에서 바꿀 수 있다
   function feed(f, { list, done, after }) {
-    const B = Feed.box(), day = Core.S.today, M = day.meal = day.meal || { eaten: {}, full: 0 }, eaten = M.eaten; let full = M.full, dropped = full, over = false, last = null, saidFav = false; if (!Feed.have(B.last)) B.last = 'pellet'; if (!Feed.have(B.supp)) B.supp = '';
+    const B = Feed.box(), day = Core.S.today, M = day.meal = day.meal || { eaten: {}, full: 0 }, eaten = M.eaten; let full = M.full, dropped = full, over = false, last = null, saidFav = false; if (!Feed.have(B.last)) B.last = (FOODS.find(x => Feed.have(x.id)) || FOODS[0]).id; if (!Feed.have(B.supp)) B.supp = '';
     const tried = { ...(f.fd ? f.fd.tried : {}) }, G = Easy.gauge('feed', '배부른 정도'), title = el('div', { class: 'chip', id: 'work' }, G.box), say = () => {}, dock = el('div', { class: 'feeddock' });
-    const chip = (x, on, fn) => { const own = Feed.have(x.id), love = own && Feed.found(f) === x.id; return el('button', { type: 'button', class: own ? '' : 'far', 'aria-pressed': String(on), 'aria-label': x.name + (own ? love ? ', 가장 좋아하는 먹이' : '' : ', 아직 없어요'), onclick: () => { if (!own) { Sound.no(); return toast(Feed.where(x.id)); } Sound.tap(); fn(); Core.save(); menu(); } }, pic(x.id, 40), el('small', {}, x.name), love ? el('i', { class: 'fav' }, icon('heart')) : null); };
-    let all = false; const show = L => all ? L : L.filter(x => Feed.have(x.id)), rest = [...FOODS, ...SUPPS].filter(x => !Feed.have(x.id)).length;   // 아직 없는 먹이는 접어 둔다
-    const far = () => rest && !all ? el('button', { type: 'button', onclick: () => { Sound.tap(); all = true; menu(); sink(); } }, el('b', {}, '+' + rest), el('small', {}, '아직 없는 것')) : null, sink = () => { stage.floor = $('#app').clientHeight - dock.offsetHeight - 16; };
+    const chip = (x, on, fn) => { const own = Feed.have(x.id), love = own && Feed.found(f) === x.id; return el('button', { type: 'button', class: own ? '' : 'far' + (Feed.known(x.id) ? ' out' : ''), 'aria-pressed': String(on), 'aria-label': x.name + (own ? love ? ', 가장 좋아하는 먹이' : '' + `, ${Feed.count(x.id)}번 남음` : ', 다 떨어졌어요'), onclick: () => { if (!own) { if (x.price) return buyer(x.id, () => { fn(); Core.save(); menu(); sink(); }); Sound.no(); return toast(Feed.where(x.id)); } Sound.tap(); fn(); Core.save(); menu(); } }, pic(x.id, 40), el('small', {}, x.name), el('b', { class: 'left' + (own && Feed.count(x.id) < 3 ? ' few' : '') }, own ? Feed.count(x.id) : x.price ? `${x.price}코인` : '0'), love ? el('i', { class: 'fav' }, icon('heart')) : null); };
+    let all = false; const show = L => all ? L : L.filter(x => Feed.known(x.id)), rest = [...FOODS, ...SUPPS].filter(x => !Feed.known(x.id)).length;   // 아직 없는 먹이는 접어 둔다
+    const far = () => rest && !all ? el('button', { type: 'button', onclick: () => { Sound.tap(); all = true; menu(); sink(); } }, el('b', {}, '+' + rest), el('small', {}, '다른 먹이')) : null, sink = () => { stage.floor = $('#app').clientHeight - dock.offsetHeight - 16; };
     const menu = () => { const y = [...dock.children].map(c => c.scrollLeft); dock.replaceChildren(el('div', { class: 'feedrow', role: 'group', 'aria-label': '먹이 고르기' }, show(FOODS).map(x => chip(x, B.last === x.id, () => { B.last = x.id; say(x.move); })), far()), el('div', { class: 'feedrow sup', role: 'group', 'aria-label': '영양제 고르기' }, show(SUPPS).map(x => chip(x, B.supp === x.id, () => { B.supp = B.supp === x.id ? '' : x.id; say(B.supp ? `${josa(x.name, '을', '를')} 섞어 줘요` : '영양제 없이 줘요'); })))); [...dock.children].forEach((c, i) => c.scrollLeft = y[i] || 0); };
     const end = fn => { over = true; stage.floor = 0; stage.flaring = 0; stage.brisk = 0; fn(); };
     if (full) G.set(full / Feed.FULL);
@@ -96,27 +96,46 @@ const FeedUI = (() => {
     const box = el('button', { type: 'button', class: 'crowd n' + Math.min(3, show.length), 'aria-label': '다른 어항 아이들도 먹어요', onclick: go }, show.map((f, i) => el('span', { class: 'tank', style: `--d:${i * .09}s` }, el('span', { class: 'gulp' }, View.picture(f, 150, 108, { flare: .8 })), [0, 1, 2].map(j => el('i', { style: `left:${34 + j * 15}%;animation-delay:${i * .09 + j * .1}s` }, pic(id, 22))))), el('span', { class: 'crowdsay' }, '다른 아이들도 함께 냠냠'), L.length > 6 ? el('b', {}, '+' + (L.length - 6)) : null);
     $('#ui').append(box); show.forEach((f, i) => setTimeout(() => { if (!out) { Sound.bite(i + 2); Sound.buzz(8); } }, 520 + i * 90)); setTimeout(go, 1350 + show.length * 60);
   }
-  const praise = r => el('span', { class: 'tell' }, pict('feed'), el('b', {}, '냠냠!'), r.glowUp ? pict('shine') : null, r.vigorUp ? pict('vigor') : null, Easy.vh(r.glowUp ? '윤기가 올랐어요' : r.vigorUp ? '활력이 올랐어요' : ''));
+  const praise = r => { const id = Feed.box().last, k = Feed.count(id); return el('span', { class: 'tell' }, pict('feed'), el('b', {}, '냠냠!'), k < 3 ? el('span', { class: 'row' }, pic(id, 30), k ? `${k}번 남았어요` : '다 먹었어요') : null, r.glowUp ? pict('shine') : null, r.vigorUp ? pict('vigor') : null, Easy.vh(r.glowUp ? '윤기가 올랐어요' : r.vigorUp ? '활력이 올랐어요' : '')); };
 
   // ---------- 수첩, 가게, 베타 정보 ----------
   const dots = (n, label) => el('span', { class: 'fdots', role: 'img', 'aria-label': `${label} ${n} / 5` }, [0, 1, 2, 3, 4].map(i => el('i', { class: i < n ? 'on' : '' })));
   function card(f) {
     const v = Feed.found(f), one = (ic, n, name) => el('span', { class: 'fchip' }, pict(ic), dots(n, name)); return el('button', { type: 'button', class: 'note', style: 'width:100%;text-align:left', 'aria-label': '먹이 수첩', onclick: () => { Sound.tap(); book(); } }, el('div', { class: 'row' }, one('shine', Feed.level(f), '윤기'), one('vigor', Feed.power(f), '활력'), el('span', { class: 'fchip', 'aria-label': '가장 좋아하는 먹이' }, pict('breed'), v ? pic(v, 34) : el('b', {}, '?'))));
   }
-  const ups = x => el('span', { class: 'fchip', style: 'display:inline-flex' }, x.glow ? pict('shine') : null, x.vigor ? pict('vigor') : null, x.love ? pict('breed') : null, x.gut ? pict('health') : null);
+  const ups = x => !(x.glow || x.vigor || x.love || x.gut) ? null : el('span', { class: 'fchip', style: 'display:inline-flex' }, x.glow ? pict('shine') : null, x.vigor ? pict('vigor') : null, x.love ? pict('breed') : null, x.gut ? pict('health') : null);
   // 그림을 누르면 자세한 이야기가 나온다
-  const info = x => sheet(x.name, [el('div', { class: 'row', style: 'justify-content:center' }, pic(x.id, 96), ups(x)), el('p', {}, x.game), el('p', { class: 'muted' }, x.real), Feed.have(x.id) ? null : el('p', {}, Feed.where(x.id))]);
+  const info = x => sheet(x.name, [el('div', { class: 'row', style: 'justify-content:center' }, pic(x.id, 96), ups(x)), el('p', {}, x.game), el('p', { class: 'muted' }, x.real), el('p', {}, x.price ? `한 묶음 ${Feed.cost(x.id)}코인, ${x.pack}번 쓸 수 있어요.` : Feed.where(x.id) || '모험에서 돌아올 때 떠 와요.')]);
   const cell = (x, foot) => el('div', { class: 'foodcell' + (Feed.have(x.id) ? '' : ' no') }, el('button', { type: 'button', 'aria-label': x.name + ' 알아보기', onclick: () => { Sound.tap(); info(x); } }, pic(x.id, 62), el('b', {}, x.name), ups(x)), foot);
-  const from = x => Feed.have(x.id) ? null : el('span', { class: 'from', title: Feed.where(x.id) }, pict(x.trip ? 'boat' : 'basket'), Easy.vh(Feed.where(x.id)));
-  function book() { sheet('먹이 수첩', [el('div', { class: 'two' }, FOODS.map(x => cell(x, from(x)))), el('h3', {}, '영양제'), el('div', { class: 'two' }, SUPPS.map(x => cell(x, from(x))))], { full: true }); }
-  function shop() {
-    const p = sheet('먹이와 영양제', [], { full: true }), draw = () => p.fill(el('div', { class: 'two' }, [...FOODS, ...SUPPS].filter(x => x.price).map(x => { const c = cell(x, Feed.have(x.id) ? el('span', { style: 'color:var(--teal)' }, icon('check'), Easy.vh('가지고 있어요')) : btn(`${x.price}코인`, () => { const r = Feed.buy(x.id); if (r !== 'ok') return toast(r); Sound.coin(); toast(`이제 ${josa(x.name, '을', '를')} 줄 수 있어요`); draw(); Home.ui(); }, 'sub')); c.classList.remove('no'); return c; }))); draw();
+  const left = x => el('span', { class: 'stock' + (Feed.count(x.id) < 3 ? ' few' : '') }, Feed.count(x.id) ? `${Feed.count(x.id)}번 남음` : '없어요');
+  const from = x => Feed.have(x.id) ? left(x) : el('span', { class: 'from', title: Feed.where(x.id) }, pict(x.trip ? 'boat' : 'basket'), Easy.vh(Feed.where(x.id)));
+  function book() { sheet('먹이 수첩', [el('div', { class: 'two' }, FOODS.map(x => cell(x, from(x)))), el('h3', {}, '영양제'), el('div', { class: 'two' }, SUPPS.map(x => cell(x, from(x))))], { full: true, foot: [btn('사러 가기', () => shop(), 'wide')] }); }
+  // 사는 단추 둘: 한 묶음, 다섯 묶음(10% 싸다)
+  const packs = (x, done) => [1, Feed.BULK].map(k => { const c = Feed.cost(x.id, k), b = btn('', () => { const r = Feed.buy(x.id, k); if (r !== 'ok') return r && toast(r); Sound.coin(); Home.ui(); done(); }, 'sub pack'); b.append(el('b', {}, `+${x.pack * k}번`), el('span', { class: 'row' }, pict('coin'), c)); b.disabled = S().coin < c; b.setAttribute('aria-label', `${x.name} ${x.pack * k}번 쓸 만큼 사기. ${c}코인`); return b; });
+  const S = () => Core.S, purse = () => el('div', { class: 'row purse' }, pict('coin'), el('b', {}, S().coin.toLocaleString()));
+  // 하나만 바로 사는 작은 창. 어항에서도 치어장에서도 연다
+  function buyer(id, done, title) {
+    const x = Feed.item(id); Sound.tap(); if (S().coin < Feed.cost(id)) return toast(`코인이 ${Feed.cost(id) - S().coin}개 더 있으면 살 수 있어요`);
+    const p = sheet(title || x.name, [purse(), el('div', { class: 'row', style: 'justify-content:center' }, pic(id, 96), Feed.kit(id) ? null : ups(x)), el('div', { class: 'packs' }, packs(x, () => { p.close(); setTimeout(done, 0); }))]);
   }
-  const tripNote = x => x ? el('div', { class: 'row' }, pic(x.id, 60), el('b', { class: 'grow' }, `${josa(x.name, '을', '를')} 데려왔어요. 이제 먹이로 줄 수 있어요`)) : null;
+  // 꼭 필요한 것이 없을 때: 코인이 있으면 사는 창, 없으면 이웃이 나눠 준다. 어느 쪽이든 하던 일로 이어진다
+  function need(id, go) {
+    const x = Feed.item(id), k = Feed.help(id); if (k) { Sound.good(); toast(el('span', { class: 'tell' }, Easy.face(id === 'med' ? 'doctor' : 'granny', 40), el('b', {}, `${josa(x.name, '을', '를')} 조금 나눠 주셨어요`)), 3200); return go(); }
+    buyer(id, go, `${josa(x.name, '이', '가')} 다 떨어졌어요`);
+  }
+  function shop(first) {
+    if (typeof first !== 'string') first = '';
+    const p = sheet('먹이와 용품', [], { full: true }), one = x => { const c = cell(x, el('div', { class: 'packs' }, left(x), packs(x, draw))); c.classList.remove('no'); if (x.id === first) c.classList.add('pick'); return c; }, grid = L => el('div', { class: 'two' }, L.filter(x => x.price).sort((a, b) => (b.id === first) - (a.id === first)).map(one));
+    function draw() {
+      const y = p.box.scrollTop, on = !!Feed.box().auto, need = Feed.kit(first) ? 1 : 0, A = [el('h3', {}, '먹이'), grid(FOODS)], B = [el('h3', {}, '돌보기'), grid(KITS)];
+      p.fill(purse(), el('button', { type: 'button', class: 'choice deliver', 'aria-pressed': String(on), onclick: () => { Sound.tap(); Feed.box().auto = on ? 0 : 1; Core.save(); draw(); } }, pict('basket'), el('span', { class: 'grow' }, el('b', {}, '알아서 배달받기'), el('small', {}, '사료와 물갈이약이 떨어지기 전에 와요')), el('b', {}, on ? '켜짐' : '꺼짐')), need ? [B, A] : [A, B], el('h3', {}, '영양제'), grid(SUPPS)); p.box.scrollTop = y;
+    }
+    draw();
+  }
 
   // ---------- 모습 ----------
   // 윤기: 색이 조금 진해지고 광이 돈다. 활력: 지느러미가 조금 더 펴진다
   function tint(f, lk) { const n = Feed.level(f); if (!n) return; const k = n * .075; for (const c of ['pig', 'irid', 'finc']) { const v = lk[c], l = v[0] * .3 + v[1] * .6 + v[2] * .1; lk[c] = v.map(x => Math.max(0, Math.min(1, x + (x - l) * k))); } lk.finShine = Math.min(1, lk.finShine + n * .03); }
   function shape(f, o) { const n = Feed.power(f); o.fins *= 1 + n * .032; o.spread *= 1 + n * .02; }
-  return { move, nibble, draw, trail, pic, feed, praise, card, book, shop, tripNote, tint, shape };
+  return { move, nibble, draw, trail, pic, feed, praise, card, book, shop, buyer, need, tint, shape };
 })();

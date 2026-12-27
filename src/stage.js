@@ -60,7 +60,7 @@ class Stage {
   }
   scaleOf() { const e = View.extent(this.f, this.stageOf); return this.w * this.zoom / Math.max(560, Math.min(760, e.r - e.l)); }
   // 몸 가운데가 갈 수 있는 곳. 입이 벽에 닿는 데까지 간다. 먹이도 입이 닿는 곳 안에만 있다
-  limits(raw) { const n = Idle.snout(this) * (this.me.act && this.me.act.loose ? Math.min(1, this.me.near) : 1), far = Math.min(this.W * .4, n + 6), m = far + (Math.min(far, Math.max(30, this.W / 2 - n - 6)) - far) * (this.loose || 0); return { l: m, r: this.W - m, t: this.air ? -40 : this.H * (this.ky > 1 ? .06 : this.glass ? .185 : .1), b: this.floor || this.H * (this.ky > 1 ? .95 : .9), ...this.fit(raw) }; }
+  limits(raw) { const n = Idle.snout(this) * (this.me.act && this.me.act.loose ? Math.min(1, this.me.near) : 1), far = Math.min(this.W * .4, n + 6), m = far + (Math.min(far, Math.max(30, this.W / 2 - n - 6)) - far) * (this.loose || 0); return { l: m, r: this.W - m, t: this.air ? -40 : this.H * (this.ky > 1 ? .06 : this.glass ? .185 : .1), b: this.floor || this.H * (this.ky > 1 ? .95 : .9), ...this.fit(raw), ...(this.ebb ? { t: Math.max(this.H * .185, this.ebb + 46 * this.w / 390) } : null) }; }   // ebb: 물갈이로 내려간 물높이 (rinse.js)
   // raw: 몸이 실제로 막히는 곳. 아니면 쉬엄쉬엄 노닐 때의 자리
   fit(raw) {
     if (this.ky > 1 || this.air || this.floor || !this.f) return null; const p = window.place, e = View.extent(this.f, this.stageOf), s = this.scaleOf(), up = e.up * s, dn = e.dn * s;
@@ -130,7 +130,7 @@ class Stage {
     }
     const drag = this.fly || this.goal || m.rush ? 1 : Math.exp(-F[1] * dt * (this.brisk ? 1.6 : .8)); m.vx *= drag; m.vy *= drag; m.x += m.vx * dt; m.y += m.vy * dt;
     if (m.x < box.l) { m.x = box.l; m.vx = Math.max(0, m.vx); } if (m.x > box.r) { m.x = box.r; m.vx = Math.min(0, m.vx); } if (m.y < box.t) { m.y = box.t; m.vy = Math.max(0, m.vy); } if (m.y > box.b) { m.y = box.b; m.vy = Math.min(0, m.vy); }
-    if (r) r.steer(m.front ? 0 : m.face, t); m.near += (1 - m.near) * dt * 2.5; m.flare += ((this.flaring || 0) - m.flare) * dt * (this.flaring ? 3.6 : 2.6); m.full = Math.max(0, m.full - dt * .05);
+    if (r) r.steer(m.front ? 0 : m.face, t); m.near += (1 - m.near) * dt * 2.5; m.flare += ((this.flaring || 0) - m.flare) * dt * (this.flaring ? 3.6 : 2.6); m.full = Math.max(0, m.full - dt * .05); if (this.flaring && m.flare > .6 && window.place === 'tank' && typeof Stress !== 'undefined') Stress.flare(this.f, dt);
     Idle.pose(this, dt, !!act);
     if (t - (m.ate || -9) > 4) m.combo = 0;
     const lip = this.mouth(); for (const f of this.foods) this.foodMove(f, dt, lip);
@@ -183,7 +183,7 @@ class Stage {
     this.on.under && this.on.under(g); Idle.draw(this, g, px); this.foods.forEach(f => drawFood(g, f, t, this.w / 390, px));
     if (!this.calm && !this.on.dry && Math.random() < dt * .9) this.bits.push({ x: this.cam[0] + Math.random() * this.w, y: this.cam[1] + this.h * (.7 + Math.random() * .3), vx: 0, vy: -26 - Math.random() * 22, r: 1.5 + Math.random() * 3.5, life: 1, k: .13, up: 1 });
     g.lineWidth = 1.2;
-    for (const b of this.bits) { b.life -= dt * b.k; b.x += (b.vx + (b.up ? Math.sin(t * 2 + b.r * 9) * 8 : 0)) * dt; b.y += b.vy * dt; if (!b.up) { b.vx *= .96; b.vy = b.vy * .96 - 30 * dt; } if (b.life <= 0) continue; g.globalAlpha = Math.min(1, b.life * 1.6) * .75; bubble(g, b.x, b.y, b.r, px, b.col); }
+    for (const b of this.bits) { if (this.ebb && b.up && b.y < this.ebb) b.life = 0; b.life -= dt * b.k; b.x += (b.vx + (b.up ? Math.sin(t * 2 + b.r * 9) * 8 : 0)) * dt; b.y += b.vy * dt; if (!b.up) { b.vx *= .96; b.vy = b.vy * .96 - 30 * dt; } if (b.life <= 0) continue; g.globalAlpha = Math.min(1, b.life * 1.6) * .75; bubble(g, b.x, b.y, b.r, px, b.col); }
     g.globalAlpha = 1; this.bits = this.bits.filter(b => b.life > 0); this.on.draw && this.on.draw(g, dt); Juice.draw(g, dt);
   }
 }

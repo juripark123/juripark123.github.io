@@ -26,7 +26,7 @@ const Idle = (() => {
   const C = { x: 0, y: 0, pull: .3, stop: 24, face: 0, front: false };                                 // 매번 새로 만들지 않고 돌려쓴다
   // 꾸민 장식 자리 [{kind, x, y, size}]. 꾸미기(Decorate)가 있으면 거기서, 없으면 어항에 놓인 것으로 만든다
   // 아픈 정도 { slow, low, top, tilt, rub ... }. 건강하거나 병을 꺼 두면 null (health.js)
-  const illOf = f => typeof Health !== 'undefined' && Health.look ? Health.look(f) : null, of = (h, k) => h && h[k] ? clamp(h[k], 0, 1) : 0;
+  const illOf = f => typeof Health !== 'undefined' && Health.look ? Health.look(f) : null, /* hush: 지쳐서 숨고 싶은 정도(stress.js) */ of = (h, k) => h && h[k] ? clamp(h[k], 0, 1) : 0;
   const spots = (st, kind, first) => { let a; try { a = !wild(st) && typeof Decorate !== 'undefined' && Decorate.spots ? Decorate.spots() : null; } catch (e) {} a = a || st.items.map(i => ({ kind: /pot|house|arch|drift|maple|stump/.test(i.id) ? 'hide' : /fern|vallis|lily/.test(i.id) ? 'weed' : 'look', x: i.x * st.W, y: (i.y - i.s * .22) * st.H })); a = kind ? a.filter(i => kind.includes(i.kind)) : a; return a.length ? a[first ? 0 : Math.random() * a.length | 0] : null; };
   // 밤에 잘 자리: 꾸민 잎 침대, 없으면 집이나 풀 옆. 아무것도 없으면 null(물속에 가만히 떠서 잔다). 1초에 한 번만 찾는다
   const bulk = st => (snout(st), st.me.big * st.scaleOf());                                      // 몸 크기까지 곱한 배율
@@ -260,7 +260,7 @@ const Idle = (() => {
     const f = st.f, slot = slotOf(), last = st.me.lastAct, love = f.love || 0; let sum = 0; const list = [], fun = st.stageOf >= 3 && toys(st).length, cozy = fun && hasBed(st);
     for (const [k, w] of Object.entries(MIX)) {
       if (k === last || (k === 'nest' && (f.sex !== 'm' || wild(st))) || (k === 'nap' && st.rest) || (st.stageOf < 3 && /nest|parade|dance/.test(k))) continue;
-      let v = (k === 'dance' ? (love >= 30 ? .8 : 0) : w.base) * (w[f.temper] || 1) * w.slot[slot]; if (k === 'peek' && love >= 10) v *= 1.8; if (k === 'play' && !fun) v = 0; if (fun && /explore|hide/.test(k)) v *= .3; if (k === 'nap' && !cozy) v *= .4; if (weak) v *= LIVELY.test(k) ? (1 - weak) ** 2 : /hover|nap/.test(k) ? 1 + weak * 2 : 1; if (k === 'rub') v = 5 * of(h, 'rub'); if (v > 0) { list.push([k, v]); sum += v; }
+      let v = (k === 'dance' ? (love >= 30 ? .8 : 0) : w.base) * (w[f.temper] || 1) * w.slot[slot]; if (k === 'peek' && love >= 10) v *= 1.8; if (k === 'play' && !fun) v = 0; if (fun && /explore|hide/.test(k)) v *= .3; if (k === 'nap' && !cozy) v *= .4; if (weak) v *= LIVELY.test(k) ? (1 - weak) ** 2 : /hover|nap/.test(k) ? 1 + weak * 2 : 1; if (k === 'rub') v = 5 * of(h, 'rub'); if (h && h.hush) { if (k === 'hide') v += 6 * h.hush; if (/nest|parade|dance|dart|bubble/.test(k)) v *= 1 - h.hush; } if (v > 0) { list.push([k, v]); sum += v; }
     }
     let r = Math.random() * sum; for (const [k, v] of list) if ((r -= v) <= 0) return k; return 'hover';
   }

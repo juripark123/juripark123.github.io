@@ -162,7 +162,7 @@ const Core = (() => {
   const POOL_COST = [300, 900], POOLS = 3, pools = () => Math.min(POOLS, S.pools || 1), broodsNow = () => [S.nursery, ...(S.pens || [])].filter(Boolean), penFree = () => broodsNow().length < pools(), eggRoom = () => penFree() || !S.jar;   // eggRoom: 모험에서 알을 더 담아 올 자리가 있는가
   const poolCost = () => POOL_COST[pools() - 1] || 0; let newest = null;
   function line(L) { L = L.map((n, i) => [n, i]).sort((x, y) => y[0].step - x[0].step || x[1] - y[1]).map(x => x[0]); S.nursery = L[0] || null; S.pens = L.slice(1); }
-  function settleIn(n) { newest = n; line([...broodsNow(), n]); }
+  function settleIn(n) { newest = n; if (typeof Feed !== 'undefined') Feed.fry(n); line([...broodsNow(), n]); }
   const growAll = k => broodsNow().forEach(n => n.step = Math.min(GROW, n.step + k));
   function buyPool() { const c = poolCost(); if (!c || S.coin < c) return false; S.coin -= c; S.pools = pools() + 1; if (S.jar) { const j = S.jar; S.jar = null; settleIn(j); } save(); return true; }
   function whyNot(a, b) {
@@ -178,7 +178,7 @@ const Core = (() => {
     if (S.broods > 0) { if (S.coin >= fee()) S.coin -= fee(); else S.helpDay = S.day; }
     let kids = brood(a, b);
     if (S.broods === 1) kids.forEach((c, i) => { c.sex = i % 2 ? 'f' : 'm'; });   // 첫 배는 암수만 고르게. 형질은 정해 두지 않는다
-    settleIn({ kids, step: S.broods === 1 ? GROW : 0, a: a.id, b: b.id, crowd: crowd() }); a.rest = b.rest = S.day + 1; save(); return '';
+    settleIn({ kids, step: S.broods === 1 ? GROW : 0, a: a.id, b: b.id, crowd: crowd() }); a.rest = b.rest = S.day + 1; if (typeof Stress !== 'undefined') Stress.pair(a, b); save(); return '';
   }
   const STAGE = ['알', '치어', '어린 베타', '다 큰 베타'], stage = () => S.nursery ? (S.nursery.step < 1 ? 0 : S.nursery.step < 3 ? 1 : S.nursery.step < GROW ? 2 : 3) : -1;
   // 치어 떼. 고를 수 있는 새끼(kids)는 8마리 그대로이고 crowd는 떼의 수다
@@ -186,7 +186,7 @@ const Core = (() => {
   // 브라인쉬림프를 주면 떼의 90%, 치어용 사료만 주면 65%가 끝까지 자란다(게임 값). 사료만 주면 고를 새끼도 둘 준다.
   // 누가 빠지는지는 희귀도와 상관없이 고른다. 첫 배, 예전 저장, 난이도에서 끈 경우, 먹이 규칙(feed.js)이 없을 때는 빠지지 않는다
   function fryLoss(n) {
-    if (!n.crowd) return; const safe = S.broods === 1 || (S.diff && S.diff.fry === 0) || typeof Feed === 'undefined', live = (n.diet || S.fryFood) === 'brine';
+    if (!n.crowd) return; const safe = S.broods === 1 || (S.diff && S.diff.fry === 0) || typeof Feed === 'undefined', live = !safe && Feed.fry(n);
     n.grown = safe ? n.crowd : Math.round(n.crowd * (live ? .9 : .65)); if (safe || live) return;
     for (let i = 0; i < 2 && n.kids.length > 4; i++) n.kids.splice(Math.floor(R() * n.kids.length), 1);
   }
@@ -351,6 +351,7 @@ const Core = (() => {
     if (typeof Fair !== 'undefined') { const m = Fair.morning(); if (m) out.news.push(m); }
     if (typeof Rival !== 'undefined' && !out.news.length) { const m = Rival.morning(); if (m) out.news.push(m); }
     if (typeof Guest !== 'undefined' && !out.news.length) { const m = Guest.morning(); if (m) out.news.push(m); }
+    if (typeof Feed !== 'undefined') Feed.morning();
     if (typeof Helper !== 'undefined') Helper.morning();
     turned = null; if (S.day % 7 === 3 && !out.news.length) {     // 마블 한 마리의 무늬가 조금 바뀐다. 한 주에 많아야 한 마리, 다른 소식이 없는 날만
       const L = S.fish.filter(f => !f.family && !shown(f, 'nov') && !Genes.settled(f)), f = L.length ? pick(L) : null, old = f && { ...f, id: f.id + ':old', pt: f.pt };

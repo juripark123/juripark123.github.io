@@ -8,7 +8,7 @@ const Helper = (() => {
   // 아침마다 core.js가 부른다. 먹이를 쉬는 아픈 아이는 빼고 준다
   function morning() {
     const s = S(); let n = 0; if (!s.help) return 0;
-    if (kidDay(s.day)) { const fast = f => Health.sick(f) && f.ill.phase === 'care' && Health.of(f.ill.id).care.includes('fast'), L = s.fish.filter(f => !fast(f)); if (typeof Feed !== 'undefined') Feed.meal(L, Feed.box().last); Core.care(0); n |= 1; }
+    if (kidDay(s.day)) { const fast = f => Health.sick(f) && f.ill.phase === 'care' && Health.of(f.ill.id).care.includes('fast'), L = s.fish.filter(f => !fast(f)); if (typeof Feed !== 'undefined') Feed.meal(L, Feed.have(Feed.box().last) ? Feed.box().last : 'pellet'); Core.care(0); n |= 1; }
     if (!dirty(s.day)) { Core.care(1); n |= 2; }
     if (n) s.today.helped = n; return n;
   }

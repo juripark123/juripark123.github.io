@@ -122,27 +122,23 @@ const Nursery = (() => {
     const p = sheet('치어장', []);
     if (!n.diet && S().fryFood) n.diet = S().fryFood;             // 지난번에 고른 먹이를 기억해 다시 묻지 않는다
     function serve(id) {
-      n.diet = S().fryFood = id; Core.broodsNow().forEach(x => x.diet = id);   // 먹이는 치어장마다 따로 묻지 않는다
+      n.diet = S().fryFood = id; Core.broodsNow().sort((a, b) => (b === n) - (a === n)).forEach(x => { x.diet = id; Feed.fry(x); });   // 먹이는 치어장마다 따로 묻지 않는다
       Core.save(); Sound.plop(); const live = id === 'brine';
       if (st > 1) { const keen = live ? .95 : .6; for (const q of P) q.keen = Math.random() < keen; for (let i = 0; i < 70; i++) foods.push({ x: rnd(30, W - 30), y: rnd(6, 34), sink: live ? rnd(5, 13) : rnd(12, 24), live }); }
       draw('');
     }
     function food(say) {
       if (typeof Feed === 'undefined') return null;
-      const now = n.diet || 'fryfood', all = !n.crowd || (S().diff && S().diff.fry === 0), cost = (FOODS.find(x => x.id === 'brine') || {}).price;
+      const now = n.diet || 'fryfood', all = !n.crowd || (S().diff && S().diff.fry === 0), enough = n.fed || all || Feed.count('brine') >= Feed.FRYUSE;
       const card = (id, name, live) => {                          // 고른 먹이는 테두리와 글로 함께 알린다
-        const own = Feed.have(id), on = now === id;
+        const own = !live || enough, on = now === id;
         return el('button', { class: 'fishcard', type: 'button', 'aria-pressed': String(on), style: 'padding:8px;gap:3px', onclick: () => { Sound.tap(); own ? serve(id) : buy(); } },
           el('div', { style: 'display:flex;align-items:center;gap:6px;min-height:34px' }, FeedUI.pic(id, 32), el('b', { style: 'line-height:1.2' }, name)), el('span', { class: 'dots10', role: 'img', 'aria-label': all ? '모두 끝까지 자라요' : live ? '10마리 중 9마리 성장' : '10마리 중 6~7마리 성장' }, Array.from({ length: 10 }, (_, i) => el('i', { class: all || i < (live ? 9 : 6) ? '' : 'no' }))), el('small', { class: 'muted', style: 'text-align:center' }, all ? '모두 자라요' : live ? '열에 아홉이 자라요' : '열에 여섯쯤 자라요'),
-          el('b', { style: `color:var(--${on ? 'teal' : 'coral'})` }, on ? '먹는 중' : own ? '바꾸기' : `${cost}코인`));
+          el('b', { style: `color:var(--${on ? 'teal' : 'coral'})` }, on ? '먹는 중' : own ? '바꾸기' : `${Feed.cost('brine')}코인`), live && !all ? el('small', { class: 'muted', style: 'text-align:center' }, n.fed ? '이 떼 몫은 다 줬어요' : `한 떼에 ${Feed.FRYUSE}번 몫 · ${Feed.count('brine')}번 남음`) : null);
       };
       return el('div', { class: 'fryfood' }, el('div', { class: 'two', style: 'gap:8px' }, card('fryfood', '치어용 사료'), card('brine', '브라인쉬림프', 1)));
     }
-    async function buy() {                                        // 잡화점까지 가지 않고 여기서 바로 산다
-      const x = FOODS.find(x => x.id === 'brine'), lack = x.price - S().coin; if (lack > 0) return toast(`코인이 ${lack}개 더 있으면 살 수 있어요`);
-      if (!await ask('부화병을 살까요?', `${x.price}코인이에요. 한 번 사면 브라인쉬림프를 계속 줄 수 있어요. 다 큰 베타도 먹어요.`, '살래요')) return;
-      const r = Feed.buy('brine'); if (r !== 'ok') return r && toast(r); Sound.coin(); Home.ui(); serve('brine');
-    }
+    const buy = () => FeedUI.buyer('brine', () => serve('brine'));   // 잡화점까지 가지 않고 여기서 바로 산다
     function draw(say) {
       p.fill(el('div', { class: 'tank' }, c), strip(p, n), Album.wait(), NestGame.can(n) ? el('div', { class: NestGame.trust(n) ? 'two' : '' }, NestGame.trust(n) ? btn('아빠에게 맡기기', () => { NestGame.leave(n); p.close(); open(n); }, 'wide') : null, btn('아빠 베타 돕기', () => { p.close(); NestGame.play(n); }, 'sub wide')) : null, food(say), el('div', { class: 'row' }, pict('fry'), el('b', { class: 'grow' }, G[2] + (st ? ` · ${crowdOf(n)}마리` : '')), S().jar ? pict('gift') : null), el('div', { class: 'growth' }, el('small', {}, '알'), Easy.pips(n.step, Core.GROW), el('small', {}, '다 자람')), Core.penFree() ? null : btn('다음 짝 맞춰 보기', () => { p.close(); Home.breedOpen('try'); }, 'sub wide'), el('details', {}, el('summary', { class: 'muted' }, '실제로는?'), el('p', { class: 'muted' }, `${G[3]} ${G[4]}`)));
     }
