@@ -58,7 +58,7 @@ const Stock = (() => {
   const badge = id => isNew(id) ? el('b', { class: 'new' }, 'NEW') : null;
   function hint(shop) {
     const x = next(shop); if (!x) return null; const n = count(x), need = x.need || 1, s = S();
-    return el('div', { class: 'stocknext' }, pict('basket'), el('span', {}, el('b', {}, '다음 새 물건 : '), ready(x) ? '곧 들어와요' : done(x) ? `${x.min - s.day}일 뒤에 들어와요` : `${x.say}${need > 1 ? ` (${n}/${need})` : ''}`), ready(x) || done(x) ? null : el('small', {}, `늦어도 ${x.day - s.day}일 뒤`));
+    return el('div', { class: 'stocknext' }, pict('basket'), el('span', {}, el('b', {}, '다음 새 물건 : '), ready(x) ? '곧 들어와요' : done(x) ? x.min - s.day < 2 ? '내일 들어와요' : `${x.min - s.day}일 뒤에 들어와요` : `${x.say}${need > 1 ? ` (${n}/${need})` : ''}`), ready(x) || done(x) ? null : el('small', {}, `늦어도 ${x.day - s.day}일 뒤`));
   }
   // 오늘 새 물건이 온 가게. 아침 소식과 "오늘" 줄에 쓴다. 보고 나면 사라진다
   function today() {

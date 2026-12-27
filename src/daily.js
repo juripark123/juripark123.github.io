@@ -85,11 +85,11 @@ const Daily = (() => {
     return [...out.map(x => x || fresh.shift()), ...bed];
   }
   function remember(out, late) {                               // 낮에 빈자리를 메운 일은 원래 자리를 잊지 않는다
-    const s = S(); if (s.slot === 3) return out; const M = s.seats = s.seats || {}; for (const k in M) if (s.day - M[k][1] > KEEP) delete M[k];
+    const s = S(); if (s.slot === 3 || s.day < 4) return out; const M = s.seats = s.seats || {}; for (const k in M) if (s.day - M[k][1] > KEEP) delete M[k];
     for (let i = out.length - 1; i >= 0; i--) if (out[i] && key(out[i]) !== BED) { const k = key(out[i]); M[k] = [late && M[k] ? M[k][0] : i, s.day]; } return out;
   }
   function seats() {
-    const s = S(), L = list(), at = s.day + (s.slot === 3 ? 'n' : ''); lead = L.find(x => x.dot); if (s.day < 4) return L;
+    const s = S(), L = list(), at = s.day + (s.slot === 3 ? 'n' : ''); lead = L.find(x => x.dot); if (s.day < 2) return L;
     if (seat.at !== at || seat.s !== s) { const A = settle(L); seat = { at, s, L: A.map(key) }; return remember(A); }
     const out = seat.L.map(k => { const i = L.findIndex(x => key(x) === k); return i < 0 ? null : L.splice(i, 1)[0]; });
     for (let i = 0; i < out.length; i++) if (!out[i] && L.length) out[i] = L.shift();

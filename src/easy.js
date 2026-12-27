@@ -61,7 +61,7 @@ const Easy = (() => {
   // 그림과 짧은 글로 된 알림
   const tell = (ic, text, long, ms) => toast(el('span', { class: 'tell' }, [].concat(ic).map(pict), text ? el('b', {}, text) : null, long ? vh(long) : null), ms);
   const pips = (n, all, ic) => el('span', { class: 'pips', role: 'img', 'aria-label': `${n} / ${all}` }, Array.from({ length: all }, (_, i) => ic ? el('i', { class: 'pict p-' + ic + (i < n ? '' : ' no') }) : el('i', { class: 'pip' + (i < n ? ' on' : '') })));
-  const love = f => { const n = Math.min(5, f.love / 12); return el('span', { class: 'love', role: 'img', 'aria-label': `친밀도 ${f.love}` }, [0, 1, 2, 3, 4].map(i => el('i', { style: `--v:${Math.round(Math.max(0, Math.min(1, n - i)) * 100)}%` }, icon('heart'), icon('heart')))); };
+  const love = f => { const n = Math.min(5, f.love / 12); return el('span', { class: 'love', role: 'img', 'aria-label': `친밀도 ${f.love}` }, [0, 1, 2, 3, 4].map(i => el('i', { style: `--v:${Math.round((n - i >= 1 ? 1 : Math.max(0, n - i) * .8) * 100)}%` }, icon('heart'), icon('heart')))); };
 
   // ---------- 형질 그림 ----------
   // 유전자 자리 k의 모습 v. 그린 뒤에는 BookArt.watch(창.box)를 부른다
@@ -94,7 +94,7 @@ const Easy = (() => {
   }
 
   // ---------- 등불 목표 ----------
-  const springSay = g => { const L = S().stand.filter(Boolean).map(x => Core.byId(x.id)).filter(f => f && !f.family), kids = (g.own === '한' ? 1 : 2) - L.filter(f => f.parents).length, tails = 3 - new Set(L.map(f => Genes.traits(f).tail)).size; if (L.length > 2 && g.at() < g.n) return '더 필요해요 : ' + [kids > 0 ? `우리 집에서 태어난 아이 ${kids > 1 ? '둘' : '하나'}` : '', tails > 0 ? `다른 꼬리 ${tails > 1 ? '둘' : '하나'}` : ''].filter(Boolean).join(', '); return `꼬리 모양이 다른 베타 셋을 진열대에. ${g.own} 마리는 우리 집에서 태어난 아이로`; };
+  const springSay = g => { if (g.at() >= g.n) return '꼬리가 다른 셋이 모였어요!'; if (Core.bestStand(S().fish).n >= g.n) return '집에 있는 아이들로 등불을 켤 수 있어요'; const L = S().stand.filter(Boolean).map(x => Core.byId(x.id)).filter(f => f && !f.family), kids = (g.own === '한' ? 1 : 2) - L.filter(f => f.parents).length, tails = 3 - new Set(L.map(f => Genes.traits(f).tail)).size; if (L.length > 2 && g.at() < g.n) return '더 필요해요 : ' + [kids > 0 ? `우리 집에서 태어난 아이 ${kids > 1 ? '둘' : '하나'}` : '', tails > 0 ? `다른 꼬리 ${tails > 1 ? '둘' : '하나'}` : ''].filter(Boolean).join(', '); return `꼬리 모양이 다른 베타 셋을 진열대에. ${g.own} 마리는 우리 집에서 태어난 아이로`; };
   // 달력의 등불에서 바로 다음 걸음으로
   const lampGo = (at, box) => { if (Core.lampNow() !== at) return null; const st = at ? wildStep() : { say: '진열대에 놓기', fn: World.toStand }; return st ? btn(st.say, () => { sheets.slice().forEach(p => p.close()); st.fn(); }, 'sub wide') : S().nursery ? el('p', { class: 'muted center' }, '새끼가 자라는 중이에요') : null; };
   const slotPic = f => el('div', { class: 'trait' }, f ? el('div', { class: 'tank' }, View.picture(f, 84, 62)) : el('div', { class: 'tank none' }, '?'));

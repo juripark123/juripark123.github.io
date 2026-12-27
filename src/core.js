@@ -187,7 +187,7 @@ const Core = (() => {
     if (S.broods > 0) { if (S.coin >= fee()) S.coin -= fee(); else S.helpDay = S.day; }
     let kids = brood(a, b, 8 + (S.broods && typeof Foam !== 'undefined' ? Foam.eggs(a.sex === 'm' ? a : b) : 0));   // 미리 지은 거품집이 있으면 고를 새끼가 늘어난다
     if (S.broods === 1) kids.forEach((c, i) => { c.sex = i % 2 ? 'f' : 'm'; });   // 첫 배는 암수만 고르게. 형질은 정해 두지 않는다
-    settleIn({ kids, step: S.broods === 1 ? GROW : 0, a: a.id, b: b.id, crowd: crowd() }); a.rest = b.rest = S.day + 1; if (typeof Stress !== 'undefined') Stress.pair(a, b); bond(a, b); save(); return '';
+    settleIn({ kids, step: S.broods === 1 ? GROW : 0, a: a.id, b: b.id, crowd: crowd() }); S.mated = a.sex === 'm' ? [a.id, b.id] : [b.id, a.id]; a.rest = b.rest = S.day + 1; if (typeof Stress !== 'undefined') Stress.pair(a, b); bond(a, b); save(); return '';
   }
   const STAGE = ['알', '치어', '어린 베타', '다 큰 베타'], stage = () => S.nursery ? (S.nursery.step < 1 ? 0 : S.nursery.step < 3 ? 1 : S.nursery.step < GROW ? 2 : 3) : -1;
   // 치어 떼. 고를 수 있는 새끼(kids)는 8마리 그대로이고 crowd는 떼의 수다

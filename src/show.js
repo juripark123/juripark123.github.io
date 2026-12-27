@@ -41,7 +41,8 @@ const Contest = (() => {
   const sick = f => typeof Health !== 'undefined' && !!Health.sick(f);
   const can = (f, d) => !sick(f) && !f.myth && d.ok(Genes.traits(f), f);
   // 친밀도. 하트 하나가 12이다. 동네 쇼는 하트 하나, 물가 쇼는 둘, 큰 쇼는 셋이 있어야 나간다. 연습은 누구나 한다
-  const HEART = 12, hearts = f => Math.min(5, Math.floor((f.love || 0) / HEART)), needs = d => d.id === 'grand' ? 3 : level(d.id) + 1, close = (f, d) => hearts(f) >= needs(d), trust = f => Math.min(1, (f.love || 0) / 60);
+  // 생애 첫 쇼만은 하트 반 칸이면 된다. 넷째 날까지 돌보기만 한 아이도, 그날 쓰다듬고 놀아 주면 나갈 수 있게
+  const HEART = 12, hearts = f => Math.min(5, Math.floor((f.love || 0) / HEART)), needs = d => d.id === 'grand' ? 3 : level(d.id) + 1, novice = () => !data().n, close = (f, d) => hearts(f) >= needs(d) || novice() && (f.love || 0) >= HEART / 2, trust = f => Math.min(1, (f.love || 0) / 60);
   const level = id => id === 'grand' ? 2 : Math.min(2, data().gold[id] || 0);                                   // 그 부문에서 금 리본을 받을수록 상대가 노련해진다
 
   // ---------- 심사 ----------
@@ -102,6 +103,6 @@ const Contest = (() => {
     out.coin = pay[rank]; s.coin += out.coin; s.vital += 2; s.today.show = 1; Core.save(); return out;
   }
   const ribbons = f => data().log.filter(x => x.id === f.id), crowned = f => (data().crown || []).filter(x => x.id === f.id);
-  return { TRICK, PAIR, GRAND, KIND, WHO, BENCH, bench, nth, kinds, last, yearOf, proud, ready, pep, light, pts, total, betta, league, prize, crowned, champs, DIVS, COIN, RIBBON, LEVEL, MIRROR, ODDS, div, data, isDay, next, today, can, close, needs, hearts, trust, sick, level, swim, flare, care, sum, mirror, hold, LOOK, rivals, table, finish, ribbons };
+  return { TRICK, PAIR, GRAND, KIND, WHO, BENCH, bench, nth, kinds, last, yearOf, proud, ready, pep, light, pts, total, betta, league, prize, crowned, champs, DIVS, COIN, RIBBON, LEVEL, MIRROR, ODDS, div, data, isDay, next, today, can, close, novice, needs, hearts, trust, sick, level, swim, flare, care, sum, mirror, hold, LOOK, rivals, table, finish, ribbons };
 })();
 if (typeof module !== 'undefined') module.exports = Contest;
