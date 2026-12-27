@@ -1,7 +1,7 @@
-// 어린 베타의 첫 무대. 집에서 태어나 갓 다 자란 아이가 이웃 셋 앞에 처음 선다. 점수도 순위도 심사위원도 없다. 모두 첫 리본을 받는다
+// 어린 베타의 첫인사. 집에서 태어나 갓 다 자란 아이가 이웃 셋 앞에 처음 선다. 점수도 순위도 심사위원도 없다. 모두 첫 리본을 받는다
 // 이웃이 보고 싶은 곳(얼굴, 빛깔, 꼬리, 등지느러미)을 말하면 베타의 그곳을 톡 누른다. 베타가 그곳을 뽐내고, 이웃이 그 아이의 진짜 모습을 말해 준다
 // 못 찾으면 그 자리가 빛나고, 그래도 안 누르면 베타가 스스로 보여 준다. 하루의 칸을 쓰지 않는다. 베타 쇼(show.js)의 점수와는 이어지지 않는다
-// 저장: 베타마다 f.bud(간직한 날), f.first(첫 무대에 선 날). S.today.debut 하루에 한 마리
+// 저장: 베타마다 f.bud(간직한 날), f.first(첫인사를 한 날). S.today.debut 하루에 한 마리
 const Debut = (() => {
   const S = () => Core.S, TAU = Math.PI * 2, px = () => View.style === 'px', wait = ms => new Promise(r => setTimeout(r, ms)), R = Math.random, DAYS = 10, TELL = 3, GIFT = 20, LOVE = 5;
   // ---------- 누가 설 수 있나 ----------
@@ -9,7 +9,7 @@ const Debut = (() => {
   const open3 = () => S().day > 2 && !S().today.debut, can = f => open3() && fit(f), next = () => open3() ? S().fish.filter(f => fit(f) && S().day - f.bud < TELL).sort((a, b) => b.bud - a.bud)[0] || null : null;
   const kept = f => { if (f && S().fish.includes(f)) { f.bud = S().day; Core.save(); } };
   // 오늘 줄: 간직하고 사흘 동안만 알린다. 그 뒤에는 베타 정보 창에서 열흘까지 설 수 있다
-  function todo() { const f = next(); if (!f) return null; const c = View.picture(f, 40, 30); c.style.cssText = 'width:40px;height:30px'; return { pic: c, name: `${nameOfFish(f)}의 첫 무대`, fn: () => start(f), why: 'star' }; }
+  function todo() { const f = next(); if (!f) return null; const c = View.picture(f, 40, 30); c.style.cssText = 'width:40px;height:30px'; return { pic: c, name: `${nameOfFish(f)}의 첫인사`, fn: () => start(f), why: el('i', { class: 'hiheart' }, icon('heart')) }; }
 
   // ---------- 보고 싶은 곳. at은 그림의 자리(가로는 머리 쪽이 크다) ----------
   const PART = {
@@ -24,7 +24,7 @@ const Debut = (() => {
   let G = null; const gone = g => g !== G || g.dead || window.place !== 'show';
 
   function start(f) {
-    if (!can(f)) return toast(S().today.debut ? '첫 무대는 하루에 한 마리씩 서요' : '지금은 무대에 설 수 없어요'); sheets.slice().forEach(p => p.close());
+    if (!can(f)) return toast(S().today.debut ? '첫인사는 하루에 한 마리씩 해요' : '지금은 인사하러 갈 수 없어요'); sheets.slice().forEach(p => p.close());
     const from = window.place; World.leave(); World.stageFull(); window.place = 'show'; const P = mixup(['face', 'body', 'back']).slice(0, 2); G = { f, from, who: crowd(), ask: mixup(['tail', ...P]), n: 0, got: [], dead: false, cloth: Show.cloths(f).find(x => !x.mark).col, pose: Strike.deck(f)[0] };
     Object.assign(stage, { foods: [], other: null, goal: null, hungry: 0, flaring: 0, air: 0, floor: 0, home: null, follow: false, hideMe: 0, shade: '', items: [], zoom: .62, stageOf: 3, cam: [0, 0], on: {}, wander: false, rest: null }); stage.put(f); stage.me.strike = null; $('#stage').style.visibility = '';
     layout(); stage.me.x = -stage.w * .2; stage.me.y = stage.h * .52; Sound.ambient('show'); Sound.good(); play(G);
@@ -35,8 +35,8 @@ const Debut = (() => {
     const head = t.y + t.h + 48, foot = Math.round(Math.max(H * .845, Math.min(H * .96, head + H * .25))), ph = Math.round(Math.min(H * .25, W * .52, foot - head));   // 말풍선이 어항 받침에 가리지 않게 그 아래에 선다
     G.folk = G.who.map((id, i) => { const im = el('img', { src: src(id), alt: World.person(id).name, draggable: 'false' }), say = el('span', { class: 'gaze' }), e = el('div', { class: 'fan', style: `left:${W * (.19 + i * .31)}px;top:${foot - ph}px;height:${ph}px` }, im, say); im.onerror = () => { im.onerror = null; im.replaceWith(Easy.face(id, Math.round(ph * .5))); }; box.append(e); return { e, say, im, id }; });
     Object.assign($('#stage').style, { transition: '', inset: 'auto', left: t.x + 'px', top: t.y + 'px', width: t.w + 'px', height: t.h + 'px' }); stage.world(1, 1, cloth(G.cloth));
-    const pips = el('span', {}, Easy.pips(G.n, 3, 'star')); G.pips = () => pips.replaceChildren(Easy.pips(G.n, 3, 'star'));
-    $('#ui').replaceChildren(el('div', { class: 'top' }, el('div', { class: 'chip row', style: 'flex-wrap:nowrap;gap:8px' }, el('b', {}, '첫 무대'), pips), el('button', { class: 'round', style: 'margin-left:auto', 'aria-label': '그만하기', onclick: () => leave() }, icon('x'))));
+    const pips = el('span', { class: 'palpips hipips' }), hearts = () => [0, 1, 2].map(i => el('i', { class: 'h' + (i < G.n ? ' on' : '') }, icon('heart'))); pips.append(...hearts()); G.pips = () => pips.replaceChildren(...hearts());
+    $('#ui').replaceChildren(el('div', { class: 'top' }, el('div', { class: 'chip row', style: 'flex-wrap:nowrap;gap:8px' }, el('b', {}, '첫인사'), pips), el('button', { class: 'round', style: 'margin-left:auto', 'aria-label': '그만하기', onclick: () => leave() }, icon('x'))));
   }
   // 할머니네 분양소 앞. 배경은 조금 옅게 해서 무대가 먼저 보이게 한다
   function yard(g, W, H, P) { const h = Math.max(H, W * 844 / 390), w = h * 390 / 844; g.save(); g.translate((W - w) / 2, -(h - H) * .3); Scenes.paint(g, 'adopt', w, h, { ...World.look(), phase: 1 }); g.restore(); g.fillStyle = P ? 'rgba(244,236,210,.36)' : 'rgba(251,246,234,.5)'; g.fillRect(0, 0, W, H); }
@@ -85,7 +85,7 @@ const Debut = (() => {
     Sound.big(); g.folk.forEach((p, i) => { p.e.classList.add('up'); talk(p, ['짝짝짝!', '잘했어!', '또 보자!'][i], 'talk'); }); for (let i = 0; i < 5; i++) setTimeout(() => { if (!gone(g)) stage.splash(stage.w * (.1 + .8 * R()), stage.h * (.15 + .4 * R()), 12, ['#f0bd4e', '#e58a97', '#6fa58f', '#fff3d6'][i % 4]); }, i * 130);
     stage.me.look = stage.t; await nap(g, 1900); if (gone(g)) return; let photo = null;
     const p = sheet(`${nameOfFish(f)}의 첫 리본`, [el('div', { class: 'firstwin' }, el('div', { class: 'tank pop' }, Strike.picture(f, 230, 180, g.pose, 1)), ribbon(84)), el('div', { class: 'note firstsay' }, g.got.map(([id, t]) => el('div', { class: 'row' }, head(g, id), el('b', {}, t)))), el('p', { class: 'row', style: 'justify-content:center' }, g.warm ? [icon('heart'), '더 친해졌어요'] : null, `${GIFT}코인`)],
-      { lock: true, foot: [btn('기념사진', () => { if (photo && S().photos.includes(photo)) return Book.photo(photo, () => {}); photo = Book.keep(portrait(g), `${nameOfFish(f)}의 첫 무대`, true); }, 'sub'), btn('좋아요', () => p.close())], onclose: () => { Sound.coin(); leave(); } });
+      { lock: true, foot: [btn('기념사진', () => { if (photo && S().photos.includes(photo)) return Book.photo(photo, () => {}); photo = Book.keep(portrait(g), `${nameOfFish(f)}의 첫인사`, true); }, 'sub'), btn('좋아요', () => p.close())], onclose: () => { Sound.coin(); leave(); } });
   }
   // 이웃의 얼굴. 온몸 그림의 위쪽만 잘라 쓴다
   function head(g, id) { const p = g.folk.find(q => q.id === id), im = p.im; if (!im.naturalWidth) return Easy.face(id, 44); const c = el('canvas', { width: 88, height: 88, style: 'width:44px;height:44px;flex:none', role: 'img', 'aria-label': World.person(id).name }), q = c.getContext('2d'), w = im.naturalHeight * .27; q.imageSmoothingEnabled = !px(); q.imageSmoothingQuality = 'high'; q.drawImage(im, (im.naturalWidth - w) / 2, 0, w, w, 0, 0, 88, 88); return c; }
@@ -106,9 +106,9 @@ const Debut = (() => {
     const W = 600, H = 800, M = 20, w = W - M * 2, h = 620, P = px(), c = el('canvas', { width: W, height: H }), g = c.getContext('2d'), v = n => getComputedStyle($('#app')).getPropertyValue(n).trim(), d = S().day; g.fillStyle = '#fffdf6'; g.fillRect(0, 0, W, H); g.save(); g.translate(M, M); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.imageSmoothingEnabled = !P; g.imageSmoothingQuality = 'high';
     yard(g, w, h, P); if (Pics.ready(View.style)) for (let i = 0; i < 3; i++) Pics.fit(g, 'bunting', w * (i + .5) / 3, 34, w / 3 + 4, 60); const t = { x: 70, y: 78, w: 420, h: 270 }; g.save(); g.translate(t.x, t.y); g.beginPath(); g.rect(0, 0, t.w, t.h); g.clip(); cloth(g0.cloth)(g, t.w, t.h); g.imageSmoothingEnabled = !P; g.drawImage(View.posed(g0.f, t.w - 60, t.h - 24, g0.pose, 1), 30, 12, t.w - 60, t.h - 24); g.restore(); shelf(g, t, P);
     const fh = 236; g0.folk.forEach((p, i) => { const im = p.im; if (!im.naturalWidth) return; const iw = fh * im.naturalWidth / im.naturalHeight; g.drawImage(im, w * (.36 + i * .235) - iw / 2, h - fh - 6, iw, fh); }); const me = Hero.create({ style: View.style, look: S().look, still: true }); me.act('joy'); for (let i = 0; i < 14; i++) me.update(.03, {}); me.draw(g, w * .13, h - 8, 236);
-    g.restore(); g.strokeStyle = 'rgba(60,50,35,.25)'; g.lineWidth = 1.5; g.strokeRect(M, M, w, h); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = P ? '#22303f' : '#4b3a2b'; g.font = `700 46px ${v('--title')}`; g.fillText(nameOfFish(g0.f), M + 8, M + h + 62, 400); g.fillStyle = '#7d6b57'; g.font = `24px ${v('--body')}`; g.fillText(`첫 무대, ${Core.year()}년째 ${Core.SEASONS[Core.season()]} ${(d - 1) % 14 + 1}일`, M + 8, M + h + 106, 400); g.save(); g.translate(W - 88, M + h + 62); g.rotate(.08); rosette(g, 138); g.restore(); return c;
+    g.restore(); g.strokeStyle = 'rgba(60,50,35,.25)'; g.lineWidth = 1.5; g.strokeRect(M, M, w, h); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = P ? '#22303f' : '#4b3a2b'; g.font = `700 46px ${v('--title')}`; g.fillText(nameOfFish(g0.f), M + 8, M + h + 62, 400); g.fillStyle = '#7d6b57'; g.font = `24px ${v('--body')}`; g.fillText(`첫인사, ${Core.year()}년째 ${Core.SEASONS[Core.season()]} ${(d - 1) % 14 + 1}일`, M + 8, M + h + 106, 400); g.save(); g.translate(W - 88, M + h + 62); g.rotate(.08); rosette(g, 138); g.restore(); return c;
   }
-  // 베타 정보 창: 받은 첫 리본, 또는 아직 설 수 있으면 무대로 가는 단추
-  function card(f) { if (f.myth) return null; if (f.first) return el('div', { class: 'row showown' }, el('span', {}, ribbon(38), '첫 무대에 섰어요')); return can(f) ? btn('첫 무대에 서기', () => start(f), 'sub wide') : null; }
+  // 베타 정보 창: 받은 첫 리본, 또는 아직 설 수 있으면 인사하러 가는 단추
+  function card(f) { if (f.myth) return null; if (f.first) return el('div', { class: 'row showown' }, el('span', {}, ribbon(38), '이웃과 첫인사를 했어요')); return can(f) ? btn('이웃에게 첫인사 하기', () => start(f), 'sub wide') : null; }
   return { start, can, next, todo, kept, card, ribbon, portrait, leave, PART, get G() { return G; } };
 })();

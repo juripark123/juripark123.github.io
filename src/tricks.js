@@ -87,7 +87,7 @@ const Tricks = (() => {
   // 어항에서 쓰다듬으면 가끔 익힌 재주를 보여 준다
   // opt.stage: 쇼 무대에서 보여 줄 때. 끝나면 opt.done을 부른다
   function show(f, want, opt = {}) {
-    const L = known(f); if (!L.length || (!want && Math.random() > .4) || stage.goal || stage.me.dash || S().slot === 3 && !want) return false; const at0 = opt.stage ? 'show' : 'tank'; const t = want || L[Math.random() * L.length | 0], keep = stage.on, W = stage.w, H = stage.h; let e = 0, o = null, rung = false;
+    const L = known(f); if (!L.length || (!want && Math.random() > .4) || stage.goal || stage.me.dash || S().slot === 3 && !want) return false; const at0 = opt.at || (opt.stage ? 'show' : 'tank'); const t = want || L[Math.random() * L.length | 0], keep = stage.on, W = stage.w, H = stage.h; let e = 0, o = null, rung = false;
     if (t.id === 'hoop') o = { x: W / 2, y: H * .45, ry: Math.min(W * .2, H * .3), lit: 0 }; if (t.id === 'bell') o = { x: W / 2, top: opt.stage ? H * .14 : Math.max(H * .2, 136), r: 24 * Math.min(1, H / 300) * W / 390, t: 0, sway: 0 }; const dir = stage.me.x < W / 2 ? 1 : -1;
     const stop = () => { if (stage.on.trick !== keep) return; stage.on = keep; stage.goal = null; wipe(); }, mine = stage.on = { ...keep, trick: keep,
       tick: dt => {

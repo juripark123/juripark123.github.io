@@ -1,4 +1,5 @@
-/* 어린 베타의 첫 무대 */
+/* 어린 베타의 첫인사 */
+.hiheart{display:block;width:17px;height:17px;color:var(--coral)}.hiheart .icon{width:100%;height:100%;display:block}.hiheart path{fill:currentColor}.hipips{display:inline-flex;gap:3px}
 .fan{position:absolute;transform:translateX(-50%);transition:transform .25s ease-out}
 .fan img{height:100%;width:auto;display:block;pointer-events:none}
 .fan.up{transform:translate(-50%,-7px)}

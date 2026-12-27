@@ -7,7 +7,7 @@ const Decorate = (() => {
   const info = id => DECOR.find(d => d.id === id) || { id, name: id, cat: 'deco', size: .3 };
   const CATS = [['plant', '수초'], ['stone', '돌'], ['wood', '나무'], ['home', '집'], ['deco', '장식'], ['floor', '바닥'], ['water', '배경지'], ['light', '조명']];
   const LIKES = { calm: 'plant', curious: 'deco', shy: 'home', brave: 'stone', glut: 'wood' };                    // 성격마다 좋아하는 칸
-  const tankOf = items => S() && (Object.values(S().tanks).find(t => t.items === items) || (typeof Birthday !== 'undefined' && Birthday.dressed(items)) || undefined);
+  const tankOf = items => S() && (Object.values(S().tanks).find(t => t.items === items) || (typeof Birthday !== 'undefined' && Birthday.dressed(items)) || (typeof Visit !== 'undefined' && Visit.dressed(items)) || undefined);
   const by = (T, k) => T.items.find(i => i.k === k), root = (T, i) => { let n = 0; while (i.on && by(T, i.on) && n++ < 20) i = by(T, i.on); return i; }, kids = (T, i) => T.items.filter(x => x.on && x.on === i.k).flatMap(x => [x, ...kids(T, x)]);
   const depth = y => clamp((y - BACK) / (FRONT - BACK), 0, 1), px = () => View.style === 'px';
   // 화면에서의 크기. 뒤에 있으면 작고 앞에 있으면 크다
