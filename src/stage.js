@@ -78,13 +78,18 @@ class Stage {
     else if (!Decorate.editing) this.rush(x, y);
   }
   // 빈 물을 톡: 그쪽으로 확 튀어 나간다
-  rush(x, y) { const m = this.me, o = this.mouth(), dx = x - o[0], dy = y - o[1], L = Math.hypot(dx, dy) || 1, v = RIDE[Genes.traits(this.f).tail][1] * 1.35 * this.w / 390 * (this.soft ? .5 : 1); m.rush = { x, y, t: this.t, ux: dx / L, uy: dy / L, v }; if (Math.abs(dx) > 20) m.face = Math.sign(dx); Sound.dash(); }
+  rush(x, y) { let eager; [x, y, eager] = Hand.tap(this, x, y); const m = this.me, o = this.mouth(), dx = x - o[0], dy = y - o[1], L = Math.hypot(dx, dy) || 1, v = RIDE[Genes.traits(this.f).tail][1] * 1.35 * this.w / 390 * (this.soft ? .5 : 1) * eager; m.rush = { x, y, t: this.t, ux: dx / L, uy: dy / L, v }; if (Math.abs(dx) > 20) m.face = Math.sign(dx); Sound.dash(); }
   lunge(food) { if (this.me.dash) return; this.me.dash = { food, t0: this.t, hit: 0 }; Sound.dash(); }
   drop(kind, x, y) { this.foods.push({ kind, x, y, vx: 0, vy: 0, t: this.t, ph: Math.random() * 9, base: y }); }
   splash(x, y, n = 8, col) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 20 + Math.random() * 90; this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, r: 1.5 + Math.random() * 4, life: 1, k: .9 + Math.random(), col }); } }
   frame(ms) {
     const gap = ms - this.last; if (gap < 10) return; const all = Math.min(.12, gap / 1000 || 0), n = Math.ceil(all / .034) || 1, dt = all / n * Juice.rate(all); this.last = ms; if (this.paused || !this.me || !View.art || document.hidden) return Pace.rest(); const seen = this.box.style.visibility !== 'hidden' && !Games.busy; seen ? Pace.tick(gap) : Pace.rest();   // 1초에 120번 도는 폰에서는 한 번씩 걸러 그려 배터리를 아낀다
-    for (let i = 0; i < n && !this.paused; i++) { this.t += dt; this.move(dt); this.on.tick && this.on.tick(dt); } if (seen) { this.owed = (this.owed || 0) + all; if (!sheets.length || (this.odd = !this.odd)) { this.show(this.owed); this.owed = 0; } }   // 폰이 느려 장수가 적어도 물고기는 제 속도로 간다
+    for (let i = 0; i < n && !this.paused; i++) { this.t += dt; this.follows(dt); this.on.tick && this.on.tick(dt); } if (seen) { this.owed = (this.owed || 0) + all; if (!sheets.length || (this.odd = !this.odd)) { this.show(this.owed); this.owed = 0; } }   // 폰이 느려 장수가 적어도 물고기는 제 속도로 간다
+  }
+  // 손을 따라가되, 집 어항에서는 친한 만큼만 (hand.js)
+  follows(dt) {
+    const g = this.goal, s = this.soft, h = g && Hand.on(this) && !this.me.dash ? Hand.lead(this, dt) : null; if (!h) return this.move(dt);
+    this.goal = h.goal; if (h.goal) this.soft = h.soft; this.move(dt); this.goal = g; this.soft = s;
   }
   move(dt) {
     const m = this.me, t = this.t; m.aim = 0; this.loose = this.goal || m.dash || (this.hungry && this.foods.length) ? 1 : Math.max(0, (this.loose || 0) - dt * .8); const F = FEEL[Genes.traits(this.f).tail], s = this.scaleOf(), r = this.fish.r, k = this.w / 390 * (this.stageOf < 3 ? .7 : 1);
@@ -163,8 +168,8 @@ class Stage {
       view.size(this.w, this.h, d); const r = view.ready(), head = Math.cos(r.yaw(MID, t)), v = Math.hypot(q.vx, q.vy), e = View.extent(f, stage), mid = (500 - (e.l + e.r) / 2) * s;
       const dash = q.dash && t - q.dash.t0 > .13 ? 1 : 0, coil = q.dash && !dash ? 1 : 0; q.sq = (q.sq || 0) + ((dash ? 1 : coil ? -.6 : 0) - (q.sq || 0)) * Math.min(1, dt * 14);
       q.beat = (q.beat || 0) + (this.calm ? 0 : dt * (1 + Math.min(1, v / 260) * .5) * (q.pace == null ? 1 : q.pace));   // 지느러미 박자는 쌓아 간다. 속도가 바뀌어도 튀지 않는다
-      const flow = q.twin ? q.twin.sway && Sway.of(q.twin.sway, q.ph, 1) : Sway.of(Sway.step(q, t, dt, this.w / 390, r.yaw(MID, t), Genes.traits(f).tail, this.calm), q.ph);   // 물에 끌리는 결 (sway.js)
-      view.draw(f, { d, flow, scale: s, x: q.x - this.cam[0] + mid * head * .55, y: q.y - this.cam[1], near: q.near, stage, now: t, time: q.beat + q.ph, tilt: Math.max(-.6, Math.min(.6, Math.max(-.5, Math.min(.5, q.vy / 330)) + (q.lean || 0))) * head + (q.roll || 0), gape: q.gape || 0, flare: Math.max(q.flare, q.full * .3, q.fan || 0, .07 + .05 * Math.sin(q.beat * .9)), gill: Math.max(q.flare, q.puff || 0), len: 1 + q.sq * .14, spread: 1 - q.sq * .3, fins: 1 - q.sq * .28 });
+      const pitch = Math.max(-.6, Math.min(.6, Math.max(-.5, Math.min(.5, q.vy / 330)) + (q.lean || 0))), flow = q.twin ? q.twin.sway && Sway.of(q.twin.sway, q.ph, 1) : Sway.of(Sway.step(q, t, dt, this.w / 390, r.yaw(MID, t), Genes.traits(f).tail, this.calm, pitch, x => r.yaw(x, t)), q.ph);   // 물에 끌리는 결 (sway.js)
+      view.draw(f, { d, flow, scale: s, x: q.x - this.cam[0] + mid * head * .55, y: q.y - this.cam[1], near: q.near, stage, now: t, time: q.beat + q.ph, tilt: pitch * head + (q.roll || 0), gape: q.gape || 0, flare: Math.max(q.flare, q.full * .3, q.fan || 0, .07 + .05 * Math.sin(q.beat * .9)), gill: Math.max(q.flare, q.puff || 0), len: 1 + q.sq * .14, spread: 1 - q.sq * .3, fins: 1 - q.sq * .28 });
     };
     if (this.other) { this.mate = this.mate || new View.Fish(this.mateC); this.mateC.style.opacity = this.other.a == null ? 1 : this.other.a; this.mateC.style.filter = this.other.shadow ? 'brightness(.25) blur(2px)' : ''; const o = this.other; this.mate.ready().steer(o.front ? 0 : o.face, t); paintFish(this.mate, o.f, o, 3); }
     else if (this.mate && this.mateC.style.opacity !== '0') { this.mateC.style.opacity = '0'; this.mate.clear(); }
