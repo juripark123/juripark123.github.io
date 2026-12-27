@@ -170,7 +170,7 @@ const Easy = (() => {
     if (Parade.on()) return go('lantern', '축제 등불 줄 걸기', `다음 목표 · 새해 축제까지 ${Parade.left()}일`, Parade.count(), Parade.all(), Parade.open);
     return s.act < 4 ? null : w ? go(w.ic || 'star', w.name, '올해의 소원', w.at(), w.n, WISHGO[w.id] || (() => Book.open())) : Core.openWishes().length ? go('star', '새 소원 고르기', '다음 목표', 0, 0, Festival.wish) : null;
   }
-  const WISHGO = { rare: () => World.toStand(), show: () => Show.open(), strain: () => Home.breedOpen(), strain3: () => Home.breedOpen(), aqua: () => Across.open(), life: () => Trip.start() };
+  const WISHGO = { rare: () => World.toStand(), show: () => Show.open(), strain: () => Home.breedOpen(), strain3: () => Home.breedOpen(), aqua: () => Across.open(), life: () => Trip.start(), marsh: () => Marsh.open() };
   function lanterns() {
     const s = S(), box = el('div', { class: 'lamps' }); let at = s.lanterns.findIndex((x, i) => !x && Core.opens(i)); if (at < 0) at = Core.season(); if (Core.lampNow() >= 0) at = Core.lampNow(); let q = Core.season();
     const next = nextGoal(), draw = () => {

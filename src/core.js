@@ -434,10 +434,11 @@ const Core = (() => {
     { id: 'life', ic: 'study', name: '물속 생물 모두 만나기', at: () => Object.keys(S.critters || {}).length, n: 12 },
     { id: 'card2', after: 'card', ic: 'book', name: '품종 카드 30장 모으기', at: () => Object.keys(S.cards).length, n: 30 },
     { id: 'stamp2', after: 'stamp', ic: 'dna', name: '형질 도장 100개 찍기', at: () => stampCount(), n: 100 },
-    { id: 'strain3', after: 'strain', ic: 'breed', name: '내 품종 세 가지 완성하기', at: () => ((S.strain || {}).done || []).length, n: 3 }];
+    { id: 'strain3', after: 'strain', ic: 'breed', name: '내 품종 세 가지 완성하기', at: () => ((S.strain || {}).done || []).length, n: 3 },
+    { id: 'marsh', from: 3, ic: 'plant', name: '옛 연못 손님 열둘 찍기', at: () => Object.keys((S.marsh || {}).pic || {}).filter(k => !/^x/.test(k)).length, n: 12 }];
   // 아직 이루지 못한 소원만 고를 수 있다. 하나를 이루면 그 자리에서 다음 소원을 고른다
   const wishOf = () => WISHES.find(w => w.id === S.wish), wishOn = () => { const w = wishOf(); return w && !S.wishDone.includes(w.id + year()) ? w : null; };
-  const openWishes = () => WISHES.filter(w => w.at() < w.n && !(w.after && (x => x.at() < x.n)(WISHES.find(x => x.id === w.after))));
+  const openWishes = () => WISHES.filter(w => w.at() < w.n && !(w.from > year()) && !(w.after && (x => x.at() < x.n)(WISHES.find(x => x.id === w.after))));
   const opens = i => S.day > i * 14;                              // 등불은 제 계절이 와야 켜진다
   // 지금 켤 수 있는 등불(제 계절 것이 먼저, 없으면 못 켠 옛 등불). 없으면 -1
   const lampNow = () => { if (!S || S.act < 2 || S.mode !== 'story') return -1; const L = [0, 1, 2, 3].filter(i => !S.lanterns[i] && opens(i)); return L.includes(season()) ? season() : L.length ? L[0] : -1; };
