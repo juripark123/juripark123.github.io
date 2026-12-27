@@ -6,7 +6,7 @@ const Trip = (() => {
   const get = (id, n = 1) => { T.got[id] = (T.got[id] || 0) + n; };
   function meet(where) { const L = FIELD.critters.filter(c => c.where === where && !S().critters[c.id]), c = L.length ? pick(L) : null; if (!c || Math.random() < .25) return null; S().critters[c.id] = S().day; T.life.push(c); return c; }
   function start() {
-    const s = S(); Land.choose(land => { const take = f => { const fresh = land === 'lake' && !s.lake; if (fresh && !f) return toast('호수의 길은 베타가 찾아 줘요', 3000); if (fresh && !Land.gate(f)) return; Scenes.load(View.style, Scenic.LIST[land].art).catch(() => {}); T = { land, f, n: 0, max: 3, cost: 1, got: {}, water: 0, life: [], wild: null, jar: 0, plan: null, seenWild: 0, girl: 0 }; Sound.go(); fresh ? Land.opened(path) : path(); }; who(land, take); });
+    const s = S(); Land.choose(land => { const take = f => { const fresh = land === 'lake' && !s.lake; if (fresh && !f) return toast('호수의 길은 베타가 찾아 줘요', 3000); if (fresh && !Land.gate(f)) return; Scenes.load(View.style, Scenic.LIST[land].art).catch(() => {}); Sea.load(); T = { land, f, n: 0, max: 3, cost: 1, got: {}, water: 0, life: [], wild: null, jar: 0, plan: null, seenWild: 0, girl: 0 }; Sound.go(); fresh ? Land.opened(path) : path(); }; who(land, take); });
   }
   // 누구와 갈까. 이곳에서 잘하는 아이가 앞에 오고, 쉬는 아이와 아픈 아이는 까닭과 함께 뒤에 온다. 모두 쉬는 날에는 혼자 걸을 수 있다
   function who(land, take) {
@@ -60,7 +60,7 @@ const Trip = (() => {
 const Swim = (() => {
   const S = () => Core.S, pick = a => a[Math.random() * a.length | 0];
   function open(f, kx, ky, paint, zoom = .44, roof = 0) {
-    World.leave(); World.stageFull(); $('#stage').style.visibility = ''; window.place = 'swim'; stage.items = []; stage.shade = ''; stage.zoom = zoom; stage.rest = null; stage.wander = false; stage.home = null; stage.hungry = 0; stage.foods = []; stage.other = null; stage.goal = null; stage.flaring = 0; stage.air = 0; stage.floor = 0; stage.on = {}; stage.put(f); stage.stageOf = 3; stage.world(kx, ky, paint, roof); Sound.ambient('water');
+    Sea.end(); World.leave(); World.stageFull(); $('#stage').style.visibility = ''; window.place = 'swim'; stage.items = []; stage.shade = ''; stage.zoom = zoom; stage.rest = null; stage.wander = false; stage.home = null; stage.hungry = 0; stage.foods = []; stage.other = null; stage.goal = null; stage.flaring = 0; stage.air = 0; stage.floor = 0; stage.on = {}; stage.put(f); stage.stageOf = 3; stage.world(kx, ky, paint, roof); Sound.ambient('water');
   }
   function start(T, done) {
     const f = T.f, s = S(), sk = Core.skills(); open(f, 3.2, 1.55, Land.water(T.land), .44, 130); stage.boost = .95 + .08 * Able.get(f, 'speed'); Sound.land(T.land, 1); stage.me.x = stage.W * .3; stage.me.y = stage.H * .4; stage.cam = [stage.me.x - stage.w / 2, stage.H * .15]; const W = stage.W, H = stage.H, k = stage.w / 390, surf = H * .1; stage.air = sk.jump; stage.floor = sk.dive ? H * .9 : H * .74;
@@ -71,7 +71,7 @@ const Swim = (() => {
       const kind = pick(sk.jump ? ['flea', 'larva', 'shrimp', 'fly'] : ['flea', 'larva', 'shrimp']), x = 60 + Math.random() * (W - 120), y = H * (.18 + Math.random() * .4), dir = x < W / 2 ? 1 : -1; if (kind === 'fly' || kind === 'shrimp') return put(kind, x, kind === 'fly' ? H * .045 : stage.floor - 10);
       for (let i = 0; i < 5; i++) put(kind, x + dir * i * 30 * k, y + Math.sin(i * .9) * 26 * k); }; while (stage.foods.length < 24) add();
     let bigAt = !T.big && T.n && Math.random() < .55 ? 7 + Math.random() * 5 : 0;
-    const stop = () => { if (ended) return; ended = true; stage.on = {}; stage.fly = 0; stage.brisk = 0; stage.boost = 1; Lurk.end(); stage.other = null; stage.floor = 0; stage.air = 0; done(); };
+    const stop = () => { if (ended) return; ended = true; stage.on = {}; Sea.end(); stage.fly = 0; stage.brisk = 0; stage.boost = 1; Lurk.end(); stage.other = null; stage.floor = 0; stage.air = 0; done(); };
     const num = el('b', { style: 'white-space:nowrap' }, `0/${ALL}`), bar = Easy.gauge('feed', '먹이를 다 채우면 다른 베타가 다가와요', 'breed'), msg = el('div', { class: 'swimsay' }), say = t => { if (msg.textContent !== t) msg.textContent = t; }, act = el('div', { class: 'tray', style: 'bottom:calc(30px + env(safe-area-inset-bottom))' });
     $('#ui').replaceChildren(el('div', { class: 'top' }, el('div', { class: 'chip', role: 'img', 'aria-label': '찾은 반짝임' }, pict('star'), num), el('div', { class: 'chip' }, bar.box), el('button', { class: 'chip', style: 'margin-left:auto', onclick: stop }, '물 밖으로')), msg, act); { const bar = $('#ui .top'), low = Math.max(...[...bar.children].map(e => e.getBoundingClientRect().bottom)) - stage.box.getBoundingClientRect().top; stage.head = Math.max(0, Math.min(130, low + 26 * k - H * (sk.jump ? .045 : .1))); bar.style.pointerEvents = 'none'; bar.lastChild.style.pointerEvents = 'auto'; }   /* 맨 위 먹이가 표시 아래로 내려온다. 표시 위를 끌어도 베타가 따라온다 */ if (!S().tips.dive) { S().tips.dive = 1; Play.hand('drag', '끌어서 반짝임을 찾아요'); } else if (S().tips.dive < 3) { S().tips.dive++; say('먹이를 먹으면 다른 베타가 와요'); sayFor = 5; } stage.brisk = 1;
     const pop = (x, y, s, id) => pops.push({ x, y, s, t: 1.3, im: id ? World.pic(id, 44, 'item') : null });
@@ -80,7 +80,7 @@ const Swim = (() => {
       if (c) { Sound.good(); pop(h.x, h.y, c.name); } else { const it = h.deep ? pick(['marble', 'relic', 'shell', 'stone']) : pick(['weed', 'shell', 'almond', pick(Trip.FIND[f.temper])]); T.got[it] = (T.got[it] || 0) + 1; pop(h.x, h.y, '+1', it); }
       if (found === ALL) { S().coin += 20; Core.love(f, 1); Core.save(); Sound.big(); toast('모두 찾았어요! 20코인을 받았어요'); }
     }
-    const low = ['falls', 'nipa', 'lotus', 'ruins'].includes(T.land), back = g => Wander.back(g, T, hides, found, H, W, k);   // 연잎, 기둥, 물줄기는 먹이 뒤에 그린다
+    const low = ['falls', 'nipa', 'lotus', 'ruins'].includes(T.land), back = g => Wander.back(g, T, hides, found, H, W, k);   // 물살은 먹이 뒤에 그린다
     stage.on = { hides, under: g => { if (low) back(g); }, eat: () => { if (met < max && !stage.other && !Lurk.on) { meal++; bar.set(meal / FULL); if (meal >= FULL) { meal = 0; met++; encounter(T, met); } } },
       tick: dt => {
         if (ended) return; if (bigAt && !stage.other && (bigAt -= dt) <= 0) { bigAt = 0; T.big = 1; Lurk.start(T, say); } Lurk.tick(dt); if (stage.foods.length < 22) add(); const m = stage.me, o = stage.mouth(); if (stage.goal) Play.pull(dt, 42 * k, 220 * k); if (!stage.other && !Lurk.on) Wander.push(T, dt, H, W, k);
@@ -96,7 +96,7 @@ const Swim = (() => {
         g.save(); g.textAlign = 'center'; g.font = `700 ${19 * k}px sans-serif`; for (const q of pops) { q.t -= dt; q.y -= dt * 44 * k; g.globalAlpha = Math.max(0, Math.min(1, q.t * 2)); if (q.im) g.drawImage(q.im, q.x - 40 * k, q.y - 26 * k, 40 * k, 40 * k); g.lineWidth = 4; g.strokeStyle = 'rgba(28,58,68,.85)'; g.fillStyle = '#fff'; g.strokeText(q.s, q.x + (q.im ? 16 * k : 0), q.y); g.fillText(q.s, q.x + (q.im ? 16 * k : 0), q.y); } g.restore(); pops = pops.filter(q => q.t > 0);
       } };
   }
-  function twinkle(g, x, y, t, k) { const a = .45 + .4 * Math.sin(t * 2.4), r = (7 + 3 * Math.sin(t * 3)) * k; g.save(); g.translate(x, y); g.globalAlpha = a; g.fillStyle = '#fff3b8'; g.strokeStyle = '#a8791c'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i % 2 ? r * .3 : r, b = i * Math.PI / 4; g.lineTo(Math.cos(b) * q, Math.sin(b) * q); } g.closePath(); g.fill(); g.stroke(); g.restore(); }
+  function twinkle(g, x, y, t, k) { const a = .74 + .26 * Math.sin(t * 2.4), r = (7 + 3 * Math.sin(t * 3)) * k; g.save(); g.translate(x, y); g.globalAlpha = a; g.fillStyle = '#fff3b8'; g.strokeStyle = '#a8791c'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i % 2 ? r * .3 : r, b = i * Math.PI / 4; g.lineTo(Math.cos(b) * q, Math.sin(b) * q); } g.closePath(); g.fill(); g.stroke(); g.restore(); }
   // 다른 베타가 그림자로 나타났다가 모습을 드러낸다
   function encounter(T, n) {
     const f = T.f, s = S(), opp = f.sex === 'm' ? 'f' : 'm', must = s.noMate >= 2 && !T.girl, sex = must || Math.random() < .55 ? opp : f.sex, fancy = Math.random() < .22, o = Land.wild(T.land, sex, fancy); if (sex === opp) T.girl = 1; const m = stage.me, side = m.x < stage.W / 2 ? 1 : -1;
@@ -147,6 +147,6 @@ const Lurk = (() => {
   function grass(g, c, a) {
     const k = B.k, P = px(); g.save(); g.globalAlpha = a; const foot = stage.H + 10; g.translate(c.x, foot); { const h = foot - c.y + 88 * k; g.save(); g.transform(1, 0, Math.sin(stage.t * 1.3 + c.s) * .05, 1, 0, 0); const art = Pics.fit(g, 'kelp', 0, -h / 2, 138 * k, h); g.restore(); if (art) return g.restore(); } for (let i = 0; i < 9; i++) { const x = (i - 4) * 10.5 * k, h = foot - c.y + (62 + 30 * Math.sin(i * 2.1 + c.s)) * k, s = Math.sin(stage.t * 1.3 + i * .7 + c.s) * 10 * k + (i - 4) * 3 * k; g.fillStyle = P ? ['#3f7d5a', '#5a9c62', '#2f6650'][i % 3] : ['rgba(84,142,96,.86)', 'rgba(116,168,104,.86)', 'rgba(62,118,88,.86)'][i % 3]; g.strokeStyle = P ? '#1f3f38' : 'rgba(40,78,58,.55)'; g.lineWidth = P ? 2.5 : 1; g.beginPath(); g.moveTo(x - 5 * k, 0); g.bezierCurveTo(x - 7 * k - s, -h * .35, x - 7 * k + s * .8, -h * .75, x + s, -h); g.bezierCurveTo(x + 7 * k + s * .8, -h * .75, x + 7 * k - s, -h * .35, x + 5 * k, 0); g.closePath(); g.fill(); g.stroke(); } g.restore();
   }
-  function draw(g) { if (!B) return; const a = B.ph === 'go' ? Math.max(0, 1 - B.t) : B.a; if (B.ph === 'pass') fish(g); for (const c of B.grass) { if (B.ph === 'warn' && !B.safe) { g.save(); g.globalAlpha = .3 + .2 * Math.sin(stage.t * 5); g.fillStyle = '#fff0b0'; g.beginPath(); g.ellipse(c.x, c.y + 8 * B.k, 60 * B.k, 88 * B.k, 0, 0, 7); g.fill(); g.restore(); } grass(g, c, a * (B.safe ? .8 : .95)); } }
+  function draw(g) { if (!B) return; const a = B.ph === 'go' ? Math.max(0, 1 - B.t) : B.a; if (B.ph === 'pass') fish(g); for (const c of B.grass) { if (B.ph === 'warn' && !B.safe) { g.save(); g.globalAlpha = .3 + .2 * Math.sin(stage.t * 5); g.translate(c.x, c.y + 8 * B.k); g.scale(1, 1.45); const q = g.createRadialGradient(0, 0, 0, 0, 0, 74 * B.k); q.addColorStop(0, '#fff0b0'); q.addColorStop(.5, 'rgba(255,240,176,.75)'); q.addColorStop(1, 'rgba(255,240,176,0)'); g.fillStyle = q; g.fillRect(-80 * B.k, -80 * B.k, 160 * B.k, 160 * B.k); g.restore(); } grass(g, c, a * (B.safe ? .8 : .95)); } }
   return { start, tick, draw, end: () => { B = null; }, get on() { return !!B; }, get B() { return B; } };
 })();

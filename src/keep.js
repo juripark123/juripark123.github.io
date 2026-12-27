@@ -33,10 +33,12 @@ const Keep = (() => {
   const COMMON = { cb: ['red', 'black', 'orange', 'yellow', 'white', 'blue', 'brown', 'violet'], cf: ['red', 'blue', 'yellow', 'white', 'black', 'orange', 'violet'] }, id = w => list(w).map(x => x.k + x.v).join('+'), mix = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const TAILS = () => Genes.LOCI.tail.a.filter(x => x[2] >= .06 && x[0] !== 'hmpk').map(x => ({ k: 'tail', v: x[0] }));
   // 물은 것을 적어 둔다. 며칠 동안 같은 것, 같은 빛깔을 다시 묻지 않으려고
-  const ASKED = 18, note = w => { const d = D(); d.asked = [...(d.asked || []), ...list(w).map(x => x.k + ':' + x.v)].slice(-ASKED); };
+  const ASKED = 18, note = w => { const d = D(); d.asked = [...(d.asked || []), ...list(w).map(x => x.k + ':' + x.v)].slice(-ASKED); const t = S().today; t.asked = [...(t.asked || []), ...list(w).map(x => x.k + ':' + x.v)]; };
+  // 오늘 이미 나온 모습인가. 같은 빛깔은 몸이든 지느러미든 느낌이든 같은 것으로 친다. 하루에 두 번 묻지 않는다
+  const again = w => { const T = S().today.asked || []; return list(w).filter(x => T.some(q => { const [k, v] = q.split(':'); return v === String(x.v) && (k === x.k || hue(k) && hue(x.k)); })).length * 20 + list(w).filter(x => T.some(q => q.split(':')[0] === x.k)).length * 1.2; };
   // 얼마나 최근에 물었나. 0이면 새것. 자리만 다른 같은 빛깔은 절반, 같은 갈래(꼬리만 되풀이)는 조금
   const stale = (w, A) => { const n = A.length, at = t => { for (let i = n - 1; i >= 0; i--) if (t(...A[i].split(':'))) return Math.max(0, 1 - (n - 1 - i) / ASKED); return 0; };
-    const L = list(w).map(x => Math.max(at((k, v) => k === x.k && v === String(x.v)) * 8, hue(x.k) ? at((k, v) => hue(k) && v === x.v) * (x.k === 'mood' ? 8 : 5) : 0) + A.slice(-4).filter(q => q.split(':')[0] === x.k).length * .6); return L.reduce((a, b) => a + b, 0) / L.length; };
+    const L = list(w).map(x => Math.max(at((k, v) => k === x.k && v === String(x.v)) * 8, hue(x.k) ? at((k, v) => hue(k) && v === x.v) * (x.k === 'mood' ? 8 : 5) : 0) + A.slice(-4).filter(q => q.split(':')[0] === x.k).length * .6); return L.reduce((a, b) => a + b, 0) / L.length + again(w); };
   // must: 진열대에 꼭 있는 모습. A: 지금까지 물은 것. lv: 가게 단계(0 하나만, 1 둘을 함께, 2부터 느낌으로도)
   function wish(L, must, A = D().asked || [], lv = level()) {
     const soft = w => lv >= 2 && Math.random() < .6 ? (x => plain(L, x) ? x : w)({ k: 'mood', v: w.v, n: Math.random() * 2 | 0 }) : w, seen = L.flatMap(traits), count = w => L.filter(f => match(f, w)).length, some = w => L.filter(f => hits(f, w) === 1).length;
@@ -46,7 +48,7 @@ const Keep = (() => {
     const one = choose(must ? single : [...['cb', 'cf'].flatMap(k => COMMON[k].map(v => ({ k, v }))), ...TAILS().map(w => ({ ...w, far: 1 })), { k: 'dbl', v: '2', far: 1 }, { k: 'ear', v: 'd', far: 1 }, { k: 'mb', v: 'many' }, { k: 'mb', v: 'one' }].filter(w => plain(L, w) && !count(w)), w => (must ? (count(w) - 1) * .8 : 0) + (w.far ? 1.5 : 0) + (SHAPE[w.k] && SHAPE[w.k].of ? 1 : 0));
     if (lv >= 1 && Math.random() < .3 + lv * .15 || !one || one[0] > 4) {   // 둘을 함께. 하나만 맞는 아이가 섞여 있을수록 좋다
       const B = [...single, ...['f', 'm'].map(v => ({ k: 'sex', v }))], P = []; for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) if (where(B[i]) !== where(B[j])) { const w = { ...B[i], and: B[j] }, n = count(w); if (must ? n === 1 : n === 0) P.push(w); }
-      const two = choose(P, w => -some(w) * .8); if (two && (!one || one[0] <= 4 || two[0] < one[0])) { const w = two[1], m = hue(w.k) && !hue(w.and.k) && where(w.and) === w.and.k ? { ...soft(w), and: w.and } : w; return (must ? count(m) === 1 : count(m) === 0) ? m : w; }
+      const two = choose(P, w => -some(w) * .8); if (two && (!one || one[0] <= 4 && two[0] < 12 || two[0] < one[0])) { const w = two[1], m = hue(w.k) && !hue(w.and.k) && where(w.and) === w.and.k ? { ...soft(w), and: w.and } : w; return (must ? count(m) === 1 : count(m) === 0) ? m : w; }
     }
     if (one) { const { far, ...w } = one[1]; return hue(w.k) ? safe(soft(w), w) : w; }
     const any = pick(seen); return any ? { ...any, open: 1 } : { k: 'tail', v: 'half' };   // 모두 애매하면 처음부터 빛깔 점을 보여 준다
@@ -62,8 +64,8 @@ const Keep = (() => {
   const line = (id, t) => World.portrait(id, t);
   async function open() {
     const s = S(), d = D(); if (!can()) return toast('오늘은 이미 손님을 맞았어요. 내일 또 와요'); if (!shown().length) return toast('진열대에 베타를 한 마리 놓으면 손님이 찾아와요', 3400);
-    s.today.shop = 1; d.open++; const crew = [...WHO].sort(() => Math.random() - .5).slice(0, 2).concat(DEALER), sure = Math.random() * 3 | 0; let coin = 0, ok = 0, sold = [], old = level(); Core.save();
-    for (let i = 0; i < crew.length; i++) { const L = shown(); if (!L.length) break; const w = ask(L, i === sure); const r = await serve(crew[i], w, i); if (!r) break; coin += r.coin; ok += r.ok; if (r.sold) sold.push(r.sold); }
+    s.today.shop = 1; d.open++; const crew = [...WHO].sort(() => Math.random() - .5).slice(0, 2).concat(DEALER), sure = Math.random() * 3 | 0; let coin = 0, ok = 0, sold = [], old = level(), had = false; Core.save();
+    for (let i = 0; i < crew.length; i++) { const L = shown(); if (!L.length) break; const w = ask(L, i >= sure && !had); had = had || L.some(f => match(f, w)); const r = await serve(crew[i], w, i); if (!r) break; coin += r.coin; ok += r.ok; if (r.sold) sold.push(r.sold); }
     Core.save(); const now = level(); if (now > old) { s.vital += 8; coin += now * 60; s.coin += now * 60; Core.save(); Sound.big(); }
     if (window.stage && !document.hidden) Sound.coin(); const p = sheet(now > old ? `${josa(RANK[now], '이', '가')} 됐어요` : '오늘 장사 끝', [now > old ? World.picScene('village', Math.max(0, Scenes.SPOTS.village.stand[0] - .16)) : null, el('div', { class: 'row haul', role: 'img', 'aria-label': `손님 ${crew.length}명 가운데 ${ok}명이 웃으며 돌아갔어요. ${coin}코인` }, crew.map((_, i) => el('i', { class: 'h' + (i < ok ? ' on' : '') }, icon('heart'))), el('b', {}, `${coin}코인`)), sold.length ? el('p', {}, `${sold.join(', ')}, 좋은 집으로 갔어요. 며칠 뒤 편지가 올 거예요.`) : null, now > old ? el('div', { class: 'note' }, ['', '이제 손님들이 구경값을 더 내요.', '이제 잡화점 동생이 아침마다 가게를 봐 줘요. 진열대에 베타가 있으면 구경값을 모아 둬요.', '이제 손님들이 흥정할 때 훨씬 너그러워져요.'][now]) : STEP[now + 1] ? el('div', { class: 'row' }, pict('star'), el('div', { class: 'grow' }, meter(d.ok, STEP[now + 1])), el('b', {}, `${d.ok}/${STEP[now + 1]}`)) : null], { foot: [btn('가게 닫기', () => p.close(), 'wide')], onclose: () => Home.spend(1) });
   }
