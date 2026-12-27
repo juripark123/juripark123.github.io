@@ -47,6 +47,11 @@
 .deco-end .two{width:100%}
 @media(max-height:620px){.deco-mood{min-height:20px}.deco-list{min-height:92px;padding-top:6px}.deco-item{height:84px;padding-bottom:5px}.deco-item>canvas{width:50px!important;height:50px!important}.deco-tabs button{min-height:40px}}
 @media(max-width:350px){.deco-top .chip{padding:5px 8px;font-size:13px}.deco-tabs button{font-size:14px;padding:0 2px}}
+/* 겹친 장식 고르기. 말 줄 높이는 그대로 두고 위아래로만 조금 넘친다 */
+.deco-pile{display:flex;align-items:center;gap:7px;min-width:0;margin:-18px 0 -4px}.deco-pile>small{flex:none;font-size:13px}
+.deco-pile>span{display:flex;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none;position:relative}.deco-pile>span::-webkit-scrollbar{display:none}
+.deco-pile button{flex:none;width:46px;height:42px;padding:2px;display:grid;place-items:center;border-radius:11px;background:var(--paper2);box-shadow:inset 0 0 0 1px var(--line)}.px .deco-pile button{border-radius:0}
+.deco-pile button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--coral)}
 /* 베타가 이 장식에서 하는 놀이 */
 .deco-mark{position:absolute;right:1px;bottom:27px;width:30px;height:23px;padding:2px 3px;border-radius:13px;background:var(--paper);box-shadow:0 1px 3px rgba(30,60,60,.3)}
 .px .deco-mark{border-radius:0;box-shadow:0 0 0 2px var(--ink)}

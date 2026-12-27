@@ -55,6 +55,7 @@ const Hero = (() => {
   const SWAY = { bob: 1.6, short: .6, curl: 1, tail: 2.6, braid: 2.6, long: 2.6, part: .6, block: .8, crew: 0 };
   const TW = 640, TH = 1256, TALL = 632, GROUND = 706, CX = 275, D = Math.PI / 180, TAU = Math.PI * 2;
   const sin = Math.sin, cos = Math.cos, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const HEAD = 0.82;   // 머리 크기. 턱을 기준으로 얼굴, 머리 모양, 모자를 함께 줄인다
   const VIEW = { x: -90, y: -70, w: 800, h: 800 };                  // 그리는 창(그림 단위). 뜰채와 뛰는 높이까지 들어간다
 
   // ---------- 옷 갈아입기 ----------
@@ -117,7 +118,7 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
   }
   function sheet(style, look, body) {
     if (look.wear && !(wearing(look) >= 0 && cloth[style]?.im)) { if (wearing(look) >= 0) wardrobe(style).catch(() => {}); look = { ...look }; delete look.wear; }   // 옷 그림이 아직 안 왔으면 원래 옷으로 먼저 보인다
-    const k = (body ? 'body' : '') + style + JSON.stringify(look); if (sheets.has(k)) return sheets.get(k); const im = pics[style] && pics[style].im, own = body && bodies[style]; if (!im) { load(style).catch(() => {}); return null; } if (body && !(own && own.n > 1)) return null;
+    const k = (body ? 'body' : '') + style + JSON.stringify(look); if (sheets.has(k)) { const t = sheets.get(k); sheets.delete(k); sheets.set(k, t); return t; } const im = pics[style] && pics[style].im, own = body && bodies[style]; if (!im) { load(style).catch(() => {}); return null; } if (body && !(own && own.n > 1)) return null;
     if (sheets.size > 8) { const [o, t] = sheets.entries().next().value; gl.deleteTexture(t); sheets.delete(o); }
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, own ? dyeBody(own, look, style === 'px' && TONE, style) : dye(im, look, style)); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, style === 'px' ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, style === 'px' ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR); sheets.set(k, t); return t;
@@ -231,13 +232,14 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
     const out = p => [CX + (p[0] - CX) * s + q.dx * s, p[1]], bulge = (x, R) => { const u = clamp((x - CX) / R, -1, 1); return 1 - u * u; }, lean = q.lean * D * (1 - a * .8), waist = [CX, 446];
     // 몸통: 앞으로 숙이고, 숨을 쉬고, 정면으로 돌 때 가운데가 옮겨 온다
     const chest = (x, y) => { const k = clamp((446 - y) / 180, -.1, 1); x -= 21 * ya * bulge(x, 84); y -= br * 3.4 * k; x += br * (x - CX) * .012 * k; const b = lean * ease((470 - y) / 90 * .9); const p = spin(x, y, waist[0], waist[1], b), m = ease((476 - y) / 230); return [p[0] + q.ux * m, p[1] + q.dy + q.uy * m]; };
-    const neckAt = chest(290, 246), hr = lean * .45 + (q.head + q.tilt) * D * (1 - ha), hd = hs / s, H = (x, y, z = 1) => { let u = clamp((x - 275) / 84, -1, 1); const g = (y - 185) / 60; x -= z * 30 * (ha - q.gaze * .0) * (1 - u * u); y += q.gaze * 3 * z * (1 - u * u); const p = spin(x, y, 284, 240, hr); let X = p[0] - 284, Y = p[1] - 240; X += 9 * ha; return [neckAt[0] - 6 * (1 - a) + (CX - neckAt[0]) * a + X * hd, neckAt[1] - 6 + Y]; };
+    const neckAt = chest(290, 246), hr = lean * .45 + (q.head + q.tilt) * D * (1 - ha), hd = hs / s, H = (x, y, z = 1) => { let u = clamp((x - 275) / 84, -1, 1); const g = (y - 185) / 60; x -= z * 30 * (ha - q.gaze * .0) * (1 - u * u); y += q.gaze * 3 * z * (1 - u * u); const p = spin(x, y, 284, 240, hr); let X = p[0] - 284, Y = p[1] - 240; X *= HEAD; Y *= HEAD; X += 9 * ha; return [neckAt[0] - 6 * (1 - a) + (CX - neckAt[0]) * a + X * hd, neckAt[1] - 6 + Y]; };
     const leaf = (x, y) => { const p = H(x, y + (x - 275) * .24 * ha, .35); return [p[0], p[1] + q.sway * .5]; }, under = (x, y) => { if (!off.includes('hat') && y < 160) { const c = ease((160 - y) / 50); x = 275 + (x - 275) * (1 - .22 * c); y += 20 * c; } return [x, y]; }, lock = (x, y) => { const y0 = y; [x, y] = under(x, y); const p = wig(look) === 'crew' ? H(x, y) : H(x, y, .55), k = clamp((y0 - 175) / 70, 0, 1); return [p[0] - q.sway * k * k * SWAY[wig(look)] * hd, p[1]]; };
     const put = (n, c, f, l, cut) => { use(0); mesh(n, c, (x, y) => out(f(x, y)), l, cut); };
     const S = BODY[h.style].size, piece = (n, c, f, l = 1, ok) => { use(1); const r = BODY[h.style][n], nx = Math.max(1, Math.round(r[6] / c)), ny = Math.max(1, Math.round(r[7] / c)), b = nv, at = (i, j) => [r[4] + r[6] * i / nx, r[5] + r[7] * j / ny]; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const p = out(f(...at(i, j))), o = nv++ * 5; V[o] = p[0]; V[o + 1] = p[1]; V[o + 2] = (r[0] + r[2] * i / nx) * TW / S[0]; V[o + 3] = (r[1] + r[3] * j / ny) * TH / S[1]; V[o + 4] = l; } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (ok && ok(...at(i + .5, j + .5)) < .5) continue; const p = b + j * (nx + 1) + i, q = p + nx + 1; I[ni++] = p; I[ni++] = p + 1; I[ni++] = q; I[ni++] = p + 1; I[ni++] = q + 1; I[ni++] = q; } };
     function head() {
-      put(boy(look) && ART.bareB ? 'bareB' : 'bare', 12, (x, y) => H(...under(x, y))); const blink = h.blink, glad = h.glad;
-      if (glad > .5) put('glad', 12, H); else if (blink > .75) put('shut', 12, H); else for (const n of h.style === 'px' ? ['eye0', 'eye1'] : boy(look) && ART.b0 ? ['b0', 'b1'] : ['e0', 'e1']) put(n, 10, (x, y) => { const k = 1 - blink * .75; return H(x + q.gaze * 2, 187 + (y - 187) * k); });
+      const keep = (v, c, R) => { const d = v - c; return c + d * mix(1 / HEAD, 1, ease(Math.abs(d) / R)); }, lip = (x, y) => h.style === 'px' && Math.abs(x - 302) < 34 && Math.abs(y - 220) < 16 ? [keep(x, 302, 34), keep(y, 220, 16)] : [x, y];
+      put(boy(look) && ART.bareB ? 'bareB' : 'bare', h.style === 'px' ? 4 : 12, (x, y) => H(...lip(...under(x, y)))); const blink = h.blink, glad = h.glad;
+      if (glad > .5) put('glad', 12, H); else if (blink > .75) put('shut', 12, H); else for (const n of h.style === 'px' ? ['eye0', 'eye1'] : boy(look) && ART.b0 ? ['b0', 'b1'] : ['e0', 'e1']) put(n, 10, (x, y) => { const k = 1 - blink * .75, e = h.style === 'px' ? 1 / HEAD : 1, c = ART[n][4] + ART[n][2] / 2; return H(c + (x - c) * e + q.gaze * 2, 187 + (y - 187) * k * e); });
       if (glad > .5) put('mouth', 12, H);
       if (wig(look)) put(wig(look), 12, lock); if (!off.includes('hat')) put('hat', 18, leaf);
     }

@@ -1,6 +1,6 @@
 // 텃세 겨루기: 초록 논의 물속에서 그곳에 사는 야생 수컷이 길을 막는다. 몸은 닿지 않고 지느러미와 아가미로 물결을 밀어낸다. 져도 다치거나 잃지 않는다
 // 논문에서 읽은 것: 정면으로 아가미를 펴고(밀기), 옆모습을 보이고(버티기), 아가미를 펴는 동안은 숨이 차서 물 위 공기로 숨을 채운다. 밀리는 물결 선은 게임의 표현이다
-// S.turf = { day: 마지막으로 만난 날, n: 겨룬 수, w: 이긴 수 }. 없으면 아직 만난 적이 없다
+// S.turf = { day: 마지막으로 만난 날, n: 겨룬 수, w: 이긴 수, got: 받은 기념 장식 }. 없으면 아직 만난 적이 없다
 const Turf = (() => {
   const S = () => Core.S, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), LAND = 'field', T = 40, NAME = { push: '밀기', hold: '버티기', up: '숨쉬기' };
   // ---------- 규칙. 화면을 모른다 ----------
@@ -27,6 +27,17 @@ const Turf = (() => {
   }
   const won = q => q.line > .52, best = d => ({ push: 'hold', hold: 'up', up: 'push' })[d];
 
+  // ---------- 기념 장식. 여기서 이긴 수로만 얻는다. 그림은 art/flow/{wc,px}-turf.webp (합치기/텃세겨루기/bake.py) ----------
+  const PRIZE = [[1, 'strawman', 'tfstraw'], [5, 'paddylord', 'tfstone']], after = d => PRIZE.find(x => !(d.got || []).includes(x[1])) || null, prize = d => { const x = after(d); return x && d.w >= x[0] ? x : null; };   // 장식이 없던 첫 판에서 이미 이긴 저장은 다음에 이길 때 받는다
+  const PLACE = /*PLACE*/{"wc": {"tfstraw": [0, 0, 314, 400, 41], "tfstone": [316, 0, 293, 400, 41]}, "px": {"tfstraw": [0, 0, 88, 112, 41], "tfstone": [90, 0, 82, 112, 41]}}/*PLACE*/;
+  if (typeof DECOR !== 'undefined' && typeof Scenes !== 'undefined') {
+    for (const st in PLACE) Object.assign(THINGS[st], PLACE[st]);
+    DECOR.push({ id: 'strawman', name: '꼬마 허수아비', cat: 'deco', size: .36, use: 'around', price: null, craft: null, mood: ['warm'], text: '초록 논에서 처음 이긴 날의 기념이에요.' },
+      { id: 'paddylord', name: '논 주인 석상', cat: 'stone', size: .42, use: 'around', price: null, craft: null, mood: ['cool', 'green'], text: '논 주인을 다섯 번 이긴 아이의 기념이에요.' });
+    const old = Scenes.decor; Scenes.decor = (g, id, size, o = {}) => { const x = PRIZE.find(x => x[1] === id); if (!x) return old(g, id, size, o); if (!Pics.draw(g, x[2], size, { style: o.style || 'wc', foot: 1 })) old(g, 'pebble', size, o); };
+  }
+  const goal = d => { const x = after(d); return x ? el('div', { class: 'turfgoal' }, World.pic(x[1], 46), el('span', {}, el('b', {}, Core.decorOf(x[1]).name), el('small', {}, d.w ? `${Math.max(1, x[0] - d.w)}번 더 이기면` : '처음 이기면'))) : null; };
+
   // ---------- 만나기 ----------
   const due = t => !!(t && t.land === LAND && t.f && t.f.sex === 'm' && !(typeof Health !== 'undefined' && Health.sick(t.f)) && !(typeof Stress !== 'undefined' && Stress.level(t.f) > 1) && (S().turf || {}).day !== S().day && (((S().turf || {}).n || 0) < 3 || Math.random() < .65));
   let live = 0;
@@ -51,14 +62,14 @@ const Turf = (() => {
       ui.replaceChildren(el('div', { class: 'top' }, el('div', { class: 'chip turfair' }, el('b', {}, '숨'), air.box), el('div', { class: 'chip', role: 'img', 'aria-label': '남은 시간' }, clock), quit), say, el('div', { class: 'turfkeys' }, key('hold', { flare: 1, gill: 0 }), el('span', { class: 'turfup' }, '손을 떼면', el('br'), '숨쉬기'), key('push', { flare: 1 }))); 
     }
     ui.replaceChildren(say);
-    const ask = () => { phase = 'ask'; e = 0; o.shadow = false; o.a = 1; talk('이 논에 사는 수컷이 길을 막았어요'); ui.append(el('div', { class: 'tray turfask', style: 'bottom:calc(30px + env(safe-area-inset-bottom))' }, el('button', { class: 'sub', onclick: () => { Sound.tap(); pass(); } }, '비켜 가기'), el('button', { class: 'go', onclick: () => { Sound.tap(); duel(); } }, '겨루기')), el('p', { class: 'turfnote' }, '몸은 닿지 않아요. 져도 다치지 않아요')); };
+    const ask = () => { phase = 'ask'; e = 0; o.shadow = false; o.a = 1; talk('이 논에 사는 수컷이 길을 막았어요'); ui.append(el('div', { class: 'tray turfask', style: 'bottom:calc(30px + env(safe-area-inset-bottom))' }, el('button', { class: 'sub', onclick: () => { Sound.tap(); pass(); } }, '비켜 가기'), el('button', { class: 'go', onclick: () => { Sound.tap(); duel(); } }, '겨루기')), el('div', { class: 'turfnote' }, goal(D), el('p', {}, '몸은 닿지 않아요. 져도 다치지 않아요'))); };
     // ----- 끝 -----
     function finish() {
       if (phase !== 'duel') return; phase = 'end'; e = 0; const ok = won(q); q.ok = ok; ui.replaceChildren(say); held.clear(); talk(ok ? '상대가 지느러미를 접고 물러나요' : `${josa(f.name, '이', '가')} 지느러미를 접고 돌아와요`); ok ? Sound.big() : Sound.no();
-      if (ok) { D.w++; const L = Land.of(trip.land).item; q.item = L[Math.random() * L.length | 0]; trip.got[q.item] = (trip.got[q.item] || 0) + 1; } Core.love(f, 1); if (typeof Stress !== 'undefined') Stress.add(f, 'flare', 4); Core.save();
+      if (ok) { D.w++; const L = Land.of(trip.land).item; q.item = L[Math.random() * L.length | 0]; trip.got[q.item] = (trip.got[q.item] || 0) + 1; const x = prize(D); if (x) { q.gift = x[1]; (D.got = D.got || []).push(x[1]); S().decor[x[1]] = (S().decor[x[1]] || 0) + 1; } } Core.love(f, 1); if (typeof Stress !== 'undefined') Stress.add(f, 'flare', 4); Core.save();
     }
     function result() {
-      phase = 'sheet'; const p = sheet(q.ok ? '물결을 밀어냈어요!' : '이번에는 물러났어요', [el('div', { class: 'tank pop' }, View.picture(q.ok ? f : foe, 330, 190, { flare: 1 })), el('div', { class: 'tiles turfgot' }, q.ok ? Easy.loot(World.pic(q.item, 60, 'item'), Trip.itemName(q.item), '+1') : null, Easy.loot(icon('heart'), '친밀도', '+1', 1)), el('p', { class: 'center muted' }, q.ok ? `이 논에서 ${D.n}번 겨뤄 ${D.w}번 이겼어요` : '상대가 숨 쉬러 올라갈 때가 밀 때예요')], { foot: [btn('계속 헤엄치기', () => p.close(), 'wide')], onclose: leave });
+      phase = 'sheet'; const p = sheet(q.ok ? '물결을 밀어냈어요!' : '이번에는 물러났어요', [el('div', { class: 'tank pop' }, View.picture(q.ok ? f : foe, 330, 190, { flare: 1 })), el('div', { class: 'tiles turfgot' }, q.gift ? Easy.loot(World.pic(q.gift, 60), Core.decorOf(q.gift).name, 'NEW', 2) : null, q.ok ? Easy.loot(World.pic(q.item, 60, 'item'), Trip.itemName(q.item), '+1') : null, Easy.loot(icon('heart'), '친밀도', '+1', 1)), q.gift ? el('p', { class: 'center' }, '어항 꾸미기에서 놓을 수 있어요') : goal(D), el('p', { class: 'center muted' }, q.ok ? `이 논에서 ${D.n}번 겨뤄 ${D.w}번 이겼어요` : '상대가 숨 쉬러 올라갈 때가 밀 때예요')], { foot: [btn('계속 헤엄치기', () => p.close(), 'wide')], onclose: leave });
     }
     // ----- 몸짓. lift는 물 위로 올라간 정도 -----
     const act = (z, p, dt, calm) => { const a = 1 - Math.exp(-dt * 7); z.p = p; z.lift += ((p === 'up' ? 1 : 0) - z.lift) * a; z.dx += ((p === 'push' ? 17 : p === 'hold' ? -4 : -14) - z.dx) * a; z.open = (z.open || 0) + ((p === 'up' ? .06 : 1) - (z.open || 0)) * (1 - Math.exp(-dt * 9)); z.gill = (z.gill || 0) + ((p === 'push' ? 1 : 0) - (z.gill || 0)) * (1 - Math.exp(-dt * 11)); z.beat = (z.beat || 0) + dt; };
@@ -92,6 +103,6 @@ const Turf = (() => {
     }
     Turf.now = { get q() { return q; }, get phase() { return phase; }, duel, hold: x => { x ? held.set('t', x) : held.delete('t'); sync(); }, leave };
   }
-  return { due, meet, make, step, won, best, WAY, T, LAND, get on() { return !!live; }, now: null };
+  return { due, meet, make, step, won, best, WAY, T, LAND, prize, after, get on() { return !!live; }, now: null };
 })();
 if (typeof module !== 'undefined') module.exports = Turf;

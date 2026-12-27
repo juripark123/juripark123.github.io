@@ -5,8 +5,13 @@
 .turfkey.on{transform:translateY(3px) scale(.97);background:#ffe9b8;border-color:var(--coral)}
 .turfkey.hot,.turfup.hot{box-shadow:0 0 0 4px #ffd76a,0 0 18px 4px rgba(255,215,106,.7)}
 .turfup{flex:none;min-width:74px;padding:9px 6px;border-radius:14px;background:var(--paper);color:var(--ink);text-align:center;font-size:14px;font-weight:700;line-height:1.3}
-.px .turfkey,.px .turfup{border-radius:0}
+.px .turfkey,.px .turfup,.px .turfgoal{border-radius:0}
 .turfair{display:flex;align-items:center;gap:6px}.turfair .gauge>.pict{display:none}.turfair .meter{width:92px}.turfair .low .meter i{background:var(--coral)}
-.turfnote{position:absolute;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom));margin:0;text-align:center;font-size:15px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(10,40,50,.9),0 0 10px rgba(10,40,50,.6)}
+.turfnote{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:10px;bottom:calc(98px + env(safe-area-inset-bottom));margin:0;text-align:center;font-size:15px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(10,40,50,.9),0 0 10px rgba(10,40,50,.6)}
 .turfgot .icon{width:44px;height:44px;color:var(--coral)}.turfgot .icon path{fill:currentColor}
 .turfask{gap:12px}.turfask button{min-height:54px;padding:0 22px;font-size:17px;font-weight:700}.turfask .go{background:var(--coral);color:#fffaf0}
+
+.turfnote p{margin:0}
+.turfgoal{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin:0 auto;padding:5px 16px 5px 8px;border-radius:16px;background:var(--card,#fbf4e4);color:var(--ink,#33434a);text-shadow:none;text-align:left}
+.turfgoal span{display:flex;flex-direction:column}.turfgoal b{font-size:15px}.turfgoal small{font-size:13px;font-weight:400}
+@media (max-height:600px){.turfask{bottom:calc(12px + env(safe-area-inset-bottom))!important}.turfnote{bottom:calc(74px + env(safe-area-inset-bottom));gap:4px}.turfgoal{padding:2px 14px 2px 6px}}
