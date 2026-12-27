@@ -26,7 +26,7 @@ const View = (() => {
   // 암컷의 꼬리와 지느러미가 수컷의 몇 배인지. 플라캇은 수컷도 짧아 차이가 작다. 어릴 때는 암수가 거의 같다
   const PK = ['plakat', 'hmpk'], girlish = (f, stage = 3) => f.sex === 'f' ? stage < 2 ? 0 : stage < 3 ? .35 : 1 : 0;
   function shape(f, stage = 3) {
-    const n = Core.S && Core.S.novel[Core.shown(f, 'nov')], girl = girlish(f, stage), pk = PK.includes(Genes.traits(f).tail), o = { len: .88 + f.fin * .24, spread: 1, vent: 1, ramp: Genes.traits(f).tail === 'hmpk' ? 55 : 110, fins: .92 + f.fin * .16, size: .96 + f.fin * .08 };
+    const n = Core.S && Core.S.novel[Core.shown(f, 'nov')], girl = girlish(f, stage), pk = PK.includes(Genes.traits(f).tail), o = { len: 1, reach: stage < 3 ? .88 + f.fin * .24 : 1 + (reachOf(Genes.traits(f).tail, f.fin) - 1) * (1 - .5 * girl), spread: 1, vent: 1, ramp: Genes.traits(f).tail === 'hmpk' ? 55 : 110, fins: .92 + f.fin * (.02 + .5 * (GROW[Genes.traits(f).tail] || .24)), size: .96 + f.fin * .08 };
     if (n) { o.len *= n.len; o.spread *= n.spread; o.fins *= n.fins; }
     if (stage > 2) FeedUI.shape(f, o);
     if (pk) o.vent = 1 + .3 * (1 - girl);                        // 플라캇 수컷은 배지느러미가 길다
@@ -36,7 +36,7 @@ const View = (() => {
     if (stage < 3) { o.len *= .6; o.fins *= .55; o.spread *= .8; }
     o.size *= bigOf(f, stage); return o;
   }
-  const extent = (f, stage) => { const s = shape(f, stage), t = Genes.traits(f), T = TAILS[t.tail], short = +(t.len === 'short'); return { l: 500 - tailLen(short) - 215 * T[0] * s.len, r: 507 + snoutLen(short, { long: 1, stub: -1 }[t.snout] || 0), up: 70 + 165 * T[2] * s.fins, dn: 70 + 165 * T[2] * s.fins + T[3] * 90 * s.len }; };
+  const extent = (f, stage) => { const s = shape(f, stage), t = Genes.traits(f), T = TAILS[t.tail], short = +(t.len === 'short'), tall = T[5] > .5 && T[3] > .1 || T[0] < .6 ? 0 : 206 * s.reach * Math.min(1, s.len + .1) * (.35 + .65 * Math.min(1.1, T[1] * s.spread)); return { l: 500 - tailLen(short) - 215 * T[0] * s.len * s.reach, r: 507 + snoutLen(short, { long: 1, stub: -1 }[t.snout] || 0), up: Math.max(70 + 165 * T[2] * s.fins, tall), dn: Math.max(70 + 165 * T[2] * s.fins + T[3] * 90 * s.len, tall, stage < 3 ? 0 : 205 * s.vent / 1.3) }; };
 
   class Fish {                                                    // 화면 하나에 베타 한 마리
     constructor(canvas) { this.c = canvas; this.style = null; }
@@ -47,7 +47,7 @@ const View = (() => {
       const r = this.ready(), s = shape(f, o.stage), fl = o.flare || 0, girl = f.sex === 'f', young = o.stage < 3;
       const g0 = young ? 0 : o.gill == null ? fl : o.gill, dt = Math.min(.05, Math.max(0, (o.now || 0) - (this.at || 0))); if (g0 > (this.g0 || 0) + 1e-4) this.up = 1; else if (g0 < (this.g0 || 0) - 1e-4) this.up = 0; this.g0 = g0; this.at = o.now || 0;
       const want = this.up ? step01(0, .35, g0) : step01(.45, .95, g0); this.gill = o.still ? step01(0, .35, g0) : (this.gill || 0) + (want - (this.gill || 0)) * (1 - Math.exp(-dt * (this.up ? 16 : 10)));   // 아가미는 가장 먼저 열리고 가장 먼저 닫힌다
-      r.draw(lookOf(f, o.stage), { x: o.x * o.d, y: o.y * o.d, scale: o.scale * s.size * o.d, near: o.near || 1, tilt: o.tilt || 0, flow: o.flow || null, gape: o.gape || 0, ill: typeof Health !== 'undefined' ? Health.look(f) : null, now: o.now, time: o.time, flare: fl, gill: this.gill < .01 ? 0 : this.gill, beard: girl ? .25 : 1, girl: girlish(f, o.stage), vent: s.vent, ramp: s.ramp, len: s.len * (o.len || 1), spread: s.spread * (o.spread || 1), fins: s.fins * (o.fins || 1) });
+      r.draw(lookOf(f, o.stage), { x: o.x * o.d, y: o.y * o.d, scale: o.scale * s.size * o.d, near: o.near || 1, tilt: o.tilt || 0, flow: o.flow || null, gape: o.gape || 0, ill: typeof Health !== 'undefined' ? Health.look(f) : null, now: o.now, time: o.time, flare: fl, gill: this.gill < .01 ? 0 : this.gill, beard: girl ? .25 : 1, girl: girlish(f, o.stage), vent: s.vent, ramp: s.ramp, len: s.len * (o.len || 1), reach: s.reach, spread: s.spread * (o.spread || 1), fins: s.fins * (o.fins || 1) });
     }
     clear() { const g = this.r && this.r.gl; if (g) { g.bindFramebuffer(g.FRAMEBUFFER, null); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); } }
     size(w, h, d) { w = Math.max(2, Math.round(w * d)); h = Math.max(2, Math.round(h * d)); if (this.c.width !== w || this.c.height !== h) { this.c.width = w; this.c.height = h; } }
