@@ -4,7 +4,7 @@ const View = (() => {
   let style = 'wc'; const wilds = {}, arts = {}, snaps = new Map(), looks = new WeakMap();
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('그림을 불러오지 못했어요: ' + src)); i.src = src; });
   // 야생 종의 그림 모음. 키우는 야생 종의 것은 다 받을 때까지 기다리고, 나머지는 틈이 날 때 한 장씩 받는다
-  const wildArt = (s, n) => wilds[s + n] ??= load(`art/wild-${s}${s === 'px' ? '' : '-' + n}.webp`).then(i => { ((PaintedBetta.wild ??= {})[s] ??= [])[n] = i; }, () => { delete wilds[s + n]; });
+  const wildArt = (s, n) => wilds[s + n] ??= load(n[0] === 'm' ? `art/myth-${s}-${n.slice(1)}.webp` : `art/wild-${s}${s === 'px' ? '' : '-' + n}.webp`).then(i => { ((PaintedBetta.wild ??= {})[s] ??= [])[n] = i; }, () => { delete wilds[s + n]; });
   let asked = ''; const wildRest = async s => { for (const n of new Set(Object.keys(SUIT).map(k => suitSheet(k, s)))) if (asked === s) await wildArt(s, n); };
   async function use(s) {
     asked = s; await Promise.all([...new Set((Core.S && Core.S.fish || []).map(suitName).filter(Boolean).map(k => suitSheet(k, s)))].map(n => wildArt(s, n))); setTimeout(() => wildRest(s), 1500);
@@ -23,7 +23,7 @@ const View = (() => {
     if (stage < 3) { lk.pat = 0; lk.finp = 0; lk.face = 0; lk.pine = 0; lk.metal = 0; lk.shine *= .25; lk.finShine *= .25; const pale = rgb('#e9dcc8'); lk.pig = mix3(lk.pig, pale, .3); lk.finc = mix3(lk.finc, pale, .35); }
     if (stage > 2 && !f.myth) FeedUI.tint(f, lk);                 // 환상의 베타는 먹이로도 모습이 바뀌지 않는다
     if (dull) { for (const k of ['pig', 'irid', 'finc']) lk[k] = gray(lk[k], dull * 2.4); lk.coat = lk.coat.map((x, i) => i % 4 === 3 ? x : x + (.62 - x) * dull * 1.6); }
-    if (stage > 2 && (lk.suit = suitOf(f))) { lk.gillc ||= gillColor(lk); lk.dye = dyeOf(f); lk.pat = lk.finShine = lk.finp = 0; lk.finc = f.sex === 'f' && !/F$/.test(lk.suit) ? gray(rgb(SUIT[lk.suit].paw), .5) : rgb(SUIT[lk.suit].paw); if (dull) lk.dye = [lk.dye[0], lk.dye[1] * (1 - Math.min(.7, dull * 1.6)), lk.dye[2] * (1 + dull * .3)]; }
+    if (stage > 2 && (lk.suit = suitOf(f))) { lk.ember = f.myth === 'glow'; lk.myth = 0; lk.gillc ||= gillColor(lk); lk.dye = dyeOf(f); lk.pat = lk.finShine = lk.finp = 0; lk.finc = f.sex === 'f' && !ownSuit(lk.suit) ? gray(rgb(SUIT[lk.suit].paw), .5) : rgb(SUIT[lk.suit].paw); if (dull) lk.dye = [lk.dye[0], lk.dye[1] * (1 - Math.min(.7, dull * 1.6)), lk.dye[2] * (1 + dull * .3)]; }
     looks.set(f, { sig, lk }); return lk;
   }
   // 모양: 꼬리 길이, 펼침, 지느러미, 몸 크기
@@ -36,7 +36,7 @@ const View = (() => {
     const n = Core.S && Core.S.novel[Core.shown(f, 'nov')], girl = girlish(f, stage), pk = PK.includes(Genes.traits(f).tail), o = { len: 1, reach: stage < 3 ? .88 + f.fin * .24 : 1 + (reachOf(Genes.traits(f).tail, f.fin) - 1) * (1 - .5 * girl), spread: 1, vent: 1, ramp: Genes.traits(f).tail === 'hmpk' ? 55 : 110, fins: .92 + f.fin * (.02 + .5 * (GROW[Genes.traits(f).tail] || .24)), size: .96 + f.fin * .08 }, suit = stage > 2 && suitOf(f); if (suit) Object.assign(o, { reach: 1, len: (.95 + f.fin * .1) * SUIT[suit].grow, fins: .95 + f.fin * .1 });
     if (n) { o.len *= n.len; o.spread *= n.spread; o.fins *= n.fins; }
     if (stage > 2 && !f.myth) FeedUI.shape(f, o);
-    if (suit) { if (girl) { o.size *= .97; if (!/F$/.test(suit)) { o.len *= .84; o.fins *= .72; } } } else if (pk) o.vent = 1 + .3 * (1 - girl);                        // 플라캇 수컷은 배지느러미가 길다
+    if (suit) { if (girl) { o.size *= .97; if (!ownSuit(suit)) { o.len *= .84; o.fins *= .72; } } } else if (pk) o.vent = 1 + .3 * (1 - girl);                        // 플라캇 수컷은 배지느러미가 길다
     if (girl && !suit) { const to = (k, x) => o[k] *= 1 + (x - 1) * girl; const two = Genes.traits(f).dbl === '2', T = tailOf(Genes.traits(f).tail, two); to('len', two ? pk ? .96 : .76 : pk ? .8 : .54); to('spread', two ? Math.min(1, .94 / T[1]) : pk ? .9 : Math.min(1, .68 / T[1])); o.ramp = Math.min(o.ramp, 110 - 55 * girl); to('fins', pk ? .82 : .6); to('size', .89 + .08 * wildness(f)); }   // 야생 베타는 암수의 몸이 비슷하다
     if (f.kin) o.size *= 1 - .06 * wildness(f); if (f.kin) o.size *= kinSize(f); if (!suit && Genes.farOf(f)) { o.len *= .84; o.fins *= .8; o.vent = 1; if (Genes.SPEAR.includes(Genes.farOf(f))) { o.len *= .62; o.spread *= .62; o.fins *= .82; } }
     const ail = stage < 3 || typeof Health === 'undefined' ? null : Health.look(f); if (ail && ail.needle) { o.spread *= 1 - .62 * ail.needle; o.len *= 1 + .06 * ail.needle; }
@@ -107,5 +107,6 @@ const View = (() => {
     const a = arts[style], f = a.water[name]; if (f) return cover(f); if (a.water.tank) return (g, W, H) => cover(a.water[name] || a.water.tank)(g, W, H);   /* 늦게 오는 물속 그림 대신 어항 물을 보여 준다 */ if (name !== 'canal') return strip(a.bg, 14);
     return (g, W, H) => { Scenes.paint(document.createElement('canvas').getContext('2d'), 'canal', 39, 84, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const h = H / Scenes.SPOTS.canal.water[3], w = h * 390 / 844, c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); Scenes.paint(c.getContext('2d'), 'canal', c.width, c.height, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const [sx, sy, sw, sh] = Scenes.SPOTS.canal.water, x = c.width * sx, cw = c.width * sw, n = Math.ceil(W / cw), q = W / n; g.imageSmoothingEnabled = style !== 'px'; for (let i = 0; i < n; i++) { g.save(); g.translate(i * q, 0); if (i % 2) { g.translate(q, 0); g.scale(-1, 1); } g.drawImage(c, x, c.height * sy, cw, c.height * sh, 0, 0, q + .6, H); g.restore(); } };
   }
-  return { use, water, myCanvas, get style() { return style; }, get art() { return arts[style]; }, Fish, density, snap, posed, poseBox, picture, extent, shape, lookOf, bigOf };
+  const dress = f => { const k = suitName(f); return k ? wildArt(style, suitSheet(k, style)) : Promise.resolve(); };   // 곧 만날 아이의 옷 그림을 먼저 받아 둔다
+  return { use, dress, water, myCanvas, get style() { return style; }, get art() { return arts[style]; }, Fish, density, snap, posed, poseBox, picture, extent, shape, lookOf, bigOf };
 })();

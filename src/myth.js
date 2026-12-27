@@ -1,6 +1,7 @@
 // 환상의 베타: 이 게임에만 있는 아이를 모험에서 만난다. 얼음 베타는 겨울 언 물 아래, 반딧불 베타는 여름 저녁의 물가, 물방울 베타는 비 오는 날, 밤하늘 베타는 맑은 저녁
 // 모습은 lib/genes.js의 MYTH에 고정되어 있다. 여기는 언제 나오는지, 만나는 장면, 어항에 어리는 빛을 맡는다
-// 새 아이를 더할 때: genes.js의 MYTH, render.js의 mythLook, paint.js의 mythBody와 mythFin, 그리고 아래 KIND에 한 줄씩
+// 단풍부터 수박까지 열 종의 장면은 mythten.js가 Myth.add로 더한다. 모습은 옷 그림 한 장이다(art/myth-*.webp, paint.js의 SUIT, my)
+// 새 아이를 더할 때: genes.js의 MYTH, render.js의 MYTHC, 옷 그림(인수인계/환상열종/옷), 그리고 mythten.js에 장면과 한 줄
 // 얼지 않는 겨울 장소는 land.js의 그 장소에 warm: 1을 적는다. 그곳에서는 얼음 베타가 나오지 않는다
 // 저장: S.myth = { met: { ice: 처음 만난 날 }, n: { ice: 만날 수 있던 모험 수 }, wait: { ice: 1 못 데려와서 다음에 꼭 나옴 } }
 const Myth = (() => {
@@ -12,7 +13,8 @@ const Myth = (() => {
     drop: { scene: rings, when: () => Weather.rain(), rate: n => .34 * (n + 1), title: '빗방울 사이에 누가 있어요', tip: '보글보글 올라오는 곳을 눌러요', hint: '비 오는 날의 물가', now: '비 오는 날에만 만나요', text: '지느러미에 빗방울이 맺혀 헤엄칠 때마다 또르르 굴러요.', back: '빗물을 따라 돌아가요.' },
     moon: { scene: moonlit, when: T => (S().slot >= 2 && !Weather.now() || T.land === 'lake') && !Winter.frozen(T.land) && Land.trips() >= 4, rate: n => .06 + .03 * n, title: '달빛 아래 누가 있어요', tip: '달을 끌어 그림자를 비춰요', hint: '맑은 저녁, 달이 비친 물가', now: '맑은 저녁에만 만나요', text: '둥글게 펼친 꼬리가 달을 닮았어요. 밤하늘 같은 몸에 잔별이 떠요.', back: '달이 비친 물가로 돌아가요.' } };
   KIND.glow.now = '여름 저녁에만 만나요';
-  const IDS = Object.keys(KIND), home = id => S().fish.some(f => f.myth === id);
+  KIND.drop.first = 1;
+  const IDS = Object.keys(KIND), add = (id, K) => { KIND[id] = K; IDS.push(id); }, home = id => S().fish.some(f => f.myth === id);
   const chance = (n, id) => KIND[id] && KIND[id].rate ? KIND[id].rate(n) : .03 + .02 * n;                               // 만날 수 있는 모험을 할수록 조금씩 올라가고, 해가 바뀌어도 이어진다
   // 이 모험에서 나올 아이. 한 모험에 한 번만 정한다. 이미 함께 살면 나오지 않는다
   function due(T) {
@@ -20,19 +22,20 @@ const Myth = (() => {
     for (const id of L) { const n = d.n[id] || 0; if (!hit && (d.wait[id] || R() < chance(n, id))) hit = id; else d.n[id] = n + 1; } return hit;
   }
   // 오늘 이 시간에만 만날 수 있는 아이. 어디로 갈까요 창에 그림자와 한 줄로 알린다. 이미 함께 살면 알리지 않는다
-  const now = () => IDS.find(k => KIND[k].now && !home(k) && Land.LIST.some(l => l.id !== 'lake' && Land.open(l) && KIND[k].when({ land: l.id }))) || '';
+  // 여럿이면 비처럼 드문 날씨의 아이를 먼저, 나머지는 날마다 돌아가며 알린다
+  const now = () => { const L = IDS.filter(k => KIND[k].now && !home(k) && Land.LIST.some(l => l.id !== 'lake' && Land.open(l) && KIND[k].when({ land: l.id }))); return L.find(k => KIND[k].first) || L[S().day % L.length] || ''; };
   const rainy = () => !home('drop');
   const sign = () => { const id = now(); return id ? el('div', { class: 'row mythnow' }, BookArt.stamp('myth:' + id, !((S().myth || {}).met || {})[id], Genes.MYTH[id].name, 84, 63), el('b', {}, KIND[id].now)) : null; };
 
   // ---------- 만나는 장면: 가려진 물을 손으로 문지르면 그 자리만 맑아지고 베타가 드러난다 ----------
   function start(id, T, done) {
-    const K = KIND[id], f = Core.dress(Genes.makeMyth(id, R)), ice = id === 'ice', px = View.style === 'px';
-    const paint = (g, W, H) => { Land.water(T.land)(g, W, H); const c = g.createLinearGradient(0, 0, 0, H); (ice ? ['rgba(196,226,242,.62)', 'rgba(74,128,170,.72)', 'rgba(22,56,96,.86)'] : id === 'drop' ? ['rgba(150,190,192,.55)', 'rgba(52,104,118,.66)', 'rgba(20,52,68,.82)'] : id === 'moon' ? ['rgba(44,54,104,.78)', 'rgba(24,30,68,.86)', 'rgba(10,12,34,.93)'] : ['rgba(14,34,52,.80)', 'rgba(10,28,42,.84)', 'rgba(5,14,24,.92)']).forEach((x, i) => c.addColorStop(i / 2, x)); g.fillStyle = c; g.fillRect(0, 0, W, H); };
+    const K = KIND[id], f = Core.dress(Genes.makeMyth(id, R)); View.dress(f); const ice = id === 'ice', px = View.style === 'px';
+    const paint = (g, W, H) => { Land.water(T.land)(g, W, H); const c = g.createLinearGradient(0, 0, 0, H); (K.water || (ice ? ['rgba(196,226,242,.62)', 'rgba(74,128,170,.72)', 'rgba(22,56,96,.86)'] : id === 'drop' ? ['rgba(150,190,192,.55)', 'rgba(52,104,118,.66)', 'rgba(20,52,68,.82)'] : id === 'moon' ? ['rgba(44,54,104,.78)', 'rgba(24,30,68,.86)', 'rgba(10,12,34,.93)'] : ['rgba(14,34,52,.80)', 'rgba(10,28,42,.84)', 'rgba(5,14,24,.92)'])).forEach((x, i) => c.addColorStop(i / 2, x)); g.fillStyle = c; g.fillRect(0, 0, W, H); };
     Swim.open(f, 1, 1, paint, .5); const W = stage.w, H = stage.h, k = Math.min(W / 390, H / 620), cx = W / 2, cy = H * .44, rx = W * .4, ry = Math.min(H * .27, W * .5);
     stage.wander = true; stage.home = [cx, cy]; Object.assign(stage.me, { x: cx, y: cy, vx: 0, vy: 0 });
     const v = veil(id, W, H, px), N = 9, seen = new Set(), bits = motes(id, 26); let open = 0, over = false, last = null, clear = 0;
     const pad = el('div', { style: 'position:absolute;inset:0;touch-action:none' }), tip = el('div', { class: 'swimsay' }, K.tip), quit = el('button', { class: 'chip', style: 'margin-left:auto', onclick: () => end() }, '그냥 가기');
-    $('#ui').replaceChildren(pad, el('div', { class: 'top' }, el('div', { class: 'chip' }, K.title), quit), tip); if (id !== 'drop') Easy.hand([.5, .44], 'drag'); if (ice || id === 'drop') Sound.good(); else Sound.ambient('field'); const way = KIND[id].scene, game = way && way({ W, H, k, cx, cy, px, v, reveal: () => reveal(), tip });
+    $('#ui').replaceChildren(pad, el('div', { class: 'top' }, el('div', { class: 'chip' }, K.title), quit), tip); if (K.mote) K.hand && Easy.hand(...K.hand); else if (id !== 'drop') Easy.hand([.5, .44], 'drag'); if (ice || id === 'drop') Sound.good(); else Sound.ambient('field'); const way = KIND[id].scene, game = way && way({ W, H, k, cx, cy, px, v, reveal: () => reveal(), tip });
     const cells = []; for (let i = 0; i < N * N; i++) { const a = (i % N + .5) / N * 2 - 1, b = ((i / N | 0) + .5) / N * 2 - 1; if (a * a + b * b < 1) cells.push([cx + a * rx, cy + b * ry]); }
     function rub(e) {
       const q = stage.box.getBoundingClientRect(), x = (e.clientX - q.left) * W / q.width, y = (e.clientY - q.top) * H / q.height, from = last || [x, y], n = Math.max(1, Math.ceil(Math.hypot(x - from[0], y - from[1]) / (12 * k))), r = 46 * k;
@@ -42,7 +45,7 @@ const Myth = (() => {
     const spot = e => { const q = stage.box.getBoundingClientRect(); return [(e.clientX - q.left) * W / q.width, (e.clientY - q.top) * H / q.height]; };
     if (game) { pad.onpointerdown = e => { if (open) return; try { pad.setPointerCapture(e.pointerId); } catch (x) {} last = 1; $('#ui').querySelectorAll('.hand').forEach(h => h.remove()); game.down(...spot(e)); }; pad.onpointermove = e => { if (!open && last && e.buttons && game.move) game.move(...spot(e)); }; }
     else pad.onpointerdown = e => { if (open) return; try { pad.setPointerCapture(e.pointerId); } catch (x) {} last = null; tip.textContent = ''; $('#ui').querySelectorAll('.hand').forEach(h => h.remove()); rub(e); };
-    if (!game) pad.onpointermove = e => { if (!open && last && e.buttons) rub(e); }; pad.onpointerup = pad.onpointercancel = () => { last = null; };
+    if (!game) pad.onpointermove = e => { if (!open && last && e.buttons) rub(e); }; pad.onpointerup = pad.onpointercancel = () => { last = null; if (game && game.up) game.up(); };
     function reveal() { if (open) return; open = 1; if (game) stage.home = [cx, H * .3]; quit.remove(); tip.remove(); Sound.reveal(4); Sound.buzz(20); setTimeout(() => { if (!over) ask(); }, 1500); }
     stage.on = { eat: () => {}, idle: false, down: () => true, tap: () => true, tick: dt => { if (game && !open) game.tick(dt); if (open && clear < 1.3) { clear += dt * 1.1; stage.me.flare = Math.min(1, clear * 1.4); const a = Math.min(1, clear); v.hole(cx, cy, rx * 1.3 * a, ry * 1.35 * a); } }, draw: (g, dt) => { drift(g, dt, bits, id, W, H, k, px); v.draw(g); if (game) game.draw(g, dt, open, clear); else if (!ice && !open) sparks(g, W, H, k, px); } };
     function end() { if (over) return; over = true; if (!open) D().wait[id] = 1; stage.on = {}; stage.flaring = 0; stage.home = null; stage.foods = []; Core.save(); done(); }
@@ -103,7 +106,10 @@ const Myth = (() => {
   // 가리개. 화면보다 작은 그림을 늘려 그린다. 픽셀은 큰 점으로 남긴다
   function veil(id, W, H, px) {
     const q = px ? 1 / 5 : 1, w = Math.ceil(W * q), h = Math.ceil(H * q), c = el('canvas', { width: w, height: h }), g = c.getContext('2d'); g.lineCap = 'round';
-    if (id === 'ice') {
+    const V = KIND[id].veil; if (V) {
+      const b = g.createLinearGradient(0, 0, w * .25, h); V.cols.forEach((x, i) => b.addColorStop(i / 2, x)); g.globalAlpha = V.paper ? .97 : .94; g.fillStyle = b; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < (V.paper ? 90 : 26); i++) { const y = R() * h, x = R() * w, L = (V.paper ? .02 + R() * .07 : .12 + R() * .3) * w, a = V.paper ? R() * TAU : 0; g.globalAlpha = V.paper ? .5 : .14 + R() * .14; g.strokeStyle = V.line[i % 3 ? 0 : 1]; g.lineWidth = px ? 1 : V.paper ? 1 : 2 + R() * 3; g.beginPath(); if (V.paper) { g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); } else { g.moveTo(x - L, y); g.quadraticCurveTo(x, y + (R() - .5) * h * .03, x + L, y); } g.stroke(); }
+    } else if (id === 'ice') {
       const b = g.createLinearGradient(0, 0, w * .4, h); [['#dcecf5', 0], ['#b4d3e6', .5], ['#8fb8d6', 1]].forEach(([x, i]) => b.addColorStop(i, x)); g.globalAlpha = .97; g.fillStyle = b; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 34; i++) { const x = R() * w, y = R() * h, r = (.08 + R() * .2) * w, a = g.createRadialGradient(x, y, 0, x, y, r); a.addColorStop(0, `rgba(${i % 3 ? '255,255,255' : '84,140,184'},${i % 3 ? .3 : .22})`); a.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = a; g.fillRect(x - r, y - r, r * 2, r * 2); }
       // 서리 깃: 가장자리에서 안으로 뻗는 줄기와 곁가지
@@ -130,6 +136,7 @@ const Myth = (() => {
   function drift(g, dt, L, id, W, H, k, px) {
     g.save(); g.fillStyle = g.strokeStyle = '#ffffff'; const t = stage.t;
     for (let i = L.length; i--;) { const b = L[i]; if (!b.free) { b.life -= dt; b.vy += 260 * k * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.life <= 0) { L.splice(i, 1); continue; } g.globalAlpha = b.life; g.fillRect(b.x, b.y, b.s, b.s); continue; }
+      const M = KIND[id].mote; if (M) { M(g, b.x * W + Math.sin(t * .5 + b.z) * 12 * k, ((b.y + KIND[id].fall * t * .014 * (.6 + b.z / 9)) % 1 + 1) % 1 * H, b.s * 1.4 * k, .6, px, b.z, t); continue; }
       const y = (b.y + (id === 'ice' ? t * .018 : -t * .008) * (.6 + b.z / 9) + 9) % 1, x = b.x * W + Math.sin(t * .5 + b.z) * 12 * k; if (id === 'ice') { g.globalAlpha = .4 + .3 * Math.sin(t + b.z); flake(g, x, y * H, b.s * 1.5 * k, b.z + t * .3, px); } else if (id === 'drop') drip(g, x, y * H, b.s * 1.3 * k, .5, px); else bug(g, x, y * H, b.s * .7 * k, .25 + .25 * Math.sin(t * 1.3 + b.z), px, id === 'moon' ? CREAM : GREEN); } g.restore();
   }
   // 물 위를 나는 진짜 반딧불. 물속의 깜빡임과 박자가 다르다
@@ -139,6 +146,7 @@ const Myth = (() => {
   function aura(f) {
     if (!f || !KIND[f.myth]) return null; const P = Array.from({ length: 12 }, () => ({ a: R() * TAU, r: .4 + R() * .6, z: R() * 9, y: R() }));
     return (g, dt) => { const m = stage.me, w = stage.w * .36, h = stage.w * .25, px = View.style === 'px', k = stage.w / 390, t = stage.t; g.save(); g.fillStyle = g.strokeStyle = '#ffffff';
+      const K = KIND[f.myth]; if (K.mote) { for (const p of P) { p.y += dt * .13 * K.fall; if (p.y > 1 || p.y < 0) { p.y = p.y < 0 ? 1 : 0; p.a = R() * TAU; } K.mote(g, m.x + Math.cos(p.a) * w * p.r * 1.2 + Math.sin(t * 1.2 + p.z) * 6, m.y + (p.y * 2 - 1) * h, (1.7 + p.z * .2) * k, .85 * Math.sin(p.y * Math.PI), px, p.z, t); } g.restore(); return; }
       for (const p of P) { if (f.myth === 'ice') { p.y += dt * .12; if (p.y > 1) { p.y = 0; p.a = R() * TAU; } g.globalAlpha = .85 * Math.sin(p.y * Math.PI); flake(g, m.x + Math.cos(p.a) * w * p.r * 1.2 + Math.sin(t + p.z) * 5, m.y + (p.y * 2 - .9) * h, (2.6 + p.z * .22) * k, p.z + t * .4, px); }
         else if (f.myth === 'drop') { p.y -= dt * .16; if (p.y < 0) { p.y = 1; p.a = R() * TAU; } drip(g, m.x + Math.cos(p.a) * w * p.r * 1.2 + Math.sin(t * 1.6 + p.z) * 5, m.y + (p.y * 2 - 1) * h, (1.8 + p.z * .28) * k, .8 * Math.sin(p.y * Math.PI), px); }
         else { p.a += dt * .16; bug(g, m.x + Math.cos(p.a) * w * p.r * 1.25, m.y + Math.sin(p.a * 1.4 + p.z) * h * p.r * 1.2, 1.7 * k, .15 + .7 * Math.max(0, Math.sin(t * 1.25 + p.z)), px, f.myth === 'moon' ? CREAM : GREEN); } } g.restore(); };
@@ -150,5 +158,5 @@ const Myth = (() => {
     const d = (S().myth || {}).met || {}; return [el('h3', { class: 'part' }, '환상의 베타'), el('p', { class: 'muted' }, '실제로는 없고 이 게임에만 사는 아이들이에요.'), el('div', { class: 'tiles c3 book' }, IDS.map(id => { const on = d[id], n = Genes.MYTH[id].name; return Easy.tile(BookArt.stamp('myth:' + id, !on, n), on ? n : KIND[id].hint, () => show(id), { full: on ? n : `아직 못 만난 환상의 베타. 귀띔: ${KIND[id].hint}` }); }))];
   }
   function show(id) { const on = ((S().myth || {}).met || {})[id], n = Genes.MYTH[id].name, q = sheet(on ? n : '아직 못 만난 아이', [BookArt.stamp('myth:' + id, !on, n, 320, 240), on ? el('p', {}, KIND[id].text) : null, el('p', { class: on ? 'muted' : '' }, on ? `${on}일째에 처음 만났어요 · ${KIND[id].hint}` : `귀띔 : ${KIND[id].hint}에서 아주 가끔 만나요`), on ? el('p', { class: 'muted' }, '모습이 언제나 같고, 새끼는 낳지 않아요.') : null], { onclose: () => BookArt.watch(sheets.at(-1) ? sheets.at(-1).box : document.body) }); BookArt.watch(q.box); }
-  return { KIND, IDS, now, sign, rainy, due, start, aura, shelf, show, chance, back: f => KIND[f.myth].back };
+  return { KIND, IDS, add, now, sign, rainy, due, start, aura, shelf, show, chance, back: f => KIND[f.myth].back };
 })();
