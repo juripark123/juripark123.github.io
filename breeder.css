@@ -1,0 +1,18 @@
+/* 쇼장의 브리더 */
+.blist{display:grid;gap:10px}
+.bcard,.bhold,.brow{display:flex;align-items:center;gap:12px;text-align:left;width:100%}
+.bcard{padding:8px;border-radius:14px;background:var(--paper2)}
+.bcard .tank{width:150px;flex:none}.bhold .tank{width:112px;flex:none}
+.bcard .tank canvas,.bhold .tank canvas{width:100%;height:auto;display:block}
+.bsay{flex:1;min-width:0;display:grid;gap:5px;justify-items:start}
+.bsay small{color:var(--soft);font-size:13.5px;line-height:1.3;word-break:keep-all}
+.bsay .btn{width:100%;padding-inline:6px;font-size:15px}
+.bline{display:flex;align-items:center;gap:10px}.bline>span{display:grid;gap:2px}.bline small{color:var(--soft)}
+.bnew{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.bnew .new,.bfound .new,.brow>.new{position:static;flex:none}
+.bnew .fchip{font-size:13px;line-height:1.25;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.62)}.px .bnew .fchip{border-radius:0}
+.bpurse{justify-content:flex-end}
+.bfound{display:grid;gap:8px}.bfound p{margin:0}
+.bstamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bstamps span{display:grid;gap:3px;justify-items:center;text-align:center;align-content:start}.bstamps canvas{width:100%;height:auto}.bstamps small{font-size:12.5px;line-height:1.25;word-break:keep-all}
+.brow{box-shadow:inset 0 0 0 2px #e8b43c}
+.px .bcard{border-radius:0}
+@media (max-width:370px){.bcard .tank{width:124px}}

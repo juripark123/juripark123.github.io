@@ -47,7 +47,7 @@ const Idle = (() => {
   const wild = st => st.ky > 1, surface = st => st.H * (wild(st) ? .1 : st.glass ? .148 : .165), ground = st => st.floor || st.H * .9, slotOf = () => (typeof Core !== 'undefined' && Core.S ? Core.S.slot : 1);
 
   // 몸 가운데에서 입 끝까지. 꼬리가 길수록 그림이 앞으로 밀려 있다 (stage.show와 같은 식)
-  function snout(st) { const m = st.me; if (m.snoutOf !== st.f || m.snoutS !== st.stageOf) { const e = View.extent(st.f, st.stageOf); m.snoutOf = st.f; m.snoutS = st.stageOf; m.big = View.shape(st.f, st.stageOf).size; m.snout = (typeof snoutLen === 'function' ? snoutLen(+(Genes.traits(st.f).len === 'short'), { long: 1, stub: -1 }[Genes.traits(st.f).snout] || 0) : 238) * m.big + (500 - (e.l + e.r) / 2) * .55; } return m.snout * st.scaleOf(); }
+  function snout(st) { const m = st.me; if (m.snoutOf !== st.f || m.snoutS !== st.stageOf) { const e = View.extent(st.f, st.stageOf); m.snoutOf = st.f; m.snoutS = st.stageOf; m.big = View.shape(st.f, st.stageOf).size; m.snout = (typeof snoutLen === 'function' ? snoutLen(shortOf(st.f), { long: 1, stub: -1 }[Genes.traits(st.f).snout] || 0) : 238) * m.big + (500 - (e.l + e.r) / 2) * .55; } return m.snout * st.scaleOf(); }
   // 입을 (x, y)에 두려면 몸 가운데가 어디 있어야 하는지. lean은 고개 각도(아래가 +)
   function aimMouth(st, x, y, lean, face) { const s = st.scaleOf(); const n = snout(st); C.x = x - face * n * Math.cos(lean); C.y = y - n * Math.sin(lean) - 8 * s; C.face = face; }
   const reach = m => Math.hypot(C.x - m.x, C.y - m.y);

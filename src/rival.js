@@ -32,5 +32,5 @@ const Rival = (() => {
       el('p', { class: 'row muted' }, pict('cal'), `${DAYS - n}일 남음`, r.win || r.lose ? ` · ${r.win}승 ${r.lose}패` : ''), Easy.breed(b)]); BookArt.watch(p.box);
   }
   const row = make => on() && !d().end ? make('솔이와 겨루기', `'${card().name}' 먼저 만들기 · ${DAYS - gone()}일 남음`, open) : null;
-  return { morning, news, check, open, row, make, DAYS };
+  return { make, morning, news, check, open, row, make, DAYS };
 })();

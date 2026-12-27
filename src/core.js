@@ -348,6 +348,7 @@ const Core = (() => {
     S.order = null; ordersOfDay(); refillQuests(); if (typeof Keep !== 'undefined') Keep.morning();
     if (typeof Health !== 'undefined') out.news.push(...Health.morning({ clean: kept[0], cared: kept[1], busy: out.news.length > 0 }));
     if (S.act >= 2 && typeof Contest !== 'undefined' && Contest.isDay(S.day)) out.news.push('show');
+    if (typeof Breeder !== 'undefined') { const m = Breeder.morning(); if (m) out.news.push(m); }
     if (typeof Weather !== 'undefined' && Weather.of(S.day)) out.news.push('sky');
     if (typeof Mail !== 'undefined') { const m = Mail.morning(); if (m) out.news.push(m); }
     if (typeof Birthday !== 'undefined') { const m = Birthday.morning(); if (m) out.news.push(m); }

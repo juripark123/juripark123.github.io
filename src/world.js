@@ -172,7 +172,7 @@ const World = (() => {
     const q = s.quests.map(x => QUESTS.find(y => y.id === x)).filter(x => x && x.who === id); if (q.length && !line && met) t = q[0].ask; const p = sheet(v.name, [portrait(id, t), Birthday.row(id, () => p.close()), q.map(x => questCard(x, () => p.close(), 1)), extra, Bond.row(id, () => p.close(), line => talk(id, [], line))], { onclose: () => alone(null) }); alone(id); return p;
   }
   // 사람 그림(art/flow/people). 있으면 쓰고, 없거나 아직 안 왔으면 코드로 그린 사람이 나온다
-  const DRAWN = ['granny', 'bro', 'sis', 'doctor', 'boat', 'peddler'], FULL = ['hero', 'boat', 'peddler', 'granny', 'doctor', 'bro', 'sis', 'guest1', 'guest2', 'guest3', 'guest4'], faces = {};
+  const DRAWN = ['granny', 'bro', 'sis', 'doctor', 'boat', 'peddler', 'breeder'], FULL = ['hero', 'boat', 'peddler', 'granny', 'doctor', 'bro', 'sis', 'guest1', 'guest2', 'guest3', 'guest4'], faces = {};
   const LOOKS = { guest1: 'guest3', guest2: 'guest4', guest3: 'guest1', guest4: 'guest2' };   // 그림 번호와 주민 번호가 다르다
   const full = (id, late) => FULL.includes(id) ? art((LOOKS[id] || id) + '-full', late) : null;
   const face = (id, late) => DRAWN.includes(id) ? art(id, late) : null;
@@ -286,7 +286,7 @@ const World = (() => {
   async function news(n) {
     if (/^(ill|well|worn):/.test(n)) return HealthView.news(n);
     const say = (t, body, b = '좋아요') => wait(ok => { const p = sheet(t, body, { foot: [btn(b, () => p.close(), 'wide')], onclose: ok }); });
-    if (n === 'mail') return Mail.news(); if (n === 'guest') return Guest.news(); if (n === 'plants') return Plants.news(); if (n === 'fair') return Fair.news(); if (n === 'rival') return Rival.news(); if (n === 'sky') return Weather.news();
+    if (n === 'mail') return Mail.news(); if (n === 'guest') return Guest.news(); if (n === 'plants') return Plants.news(); if (n === 'breeder' || n === 'refund') return BreederView.news(n); if (n === 'fair') return Fair.news(); if (n === 'rival') return Rival.news(); if (n === 'sky') return Weather.news();
     if (n === 'show') Show.news(); if (n === 'peddler') toast('떠돌이 상인이 광장에 장식 수레를 폈어요', 3400); if (n === 'birth') toast(`오늘은 ${person(Birthday.today()).name}의 생일이에요`, 3400);
     if (n === 'soon') return wait(ok => { const i = Core.season(), step = Easy.wildStep(), p = sheet(`${Core.GOALS[i].name}까지 이틀`, [portrait('granny', '얘야, 늦어도 괜찮단다.'), Easy.lampCard(i)], { ic: 'lampoff', foot: i === 0 && Core.bestStand(S().fish).n > Core.GOALS[0].at() ? [btn('나중에', () => p.close(), 'sub'), btn('진열대로', () => { p.close(); toStand(); })] : i > 0 && step ? [btn('나중에', () => p.close(), 'sub'), btn(step.say, () => { p.close(); step.fn(); })] : [btn('좋아요', () => p.close(), 'wide')], onclose: ok }); BookArt.watch(p.box); });
     if (n === 'marble' && Core.turned) {                          // 마블의 무늬가 바뀐 아침: 어제와 오늘을 나란히
