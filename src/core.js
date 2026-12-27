@@ -355,7 +355,7 @@ const Core = (() => {
     if (typeof Rival !== 'undefined' && !out.news.length) { const m = Rival.morning(); if (m) out.news.push(m); }
     if (typeof Guest !== 'undefined' && !out.news.length) { const m = Guest.morning(); if (m) out.news.push(m); }
     if (typeof Plants !== 'undefined') Plants.morning();   // 푹 쉬는 어항
-    if (typeof Feed !== 'undefined') Feed.morning(); if (typeof Stock !== 'undefined') Stock.morning();
+    if (typeof Feed !== 'undefined') Feed.morning(); if (typeof Stock !== 'undefined') Stock.morning(); if (typeof Plants !== 'undefined' && Plants.opened()) out.news.push('plants');
     if (typeof Helper !== 'undefined') Helper.morning();
     turned = null; if (S.day % 7 === 3 && !out.news.length) {     // 마블 한 마리의 무늬가 조금 바뀐다. 한 주에 많아야 한 마리, 다른 소식이 없는 날만
       const L = S.fish.filter(f => !f.family && !shown(f, 'nov') && !Genes.settled(f)), f = L.length ? pick(L) : null, old = f && { ...f, id: f.id + ':old', pt: f.pt };

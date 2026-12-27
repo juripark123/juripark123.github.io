@@ -3,7 +3,7 @@
 // 시들지 않고 돌볼 것도 없다. 닷새에 한 번, 어항에 심은 수초 하나를 골라 포기를 나누면 공짜로 하나가 는다
 // 저장: S.plants = { split: 마지막으로 나눈 날, n: 나눈 횟수, met: 1 }, 어항의 t.cozy(알림을 한 번만). 들어온 물건은 S.stock. 근거: test/수초자료.md
 const Plants = (() => {
-  const S = () => Core.S, EVERY = 5, NEED = 3, FIRST = 'pa';
+  const S = () => Core.S, EVERY = 5, NEED = 3, FIRST = 'pa', OPEN = Core.YEAR + 3;   // 여는 날: 둘째 해 봄 3일. 1일은 축제, 4일은 쇼, 5일은 동생 생일
   const JOB = { hide: ['숨을 풀숲', 'fern'], bed: ['쉴 잎', 'anubias'], top: ['물 위 풀', 'duckweed'], floor: ['바닥 풀', 'grass'] }, KEYS = Object.keys(JOB);
   const OLD = { fern: 'hide', vallis: 'hide', redleaf: 'hide', lily: 'bed', anubias: 'bed', leafbed: 'bed', duckweed: 'top', grass: 'floor', moss: 'floor' };   // 전부터 있던 것
   const job = id => OLD[id] || (DECOR.find(d => d.id === id) || {}).job || '', P = () => S().plants = S().plants || { split: 0, n: 0 };
@@ -11,13 +11,13 @@ const Plants = (() => {
   const tanks = () => Object.values(S().tanks).filter(t => !t.cup), full = t => t.fish || (t.girls && t.girls.length);
   const planted = () => tanks().reduce((n, t) => n + t.items.filter(i => Core.decorOf(i.id).cat === 'plant').length, 0), cozies = () => tanks().filter(t => full(t) && cozy(t)).length;
   Stock.add('plant', [
-    { id: 'pa', say: '모험 세 번', when: s => s.trips, need: 3, day: 6 },
-    { id: 'pb', say: '어항에 수초 다섯 포기 심기', when: planted, need: 5, day: 13 },
-    { id: 'pc', say: '푹 쉬는 어항 하나 만들기', when: cozies, need: 1, day: 20 },
-    { id: 'pd', say: '포기 나누기 세 번', when: () => P().n, need: 3, day: 28 },
-  ], { name: '수초 가게', go: () => World.enter('plants') });
-  // 가게는 첫 선반과 함께 문을 연다. 이미 엿새가 지난 저장에서는 바로 열려 있다
-  function on() { const s = S(); if (!s) return false; const b = Stock.box(); if (b.open[FIRST]) return true; if (s.day < 6) return false; b.open[FIRST] = s.day; for (const d of Stock.of(FIRST)) b.fresh[d.id] = 1; return true; }
+    { id: 'pa', say: '둘째 해 봄', when: () => 0, need: 1, day: OPEN, min: OPEN },
+    { id: 'pb', say: '어항에 수초 다섯 포기 심기', when: planted, need: 5, day: OPEN + 7, min: OPEN + 3 },
+    { id: 'pc', say: '푹 쉬는 어항 하나 만들기', when: cozies, need: 1, day: OPEN + 14, min: OPEN + 7 },
+    { id: 'pd', say: '포기 나누기 세 번', when: () => P().n, need: 3, day: OPEN + 22, min: OPEN + 13 },
+  ], { name: '수초 가게', go: () => World.enter('plants'), door: 1, shut: () => { delete P().met; } });
+  // 가게는 첫 선반과 함께 아침에 문을 연다. 그 전에는 동생이 잡화점에 있고, 푹 쉬는 어항은 잡화점의 기본 수초로 만든다
+  const on = () => !!S() && !!Stock.box().open[FIRST], opened = () => on() && Stock.box().open[FIRST] === S().day;
   const list = () => DECOR.filter(d => d.cat === 'plant' && d.price && Stock.open(d));
   function buy(id) { const d = Core.decorOf(id), s = S(); if (!(d.price > 0) || !Stock.open(d) || s.coin < d.price) return false; s.coin -= d.price; s.decor[id] = (s.decor[id] || 0) + 1; Core.save(); return true; }
 
@@ -29,7 +29,7 @@ const Plants = (() => {
   const how = id => RUN[id] ? '옆으로 뻗은 줄기 끝에 아기 포기가 달렸어' : CUT[id] ? '줄기를 똑 잘라 심으면 새 포기가 돼' : ROOT[id] ? '굵은 뿌리줄기를 잎과 함께 나눴어' : TUFT[id] ? '한 줌 떼어 두면 다시 자라' : FLOAT[id] ? '물 위에 잔뜩 퍼져서 한 줌 덜었어' : '뿌리가 다치지 않게 살살 나눴어';
 
   // 아침: 푹 쉬는 어항의 베타와 조금 더 친해진다
-  function morning() { if (!on()) return 0; let n = 0; for (const t of tanks()) if (cozy(t)) for (const id of t.girls || [t.fish]) { const f = S().fish.find(f => f.id === id); if (f) { Core.love(f, 1); n++; } } return n; }
+  function morning() { let n = 0; for (const t of tanks()) if (cozy(t)) for (const id of t.girls || [t.fish]) { const f = S().fish.find(f => f.id === id); if (f) { Core.love(f, 1); n++; } } return n; }
   // 자는 동안 더 풀리는 스트레스(stress.js). 하는 일이 하나 늘 때마다 2씩
   const rest = f => 2 * Math.max(0, jobs(Core.tankFor(f)).length - 1);
   // 꾸미기 화면에서 어항이 바뀔 때마다
@@ -56,7 +56,12 @@ const Plants = (() => {
     const p = sheet('푹 쉬는 어항', [legend(), el('div', { class: 'ptanks' }, L.map(t => { const f = S().fish.find(f => f.id === (t.girls ? t.girls[0] : t.fish)); if (!f) return null; const J = jobs(t), y = cozy(t); return el('button', { type: 'button', class: 'note row ptank' + (y ? ' ok' : ''), 'aria-label': `${t.girls ? '암컷 어항' : nameOfFish(f)}. ${y ? '푹 쉬는 어항' : `${J.length}가지`}. 꾸미러 가기`, onclick: () => { Sound.tap(); p.close(); S().cur = Math.max(0, S().fish.indexOf(f)); Home.enter(); Decorate.open(f); } }, el('b', { class: 'grow' }, t.girls ? '암컷 어항' : [sexMark(f), nameOfFish(f)]), KEYS.map(k => mark(k, J.includes(k))), y ? el('span', { class: 'pok' }, icon('heart')) : icon('right')); }))], { full: true, ic: 'plant' }); return p;
   }
   // 가게에 처음 들어온 날 한 번
-  function hello() { const p = P(); if (p.met) return; p.met = 1; Core.save(); World.talk('sis', [], '드디어 내 가게야! 잡화점은 오빠한테 맡겼어. 수초를 심으면 베타가 숨고 쉴 곳이 생겨.'); }
+  function hello() { const p = P(); if (p.met) return; p.met = 1; Core.save(); World.talk('sis', [], '어서 와! 수초를 심으면 베타가 숨고 쉴 곳이 생겨. 여기 있는 건 다 내가 골랐어.'); }
+  // 문을 여는 날 아침
+  function news() {
+    const a = (DECOR_ART[View.style] || {}).plantshop, c = el('canvas', { width: 440, height: 400, class: 'pnew', role: 'img', 'aria-label': '수초 가게' }), im = new Image(); im.onload = () => { const g = c.getContext('2d'), k = Math.min(430 / a[2], 390 / a[3]); g.imageSmoothingEnabled = View.style !== 'px'; g.drawImage(im, a[0], a[1], a[2], a[3], 220 - a[2] * k / 2, 396 - a[3] * k, a[2] * k, a[3] * k); }; if (a) im.src = `art/flow/${View.style}-decor3.webp`;
+    Sound.good(); return new Promise(ok => { const p = sheet('수초 가게가 문을 열었어요', [c, World.portrait('sis', '"드디어 내 가게야! 잡화점은 오빠한테 맡겼어. 놀러 와."')], { ic: 'plant', foot: [btn('나중에', () => p.close(), 'sub'), btn('가 보기', () => { p.close(); World.enter('plants'); })], onclose: ok }); });
+  }
 
   // ---------- 마을 지도의 가게 건물 ----------
   const pics = {}; function build(g, scene, night, cold) {
@@ -64,6 +69,6 @@ const Plants = (() => {
     const [x, y, w] = B, W = w * scene.W, H = W * art[3] / art[2], X = x * scene.W, Y = scene.map.y + y * scene.map.h; g.save(); g.fillStyle = 'rgba(60,70,40,.2)'; g.beginPath(); g.ellipse(X, Y - H * .07, W * .5, H * .1, 0, 0, 7); g.fill(); g.filter = night || 'none'; g.imageSmoothingEnabled = st !== 'px'; g.imageSmoothingQuality = 'high'; g.drawImage(im, art[0], art[1], art[2], art[3], X - W / 2, Y - H, W, H); g.filter = 'none';
     if (S().slot > 1) { g.globalCompositeOperation = 'lighter'; const r = W * .6, q = g.createRadialGradient(X, Y - H * .45, 0, X, Y - H * .45, r); q.addColorStop(0, `rgba(255,206,120,${S().slot === 3 ? .5 : .28})`); q.addColorStop(1, 'rgba(255,206,120,0)'); g.fillStyle = q; g.fillRect(X - r, Y - H * .45 - r, r * 2, r * 2); } g.restore();
   }
-  return { JOB, EVERY, NEED, on, job, jobs, cozy, planted, cozies, list, buy, wait, kinds, ready, split, how, morning, rest, check, shop, divide, board, hello, build };
+  return { JOB, EVERY, NEED, OPEN, on, opened, news, legend, chip, job, jobs, cozy, planted, cozies, list, buy, wait, kinds, ready, split, how, morning, rest, check, shop, divide, board, hello, build };
 })();
 if (typeof module !== 'undefined') module.exports = Plants;
