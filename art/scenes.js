@@ -529,7 +529,7 @@ function pixelate(c, n, cut, sat = 1.3) {
 
 // ---------- 밖에서 쓰는 함수 ----------
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, Math.round(w)); c.height = max(1, Math.round(h)); return c; };
-const DRAW = { home, village, adopt, goods, lab, canal, field1: () => field(1), field2: () => field(2), field3: () => field(3), field4: () => field(4), field5: () => field(5), lotus: () => field(3), nipa: () => field(5), falls: () => field(2), ruins: () => field(4), forest: () => field(2), marsh: () => field(4), lake: () => field(3), 'village-map': village, 'village-square': village }, INSIDE = { home: 1, adopt: 1, goods: 1, lab: 1 };
+const DRAW = { home, village, adopt, goods, lab, plants: () => goods(), canal, field1: () => field(1), field2: () => field(2), field3: () => field(3), field4: () => field(4), field5: () => field(5), lotus: () => field(3), nipa: () => field(5), falls: () => field(2), ruins: () => field(4), forest: () => field(2), marsh: () => field(4), lake: () => field(3), 'village-map': village, 'village-square': village }, INSIDE = { home: 1, adopt: 1, goods: 1, lab: 1, plants: 1 };
 // 그리는 동안만 공통 값을 바꾸고 끝나면 되돌린다
 function using(ctx, seed, o, f) { const old = [g, R, after, S, ph, se, vit, lan, PX, UNIT]; g = ctx; R = rng(seed); after = null; ph = o.phase ?? 1; se = o.season ?? 0; vit = o.vitality ?? 1; lan = o.lanterns ?? 0; S = SEASON[se] || SEASON[se = 0]; PX = o.style === 'px'; UNIT = o.unit || 1; g.save(); try { f(); } finally { g.restore(); [g, R, after, S, ph, se, vit, lan, PX, UNIT] = old; } }
 
@@ -540,6 +540,7 @@ const FLOW = {
     lamps: [[.5, .165]], glows: [[.61, .47, 170, '#7fd0d0'], [.2, .8, 90, '#ffb65c']], views: [[.252, .252, .5, .091], [.252, .343, .042, .137]], thru: [[.294, .343, .449, .137]] },
   adopt: { spots: { who: [.3, .33, .4, .24], counter: [0, .57, 1, .25] }, lamps: [[.5, .125]], glows: [[.07, .53, 60, '#8fe0e0'], [.93, .53, 60, '#8fe0e0']], views: [[.282, .163, .425, .17]] },
   goods: { spots: { who: [.3, .35, .4, .207], counter: [0, .557, 1, .23] }, lamps: [[.5, .115]], glows: [[.085, .42, 70, '#ffb65c'], [.925, .42, 70, '#ffb65c']], views: [[.325, .16, .35, .155]] },
+  plants: { spots: { who: [.3, .44, .4, .246], counter: [0, .672, 1, .16] }, lamps: [[.5, .115]], glows: [[.06, .5, 60, '#8fe0e0'], [.94, .5, 60, '#8fe0e0']], views: [[.07, .02, .86, .29]] },
   lab: { spots: { who: [.32, .37, .36, .247], counter: [0, .617, 1, .24] }, lamps: [[.5, .15]] },
   village: { ground: .752, spots: { home: [.025, .36, .135, .37], stand: [.16, .535, .083, .195], adopt: [.243, .325, .157, .405], goods: [.413, .365, .148, .37], plaza: [.563, .27, .127, .46], lab: [.693, .28, .13, .45], empty: [.825, .415, .105, .315], gate: [.932, .465, .068, .265] },
     glows: [[.0185, .503, 60], [.404, .503, 60], [.682, .525, 34], [.9615, .525, 60]], moon: [.62, .14], extra: villageExtra,
@@ -664,8 +665,8 @@ function person(ctx, id, size, o = {}) {
 // 누를 자리 [왼쪽, 위, 너비, 높이], 화면에 대한 비율. 두 스타일이 같다
 const SPOTS = {
   home: { tank: [.215, .31, .723, .259], breed: [.415, .765, .272, .15], fry: [.718, .775, .262, .14], book: [.805, .092, .185, .197], desk: [.01, .725, .4, .185], calendar: [.03, .147, .17, .113], door: [0, .4, .175, .315] },
-  village: { home: [.0345, .43, .124, .312], stand: [.161, .588, .08, .154], adopt: [.2615, .41, .1345, .332], goods: [.4245, .455, .1245, .287], plaza: [.565, .56, .14, .205], lab: [.7255, .405, .1145, .337], empty: [.85, .475, .074, .267], gate: [.932, .53, .066, .24] },
-  adopt: { who: [.36, .33, .28, .26], counter: [.02, .585, .96, .255] }, goods: { who: [.34, .33, .32, .26], counter: [.02, .585, .96, .255] }, lab: { who: [.36, .37, .28, .22], counter: [.02, .585, .96, .255] },
+  village: { home: [.0345, .43, .124, .312], stand: [.161, .588, .08, .154], adopt: [.2615, .41, .1345, .332], goods: [.4245, .455, .1245, .287], plaza: [.565, .56, .14, .205], lab: [.7255, .405, .1145, .337], empty: [.85, .475, .074, .267], gate: [.932, .53, .066, .24], plants: [1.3, .5, 0, .2] },
+  plants: { who: [.3, .33, .4, .26], counter: [.02, .585, .96, .255] }, adopt: { who: [.36, .33, .28, .26], counter: [.02, .585, .96, .255] }, goods: { who: [.34, .33, .32, .26], counter: [.02, .585, .96, .255] }, lab: { who: [.36, .37, .28, .22], counter: [.02, .585, .96, .255] },
   field1: { who: [.31, .6, .3, .26], left: [.1, .42, .25, .15], right: [.6, .42, .25, .15] }, field2: { who: [.3, .72, .3, .2], left: [.02, .58, .28, .16], right: [.62, .58, .34, .16] }, field3: { who: [.3, .8, .3, .16], left: [.12, .74, .22, .12], right: [.42, .56, .4, .2] }, field4: { who: [.36, .74, .3, .2], left: [.05, .58, .25, .14], right: [.62, .48, .32, .16] }, field5: { who: [.27, .66, .3, .24], left: [.05, .44, .34, .2], right: [.68, .44, .3, .18] },
   canal: { mural: [.17, .34, .66, .34], water: [.14, .22, .72, .68] }, forest: {}, marsh: {}, lake: {}, lotus: {}, nipa: {}, falls: {}, ruins: {}, 'village-map': {}, 'village-square': {} };
 

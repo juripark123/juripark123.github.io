@@ -191,6 +191,15 @@
 .goalbox .traits{flex-wrap:nowrap}.goalbox .traits .trait{flex:0 1 84px;min-width:0}.goalbox.side .traits .trait{flex-basis:58px}
 .fromher{display:flex;align-items:center;justify-content:space-evenly;gap:10px}.fromher .her{display:grid;justify-items:center;gap:2px;font-size:14px}.fromher .her canvas{width:72px!important;height:80px!important}.fromher .loot{width:84px}
 .deal{display:flex;align-items:center;justify-content:center;gap:12px}.deal .won{font-size:19px;font-weight:700}
+.p-magnet{background-image:url(art/ui/wc-magnet.webp)}.px .p-magnet{background-image:url(art/ui/px-magnet.webp)}
+.p-pipette{background-image:url(art/ui/wc-pipette.webp)}.px .p-pipette{background-image:url(art/ui/px-pipette.webp)}
+.p-hatch{background-image:url(art/ui/wc-hatch.webp)}.px .p-hatch{background-image:url(art/ui/px-hatch.webp)}
+.p-carry{background-image:url(art/ui/wc-carry.webp)}.px .p-carry{background-image:url(art/ui/px-carry.webp)}
+.p-divider{background-image:url(art/ui/wc-divider.webp)}.px .p-divider{background-image:url(art/ui/px-divider.webp)}
+.p-timer{background-image:url(art/ui/wc-timer.webp)}.px .p-timer{background-image:url(art/ui/px-timer.webp)}
+.p-loupe{background-image:url(art/ui/wc-loupe.webp)}.px .p-loupe{background-image:url(art/ui/px-loupe.webp)}
+.p-keepjar{background-image:url(art/ui/wc-keepjar.webp)}.px .p-keepjar{background-image:url(art/ui/px-keepjar.webp)}
+.p-sponge{background-image:url(art/ui/wc-sponge.webp)}.px .p-sponge{background-image:url(art/ui/px-sponge.webp)}
 .p-heater{background-image:url(art/ui/wc-heater.webp)}.px .p-heater{background-image:url(art/ui/px-heater.webp)}
 .p-net{background-image:url(art/ui/wc-net.webp)}.px .p-net{background-image:url(art/ui/px-net.webp)}
 .p-med{background-image:url(art/ui/wc-med.webp)}.px .p-med{background-image:url(art/ui/px-med.webp)}
@@ -387,3 +396,7 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .bchips .tmid{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:14px;white-space:nowrap}
 .pens:has(~.pairing) .pen{min-height:40px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:6px;padding:3px 6px}.pens:has(~.pairing) .pen .pict.pict{width:24px;height:24px;flex:none}.pens:has(~.pairing) .penbar{flex:0 1 56px}
 @media(max-width:360px){.bchips .tmid>.pict{display:none}}
+/* 잡화점의 새 물건 */
+.stocknext{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;padding:8px 12px;border-radius:12px;background:var(--paper2);font-size:15px;line-height:1.35}.stocknext>span{flex:1;min-width:0;word-break:keep-all}.stocknext .pict{width:28px;height:28px;flex:none}.stocknext small{color:var(--soft);white-space:nowrap}.px .stocknext{border-radius:0}
+.stocktabs{display:flex;flex-wrap:wrap;gap:6px}.stocktabs .chip{flex:1;justify-content:center;min-width:0;padding-inline:4px;white-space:nowrap}.stocktabs .chip[aria-pressed=true]{background:var(--coral);color:#fffaf0}
+.spot .sign>.new{left:auto;right:-12px;top:-11px}.goodrow{position:relative}.goodrow>.new{left:-4px;top:-6px}.fishcard>.new{left:4px;top:4px;z-index:1}.deco-item>.new{left:2px;top:28px;font-size:11px;padding:1px 5px}

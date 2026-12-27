@@ -6,6 +6,8 @@ const Rinse = (() => {
   const sheet = st => { if (!sheets[st]) { const i = sheets[st] = new Image(); i.onload = () => { i.ok = 1; }; i.onerror = () => { setTimeout(() => { delete sheets[st]; }, 20000); }; i.src = `art/flow/${st}-rinse.webp`; } return sheets[st]; };
   const tool = (g, id, x, y, size, turn = 0) => { const st = View.style, im = sheet(st), a = SPOT[st][id]; if (!im.ok) return; const k = size / Math.max(a[2], a[3]), w = a[2] * k, h = a[3] * k; g.save(); g.translate(x, y); if (turn) g.rotate(turn); g.imageSmoothingEnabled = !px(); g.imageSmoothingQuality = 'high'; g.drawImage(im, ...a, -w / 2, -h / 2, w, h); g.restore(); };
 
+  const mags = {}, magnet = () => mags[View.style] ||= Object.assign(new Image(), { src: `art/ui/${View.style}-magnet.webp` });
+
   // ---------- 이끼 ----------
   // 물에 번진 물감 같은 얇은 막. 베타가 비쳐 보인다. keep(x, y)는 그 자리에 얼마나 끼었는지(0~1)
   const noise = seed => { const N = 64, T = new Float32Array(N * N); let r = seed * 7919 % 2147483647; for (let i = 0; i < T.length; i++) T[i] = (r = r * 16807 % 2147483647) / 2147483647; const q = v => v * v * (3 - 2 * v), at = (x, y) => T[(y & 63) * N + (x & 63)];
@@ -28,16 +30,16 @@ const Rinse = (() => {
     const P = px(), W = st.w, H = st.h, k = W / 390, top = TOP * H, foot = FOOT * H, low = LOW * H, box = el('div', { class: 'rinse ui' }), fw = P ? 180 : 260, fh = Math.round(fw * (foot - top) / W);
     const moss = el('canvas', { class: 'rinse-moss', width: fw, height: fh, style: `top:${top}px;height:${foot - top}px` }), D = P ? .5 : Math.min(1.5, devicePixelRatio || 1), c = el('canvas', { class: 'rinse-top ui', width: Math.round(W * D), height: Math.round(H * D) }), g = c.getContext('2d'), m = moss.getContext('2d');
     film(moss, 1 + R() * 90 | 0, (x, y) => clamp(.24 + Math.pow(Math.abs(x - .5) * 2, 2.4) * .5 + Math.pow(1 - y, 5) * .5 + y * y * .34, 0, 1)); m.globalCompositeOperation = 'destination-out'; m.imageSmoothingEnabled = !P;
-    const BR = fw * .19, B = brush(BR), GX = 16, GY = 18, seen = new Uint8Array(GX * GY); let count = 0, hit = null, paw = null, last = null, press = 0, turn = 0, hum = 0, way = 0;
+    const mag = !!(Core.S.health && Core.S.health.magnet), NEED = mag ? .4 : DONE, BR = fw * (mag ? .24 : .19), B = brush(BR), GX = 16, GY = 18, seen = new Uint8Array(GX * GY); let count = 0, hit = null, paw = null, last = null, press = 0, turn = 0, hum = 0, way = 0;
     let level = top, phase = 'wipe', t = 0, T = 0, quick = 1, murk = 1, tube = 0, jug = 0, over = false; const bits = [], rings = [], tx = W * .87, ty = H * .74, jx = W * .655;
-    st.ebb = top; if (st.pane && st.glass) Decorate.pane(st, true); box.append(moss, c); st.box.append(box); sheet(View.style);
+    st.ebb = top; if (st.pane && st.glass) Decorate.pane(st, true); box.append(moss, c); st.box.append(box); sheet(View.style); if (mag) magnet();
     const share = () => count / seen.length, mark = (x, y) => { const r = BR * .86; for (let j = Math.max(0, Math.floor((y - r) / fh * GY)); j < GY && j <= (y + r) / fh * GY; j++) for (let i = Math.max(0, Math.floor((x - r) / fw * GX)); i < GX && i <= (x + r) / fw * GX; i++) { const q = j * GX + i; if (!seen[q] && Math.hypot((i + .5) / GX * fw - x, (j + .5) / GY * fh - y) < r) { seen[q] = 1; count++; } } };
     const at = e => { const r = c.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width * W, 0, W), clamp((e.clientY - r.top) / r.height * H, 0, H)]; };
     function rub(e) {
       if (phase !== 'wipe') return; const p = at(e); paw = p; const x = p[0] / W * fw, y = (p[1] - top) / (foot - top) * fh, from = last || [x, y], L = Math.hypot(x - from[0], y - from[1]), n = Math.ceil(L / (BR * .3)) || 1;
       for (let i = 1; i <= n; i++) { const a = from[0] + (x - from[0]) * i / n, b = from[1] + (y - from[1]) * i / n; way += BR * .3; m.drawImage(B, Math.round(a - BR + Math.sin(way * .11) * BR * .07), Math.round(b - BR + (Math.sin(way * .13) + Math.sin(way * .053 + 2)) * BR * .11)); mark(a, b); }
       if (L > 2) { turn += (clamp((x - from[0]) / BR, -1, 1) * .22 - turn) * .3; for (let i = 0; i < Math.min(3, L / 9); i++) if (bits.length < 70) bits.push(R() < .55 ? { foam: 1, x: p[0] + (R() - .5) * 70 * k, y: p[1] + (R() - .5) * 46 * k, r: (2 + R() * 6) * k, a: 1, v: .9 + R() * .8 } : { x: p[0] + (R() - .5) * 60 * k, y: p[1] + (R() - .5) * 40 * k, vx: (R() - .5) * 50, vy: 20 + R() * 30, r: (1.4 + R() * 2.6) * k, a: 1, v: .3, s: R() * 7 }); }
-      last = [x, y]; Sound.wipe(); o.progress(share() / DONE); if (share() >= DONE) washed();
+      last = [x, y]; Sound.wipe(); o.progress(share() / NEED); if (share() >= NEED) washed();
     }
     function washed() { phase = 'lift'; t = 0; paw = null; st.goal = null; moss.style.opacity = 0; Sound.good(); Sound.buzz(30); o.washed(); if (st.calm) quick = 4; }
     c.onpointerdown = e => { if (phase !== 'wipe') { quick = 3; return; } last = null; press = 1; try { c.setPointerCapture(e.pointerId); } catch (_) {} rub(e); };
@@ -45,7 +47,7 @@ const Rinse = (() => {
     if (o.ev && o.ev.type === 'pointerdown') { press = 1; try { c.setPointerCapture(o.ev.pointerId); } catch (e) {} rub(o.ev); }
     function tick(dt) {                                            // stage가 한 박자마다 부른다
       if (over) return; T += dt; t += dt * quick; const ease = (a, b, r) => a + (b - a) * (1 - Math.exp(-dt * r * quick));
-      if (phase === 'wipe') { tube = ease(tube, 1, 5); level = ease(level, top + (low - top) * Math.min(1, share() / DONE), 2.6); if (paw) { const q = st.goal || [st.me.x, st.me.y], e = 1 - Math.exp(-dt * 3); st.goal = [q[0] + (paw[0] - q[0]) * e, q[1] + (Math.max(paw[1], level + 30 * k) - q[1]) * e]; } }   /* 베타가 닦는 손을 따라다닌다 */
+      if (phase === 'wipe') { tube = ease(tube, 1, 5); level = ease(level, top + (low - top) * Math.min(1, share() / NEED), 2.6); if (paw) { const q = st.goal || [st.me.x, st.me.y], e = 1 - Math.exp(-dt * 3); st.goal = [q[0] + (paw[0] - q[0]) * e, q[1] + (Math.max(paw[1], level + 30 * k) - q[1]) * e]; } }   /* 베타가 닦는 손을 따라다닌다 */
       if (phase === 'lift') { tube = ease(tube, 0, 8); jug = ease(jug, 1, 9); level = ease(level, low, 9); if (t > .42) { phase = 'pour'; t = 0; hit = level; } }
       if (phase === 'pour') { const u = Math.min(1, t / 1.25), s = u * u * (3 - 2 * u); level = hit + (top - hit) * s; murk = 1 - s; hum -= dt; if (hum <= 0 && u < .9) { hum = .14; Sound.pour(); }
         const x = jx - 68 * k; if (u < .93) { for (let i = 0; i < 2; i++) if (bits.length < 90) bits.push({ foam: 1, up: 1, x: x + (R() - .5) * 34 * k, y: level + R() * 70 * k, vx: (R() - .5) * 90 * k, r: (1.6 + R() * 5) * k, a: 1, v: 1.1 + R() }); if (!rings.length || rings[rings.length - 1].p > .3) rings.push({ x, p: 0 }); }
@@ -73,7 +75,7 @@ const Rinse = (() => {
         tool(g, 'jug', x, y, 140 * k, (1 - jug) * .5);
       }
       for (const r of rings) { g.strokeStyle = `rgba(255,255,255,${.85 * (1 - r.p)})`; g.lineWidth = P ? 2 : 1.8; g.beginPath(); g.ellipse(r.x, level + 3 * k, (10 + r.p * 78) * k, (2 + r.p * 5) * k, 0, 0, 7); g.stroke(); }
-      if (phase === 'wipe') { const u = .5 - Math.cos(T * 4.189) / 2, p = paw || [W * .5 - 46 + u * 104, $('#ui').clientHeight * .5 - 30 * k + u * 34]; tool(g, 'sponge', p[0], p[1] + (press ? Math.sin(T * 24) * 1.2 * k : 0), 108 * k, turn); }
+      if (phase === 'wipe') { const u = .5 - Math.cos(T * 4.189) / 2, p = paw || [W * .5 - 46 + u * 104, $('#ui').clientHeight * .5 - 30 * k + u * 34]; const y = p[1] + (press ? Math.sin(T * 24) * 1.2 * k : 0); if (mag && magnet().naturalWidth) { g.save(); g.translate(p[0], y); g.rotate(turn); g.imageSmoothingEnabled = !P; g.drawImage(magnet(), -46 * k, -46 * k, 92 * k, 92 * k); g.restore(); } else tool(g, 'sponge', p[0], y, 108 * k, turn); }
     }
     function finish() { if (over) return; over = true; st.ebb = 0; st.goal = null; box.remove(); if (st.pane && st.glass) Decorate.pane(st, true); o.end(phase !== 'wipe'); }
     tick(.016); return { stop: finish, tick, get phase() { return phase; } };

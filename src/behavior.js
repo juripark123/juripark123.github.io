@@ -20,6 +20,7 @@ const Idle = (() => {
     nest:   { base: .9, calm: 1.2, slot: [1.2, 1, 1.4, .3] },                                           // 수컷만: 거품집 짓기
     nap:    { base: .3, calm: 3, glut: 1.3, curious: .4, slot: [.3, 1.3, 1, 3] },                       // 낮잠. 잎 침대가 있으면 자주 잔다
     play:   { base: 10, slot: [1, 1.1, 1.1, .3] },                                                       // 꾸민 장식에서 놀기. 하는 일은 장식마다 다르다 (TOYS)
+    snug:   { base: 0, calm: 1.3, slot: [.8, 1, 1.3, 1.3] },                                            // 좋아하는 장식 곁에서 편히 쉬기. 지치면 더 자주
     rub:    { base: 0, slot: [1, 1, 1, 1] },                                                            // 아플 때만: 장식이나 바닥에 살짝 스치기
     dance:  { base: 0, slot: [1, 1, 1, .3] },                                                           // 친해지면(30부터) 물결 춤
   };
@@ -73,10 +74,12 @@ const Idle = (() => {
   // peck 바닥 쪼기, push 코로 톡 밀기, mirror 비친 모습 보고 뽐내기, glow 불빛 구경, shade 물풀 그늘 아래 거품 짓기
   const FOND = { calm: { rest: 3, in: 1.5, weave: 1.5, glow: 1.5 }, curious: { in: 2, push: 2.5, mirror: 1.5, around: 1.5, glow: 2 }, shy: { cave: 3, in: 4, weave: 2, shade: 1.5 }, brave: { gate: 2.5, mirror: 2.5, around: 1.5 }, glut: { peck: 3, push: 1.5 } };
   const toys = st => { if (wild(st) || typeof Decorate === 'undefined' || !Decorate.spots) return []; const L = Decorate.spots(st.items, st); return L.filter(d => d.use); };
+  // 성격이 좋아하는 장식(decorate.js LIKES)
+  const dear = st => { if (wild(st) || typeof Decorate === 'undefined' || !Decorate.spots || !Decorate.LIKES) return []; const k = Decorate.LIKES[st.f.temper]; return Decorate.spots(st.items, st).filter(d => Core.decorOf(d.id).cat === k); };
   const hasBed = st => toys(st).some(d => d.use === 'rest');
   function pickToy(st, m) {
     let L = toys(st); if (m.want2) { const d = L.find(d => d.it === m.want2); m.want2 = null; if (d) return d; } if (L.length > 1) L = L.filter(d => d.it !== m.toy); if (!L.length) return null;
-    const love = FOND[st.f.temper] || {}, slot = slotOf(), w = L.map(d => (love[d.use] || 1) * (d.use === 'glow' && slot > 1 ? 3 : 1)); let r = Math.random() * w.reduce((a, b) => a + b, 0); return L[Math.max(0, w.findIndex(v => (r -= v) <= 0))];
+    const love = FOND[st.f.temper] || {}, slot = slotOf(), big = typeof Stress !== 'undefined' && Stress.heavy(st.f) >= 1.1, w = L.map(d => (big && d.use === 'rest' ? 2.5 : 1) * (love[d.use] || 1) * (d.use === 'glow' && slot > 1 ? 3 : 1)); let r = Math.random() * w.reduce((a, b) => a + b, 0); return L[Math.max(0, w.findIndex(v => (r -= v) <= 0))];
   }
   // 장식 앞에 입이 오게 설 방향. 몸이 화면 안에 들어가는 쪽을 고른다
   function side(st, px) { const n = snout(st), b = st.limits(), over = f => { const x = px - f * n; return Math.max(0, b.l - x, x - b.r); }; const p = over(1), q = over(-1); return Math.abs(p - q) < 8 ? (st.me.x < px ? 1 : -1) : p < q ? 1 : -1; }
@@ -245,6 +248,10 @@ const Idle = (() => {
     // 잠: 꾸며 둔 잎 위나 풀 옆에서 천천히 숨쉰다. 몸은 바로 서 있고 지느러미는 계속 조금씩 움직인다
     nap: { begin(st, m, a) { const b = st.limits(); a.x = free(st, m, m.face * 30); a.y = clamp(m.y + st.h * .16, ground(st) - st.h * (wild(st) ? .2 : .34), ground(st) - st.h * .16); const d = madeBed(st); if (d) [a.x, a.y] = d; a.end = rand(12, 18); a.go = 0; }, step(st, m, a, dt) { C.x = a.x; C.y = a.y; C.pull = .6; C.stop = 5; if (!a.go) { if (reach(m) < 10 && Math.hypot(m.vx, m.vy) < 45 || a.t > 16) a.go = a.t; return; } a.sleep = 1; doze(m, a, a.t - a.go, dt); return a.t - a.go > a.end; } },
     play: { begin(st, m, a) { a.deep = a.in = a.loose = 0; a.clip = null; const d = a.toy = pickToy(st, m); a.go = a.n = a.at = a.hit = 0; a.end = rand(7, 11); if (!d) return; m.toy = d.it; TOYS[d.use].begin(st, m, a, d); }, step(st, m, a, dt) { a.behind = a.in = 0; return !a.toy || !st.items.includes(a.toy.it) || a.t > 34 || TOYS[a.toy.use].step(st, m, a, a.toy, dt); } },
+    snug: {
+      begin(st, m, a) { const b = st.limits(), L = dear(st), d = L[Math.random() * L.length | 0]; a.end = rand(8, 13); a.go = 0; if (!d) { a.x = m.x; a.y = m.y; return; } const g = d.size * .3 + 34 * st.w / 390, l = clamp(d.x - g, b.l, b.r), r = clamp(d.x + g, b.l, b.r), q = Math.abs(d.x - l) > Math.abs(d.x - r) + 12 ? -1 : Math.abs(d.x - r) > Math.abs(d.x - l) + 12 ? 1 : m.x < d.x ? -1 : 1; a.x = q < 0 ? l : r; a.f = -q; a.y = clamp(d.y, b.t, b.b); },
+      step(st, m, a, dt) { C.x = a.x; C.y = a.y; C.pull = .5; C.stop = 5; if (!a.go) { if (reach(m) < 12 || a.t > 12) a.go = a.t; return; } const e = a.t - a.go; if (a.f) m.face = a.f; doze(m, a, e, dt); a.gape *= .5; a.glance = .8 * bump(e, 2, 4.4); return e > a.end; },
+    },
     rub: {
       begin(st, m, a) { const b = st.limits(), it = spots(st, ['hide', 'look']), s = m.x < st.W / 2 ? 1 : -1; a.y = it ? clamp(it.y, b.t, b.b) : ground(st) - st.h * .1; a.x = it ? clamp(it.x - s * 50, b.l, b.r) : m.x; a.f = s; a.to = clamp(a.x + s * st.w * .3, b.l, b.r); a.go = 0; },
       step(st, m, a) { C.y = a.y; if (!a.go) { C.x = a.x; C.pull = .6; if (reach(m) < 22 || a.t > 8) a.go = a.t; return; } const e = a.t - a.go; C.x = a.to; C.face = a.f; C.pull = .7; a.roll = .24 * bump(e, .1, 1.3) * a.f; if (e > .5 && !a.dust) { a.dust = 1; puff(st, m.x, m.y + 60 * st.scaleOf(), 2, 2); } return e > 1.7; },
@@ -260,7 +267,7 @@ const Idle = (() => {
     const f = st.f, slot = slotOf(), last = st.me.lastAct, love = f.love || 0; let sum = 0; const list = [], fun = st.stageOf >= 3 && toys(st).length, cozy = fun && hasBed(st);
     for (const [k, w] of Object.entries(MIX)) {
       if (k === last || (k === 'nest' && (f.sex !== 'm' || wild(st))) || (k === 'nap' && st.rest) || (st.stageOf < 3 && /nest|parade|dance/.test(k))) continue;
-      let v = (k === 'dance' ? (love >= 30 ? .8 : 0) : w.base) * (w[f.temper] || 1) * w.slot[slot]; if (k === 'peek' && love >= 10) v *= 1.8; if (k === 'play' && !fun) v = 0; if (fun && /explore|hide/.test(k)) v *= .3; if (k === 'nap' && !cozy) v *= .4; if (weak) v *= LIVELY.test(k) ? (1 - weak) ** 2 : /hover|nap/.test(k) ? 1 + weak * 2 : 1; if (k === 'rub') v = 5 * of(h, 'rub'); if (h && h.hush) { if (k === 'hide') v += 6 * h.hush; if (/nest|parade|dance|dart|bubble/.test(k)) v *= 1 - h.hush; } if (v > 0) { list.push([k, v]); sum += v; }
+      let v = (k === 'dance' ? (love >= 30 ? .8 : 0) : w.base) * (w[f.temper] || 1) * w.slot[slot]; if (k === 'peek' && love >= 10) v *= 1.8; if (k === 'play' && !fun) v = 0; if (fun && /explore|hide/.test(k)) v *= .3; if (k === 'nap' && !cozy) v *= .4; if (weak) v *= LIVELY.test(k) ? (1 - weak) ** 2 : /hover|nap/.test(k) ? 1 + weak * 2 : 1; if (k === 'rub') v = 5 * of(h, 'rub'); if (k === 'snug') v = st.stageOf >= 3 && dear(st).length ? (3 + 6 * of(h, 'hush')) * (w[f.temper] || 1) * w.slot[slot] : 0; if (!(v > 0)) continue; if (h && h.hush) { if (k === 'hide') v += 6 * h.hush; if (/nest|parade|dance|dart|bubble/.test(k)) v *= 1 - h.hush; } if (v > 0) { list.push([k, v]); sum += v; }
     }
     let r = Math.random() * sum; for (const [k, v] of list) if ((r -= v) <= 0) return k; return 'hover';
   }

@@ -35,6 +35,6 @@ const Birthday = (() => {
   function guests() { return Object.keys(S().homes || {}).map(id => { const f = at(id).f, old = S().past[f.id]; f.poss = old && old.poss || f.poss || {}; if (old) old.poss = f.poss; f.rest = f.rest || 0; f.love = f.love || 0; return f; }); }
   const hostOf = f => Object.keys(S().homes || {}).find(id => at(id).f === f), hostName = f => World.person(hostOf(f)).name.split(' ').pop();   // '분양소 할머니'는 '할머니'로 짧게
   const thank = f => { const id = hostOf(f); if (!id) return ''; S().friend[id] = (S().friend[id] || 0) + 1; Core.save(); return id; };      // 새끼 소식에 마음이 조금 가까워진다. 하루 쉬므로 하루에 한 번뿐이다
-  const inShop = k => (SHOP[k] || []).filter(at), morning = () => today() ? 'birth' : null;
+  const inShop = k => (k === 'plants' ? ['sis'] : SHOP[k] || []).filter(id => at(id) && !(k === 'goods' && id === 'sis' && Plants.on())), morning = () => today() ? 'birth' : null;
   return { guests, hostOf, hostName, thank, DRESS, dressed, tank, DAY, today, at, row, inShop, morning, done };
 })();

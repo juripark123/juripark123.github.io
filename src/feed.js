@@ -17,9 +17,11 @@ const Feed = (() => {
   const where = id => { const x = item(id); return !x || have(id) ? '' : x.trip ? `${x.name}: 모험에서 돌아올 때 떠 와요` : `${x.name}: 잡화점에서 살 수 있어요`; };
   // 묶음 값. 다섯 묶음은 10% 싸다
   const cost = (id, k = 1) => k >= BULK ? Math.round(item(id).price * k * .9 / 5) * 5 : item(id).price * k;
+  // 한 묶음으로 몇 번 주는지. 보관통은 먹이와 영양제에 두 번, 부화병은 브라인쉬림프에 세 번 더해 준다
+  const kitOf = k => !!(S().health && S().health[k]), pack = id => { const x = item(id); return x.pack + (kitOf('keepjar') && !kit(id) ? 2 : 0) + (kitOf('hatch') && id === 'brine' ? 3 : 0); };
   function buy(id, k = 1) {
     const x = item(id); if (!x || !x.price) return ''; if (count(id) >= CAP) return '더 둘 자리가 없어요'; if (S().coin < cost(id, k)) return '코인이 부족해요';
-    S().coin -= cost(id, k); add(id, x.pack * k); Core.save(); return 'ok';
+    S().coin -= cost(id, k); add(id, pack(id) * k); Core.save(); return 'ok';
   }
   // 꼭 필요한 것이 떨어졌는데 코인도 모자랄 때 이웃이 나눠 준다
   function help(id) { if (have(id) || S().coin >= cost(id)) return 0; const k = id === 'med' ? 1 : 3; add(id, k); Core.save(); return k; }
@@ -65,6 +67,6 @@ const Feed = (() => {
   const bonus = f => f.fd ? Math.floor(f.fd.glow) / 100 : 0;                                                          // 분양가에 더해지는 몫, 많아야 20%
   const easy = f => !!(f.fd && f.fd.gut && S().day - f.fd.gut < 3);                                                   // 유산균을 먹은 날부터 사흘은 속이 편하다
   const status = f => f.fd ? { rich: f.fd.days.reduce((a, b) => a + b, 0), meals: f.fd.days.length, left: f.fd.left, gut: easy(f) } : { rich: 0, meals: 0, left: 0, gut: false };
-  return { MAX, FULL, FRYUSE, BULK, FRY: FRYFOODS, box, count, add, take, have, known, any, where, cost, buy, help, low, morning, fry, kit, item, fromTrip, favorite, found, meal, level, power, bonus, status, food, supp };
+  return { MAX, FULL, FRYUSE, BULK, FRY: FRYFOODS, box, count, add, take, have, known, any, where, cost, pack, buy, help, low, morning, fry, kit, item, fromTrip, favorite, found, meal, level, power, bonus, status, food, supp };
 })();
 if (typeof module !== 'undefined') module.exports = Feed;

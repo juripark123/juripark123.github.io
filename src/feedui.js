@@ -105,13 +105,13 @@ const FeedUI = (() => {
   }
   const ups = x => !(x.glow || x.vigor || x.love || x.gut) ? null : el('span', { class: 'fchip', style: 'display:inline-flex' }, x.glow ? pict('shine') : null, x.vigor ? pict('vigor') : null, x.love ? pict('breed') : null, x.gut ? pict('health') : null);
   // 그림을 누르면 자세한 이야기가 나온다
-  const info = x => sheet(x.name, [el('div', { class: 'row', style: 'justify-content:center' }, pic(x.id, 96), ups(x)), el('p', {}, x.game), el('p', { class: 'muted' }, x.real), el('p', {}, x.price ? `한 묶음 ${Feed.cost(x.id)}코인, ${x.pack}번 쓸 수 있어요.` : Feed.where(x.id) || '모험에서 돌아올 때 떠 와요.')]);
+  const info = x => sheet(x.name, [el('div', { class: 'row', style: 'justify-content:center' }, pic(x.id, 96), ups(x)), el('p', {}, x.game), el('p', { class: 'muted' }, x.real), el('p', {}, x.price ? `한 묶음 ${Feed.cost(x.id)}코인, ${Feed.pack(x.id)}번 쓸 수 있어요.` : Feed.where(x.id) || '모험에서 돌아올 때 떠 와요.')]);
   const cell = (x, foot) => el('div', { class: 'foodcell' + (Feed.have(x.id) ? '' : ' no') }, el('button', { type: 'button', 'aria-label': x.name + ' 알아보기', onclick: () => { Sound.tap(); info(x); } }, pic(x.id, 62), el('b', {}, x.name), ups(x)), foot);
   const left = x => el('span', { class: 'stock' + (Feed.count(x.id) < 3 ? ' few' : '') }, Feed.count(x.id) ? `${Feed.count(x.id)}번 남음` : '없어요');
   const from = x => Feed.have(x.id) ? left(x) : el('span', { class: 'from', title: Feed.where(x.id) }, pict(x.trip ? 'boat' : 'basket'), Easy.vh(Feed.where(x.id)));
   function book() { sheet('먹이 수첩', [el('div', { class: 'two' }, FOODS.map(x => cell(x, from(x)))), el('h3', {}, '영양제'), el('div', { class: 'two' }, SUPPS.map(x => cell(x, from(x))))], { full: true, foot: [btn('사러 가기', () => shop(), 'wide')] }); }
   // 사는 단추 둘: 한 묶음, 다섯 묶음(10% 싸다)
-  const packs = (x, done) => [1, Feed.BULK].map(k => { const c = Feed.cost(x.id, k), b = btn('', () => { const r = Feed.buy(x.id, k); if (r !== 'ok') return r && toast(r); Sound.coin(); Home.ui(); done(); }, 'sub pack'); b.append(el('b', {}, `+${x.pack * k}번`), el('span', { class: 'row' }, pict('coin'), c)); b.disabled = S().coin < c; b.setAttribute('aria-label', `${x.name} ${x.pack * k}번 쓸 만큼 사기. ${c}코인`); return b; });
+  const packs = (x, done) => [1, Feed.BULK].map(k => { const c = Feed.cost(x.id, k), b = btn('', () => { const r = Feed.buy(x.id, k); if (r !== 'ok') return r && toast(r); Sound.coin(); Home.ui(); done(); }, 'sub pack'); b.append(el('b', {}, `+${Feed.pack(x.id) * k}번`), el('span', { class: 'row' }, pict('coin'), c)); b.disabled = S().coin < c; b.setAttribute('aria-label', `${x.name} ${Feed.pack(x.id) * k}번 쓸 만큼 사기. ${c}코인`); return b; });
   const S = () => Core.S, purse = () => el('div', { class: 'row purse' }, pict('coin'), el('b', {}, S().coin.toLocaleString()));
   // 하나만 바로 사는 작은 창. 어항에서도 치어장에서도 연다
   function buyer(id, done, title) {

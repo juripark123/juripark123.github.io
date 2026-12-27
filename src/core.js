@@ -187,8 +187,8 @@ const Core = (() => {
   // 누가 빠지는지는 희귀도와 상관없이 고른다. 첫 배, 예전 저장, 난이도에서 끈 경우, 먹이 규칙(feed.js)이 없을 때는 빠지지 않는다
   function fryLoss(n) {
     if (!n.crowd) return; const safe = S.broods === 1 || (S.diff && S.diff.fry === 0) || typeof Feed === 'undefined', live = !safe && Feed.fry(n);
-    n.grown = safe ? n.crowd : Math.round(n.crowd * (live ? .9 : .65)); if (safe || live) return;
-    for (let i = 0; i < 2 && n.kids.length > 4; i++) n.kids.splice(Math.floor(R() * n.kids.length), 1);
+    n.grown = safe ? n.crowd : Math.round(n.crowd * (S.health && S.health.sponge ? live ? .97 : .82 : live ? .9 : .65)); if (safe || live) return;
+    for (let i = S.health && S.health.sponge ? 1 : 0; i < 2 && n.kids.length > 4; i++) n.kids.splice(Math.floor(R() * n.kids.length), 1);
   }
   // 다 자란 새끼를 공개한다: 추리, 가설, 도장을 한꺼번에 정리한다
   function open() {
@@ -220,7 +220,7 @@ const Core = (() => {
     if (shown(f, 'wild') && f.parents && !S.stamps['wild:moss']) { S.stamps['wild:moss'] = S.day; S.wildChild = 1; }
     for (const c of (typeof BREEDS === 'undefined' ? [] : BREEDS)) if (!S.cards[c.id] && matches(f, c.need)) { S.cards[c.id] = { day: S.day, g: slim(f) }; out.cards.push(c); out.coin += 100; }
     const nv = shown(f, 'nov'); if (nv && !S.novelSeen[nv]) S.novelSeen[nv] = { day: S.day, g: slim(f) };
-    if (typeof DECOR !== 'undefined') { const L = DECOR.filter(d => d.craft); out.cards.forEach(c => { const d = c.decor = L[BREEDS.indexOf(c) % L.length].id; S.decor[d] = (S.decor[d] || 0) + 1; }); }   // 카드마다 장식 하나
+    if (typeof DECOR !== 'undefined') { const L = DECOR.filter(d => d.craft && !d.fresh); out.cards.forEach(c => { const d = c.decor = L[BREEDS.indexOf(c) % L.length].id; S.decor[d] = (S.decor[d] || 0) + 1; }); }   // 카드마다 장식 하나
     S.coin += out.coin; return out;
   }
   const slim = f => ({ ...(f.ear != null ? { ear: f.ear } : {}), ...(f.kin ? { kin: f.kin } : {}), ...(f.turn ? { turn: f.turn } : {}), ...(f.tail0 ? { tail0: f.tail0 } : {}), ...(f.was ? { was: f.was } : {}), ...(f.pat0 ? { pat0: f.pat0 } : {}), id: f.id, name: f.name, g: f.g, sex: f.sex, seed: f.seed, fin: f.fin, tint: f.tint, pt: f.pt, x: f.x, parents: f.parents, gen: f.gen });
@@ -352,7 +352,8 @@ const Core = (() => {
     if (typeof Fair !== 'undefined') { const m = Fair.morning(); if (m) out.news.push(m); }
     if (typeof Rival !== 'undefined' && !out.news.length) { const m = Rival.morning(); if (m) out.news.push(m); }
     if (typeof Guest !== 'undefined' && !out.news.length) { const m = Guest.morning(); if (m) out.news.push(m); }
-    if (typeof Feed !== 'undefined') Feed.morning();
+    if (typeof Plants !== 'undefined') Plants.morning();   // 푹 쉬는 어항
+    if (typeof Feed !== 'undefined') Feed.morning(); if (typeof Stock !== 'undefined') Stock.morning();
     if (typeof Helper !== 'undefined') Helper.morning();
     turned = null; if (S.day % 7 === 3 && !out.news.length) {     // 마블 한 마리의 무늬가 조금 바뀐다. 한 주에 많아야 한 마리, 다른 소식이 없는 날만
       const L = S.fish.filter(f => !f.family && !shown(f, 'nov') && !Genes.settled(f)), f = L.length ? pick(L) : null, old = f && { ...f, id: f.id + ':old', pt: f.pt };
@@ -529,7 +530,7 @@ const Core = (() => {
     mine = false;
     S = { v: 1, law: 5, mode, day: 1, slot: 0, coin: 60, act: 3, fish: [], cur: 0, cap: 2, racks: 0, nursery: null, opened: null, jar: null, past: {}, stamps: {}, cards: {}, seenGenes: {}, novel: {}, novelSeen: {}, breedNames: {}, hall: [], photos: [],
       study: {}, guess: null, mats: {}, decor: { fern: 1, pebble: 1 }, tanks: {}, stand: [null, null, null], lanterns: [0, 0, 0, 0], invites: 0, vital: 0, order: null, quests: [], questLog: [], questDone: 0, friend: {}, critters: {},
-      wildPop: KEYSW(), wildChild: 0, noMate: 0, broods: 0, kept: 0, sold: 0, helpDay: 0, fedClean: [0, 0], today: {}, wish: null, wishDone: [], last: now(), tips: {}, set: { style: 'wc', sound: 1, music: 1, buzz: 1 } };
+      wildPop: KEYSW(), wildChild: 0, noMate: 0, broods: 0, kept: 0, sold: 0, helpDay: 0, fedClean: [0, 0], today: {}, wish: null, wishDone: [], last: now(), stock: { open: {}, fresh: {} }, tips: {}, set: { style: 'wc', sound: 1, music: 1, buzz: 1 } };
     const g = o => Object.assign(Object.fromEntries(Genes.KEYS.map(k => [k, [COMMON[k], COMMON[k]]])), o);
     const base = (sex, o, seed) => { const f = Genes.random(R, sex); f.g = g(o); f.pt = Genes.pattern(seed); f.tint = .3; f.fin = .6; return f; };
     const m = dress(base('m', { pig: ['red', 'clear'], bl: ['B', 'b'], si: ['S', 's'], tail: ['veil', 'half'], pat: ['solid', 'marble'], finc: ['match', 'white'], body: ['solid', 'solid'] }, 20261225), { temper: 'curious' });

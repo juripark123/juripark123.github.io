@@ -1,0 +1,65 @@
+// 가게에 물건이 차례로 들어오는 규칙. 잡화점의 용품, 장식, 바닥, 배경지, 조명이 함께 쓴다. 다른 가게도 Stock.add로 자기 선반을 넣어 쓴다
+// 물건의 from이 선반 이름이다. 그 선반이 열리기 전에는 보이지 않는다. from이 없으면 처음부터 있다. fresh: 1은 이 규칙과 함께 새로 생긴 물건
+// 선반은 한 일(when)로 열리고, 안 해도 day가 되면 열린다. 가게마다 하루에 하나, 이틀은 띄운다
+// 저장: S.stock = { old: 1, open: { 선반: 열린 날 }, fresh: { 물건: 1 } }. 예전 저장(old)은 전부터 팔던 것이 다 보이고, 새로 생긴 것만 날마다 한 선반씩 들어온다
+const Stock = (() => {
+  const S = () => Core.S, SHOPS = {}, WAIT = 2, size = o => Object.keys(o || {}).length;
+  // [when: 지금까지 한 만큼, need: 이만큼 하면 열린다]. say는 "다음 새 물건"에 보이는 말
+  const add = (shop, shelves, o = {}) => { SHOPS[shop] = { ...o, shelves }; };
+  add('goods', [
+    { id: 'path', say: '모험 두 번', when: s => s.trips, need: 2, day: 4 },
+    { id: 'three', say: '베타 세 마리', when: s => s.fish.filter(f => !f.family).length, need: 3, day: 7 },
+    { id: 'baby', say: '첫 새끼 만나기', when: s => s.broods, need: 1, day: 10 },
+    { id: 'help', say: '부탁 들어주기 세 번', when: s => s.questDone, need: 3, day: 13 },
+    { id: 'forest', say: '모험 여섯 번', when: s => s.trips, need: 6, day: 16 },
+    { id: 'lamp', say: '첫 등불 켜기', when: s => s.lanterns.filter(Boolean).length, need: 1, day: 19 },
+    { id: 'pair', say: '새끼 떼 세 번', when: s => s.broods, need: 3, day: 22 },
+    { id: 'nurse', say: '아픈 베타 돌보기', when: s => size((s.health || {}).book), need: 1, day: 25 },
+    { id: 'cards', say: '품종 카드 여섯 장', when: s => size(s.cards), need: 6, day: 28 },
+    { id: 'deep', say: '모험 열네 번', when: s => s.trips, need: 14, day: 31 },
+    { id: 'lamp2', say: '등불 두 개', when: s => s.lanterns.filter(Boolean).length, need: 2, day: 35 },
+    { id: 'tanks', say: '어항 여섯 개', when: s => s.cap, need: 6, day: 39 },
+    { id: 'town', say: '부탁 들어주기 열두 번', when: s => s.questDone, need: 12, day: 43 },
+    { id: 'lamp3', say: '등불 세 개', when: s => s.lanterns.filter(Boolean).length, need: 3, day: 47 },
+    { id: 'master', say: '품종 카드 열두 장', when: s => size(s.cards), need: 12, day: 51 },
+  ], { name: '잡화점', go: () => World.enter('goods') });
+
+  const swatches = () => typeof TANK_FLOORS === 'undefined' ? [] : [['floor', TANK_FLOORS], ['water', TANK_WATERS], ['light', TANK_LIGHTS]].flatMap(([k, L]) => L.map(o => ({ ...o, id: k + ':' + o.id })));
+  const every = () => [...(typeof DECOR === 'undefined' ? [] : DECOR), ...(typeof Health === 'undefined' ? [] : Object.entries(Health.GOODS).map(([id, g]) => ({ ...g, id }))), ...swatches()];
+  const shopOf = shelf => Object.keys(SHOPS).find(k => SHOPS[k].shelves.some(x => x.id === shelf));
+  function box() {
+    const s = S(); if (s.stock) return s.stock; s.stock = { old: 1, open: {}, fresh: {} };
+    for (const k in SHOPS) SHOPS[k].shelves[0] && arrive(SHOPS[k].shelves[0]);                     // 하던 저장은 첫 선반을 바로 받는다
+    return s.stock;
+  }
+  const open = d => !d.from || !shopOf(d.from) || (box().old && !d.fresh) || !!box().open[d.from];
+  const of = shelf => every().filter(d => d.from === shelf && !(box().old && !d.fresh));            // 이 선반이 열리면 새로 보이는 것
+  function arrive(x) { const b = box(), L = of(x.id); b.open[x.id] = S().day; for (const d of L) b.fresh[d.id] = 1; return L.length; }
+  const count = x => Math.min(x.need || 1, Math.floor(+x.when(S()) || 0)), ready = x => S().day >= x.day || count(x) >= (x.need || 1);
+  const rest = k => SHOPS[k].shelves.filter(x => !box().open[x.id] && of(x.id).length);
+  // 아침마다 core.js가 부른다. 새 물건이 온 가게를 S.today.stock에 적는다
+  function morning() {
+    const s = S(), b = box(), out = [];
+    for (const k in SHOPS) { const last = Math.max(0, ...SHOPS[k].shelves.map(x => b.open[x.id] || 0)); if (last && s.day - last < (b.old ? 1 : WAIT)) continue; const x = rest(k).find(ready); if (x && arrive(x)) out.push(k); }
+    if (out.length) s.today.stock = out; return out;
+  }
+  const isNew = id => !!box().fresh[id], sort = L => [...L].sort((a, b) => isNew(b.id) - isNew(a.id));
+  const saw = ids => { const b = box(); let n = 0; for (const id of ids) if (b.fresh[id]) { delete b.fresh[id]; n++; } if (n) Core.save(); return n; };
+  // 가게에 아직 안 본 새 물건이 있는지. want로 좁혀 볼 수 있다. 바닥, 배경지, 조명은 꾸미기 화면에서만 보이므로 뺀다
+  const news = (shop, want = () => true) => { const b = box(); if (!size(b.fresh)) return false; return every().some(d => b.fresh[d.id] && !d.id.includes(':') && shopOf(d.from) === shop && want(d)); };
+  const next = shop => SHOPS[shop] ? rest(shop)[0] || null : null;
+
+  // ---------- 화면 ----------
+  const badge = id => isNew(id) ? el('b', { class: 'new' }, 'NEW') : null;
+  function hint(shop) {
+    const x = next(shop); if (!x) return null; const n = count(x), need = x.need || 1, s = S();
+    return el('div', { class: 'stocknext' }, pict('basket'), el('span', {}, el('b', {}, '다음 새 물건 : '), ready(x) ? '곧 들어와요' : `${x.say}${need > 1 ? ` (${n}/${need})` : ''}`), ready(x) ? null : el('small', {}, `늦어도 ${x.day}일째쯤`));
+  }
+  // 오늘 새 물건이 온 가게. 아침 소식과 "오늘" 줄에 쓴다. 보고 나면 사라진다
+  function today() {
+    const k = (S().today.stock || []).find(k => SHOPS[k] && news(k)); if (!k) return null; const d = every().find(d => isNew(d.id) && !d.id.includes(':') && shopOf(d.from) === k);
+    return { name: `${SHOPS[k].name}에 새 물건이 왔어요`, go: SHOPS[k].go, pic: n => typeof DECOR !== 'undefined' && DECOR.includes(d) ? Easy.decor(d.id, n) : pict(d.id) };
+  }
+  return { add, box, open, isNew, sort, saw, news, next, morning, badge, hint, today, shelves: k => SHOPS[k].shelves, of };
+})();
+if (typeof module !== 'undefined') module.exports = Stock;

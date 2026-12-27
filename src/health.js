@@ -4,7 +4,21 @@
 const Health = (() => {
   let R = Math.random;
   const RATE = { less: { name: '드물게', gap: 11, base: .07 }, mid: { name: '보통', gap: 6, base: .12 }, more: { name: '자주', gap: 3, base: .26 } };
-  const GOODS = { heater: { name: '히터와 온도계', price: 120, text: '물이 차가워져서 생기는 탈을 막고, 바늘꼬리병도 줄여요' }, net: { name: '새 식구용 뜰채', price: 80, text: '기생충이 다른 어항으로 옮는 일을 크게 줄여요' } };
+  // 돌봄 용품. short는 가게에서 보이는 한 줄. from, fresh는 stock.js. uses는 쓰면 없어지는 것(살 때마다 재료 가방에 uses개). 효과는 모두 게임 속 효과
+  const GOODS = {
+    net: { name: '새 식구용 뜰채', price: 80, short: '기생충이 덜 옮아요', text: '기생충이 다른 어항으로 옮는 일을 크게 줄여요' },
+    almond: { name: '아몬드잎 3장', price: 30, uses: 3, fresh: 1, short: '지친 베타를 쉬게 해요', text: '돌보기에서 물에 띄우면 색이 또렷해지고 푹 쉬어요' },
+    pipette: { name: '스포이트', price: 70, from: 'path', fresh: 1, short: '남긴 먹이를 치워서 물 때문에 덜 아파요', text: '바닥에 남은 먹이를 쏙 빨아들여요' },
+    heater: { name: '히터와 온도계', price: 120, from: 'three', short: '찬물 탈을 막아요', text: '물이 차가워져서 생기는 탈을 막고, 바늘꼬리병도 줄여요' },
+    hatch: { name: '알 깨우는 부화병', price: 90, from: 'baby', fresh: 1, short: '브라인쉬림프 한 봉지로 세 번 더 줘요', text: '알이 더 많이 깨어나요' },
+    magnet: { name: '이끼 자석', price: 90, from: 'help', fresh: 1, short: '물갈이 때 절반만 닦아도 돼요', text: '유리 안팎에 붙여 쓱쓱 밀어요' },
+    carry: { name: '보온 이동 가방', price: 140, from: 'forest', fresh: 1, short: '모험과 쇼를 다녀와도 덜 지쳐요', text: '가는 동안 물이 식거나 흔들리지 않아요' },
+    keepjar: { name: '먹이 보관통', price: 110, from: 'lamp', fresh: 1, short: '먹이와 영양제 한 묶음으로 두 번 더 줘요', text: '눅눅해지지 않아 끝까지 먹여요' },
+    sponge: { name: '치어용 스펀지 여과기', price: 130, from: 'pair', fresh: 1, short: '더 많은 치어가 끝까지 자라요', text: '물살이 약해서 치어가 빨려 들지 않아요' },
+    loupe: { name: '돋보기', price: 80, from: 'nurse', fresh: 1, short: '아플 때 까닭을 둘로 좁혀 줘요', text: '작은 점과 상처까지 크게 보여요' },
+    divider: { name: '칸막이', price: 120, from: 'cards', fresh: 1, short: '짝을 만난 날에도 덜 지쳐요', text: '낯을 익힐 때까지 사이에 세워 둬요' },
+    timer: { name: '조명 타이머', price: 150, from: 'deep', fresh: 1, short: '밤에 더 푹 쉬어요', text: '저녁이면 불이 저절로 꺼져요' },
+  };
   const PUSH = 1.15;                                               // 56일에 보통 난이도로 네 번쯤이 되도록 맞춘 값(test/health.test.js)
   const S = () => Core.S, NONE = { risk: () => 0, why: () => '', look: () => null, level: () => 0, weary: () => 0, night() {}, newcomer() {}, clear() {} }, X = () => typeof Stress === 'undefined' ? NONE : Stress;   // stress.js 없이 규칙만 시험할 때도 돌아간다
   const diff = () => S().diff = Object.assign({ ill: 1, rate: 'mid', lantern: 1, fry: 1 }, S().diff);
@@ -30,7 +44,7 @@ const Health = (() => {
     const h = H(), se = Core.season(), guest = S().day <= h.guest, w = {
       ich: guest ? 3 : .6, velvet: guest ? 2 : .5, finrot: h.dirty ? 2.5 : .7, ammonia: h.dirty ? 4 : .4, needle: h.dirty ? 3 : 1.1,
       chill: h.heater ? 0 : [.3, .1, 1.2, 2.5][se], bloat: (f.temper === 'glut' ? 3 : 1.9) * (gut(f) ? .15 : 1) };   // 변비는 흔한 편. 유산균을 먹이면 드물다
-    if (typeof Feed !== 'undefined' && Feed.status && Feed.status(f).left > 0) w.ammonia *= 1.6;   // 남긴 먹이가 물을 흐린다
+    if (typeof Feed !== 'undefined' && Feed.status && Feed.status(f).left > 0 && !h.pipette) w.ammonia *= 1.6; if (h.pipette) w.ammonia *= .5;   // 남긴 먹이가 물을 흐린다
     const why = (risks(f)[0] || [])[0]; if (/trip|show|mate|flare/.test(why)) { w.ich *= 2.5; w.velvet *= 2; w.finrot *= why === 'trip' || why === 'show' ? 1.6 : 3; } if (why === 'glut') w.bloat *= 4; if (why === 'cold') w.chill *= 2;   // 까닭에 어울리는 병이 온다
     if (h.net) { w.ich *= .25; w.velvet *= .25; }
     if (h.heater) w.needle *= .6;
@@ -42,7 +56,7 @@ const Health = (() => {
     return Math.min(.7, r.base * PUSH * all) * (h.heater ? .85 : 1) * (h.net ? .85 : 1);
   }
   function fall(f, id) {
-    const h = H(), k = of(id), like = [...k.like]; f.ill = { why: (risks(f)[0] || [''])[0], id, day: S().day, phase: 'look', seen: {}, left: k.days, tended: 0, tries: 0, pick: [id, ...like].map(x => [R(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]) };
+    const h = H(), k = of(id), like = [...k.like]; f.ill = { why: (risks(f)[0] || [''])[0], id, day: S().day, phase: 'look', seen: {}, left: k.days, tended: 0, tries: 0, pick: [id, ...(h.loupe ? like.sort(() => R() - .5).slice(0, 1) : like)].map(x => [R(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]) };
     h.last = S().day; h.count++; return f.ill;
   }
   // 아침마다 부른다. clean: 어제 물갈이를 했는지, cared: 어제 돌보기를 마쳤는지, busy: 다른 큰 소식이 있는지
@@ -85,7 +99,9 @@ const Health = (() => {
     const i = f.ill, k = of(i.id); if (k.care.includes(c)) { if (!i.done.includes(c)) { i.done.push(c); if (c === 'med' && typeof Feed !== 'undefined') Feed.take('med'); } const go = k.care.every(x => i.done.includes(x)); if (go) { i.phase = 'care'; i.tended = 1; } Core.save(); return { ok: 1, go }; }
     return { ok: 0, why: k.also.includes(c) ? '해도 괜찮지만, 먼저 할 일이 따로 있어요.' : c === 'med' ? '약은 꼭 필요할 때만 써요. 이번에는 다른 돌봄이 맞아요.' : c === 'fast' ? '잘 먹는 것도 힘이 돼요. 이번에는 굶길 까닭이 없어요.' : '나쁜 일은 아니지만 이번 까닭과는 맞지 않아요.' };
   }
-  function buy(k) { const s = S(), h = H(), g = GOODS[k]; if (h[k] || s.coin < g.price) return false; s.coin -= g.price; h[k] = 1; Core.save(); return true; }
+  function buy(k) { const s = S(), h = H(), g = GOODS[k]; if (h[k] && !g.uses || s.coin < g.price) return false; s.coin -= g.price; if (g.uses) Core.give(k, g.uses); else h[k] = 1; if (typeof Stock !== 'undefined') Stock.saw([k]);
+    const i = k === 'loupe' && (patient() || {}).ill; if (i && i.phase === 'look' && i.pick.length > 2) { const no = i.pick.filter(x => x !== i.id), one = no[Math.floor(R() * no.length)]; i.pick = i.pick.filter(x => x === i.id || x === one); }   // 이미 앓는 아이에게도 바로 쓴다
+    Core.save(); return true; }
 
   // 그림에 넘기는 값. 건강하면 null. 나아 갈수록 옅어진다
   const memo = new WeakMap();                                     // 매 프레임 부르므로 상태가 바뀔 때만 새로 만든다
