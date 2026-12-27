@@ -101,7 +101,7 @@ const FeedUI = (() => {
   // ---------- 수첩, 가게, 베타 정보 ----------
   const dots = (n, label) => el('span', { class: 'fdots', role: 'img', 'aria-label': `${label} ${n} / 5` }, [0, 1, 2, 3, 4].map(i => el('i', { class: i < n ? 'on' : '' })));
   function card(f) {
-    const v = Feed.found(f), one = (ic, n, name) => el('span', { class: 'fchip' }, pict(ic), dots(n, name)); return el('button', { type: 'button', class: 'note', style: 'width:100%;text-align:left', 'aria-label': '먹이 수첩', onclick: () => { Sound.tap(); book(); } }, el('div', { class: 'row' }, one('shine', Feed.level(f), '윤기'), one('vigor', Feed.power(f), '활력'), el('span', { class: 'fchip', 'aria-label': '가장 좋아하는 먹이' }, pict('breed'), v ? pic(v, 34) : el('b', {}, '?'))));
+    const v = Feed.found(f), one = (ic, n, name) => el('span', { class: 'stat' }, el('span', { class: 'fchip' }, pict(ic), name), dots(n, name)); return el('button', { type: 'button', class: 'note', style: 'width:100%;text-align:left', 'aria-label': '먹이 수첩', onclick: () => { Sound.tap(); book(); } }, el('div', { class: 'row' }, one('shine', Feed.level(f), '윤기'), one('vigor', Feed.power(f), '활력'), el('span', { class: 'stat', 'aria-label': '가장 좋아하는 먹이' }, el('span', { class: 'fchip' }, pict('breed'), '좋아하는 먹이'), v ? pic(v, 26) : el('b', {}, '아직 몰라요'))));
   }
   const ups = x => !(x.glow || x.vigor || x.love || x.gut) ? null : el('span', { class: 'fchip', style: 'display:inline-flex' }, x.glow ? pict('shine') : null, x.vigor ? pict('vigor') : null, x.love ? pict('breed') : null, x.gut ? pict('health') : null);
   // 그림을 누르면 자세한 이야기가 나온다

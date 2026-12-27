@@ -229,7 +229,7 @@ const Play = (() => {
       result({ name: t.name, pic: c, star, big: `${sets + 1}단계 · ${score}점`, best, top: rec()[id].best + '점', goal: [score, FIND, '점', rec()[id].best], coin: 0, paid: up || first && was < 4, again: () => find(id), done: () => first && Home.spend(1), line: pips(lv, up), more: up ? el('details', { class: 'pmore' }, el('summary', {}, `새로 알게 된 것${!t.keys.length ? '' : up === 4 ? ' · 숨은 유전자가 보여요' : up === 3 ? ' · 새끼 확률이 보여요' : ''}`), t.levels.slice(was, up).map(x => el('p', {}, x))) : null });
     }
   }
-  const pips = (n, up) => el('div', { class: 'ppips', role: 'img', 'aria-label': `${n} / 4단계` }, [0, 1, 2, 3].map(i => el('i', { class: (i < n ? 'on' : '') + (up && i === n - 1 ? ' new' : '') })));
+  const pips = (n, up) => el('div', { class: 'ppips', role: 'img', 'aria-label': `${n} / 4단계` }, [0, 1, 2, 3].map(i => el('i', { class: (i < n ? 'on' : '') + (up && i === n - 1 ? ' lit' : '') })));
   // 주제 고르기: 그림 여덟 장
   function study() {
     const mix = { tail: 'tail:halfone', shape: 'len:short', color: 'color:오렌지', shine: 'color:터콰이즈', pattern: 'pat:koi', mutation: 'pat:marble', legend: 'tail:crownone' };

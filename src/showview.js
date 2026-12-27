@@ -34,7 +34,7 @@ const Show = (() => {
   // 올해 순위: 쇼마다 받은 점수를 한 해 동안 모은다
   function league() {
     const L = Contest.league(), top = Math.max(1, L[0].n), n = 52 - ((S().day - 1) % 56 + 1), w = L.findIndex(x => x.who === 'me');
-    sheet('올해 순위', [el('p', { class: 'row muted' }, pict('cal'), n < 0 ? '올해 쇼는 끝났어요. 봄에 새로 시작해요' : n ? `올해의 베타까지 ${n}일` : '오늘 올해의 베타를 뽑아요'), L.map((x, i) => el('div', { class: 'showrow' + (i === w ? ' me' : '') }, el('b', {}, `${i + 1}`), x.who === 'me' ? Hero.view({ w: 40, h: 44, tall: 40, act: 'idle', style: View.style, look: S().look, still: true }) : Easy.face(x.who, 40), el('span', { class: 'grow' }, el('b', {}, x.who === 'me' ? '나' : World.person(x.who).name), el('span', { class: 'meter' }, el('i', { style: `width:${x.n / top * 100}%` }))), el('b', {}, `${x.n}`)))]);
+    sheet('올해 순위', [el('p', { class: 'row muted' }, pict('cal'), n < 0 ? '올해 쇼는 끝났어요. 봄에 새로 시작해요' : n ? `올해의 베타까지 ${n}일` : '오늘 올해의 베타를 뽑아요'), n < 0 ? null : el('p', { class: 'row' }, Easy.decor('crown', 34), '그날 1등이면 왕관 장식을 받아요'), L.map((x, i) => el('div', { class: 'showrow' + (i === w ? ' me' : '') }, el('b', {}, `${i + 1}`), x.who === 'me' ? Hero.view({ w: 40, h: 44, tall: 40, act: 'idle', style: View.style, look: S().look, still: true }) : Easy.face(x.who, 40), el('span', { class: 'grow' }, el('b', {}, x.who === 'me' ? '나' : World.person(x.who).name), el('span', { class: 'meter' }, el('i', { style: `width:${x.n / top * 100}%` }))), el('b', {}, `${x.n}`)))]);
   }
   function shelf() {
     const D = Contest.data(), n = Contest.DIVS.filter(d => D.best[d.id] === 0).length;

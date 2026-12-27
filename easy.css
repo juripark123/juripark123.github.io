@@ -402,3 +402,17 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .stocknext{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;padding:8px 12px;border-radius:12px;background:var(--paper2);font-size:15px;line-height:1.35}.stocknext>span{flex:1;min-width:0;word-break:keep-all}.stocknext .pict{width:28px;height:28px;flex:none}.stocknext small{color:var(--soft);white-space:nowrap}.px .stocknext{border-radius:0}
 .stocktabs{display:flex;flex-wrap:wrap;gap:6px}.stocktabs .chip{flex:1;justify-content:center;min-width:0;padding-inline:4px;white-space:nowrap}.stocktabs .chip[aria-pressed=true]{background:var(--coral);color:#fffaf0}
 .spot .sign>.new{left:auto;right:-12px;top:-11px}.goodrow{position:relative}.goodrow>.new{left:-4px;top:-6px}.fishcard>.new{left:4px;top:4px;z-index:1}.deco-item>.new{left:2px;top:28px;font-size:11px;padding:1px 5px}
+/* 써보며고치기 */
+.coin i,.top .chip>.pict{flex:none}
+.sheetcoin{display:inline-flex;align-items:center;gap:5px;padding:4px 11px 4px 7px;border-radius:99px;background:var(--paper2);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.sheetcoin[hidden]{display:none}.px .sheetcoin{border-radius:0}.sheetcoin .pict.pict{width:21px;height:21px}
+.stat{display:grid;gap:5px;justify-items:start;font-size:13px}.stat .fdots{margin:0}.stat .fchip{gap:4px}.row:has(>.stat){justify-content:space-between;align-items:start;flex-wrap:nowrap;gap:8px}
+.plan .plangain{color:var(--soft);font-size:13px;line-height:1.35;text-align:center;word-break:keep-all}.plan .short{font-size:13px;color:var(--soft)}
+.gain1{display:flex;align-items:center;gap:7px;text-align:left}.gain1 .wonline{justify-content:flex-start;gap:3px 5px}.gain1>span{word-break:keep-all}
+.fairget{justify-content:center;gap:6px;min-height:34px;margin-bottom:-4px}.fairget .pict.pict{width:24px;height:24px}.fairget canvas{flex:none}
+.ask .mini:has(small){width:auto;min-width:48px;justify-items:center;gap:0}.ask .mini small{font-size:12px;line-height:1.1}
+.bagnone button{min-width:40px;min-height:40px;display:grid;place-items:center}
+.lampbtn .dot{position:absolute;right:auto;left:0;top:0}
+.top .chip:is(.tankchip,.coin){padding:5px 10px;gap:5px}.top:has(.clock>.pict){gap:5px}.top .clock:has(>.pict){padding-right:8px;gap:5px}@media(max-width:370px){.top{gap:5px}.top .chip.clock{padding-right:7px;gap:5px}.top .suns .pict:not(.now){width:15px;height:15px}.top .clock:has(>.pict) .suns .pict:not(.now){display:none}}
+.deliver>b{flex:none;white-space:nowrap}
+.rack h3{width:max-content;padding:2px 12px;border-radius:99px;background:var(--paper)}.px .rack h3{border-radius:0}
+.cutname{min-width:0;overflow:hidden;text-overflow:ellipsis}

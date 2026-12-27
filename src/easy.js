@@ -155,7 +155,7 @@ const Easy = (() => {
   function lampBtn() {
     const s = S(); if (s.act < 2 || s.mode !== 'story') return null; const L = [0, 1, 2, 3].filter(i => !s.lanterns[i] && Core.opens(i)), i = L.includes(Core.season()) ? Core.season() : L[0], w = Core.wishOn();
     if (i == null) return !w ? null : el('button', { class: 'lampbtn', 'aria-label': `올해의 소원. ${w.name}. ${w.at()} / ${w.n}`, onclick: () => { Sound.tap(); Home.dayOpen(); } }, pict('star'), el('b', {}, `${Math.min(w.at(), w.n)}/${w.n}`), el('small', { class: 'tag2' }, '소원'));
-    const g = Core.GOALS[i], n = Math.min(g.at(), g.n); return el('button', { class: 'lampbtn', 'aria-label': `${g.name}. ${g.text}. ${n} / ${g.n}`, onclick: () => { Sound.tap(); Home.dayOpen(); } }, pict('lampoff'), el('b', {}, `${n}/${g.n}`), el('small', { class: 'tag2' }, '등불'));
+    const g = Core.GOALS[i], n = Math.min(g.at(), g.n); return el('button', { class: 'lampbtn forlamp', 'aria-label': `${g.name}. ${g.text}. ${n} / ${g.n}`, onclick: () => { Sound.tap(); Home.dayOpen(); } }, pict('lampoff'), el('b', {}, `${n}/${g.n}`), el('small', { class: 'tag2' }, /남음|까지/.test(Daily.lampTag(g.name)) ? Daily.lampTag(g.name) : '등불'));
   }
   // 등불 하나의 목표 카드
   const lampCard = (i, note) => el('div', { class: 'note goalbox' }, el('b', { class: 'row', style: 'justify-content:center' }, pict('lampoff'), Core.GOALS[i].name), note ? el('p', { class: 'muted center' }, note) : goalArt(i));

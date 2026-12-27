@@ -42,7 +42,7 @@ const Tanks = (() => {
     function empty(t) {
       const L = S().fish.filter(f => !among(f)), q = sheet('빈 어항', [el('p', {}, '새 식구를 기다리는 어항이에요.'), t.items.length ? el('p', { class: 'muted' }, `장식 ${t.items.length}개가 놓여 있어요. 다음에 오는 아이가 그대로 써요.`) : null, el('div', { class: 'two' }, btn('베타 옮겨 오기', () => { q.close(); World.pickFish('누구를 옮길까요', L, f => { Core.move(f, t); Sound.plop(); born = t.n; draw(); }); }, 'sub'), t.items.length ? btn('장식 거두기', () => { t.items.length = 0; Core.save(); Sound.pop(); q.close(); draw(); }, 'sub') : null)]);
     }
-    const plate = f => el('span', { class: 'plate' }, ill(f) ? el('i', { class: 'sick', role: 'img', 'aria-label': '아파요' }) : null, sexMark(f), nameOfFish(f));
+    const plate = f => el('span', { class: 'plate' }, ill(f) ? el('i', { class: 'sick', role: 'img', 'aria-label': '아파요' }) : null, sexMark(f), el('span', { class: 'cutname' }, nameOfFish(f)));
     const cell = t => { const f = t.fish && Core.byId(t.fish); return el('button', { class: 'cell' + (f && from === f ? ' on' : '') + (from && from !== f ? ' target' : '') + (born === t.n ? ' pop' : ''), type: 'button', 'aria-label': f ? `${nameOfFish(f)}의 어항` : '빈 어항', onclick: () => tap(t) }, shy(t, cw, ch), f ? plate(f) : el('span', { class: 'plate' }, '빈 어항')); };
     // 수족관, 큰 어항, 통에 있는 아이도 한 칸으로 보여 준다
     const away = f => Aqua.all().includes(f), where = f => away(f) ? '수족관' : among(f) ? '큰 어항' : out(f) ? '빼 둠' : whereIs(Core.tankFor(f));

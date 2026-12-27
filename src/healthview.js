@@ -53,7 +53,7 @@ const HealthView = (() => {
   }
   // 건강 수첩
   function book() {
-    const h = Health.H(), n = Object.keys(h.book).length; const any = S().fish.find(f => !f.family) || S().fish[0]; sheet('건강 수첩', [meter(n, ILLNESS.length), Health.on() ? null : el('p', { class: 'muted' }, '난이도 조절에서 병이 꺼져 있어요.'),
+    const h = Health.H(), n = Object.keys(h.book).length; const any = S().fish.find(f => !f.family) || S().fish[0]; sheet('건강 수첩', [el('div', { class: 'row' }, el('span', { class: 'grow' }, meter(n, ILLNESS.length)), el('b', {}, `${n}/${ILLNESS.length}`)), n ? null : el('p', { class: 'muted center' }, '아픈 베타를 돌보면 하나씩 채워져요'), Health.on() ? null : el('p', { class: 'muted' }, '난이도 조절에서 병이 꺼져 있어요.'),
       el('div', { class: 'tiles c3' }, ILLNESS.map(k => h.book[k.id] ? Easy.tile(el('div', { class: 'tank' }, sample(any, k.id)), k.name, () => page(k, any)) : el('div', { class: 'tile off' }, el('span', { class: 'face' }, el('b', { style: 'font-size:26px' }, '?'))))), Easy.fold('진짜 베타가 아프다면', REAL)], { full: true });
   }
   const page = (k, f) => sheet(k.name, [el('div', { class: 'tank' }, sample(f, k.id, 330, 190)), el('p', {}, k.key), el('div', { class: 'tiles c2' }, k.care.map(c => Easy.loot(CARE[c][0], CARE[c][1]))), Easy.more(k.why, k.how, `미리 막기: ${k.prevent}`, '실제로는 낫는 데 더 오래 걸리고, 약의 종류와 양은 물의 상태에 따라 달라져요.')]);
