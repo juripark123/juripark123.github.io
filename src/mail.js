@@ -16,19 +16,20 @@ const Mail = (() => {
     if (S().act < 2 || queue().length >= 6) return; const id = typeof Tricks !== 'undefined' && Tricks.known(f)[0];
     queue().push({ f: f.id, name: f.name || '', temper: f.temper, love: f.love || 0, trick: id ? id.id : '', to: to || '', due: S().day + 2 + (R() * 4 | 0) });
   }
+  const put = m => { box().push(m); if (box().length > KEEP) box().splice(0, box().length - KEEP).forEach(Grand.file); return 'mail'; };
   function morning() {
-    const s = S(), last = box().length ? box()[box().length - 1].day : -9; if (s.day - last < GAP) return null; const i = queue().findIndex(q => q.due <= s.day && Core.byId(q.f)); s.mailq = queue().filter(q => Core.byId(q.f)); if (i < 0) return null; const q = s.mailq.splice(s.mailq.indexOf(s.mailq.find(x => x.due <= s.day)), 1)[0];
-    const used = box().slice(-4).map(m => m.home), L0 = FROM.map((_, k) => k).filter(k => !used.includes(k)), L1 = L0.filter(k => !(k in Visit.stamps())), L = L1.length ? L1 : L0, gift = R() < .35 || S().town && S().town.post ? pick(ITEMS.slice(0, 8)).id : ''; box().push({ f: q.f, name: q.name, to: q.to, home: pick(L), day: s.day, a: R() < .5 ? 0 : 1, temper: q.temper, trick: q.trick, love: q.love >= 10 ? 1 + (R() * 2 | 0) : 0, gift, read: 0 }); if (box().length > KEEP) box().splice(0, box().length - KEEP); return 'mail';
+    const s = S(), last = box().length ? box()[box().length - 1].day : -9; if (s.day - last < GAP) return null; const kin = Grand.morning(); if (kin) return put(kin); const i = queue().findIndex(q => q.due <= s.day && Core.byId(q.f)); s.mailq = queue().filter(q => Core.byId(q.f)); if (i < 0) return null; const q = s.mailq.splice(s.mailq.indexOf(s.mailq.find(x => x.due <= s.day)), 1)[0];
+    const used = box().slice(-4).map(m => m.home), L0 = FROM.map((_, k) => k).filter(k => !used.includes(k)), L1 = L0.filter(k => !(k in Visit.stamps())), L = L1.length ? L1 : L0, gift = R() < .35 || S().town && S().town.post ? pick(ITEMS.slice(0, 8)).id : '', m = { f: q.f, name: q.name, to: q.to, home: pick(L), day: s.day, a: R() < .5 ? 0 : 1, temper: q.temper, trick: q.trick, love: q.love >= 10 ? 1 + (R() * 2 | 0) : 0, gift, read: 0 }; Grand.wait(m); return put(m);
   }
   const unread = () => (S().mail || []).filter(m => !m.read).length;
   const from = m => m.to ? World.person(m.to).name : FROM[m.home][0];
   function read(m, after) {
-    const f = Core.byId(m.f), n = m.name || '이 아이', gift = m.gift && !m.read ? ITEMS.find(i => i.id === m.gift) : null; if (!m.read) { m.read = 1; if (gift) Core.give(gift.id, 1); Core.save(); }
+    if (m.kids && Core.byId(m.f)) return Grand.read(m, after); const f = Core.byId(m.f), n = m.name || '이 아이', gift = m.gift && !m.read ? ITEMS.find(i => i.id === m.gift) : null; if (!m.read) { m.read = 1; if (gift) Core.give(gift.id, 1); Core.save(); }
     Sound.paper(); const p = sheet(`${from(m)}에서 온 편지`.replace(/(할머니|오빠|동생|박사|뱃사공|상인|아주머니|청년|꼬마|할아버지)에서/, '$1에게서'), [f ? el('div', { class: 'tank' }, View.picture(f, 330, 210)) : null, el('p', {}, `${josa(n, '은', '는')} 잘 지내요. ${m.to ? '정말 고마워요!' : FROM[m.home][1]} `, m.trick && TRICK[m.trick] || m.love && LOVE[m.love - 1] || (TEMPER[m.temper] || TEMPER.calm)[m.a]), f ? btn('놀러 가기', () => { after = null; p.close(); Visit.go(m); }) : null, gift ? el('div', { class: 'tiles' }, Easy.loot(World.pic(gift.id, 54, 'item'), gift.name, '+1')) : null], { onclose: () => after && after() });
   }
   function open() {
-    const p = sheet('안부 편지', [], { full: true }), draw = () => p.fill(box().length ? [Visit.line(), ...box().slice().reverse().map(m => el('button', { class: 'choice', onclick: () => { Sound.tap(); read(m, () => { draw(); Home.ui(); }); } }, el('span', { class: 'letter' }, Core.byId(m.f) ? el('span', { class: 'tank' }, View.picture(Core.byId(m.f), 92, 68)) : null, el('b', {}, m.name || '베타', el('small', { style: 'display:block' }, from(m))), m.read ? null : pict('mail'), m.read ? null : Easy.vh('새 편지'))))] : el('p', {}, '떠나보낸 베타의 소식이 여기로 와요.')); draw();
+    const p = sheet('안부 편지', [], { full: true }), draw = () => p.fill(box().length ? [Visit.line(), ...box().slice().reverse().map(m => el('button', { class: 'choice', onclick: () => { Sound.tap(); read(m, () => { draw(); Home.ui(); }); } }, el('span', { class: 'letter' }, Core.byId(m.f) ? el('span', { class: 'tank' }, View.picture(m.kids ? Grand.face(m) : Core.byId(m.f), 92, 68)) : null, el('b', {}, m.name || '베타', m.kids ? '의 새끼들' : '', el('small', { style: 'display:block' }, from(m)), Grand.open(m) && m.read ? el('small', { style: 'display:block' }, '하나 골라 주세요') : null), m.read ? null : pict('mail'), m.read ? null : Easy.vh('새 편지'))))] : el('p', {}, '떠나보낸 베타의 소식이 여기로 와요.')); draw();
   }
-  const news = () => { const m = box()[box().length - 1]; if (m && !m.read) toast(`${from(m)}에서 안부 편지가 왔어요. 더보기에서 읽어요`.replace(/(할머니|오빠|동생|박사|뱃사공|상인|아주머니|청년|꼬마|할아버지)에서/, '$1에게서'), 4200); };
+  const news = () => { const m = box()[box().length - 1]; if (m && !m.read) toast(`${from(m)}에서 ${m.kids ? Grand.word(m) + ' 소식이' : '안부 편지가'} 왔어요. 더보기에서 읽어요`.replace(/(할머니|오빠|동생|박사|뱃사공|상인|아주머니|청년|꼬마|할아버지)에서/, '$1에게서'), 4200); };
   return { FROM, sent, morning, unread, open, news };
 })();

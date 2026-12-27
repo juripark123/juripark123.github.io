@@ -13,3 +13,5 @@
 
 .tank.dreaminfo{width:100%;max-width:42vh;margin-inline:auto}
 .wide .sheet.mythmet:not(.full):not(.nook){bottom:3vh;translate:-50%}
+/* 아무도 없을 때 할 일을 알려 준다 */
+.dreamsay[data-none="1"]:empty{display:block}.dreamsay[data-none="1"]:empty::before{content:'아래에서 아이를 눌러 불러 주세요'}

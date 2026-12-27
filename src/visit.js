@@ -55,5 +55,5 @@ const Visit = (() => {
   // 여덟 집의 도장. 아직 안 가 본 집은 흐리게
   function board() { const D = stamps(); return el('div', { class: 'homestamps', role: 'img', 'aria-label': `새집 도장 ${count()} / 8` }, HOMES.map((h, i) => el('span', { class: i in D ? 'on' : '' }, i in D ? Easy.decor(h.mark, 44) : el('i', {}, '?'), el('small', {}, h.name)))); }
   const line = () => el('details', { class: 'homebook', open: count() ? '' : null }, el('summary', {}, el('b', {}, '새집 도장'), ` ${count()} / 8`, el('small', {}, count() < 4 ? '넷 모으면 장식 선물' : count() < 8 ? '여덟 모으면 장식 선물' : '다 모았어요')), board());
-  return { HOMES, go, line, board, count, stamps, dressed, out, get now() { return now; }, _: { mark, feed } };
+  return { HOMES, where, go, line, board, count, stamps, dressed, out, get now() { return now; }, _: { mark, feed } };
 })();

@@ -142,15 +142,19 @@ const Core = (() => {
     const g = {}; for (const k of Genes.KEYS) g[k] = f.g[k].map(id => S.seenGenes[k + id] ? id : COMMON[k]);
     return { ...f, g };
   }
-  function brood(a, b, n = 8) {
+  // 새끼들만 만든다. 배를 세거나 새 변이를 만들지 않는다. 떠난 베타의 새끼(grand.js)도 같은 규칙으로 태어난다
+  function litter(a, b, n = 8) {
     if (Genes.frail(a) || Genes.frail(b)) n = 2;                  // 멜라노 암컷의 알은 둘쯤만 깬다. 아주 막지는 않는다
     const A = awake(a), B = awake(b), asleep = Genes.KEYS.filter(k => A.g[k].join() !== a.g[k].join() || B.g[k].join() !== b.g[k].join());   // 겉모습과 다르게 이어진 자리는 추리에 쓰지 않는다
-    const kids = Array.from({ length: n }, () => {
+    return Array.from({ length: n }, () => {
       const c = Genes.breed(A, B, R), x = {};
       for (const kind of ['wild', 'nov']) x[kind] = [a, b].map(p => (p.x ? p.x[kind] : [0, 0])[R() < .5 ? 0 : 1]);
       if (asleep.length) c.odd = [...new Set([...(c.odd || []), ...asleep])];
       return dress(c, { x, gen: Math.max(a.gen, b.gen) + 1, muts: c.muts, parents: c.parents });
     });
+  }
+  function brood(a, b, n = 8) {
+    const kids = litter(a, b, n);
     // 나만의 변이는 배마다 따로 정한다. 오래 안 나왔다고 꼭 나오게 하지 않는다
     if (S.broods > 0 && R() < (studyLevel('mutation') >= 4 ? .05 : .03)) {
       const n = makeNovel(a, b);
@@ -703,7 +707,7 @@ const Core = (() => {
 
   return { get turned() { return turned; }, COMMON, get S() { return S; }, set rnd(r) { R = r; }, set onSave(f) { hook = f; }, get failed() { return failed; }, get rescued() { return rescued; }, oldOne, takeOld, ripen, moveTo, files, clear, revive, get mine() { return mine; }, get file() { return file; }, get SAVE() { return SAVE(); },
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, LIFE, wishOn, openWishes, ALL_STAMPS, STEPS,
-    GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
+    GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, litter, freshName, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     myths, mythOf, toGarden, folk, kindred, mateOf, withMate, bond, moveIn, split, leaves, CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, bigFit, keepBig, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
     price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();

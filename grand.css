@@ -1,0 +1,5 @@
+/* 손주 소식 (grand.js) */
+.gsonpair{display:grid;grid-template-columns:1fr 34px 1fr;gap:6px;align-items:center}.gsonpair .fishcard{text-align:center}.gsonpair>.icon{width:30px;height:30px;color:var(--coral);justify-self:center}.gsonwhich{display:block;text-align:center;font-size:17px;word-break:keep-all;text-wrap:balance}
+.gsonkids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gsonkids .fishcard{min-width:0}.gsonkids button.fishcard{box-shadow:inset 0 0 0 1.5px var(--line)}.gsonname{display:flex;align-items:center;gap:4px;font-size:14px;line-height:1.3;word-break:keep-all}.gsonkids .gsonown{box-shadow:0 0 0 3px var(--coral)}.gsonkids .gsonoff{opacity:.6}
+.gsonkin{display:grid;gap:6px}.gsonkin .traits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:700px){.gsonkids{grid-template-columns:repeat(4,minmax(0,1fr))}}

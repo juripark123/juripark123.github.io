@@ -142,9 +142,12 @@ const Book = (() => {
   }
   function hall(f) { const s = S(), i = s.hall.findIndex(h => h.id === f.id); if (i >= 0) s.hall.splice(i, 1); else if (full()) return; else { s.hall.push(Core.slim(f)); Sound.good(); toast('액자에 걸었어요'); } Core.save(); }
   function tree(f) {
-    const get = id => { const x = id && Core.byId(id); return x || null; }, one = x => x ? el('div', { class: 'fishcard' }, el('div', { class: 'tank' }, View.picture(x, 96, 72)), el('span', {}, x.name || Core.breedName(x))) : el('div', { class: 'fishcard' }, el('span', { class: 'muted' }, '알 수 없어요'));
-    if (!f.parents) return el('p', { class: 'muted' }, f.myth ? MythWay.word(f) : f.wild || f.lost ? `물가에서 만난 ${Core.kindName(f)}예요.` : f.family ? '우리집에서 온 가족이에요.' : '처음부터 함께한 베타예요.'); const P = f.parents.map(get), G = P.flatMap(p => p && p.parents ? p.parents.map(get) : []), kids = [...S().fish, ...Object.values(S().past)].filter(x => x.parents && x.parents.includes(f.id));
-    return el('div', { style: 'display:grid;gap:8px' }, el('p', { class: 'muted' }, '부모'), el('div', { class: 'two' }, P.map(one)), G.length ? el('p', { class: 'muted' }, '조부모') : null, G.length ? el('div', { class: 'grid', style: 'grid-template-columns:repeat(4,1fr)' }, G.map(one)) : null, kids.length ? el('p', { class: 'muted' }, `자손 ${kids.length}마리`) : null, kids.length ? el('div', { class: 'grid', style: 'grid-template-columns:repeat(4,1fr)' }, kids.slice(-8).map(one)) : null);
+    const get = id => { const x = id && Core.byId(id); return x || null; }, one = (x, name) => x ? el('div', { class: 'fishcard' }, el('div', { class: 'tank' }, View.picture(x, 96, 72)), el('span', {}, typeof name === 'string' ? name : x.name || Core.breedName(x))) : el('div', { class: 'fishcard' }, el('span', { class: 'muted' }, '알 수 없어요'));
+    // 자손과 손주. 떠난 아이가 새집에서 본 새끼(grand.js)도 함께. 처음부터 함께한 아이도 자손은 보인다
+    const line = [...new Map([...Grand.all(), ...Object.values(S().past), ...S().fish].map(x => [x.id, x])).values()].filter(x => x.parents), kids = line.filter(x => x.parents.includes(f.id)), near = new Set(kids.map(x => x.id)), grand = line.filter(x => x.parents.some(id => near.has(id)));
+    const row = (n, L) => L.length ? [el('p', { class: 'muted' }, `${n} ${L.length}마리`), el('div', { class: 'grid', style: 'grid-template-columns:repeat(4,1fr)' }, L.slice(-8).map(x => one(x, x.name || Genes.nameOf('tail', Genes.traits(x).tail))))] : [], after = [...row('자손', kids), ...row('손주', grand)];
+    if (!f.parents) return el('div', { style: 'display:grid;gap:8px' }, el('p', { class: 'muted' }, f.myth ? MythWay.word(f) : f.wild || f.lost ? `물가에서 만난 ${Core.kindName(f)}예요.` : f.family ? '우리집에서 온 가족이에요.' : '처음부터 함께한 베타예요.'), after); const P = f.parents.map(get), G = P.flatMap(p => p && p.parents ? p.parents.map(get) : []);
+    return el('div', { style: 'display:grid;gap:8px' }, el('p', { class: 'muted' }, '부모'), el('div', { class: 'two' }, P.map(one)), G.length ? el('p', { class: 'muted' }, '조부모') : null, G.length ? el('div', { class: 'grid', style: 'grid-template-columns:repeat(4,1fr)' }, G.map(one)) : null, after);
   }
   const study = () => Play.study();
   function settings() {
