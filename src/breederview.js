@@ -35,8 +35,9 @@ const BreederView = (() => {
   }
   // 쇼 창에 들어가는 한 줄
   function row(shut) {
-    const h = B.held(); if (!B.here()) return h ? holdCard(shut) : null; const K = B.kindOf(B.box().kind);
-    return el('button', { type: 'button', class: 'note brow', onclick: () => { Sound.tap(); shut(); open(); } }, Easy.face('breeder', 62), el('span', { class: 'bsay' }, el('b', {}, '브리더가 왔어요'), el('small', {}, `오늘은 ${K.name} · 언제 또 올지 몰라요`)), B.box().L.some(x => news(x).length) ? GeneMap.isNew() : null);
+    B.come(); const h = B.held(); if (!B.here()) { if (h) return holdCard(shut); const d = B.when(), n = d - S().day; return S().act < 2 || !n ? null : el('div', { class: 'note brow bwait' }, Easy.face('breeder', 46), el('span', { class: 'bsay' }, el('b', {}, '브리더'), el('small', {}, `${Core.SEASONS[Math.floor((d - 1) % Core.YEAR / 14)]} ${(d - 1) % 14 + 1}일 쇼에 와요`)), el('b', { class: 'bdays' }, n < 2 ? '내일' : `${n}일 뒤`)); }
+    const K = B.kindOf(B.box().kind);
+    return el('button', { type: 'button', class: 'note brow', onclick: () => { Sound.tap(); shut(); open(); } }, Easy.face('breeder', 62), el('span', { class: 'bsay' }, el('b', {}, '브리더가 왔어요'), el('small', {}, `오늘은 ${K.name} · 오늘 하루만 있어요`)), B.box().L.some(x => news(x).length) ? GeneMap.isNew() : null);
   }
   function morning(kind) {
     if (kind === 'refund') { const n = S().today.refund; toast(`맡긴 아이가 다른 집으로 갔어요. 예약금 ${n}코인을 돌려받았어요`, 4200); return; }
@@ -44,6 +45,6 @@ const BreederView = (() => {
     return wait(ok => { Sound.good(); let go = false; const p = sheet(`${B.WHERE}에 브리더가 왔어요`, [World.portrait('breeder', `"오늘 하루만 있어요. ${josa(K.name, '을', '를')} 데려왔답니다."`), el('div', { class: 'tank' }, View.picture(x.f, 330, 170, { flare: 1 })), chips(x, 3)], { foot: [btn('나중에', () => p.close(), 'sub'), btn('보러 가기', () => { go = true; p.close(); })], onclose: () => { ok(); if (go) setTimeout(open, 60); } }); });
   }
   // 아침 줄과 새 날 미리 보기
-  const todo = () => B.here() && !B.held() ? { name: '브리더 만나기', pic: Easy.face('breeder', 40), fn: open } : B.held() && (!B.left(B.held()) || S().coin >= B.left(B.held())) ? { name: '맡긴 아이 데려오기', pic: Easy.face('breeder', 40), fn: mine } : null;
+  const todo = () => (B.come(), B.here()) && !B.held() ? { name: '브리더 만나기', pic: Easy.face('breeder', 40), fn: open } : B.held() && (!B.left(B.held()) || S().coin >= B.left(B.held())) ? { name: '맡긴 아이 데려오기', pic: Easy.face('breeder', 40), fn: mine } : null;
   return { open, mine, row, news: morning, todo, home };
 })();

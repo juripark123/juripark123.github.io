@@ -13,6 +13,11 @@
 .bpurse{justify-content:flex-end}
 .bfound{display:grid;gap:8px}.bfound p{margin:0}
 .bstamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bstamps span{display:grid;gap:3px;justify-items:center;text-align:center;align-content:start}.bstamps canvas{width:100%;height:auto}.bstamps small{font-size:12.5px;line-height:1.25;word-break:keep-all}
-.brow{box-shadow:inset 0 0 0 2px #e8b43c}
+.brow{box-shadow:inset 0 0 0 2px #e8b43c}.bwait{box-shadow:none;padding-block:7px}.bdays{flex:none;font-size:14px;color:var(--soft)}
+/* 쇼 창의 부문 카드 */
+.showask{margin:0;text-align:center;font-size:17px}.showkinds small{color:var(--soft)}
+.showcard .tank{position:relative;padding-bottom:24px}.showcard .tank>.who{display:none}
+.showwho{position:absolute;left:0;right:0;bottom:0;padding:0 4px;background:var(--paper);font-size:13px;font-weight:700;line-height:24px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.showfoe{display:flex;align-items:center;align-self:center;gap:5px;color:var(--soft)}
 .px .bcard{border-radius:0}
 @media (max-width:370px){.bcard .tank{width:124px}}

@@ -4,10 +4,10 @@
 // S.breeder = { next: 다음에 오는 날, day: 온 날, kind, L: [{ f, cost, news: [도장], card, line }], was: [지난 전문], n: 온 횟수, hold: { f, cost, paid, until } }
 const Breeder = (() => {
   // ---------- 나오는 자리와 날. 자리를 옮기려면 isDay와, row를 부르는 곳(showview.js의 open)만 바꾼다 ----------
-  const isDay = d => Contest.isDay(d), nextDay = d => { do d++; while (!isDay(d)); return d; }, WHERE = '쇼장', FIRST = 24, GAP = [3, 5];   // 처음은 여름 10일째, 그 뒤로는 쇼 세 번에서 다섯 번에 한 번
+  const isDay = d => Contest.isDay(d), nextDay = d => { do d++; while (!isDay(d)); return d; }, WHERE = '쇼장', FIRST = 18, GAP = [2, 4];   // 처음은 여름 4일째, 그 뒤로는 쇼 두 번에서 네 번에 한 번
   const COST = [700, 800, 1000, 1300, 1800], HOLD = .2;            // 희귀도마다의 값과 예약금
   const S = () => Core.S, R = () => (Core.rnd || Math.random)(), pick = a => a[R() * a.length | 0], shuffle = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } return L; };
-  const box = () => S().breeder || (S().breeder = { next: S().day < FIRST ? FIRST : nextDay(S().day), day: 0, L: [], was: [], n: 0, hold: null });
+  const box = () => S().breeder || (S().breeder = { next: FIRST, day: 0, L: [], was: [], n: 0, hold: null });
   const two = id => [id, id];
   // 전문. set은 셋 모두가 지닌 겉모습
   const KINDS = [
@@ -55,13 +55,21 @@ const Breeder = (() => {
     return L;
   }
   // ---------- 오는 날 ----------
+  // 아직 한 번도 못 만났으면 FIRST가 지난 첫 쇼에 꼭 온다. 저장에 적힌 next가 더 늦어도 기다리게 하지 않는다
+  const comes = d => isDay(d) && (box().n ? d >= box().next : d >= FIRST);
+  // 다음에 오는 날. 오늘 와 있으면 오늘
+  function when() { let d = S().day; if (box().day === d) return d; do d = nextDay(d); while (!comes(d)); return d; }
   function morning() {
     const s = S(); if (s.act < 2) return null; const b = box(), h = b.hold; let out = null;
     if (h && h.paid < h.cost && s.day > h.until) { s.coin += h.paid; b.hold = null; s.today.refund = h.paid; out = 'refund'; }   // 다음 쇼까지 못 오면 예약금은 그대로 돌아온다
     if (b.day && b.day < s.day) { b.day = 0; b.L = []; }
-    if (s.day < b.next || !isDay(s.day)) return out;
+    return come() ? 'breeder' : out;
+  }
+  // 오늘 올 날이면 자리를 편다. 아침을 거치지 않고 연 저장에서도 쇼 창을 열 때 부른다
+  function come() {
+    const s = S(), b = box(); if (s.act < 2 || b.day === s.day || !comes(s.day)) return false;
     const miss = new Set(missing()), P = KINDS.filter(k => !b.was.includes(k.id)), need = P.filter(k => { const f = base(k); return Core.stampsOf(f).some(x => miss.has(x) && Object.keys(k.set).some(q => x.startsWith(q + ':'))); }), K = pick(need.length && R() < .7 ? need : P);
-    b.kind = K.id; b.day = s.day; b.L = herd(K); b.n++; b.was = [K.id, ...b.was].slice(0, 6); let d = s.day; for (let i = GAP[0] + (R() * (GAP[1] - GAP[0] + 1) | 0); i > 0; i--) d = nextDay(d); b.next = d; return 'breeder';
+    b.kind = K.id; b.day = s.day; b.L = herd(K); b.n++; b.was = [K.id, ...b.was].slice(0, 6); let d = s.day; for (let i = GAP[0] + (R() * (GAP[1] - GAP[0] + 1) | 0); i > 0; i--) d = nextDay(d); b.next = d; return true;
   }
   const here = () => !!(S().breeder && S().breeder.day === S().day && S().breeder.L.length), held = () => (S().breeder || {}).hold || null, left = h => h.cost - h.paid;
   // 고르기. 한 번 올 때 한 마리만 데려온다. all이면 값을 다 내고, 아니면 예약금만 낸다. 실패하면 까닭을 준다
@@ -73,6 +81,6 @@ const Breeder = (() => {
   function pay() { const h = held(); if (!h) return ''; if (S().coin < left(h)) return '코인이 부족해요'; S().coin -= left(h); h.paid = h.cost; Core.save(); return ''; }
   // 집에 들어온 뒤에 부른다
   function done() { const b = box(); b.hold = null; Core.save(); }
-  return { WHERE, COST, KINDS, kindOf, isDay, nextDay, box, morning, here, held, left, take, pay, done, deposit, herd, fresh, missing };
+  return { WHERE, COST, KINDS, kindOf, isDay, nextDay, box, morning, come, when, here, held, left, take, pay, done, deposit, herd, fresh, missing };
 })();
 if (typeof module !== 'undefined') module.exports = Breeder;
