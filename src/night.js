@@ -42,7 +42,7 @@ const Night = (() => {
     return new Promise(ok => {
       const s = S(), l = last; last = null; const g = l && got(l), top = l && best(l);
       const p = sheet(l ? night(l.day) : night(s.day), [l ? el('div', { class: 'nightcap' }, top ? el('div', { class: 'tank' }, top[0]) : null, top ? el('b', {}, top[1]) : null) : null, g && g.length ? el('small', { class: 'gotsay' }, '오늘 얻은 것') : null, g && g.length ? el('div', { class: 'tiles gotten' }, g.map(([ic, name, n], i) => Easy.loot(ic, name, n, i))) : null, sold.length ? el('p', { class: 'center' }, `${sold.map(x => x.name).join(', ')}, 좋은 집으로 갔어요 +${sold.reduce((a, x) => a + x.coin, 0)}코인`) : null,
-        el('div', { class: 'ahead' }, Easy.date(), ahead().map(([ic, t, n]) => el('div', { class: 'come' + (n ? ' soon' : '') }, el('span', { class: 'face' }, ic), el('small', {}, n ? [n === 1 ? '내일' : n + '일 뒤', el('br'), t] : t))))], { full: false, ic: 'moon', foot: [btn(`${night(s.day)} 시작`, () => p.close(), 'wide')], onclose: ok });
+        Truth.night(), el('div', { class: 'ahead' }, Easy.date(), ahead().map(([ic, t, n]) => el('div', { class: 'come' + (n ? ' soon' : '') }, el('span', { class: 'face' }, ic), el('small', {}, n ? [n === 1 ? '내일' : n + '일 뒤', el('br'), t] : t))))], { full: false, ic: 'moon', foot: [btn(`${night(s.day)} 시작`, () => p.close(), 'wide')], onclose: ok });
       p.el.classList.add('night'); Sound.hold('night', p.el); BookArt.watch(p.box);
     });
   }

@@ -65,9 +65,9 @@ const Starter = (() => {
     p.el.classList.add('starter'); const tankFish = stage.fishC; if (tankFish) tankFish.style.visibility = 'hidden';   // 뒤쪽 어항의 베타는 고를 때까지 숨긴다
     function show(fresh) {
       now.pair.forEach((f, i) => { const hit = now.rare && now.rare.who === i; cards[i].className = 'fishcard pick' + (hit ? ' rare' : '');
-        cards[i].replaceChildren(el('div', { class: 'tank' + (fresh ? ' pop' : '') }, View.picture(f, 160, 112)), el('span', { class: 'muted' }, `${f.sex === 'm' ? '♂' : '♀'} ${Core.TEMPERS[f.temper]}`), el('b', {}, Core.breedName(f)), hit ? el('span', { class: 'ribbon' }, now.rare.name) : el('span', { class: 'ribbon none' })); });
+        cards[i].replaceChildren(el('div', { class: 'tank' + (fresh ? ' pop' : '') }, View.picture(f, 160, 112)), el('span', { class: 'muted kind' }, `${f.sex === 'm' ? '♂' : '♀'} ${Core.TEMPERS[f.temper]}`, hit ? el('span', { class: 'ribbon' }, now.rare.name) : null), el('b', {}, Core.breedName(f))); });
       say.textContent = now.rare ? '별이 나왔어요!' : '별이 나오면 귀한 아이';
-      back.style.visibility = old ? '' : 'hidden';
+      back.style.visibility = ''; back.style.display = old ? '' : 'none';   // 볼 것이 없으면 빈 줄을 남기지 않는다
     }
     function land() { if (!busy) return; clearTimeout(busy); busy = 0; dice.forEach((d, i) => d.show(now.eyes[i], 0)); show(true); if (now.rare) { Sound.reveal(3); Sound.buzz([15, 50, 30]); } else Sound.reveal(0); }
     async function throwDice() {

@@ -233,7 +233,7 @@ const Home = (() => {
   function moreOpen() {
     // 자주 쓰는 것만 바로 보이고 나머지는 꾸미기와 기록에 모은다. 새로 온 것은 밖에 나와 있는다
     const s = S(); let q = null; const shut = fn => () => { q && q.close(); p.close(); fn(); }, go = (t, sub, fn) => Easy.menu(t, sub, shut(fn)), tile = (ic, t, fn, o) => Easy.tile(ic, t, shut(fn), o);
-    const group = (ic, name, full, L) => { L = L.filter(Boolean); return L.length < 2 ? L[0] : Easy.tile(ic, name, () => { q = sheet(name, [Easy.tiles(L)], { ic, onclose: () => { q = null; } }); }, { full }); };
+    const group = (ic, name, full, L) => { L = L.filter(Boolean); return L.length < 2 ? L[0] : Easy.tile(ic, name, () => { q = sheet(name, [Easy.tiles(L)], { ic, onclose: () => { q = null; } }); }, { full, badge: ic === 'note' && Truth.fresh().length || null }); };
     const diary = Diary.open3() ? go('할머니의 일지' + (Diary.fresh() ? ' · 새 쪽지' : ''), `전설의 베타를 찾는 쪽지 ${Diary.count()} / ${Diary.ALL.length}`, Diary.open) : null, mail = s.mail && s.mail.length ? go('안부 편지' + (Mail.unread() ? ' · 새 편지' : ''), `${s.mail.length}통 모았어요`, Mail.open) : null;
     const p = sheet('더보기', [Easy.tiles(
       s.mode === 'story' ? tile('moon', '잠자기', bed, { full: '잠자기. 오늘을 마쳐요' }) : null,

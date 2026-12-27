@@ -253,7 +253,7 @@ const Decorate = (() => {
       const z = sizeOf(T, i, st), side = i.x > .5 ? -1 : 1; st.rest = [clamp(i.x + side * .3, .3, .7), clamp((i.y * st.H - z * .6) / st.H, (lift + 90) / st.H, .8)]; clearTimeout(bye); const like = LIKES[f.temper] === info(i.id).cat;
       const show = () => { if (ed && T.items.includes(i) && !ed.drag) return Idle.play(st, i, 1); }; setTimeout(show, like ? 2300 : 700);
       setTimeout(() => { if (!ed || !T.items.includes(i)) return; if (!like) { if (!st.me.demo) st.me.look = st.t; return; } for (let n = 0; n < 3; n++) glad.push({ x: st.me.x + (n - 1) * 22, y: st.me.y - 34, t: st.t + n * .16 }); Sound.love(); if (!ed.likes++ && !(s.tankLikes = s.tankLikes || {})[f.id]) { s.tankLikes[f.id] = 1; Core.love(f, 2); Core.save(); toast(`${josa(nameOfFish(f), '은', '는')} ${CATS.find(c => c[0] === LIKES[f.temper])[1]} 종류를 좋아하나 봐요`); } draw(); }, 1300);
-      const d = info(i.id), fact = TANK_FACTS.find(x => x.at === d.id) || TANK_FACTS.find(x => x.at === d.cat), told = s.tankFacts = s.tankFacts || {}; if (fact && !told[fact.at]) { told[fact.at] = 1; setTimeout(() => ed && toast(fact.text, 3400), 2600); }
+      const d = info(i.id), fact = TANK_FACTS.find(x => x.at === d.id) || TANK_FACTS.find(x => x.at === d.cat), told = s.tankFacts = s.tankFacts || {}; if (fact && !told[fact.at]) { told[fact.at] = 1; Truth.mark(fact.at); }
       bye = setTimeout(() => ed && rest(), 4200);
     }
     function place(id, p) {                                        // 서랍에서 꺼내기. p가 있으면 손가락 밑에서 시작한다

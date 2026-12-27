@@ -177,7 +177,7 @@ input[type=text],textarea{width:100%;min-height:48px;font-size:16px;padding:10px
 .sheet[aria-label="더보기"] .choice{padding:9px 12px;line-height:1.3}
 }
 /* 첫 베타 뽑기: 주사위가 구르는 동안에도 카드 자리를 잡아 두어 창이 갑자기 커지지 않게 */
-.starter .pick{min-height:214px}
+.starter .pick{min-height:180px}
 /* 베타 쇼: 짧은 화면에서 안내 글이 탁자 끝에 걸리지 않게 */
 @media(max-height:620px){.showbox{gap:4px;justify-content:flex-end;bottom:calc(4px + env(safe-area-inset-bottom))}.showbox p{font-size:14px;line-height:1.25}.showbox .btn.hold{min-height:44px}}
 @media(max-height:500px){.showbox p{font-size:13px;line-height:1.2}.showbox .btn.hold{min-height:40px}}

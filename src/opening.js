@@ -67,9 +67,31 @@ const Opening = (() => {
     const off = async () => {                                    // 등불이 하나씩 꺼지고 베타가 떠난다
       if (done || !live()) return; done = true; h.remove(); box.querySelector('.opnext')?.remove(); Sound.ambient('night');
       for (let i = 3; i >= 0; i--) { row.children[i].classList.remove('on'); Sound.tick(); if (i === 3) { dark.classList.remove('gone'); $('#stage').classList.add('opfade'); } await wait(430, live); }
-      stage.other = null; stage.hideMe = 1; lit.remove(); say('물길이 막히고,\n빛이 꺼졌어요'); const rub = hand(50, 76, 'rub'); sparks(0); await wait(2600, live); rub.remove(); next('다음', letter);
+      stage.other = null; stage.hideMe = 1; lit.remove(); say('물길이 막히고,\n빛이 꺼졌어요'); sparks(0); await wait(1300, live); next('다음', letter);
     };
     const t0 = performance.now(), watch = setInterval(() => { if (!live() || done) return clearInterval(watch); if (sp.full > .12) h.remove(); if (sp.full >= 1) { clearInterval(watch); Sound.glow(); setTimeout(off, 900); } else if (performance.now() - t0 > 3200 && !box.querySelector('.opnext')) next('다음', off); }, 120);
+  }
+  // 편지 봉투와 열쇠는 둘레의 그림과 결이 같게 손으로 그린 듯 그린다: 번진 물감과 흔들리는 먹선. 픽셀에서는 작게 그려 크게 늘린다
+  const craft = (cls, w, h, draw) => { const d = px() ? .5 : 2, c = el('canvas', { class: cls, width: Math.round(w * d), height: Math.round(h * d), 'aria-hidden': 'true' }), g = c.getContext('2d'); g.scale(d, d); g.lineJoin = g.lineCap = 'round'; draw(g); return c; };
+  const dice = n => () => { n = n * 16807 % 2147483647; return n / 2147483647; }, trace = (g, L) => { g.beginPath(); L.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); };
+  function ink(g, L, shut) {                                      // 굵기와 자리가 조금씩 흔들리는 선
+    const R = dice(77 + L.length), P = shut ? [...L, L[0]] : L, soft = px();
+    for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], n = soft ? 1 : Math.max(2, Math.hypot(c - a, d - b) / 16 | 0); let x = a, y = b; for (let k = 1; k <= n; k++) { const j = soft || k === n ? 0 : 1.1, u = a + (c - a) * k / n + (R() - .5) * j, v = b + (d - b) * k / n + (R() - .5) * j; g.strokeStyle = `rgba(92,62,34,${soft ? 1 : .62 + R() * .3})`; g.lineWidth = soft ? 2.4 : 1.3 + R() * 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.stroke(); x = u; y = v; } }
+  }
+  function sheetOf(g, color, L, seed) {                           // 종이 한 장: 바탕, 물감 얼룩, 가장자리에 고인 색, 먹선
+    const R = dice(seed * 991), xs = L.map(p => p[0]), ys = L.map(p => p[1]), W = Math.max(...xs), H = Math.max(...ys); g.save(); trace(g, L); g.closePath(); g.fillStyle = color; g.fill(); g.clip();
+    for (let i = 0; i < 26; i++) { const x = R() * W, y = R() * H, r = 16 + R() * 58, dark = R() < .55, a = px() ? .1 : .16; glow(g, x, y, r, dark ? `rgba(150,98,48,${a})` : `rgba(255,244,214,${a * 1.5})`); }
+    if (!px()) for (let i = 0; i < 260; i++) { g.fillStyle = R() < .5 ? 'rgba(110,72,36,.12)' : 'rgba(255,250,232,.2)'; g.fillRect(R() * W, R() * H, .6 + R() * 1.6, .6 + R()); }
+    trace(g, L); g.closePath(); for (const [w, a] of [[16, .07], [8, .1], [4, .12]]) { g.strokeStyle = `rgba(122,76,34,${a})`; g.lineWidth = w; g.stroke(); } g.restore(); ink(g, L, 1);
+  }
+  function seal(g) {                                              // 밀랍 봉인. 가운데에 물방울을 찍었다
+    const R = dice(5), P = Array.from({ length: 18 }, (_, i) => { const a = i / 18 * 6.283, r = 18.5 + R() * 3; return [24 + Math.cos(a) * r, 24 + Math.sin(a) * r]; }), blob = () => { g.beginPath(); P.forEach(([x, y], i) => { const [u, v] = P[(i + 1) % 18]; i ? g.quadraticCurveTo(x, y, (x + u) / 2, (y + v) / 2) : g.moveTo((x + u) / 2, (y + v) / 2); }); g.quadraticCurveTo(P[0][0], P[0][1], (P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2); };
+    blob(); g.fillStyle = '#a8432f'; g.fill(); g.save(); g.clip(); glow(g, 16, 14, 18, 'rgba(240,150,120,.6)'); glow(g, 33, 36, 20, 'rgba(84,22,14,.5)'); g.restore(); blob(); g.strokeStyle = '#5e2016'; g.lineWidth = px() ? 2.4 : 1.6; g.stroke();
+    g.beginPath(); g.arc(24, 24, 12.5, 0, 7); g.strokeStyle = 'rgba(94,32,22,.7)'; g.lineWidth = px() ? 2 : 1.4; g.stroke(); g.beginPath(); g.moveTo(24, 15); g.quadraticCurveTo(33, 26, 24, 31); g.quadraticCurveTo(15, 26, 24, 15); g.fillStyle = 'rgba(94,32,22,.6)'; g.fill(); g.strokeStyle = 'rgba(248,178,150,.55)'; g.lineWidth = 1; g.stroke();
+  }
+  function key(g) {
+    const body = () => { g.beginPath(); g.arc(34, 28, 19, 0, 7); g.moveTo(34, 48); g.lineTo(34, 136); g.moveTo(34, 112); g.lineTo(54, 112); g.moveTo(34, 132); g.lineTo(60, 132); g.stroke(); };
+    g.strokeStyle = '#5a3a14'; g.lineWidth = 12; body(); const q = g.createLinearGradient(20, 0, 56, 130); q.addColorStop(0, '#f0ca72'); q.addColorStop(.5, '#d39a38'); q.addColorStop(1, '#a86f22'); g.strokeStyle = q; g.lineWidth = 7.5; body(); g.save(); g.translate(-1.6, -1.2); g.strokeStyle = 'rgba(255,244,200,.6)'; g.lineWidth = 1.6; g.beginPath(); g.arc(34, 28, 19, 3.3, 4.9); g.moveTo(34, 54); g.lineTo(34, 104); g.stroke(); g.restore();
   }
   // 3. 할머니의 편지와 열쇠
   async function letter() {
@@ -78,7 +100,10 @@ const Opening = (() => {
     const env = el('button', { class: 'openv', type: 'button', 'aria-label': '편지 열기', onclick: async () => {
       if (env.classList.contains('open')) return; env.classList.add('open'); env.setAttribute('aria-label', '편지'); h.remove(); Sound.paper(); await wait(calm() ? 100 : 900, live); Sound.clink(); next('불을 켜러 갈게요', on);
     } });
-    env.innerHTML = '<span class="opback"></span><span class="opletter"><span>우리 손주에게</span><span>할아버지가 베타를 키우던 집이<br>스무 해째 비어 있단다.<br>와서 불을 켜 주겠니?</span><small>물빛 마을에서 할머니가</small></span><svg class="opfront" viewBox="0 0 340 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 170 104 340 0V200H0z" fill="#e2c596"/><path d="M0 200 138 84M340 200 202 84M0 0 170 104 340 0" fill="none" stroke="#b8945f" stroke-width="2.500"/></svg><svg class="opflap" viewBox="0 0 340 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H340L170 110z" fill="#ecd3a8" stroke="#b8945f" stroke-width="2.500"/><circle cx="170" cy="96" r="17" fill="#a8432f"/></svg><svg class="opkey" viewBox="0 0 80 150" aria-hidden="true"><g fill="none" stroke="#7a5315" stroke-width="13" stroke-linecap="round"><circle cx="34" cy="28" r="19"/><path d="M34 48v88M34 112h20M34 132h26"/></g><g fill="none" stroke="#dba844" stroke-width="8" stroke-linecap="round"><circle cx="34" cy="28" r="19"/><path d="M34 48v88M34 112h20M34 132h26"/></g></svg>';
+    env.append(craft('opback', 340, 200, g => sheetOf(g, '#c9a873', [[2, 2], [338, 2], [338, 198], [2, 198]], 1)),
+      el('span', { class: 'opletter' }, el('span', {}, '우리 손주에게'), el('span', {}, '할아버지가 베타를 키우던 집이', el('br'), '스무 해째 비어 있단다.', el('br'), '와서 불을 켜 주겠니?'), el('small', {}, '물빛 마을에서 할머니가')),
+      craft('opfront', 340, 200, g => { sheetOf(g, '#e2c596', [[2, 3], [170, 106], [338, 3], [338, 198], [2, 198]], 2); ink(g, [[2, 198], [138, 87]]); ink(g, [[338, 198], [202, 87]]); }),
+      craft('opflap', 340, 116, g => sheetOf(g, '#ecd3a8', [[2, 2], [338, 2], [178, 109], [170, 112], [162, 109]], 3)), craft('opseal', 48, 48, seal), craft('opkey', 80, 150, key));
     box.append(env); const h = hand(52, 60, 'tap');
   }
   // 4. 배를 타고 가며 물에 비친 내 모습을 꾸민다

@@ -21,6 +21,11 @@ const Juice = (() => {
   const rate = dt => { if (still <= 0) return 1; still -= dt; return .08; };
   function star4(g, r) { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, q = i % 2 ? r * .36 : r; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); }
   function face() { const f = px() ? 'px' : 'wc'; if (f !== fontOf) { fontOf = f; font = getComputedStyle(document.querySelector('#app')).getPropertyValue('--title') || 'sans-serif'; } return font; }
+  // 글자가 화면 밖으로 잘리지 않는 자리. 옆은 글자의 폭만큼, 위는 점수 줄 아래로 당긴다. 화면보다 넓은 글은 줄인다
+  function inside(g, s, x, y, size, top = 84) {
+    const [cx, cy] = stage.cam, room = stage.w - 16; g.font = `700 ${size}px ${face()}`; let w = g.measureText(s).width + size * .22; if (w > room) { size *= room / w; w = room; } const h = w / 2 + 8;
+    return [Math.max(cx + h, Math.min(cx + stage.w - h, x)), Math.max(cy + top + size * .8, Math.min(cy + stage.h - size * .5, y)), size];
+  }
   function text(g, s, x, y, size, c, a = 1) { g.globalAlpha = a; g.textAlign = 'center'; g.lineJoin = 'round'; g.font = `700 ${size}px ${face()}`; g.lineWidth = Math.max(4, size * .22); g.strokeStyle = 'rgba(28,58,68,.88)'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
   function draw(g, dt) {
     if (quake > .01) { quake = Math.max(0, quake - dt * 3.2); const a = quake * quake * 7, t = stage.t * 60 + quake * 40; stage.box.style.transform = `translate(${(Math.sin(t * 1.3) * a).toFixed(1)}px,${(Math.cos(t * 1.7) * a).toFixed(1)}px) scale(${(1 + a * .006).toFixed(3)})`; moved = true; } else calmDown();
@@ -31,7 +36,7 @@ const Juice = (() => {
       if (P) { const q = Math.max(2.4, Math.round(r / 2.4) * 1.2); if (b.kind === 'star') { g.fillRect(b.x - q * 1.5, b.y - q / 2, q * 3, q); g.fillRect(b.x - q / 2, b.y - q * 1.5, q, q * 3); } else g.fillRect(b.x - q, b.y - q, q * 2, q * 2); continue; }
       g.save(); g.translate(b.x, b.y); g.rotate(b.a); if (b.kind === 'star') star4(g, r); else if (b.kind === 'leaf') { g.scale(1, .35 + Math.abs(Math.sin(b.a * 1.4)) * .6); g.beginPath(); g.ellipse(0, 0, r, r * .55, 0, 0, TAU); g.fill(); } else { g.beginPath(); g.arc(0, 0, r * .5, 0, TAU); g.fill(); } g.restore();
     }
-    for (const q of words) { q.t -= dt; q.e += dt; if (q.t <= 0) continue; const u = Math.min(1, q.e / .16), z = u < 1 ? .4 + 1.0 * Math.sin(u * 1.9) : 1; q.y -= q.up * dt * (q.e > .16 ? 1 : 0); const x = q.at ? stage.cam[0] + q.x : Math.max(stage.cam[0] + 34 * k(), Math.min(stage.cam[0] + stage.w - 34 * k(), q.x)), y = q.at ? stage.cam[1] + q.y : q.y; text(g, q.s, x, y, 23 * k() * q.z * z, q.c, Math.min(1, q.t * 4)); }
+    for (const q of words) { q.t -= dt; q.e += dt; if (q.t <= 0) continue; const u = Math.min(1, q.e / .16), z = u < 1 ? .4 + 1.0 * Math.sin(u * 1.9) : 1; q.y -= q.up * dt * (q.e > .16 ? 1 : 0); const [x, y, size] = inside(g, q.s, q.at ? stage.cam[0] + q.x : q.x, q.at ? stage.cam[1] + q.y : q.y, 23 * k() * q.z); text(g, q.s, x, y, size * Math.min(z, 1.12), q.c, Math.min(1, q.t * 4)); }
     g.restore(); bits = bits.filter(b => b.t > 0); rings = rings.filter(b => b.t > 0); words = words.filter(b => b.t > 0);
   }
   // 놀이가 끝나는 순간. 그 자리에서 한숨 보여 준 뒤 결과로 넘어간다. go: 그동안 계속 움직일 것
@@ -40,5 +45,5 @@ const Juice = (() => {
     stage.on = { idle: false, dry: on.dry, tap: () => true, down: () => true, ending: true, under: on.under, tick: dt => { t += dt; go && go(dt, t); if (t >= time && !done) { done = true; fn(); } },
       draw: (g, dt) => { on.draw && on.draw(g, dt); if (!label) return; const u = Math.min(1, t / .2), z = u < 1 ? .5 + .9 * Math.sin(u * 1.9) : 1; g.save(); text(g, label, stage.cam[0] + stage.w / 2, stage.cam[1] + stage.h * y, 54 * k() * z, good ? '#ffe48a' : '#fff', Math.min(1, t * 8)); g.restore(); } };
   }
-  return { burst, ring, say, shake, stop, cheer, hit, party, rate, draw, end, clear, text, face, FEST, GOLD, get count() { return bits.length; } };
+  return { inside, burst, ring, say, shake, stop, cheer, hit, party, rate, draw, end, clear, text, face, FEST, GOLD, get count() { return bits.length; } };
 })();

@@ -30,15 +30,17 @@
 @keyframes opher{from{opacity:0}}
 .openv{position:absolute;left:50%;top:56%;width:min(82vw,340px,46vh);aspect-ratio:340/200;transform:translate(-50%,-40%) rotate(-2deg);background:none;padding:0;color:#4a382c;overflow:visible}
 .openv>*{position:absolute;display:block}
-.opback{inset:0;background:#c9a873;border-radius:4px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.opback{inset:0;width:100%;height:100%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.42))}
+.px .openv canvas{image-rendering:pixelated}
 .opfront{inset:0;width:100%;height:100%}
-.opflap{left:0;top:0;width:100%;height:56%;transform-origin:50% 0;transition:transform .5s}
-.opletter{left:5%;right:5%;bottom:6%;height:86%;padding:8% 7%;background:#fffaf0;border-radius:3px;text-align:left;transition:height .7s .35s;overflow:hidden;z-index:1}
+.opseal{left:42.9%;top:39.5%;width:14.2%;z-index:3;transition:opacity .2s}.open .opseal{opacity:0}
+.opflap{left:0;top:0;width:100%;height:58%;transform-origin:50% 0;transition:transform .5s}
+.opletter{left:5%;right:5%;bottom:6%;height:86%;padding:8% 7%;background:radial-gradient(circle at 18% 12%,rgba(214,176,112,.22),transparent 46%),radial-gradient(circle at 88% 70%,rgba(214,176,112,.18),transparent 42%),#fffaf0;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(122,82,44,.35),inset 0 0 14px rgba(180,134,74,.22);text-align:left;transition:height .7s .35s;overflow:hidden;z-index:1}
 .opletter>*{display:block;opacity:0;transition:opacity .5s .7s;margin-bottom:.5em;font:400 5.3cqw/1.7 var(--title);white-space:nowrap}.opletter small{text-align:right;font-size:4.6cqw;color:#7a5a4a}
 .px .opletter>*{font-size:4.9cqw}.px .opletter small{font-size:4.3cqw}
 .opfront{z-index:2}.opflap{z-index:3}.opkey{z-index:4}
 .opkey{left:42%;top:52%;width:18%;opacity:0;transition:opacity .5s .9s,transform .6s .9s;transform:translateY(-30px)}
-.open .opflap{transform:scaleY(-1)}.open .opflap circle{opacity:0}
+.open .opflap{transform:scaleY(-1)}
 .openv{container-type:inline-size;transition:top .7s .2s}.openv.open{top:66%}.open .opflap{z-index:0;transition:transform .5s,z-index 0s .25s}.open .opletter{height:176%}.open .opletter>*{opacity:1}
 .open .opkey{opacity:1;transform:none}
 .inwater .stand{background:linear-gradient(rgba(20,90,110,.25),rgba(15,70,95,.45)),url(img/bg-wc.webp) center 30%/cover;position:relative;overflow:hidden;color:#fff}
