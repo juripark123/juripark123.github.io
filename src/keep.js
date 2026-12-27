@@ -14,41 +14,64 @@ const Keep = (() => {
     sis: { hi: w => `친구들한테 자랑할 거야. ${w} 베타 보여 줘!`, yes: '꺄, 너무 예쁘다!', no: '예쁜데 이 아이는 아니야.', none: '치, 다음엔 꼭이야.', tell: '발끝으로 땅을 톡톡 쳐요', rise: .28 },
     peddler: { hi: w => `먼 마을 손님이 ${w} 베타를 기다려요. 제가 사 갈 만한 아이가 있을까요?`, yes: '이 아이예요! 손님이 좋아하겠어요.', no: '고운 아이지만 부탁받은 모습은 아니네요.', none: '괜찮아요. 내일 또 들를게요.', tell: '주판을 튕기다 멈춰요', rise: .22 },
     doctor: { hi: w => `연구에 도움이 될까 해서 왔네. ${w} 베타를 관찰하고 싶군.`, yes: '훌륭해! 표현이 아주 또렷하군.', no: '흥미롭지만 내 짐작과는 다르군.', none: '없다는 것도 중요한 자료일세.', tell: '안경을 자꾸 고쳐 써요', rise: .2 } };
-  // 손님이 찾는 모습: 몸 빛깔(cb), 지느러미 빛깔(cf), 꼬리. 빛깔은 유전자가 아니라 그림에 보이는 색이다(see.js)
-  // 손님은 뚜렷한 빛깔만 찾고(sure), 보여 준 아이에게 그 빛깔이 무늬로라도 있으면 맞는 것으로 친다(match)
-  const hue = k => k === 'cb' || k === 'cf', tag = (k, id) => (Genes.LOCI[k].a.find(a => a[0] === id) || [])[1], match = (f, w) => hue(w.k) ? See.has(f, w.k, w.v) : Genes.traits(f)[w.k] === w.v, sure = (f, w) => hue(w.k) ? See.clear(f, w.k, w.v) : match(f, w);
-  const traits = f => [...['cb', 'cf'].flatMap(k => See.KEYS.filter(v => See.clear(f, k, v)).map(v => [k, v])), ['tail', Genes.traits(f).tail]];
-  const word = w => hue(w.k) ? See.say(w.k, w.v) : tag(w.k, w.v);
-  const COMMON = { cb: ['red', 'black', 'orange', 'yellow', 'white', 'blue'], cf: ['red', 'blue', 'yellow', 'white', 'black'] };
-  function wish(L, must, used = []) {
-    if (must && L.length) { const all = L.flatMap(traits).map(([k, v]) => ({ k, v })), left = all.filter(w => !used.includes(w.k + w.v)), few = w => L.filter(f => match(f, w)).length, A = left.length ? left : all, low = Math.min(...A.map(few)); return pick(A.filter(w => few(w) === low)); }   // 진열대에서 눈에 띄는 모습을 찾는다
-    const k = pick(['cb', 'tail', 'cf']); return { k, v: hue(k) ? pick(COMMON[k]) : pick(Genes.LOCI.tail.a.filter(x => x[2] >= .06 && x[0] !== 'hmpk'))[0] };
+  // 손님이 찾는 모습 하나: 몸 빛깔(cb), 지느러미 빛깔(cf), 어디든 그 빛깔(mood), 꼬리. 둘을 함께 찾으면 { k, v, and: { k, v } }
+  // 빛깔은 유전자가 아니라 그림에 보이는 색이다(see.js). 보기에 애매한 것은 묻지 않는다(plain)
+  const MOOD = { red: ['잘 익은 딸기', '빨간 단풍잎'], orange: ['동글동글한 귤', '주황 당근'], yellow: ['노란 병아리', '활짝 핀 개나리'], green: ['봄날의 새싹', '초록 청개구리'], blue: ['맑은 바다', '파란 하늘'], violet: ['탱글한 포도', '제비꽃'], pink: ['벚꽃', '분홍 솜사탕'], brown: ['가을 밤톨', '초콜릿'], black: ['까만 밤', '갓 갈아 낸 먹물'], white: ['첫눈', '하얀 우유'] };
+  const NEAR = { red: ['pink', 'orange'], orange: ['red', 'yellow', 'brown'], yellow: ['orange'], green: ['yellow'], blue: ['violet'], violet: ['blue', 'pink'], pink: ['red', 'violet'], brown: ['orange', 'black'], black: ['brown'], white: [] };
+  const TWINS = [['delta', 'half'], ['plakat', 'hmpk'], ['comb', 'crown'], ['half', 'sun'], ['veil', 'spade'], ['half', 'rose'], ['delta', 'round'], ['half', 'round'], ['half', 'hmpk']];
+  const PARTS = { cb: ['cb'], cf: ['cf'], mood: ['cb', 'cf'] }, hue = k => !!PARTS[k], list = w => w.and ? [w, w.and] : [w], tag = (k, id) => (Genes.LOCI[k].a.find(a => a[0] === id) || [])[1];
+  const part = (f, w) => hue(w.k) ? PARTS[w.k].some(k => See.has(f, k, w.v)) : Genes.traits(f)[w.k] === w.v, hits = (f, w) => list(w).filter(x => part(f, x)).length, match = (f, w) => hits(f, w) === list(w).length;
+  // 진열대의 모두가 뚜렷이 맞거나 뚜렷이 아닐 때만 묻는다. 옅게 섞인 빛깔, 이웃한 빛깔, 닮은 꼬리는 피한다
+  const plain = (L, x) => L.every(f => { if (!hue(x.k)) { const t = Genes.traits(f)[x.k]; return t === x.v || !TWINS.some(p => p.includes(t) && p.includes(x.v)); } const n = Math.max(...PARTS[x.k].map(k => See.share(f, k, x.v))); return n >= .36 || n < .08 && !PARTS[x.k].some(k => NEAR[x.v].some(v => See.clear(f, k, v))); });
+  const traits = f => [...['cb', 'cf'].flatMap(k => See.KEYS.filter(v => See.clear(f, k, v)).map(v => ({ k, v }))), { k: 'tail', v: Genes.traits(f).tail }];
+  const say1 = (w, end) => w.k === 'mood' ? `${MOOD[w.v][w.n || 0]} ${end ? '같은 빛깔' : '같은'}` : hue(w.k) ? `${See.PART[w.k]}${w.k === 'cb' ? '은' : '는'} ${See.HUES[w.v][1]}` : `꼬리는 ${tag(w.k, w.v)}`;
+  const word = w => w.and ? `${say1(w, 1)}, ${say1(w.and)}인` : w.k === 'cb' || w.k === 'cf' ? See.say(w.k, w.v) : w.k === 'mood' ? say1(w) : tag(w.k, w.v);
+  const COMMON = { cb: ['red', 'black', 'orange', 'yellow', 'white', 'blue'], cf: ['red', 'blue', 'yellow', 'white', 'black'] }, id = w => list(w).map(x => x.k + x.v).join('+'), mix = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const TAILS = () => Genes.LOCI.tail.a.filter(x => x[2] >= .06 && x[0] !== 'hmpk').map(x => ({ k: 'tail', v: x[0] }));
+  // must: 진열대에 꼭 있는 모습. lv: 가게 단계(0 그림으로, 1 둘을 함께, 2부터 느낌으로도)
+  function wish(L, must, used = [], lv = level()) {
+    const soft = w => lv >= 2 && Math.random() < .6 ? (x => plain(L, x) ? x : w)({ k: 'mood', v: w.v, n: Math.random() * 2 | 0 }) : w, seen = L.flatMap(traits), count = w => L.filter(f => match(f, w)).length, some = w => L.filter(f => hits(f, w) === 1).length;
+    const uniq = A => A.filter((w, i) => A.findIndex(x => id(x) === id(w)) === i), fresh = A => { const old = w => list(w).filter(x => used.includes(x.k + x.v)).length, low = Math.min(...A.map(old)); return A.filter(w => old(w) === low); }, single = uniq(seen).filter(w => plain(L, w));
+    if (lv >= 1 && Math.random() < .3 + lv * .15) {   // 둘을 함께. 하나만 맞는 아이가 섞여 있을수록 좋다
+      let P = []; for (let i = 0; i < single.length; i++) for (let j = i + 1; j < single.length; j++) if (single[i].k !== single[j].k) { const a = single[i], b = single[j], w = { ...a, and: b }, n = count(w); if (must ? n === 1 : n === 0) P.push(w); }
+      P = fresh(P); if (P.length) { const top = Math.max(...P.map(some)), w = pick(P.filter(w => some(w) === top)), m = hue(w.k) && !hue(w.and.k) ? { ...soft(w), and: w.and } : w; return (must ? count(m) === 1 : count(m) === 0) ? m : w; }
+    }
+    if (must && single.length) { const C0 = single.filter(w => hue(w.k)), A = fresh(C0.length && Math.random() < .75 ? C0 : single), low = Math.min(...A.map(count)), B = A.filter(w => count(w) === low), w = pick(B), m = hue(w.k) ? soft(w) : w; return m; }   // 진열대에서 눈에 띄는 모습을 찾는다
+    const far = must ? [] : fresh([...['cb', 'cf'].flatMap(k => COMMON[k].map(v => ({ k, v }))), ...(Math.random() < .3 ? TAILS() : [])].filter(w => plain(L, w) && !count(w))); if (far.length) { const w = pick(far); return hue(w.k) ? soft(w) : w; }
+    const any = pick(seen); return any ? { ...any, open: 1 } : { k: 'tail', v: 'half' };   // 모두 애매하면 처음부터 빛깔 점을 보여 준다
   }
+  // 맞는 아이가 여럿이면 그 빛깔이 가장 넓은 아이를 더 좋아한다. 비슷하면 모두 으뜸이다
+  const power = (f, w) => list(w).filter(x => hue(x.k)).reduce((n, x) => n + Math.max(...PARTS[x.k].map(k => See.share(f, k, x.v))), 0), best = (L, f, w) => L.filter(x => match(x, w)).every(x => power(f, w) >= power(x, w) - .12);
+  // 카드 아래의 까닭: 묻는 자리의 빛깔 점과 꼬리 이름. ring이면 맞는 것에 테두리
+  const why = (f, w, ring) => el('span', { class: 'whys' }, list(w).flatMap(x => hue(x.k) ? PARTS[x.k].map(k => See.dots(f, k, ring && x.v)) : [el('span', { class: 'tailis' + (ring && part(f, x) ? ' hit' : '') }, Genes.seen(x.k, Genes.traits(f)[x.k]))]));
   const line = (id, t) => World.portrait(id, t);
   async function open() {
     const s = S(), d = D(); if (!can()) return toast('오늘은 이미 손님을 맞았어요. 내일 또 와요'); if (!shown().length) return toast('진열대에 베타를 한 마리 놓으면 손님이 찾아와요', 3400);
     s.today.shop = 1; d.open++; const crew = [...WHO].sort(() => Math.random() - .5).slice(0, 2).concat(DEALER), sure = Math.random() * 3 | 0; let coin = 0, ok = 0, sold = [], old = level(); const used = []; Core.save();
-    for (let i = 0; i < crew.length; i++) { const L = shown(); if (!L.length) break; const w = wish(L, i === sure || Math.random() < .45, used); used.push(w.k + w.v); const r = await serve(crew[i], w, i); if (!r) break; coin += r.coin; ok += r.ok; if (r.sold) sold.push(r.sold); }
+    for (let i = 0; i < crew.length; i++) { const L = shown(); if (!L.length) break; const w = wish(L, i === sure || Math.random() < .45, used); used.push(...list(w).map(x => x.k + x.v)); const r = await serve(crew[i], w, i); if (!r) break; coin += r.coin; ok += r.ok; if (r.sold) sold.push(r.sold); }
     Core.save(); const now = level(); if (now > old) { s.vital += 8; coin += now * 60; s.coin += now * 60; Core.save(); Sound.big(); }
     if (window.stage && !document.hidden) Sound.coin(); const p = sheet(now > old ? `${josa(RANK[now], '이', '가')} 됐어요` : '오늘 장사 끝', [now > old ? World.picScene('village', Math.max(0, Scenes.SPOTS.village.stand[0] - .16)) : null, el('div', { class: 'row haul', role: 'img', 'aria-label': `손님 ${crew.length}명 가운데 ${ok}명이 웃으며 돌아갔어요. ${coin}코인` }, crew.map((_, i) => el('i', { class: 'h' + (i < ok ? ' on' : '') }, icon('heart'))), el('b', {}, `${coin}코인`)), sold.length ? el('p', {}, `${sold.join(', ')}, 좋은 집으로 갔어요. 며칠 뒤 편지가 올 거예요.`) : null, now > old ? el('div', { class: 'note' }, ['', '이제 손님들이 구경값을 더 내요.', '이제 잡화점 동생이 아침마다 가게를 봐 줘요. 진열대에 베타가 있으면 구경값을 모아 둬요.', '이제 손님들이 흥정할 때 훨씬 너그러워져요.'][now]) : STEP[now + 1] ? el('div', { class: 'row' }, pict('star'), el('div', { class: 'grow' }, meter(d.ok, STEP[now + 1])), el('b', {}, `${d.ok}/${STEP[now + 1]}`)) : null], { foot: [btn('가게 닫기', () => p.close(), 'wide')], onclose: () => Home.spend(1) });
   }
+  // 말풍선 속 그림. 느낌으로 말할 때는 그림 없이 말만 한다
+  const asked = w => { const L = list(w).filter(x => x.k !== 'mood'), n = L.length > 1 ? 74 : 120; return L.length ? el('div', { class: 'askeds' }, L.map(x => el('span', {}, Easy.trait(x.k, x.v, n, Math.round(n * .74)), hue(x.k) ? See.dot(x.v) : null))) : pict('talk'); };
   // 손님 한 명. 말풍선 속 그림과 닮은 베타를 눌러 보여 주면 바로 다음 손님이 온다. 상인만 값을 이야기할지 묻는다
   function serve(id, w, i) {
     return new Promise(done => {
       const s = S(), d = D(), T = TALK[id], met = d.love[id] = (d.love[id] || 0) + 1, dear = met >= 4, L = shown(); let r = null, over = false; const fin = x => { if (over) return; over = true; r = x; p.close(); };
       const p = sheet(d.name || '우리 가게', [], { full: true, lock: true, onclose: () => done(r) }), tip = 6 + level() * 3 + (dear ? 4 : 0) + (Vital.level() >= 3 ? 3 : 0), pay = n => { s.coin += n; return n; };
       Sound.hold('shop', p.el); Sound.bell(); const guest = World.portrait(id, '').firstChild; guest.style.cssText = 'width:112px;height:126px;display:block';
-      const said = el('p', { class: 'said', 'aria-live': 'polite' }, `${word(w)} 베타`), bubble = el('div', { class: 'wish', 'aria-label': T.hi(word(w)) }, Easy.trait(w.k, w.v, 120, 88), hue(w.k) ? See.dot(w.v) : null, said), front = el('div', { class: 'guest' }, el('div', { class: 'body' }, guest, dear ? el('span', { class: 'dear' }, icon('heart')) : null), bubble);
+      const said = el('p', { class: 'said', 'aria-live': 'polite' }, `${word(w)} 베타`), bubble = el('div', { class: 'wish', 'aria-label': T.hi(word(w)) }, asked(w), said), front = el('div', { class: 'guest' }, el('div', { class: 'body' }, guest, dear ? el('span', { class: 'dear' }, icon('heart')) : null), bubble);
       const queue = el('div', { class: 'pips queue', role: 'img', 'aria-label': `손님 셋 가운데 ${i + 1}번째` }, [0, 1, 2].map(n => el('i', { class: 'pip' + (n < i ? ' on' : n === i ? ' on now' : '') })));
-      const cards = L.map(f => el('button', { type: 'button', class: 'pickme', 'aria-label': `${nameOfFish(f)}. ${Core.breedName(f)}`, onclick: () => show(f, cards[L.indexOf(f)]) }, el('div', { class: 'tank' }, View.picture(f, 150, 108)), el('b', {}, nameOfFish(f)), hue(w.k) ? See.dots(f, w.k) : null)), foot = el('div', {}, btn('오늘은 없어요', () => none(), 'sub wide'));
+      const cards = L.map(f => el('button', { type: 'button', class: 'pickme', 'aria-label': `${nameOfFish(f)}. ${Core.breedName(f)}`, onclick: () => show(f, cards[L.indexOf(f)]) }, el('div', { class: 'tank' }, View.picture(f, 150, 108)), el('b', {}, nameOfFish(f)), w.open ? why(f, w) : el('span', { class: 'whys' }))), clue = w.open ? null : btn('힌트', () => { if (busy) return; clue.disabled = true; peeked = 1; L.forEach((f, n) => cards[n].lastChild.replaceWith(why(f, w))); }, 'sub', 'eye'), foot = el('div', { class: 'row footrow' }, clue, btn('오늘은 없어요', () => none(), 'sub'));
       p.fill(queue, front, el('div', { class: 'counter' }, cards), foot); BookArt.watch(p.box);
-      let busy = 0; const next = (x, ms) => setTimeout(() => fin(x), window.Pace && Pace.lock ? 60 : ms), react = (t, mark, cls) => { busy = 1; said.textContent = t; front.classList.add(cls); front.append(el('b', { class: 'pop-up' }, mark)); foot.replaceChildren(); };
-      const show1 = () => { if (hue(w.k)) L.forEach((f, n) => match(f, w) && cards[n].lastChild.replaceWith(See.dots(f, w.k, w.v))); };   // 맞는 빛깔 점에 테두리를 둘러 까닭을 보여 준다
-      function none() { if (busy) return; show1(); if (!L.some(f => sure(f, w))) { d.ok++; const c = pay(4); Core.save(); Sound.good(); react('솔직하게 말해 줘서 고마워요', `+${c}`, 'happy'); next({ ok: 1, coin: c }, 1300); } else { Sound.no(); L.forEach((f, n) => match(f, w) && cards[n].classList.add('was')); react('여기 있었는데…', '…', 'sad'); next({ ok: 0, coin: 0 }, 1700); } }
+      let busy = 0, peeked = 0; const next = (x, ms) => setTimeout(() => fin(x), window.Pace && Pace.lock ? 60 : ms), react = (t, mark, cls) => { busy = 1; said.textContent = t; front.classList.add(cls); front.append(el('b', { class: 'pop-up' }, mark)); foot.replaceChildren(); };
+      const show1 = () => L.forEach((f, n) => cards[n].lastChild.replaceWith(why(f, w, 1)));   // 고른 뒤에는 빛깔 점과 꼬리 이름으로 까닭을 보여 준다
+      function none() { if (busy) return; show1(); if (!L.some(f => match(f, w))) { d.ok++; const c = pay(4); Core.save(); Sound.good(); react('솔직하게 말해 줘서 고마워요', `+${c}`, 'happy'); next({ ok: 1, coin: c }, 1300); } else { Sound.no(); L.forEach((f, n) => match(f, w) && cards[n].classList.add('was')); react('여기 있었는데…', '…', 'sad'); next({ ok: 0, coin: 0 }, 2600); } }
       function show(f, card) {
-        if (busy) return; show1(); if (!match(f, w)) { Sound.no(); card.classList.add('no'); L.forEach((f, n) => match(f, w) && cards[n].classList.add('was')); react(T.no, '…', 'sad'); return next({ ok: 0, coin: 0 }, 1900); }
-        Sound.love(); d.ok++; Core.love(f, 1); s.vital += 1; const c = pay(tip + Genes.tier(f) * 4), free = id === DEALER && !f.family && s.fish.length > 2; Core.save(); card.classList.add('yes'); card.firstChild.replaceChildren(View.picture(f, 150, 108, { flare: 1 })); react(T.yes, `+${c}`, 'happy'); setTimeout(Sound.coin, 260);
-        if (!free) return next({ ok: 1, coin: c }, 1500); foot.replaceChildren(el('div', { class: 'two' }, btn('보여 주기만', () => fin({ ok: 1, coin: c }), 'sub'), btn('값 이야기하기', () => haggle(f, c))));
+        if (busy) return; show1(); if (!match(f, w) && hits(f, w)) { const c = pay(Math.ceil(tip / 2)); Core.save(); Sound.good(); card.classList.add('half'); L.forEach((f, n) => match(f, w) && cards[n].classList.add('was')); react('하나는 맞아요!', `+${c}`, 'near'); return next({ ok: 0, coin: c }, 2600); }
+        if (!match(f, w)) { Sound.no(); card.classList.add('no'); L.forEach((f, n) => match(f, w) && cards[n].classList.add('was')); react(T.no, '…', 'sad'); return next({ ok: 0, coin: 0 }, 2600); }
+        Sound.love(); d.ok++; Core.love(f, 1); s.vital += 1; const top = !peeked && !w.open && best(L, f, w) && (w.and || w.k === 'mood' || L.filter(x => match(x, w)).length > 1), c = pay(tip + Genes.tier(f) * 4 + (top ? 5 : 0)), free = id === DEALER && !f.family && s.fish.length > 2; Core.save(); card.classList.add('yes'); card.firstChild.replaceChildren(View.picture(f, 150, 108, { flare: 1 })); react(top ? '바로 이 아이예요! 눈썰미가 좋네요' : T.yes, `+${c}`, 'happy'); if (top) front.querySelector('.body').append(el('span', { class: 'topheart' }, icon('heart'), icon('heart'))); setTimeout(Sound.coin, 260);
+        if (!free) return next({ ok: 1, coin: c }, top ? 2000 : 1500); foot.replaceChildren(el('div', { class: 'two' }, btn('보여 주기만', () => fin({ ok: 1, coin: c }), 'sub'), btn('값 이야기하기', () => haggle(f, c))));
       }
       // 흥정: 부르는 값이 조금씩 오른다. 손님의 버릇이 보이면 멈춘다
       function haggle(f, c) {
@@ -69,5 +92,5 @@ const Keep = (() => {
   function card(close, redraw) {
     if (S().act < 2) return null; const d = D(), n = level(); return el('div', { class: 'note keep' }, el('div', { class: 'row' }, el('b', { class: 'grow' }, d.name || '이름 없는 가게'), btn('', () => rename(redraw), 'sub mini pen', 'pen')), el('div', { class: 'row', role: 'img', 'aria-label': `${RANK[n]}. 만족한 손님 ${d.ok}명` }, pict('star'), STEP[n + 1] ? el('div', { class: 'grow' }, meter(d.ok, STEP[n + 1])) : null, el('b', {}, STEP[n + 1] ? `${d.ok}/${STEP[n + 1]}` : RANK[n])), d.help ? el('p', { class: 'muted' }, `아침 구경값 +${d.help}코인`) : null, can() && !shown().length ? el('p', { class: 'row' }, pict('tank'), '한 마리 놓으면 손님이 와요') : !can() ? el('p', { class: 'row muted' }, icon('check'), '오늘은 마쳤어요') : btn('손님 맞이하기', () => { if (!shown().length) return toast('진열대에 베타를 한 마리 놓으면 손님이 찾아와요', 3400); close(); open(); }, 'wide'));
   }
-  return { open, card, morning, name, level, can, wish, match, shown, word };
+  return { open, card, morning, name, level, can, wish, match, hits, best, plain, shown, word };
 })();
