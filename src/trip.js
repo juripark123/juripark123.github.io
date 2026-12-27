@@ -1,4 +1,4 @@
-// 초록 논 모험: 떠나기, 갈림길, 만나기, 물속 구간, 뜰채, 귀가
+// 모험: 떠나기, 갈림길, 만나기, 물속 구간, 뜰채, 귀가
 const Trip = (() => {
   const S = () => Core.S, pick = a => a[Math.random() * a.length | 0];
   let T = null; const FIND = { curious: ['marble', 'relic'], glut: ['almond'], brave: ['shell'], shy: ['stone'], calm: ['weed'] };

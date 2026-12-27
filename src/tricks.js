@@ -2,7 +2,7 @@
 // 익힌 재주는 베타 쇼 첫머리에서 보여 주고 점수를 받는다(showview.js). 익힌 뒤에도 연습할수록 별이 늘어 점수가 커진다.
 // f.trk = { 재주: [배운 만큼, 마지막으로 배운 날] }. 재주마다 하루 한 번만 는다. NEED 2에서 익히고 별 하나, 4에서 둘, 6에서 셋. S.play.trick = { best, star }
 const Tricks = (() => {
-  const S = () => Core.S, TAU = Math.PI * 2, NEED = 2, FULL = 6, PRIZE = 40, TIME = 30, STAR = [350, 1000];
+  const S = () => Core.S, TAU = Math.PI * 2, NEED = 2, FULL = 6, PRIZE = 40, TIME = 30, MARK = { t: [350, 1000], r: [600, 1800] };
   const LIST = [
     { id: 'spin', name: '빙글 돌기', like: ['calm', 'shy'], text: '빛 구슬을 차례로 따라가며 한 바퀴 돌아요', how: '구슬을 따라가요', show: '빙글 돌았어요' },
     { id: 'hoop', name: '고리 통과', like: ['curious'], text: '물속에 뜬 고리 사이를 쏙 빠져나가요', how: '고리를 쏙!', show: '고리를 쏙 지나갔어요' },
@@ -41,21 +41,21 @@ const Tricks = (() => {
 
   // 공연: 고리, 구슬, 종이 쉬지 않고 이어진다. 끊기지 않고 이으면 점수가 불어나고 조금씩 빨라진다. 하는 동안 재주가 저절로 는다
   function perform(f, first) {
-    if (Play.tired(f)) return; Home.arena(f, .4); if (Sound.glow) Sound.ambient('play'); Play.scene(Play.round('trick')); const W = stage.W, H = stage.H, k = Math.min(W / 390, H / 560), did = { spin: 0, hoop: 0, bell: 0 }; let left = TIME, score = 0, chain = 0, hold = 0, n = 0, bag = [], act = null, old = null, begun = false, over = false, glow = 0, peak = 1;
-    const clean = () => { stage.on = {}; stage.goal = null; stage.boost = 1; stage.brisk = 0; wipe(); }, mult = () => Math.min(5, 1 + (chain / 4 | 0)), keep = () => 3.6 - mult() * .3;
+    if (Play.tired(f)) return; Home.arena(f, .4); if (Sound.glow) Sound.ambient('play'); Play.scene(Play.round('trick')); const W = stage.W, H = stage.H, k = Math.min(W / 390, H / 560), did = { spin: 0, hoop: 0, bell: 0 }, mode = Play.mode(), STAR = MARK[mode], was0 = Play.best('trick', mode); let hearts = 3, idle = 0, left = TIME, score = 0, chain = 0, hold = 0, n = 0, bag = [], act = null, old = null, begun = false, over = false, glow = 0, peak = 1;
+    const clean = () => { stage.on = {}; stage.goal = null; stage.boost = 1; stage.brisk = 0; wipe(); }, mult = () => Math.min(5, 1 + (chain / 4 | 0)), keep = () => (3.6 - mult() * .3) * (mode === 'r' ? Math.max(.6, 1 - n * .008) : 1);
     const next = id => { if (!id) { if (!bag.length) { bag = ['hoop', 'spin', 'bell'].sort(() => Math.random() - .5); if (act && bag[0] === act.id) bag.reverse(); } id = bag.shift(); } act = make(id, n, k); };
     // 이번 판으로 늘 연습. 하는 동안 보이는 것과 끝나고 주는 것이 같은 식을 쓴다
     const gains = () => LIST.map(t => { const r = f.trk && f.trk[t.id] || [0, 0]; if (r[0] >= FULL || r[1] === S().day) return null; const old = r[0] >= NEED, to = Math.min(FULL, r[0] + (t.like.includes(f.temper) || old && score >= STAR[1] ? 2 : 1)); return { t, n: did[t.id], add: to - r[0], to, coin: !old && to >= NEED ? PRIZE : 0 }; }).filter(Boolean);
     const tell = () => { const A = gains(), D = A.filter(a => a.n > 1), c = D.reduce((s, a) => s + a.coin, 0), n = A.filter(a => a.n < 2).sort((a, b) => b.n - a.n)[0]; h.gain.now(D.length ? [['show', '연습 +' + D.reduce((s, a) => s + a.add, 0)], ...(c ? [['coin', c]] : [])] : score ? Play.pity() : [], n ? { next: ['show', '+' + n.add], left: `${SAY[n.t.id]} ${2 - n.n}번`, part: n.n / 2 } : {}); }, SAY = { spin: '구슬', hoop: '고리', bell: '종' };
-    const h = Play.hud(() => { if (over) return; if (!score) { over = true; clean(); Home.enter(); return; } finish(); }, null, ((S().play || {}).trick || {}).best, { marks: STAR, clock: TIME, gain: { own: 1 } }); Play.tip('tricks', '베타를 끌어 고리와 구슬을 지나가요', 'drag'); stage.brisk = 1; next(first || 'hoop');
+    const h = Play.hud(() => { if (over) return; if (!score) { over = true; clean(); Home.enter(); return; } finish(); }, null, was0 && was0.best, { marks: STAR, ...(mode === 'r' ? { lives: 3 } : { clock: TIME }), gain: { own: 1 } }); Play.tip('tricks', '베타를 끌어 고리와 구슬을 지나가요', 'drag'); stage.brisk = 1; next(first || 'hoop');
     stage.on = { idle: false, tap: () => false, get act() { return act; },
       tick: dt => {
-        if (over) return; if (stage.goal || stage.me.dash) begun = true; if (begun) { left -= dt; hold -= dt; } if (chain && hold <= 0) chain = 0; glow = Math.max(0, glow - dt * 2); stage.boost = 1 + (mult() - 1) * .06 + .12 * Contest.trust(f); if (old && (old.t -= dt * 2.5) <= 0) old = null;
+        if (over) return; if (stage.goal || stage.me.dash) begun = true; if (begun) { if (mode === 't') left -= dt; hold -= dt; } if (hold <= 0) { const broke = chain > 0; chain = 0; if (mode === 'r' && begun && (broke || (idle += dt) > 5)) { idle = 0; h.lives(--hearts); Sound.no(); Sound.buzz(50); Juice.shake(.4); if (hearts <= 0) return finish(); } } glow = Math.max(0, glow - dt * 2); stage.boost = 1 + (mult() - 1) * .06 + .12 * Contest.trust(f); if (old && (old.t -= dt * 2.5) <= 0) old = null;
         const g = act.hoop || old && old.hoop || backC ? behind() : null; if (g) { if (old && old.hoop) { g.globalAlpha = old.t; hoop(g, old.hoop, false); g.globalAlpha = 1; } if (act.hoop) hoop(g, act.hoop, false); }
         const ok = begun && act.update(dt); if (ok) {
-          const was = mult(), at = act.at(); did[act.id]++; n++; chain++; hold = keep(); const up = mult() > was, v = (ok > 1 ? 15 : 10) * mult(); score += v; glow = ok > 1 ? 1 : .5; Juice.hit(at[0], at[1], ok > 1 ? 3 : 1); if (ok > 1) { Juice.stop(40); Juice.shake(.25); Sound.snap(Math.min(9, chain - 1)); } else Sound.bite(Math.min(9, chain)); Sound.buzz(ok > 1 ? 24 : 12); if (up) { Sound.good(); Sound.heat(mult() / 6); Juice.cheer(mult() - 2); if (mult() > peak) { peak = mult(); left = Math.min(TIME, left + 2); } }
+          const was = mult(), at = act.at(); did[act.id]++; n++; chain++; idle = 0; hold = keep(); const up = mult() > was, v = (ok > 1 ? 15 : 10) * mult(); score += v; glow = ok > 1 ? 1 : .5; Juice.hit(at[0], at[1], ok > 1 ? 3 : 1); if (ok > 1) { Juice.stop(40); Juice.shake(.25); Sound.snap(Math.min(9, chain - 1)); } else Sound.bite(Math.min(9, chain)); Sound.buzz(ok > 1 ? 24 : 12); if (up) { Sound.good(); Sound.heat(mult() / 6); Juice.cheer(mult() - 2); if (mult() > peak) { peak = mult(); left = Math.min(TIME, left + 2); } }
           Juice.say(ok > 1 ? `멋지게! +${v}` : '+' + v, at[0], at[1] - 30 * k, { z: ok > 1 ? 1.2 : 1, c: ok > 1 ? '#ffe48a' : '#fff' }); old = act; old.t = 1; next(); }
-        h.set(score, left / TIME); tell(); if (left <= 0) finish();
+        h.set(score, mode === 'r' ? null : left / TIME); tell(); if (left <= 0) finish();
       },
       draw: (g, dt) => {
         g.save(); if (old) { g.globalAlpha = Math.max(0, old.t); old.draw(g, dt); g.globalAlpha = 1; } act.draw(g, dt); const at = act.at(), m = stage.me;
@@ -63,12 +63,12 @@ const Tricks = (() => {
         g.textAlign = 'center'; if (chain > 1) { const y = Math.max(108 * k, m.y - 58 * k); g.lineCap = 'round'; g.lineWidth = 5 * k; g.strokeStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(m.x, y, 13 * k, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0, Math.min(1, hold / keep()))); g.stroke(); g.font = `700 ${14 * k}px ${Juice.face()}`; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(28,58,68,.8)'; g.lineWidth = 3; if (mult() > 1) { g.strokeText(mult() + '배', m.x, y + 5 * k); g.fillText(mult() + '배', m.x, y + 5 * k); } }
         g.restore();
       } };
-    function finish() { if (over) return; over = true; const good = score > (((S().play || {}).trick || {}).best || 1e9), done = left <= 0; Juice.end(done ? good ? '새 기록!' : '끝!' : '', leave, { time: done ? 1 : .05, good: good && done }); }
+    function finish() { if (over) return; over = true; const good = score > ((was0 || {}).best || 1e9), done = left <= 0 || hearts <= 0; Juice.end(done ? good ? '새 기록!' : '끝!' : '', leave, { time: done ? 1 : .05, good: good && done }); }
     function leave() {
-      clean(); const s = S(), star = score >= STAR[1] ? 3 : score >= STAR[0] ? 2 : 1, top = Play.note('trick', score, star), fresh = [], was = sum(f), was1 = LIST.map(t => point(f, t.id));
+      clean(); const s = S(), star = score >= STAR[1] ? 3 : score >= STAR[0] ? 2 : 1, top = Play.keep('trick', mode, score, star), high = Play.best('trick', mode).best, fresh = [], was = sum(f), was1 = LIST.map(t => point(f, t.id));
       const got = gains().filter(a => a.n > 1); f.trk = f.trk || {}; for (const a of got) { f.trk[a.t.id] = [a.to, s.day]; if (a.coin) { fresh.push(a.t.id); s.coin += PRIZE; } }
       Core.love(f, 1); Play.pay('trick', star, f); Core.save(); Home.enter(); const up = LIST.filter((t, i) => point(f, t.id) > was1[i]).map(t => t.id), pts = best(f) * Contest.TRICK; if (up.length) setTimeout(() => Sound.learn(), 500);
-      const p = Play.result({ name: '재주 부리기', f, pic: row(f, up, t => { p.close(); show(f, t); }), star, big: score + '점', best: top, top: s.play.trick.best, goal: [score, STAR, '점', s.play.trick.best], coin: fresh.length * PRIZE, paid: got.length, line: f.family ? null : el('div', { class: 'pgain' }, el('div', { class: 'row' }, el('span', { class: 'pgot1' }, pict('show'), el('b', {}, pts ? `쇼에서 +${pts}점` : '재주를 익히면 쇼에서 점수를 더 받아요'))), el('small', {}, got.length ? `연습 +${got.reduce((s, a) => s + a.add, 0)}` : sum(f) >= 9 ? '세 가지 모두 최고예요' : LIST.every(t => (f.trk[t.id] || [])[1] === s.day || at(f, t.id) >= FULL) ? '내일 또 연습하면 늘어요' : '고리, 구슬, 종을 두 번씩 지나면 늘어요')), again: () => perform(f) });
+      const p = Play.result({ name: '재주 부리기', f, pic: row(f, up, t => { p.close(); show(f, t); }), star, big: score + '점', best: top, top: high, goal: [score, STAR, '점', high], coin: fresh.length * PRIZE, paid: got.length, line: f.family ? null : el('div', { class: 'pgain' }, el('div', { class: 'row' }, el('span', { class: 'pgot1' }, pict('show'), el('b', {}, pts ? `쇼에서 +${pts}점` : '재주를 익히면 쇼에서 점수를 더 받아요'))), el('small', {}, got.length ? `연습 +${got.reduce((s, a) => s + a.add, 0)}` : sum(f) >= 9 ? '세 가지 모두 최고예요' : LIST.every(t => (f.trk[t.id] || [])[1] === s.day || at(f, t.id) >= FULL) ? '내일 또 연습하면 늘어요' : '고리, 구슬, 종을 두 번씩 지나면 늘어요')), again: () => perform(f) });
     }
   }
   // 재주 셋이 얼마나 늘었는지. 익힌 것은 누르면 어항에서 보여 준다

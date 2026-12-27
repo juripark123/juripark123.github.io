@@ -3,17 +3,21 @@
 const Sea = (() => {
   const px = () => View.style === 'px', TAU = Math.PI * 2; let C = null, set = null; const kept = new Map();
   // 물빛 [수채화 색, 가까운 것, 먼 것에 섞는 정도, 픽셀 색]
-  const WATER = { lotus: ['#a9d8bd', .1, .55, '#5fa487'], ruins: ['#7da47a', .24, .6, '#4c7a5a'], nipa: ['#cfc48b', .26, .62, '#8a9462'], falls: ['#7fc0c8', .26, .55, '#3b8791'] };
+  const WATER = { lotus: ['#a9d8bd', .1, .55, '#5fa487'], ruins: ['#7da47a', .24, .6, '#4c7a5a'], nipa: ['#cfc48b', .26, .62, '#8a9462'], falls: ['#7fc0c8', .26, .55, '#3b8791'], wash: ['#a9d3da', .2, .55, '#5b98a5'], mill: ['#c3c791', .22, .58, '#7f8f58'], farm: ['#9cc4c8', .2, .55, '#4f8791'], peat: ['#6b4a2c', .34, .68, '#4a3020'] };
   // 잎에서 줄기가 붙는 자리(가로, 세로), 줄기의 위 끝이 있는 자리(가로)
   const JOINT = { lily1: [.553, .69], lily2: [.537, .52], lily3: [.447, .66], lily4: [.446, .507] }, TOP = { stem1: .67, stem2: .33 };
   // 장소마다 놓는 것: [그림, 가로(W의 몫), 윗자리와 아랫자리(H의 몫), 먼 정도 0~1, 뒤집기]. 먼 것부터 그린다
   const LAY = {
     ruins: [['pillar2', .3, .5, .9, 1], ['pillar1', .78, .42, .9, 1], ['ruinstone', .62, .81, .93, .7], ['pillar1', .13, .27, .95, .4], ['pillar2', .47, .2, .95, .4, 1], ['pillar1', .93, .17, .96, .2], ['ruinstone', .28, .82, .97, .1, 1]],
     nipa: [['mangrove', .3, .52, .87, 1], ['mangrove', .64, .5, .87, 1, 1], ['palmroot', .47, .6, .9, .8, 1], ['mangrove', .88, .5, .92, .5], ['palmroot', .09, .58, .97, .3], ['mangrove', .36, .6, .97, .2, 1], ['palmroot', .71, .62, .98, .1]],
-    falls: [['boulder', .34, .8, .92, .8], ['boulder', .66, .82, .92, .8, 1], ['boulder', .18, .8, .97, .2, 1], ['boulder', .5, .83, .98, .1], ['boulder', .84, .79, .97, .2]] };
+    falls: [['boulder', .34, .8, .92, .8], ['boulder', .66, .82, .92, .8, 1], ['boulder', .18, .8, .97, .2, 1], ['boulder', .5, .83, .98, .1], ['boulder', .84, .79, .97, .2]],
+    wash: [['boulder', .3, .84, .93, .8], ['tub', .68, .76, .92, .8], ['boulder', .12, .84, .97, .2, 1], ['boulder', .5, .86, .98, .1], ['tub', .9, .76, .97, .2, 1]],
+    mill: [['wheel', .5, .4, .9, 1], ['boulder', .24, .84, .94, .7], ['wheel', .82, .56, .96, .35], ['mlog', .4, .86, .97, .2], ['boulder', .1, .82, .97, .2, 1], ['mlog', .66, .87, .98, .1, 1]],
+    farm: [['ctank', .28, .62, .9, .9], ['jars', .54, .78, .92, .8], ['ctank', .76, .62, .92, .7], ['jars', .14, .8, .97, .2], ['ctank', .46, .72, .98, .2], ['jars', .9, .82, .97, .2, 1]],
+    peat: [['roots', .28, .5, .88, 1], ['stump', .62, .66, .9, .9], ['roots', .8, .48, .9, .8, 1], ['mlog', .46, .85, .95, .4], ['roots', .1, .56, .97, .2], ['stump', .92, .7, .97, .2, 1], ['mlog', .7, .87, .98, .1]] };
   // 정한 높이로 줄이고 물빛을 섞어 둔 조각. top, foot: 위와 아래가 물에 풀리는 길이
   function piece(id, h, land, far, d, top = 0, foot = 0) {
-    const a = Pics.art(id); if (!a) return null; const H = Math.max(4, Math.round(h * d)), W = Math.max(4, Math.round(H * a.w / a.h * (id[1] === 't' ? .55 : 1))), key = [View.style, id, H, land, far].join(); let c = kept.get(key); if (c) return c;
+    const a = Pics.art(id); if (!a) return null; const H = Math.max(4, Math.round(h * d)), W = Math.max(4, Math.round(H * a.w / a.h * (/^stem/.test(id) ? .55 : 1))), key = [View.style, id, H, land, far].join(); let c = kept.get(key); if (c) return c;
     c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), [soft, near, deep, dark] = WATER[land], col = px() ? dark : soft; g.imageSmoothingQuality = 'high'; g.imageSmoothingEnabled = !px() || Math.abs(H / a.h - 1) > .16; g.drawImage(a.im, a.x, a.y, a.w, a.h, 0, 0, W, H); if (id !== 'plume') { if (px()) Pics.hard(c); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = near + (deep - near) * far; g.fillStyle = col; g.fillRect(0, 0, W, H); }
     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; for (const [n, y0, y1] of [[top, 0, H * top], [foot, H, H * (1 - foot)]]) if (n) { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); }
     if (kept.size > 60) kept.clear(); kept.set(key, c); return c;
@@ -41,7 +45,7 @@ const Sea = (() => {
   function falls(g, d, t, W, H) { const h = H * .74, c = piece('plume', h, 'falls', 0, d); if (!c) return; for (const [i, x] of [.18, .5, .82].entries()) for (let n = 0; n < 2; n++) { const u = (t * .42 + n / 2 + i * .29) % 1; g.globalAlpha = .82 * Math.sin(u * Math.PI) ** .7; put(g, d, c, W * x - c.width / d / 2, H * .02 + (u - .5) * h * .2, n); } g.globalAlpha = 1; }
   function draw(land, W, H, k) {
     if (!WATER[land]) return; const [g, d] = layer(), t = stage.calm ? 0 : stage.t; if (land === 'lotus') return pads(g, d, t, W, H, k);
-    for (const [id, x, y0, y1, far, flip] of LAY[land]) { const h = H * (y1 - y0), c = piece(id, h, land, far, d, id === 'mangrove' || id === 'palmroot' ? .24 : 0, id[0] === 'p' || id === 'mangrove' ? .16 : .1); if (c) put(g, d, c, W * x - c.width / d / 2, H * y0, flip); } if (land === 'falls') falls(g, d, t, W, H);
+    for (const [id, x, y0, y1, far, flip] of LAY[land]) { const h = H * (y1 - y0), c = piece(id, h, land, far, d, id === 'mangrove' || id === 'palmroot' || id === 'roots' ? .24 : 0, id[0] === 'p' || id === 'mangrove' ? .16 : .1); if (c) put(g, d, c, W * x - c.width / d / 2, H * y0, flip); } if (land === 'falls') falls(g, d, t, W, H);
   }
   // 물살의 결: 양 끝이 옅어지는 흰 붓자국
   let ink = {}; function streak(g, x, y, len, thick, a) { const P = px(); let c = ink[P]; if (!c) { c = ink[P] = document.createElement('canvas'); c.width = P ? 16 : 96; c.height = P ? 1 : 8; const q = c.getContext('2d'), l = q.createLinearGradient(0, 0, c.width, 0); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.6, '#fff'); l.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = l; q.beginPath(); if (P) q.rect(0, 0, 16, 1); else q.ellipse(48, 4, 48, 3.6, 0, 0, TAU); q.fill(); } g.save(); g.globalAlpha *= a; g.translate(x, y); if (len < 0) g.scale(-1, 1); g.drawImage(c, -Math.abs(len) / 2, -thick / 2, Math.abs(len), thick); g.restore(); }

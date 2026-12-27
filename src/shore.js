@@ -4,10 +4,12 @@
 // 저장하는 것은 처음 한 번 알려 주었는지(S.tips['way-지역'])뿐이다
 const Shore = (() => {
   const S = () => Core.S, R = Math.random, pick = a => a[R() * a.length | 0], TAU = Math.PI * 2, px = () => View.style === 'px', K = 844 / 390, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const COVER = { field: ['rice', 1.05], lotus: ['leafcup', 1.05], forest: ['fern', .95], nipa: ['nipah', 1.15], marsh: ['reed', 1.1], falls: ['wetrock', .8], ruins: ['urn', .75], lake: ['moonbush', .95] };
+  const COVER = { field: ['rice', 1.05], lotus: ['leafcup', 1.05], forest: ['fern', .95], nipa: ['nipah', 1.15], marsh: ['reed', 1.1], falls: ['wetrock', .8], ruins: ['urn', .75], lake: ['moonbush', .95], wash: ['tub', .85], mill: ['sheaf', 1], farm: ['jars', .85], peat: ['pandan', 1.05] };
+  // 새 장소의 물고기는 있던 방식을 빌린다: 물살 타고 내려오기, 뛰어오르기, 빛이 비칠 때만 보이기. 빨래터는 그림자 뜨기
+  const WAY = { mill: 'forest', farm: 'falls', peat: 'lake' };
   // 논의 벼는 철을 따라간다: 봄에는 풀숲, 여름에는 푸른 벼, 가을과 겨울에는 누런 벼
   const cover = land => land !== 'field' || Core.season() > 1 ? COVER[land] : Core.season() ? ['ricegreen', 1.05] : ['bush', .8];
-  const TIP = { lotus: '흔들리는 연잎을 떠 보세요', forest: '물살을 타고 내려와요. 조금 앞을 노려요', nipa: '물이 빠지면 웅덩이로 모여요', marsh: '거품이 나는 곳에 숨어 있어요', falls: '뛰어오를 때 톡 누르세요', ruins: '돌 물고기 사이에 진짜가 있어요', lake: '달빛이 비칠 때만 보여요' };
+  const TIP = { lotus: '흔들리는 연잎을 떠 보세요', forest: '물살을 타고 내려와요. 조금 앞을 노려요', nipa: '물이 빠지면 웅덩이로 모여요', marsh: '거품이 나는 곳에 숨어 있어요', falls: '뛰어오를 때 톡 누르세요', ruins: '돌 물고기 사이에 진짜가 있어요', lake: '달빛이 비칠 때만 보여요', mill: '물살을 타고 내려와요. 조금 앞을 노려요', farm: '뛰어오를 때 톡 누르세요', peat: '물빛이 밝아질 때만 보여요' };
   const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * K);
   // 물 한 곳을 가로지르는 물길: 위쪽 끝에서 아래쪽 끝으로 [x, y]
   function course(Q, v) {
@@ -19,10 +21,10 @@ const Shore = (() => {
 
   // ---------- 화면에 놓기. walk.js와 wander.js가 놓은 뒤에 한 번 ----------
   function fill(T, M, v, Z) {
-    const land = COVER[T.land] ? T.land : 'field', sh = Z.sh = { land, t: R() * 9, steps: [], loose: [] }, fish = Z.o.filter(o => o.k === 'betta'), far = M.path.length - 1;
+    const at = COVER[T.land] ? T.land : 'field', land = WAY[at] || at, sh = Z.sh = { land, at, t: R() * 9, steps: [], loose: [] }, fish = Z.o.filter(o => o.k === 'betta'), far = M.path.length - 1;
     const spots = (n, gap) => { const L = []; for (let i = 0; i < n * 14 && L.length < n; i++) { const a = Walk.inWater(M, v); if (a && a[1] > v.t + (i < n * 11 ? .04 : 0) && !L.some(b => Math.hypot(a[0] - b[0], (a[1] - b[1]) * K) < gap)) L.push(a); } return L; };
     for (const o of fish) for (let i = 0; i < 40 && o.y < v.t + .05; i++) { const a = Walk.inWater(M, v); if (a) { o.x = o.tx = a[0]; o.y = o.ty = a[1]; o.Q = a[2]; } }   // 짧은 화면에서 위쪽 표시에 가리지 않게
-    for (const o of Z.o) if (o.k === 'bush') { o.land = land; o.p = R() * 9; }
+    for (const o of Z.o) if (o.k === 'bush') { o.land = at; o.p = R() * 9; }
     if (land === 'field') for (let i = 0; i < 3; i++) { const t = (.08 + R() * .5) * far, [x0, y] = Walk.along(M, t), x = x0 + (R() < .5 ? -1 : 1) * (.7 + R() * .3) * M.path[Math.round(t)][2]; if (x > v.l && x < v.r && y < v.b - .02 && !Walk.wet(M, x, y) && !Z.o.some(o => dist(o, { x, y }) < .1)) Z.o.push({ k: 'bush', x, y, p: R() * 9, land }); }
     if (land === 'lotus') { const L = spots(6, .13); L.forEach((a, i) => Z.o.push({ k: 'pad', x: a[0], y: a[1], p: i * 1.7, r: .85 + R() * .3, n: i })); fish.forEach(o => under(Z, o)); }
     if (land === 'forest' || land === 'falls') { sh.flow = M.water.map(Q => course(Q, v)).filter(L => L.length > 3); if (land === 'forest' && sh.flow.length) { fish.forEach(o => { o.run = sh.flow[M.water.indexOf(o.Q)] || sh.flow[0]; o.u = R() * .3; }); for (let i = 0; i < 9; i++) sh.loose.push({ L: sh.flow[i % sh.flow.length], u: R(), v: .05 + R() * .03, w: R() * 2 - 1, id: pick(['maple', 'almond', 'mapleaf']) }); } }
@@ -52,7 +54,7 @@ const Shore = (() => {
   }
   function step(A, dt, stop) {
     const Z = A.Z, sh = Z.sh; if (!sh || stop) return; sh.t += dt; const w = A.w;
-    if (!sh.told && (sh.wait = (sh.wait || 0) + dt) > .9) { sh.told = 1; const k = 'way-' + sh.land; if (TIP[sh.land] && !S().tips[k] && Z.o.some(o => o.k === 'betta')) { S().tips[k] = 1; toast(TIP[sh.land], 3600); } }
+    if (!sh.told && (sh.wait = (sh.wait || 0) + dt) > .9) { sh.told = 1; const k = 'way-' + sh.at; if (TIP[sh.at] && !S().tips[k] && Z.o.some(o => o.k === 'betta')) { S().tips[k] = 1; toast(TIP[sh.at], 3600); } }
     // 발자국
     if (w.to && !w.busy) { if (!sh.last || dist(sh.last, Z) > .035 + A.tall(Z.y) * .12) { sh.last = { x: Z.x, y: Z.y }; sh.side = -(sh.side || 1); sh.steps.push({ x: Z.x, y: Z.y, s: sh.side, t: 0, r: R() }); if (sh.steps.length > 26) sh.steps.shift(); } }
     for (const s of sh.steps) s.t += dt; sh.steps = sh.steps.filter(s => s.t < 3.2);
@@ -67,12 +69,12 @@ const Shore = (() => {
     }
   }
   // ---------- 풀숲. 장소마다 스칠 때 일어나는 일이 다르다 ----------
-  const LAST = { field: .45, lotus: .6, forest: .5, nipa: .6, marsh: .7, falls: .8, ruins: .45, lake: .9 };
+  const LAST = { field: .45, lotus: .6, forest: .5, nipa: .6, marsh: .7, falls: .8, ruins: .45, lake: .9, wash: .6, mill: .6, farm: .6, peat: .6 };
   const money = (A, x, y, n) => { S().coin += n; Sound.coin(); A.pop(x, y - 20, '+' + n, 'coin'); };
   function toss(A, o, L) { L.forEach((q, i) => { const c = Walk.near(A.M, o.x + (i ? (i % 2 ? .07 : -.07) : 0), o.y + .012); A.Z.o.push({ k: q.id ? 'item' : 'coin', p: R() * 9, x: c[2], y: Math.min(c[3], A.v.b - .02), ...q }); }); }
   function touch(A, o) {                                           // 스친 풀숲
     if (o.used) return true; const land = o.land; if (!land) return false; const x = A.X(o.x), y = A.Y(o.y), r = R(); o.used = .001; Sound.buzz(10);
-    const DUST = { field: Core.season() > 1 ? '#f0c75a' : '#7fae5a', lotus: '#cfeefa', forest: '#5f9449', nipa: '#a08a4a', marsh: '#f0d8c0', falls: '#dff6fb', ruins: '#b9744a', lake: '#dfe8ff' }; A.spark(x, y - 14, DUST[land], 14); if (land === 'ruins') { Sound.dig(); A.spark(x, y - 10, '#7a8f4a', 8); } else if (land === 'falls') Sound.splash(); else if (land === 'lake') Sound.glow(1 + (A.Z.sh.glow = (A.Z.sh.glow || 0) + 1) * 2); else Sound.rustle();
+    const DUST = { field: Core.season() > 1 ? '#f0c75a' : '#7fae5a', lotus: '#cfeefa', forest: '#5f9449', nipa: '#a08a4a', marsh: '#f0d8c0', falls: '#dff6fb', ruins: '#b9744a', lake: '#dfe8ff', wash: '#eafaff', mill: '#f0c75a', farm: '#dff2f4', peat: '#7f9a4a' }; A.spark(x, y - 14, DUST[land], 14); if (land === 'ruins') { Sound.dig(); A.spark(x, y - 10, '#7a8f4a', 8); } else if (land === 'falls' || land === 'wash') Sound.splash(); else if (land === 'farm') Sound.pop(); else if (land === 'lake') Sound.glow(1 + (A.Z.sh.glow = (A.Z.sh.glow || 0) + 1) * 2); else Sound.rustle();
     if (land === 'nipa') { A.Z.o.push({ k: 'coco', x: o.x, y: o.y, at: Walk.near(A.M, o.x, o.y)[1], dx: 0, go: 1.1, p: 0 }); return true; }
     const c = o.sure || r < .45 ? Trip.meet('land') || Trip.meet('floor') : null; if (c) { A.w.pops.push({ x, y: y - 20, c: c.id, s: c.name, t: 2, hop: 1 }); Sound.good(); return true; }
     if (land === 'field') toss(A, o, R() < .5 ? [{ id: 'straw' }] : [{ n: 2 }]);
@@ -104,7 +106,7 @@ const Shore = (() => {
     if (land === 'nipa') { const L = tide(sh.t); if (L < .99) { const k = 1 - (1 - DRY) * (1 - L); g.save(); A.M.water.forEach((Q, i) => { const c = sh.mid[i]; g.save(); g.beginPath(); poly(g, A, Q, c, 1); g.clip(); const a1 = Math.min(1, (1 - L) * 1.6), ring = () => { g.beginPath(); poly(g, A, Q, c, .97); poly(g, A, Q, c, k); }; g.globalAlpha = a1 * .62; g.fillStyle = P ? '#d2b47c' : '#dcc497'; ring(); g.fill('evenodd'); g.globalAlpha = a1 * .5; g.globalCompositeOperation = 'multiply'; g.fillStyle = '#e2c08a'; ring(); g.fill('evenodd'); g.globalCompositeOperation = 'source-over'; ring(); g.clip('evenodd'); g.fillStyle = P ? '#a5854f' : 'rgba(120,92,52,.75)'; g.globalAlpha = a1 * .6; for (let j = 0; j < 70; j++) { const x = A.sc.W * (j * .618 % 1), y = A.sc.H * (.12 + .8 * (j * .3819 % 1)), q = 1.2 + j % 3; P ? g.fillRect(x, y, 4, 4) : (g.beginPath(), g.ellipse(x, y, q * 1.6, q * .7, 0, 0, TAU), g.fill()); } g.lineWidth = 9; g.strokeStyle = 'rgba(94,72,40,.5)'; g.beginPath(); poly(g, A, Q, c, k); g.stroke(); g.lineWidth = 3; g.globalAlpha = a1; g.strokeStyle = 'rgba(255,255,255,.75)'; g.beginPath(); poly(g, A, Q, c, k * 1.02); g.stroke(); g.restore(); }); if (L < .6) for (const a of sh.shells) { const x = A.X(a.x), y = A.Y(a.y), s = Math.max(22, A.tall(a.y) * A.sc.h * .26); g.globalAlpha = clamp((.6 - L) * 4, 0, 1); A.glow(g, x, y, s, 'rgba(255,246,200,.7)'); A.item(g, a.id, x, y - s * .2, s); } g.restore(); } }
     if (land === 'lake' && sh.moon) { const m = sh.moon, x = A.X(m.x), y = A.Y(m.y), r = A.sc.w * .19; g.save(); g.translate(x, y); g.scale(1, .42); const c = g.createRadialGradient(0, 0, 4, 0, 0, r); c.addColorStop(0, 'rgba(255,253,228,.92)'); c.addColorStop(.55, 'rgba(238,242,255,.5)'); c.addColorStop(1, 'rgba(210,222,255,0)'); g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.restore(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.6; for (let i = 0; i < 4; i++) { const w = r * (.25 + .12 * Math.sin(t * 2 + i * 2)); g.beginPath(); g.moveTo(x - w + i * 6 - 9, y - 12 + i * 8); g.lineTo(x + w + i * 6 - 9, y - 12 + i * 8); g.stroke(); } }
     for (const l of sh.loose) { const a = at(l.L, l.u), y = a[1] + l.w * .012, s = Math.max(11, A.tall(y) * A.sc.h * .13), e = Math.min(1, l.u * 8, (1 - l.u) * 8); g.save(); g.globalAlpha = Math.max(0, e); g.translate(A.X(a[0] + l.w * .01), A.Y(y)); g.scale(1, .6); g.rotate(t * .5 + l.w * 9); Pics.draw(g, l.id, s); g.restore(); }
-    for (const s of sh.steps) { const h = A.tall(s.y) * A.sc.h, x = A.X(s.x) + s.s * h * .06, y = A.Y(s.y), u = s.t; g.save();
+    for (const s of sh.steps) { const land = sh.at, h = A.tall(s.y) * A.sc.h, x = A.X(s.x) + s.s * h * .06, y = A.Y(s.y), u = s.t; g.save();
       if (land === 'lake') { g.globalAlpha = Math.max(0, 1 - u / 3); A.glow(g, x, y, h * .16, 'rgba(190,214,255,.9)'); g.fillStyle = '#f4f7ff'; g.beginPath(); g.ellipse(x, y, h * .035, h * .018, 0, 0, TAU); g.fill(); }
       else if (land === 'marsh' || land === 'falls' || land === 'lotus' || land === 'ruins') { if (u < 1) { g.globalAlpha = (1 - u) * .75; g.strokeStyle = land === 'marsh' ? '#7c2f1c' : '#ffffff'; g.lineWidth = P ? 2.4 : 1.5; g.beginPath(); g.ellipse(x, y, h * (.04 + u * .12), h * (.016 + u * .045), 0, 0, TAU); g.stroke(); } if (land === 'marsh') { g.globalAlpha = Math.max(0, .4 - u * .125); g.fillStyle = '#5a2314'; g.beginPath(); g.ellipse(x, y, h * .05, h * .022, 0, 0, TAU); g.fill(); } }
       else if (land === 'forest') { if (u < .9) { g.globalAlpha = 1 - u / .9; g.fillStyle = ['#c9752f', '#e0a63f', '#8c9b46'][s.r * 3 | 0]; g.translate(x + s.s * u * h * .3, y - Math.sin(u / .9 * Math.PI) * h * .14); g.rotate(u * 7); g.beginPath(); g.ellipse(0, 0, h * .045, h * .022, 0, 0, TAU); g.fill(); } }
@@ -115,7 +117,7 @@ const Shore = (() => {
     const t = A.w.t + (o.p || 0), u = o.used || 0;
     if (o.k === 'bush' && o.land) {
       const [id, k] = cover(o.land), s = Math.max(26, h * .5) * k, e = u / LAST[o.land], sway = Math.sin(t * 9) * Math.max(0, Math.sin(t * 1.3)) * .1; g.save(); g.translate(x, y + s * .06); g.globalAlpha = u ? clamp((1 - e) * 2, 0, 1) : 1;
-      if (o.land === 'field' && u) { g.rotate(e * 1.1); g.translate(e * s * .4, 0); } else if (o.land === 'falls') { if (u) { g.translate(s * .9 * ease(e) * (o.x < .5 ? -1 : 1), 0); g.rotate(Math.sin(u * 30) * .08); } } else if (o.land === 'ruins') { if (u) g.scale(1 + e * .5, 1 - e * .8); else g.rotate(sway * .25); } else if (u) g.transform(1, 0, Math.sin(u * 22) * .22 * (1 - e), 1, 0, 0); else g.transform(1, 0, -sway, 1, 0, 0);
+      if (o.land === 'field' && u) { g.rotate(e * 1.1); g.translate(e * s * .4, 0); } else if (o.land === 'falls') { if (u) { g.translate(s * .9 * ease(e) * (o.x < .5 ? -1 : 1), 0); g.rotate(Math.sin(u * 30) * .08); } } else if (o.land === 'ruins') { if (u) g.scale(1 + e * .5, 1 - e * .8); else g.rotate(sway * .25); } else if (o.land === 'wash' || o.land === 'farm') g.rotate(u ? Math.sin(u * 26) * .14 * (1 - e) : sway * .22); else if (u) g.transform(1, 0, Math.sin(u * 22) * .22 * (1 - e), 1, 0, 0); else g.transform(1, 0, -sway, 1, 0, 0);
       if (o.land === 'lake') A.glow(g, 0, -s * .5, s * (.7 + (u ? e * .7 : .06 * Math.sin(t * 2))), 'rgba(196,216,255,.7)');
       const ok = Pics.draw(g, id, s, { foot: 1 }); if (ok && o.land === 'lotus') { const roll = Math.sin(t * 1.4), q = s * .13; g.save(); if (u) g.translate(-s * .12 + s * .3 * e, -s * .86 + s * .86 * e * e); else g.translate(-s * .12 + roll * s * .17, -s * .9 + Math.abs(roll) * s * .02); g.fillStyle = 'rgba(214,242,255,.95)'; g.strokeStyle = 'rgba(60,110,140,.8)'; g.lineWidth = px() ? 2 : 1.2; g.beginPath(); g.ellipse(0, 0, q * .62, q * .5, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-q * .2, -q * .15, q * .14, 0, TAU); g.fill(); g.restore(); }
       if (!ok) { g.fillStyle = '#5f9449'; g.beginPath(); g.ellipse(0, -s * .25, s * .4, s * .25, 0, 0, TAU); g.fill(); } g.restore(); return true;

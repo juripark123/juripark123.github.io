@@ -356,6 +356,7 @@ const Core = (() => {
     if (typeof Rival !== 'undefined' && !out.news.length) { const m = Rival.morning(); if (m) out.news.push(m); }
     if (typeof Guest !== 'undefined' && !out.news.length) { const m = Guest.morning(); if (m) out.news.push(m); }
     if (typeof Plants !== 'undefined') Plants.morning();   // 푹 쉬는 어항
+    if (typeof Land !== 'undefined') { const m = Land.morning(); if (m) out.news.push(m); }
     if (typeof Feed !== 'undefined') Feed.morning(); if (typeof Stock !== 'undefined') Stock.morning(); if (typeof Plants !== 'undefined' && Plants.opened()) out.news.push('plants');
     if (typeof Helper !== 'undefined') Helper.morning();
     turned = null; if (S.day % 7 === 3 && !out.news.length) {     // 마블 한 마리의 무늬가 조금 바뀐다. 한 주에 많아야 한 마리, 다른 소식이 없는 날만
@@ -487,7 +488,7 @@ const Core = (() => {
   function fillOrder(f) { if (!S.order || f.family || !fits(f, S.order)) return 0; const c = adopt(f, 2); if (c) { S.order.done = 1; S.vital += 3; save(); } return c; }
   function refillQuests() {
     if (S.act < 2 || typeof QUESTS === 'undefined') return;
-    const of = id => QUESTS.find(q => q.id === id), open = q => q && (!q.who.startsWith('guest') || S.lanterns.some(Boolean)) && (q.season == null || q.season === season());
+    const of = id => QUESTS.find(q => q.id === id), open = q => q && (!q.who.startsWith('guest') || S.lanterns.some(Boolean)) && (q.season == null || q.season === season()) && (typeof Land === 'undefined' || itemsOf(q).every(([k]) => Land.finds(k)));   // 아직 갈 수 없는 곳의 재료는 부탁하지 않는다
     // 오래 못 들어준 부탁은 하루에 하나씩 저절로 물러난다: 지금 가진 베타로 못 하면 이레, 할 수 있으면 열흘. 물러난 부탁은 보름 동안 다시 오지 않는다
     const since = S.askSince = S.askSince || {}, away = S.askAway = S.askAway || {}; for (const id of Object.keys(since)) if (!S.quests.includes(id)) delete since[id];
     if (S.askOn !== S.day) { S.quests.forEach(id => { since[id] = since[id] || S.day; }); const old = S.quests.find(id => S.day - since[id] >= (of(id) && makeable(of(id)) ? 10 : 7)); if (old) { away[old] = S.day; S.quests = S.quests.filter(id => id !== old); } }

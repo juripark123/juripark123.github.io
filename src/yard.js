@@ -114,7 +114,7 @@ const Yard = (() => {
   }
 
   // ---------- 뜰 보기 ----------
-  const hintView = H => H.map(h => h.page ? el('div', { class: 'note row' }, pict('diary'), el('p', { class: 'grow' }, `낙엽 밑에서 할머니의 일지 한 쪽을 찾았어요 (${Diary.count()}/${Diary.ALL.length})`)) : el('div', { class: 'note row' }, pict('net'), el('p', { class: 'grow' }, `${Land.of(h.land).name}에 야생 베타가 와 있대요. ${Land.open(Land.of(h.land)) ? '다음에 가면' : '길이 열려서 가면'} 꼭 만나요`)));
+  const hintView = H => H.map(h => h.page ? el('div', { class: 'note row' }, pict('diary'), el('p', { class: 'grow' }, `낙엽 밑에서 할머니의 일지 한 쪽을 찾았어요 (${Diary.count()}/${Diary.ALL.length})`)) : el('div', { class: 'note row' }, pict('net'), el('p', { class: 'grow' }, `${Land.of(h.land).name}에 ${Land.KIN[h.land] ? '야생' : '화려한'} 베타가 와 있대요. ${Land.open(Land.of(h.land)) ? '다음에 가면' : '길이 열려서 가면'} 꼭 만나요`)));
   const spotOf = n => { const x = PLAN[Math.min(n, PLAN.length - 1)]; return x.y; }, inYard = (d, yi) => Math.max(0, Math.min(YARDS[yi].set.length, d.n - PLAN.findIndex(p => p.y === yi)));
   let keep = 0; const later = () => { clearTimeout(keep); keep = setTimeout(() => Core.save(), 700); }, now = () => { clearTimeout(keep); Core.save(); };
   function garden(at) {

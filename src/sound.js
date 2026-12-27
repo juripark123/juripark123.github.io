@@ -175,7 +175,7 @@ const Sound = (() => {
   function ambient(kind, rain) { hot = 0; const k = PLACE[kind] ? kind : ''; if (k !== want) held = null; want = k; rainy = rain ? 1 : 0; later(); }
   // 창 하나가 열려 있는 동안만 다른 음악을 쓴다. 창이 닫히면 저절로 돌아온다
   function hold(kind, el) { held = { kind, el, gone: 0 }; later(); }
-  const KIN = { nipa: 'marsh', falls: 'forest', ruins: 'lake' };
+  const KIN = { nipa: 'marsh', falls: 'forest', ruins: 'lake', wash: 'field', mill: 'forest', farm: 'field', peat: 'marsh' };
   const inLand = (id, sea) => (id = KIN[id] || id, sea ? 'sea-' : '') + (id === 'field' || !SONGS[id] ? 'land' : id);
   function later() { if (!soon) soon = setTimeout(apply, 120); }
   function apply() {

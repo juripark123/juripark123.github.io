@@ -93,9 +93,10 @@ const Nursery = (() => {
     ['young', 34, '어린 베타', '지느러미가 돋아나요. 아직은 모두 비슷하게 생겼어요.', '어릴 때는 한곳에서 여럿이 지내도 괜찮아요.'],
     ['teen', 40, '다 커 가는 베타', '지느러미가 길어졌어요. 조금만 더 기다리면 숨은 색이 드러나요.', '진짜 베타는 서너 달쯤 수컷이 뚜렷해지고, 그때부터 따로 지내요.']];
   const crowdOf = n => n.crowd || 48;
-  // 마크로스토마는 거품집을 짓지 않고 아빠가 입에 알을 문다
-  const mouthy = n => !!n && Genes.farOf(n.kids[0]) === 'ma', MOUTH = [['', 0, '알', '거품집이 없어요. 아빠가 알을 모두 입에 물고 지켜요.', '진짜 마크로스토마 아빠는 이 주에서 다섯 주까지 알을 물고 지내요.'], ['larva', 15, '막 깨어난 새끼', '깨어난 새끼들이 아직 아빠 입안에 있어요. 다 자라면 밖으로 나와요.', '아빠는 새끼를 뱉을 때까지 거의 먹지 않아요.']];
-  const growing = n => mouthy(n) && n.step < 2 ? MOUTH[n.step] : GROWING[Math.min(5, n.step)];
+  // 마크로스토마처럼 거품집을 짓지 않고 아빠가 입에 알을 무는 종. 날수는 저마다 다르다(compare/야생일곱/결정.md)
+  const HOLD = { ma: '이 주에서 다섯 주까지', ch: '열흘에서 스무하루쯤', di: '열흘에서 이 주쯤', an: '이 주에서 삼 주쯤', rb: '열흘에서 열이레쯤' };
+  const mouthy = n => !!n && Genes.mouthy(n.kids[0]), MOUTH = k => [['', 0, '알', '거품집이 없어요. 아빠가 알을 모두 입에 물고 지켜요.', `진짜 ${Genes.kinName(k)} 아빠는 ${HOLD[k]} 알을 물고 지내요.`], ['larva', 15, '막 깨어난 새끼', '깨어난 새끼들이 아직 아빠 입안에 있어요. 다 자라면 밖으로 나와요.', '아빠는 새끼를 뱉을 때까지 거의 먹지 않아요.']];
+  const growing = n => mouthy(n) && n.step < 2 ? MOUTH(Genes.farOf(n.kids[0]))[n.step] : GROWING[Math.min(5, n.step)];
   function open(which) {
     const n = Core.broodsNow().includes(which) && which.step < Core.GROW ? which : S().nursery; if (!n) return Home.breedOpen(); if (n.step >= Core.GROW) return reveal();
     const H = fit($('#app').clientHeight * .12 + 284 + (mumdad(n) ? 78 : 0), 48, 130, mumdad(n) ? 220 : 280), G = growing(n), px = View.style === 'px', { c, g, d } = board(H, '치어장: ' + G[2]), bg = back(H, d), seed = parseInt(n.kids[0].id.slice(0, 6), 36) | 0, st = Math.min(5, n.step), calf = mouthy(n) && st < 2, hasNest = st < 2 && !calf, N = hasNest ? nest(d, seed, st === 0) : null, foods = [];
@@ -145,7 +146,7 @@ const Nursery = (() => {
       p.fill(el('div', { class: 'tank' }, c), mumdad(n), strip(p, n), Album.wait(), NestGame.can(n) ? el('div', { class: NestGame.trust(n) ? 'two' : '' }, NestGame.trust(n) ? btn('아빠에게 맡기기', () => { NestGame.leave(n); p.close(); open(n); }, 'wide') : null, btn('아빠 베타 돕기', () => { p.close(); NestGame.play(n); }, 'sub wide')) : null, food(say), el('div', { class: 'row' }, pict('fry'), el('b', { class: 'grow' }, G[2] + (st ? ` · ${crowdOf(n)}마리` : '')), S().jar ? pict('gift') : null), el('div', { class: 'growth' }, el('small', {}, '알'), Easy.pips(n.step, Core.GROW), el('small', {}, '다 자람')), Core.penFree() ? null : btn('다음 짝 맞춰 보기', () => { p.close(); Home.breedOpen('try'); }, 'sub wide'), el('details', {}, el('summary', { class: 'muted' }, '실제로는?'), el('p', { class: 'muted' }, `${G[3]} ${G[4]}`)));
     }
     draw();
-    Truth.after(st < 2 ? 'mate' : 'swim', p.box);
+    if (st > 1 || !mouthy(n)) Truth.after(st < 2 ? 'mate' : 'swim', p.box);
   }
 
   // ---------- 새끼 공개 ----------
@@ -250,7 +251,7 @@ const Nursery = (() => {
     const px = View.style === 'px', d = px ? 1 : Math.min(2, window.devicePixelRatio || 1), grown = n && (n.many || n.step >= Core.GROW), st = n ? Math.min(5, n.step || 0) : 0, open = grown && n.lit, box = el('div', { class: 'tk', style: `aspect-ratio:${w}/${h}` }), r = dice(n ? parseInt(n.kids[0].id.slice(0, 6), 36) | 0 : 7);
     const lay = (cls, fn, late) => { const c = el('canvas', { class: cls, width: Math.round(w * d), height: Math.round(h * d) }), g = c.getContext('2d'), go = g => { g.imageSmoothingEnabled = !px; fn(g); }; if (late) Scenes.late(c, g => { g.save(); g.scale(d, d); go(g); g.restore(); }); else { g.scale(d, d); go(g); } box.append(c); return c; };
     lay('', g => { View.water('tank')(g, w, h); g.fillStyle = S().slot === 3 ? 'rgba(18,28,74,.3)' : 'rgba(255,255,255,.12)'; g.fillRect(0, 0, w, h); }); if (!n) return box;
-    if (!grown && st < 2 && mouthy(n)) lay('', g => { const d = [n.a, n.b].map(Core.byId).find(f => f && f.sex === 'm') || Genes.wildKin('ma', () => .42, 'm'), z = Math.min(w * .7, h * 1.3); g.drawImage(View.snap(d, z, z * .74), (w - z) / 2, (h - z * .74) / 2, z, z * .74); }, 1);   // 알을 문 아빠
+    if (!grown && st < 2 && mouthy(n)) lay('', g => { const d = [n.a, n.b].map(Core.byId).find(f => f && f.sex === 'm') || Genes.wildKin(Genes.farOf(n.kids[0]), () => .42, 'm'), z = Math.min(w * .7, h * 1.3); g.drawImage(View.snap(d, z, z * .74), (w - z) / 2, (h - z * .74) / 2, z, z * .74); }, 1);   // 알을 문 아빠
     else if (!grown && st < 2) lay('', g => {                     // 거품집과 알, 매달린 새끼
       const wide = Math.min(w * .8, 200), top = h * .06; for (let i = 0; i < wide * .7; i++) { const x = w / 2 + (r() - .5) * wide, y = top + r() * h * .2 * (1.1 - Math.abs(x - w / 2) / wide * 1.6), R = 2.6 + r() * 2.4; g.save(); g.translate(x, y); if (!Pics.draw(g, 'bubble', R * 2.15)) bubble(g, 0, 0, R, px); g.restore(); }
       for (let i = 0, N = Math.round(wide / 7); i < N; i++) { const x = w / 2 + (i / (N - 1) - .5) * wide * .8, y = top + h * (.2 + r() * .09); g.save(); g.translate(x, y); if (st) { g.rotate(-1.4); drawYoung(g, 13, 'larva', i, px); } else if (!Pics.draw(g, 'egg', 7)) { g.fillStyle = '#f6ecd2'; g.beginPath(); g.arc(0, 0, 2.8, 0, 7); g.fill(); } g.restore(); }

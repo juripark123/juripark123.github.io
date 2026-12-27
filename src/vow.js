@@ -12,7 +12,7 @@ const Vow = (() => {
   function play(a, b, part, done, quick) {
     Home.arena(a, .4); const W = stage.W, H = stage.H, k = W / 390, px = View.style === 'px', top = 96, meet = part !== 'hug', hug = part !== 'meet', rate = quick ? 1.5 : 1, cx = W * .45, nx = W * .4, NW = W * .31;
     const m = stage.me, cup = { x: W * .74, y: top + 118 * k, w: 158 * k, h: 176 * k, a: 1 }, foam = [], eggs = [], hearts = [], MEET = meet ? 4.6 : 0, HUG = 4.6; let t = 0, over = false, puff = 0, hit = 0, last = 0;
-    const base = H * .5, nestY = top + 40 * k; for (let i = 0; i < 110; i++) { const q = Math.sqrt(Math.random()), n = Math.random() * Math.PI; foam.push({ x: nx + Math.cos(n) * q * NW, y: top + Math.sin(n) * q * 40 * k, r: (4.5 + Math.random() * 4.5) * k, at: i / 110, s: meet ? 0 : 1 }); }
+    const base = H * .5, nestY = top + 40 * k; for (let i = 0; i < (Genes.mouthy(a) ? 0 : 110); i++) { const q = Math.sqrt(Math.random()), n = Math.random() * Math.PI; foam.push({ x: nx + Math.cos(n) * q * NW, y: top + Math.sin(n) * q * 40 * k, r: (4.5 + Math.random() * 4.5) * k, at: i / 110, s: meet ? 0 : 1 }); }
     const hugY = Math.min(H * .5, nestY + 210 * k); m.x = W * .26; m.y = meet ? base + 60 * k : hugY; m.face = 1; m.vx = m.vy = 0;
     const o = stage.other = { f: b, x: meet ? cup.x : W * .72, y: meet ? cup.y + 6 * k : hugY, vx: 0, vy: 0, face: -1, near: meet ? .5 : 1, flare: 0, full: .1, ph: 4, roll: 0 };
     const end = () => { if (over) return; over = true; clearTimeout(watch); stage.on = {}; stage.other = null; stage.flaring = 0; m.hug = 0; m.roll = 0; tags(1); stage.goal = null; done(); }, watch = setTimeout(end, (MEET + HUG) / rate * 1000 + 9000);   // 화면을 못 그리는 동안에도 다음으로 넘어간다

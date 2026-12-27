@@ -529,7 +529,7 @@ function pixelate(c, n, cut, sat = 1.3) {
 
 // ---------- 밖에서 쓰는 함수 ----------
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, Math.round(w)); c.height = max(1, Math.round(h)); return c; };
-const DRAW = { home, village, adopt, goods, lab, plants: () => goods(), canal, field1: () => field(1), field2: () => field(2), field3: () => field(3), field4: () => field(4), field5: () => field(5), lotus: () => field(3), nipa: () => field(5), falls: () => field(2), ruins: () => field(4), forest: () => field(2), marsh: () => field(4), lake: () => field(3), 'village-map': village, 'village-square': village }, INSIDE = { home: 1, adopt: 1, goods: 1, lab: 1, plants: 1 };
+const DRAW = { home, village, adopt, goods, lab, plants: () => goods(), canal, field1: () => field(1), field2: () => field(2), field3: () => field(3), field4: () => field(4), field5: () => field(5), lotus: () => field(3), nipa: () => field(5), falls: () => field(2), ruins: () => field(4), wash: () => field(1), mill: () => field(2), farm: () => field(3), peat: () => field(4), forest: () => field(2), marsh: () => field(4), lake: () => field(3), 'village-map': village, 'village-square': village }, INSIDE = { home: 1, adopt: 1, goods: 1, lab: 1, plants: 1 };
 // 그리는 동안만 공통 값을 바꾸고 끝나면 되돌린다
 function using(ctx, seed, o, f) { const old = [g, R, after, S, ph, se, vit, lan, PX, UNIT]; g = ctx; R = rng(seed); after = null; ph = o.phase ?? 1; se = o.season ?? 0; vit = o.vitality ?? 1; lan = o.lanterns ?? 0; S = SEASON[se] || SEASON[se = 0]; PX = o.style === 'px'; UNIT = o.unit || 1; g.save(); try { f(); } finally { g.restore(); [g, R, after, S, ph, se, vit, lan, PX, UNIT] = old; } }
 
@@ -558,6 +558,7 @@ const FLOW = {
   // 지역마다 따로 그린 풍경. always는 그림 안의 때가 정해져 있어 낮과 밤을 덧칠하지 않는다. 이름 뒤에 2를 붙이면 좌우를 뒤집어 그린다
   forest: { spots: {}, moon: [.5, .06] }, marsh: { spots: {}, moon: [.3, .1] }, lake: { spots: {}, always: 1 },
   lotus: { spots: {}, moon: [.3, .08], pink: 1 }, nipa: { spots: {}, moon: [.6, .06] }, falls: { spots: {}, moon: [.2, .05] }, ruins: { spots: {}, moon: [.4, .07] },
+  wash: { spots: {}, moon: [.7, .07] }, mill: { spots: {}, moon: [.2, .07] }, farm: { spots: {}, moon: [.7, .07] }, peat: { spots: {}, moon: [.5, .05] },
   // 한눈에 보는 마을. 긴 화면은 map, 짧은 화면은 square. fill은 자르지 않고 그림 전체를 쓴다. when은 미리 받아 둘 화면
   'village-map': { spots: {}, fill: 1, when: () => innerHeight >= innerWidth * 1.72, glows: [[.3, .24, 34], [.82, .27, 40], [.2, .43, 40], [.9, .5, 34], [.52, .56, 44], [.22, .68, 40, '#8fe0e0'], [.65, .87, 34]] },
   'village-square': { spots: {}, fill: 1, when: () => innerHeight < innerWidth * 1.72, glows: [[.23, .25, 34], [.54, .24, 46], [.8, .28, 30], [.22, .54, 40], [.5, .56, 46], [.8, .54, 34], [.21, .82, 40, '#8fe0e0'], [.78, .81, 30]] } };
@@ -683,7 +684,7 @@ const SPOTS = {
   village: { home: [.0345, .43, .124, .312], stand: [.161, .588, .08, .154], adopt: [.2615, .41, .1345, .332], goods: [.4245, .455, .1245, .287], plaza: [.565, .56, .14, .205], lab: [.7255, .405, .1145, .337], empty: [.85, .475, .074, .267], gate: [.932, .53, .066, .24], plants: [1.3, .5, 0, .2] },
   plants: { who: [.3, .33, .4, .26], counter: [.02, .585, .96, .255] }, adopt: { who: [.36, .33, .28, .26], counter: [.02, .585, .96, .255] }, goods: { who: [.34, .33, .32, .26], counter: [.02, .585, .96, .255] }, lab: { who: [.36, .37, .28, .22], counter: [.02, .585, .96, .255] },
   field1: { who: [.31, .6, .3, .26], left: [.1, .42, .25, .15], right: [.6, .42, .25, .15] }, field2: { who: [.3, .72, .3, .2], left: [.02, .58, .28, .16], right: [.62, .58, .34, .16] }, field3: { who: [.3, .8, .3, .16], left: [.12, .74, .22, .12], right: [.42, .56, .4, .2] }, field4: { who: [.36, .74, .3, .2], left: [.05, .58, .25, .14], right: [.62, .48, .32, .16] }, field5: { who: [.27, .66, .3, .24], left: [.05, .44, .34, .2], right: [.68, .44, .3, .18] },
-  canal: { mural: [.17, .34, .66, .34], water: [.14, .22, .72, .68] }, forest: {}, marsh: {}, lake: {}, lotus: {}, nipa: {}, falls: {}, ruins: {}, 'village-map': {}, 'village-square': {} };
+  canal: { mural: [.17, .34, .66, .34], water: [.14, .22, .72, .68] }, forest: {}, marsh: {}, lake: {}, lotus: {}, nipa: {}, falls: {}, ruins: {}, wash: {}, mill: {}, farm: {}, peat: {}, 'village-map': {}, 'village-square': {} };
 
 // 사람 발밑이 놓일 높이. 그림이 바뀌면 함께 바뀐다
 const GROUND = { village: .764 };
