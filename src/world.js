@@ -147,11 +147,15 @@ const World = (() => {
     if (scene.sky) { const q = $('#ui .tray'), L = q ? [...q.children] : [], x0 = L.length ? Math.min(...L.map(e => e.offsetLeft)) + q.offsetLeft : 0; if (L.length && signs.some(v => v[3] > q.offsetTop && v[1] > x0)) q.style.justifyContent = 'flex-start'; }   // 아래 단추가 이름표를 덮으면 왼쪽으로
     for (const f of folk) { const m0 = mid(f.k), [x, y, lo, hi] = scene.map.folk[f.id], m = f.m = { ...m0, foot: Math.round(scene.map.y + y * scene.map.h), lo: (lo ?? x) * scene.W, hi: (hi ?? x) * scene.W }; f.tall = size(m); f.x = f.home = x * scene.W; f.b = el('button', { class: 'spot', 'aria-label': josa(person(f.id).name, '과', '와') + ' 이야기하기', style: `width:36px;height:${f.tall}px;top:${m.foot - f.tall}px`, onclick: () => { Sound.tap(); f.stop = 1; me.hero.act('wave'); talk(f.id, f.id === 'peddler' ? [btn('물건 보기', peddler, 'sub')] : []); } }); lay.append(f.b); }
     const finds = Daily.drops().map((d, i) => { const m = mid(d.k), n = Math.max(26, size(m) * .62), low1 = (bar ? bar.offsetTop : scene.H - 78) - 112, y = Math.min(m.foot - 34, low1), at = o => Math.max(m.lo + 6, Math.min(m.hi - 6, m.x + d.o * P[d.k][2] * m.s + o)), free = x => !signs.some(q => x + 21 > q[0] && x - 21 < q[1] && y + 44 > q[2] && y < q[3]), x = [0, 24, -24, 48, -48, 72, -72, 96, -96, 130, -130, 170, -170].map(at).find(free) ?? at(0),   /* 가게 이름표를 가리지 않는 가까운 자리 */ c = Daily.icon(d.id, n); c.style.cssText += ';position:absolute;left:50%;bottom:4px;transform:translateX(-50%);filter:drop-shadow(0 0 5px #fff3b0) drop-shadow(0 2px 1px rgba(40,40,30,.45))'; const b = el('button', { class: 'spot find', 'aria-label': '줍기', style: `width:46px;height:46px;left:${x - 23}px;top:${y}px`, onclick: () => { const t = Daily.take(d); W.hero.act('joy'); b.replaceChildren(el('b', { class: 'gain' }, t)); b.style.pointerEvents = 'none'; setTimeout(() => b.remove(), 900); if (d.id === 'coin') { const q = $('#ui .coin'); if (q) q.lastChild.textContent = s.coin.toLocaleString(); } } }, c); return b; }); lay.append(...finds); Easy.oneDot($('#app'));
+    // 놀러 온 외지인(far.js): 이름표, 아래 단추, 주민, 주인공, 떨어진 물건을 비켜 선다
+    const tall = size(spot), rect = e => { const r = e.getBoundingClientRect(), o = $('#app').getBoundingClientRect(); return [r.left - o.left, r.right - o.left, r.top - o.top, r.bottom - o.top]; }, hx = Math.max(spot.lo + 16, spot.x - P[at][2] * spot.s * .2);
+    const far = Far.arrive(lay, scene, tall, [...signs, ...[...$('#ui').querySelectorAll('.top>*, .tray button, .bar')].map(rect), ...[...lay.querySelectorAll('.spot>span, .spot>.sign')].map(rect), ...finds.map(rect), ...folk.map(f => [f.x - f.tall * .3, f.x + f.tall * .3, f.m.foot - f.tall, f.m.foot]), [hx - tall * .3, hx + tall * .3, spot.foot - tall, spot.foot + 5]], () => me.hero.act('wave'));
     setTimeout(() => { if (walk === W && !sheets.length) Vital.check(); }, 900);
     let T = 0; Games.run(act, dt => {
       if (walk !== W || sheets.some(q => q.el.classList.contains('full'))) return; g.clearRect(0, 0, scene.W, scene.H); g.imageSmoothingEnabled = View.style !== 'px';
       show.forEach((c, i) => { if (c) { const [x, y, w] = scene.map.jars[i]; jar(g, c, Math.round(x * scene.W), Math.round(scene.map.y + y * scene.map.h), w * scene.W); } });
       T += dt; lamps(g, s.lanterns); { const q = i => [scene.map.lamps[i][0] * scene.W, scene.map.y + scene.map.lamps[i][1] * scene.map.h - scene.u * .062]; const a = q(0), b = q(3); Parade.string(g, a, b, Math.min(scene.u * .036, (b[0] - a[0]) * .115), T); } Town.draw(g, onMap, scene.W, scene.H, dt, T);
+      Far.draw(g, far, dt);
       for (const f of folk) { if (!f.still && !f.stop) { f.t -= dt; if (f.t < 0) { f.t = 2 + Math.random() * 5; f.go = Math.random() < .55 ? Math.max(f.m.lo, Math.min(f.m.hi, f.home + (Math.random() - .5) * 60)) : null; } if (f.go != null) { const d = f.go - f.x; if (Math.abs(d) < 2) { f.go = null; f.step = 0; } else { f.dir = Math.sign(d); f.x += f.dir * 18 * dt; f.step += dt * 6; } } } f.b.style.left = f.x - 18 + 'px'; put(g, f.id, f.x, f.m.foot + 2, f.tall, f.step, f.dir); }
       const x = Math.max(spot.lo + 16, spot.x - P[at][2] * spot.s * .2); if (!me.draw(dt, x, spot.foot + 5, { speed: 0, face: 1 })) put(g, 'hero', x, spot.foot + 5, size(spot), 0, 1);
       Weather.draw(g, scene.W, scene.H, dt);
@@ -181,7 +185,7 @@ const World = (() => {
     const q = s.quests.map(x => QUESTS.find(y => y.id === x)).filter(x => x && x.who === id); if (q.length && !line && met) t = q[0].ask; const p = sheet(v.name, [portrait(id, t), Birthday.row(id, () => p.close()), q.map(x => questCard(x, () => p.close(), 1)), extra, Bond.row(id, () => p.close(), line => talk(id, [], line))], { onclose: () => alone(null) }); alone(id); return p;
   }
   // 사람 그림(art/flow/people). 있으면 쓰고, 없거나 아직 안 왔으면 코드로 그린 사람이 나온다
-  const DRAWN = ['granny', 'bro', 'sis', 'doctor', 'boat', 'peddler', 'breeder'], FULL = ['hero', 'boat', 'peddler', 'granny', 'doctor', 'bro', 'sis', 'guest1', 'guest2', 'guest3', 'guest4'], faces = {};
+  const DRAWN = ['granny', 'bro', 'sis', 'doctor', 'boat', 'peddler', 'breeder'], FULL = ['hero', 'boat', 'peddler', 'granny', 'doctor', 'bro', 'sis', 'guest1', 'guest2', 'guest3', 'guest4', ...Far.IDS], faces = {};
   const LOOKS = { guest1: 'guest3', guest2: 'guest4', guest3: 'guest1', guest4: 'guest2' };   // 그림 번호와 주민 번호가 다르다
   const full = (id, late) => FULL.includes(id) ? art((LOOKS[id] || id) + '-full', late) : null;
   const face = (id, late) => DRAWN.includes(id) ? art(id, late) : null;
@@ -193,7 +197,7 @@ const World = (() => {
   const coming = (id, whole) => { if (!(whole ? FULL : DRAWN).includes(id)) return false; const n = faces[View.style + '-' + (whole ? (LOOKS[id] || id) + '-full' : id)]; return !n || !n.ok && !n.bad; };
   // 첫 화면이 뜬 뒤 장식과 사람 그림을 한 장씩 뒤에서 받아 둔다. 그림체가 바뀌면 그만둔다
   async function ahead() {
-    const st = View.style; Decorate.sheetOf(st); for (const id of [...DRAWN, ...FULL.map(k => (LOOKS[k] || k) + '-full')]) { if (View.style !== st) return; art(id); const n = faces[st + '-' + id]; if (n) await n.end; }
+    const st = View.style; Decorate.sheetOf(st); for (const id of [...DRAWN, ...FULL.filter(k => !Far.IDS.includes(k) || Far.fame() && Far.today().some(w => w.id === k)).map(k => (LOOKS[k] || k) + '-full')]) { if (View.style !== st) return; art(id); const n = faces[st + '-' + id]; if (n) await n.end; }
   }
   // ---------- 부탁 ----------
   const ready = q => Core.canDo(q), MOOD = { calm: '느긋한', curious: '호기심 많은', shy: '새침한', brave: '용감한', glut: '먹보' };

@@ -6,7 +6,7 @@
 //   h.update(dt, { speed, face })             speed는 키의 몇 배를 1초에 가는지, face는 1(오른쪽) 또는 -1
 //   h.draw(ctx, x, y, 키)                     원점은 발밑. 못 그리면 false (그때는 예전 그림을 쓴다)
 //   Hero.view({ w, h, act })                  혼자 움직이는 작은 캔버스
-// look = { who: 'boy'(없으면 여자), cut: 'bob'|'short'|'curl'|'tail'|'braid'|'long'|'part'|'block'|'crew'|'none', hat, hair, skin, ribbon, vest, shirt, scarf, pants, boots, pack: '#색', off: ['hat','pack'] }  나중에 꾸미기 화면이 이 값만 바꾸면 된다
+// look = { who: 'boy'(진한 눈썹 얼굴. 없으면 동그란 눈 얼굴), cut: 'bob'|'short'|'curl'|'tail'|'braid'|'long'|'part'|'block'|'crew'|'none', hat, hair, skin, ribbon, vest, shirt, scarf, pants, boots, pack: '#색', off: ['hat','pack'] }  나중에 꾸미기 화면이 이 값만 바꾸면 된다
 const Hero = (() => {
   // 부품: [그림에서 x, y, 너비, 높이, 몸에서의 x, y]. art/hero/parts.py가 만든 표
   // 머리는 민머리(bare) 하나에 머리 모양(bob, short, …)을 가발처럼 씌운다. 새 머리는 합치기/코드그림바꾸기/heads.py의 CUTS와 maker.js의 CUTS에 한 줄씩 더하면 모든 동작에 나온다

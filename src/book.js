@@ -12,6 +12,7 @@ const Book = (() => {
   // 도감의 차례. 큰 묶음 안에 비슷한 갈래를 모은다. 새 형질 자리(유전자)를 더하면 여기에 이름을 넣는다. 안 넣으면 맨 끝 '그 밖'에 보인다
   const SHELF = [['색', ['color', 'tone']], ['무늬와 비늘', ['pat', 'scale', 'body']], ['지느러미', ['tail', 'finc', 'finp', 'ear']], ['몸', ['size', 'len']], ['얼굴과 눈', ['face', 'snout', 'brow', 'eyes', 'iris']], ['야생 베타', ['wild']]];
   const SHORT = ['plakat', 'hmpk'];                               // 짧은 꼬리. 새로 더하면 여기에도 적는다
+  const GROW = { ear: ['n', 'big', 'd'], size: ['dwarf', '0', '1', '2'], len: ['short', 'n'] };   // 크기를 견주는 갈래는 흔한 순서가 아니라 작은 것부터 큰 것으로
   const kindOf = x => x.key.slice(0, x.key.indexOf(':')), valOf = x => x.key.slice(x.key.indexOf(':') + 1), odds = {};
   // 겉에 보일 확률. 유전자 빈도와 우열로 세므로 값이 바뀌거나 새 형질이 생기면 차례도 저절로 맞는다
   function oddsOf(k) {
@@ -29,6 +30,7 @@ const Book = (() => {
       const type = x => valOf(x).slice(0, -1), two = x => valOf(x).endsWith('2'), L = [...M].sort(common(k, type)), short = x => SHORT.includes(type(x)), one = L.filter(x => !two(x)), dbl = L.filter(two);
       return [['긴 꼬리', one.filter(x => !short(x))], ['짧은 꼬리', one.filter(short)], ['더블테일', [...dbl.filter(x => !short(x)), ...dbl.filter(short)]]].filter(r => r[1].length);
     }
+    const g = GROW[k]; if (g) return [['', [...M].sort((x, y) => g.indexOf(valOf(x)) - g.indexOf(valOf(y)))]];
     return [['', [...M].sort(common(k, valOf))]];
   }
   function shelves(L) {                                           // [큰 묶음 이름, [[갈래 이름, 갈래, 도장 줄들]]]
