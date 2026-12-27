@@ -85,32 +85,41 @@ const Home = (() => {
   }
   // 맑아진 물에 빛이 한 번 쓸고 지나간다
   function shine() { const e = el('div', { class: 'gleam', 'aria-hidden': 'true' }); stage.box.append(e); setTimeout(() => e.remove(), 900); for (let i = 0; i < 16; i++) stage.splash(stage.w * Math.random(), stage.h * (.2 + Math.random() * .6), 1, 'rgba(255,250,214,.95)'); }
-  // 거울: 손거울을 끌면 다가와 비친 제 모습을 보고 지느러미를 활짝 편다. 거울을 멀리하면 접는다. 사진 찍기 좋다
+  // 거울: 동그란 거울을 끌면 다가와 비친 제 모습을 보고 플레어링한다. 화면 가운데로 가져오면 거울이 투명해지고 나를 보며 편다. 모습은 성격마다 다르다 (flare.js)
   function mirror() {
-    let want = 0, pose = 0, open = 0, ok = 0, tired = 0; mode = 'mirror'; stage.flaring = 0; stage.rest = null; Sound.good(); const f = cur(), k = stage.w / 390, R = 62 * k, low = stage.h * .66; let mx = stage.w * .8, my = stage.h * .42, tx = mx, ty = my;
+    let want = 0, pose = 0, open = 0, ok = 0, mid = false, v = 0, side = 1, snap = false; mode = 'mirror'; stage.flaring = 0; stage.rest = null; Sound.good(); const f = cur(), k = stage.w / 390, R = 62 * k, low = stage.h * .66, act = Flaunt.show(f), C = () => stage.w / 2; let mx = stage.w * .8, my = stage.h * .42, tx = mx, ty = my;
     const hold = (x, y) => { tx = Math.max(R * .8, Math.min(stage.w - R * .8, x)); ty = Math.max(stage.h * .24, Math.min(low, y)); Easy.hand(null); return true; };
-    // 거울 속: 같은 베타를 거울 면에서 뒤집어 놓고 동그란 거울 안쪽만 보여 준다
-    const glass = () => { const m = stage.me, side = mx > stage.w / 2 ? 1 : -1, o = stage.mouth(), gap = Math.max(0, (mx - o[0]) * side - R * .8 - 26 * k); stage.other = { f, x: mx + side * (Math.abs(o[0] - m.x) - R * .5 + gap * .6), y: m.y + (my - o[1]) * .6, vx: 0, vy: 0, face: -side, near: m.near, flare: m.flare, full: 0, fan: m.fan, puff: m.puff, ph: m.ph, beat: m.beat, twin: m, a: 1 }; stage.mateC.style.clipPath = `ellipse(${R * .8}px ${R}px at ${mx}px ${my}px)`; return side; };
+    // 거울 속: 같은 베타를 거울 면에서 뒤집어 놓고 동그란 거울 안쪽만 보여 준다. 가운데에서는 옅어져 사라진다
+    const glass = () => { if (v > .98) { stage.other = null; return; } const m = stage.me, o = stage.mouth(), gap = Math.max(0, (mx - o[0]) * side - R * .8 - 26 * k); stage.other = { f, x: mx + side * (Math.abs(o[0] - m.x) - R * .5 + gap * .6), y: m.y + (my - o[1]) * .6, vx: 0, vy: 0, face: -side, near: m.near, flare: m.flare, cover: m.cover, full: 0, fan: m.fan, puff: m.puff, lean: m.lean, roll: -(m.roll || 0), gape: m.gape, sweep: -(m.sweep || 0), ph: m.ph, beat: m.beat, twin: m, a: 1 - v }; stage.mateC.style.clipPath = `ellipse(${R * .8}px ${R}px at ${mx}px ${my}px)`; };
+    const facing = () => stage.fish.r ? Math.abs(Math.cos(stage.fish.r.yaw(700, stage.t))) : 0;
+    // 가운데: 거울이 있는 자리로 와서 나를 본다. 옆으로 도는 차례에는 오던 쪽으로 돈다
+    function middle(m, dt) {
+      const near = Math.hypot(m.x - mx, m.y - my) < 60 * k, p = act.tick(pose || near && (act.e > 0 || facing() < .5), m, dt); stage.goal = null; stage.rest = [mx / stage.w, my / stage.h];
+      if (pose) { if (act.e < .1) act.e = .1; Object.assign(p, { front: true, fins: 1, gill: 1, cover: 1, turn: 0, roll: 0, dx: 0, dy: 0, gape: 0, lean: 0 }); act.fl += (1 - act.fl) * (1 - Math.exp(-dt * 6)); m.flare = act.fl; }
+      if (p.front) m.look = stage.t; else { m.look = -9; m.face = side; }
+      const q = 1 - Math.exp(-dt * 3.4), top = 300 * k * dt, go = (to, at) => Math.max(-top, Math.min(top, (to - at) * q)); m.x += go(mx + p.dx * k, m.x); m.y += go(my + (p.dy + 4 * Math.sin(stage.t * 1.7)) * k, m.y); m.vx *= .8; m.vy *= .8;
+    }
     stage.on = { idle: false, down: hold, drag: hold, tap: () => true,
       tick(dt) {
         const m = stage.me; if (want) { want = 0; pose = .01; }
-        if (pose) {                                                  // 사진: 거울을 치우고, 활짝 편 채 가운데로 와서 찍는다
-          pose += dt; mx += (stage.w + R * 3 - mx) * (1 - Math.exp(-dt * 7)); if (mx < stage.w + R) glass(); else stage.other = null; stage.flaring = 1; stage.soft = .9; stage.goal = [stage.w / 2 + m.face * Idle.snout(stage), stage.h * .46];
-          if (m.flare > .92 && Math.abs(m.x - stage.w / 2) < 7 && Math.abs(m.y - stage.h * .46) < 12 && !stage.other || pose > 3.5) { Book.shoot(f); pose = 0; stage.soft = .42; tx = m.face > 0 ? stage.w * .8 : stage.w * .2; mx = m.face > 0 ? stage.w + R : -R; } return;
+        if (pose && !mid) {                                          // 사진: 거울을 치우고, 활짝 편 채 가운데로 와서 찍는다
+          pose += dt; mx += (stage.w + R * 3 - mx) * (1 - Math.exp(-dt * 7)); if (mx < stage.w + R) glass(); else stage.other = null; stage.strut = null; stage.flaring = 1; stage.soft = .9; stage.goal = [stage.w / 2 + m.face * Idle.snout(stage), stage.h * .46];
+          if (m.flare > .92 && Math.abs(m.x - stage.w / 2) < 7 && Math.abs(m.y - stage.h * .46) < 12 && !stage.other || pose > 3.5) { Book.shoot(f); pose = 0; stage.soft = .42; tx = m.face > 0 ? stage.w * .8 : stage.w * .2; mx = m.face > 0 ? stage.w + R : -R; side = tx > C() ? 1 : -1; } return;
         }
-        const q = 1 - Math.exp(-dt * 12); mx += (tx - mx) * q; my += (ty - my) * q; const side = glass(), gx = mx - side * (R * .8 + 26 * k); stage.goal = m.face === side ? [gx, my] : [m.x + side * 60 * k, my]; const o = stage.mouth(), see = Math.hypot(o[0] - gx, o[1] - my) < 60 * k && m.face === side;
-        if (see && !tired) { stage.flaring = 1; if (m.flare > .8) open += dt; if (open > 5.5) tired = 1.4; } else { stage.flaring = 0; if (tired && (tired -= dt) <= 0) { tired = 0; open = 0; } }      // 실컷 폈으면 잠깐 쉰다
+        const q = 1 - Math.exp(-dt * 12); mx += (tx - mx) * q; my += (ty - my) * q; const off = Math.abs(mx - C()) / stage.w; if (pose) pose += dt;
+        if (!pose && mid !== off < (mid ? .22 : .15)) { mid = !mid; act.e = act.nap = 0; if (!mid) { m.look = -9; stage.rest = null; } } if (!mid && off > .06) side = mx > C() ? 1 : -1; v += ((mid ? 1 : 0) - v) * (1 - Math.exp(-dt * 7)); if (v > .995) v = 1; glass(); stage.strut = act;
+        if (mid) middle(m, dt);
+        else { const gx = mx - side * (R * .8 + 26 * k); stage.goal = m.face === side ? [gx + side * act.dx * .5 * k, my + act.dy * .6 * k] : [m.x + side * 60 * k, my]; const o = stage.mouth(); act.tick(Math.hypot(o[0] - gx, o[1] - my) < 60 * k && m.face === side, m, dt); if (!act.lean && act.fins > .5) act.lean = .1 + .06 * Math.sin(stage.t * 2.1); act.turn = act.tail = 0; }   // 옆에서는 머리를 조금 낮추고 버틴다
+        stage.flaring = act.fins > .05 ? act.fins : 0; if (m.flare > .8 && act.gill > .5) open += dt;
+        if (pose && (m.flare > .95 && v > .97 && facing() < .08 && pose > .9 || pose > 3.5)) { snap = true; Book.shoot(f); snap = false; pose = 0; act.e = 1.5; }
         if (!ok && open > 1.6) { ok = 1; const s = S(); if (!s.today.mirror) { s.today.mirror = 1; Core.love(f, 1); Core.save(); } Easy.hearts(5); Sound.love(); }
       },
-      draw(g) {
-        const P = View.style === 'px', rx = R * .8, ink = P ? '#22303f' : 'rgba(74,52,26,.8)'; { const T = 3.62 * R; g.save(); g.beginPath(); g.ellipse(mx, my, rx, R, 0, 0, 7); g.fillStyle = 'rgba(232,248,252,.2)'; g.fill(); const art = Pics.fit(g, 'mirror', mx, my + T * .157, R * 2.27, T); if (art) { g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 5 * k; g.beginPath(); g.ellipse(mx, my, rx * .74, R * .78, 0, 3.5, 4.3); g.stroke(); } g.restore(); if (art) return; } g.save(); g.lineCap = 'round'; for (const [c, w] of [[ink, 17], ['#c08a4a', 12]]) { g.strokeStyle = c; g.lineWidth = w * k; g.beginPath(); g.moveTo(mx, my + R + 6 * k); g.lineTo(mx, my + R + 58 * k); g.stroke(); }
-        g.beginPath(); g.ellipse(mx, my, rx, R, 0, 0, 7); g.fillStyle = 'rgba(232,248,252,.2)'; g.fill(); for (const [c, w] of [[ink, 13], ['#d9a75e', 8]]) { g.strokeStyle = c; g.lineWidth = w * k; g.stroke(); }
-        g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 5 * k; g.beginPath(); g.ellipse(mx, my, rx * .74, R * .78, 0, 3.5, 4.3); g.stroke(); g.restore();
-      } };
+      // 가운데에서는 잡을 자리만 알 수 있게 아주 옅게 남긴다. 끄는 동안에는 조금 또렷하다
+      draw(g) { if (snap) return; const a = 1 - v * (stage.held ? .72 : .93); if (v < .98) { g.save(); g.globalAlpha = 1 - v; g.beginPath(); g.ellipse(mx, my, R * .8, R, 0, 0, 7); g.fillStyle = 'rgba(232,248,252,.2)'; g.fill(); g.restore(); } Flaunt.frame(g, mx, my, R * .8, R, a); } };
     glass();
-    $('#ui').replaceChildren(el('div', { class: 'top' }, el('div', { class: 'chip', 'aria-label': `${josa(nameOfFish(f), '이', '가')} 거울을 보고 있어요` }, pict('mirror')), el('button', { class: 'round', style: 'margin-left:auto', 'aria-label': '그만하기', onclick: end }, icon('x'))), el('div', { class: 'tray', style: 'bottom:calc(30px + env(safe-area-inset-bottom))' }, el('button', { onclick: () => { want = 1; tired = 0; open = Math.min(open, 2); } }, icon('camera'), '사진 찍기')));
+    $('#ui').replaceChildren(el('div', { class: 'top' }, el('div', { class: 'chip', 'aria-label': `${josa(nameOfFish(f), '이', '가')} 거울을 보고 있어요` }, pict('mirror')), el('button', { class: 'round', style: 'margin-left:auto', 'aria-label': '그만하기', onclick: end }, icon('x'))), el('div', { class: 'tray', style: 'bottom:calc(30px + env(safe-area-inset-bottom))' }, el('button', { onclick: () => { if (!pose) want = 1; } }, icon('camera'), '사진 찍기')));
     if (!S().tips.mirror) { S().tips.mirror = 1; Easy.hand([.8, .5], 'drag'); }
-    function end() { stage.on = {}; stage.flaring = 0; stage.goal = null; stage.other = null; stage.mateC.style.clipPath = ''; done(); }
+    function end() { stage.on = {}; stage.strut = null; stage.flaring = 0; stage.goal = null; stage.rest = S().slot === 3 ? [.5, .7] : null; stage.me.look = -9; stage.other = null; stage.mateC.style.clipPath = ''; done(); }
   }
   // 잠자기. 안 한 돌보기가 있으면 한 번 묻는다
   async function bed() { const s = S(); if (!Core.cared() && !await ask('그냥 잘까요?', el('span', { class: 'undone' }, el('span', {}, '아직 안 했어요'), [['feed', (s.today.meal || {}).full > 0 ? '먹이 마저 주기' : '먹이 주기', feed], ['water', '물갈이', clean]].map(([ic, t, fn], i) => s.fedClean[i] ? null : el('button', { type: 'button', class: 'chip', onclick: () => { Sound.tap(); sheets.slice().forEach(p => p.close()); if (window.place !== 'tank') { World.stageFull(); enter(); } if (!mode) fn(); } }, pict(ic), t))), '잘래요')) return; if (!await Tanks.tidy()) return; pass(Core.sleep()); }

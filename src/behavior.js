@@ -227,7 +227,7 @@ const Idle = (() => {
       },
     },
     dart: { begin(st, m, a) { a.i = -1; a.n = 2 + (Math.random() * 2 | 0); a.d = m.x < st.W / 2 ? 1 : -1; }, step(st, m, a) { const i = Math.floor(a.t / 1.5), b = st.limits(); if (i !== a.i) { a.i = i; if (i >= a.n) return true; a.d = i ? -a.d : a.d; a.x = clamp(m.x + a.d * st.w * .6, b.l, b.r); a.y = clamp(m.y + rand(-.14, .14) * st.h, b.t + 20, b.b - 20); } C.x = a.x; C.y = a.y; C.pull = 1; C.stop = 30; a.pace = 1.4; a.fan = .3 * bump(a.t % 1.5, 1, 1.5); } },
-    parade: { begin(st, m, a) { a.x = m.x; a.y = m.y; a.f = m.face; }, step(st, m, a) { C.x = a.x + a.f * 22 * Math.sin(a.t * 1.6); C.y = a.y; C.pull = .3; C.stop = 6; C.face = a.t < 2.6 ? a.f : -a.f; a.fan = ease(a.t / .6) * (1 - ease((a.t - 4.4) / .8)); a.puff = a.fan; a.pace = 1.25; a.lean = -.05; a.glance = .75 * bump(a.t, .8, 2.5) + .75 * bump(a.t, 3.5, 5); return a.t > 5.2; } },
+    parade: { begin(st, m, a) { a.x = m.x; a.y = m.y; a.f = m.face; }, step(st, m, a) { const p = Flaunt.at(st.f, a.t, a.p = a.p || {}), k = st.w / 390; C.x = a.x + p.dx * k; C.y = a.y + p.dy * k; C.pull = .3; C.stop = 6; C.face = a.f; C.front = p.front && !p.done; a.fan = p.fins; a.puff = p.gill; a.lean = p.lean; a.roll = p.roll; a.turn = p.turn; a.glance = p.glance; a.sweep = p.sweep; a.tail = p.tail; a.gape = p.gape; a.pace = p.pace; return p.done; } },
     hide: {
       begin(st, m, a) { const b = st.limits(), it = spots(st, ['hide', 'weed']); a.x = it ? clamp(it.x, b.l, b.r) : m.x < st.W / 2 ? free(st, m, -st.w * .4) : free(st, m, st.w * .4); a.y = b.b - st.h * .05; a.go = 0; },
       step(st, m, a) { C.x = a.x; C.y = a.y; C.pull = .7; if (!a.go) { if (reach(m) < 30 || a.t > 6) a.go = a.t; return; } const e = a.t - a.go; a.pace = .6; C.pull = .25; C.stop = 6; if (e < 2.5) { C.face = a.x < st.W / 2 ? -1 : 1; } else { C.front = e < 5; C.y = a.y - st.h * .045; } return e > 5.6; },
@@ -318,10 +318,11 @@ const Idle = (() => {
   }
   // 이번 장면에 그릴 입, 고개, 지느러미. stage.move 끝에서 한 번 부른다
   function pose(st, dt, on) {
-    const m = st.me, a = on ? m.now : null, q = (x, r) => 1 - Math.exp(-dt * r); if (!on) m.now = null;
+    const m = st.me, a = on ? m.now : st.strut || null, q = (x, r) => 1 - Math.exp(-dt * r); if (!on) m.now = null;
     const eat = chase(st, m), want = Math.max(eat, a ? a.gape : 0);
     m.gape = (m.gape || 0) + (want - (m.gape || 0)) * q(0, 26); if (m.gape < .012) m.gape = 0;
     m.lean = (m.lean || 0) + ((a ? a.lean : 0) - (m.lean || 0)) * q(0, 5); m.roll = (m.roll || 0) + ((a ? a.roll : 0) - (m.roll || 0)) * q(0, 14); m.fan = (m.fan || 0) + ((a ? a.fan : 0) - (m.fan || 0)) * q(0, 6); m.puff = (m.puff || 0) + ((a && a.puff || 0) - (m.puff || 0)) * q(0, 6);
+    m.sweep = (m.sweep || 0) + ((a && a.sweep || 0) - (a && a.tail && st.fish.r ? a.tail * st.fish.r.curl * Math.abs(Math.sin(st.fish.r.yaw(MID, st.t))) : 0) - (m.sweep || 0)) * q(0, 6); if (Math.abs(m.sweep) < .004) m.sweep = 0; m.cover = a && a.cover != null ? a.cover : 1;
     m.pace = (m.pace == null ? 1 : m.pace) + ((a ? a.pace : 1) - (m.pace == null ? 1 : m.pace)) * q(0, 3); m.sleep = (m.sleep || 0) + ((a && a.sleep ? 1 : 0) - (m.sleep || 0)) * q(0, 1.4);
     if (a && a.near && C.front) m.near += Math.max(0, a.near - 1.22) * .3 * dt * 2.5;                  // 다가와도 조금만 커진다. 갑자기 커지면 어색하다
     const rr = st.fish.r; if (rr) { const c = Math.cos(rr.yaw(MID, st.t) - (rr.glance || 0) * .18), g = a ? (a.glance || 0) * Math.sign(c) * Math.min(1, Math.abs(c) * 1.4) + (a.turn || 0) * (1 - Math.abs(c)) : 0; m.gl = (m.gl || 0) + (g - (m.gl || 0)) * q(0, 7); rr.glance = Math.abs(m.gl) < .004 ? 0 : m.gl; }

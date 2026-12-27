@@ -63,7 +63,7 @@ const Swimmers = (() => {
   }
   function show(st) {
     if (n++ % 12 === 0) off = !!st.glass || ['room', 'shop'].includes(window.place) || !!document.querySelector('#ui .name') && !(Girls.list().length > 1 && Girls.list().includes(st.f));
-    const o = st.other; put(st, 'me', off || st.hideMe ? null : st.f, st.me, st.stageOf); put(st, 'other', o && !st.glass && !o.shadow && (o.a == null || o.a > .5) ? o.f : null, o, 3);
+    const o = st.other; put(st, 'me', off || st.hideMe || st.me && st.me.strike ? null : st.f, st.me, st.stageOf); put(st, 'other', o && !st.glass && !o.shadow && (o.a == null || o.a > .5) ? o.f : null, o, 3);
   }
   return { show };
 })();

@@ -26,6 +26,7 @@
 .showcell{align-items:center;text-align:center}
 .showwin{display:flex;align-items:center;justify-content:center;gap:6px}
 .showwin .tank{flex:1;max-width:200px}
+.sheet:has(.showwin)>footer .btn{padding-inline:4px;font-size:15px;word-break:keep-all}
 .showtalk{display:grid;gap:8px;font-size:15px}
 .showtalk b{display:block;font-size:13px;color:var(--soft)}
 .showrow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--paper2)}
@@ -48,7 +49,7 @@
 .showbox .meter.thin{height:5px;min-height:0}
 .film{display:flex;gap:8px;justify-content:center}
 .film .shot{width:84px;height:70px;background:#fffdf6;border-radius:4px;box-shadow:0 1px 4px rgba(40,30,20,.35);padding:4px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
-.film .shot canvas{width:100%!important;height:46px!important;object-fit:contain;background:#cfe6e4}.film .shot .pict{width:14px;height:14px}
+.film .shot canvas{width:100%!important;height:46px!important;object-fit:contain;background:#171d29}.film .shot .pict{width:14px;height:14px}
 .film .shot.on{animation:shot .25s ease-out}@keyframes shot{from{transform:scale(1.4) rotate(5deg)}}
 .oops{animation:oops .3s}@keyframes oops{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media (prefers-reduced-motion:reduce){.seat{transition:none}.film .shot.on,.oops{animation:none}}

@@ -72,6 +72,22 @@ const View = (() => {
     if (zoom || part) return c; if (snaps.size > 160) snaps.delete(snaps.keys().next().value);
     snaps.set(key, c); return c;
   }
+  // 특별한 자세로 찍은 그림 (strike.js). 자세마다 닿는 넓이가 달라, 한 번 작게 그려 재고 그 크기에 맞춰 다시 그린다
+  const boxes = new Map();
+  function pose(f, id, v, w, h, scale, x, y, dir) {
+    const p = Strike.POSE[id], k = Strike.ready(v), d = density(scale); studio = studio || new Fish(document.createElement('canvas')); studio.size(w, h, d);
+    const r = studio.ready(), to = dir < 0 ? Math.PI : 0; r.turn = { from: to, to, t0: -9 }; r.curl = 0; studio.draw(f, { stage: 3, flare: v, gill: p.gill * k, still: 1, d, scale, x, y, now: 100, time: 1.9, tilt: p.tilt * k * dir, len: 1 + (p.len - 1) * k, flow: Strike.flow(null, id, k, dir) }); return studio.c;
+  }
+  // 자세가 차지하는 자리 [왼쪽, 위, 오른쪽, 아래]. 몸 가운데가 0, 화면 배율 1일 때의 픽셀, 오른쪽을 볼 때
+  function poseBox(f, id, v = 1) {
+    const key = [style, f.id, Health.sig(f), Object.values(f.g).join(), Feed.level(f), id, v.toFixed(2)].join('|'); if (boxes.has(key)) return boxes.get(key);
+    const n = 240, s = n / 1500, c = pose(f, id, v, n, n, s, n / 2, n / 2, 1), t = document.createElement('canvas'); t.width = t.height = n; const g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, n, n);
+    const D = g.getImageData(0, 0, n, n).data; let l = n, u = n, r = 0, b = 0; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (D[(y * n + x) * 4 + 3] > 40) { if (x < l) l = x; if (x > r) r = x; if (y < u) u = y; if (y > b) b = y; }
+    const B = r ? [l, u, r + 1, b + 1].map(q => (q - n / 2) / s) : [-300, -200, 240, 200]; if (boxes.size > 60) boxes.clear(); boxes.set(key, B); return B;
+  }
+  function posed(f, w, h, id, v = 1, { dir = 1, room = .92 } = {}) {
+    const [l, u, r, b] = poseBox(f, id, v), s = Math.min(w * room / (r - l), h * room / (b - u)), a = pose(f, id, v, w, h, s, w / 2 - (l + r) / 2 * s * dir, h / 2 - (u + b) / 2 * s, dir), c = document.createElement('canvas'); c.width = a.width; c.height = a.height; c.getContext('2d').drawImage(a, 0, 0); return c;
+  }
   function picture(f, w, h, o) {                                  // 화면에 넣을 수 있는 새 캔버스
     const s = snap(f, w, h, o), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0);
     c.className = 'pic'; c.style.width = '100%'; c.style.aspectRatio = w + '/' + h; c.setAttribute('role', 'img'); c.setAttribute('aria-label', (f.name || Core.breedName(f)) + (f.sex === 'm' ? ' 수컷' : f.sex ? ' 암컷' : '')); if (!/^(ill|kid:|card:|odd:|find:)/.test(f.id)) c.who = f; return c;
@@ -83,5 +99,5 @@ const View = (() => {
     const a = arts[style], f = a.water[name]; if (f) return cover(f); if (a.water.tank) return (g, W, H) => cover(a.water[name] || a.water.tank)(g, W, H);   /* 늦게 오는 물속 그림 대신 어항 물을 보여 준다 */ if (name !== 'canal') return strip(a.bg, 14);
     return (g, W, H) => { Scenes.paint(document.createElement('canvas').getContext('2d'), 'canal', 39, 84, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const h = H / Scenes.SPOTS.canal.water[3], w = h * 390 / 844, c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); Scenes.paint(c.getContext('2d'), 'canal', c.width, c.height, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const [sx, sy, sw, sh] = Scenes.SPOTS.canal.water, x = c.width * sx, cw = c.width * sw, n = Math.ceil(W / cw), q = W / n; g.imageSmoothingEnabled = style !== 'px'; for (let i = 0; i < n; i++) { g.save(); g.translate(i * q, 0); if (i % 2) { g.translate(q, 0); g.scale(-1, 1); } g.drawImage(c, x, c.height * sy, cw, c.height * sh, 0, 0, q + .6, H); g.restore(); } };
   }
-  return { use, water, myCanvas, get style() { return style; }, get art() { return arts[style]; }, Fish, density, snap, picture, extent, shape, lookOf, bigOf };
+  return { use, water, myCanvas, get style() { return style; }, get art() { return arts[style]; }, Fish, density, snap, posed, poseBox, picture, extent, shape, lookOf, bigOf };
 })();
