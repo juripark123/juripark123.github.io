@@ -80,3 +80,9 @@
 .factlook{display:grid;align-content:center;row-gap:3px;min-width:0;text-align:left}
 .dealbtn{display:flex;align-items:center;justify-content:center;gap:6px;padding-left:8px;padding-right:8px;white-space:nowrap}.dealbtn .pict{width:24px;height:24px}
 .infobtn{position:absolute;right:12px;top:calc(174px + env(safe-area-inset-top));z-index:1;align-content:center}.infobtn .pict{width:23px;height:23px}.infobtn span{font-size:11px;line-height:12px;font-weight:700}
+/* 자리 만들기: 함께 사는 어항은 묶어서, 옆으로 넘겨 본다 */
+.roomfor{display:flex;align-items:center;gap:12px}.roomfor .tank{flex:none;width:92px}.roomfor .tank canvas{width:100%;display:block}.roomfor .who,.roomgroup .who{display:none}.roomfor .pict{width:44px;height:44px;flex:none}
+.roomrow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px}.roomgroup{flex:none;width:214px;display:grid;gap:3px;padding:8px;border-radius:14px;background:var(--paper2);text-align:left}.px .roomgroup{border-radius:0}
+.roomgroup .tank{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;height:104px;overflow:hidden}.roomgroup.rg-pair .rg-pic{width:94px;height:71px}.roomgroup .rg-pic{position:relative;width:62px;height:47px}.roomgroup .rg-pic canvas{width:100%;height:auto;display:block}.roomgroup small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
+.roomgroup .rg-say{justify-self:start;padding:1px 9px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:13px;line-height:22px;font-weight:700}.roomgroup.rg-one .rg-say{background:var(--teal)}.roomgroup.rg-no .rg-say{background:var(--line);color:var(--ink)}.px .roomgroup .rg-say{border-radius:0}
+.roomfor~h3 small{margin-left:8px;font-weight:400;color:var(--soft)}

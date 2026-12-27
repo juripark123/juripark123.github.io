@@ -242,3 +242,9 @@ input[type=text],textarea{width:100%;min-height:48px;font-size:16px;padding:10px
 .askeds{display:flex;justify-content:center;gap:8px}.askeds>span{display:grid;justify-items:center;gap:6px}.askeds>span:not(:only-child) .tank{width:76px}.wish>.pict.pict{width:52px;height:52px}.footrow{gap:10px}.footrow .btn{flex:1 1 0;min-width:0}
 .pickme.half{box-shadow:0 0 0 4px #d9a22b}.guest.near .body{animation:hop .4s 1}.topheart{position:absolute;right:-6px;top:22px;display:flex;color:var(--coral);animation:rise .5s ease-out}.topheart svg{width:22px;height:22px;fill:currentColor}
 .newface{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:12px;background:#f6d06a;color:#3a2c0a;font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap}.newface i{font-style:normal;font-size:8px;letter-spacing:2px}.slot .tank .newface{position:absolute;left:5px;bottom:5px}.px .newface{border-radius:0}.faceplus{gap:8px}
+/* 가게에 서 있는 사람: 누르면 그 사람과 이야기 */
+.clerk{position:absolute;padding:0;background:none;border:0}
+.clerk span{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:3px;height:28px;padding:0 10px 0 6px;border-radius:999px;background:var(--paper);color:var(--ink);font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 1px 5px rgba(30,60,60,.3)}
+.clerk .pict{width:22px;height:22px}.clerk:active span{transform:translateX(-50%) scale(.95)}
+.px .clerk span{border-radius:0;box-shadow:0 0 0 2px var(--ink)}
+.folk.pair{grid-template-columns:1fr 1fr}.folk.pair .pict{width:20px;height:20px}
