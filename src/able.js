@@ -1,7 +1,7 @@
 // 베타마다 다른 모험 능력: 속도, 눈(찾기), 힘(튼튼함). 하나에 1~5점
 // 저장하지 않고 타고난 모습과 성격에서 계산한다. 그래서 예전 저장의 베타에게도 바로 있고, 새끼는 부모를 닮는다. 친해지면(친밀도 30) 조금씩 오른다
 const Able = (() => {
-  const LIST = [['speed', '속도', '물속에서 빨라요'], ['eye', '눈', '재료와 야생 베타를 잘 찾아요'], ['grit', '힘', '물살에 덜 밀리고 덜 아파요']];
+  const LIST = [['speed', '속도', '물속에서 빨라요'], ['eye', '눈', '재료와 베타를 잘 찾아요'], ['grit', '힘', '물살에 덜 밀리고 덜 아파요']];
   const TAIL = { plakat: 1.1, hmpk: .8, spade: .5, delta: 0, veil: -.2, crown: 0, comb: 0, round: .3, half: -.5, sun: -.8, rose: -1 };   // 지느러미가 짧을수록 빠르다
   const TEMPER = { brave: { speed: .5, grit: .4 }, curious: { eye: 1 }, shy: { eye: .5, speed: .3, grit: -.4 }, calm: { grit: .9, speed: -.3 }, glut: { eye: .4, grit: .4, speed: -.3 } };
   const roll = (f, n) => { let h = 2166136261 ^ n; for (const c of String(f.id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return ((h ^ h >>> 15) >>> 0) / 4294967296 * 2.6 - 1.3; };   // 형제끼리도 조금씩 다르게

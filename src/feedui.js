@@ -128,7 +128,7 @@ const FeedUI = (() => {
     const p = sheet('먹이와 용품', [], { full: true }), one = x => { const c = cell(x, el('div', { class: 'packs' }, left(x), packs(x, draw))); c.classList.remove('no'); if (x.id === first) c.classList.add('pick'); return c; }, grid = L => el('div', { class: 'two' }, L.filter(x => x.price).sort((a, b) => (b.id === first) - (a.id === first)).map(one));
     function draw() {
       const y = p.box.scrollTop, on = !!Feed.box().auto, need = Feed.kit(first) ? 1 : 0, A = [el('h3', {}, '먹이'), grid(FOODS)], B = [el('h3', {}, '돌보기'), grid(KITS)];
-      p.fill(purse(), el('button', { type: 'button', class: 'choice deliver', 'aria-pressed': String(on), onclick: () => { Sound.tap(); Feed.box().auto = on ? 0 : 1; Core.save(); draw(); } }, pict('basket'), el('span', { class: 'grow' }, el('b', {}, '알아서 배달받기'), el('small', {}, '사료와 물갈이약이 떨어지기 전에 와요')), el('b', {}, on ? '켜짐' : '꺼짐')), need ? [B, A] : [A, B], el('h3', {}, '영양제'), grid(SUPPS)); p.box.scrollTop = y;
+      p.fill(el('button', { type: 'button', class: 'choice deliver', 'aria-pressed': String(on), onclick: () => { Sound.tap(); Feed.box().auto = on ? 0 : 1; Core.save(); draw(); } }, pict('basket'), el('span', { class: 'grow' }, el('b', {}, '알아서 배달받기'), el('small', {}, '사료와 물갈이약이 떨어지기 전에 와요')), el('b', {}, on ? '켜짐' : '꺼짐')), need ? [B, A] : [A, B], el('h3', {}, '영양제'), grid(SUPPS)); p.box.scrollTop = y;
     }
     draw();
   }

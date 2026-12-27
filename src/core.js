@@ -399,12 +399,15 @@ const Core = (() => {
       S.wildPop[k] = w.map(x => x / s);
     }
   }
-  function release(f) { for (const k of Genes.KEYS) for (const id of f.g[k]) S.wildPop[k][rank(k, id)] += .02; for (const k of Genes.KEYS) { const s = S.wildPop[k].reduce((a, b) => a + b); S.wildPop[k] = S.wildPop[k].map(x => x / s); } part(f); save(); }
+  function release(f) { if (!isWild(f)) for (const k of Genes.KEYS) for (const id of f.g[k]) S.wildPop[k][rank(k, id)] += .02; for (const k of Genes.KEYS) { const s = S.wildPop[k].reduce((a, b) => a + b); S.wildPop[k] = S.wildPop[k].map(x => x / s); } part(f); save(); }
+  // 물가에서 만나는 베타는 둘이다. 야생 베타(wild: 그 장소에 사는 진짜 야생 종)와 집 잃은 베타(lost: 사람이 기르던 쇼베타 모습). 예전 저장의 이끼빛 아이는 야생으로 둔다
+  const isWild = f => !!f && !!f.wild && !!(f.kin || shown(f, 'wild')), kindName = f => isWild(f) ? '야생 베타' : '집 잃은 베타';
+  // 집 잃은 베타. fancy: 드물게 오는 유난히 화려한 아이. 둘을 뽑아 더 귀한 쪽
   function wildFish(sex, fancy) {
-    const f = Genes.random(R, sex);
+    let f = Genes.random(R, sex); if (fancy) { const b = Genes.random(R, f.sex); if (Genes.tier(b) > Genes.tier(f)) f = b; }
     if (!fancy) for (const k of Genes.KEYS) f.g[k] = f.g[k].map(() => { let r = R(); const i = S.wildPop[k].findIndex(p => (r -= p) < 0); return Genes.LOCI[k].a[Math.max(0, i)][0]; });
-    if (!fancy && R() < .15) f.g.pat = ['native', 'native'];      // 물속에서 만나는 야생 베타는 실제 야생의 모습인 때가 더 많다
-    return dress(f, { x: { wild: fancy ? [0, 0] : ['moss', R() < .35 ? 'moss' : 0], nov: [0, 0] }, wild: 1 });
+    f.g.pat = f.g.pat.map(p => p === 'native' ? 'solid' : p);      // 야생형 무늬는 진짜 야생 종에게만
+    return dress(f, { x: { wild: [0, 0], nov: [0, 0] }, lost: 1 });
   }
   // 장소마다 사는 야생 종. 이끼빛 유전자는 초록 논의 스플렌덴스만 지닌다
   const wildKin = (id, sex) => dress(Genes.wildKin(id, R, sex), { x: { wild: id === 'sp' ? ['moss', R() < .35 ? 'moss' : 0] : [0, 0], nov: [0, 0] }, wild: 1 });
@@ -643,6 +646,6 @@ const Core = (() => {
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, wishOn, openWishes, ALL_STAMPS, STEPS,
     GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
-    price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
+    price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

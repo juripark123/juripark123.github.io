@@ -24,7 +24,7 @@ const Wander = (() => {
     const swim = (k, more) => { const a = Walk.inWater(M, v); return a && put(k, a, { Q: a[2], tx: a[0], ty: a[1], still: .4, face: 1, ...more }); }, l = Land.of(T.land);
     for (const e of plan(T)) {
       if (e === 'frog') put('frog', spot(.12, .3), { left: 3, j: 0 });
-      if (e === 'sparrow') { const a = spot(.25, .6); if (a) for (let i = 0; i < 7; i++) put('bird', [a[0] + (i % 4 - 1.5) * .065 + R() * .02, a[1] + (i / 4 | 0) * .022 + R() * .008], { face: R() < .5 ? 1 : -1, flock: 1 }); }
+      if (e === 'sparrow') { const a = spot(.25, .6); if (a) for (let i = 0; i < 7; i++) put('bird', [a[0] + (i % 4 - 1.5) * .09 + (i / 4 | 0) * .045 + R() * .015, a[1] + (i / 4 | 0) * .032 + R() * .008], { face: R() < .5 ? 1 : -1, flock: 1 }); }
       if (e === 'leaf') { const win = R() * 4 | 0; for (let i = 0; i < 4; i++) put('leaf', spot(.06 + i * .15, .2 + i * .15), { win: i === win }); }
       if (e === 'squirrel') on.squirrel = { wait: 1.2, id: pick(['almond', 'marble', 'wood']) };
       if (e === 'fog') { on.fog = 1; for (let i = 0; i < 4; i++) put('item', spot(.04, .75), { id: pick(l.item) }); put('dig', spot(.2, .6)); }

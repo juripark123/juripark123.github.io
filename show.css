@@ -55,3 +55,8 @@
 @media (prefers-reduced-motion:reduce){.seat{transition:none}.film .shot.on,.oops{animation:none}}
 @media (max-height:620px){.showbox{gap:6px;top:74.5%}.film{gap:6px}.film .shot{width:70px;height:48px;padding:3px}.film .shot canvas{height:28px!important}.film .shot .pict{width:11px;height:11px}.showbox .hold{min-height:40px;padding-block:4px}.lineup{height:88px}.seat .tank canvas{height:44px!important;object-fit:contain}}
 .jface{width:52px;height:58px;overflow:hidden;display:block;flex:none}.jface img{width:100%;height:auto;display:block}
+/* 순위 줄의 이름은 베타 아래 띠에 */
+.lineup{height:118px}.seat .tank{position:relative;padding-bottom:17px}.seat .tank canvas{display:block}
+.seat .tank>.who{left:0;right:0;top:auto;bottom:0;max-width:none;justify-content:center;gap:2px;padding:0 3px;border-radius:0;font-size:12px;line-height:17px;box-shadow:none}.seat .wmate .who{display:none}.seat .tank>.wmate{bottom:17px}
+@media (max-height:620px){.showbox:has(.lineup){gap:2px}.lineup{height:88px}.seat .tank canvas{height:35px!important}.seat{top:3px;gap:0}}
+.seat .tank .wmate canvas{width:auto!important;height:24px!important}.seat .tank:has(.wmate)>canvas{transform:translate(-14px,-5px) scale(.82)}.seat .tank>.wmate{right:1px;bottom:18px}

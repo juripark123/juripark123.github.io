@@ -595,11 +595,12 @@ const seasoned = new Map();
 function recolor(im, key, name) {
   if (!se) return im; const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
   const f = FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], bloom = f.bloom || [], areas = f.views && f.glass ? [...f.views, ...behindTank(f.glass)] : f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
+  const snow = se === 3 && name === 'home';   // 겨울 창밖: 옅은 나뭇잎까지 희게, 지붕과 벽에도 눈빛
   const lut = k => { const [a, b, d] = RAMP[k].map(hex); return Array.from({ length: 256 }, (_, i) => { const t = i / 127.5; return [0, 1, 2].map(n => t < 1 ? a[n] + (b[n] - a[n]) * t : b[n] + (d[n] - b[n]) * (t - 1)); }); }, A = lut(se), B = se === 2 ? lut(22) : A, st = (v, a, b) => { v = (v - a) / (b - a); return v < 0 ? 0 : v > 1 ? 1 : v; };
   try { for (const [ax, ay, aw, ah, thin = 1] of areas) { const X0 = Math.round(ax * w), Y0 = Math.round(ay * h), W1 = Math.round(aw * w), H1 = Math.round(ah * h), m = x.getImageData(X0, Y0, W1, H1), d = m.data;
     for (let y = 0, i = 0; y < H1; y++) { const v = (y + Y0) / h, path = se === 3 && all && !f.below && (name === 'village' ? v > .725 && v < .8 : v > .4);
       for (let u = 0; u < W1; u++, i += 4) { const r = d[i], G = d[i + 1], b = d[i + 2], M = max(r, G, b), n = min(r, G, b), D = M - n; if (D < 12) continue;
-        const hue = 60 * (M === r ? (G - b) / D : M === G ? 2 + (b - r) / D : 4 + (r - G) / D), s = D / M; let k = st(hue, 46, 62) * (1 - st(hue, 140, 165)) * st(s, .1, .26);
+        const hue = 60 * (M === r ? (G - b) / D : M === G ? 2 + (b - r) / D : 4 + (r - G) / D), s = D / M; let k = st(hue, 46, 62) * (1 - st(hue, 140, 165)) * (snow ? st(s, .08, .17) : st(s, .1, .26)); if (snow && hue > 5 && hue < 62) k = max(k, st(r * .3 + G * .59 + b * .11, 95, 165) * st(s, .1, .2) * .62);
         if ((f.pink || !all) && (hue < 8 || hue > 320) && n > 95) k = max(k, st(s, .08, .2)); if ((hue < 25 || hue > 300) && n > 140 && bloom.some(([a, b, c, e]) => (u + X0) / w > a && (u + X0) / w < c && v > b && v < e)) k = max(k, st(s, .03, .08)); if (path && hue > 18 && hue < 50) k = max(k, st(r * .3 + G * .59 + b * .11, 120, 175) * .75); if (k <= 0) continue;
         const L = min(255, r * .3 + G * .59 + b * .11 + (se === 3 ? 42 : 0)) | 0, q = se === 2 ? .5 + .5 * sin((u + X0) / w * 9 + sin(v * 13) * 2) : 0, p = A[L], o = B[L]; k *= thin * (se === 1 && hue > 40 && hue < 170 ? .6 : .92);
         for (let z = 0; z < 3; z++) d[i + z] += (p[z] + (o[z] - p[z]) * q - d[i + z]) * k; } }

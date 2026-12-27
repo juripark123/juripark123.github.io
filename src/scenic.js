@@ -31,15 +31,16 @@ const Scenic = (() => {
     // C: 놀이마다 받는 도구. man은 주인공의 자리(x, y는 발밑, z는 크기)
     const C = { T, lv, sc, W, H, k, t: 0, man: { x: W / 2, y: H * .9, z: 1, speed: 0, face: 1 }, hero: me.hero,
       spark: (x, y, c, n = 9) => { for (let i = 0; i < n; i++) bits.push({ x, y, vx: (R() - .5) * 190, vy: -40 - R() * 150, c, t: .7 }); }, say: (s, x, y, c = '#fff', z = 1) => { pops.push({ s, x, y, c, z, t: 1.1 }); if (pops.length > 12) pops.shift(); },
-      set: (v, left) => { hud.set(v, left); if (left != null) C.go = 1 - left; }, go: 0, end: (star, wait = .7) => { if (!my.over) { my.over = 1; my.star = star; my.wait = wait; } }, item: (c, id, x, y, s) => { c.save(); c.translate(x, y); Scenes.item(c, id, s, { style: View.style }); c.restore(); },
+      set: (v, left) => { hud.set(v, left); if (left != null) C.go = 1 - left; }, go: 0, end: (star, wait = .7) => { if (!my.over) { my.over = 1; my.star = now() ? star : 0; my.skip = my.none = !my.star; my.wait = wait; } }, item: (c, id, x, y, s) => { c.save(); c.translate(x, y); Scenes.item(c, id, s, { style: View.style }); c.restore(); },
       pic: (c, id, x, y, s, m) => { c.save(); c.translate(x, y); if (m && m.flip) c.scale(-1, 1); const ok = Pics.draw(c, id, s, m || {}); c.restore(); return ok; },
       fish: (c, x, y, w, face = 1, a = 1) => { if (T.f) { c.save(); c.globalAlpha *= a; Play.wave(c, C.im = C.im || View.snap(T.f, 132, 99, { flare: .5 }), x, y, w, face, C.t); c.restore(); } } };
-    const play = o.make(C), go = () => play.go ? play.go() : C.go, now = () => play.score && play.score() ? Math.min(play.star(), reach(go())) : 0, quit = () => { if (my.over) return; my.star = now(); my.over = 1; my.skip = !my.star; my.wait = 0; };
+    // 한 번도 누르지 않았거나 하나도 해내지 못했으면 별도 보상도 없다
+    const play = o.make(C), go = () => play.go ? play.go() : C.go, now = () => my.used && play.score && play.score() ? Math.min(play.star(), reach(go())) : 0, quit = () => { if (my.over) return; my.star = now(); my.over = 1; my.skip = !my.star; my.wait = 0; };
     const small = {}, art = it => small[it] = small[it] || (it === 'gift' ? World.pic(o.gift, 40) : World.pic(it, 40, 'item')), what = n => { const z = loot(T.land, n); return [...(z.gift ? [[art('gift'), '']] : []), ...(z.wild ? [['net', '']] : []), ...Object.entries(z.got).map(([it, c]) => [art(it), c]), ...(z.coin ? [['coin', z.coin]] : [])]; };
     let shown = ''; function gain() { const n = my.over ? my.star : now(), q = play.star(), next = n < 3 && !my.over && (n < q || play.rise) ? n + 1 : 0, was = GO[Math.max(0, n - 1)], part = !next ? 0 : play.part ? play.part(next) : n ? (go() - was) / (GO[n] - was) : 0, key = n + '|' + next + '|' + Math.round(part * 40); if (key === shown) return; shown = key; const w = next ? what(next) : null, a = loot(T.land, n).got, more = w && (w.find(x => x[1] === '' && !(n && what(n).some(y => y[0] === x[0]))) || ['coin', 3]); hud.gain.now(what(n), next ? { next: more, left: '별 ' + next, part } : {}); hud.gain.el.classList.toggle('stuck', !next && n < 3); }
     hud = Play.hud(quit, null, null, { gain: { own: 1, steps: [] } }); hud.gain.most = 6; hud.gain.el.classList.add('wide'); if (play.bare) $('#ui .pmid .pbar').style.visibility = 'hidden'; hud.set(0, 1); Play.tip('sc' + T.land, o.tip); { const say = $('#ui .psay'); if (say) { say.style.top = o.low ? 'auto' : 'calc(122px + env(safe-area-inset-top))'; if (o.low) say.style.bottom = 'calc(8px + env(safe-area-inset-bottom))'; tipOff = say; } }
     const at = e => { const b = pad.getBoundingClientRect(); return [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height]; }; let on = false;
-    pad.addEventListener('pointerdown', e => { if (my.over || live !== my) return; on = true; try { pad.setPointerCapture(e.pointerId); } catch (_) {} play.down && play.down(...at(e)); });
+    pad.addEventListener('pointerdown', e => { if (my.over || live !== my) return; on = true; my.used = 1; try { pad.setPointerCapture(e.pointerId); } catch (_) {} play.down && play.down(...at(e)); });
     pad.addEventListener('pointermove', e => { if (on && !my.over) play.move && play.move(...at(e)); }); for (const n of ['pointerup', 'pointercancel']) pad.addEventListener(n, () => { if (on) { on = false; play.up && play.up(); } });
     my.C = C; my.play = play; Sound.land(T.land);
     Games.run(low, dt => {
@@ -52,12 +53,12 @@ const Scenic = (() => {
       q.textAlign = 'center'; q.lineJoin = 'round'; for (const p of pops) { p.t -= dt; p.y -= dt * 36 * k; q.globalAlpha = clamp(p.t * 2.5, 0, 1); q.font = `700 ${22 * k * p.z}px sans-serif`; q.lineWidth = 5; q.strokeStyle = 'rgba(28,44,52,.85)'; const hw = Math.min(W / 2, q.measureText(p.s).width / 2 + 8), tx = clamp(p.x, hw, W - hw), ty = Math.max(84 + 22 * k * p.z, p.y); q.strokeText(p.s, tx, ty, W - 16); q.fillStyle = p.c; q.fillText(p.s, tx, ty, W - 16); } for (let i = pops.length; i--;) if (pops[i].t <= 0) pops.splice(i, 1); q.globalAlpha = 1;
     });
     function finish() {
-      live = null; if (tipOff) tipOff.remove(); T.feat = 1; if (my.skip) return done(); const id = T.land, r = rec(id), star = clamp(my.star || 1, 1, 3), { got, coin, wild, gift: D0 } = loot(id, star); r.n++; r.star = Math.max(r.star, star); r.sum += star;
+      live = null; if (tipOff) tipOff.remove(); T.feat = 1; if (my.none) toast('이번에는 빈손이에요. 다음에 또 해 봐요', 2600); if (my.skip) return done(); const id = T.land, r = rec(id), star = clamp(my.star || 1, 1, 3), { got, coin, wild, gift: D0 } = loot(id, star); r.n++; r.star = Math.max(r.star, star); r.sum += star;
       S().coin += coin; for (const it in got) T.got[it] = (T.got[it] || 0) + got[it]; if (wild) T.sure = 1; if (T.f) Core.love(T.f, 1);
       const D = DECOR.find(x => x.id === o.gift), gift = !!D0; if (gift) { r.gift = S().day; S().decor[D.id] = (S().decor[D.id] || 0) + 1; } Core.save(); Sound.win(star); if (gift) Sound.big();
       const n = Math.min(EACH, r.sum), p = sheet(o.name, [el('p', { class: 'pstars', 'aria-label': `별 ${star}개` }, [0, 1, 2].map(i => el('i', { class: i < star ? 'on' : '', style: `animation-delay:${.1 + i * .16}s` }, i < star ? '★' : '☆'))),
         el('div', { class: 'tiles' }, [...Object.entries(got).map(([it, c]) => [World.pic(it, 54, 'item'), Trip.itemName(it), '+' + c]), ['coin', null, '+' + coin]].map((x, i) => Easy.loot(x[0], x[1], x[2], i))),
-        star === 3 ? el('p', { class: 'row', style: 'justify-content:center' }, pict('net'), el('b', {}, '이곳을 닮은 야생 베타가 기다려요')) : null,
+        star === 3 ? el('p', { class: 'row', style: 'justify-content:center' }, pict('net'), el('b', {}, '이곳을 닮은 베타가 기다려요')) : null,
         gift ? el('div', { class: 'note row', style: 'flex-wrap:nowrap' }, World.pic(D.id, 72), el('b', { class: 'grow' }, `기념으로 ${josa(D.name, '을', '를')} 받았어요`)) : r.gift ? null : el('div', { class: 'note row scgoal', style: 'flex-wrap:nowrap', 'aria-label': `별 ${EACH - n}개를 더 모으면 ${D.name}` }, el('span', { class: 'pdots grow' }, Array.from({ length: EACH }, (_, i) => el('i', { class: i < n ? 'on' : '' }, i < n ? '★' : '☆'))), World.pic(D.id, 52))],
         { tap: 1, foot: [btn('계속 가기', () => p.close(), 'wide')], onclose: () => done() });
     }
@@ -77,7 +78,7 @@ const Scenic = (() => {
 
   // ---------- 초록 논: 참새 쫓기 ----------
   function sparrows(C) {
-    const { W, H, k, lv } = C, TIME = 24, base = H * .8, L = Array.from({ length: 5 }, (_, i) => ({ x: W * (.14 + i * .18), y: base + (i % 2) * 26 * k, hp: 3, j: 0 })), B = [], D = []; let t = 0, next = .5, n = 0, duck = 6 + R() * 3; C.man.x = W * .88; C.man.y = H * .97; C.man.face = -1;
+    const { W, H, k, lv } = C, TIME = 24, base = H * .8, L = Array.from({ length: 5 }, (_, i) => ({ x: W * (.14 + i * .18), y: base + (i % 2) * 26 * k, hp: 3, j: 0, p: i * 1.3 })), B = [], D = []; let t = 0, next = .5, n = 0, duck = 6 + R() * 3; C.man.x = W * .88; C.man.y = H * .97; C.man.face = -1;
     const left = () => L.reduce((a, b) => a + b.hp, 0), star = () => left() >= 12 ? 3 : left() >= 7 ? 2 : 1;
     function bird(from) { const to = pick(L.filter(s => s.hp > 0)); if (!to) return; const side = from == null ? R() < .5 ? -1 : 1 : from; B.push({ x: side < 0 ? -30 : W + 30, y: H * (.2 + R() * .3), to, dx: (R() - .5) * 34 * k, m: 'in', t: 0, face: -side, v: (150 + lv * 8 + R() * 50) * k, p: R() * 6 }); }
     return { star, score: () => n, birds: () => B,
@@ -96,7 +97,7 @@ const Scenic = (() => {
       },
       draw(g) {
         for (const d of D) C.pic(g, d.i ? 'duckling' : 'duck', d.x, d.y - Math.abs(Math.sin(C.t * (d.run ? 16 : 7) + d.i)) * 4 * k, (d.i ? 32 : 48) * k, { foot: 1, flip: d.s < 0 });
-        for (const s of L) { g.fillStyle = 'rgba(40,50,30,.22)'; oval(g, s.x, s.y + 3 * k, 30 * k, 8 * k); if (s.hp > 0) { const z = (50 + s.hp * 12) * k; g.save(); g.translate(s.x, s.y); g.rotate(Math.sin(s.j * 16) * s.j * .16); Pics.draw(g, 'straw', z, { foot: 1 }); g.restore(); } }
+        for (const s of L) { if (s.hp <= 0) continue; const z = (50 + s.hp * 12) * k; g.fillStyle = 'rgba(40,50,30,.26)'; oval(g, s.x, s.y, z * .4, z * .11); g.save(); g.translate(s.x, s.y + z * .05); g.rotate(Math.sin(s.j * 16) * s.j * .16); g.translate(0, -z * .56); g.rotate(-.62); Pics.draw(g, 'straw', z); g.restore(); }   // 볏단은 세워 두고, 다 빼앗기면 그림자도 없앤다
         for (const b of B) { const fly = b.m !== 'eat' && Math.sin(C.t * 24 + b.p) > 0; g.save(); g.translate(b.x, b.y); g.scale(b.face, 1); if (b.m === 'eat') g.rotate(Math.max(0, Math.sin(b.t * 14)) * .5); Pics.draw(g, b.m === 'eat' ? 'sparrow' : fly ? 'sparrowfly' : 'sparrow', 46 * k); g.restore(); }
       } };
   }

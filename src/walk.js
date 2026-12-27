@@ -44,15 +44,24 @@ const Walk = (() => {
     for (let i = 0; i < 2; i++) put('bush', spot(.05, .6, true)); if (R() < .6) put('dig', spot(.08, .55));
     const day = Daily.kind().id; if (day === 'coin') for (let i = 0; i < 4; i++) put('coin', spot(.03, .8), { n: 3 + (R() * 5 | 0) }); if (day === 'item') for (let i = 0; i < 4; i++) put('item', spot(.03, .75), { id: Daily.item() }); if (day === 'dig') for (let i = 0; i < 2; i++) put('dig', spot(.06, .6)); if (day === 'life') for (let i = 0; i < 3; i++) put('bush', spot(.05, .65, true), { sure: 1 });
     if (!T.met && n && (R() < .4 || n === 2 && S().hush)) { const a = spot(.3, .6) || spot(.05, .85); if (a) { T.met = 1; put('talk', a); } } if (n === 2) S().hush = T.met ? 0 : 1;
-    const water = k => { const a = inWater(M, v); if (a) o.push({ k, x: a[0], y: a[1], Q: a[2], tx: a[0], ty: a[1], still: 1 + R(), p: R() * 9, face: 1, ...(k === 'betta' ? { f: Land.wild(T.land, undefined, undefined, T.sure) } : {}) }); };
+    const water = k => { const a = inWater(M, v); if (a) o.push({ k, x: a[0], y: a[1], Q: a[2], tx: a[0], ty: a[1], still: 1 + R(), p: R() * 9, face: 1, ...(k === 'betta' ? { f: Land.wild(T.land, undefined, undefined, T.sure && (Yard.clue(T.land) ? 2 : 1)) } : {}) }); };
     water('small'); if (R() < .6) water('small'); if (T.sure === 1 || day === 'betta' || !T.seenWild && (n >= 1 || R() < .45) || T.seenWild && R() < .1 + .04 * eye) { T.seenWild = 1; water('betta'); if (T.sure) T.sure = 2; }
     if (!T.f) {} else if (!T.water && (n >= 1 || R() < .4) || T.water === 1 && n >= 3) { const a = inWater(M, v); if (a) { T.water++; o.push({ k: 'dive', x: a[0], y: a[1], p: 0 }); } }
     return o;
   }
 
+  // 조개는 바닷가가 아니면 길 한가운데가 아니라 물가에 있다. 겹쳐 놓인 것은 누를 것을 알 수 있게 떼어 놓는다
+  function tidy(T, M, v, Z) {
+    const far = M.path.length - 1, rim = M.water.flatMap(Q => Q.flatMap(([x, y], i) => { const [a, b] = Q[(i + 1) % Q.length]; return Array.from({ length: 8 }, (_, j) => [x + (a - x) * j / 8, y + (b - y) * j / 8]); })), d = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * K);
+    const need = o => Math.max(.09, tall(o.y) * K * .34), gap = (p, me) => Math.min(...Z.o.map(q => q === me || q.Q ? 9 : d([q.x, q.y], p) / (q.flock ? .1 : need(q))));
+    const spot = me => { let best = null, bg = -1; for (let i = 0; i < 160 && bg < 1; i++) { const t = (.02 + R() * .88) * far, [x0, y] = along(M, t), x = x0 + (R() * 2 - 1) * .95 * M.path[Math.round(t)][2]; if (x > v.l && x < v.r && y > v.t + .03 && y < v.b - .02 && !wet(M, x, y) && near(M, x, y)[0] <= 0) { const e = Math.min(gap([x, y], me), Math.hypot(x - Z.x, (y - Z.y) * K) / .1); if (e > bg) { bg = e; best = [x, y]; } } } return best && [...best, bg]; };
+    if (T.land !== 'nipa') for (const o of Z.o) if (o.k === 'item' && o.id === 'shell') { let best = null, bd = 9; for (let i = 0; i < 14; i++) { const p = spot(o); if (!p) break; const e = Math.min(...rim.map(r => d(r, p))) + Math.max(0, 1 - p[2]); if (e < bd) { bd = e; best = p; } } if (best) [o.x, o.y] = best; }
+    for (const o of [...Z.o]) if (['item', 'coin', 'bush', 'dig', 'frog'].includes(o.k) && !o.row) { const g = gap([o.x, o.y], o); if (g >= 1) continue; const p = spot(o); if (p && p[2] > g) [o.x, o.y] = p; if (o.k === 'bush' && Math.max(g, p ? p[2] : 0) < .7) Z.o.splice(Z.o.indexOf(o), 1); }   // 자리가 없으면 풀숲부터 뺀다
+  }
+
   function enter(T) {
     T.order ||= Wander.order(); const no = place(T), M = mapOf(no), sc = World.backdrop(no); sc.y = Math.min(0, sc.H - 72 - sc.h); sc.c.style.top = sc.y + 'px'; const v = view(sc), g0 = sc.c.getContext('2d'); g0.save(); g0.imageSmoothingEnabled = !px(); if (!OWN[no]) Land.grade(g0, sc.w, sc.h, T.land); g0.restore();
-    if (!T.scr || T.scr.n !== T.n) { const a = near(M, M.path[0][0], Math.min(v.b - .02, .93)); T.scr = { n: T.n, x: a[2], y: Math.min(a[3], v.b - .015), o: fill(T, M, v) }; Wander.fill(T, M, v, T.scr); Shore.fill(T, M, v, T.scr); }
+    if (!T.scr || T.scr.n !== T.n) { const a = near(M, M.path[0][0], Math.min(v.b - .02, .93)); T.scr = { n: T.n, x: a[2], y: Math.min(a[3], v.b - .015), o: fill(T, M, v) }; Wander.fill(T, M, v, T.scr); Shore.fill(T, M, v, T.scr); tidy(T, M, v, T.scr); }
     const Z = T.scr, d = px() ? 1 : Math.min(Games.slow ? 1.25 : 2, devicePixelRatio || 1), low = el('canvas', { width: sc.W * d, height: sc.H * d, style: `width:${sc.W}px;height:${sc.H}px;left:0;top:0;filter:${World.dark()}` }), g = low.getContext('2d'), me = World.heroBox(sc.h * .16), top = el('canvas', { width: sc.W * d, height: sc.H * d, style: `width:${sc.W}px;height:${sc.H}px;left:0;top:0;pointer-events:none` }), q = top.getContext('2d'), pad = el('div', { style: 'position:absolute;inset:0;touch-action:none' });
     $('#scene').append(low, me.c, top, pad); const X = x => sc.x + x * sc.w, Y = y => sc.y + y * sc.h, fx = x => (x - sc.x) / sc.w, fy = y => (y - sc.y) / sc.h, end = M.path[M.path.length - 1], far = M.path.length - 1;
     const w = W = { T, M, sc, v, Z, to: null, face: 1, busy: 0, net: null, pops: [], bits: [], me, t: 0, gone: 0, me0: me };
@@ -132,15 +141,17 @@ const Walk = (() => {
     // 손가락 안내. 땅은 S.tips.walk, 뜰채는 S.tips.scoop에 한 번 해 보았는지 남긴다
     const guide = stop => {
       const t = S().tips, box = $('#ui'); let h = box.querySelector('.hand'), at = null;
-      if (!stop && !w.gone && !w.net && !w.to && !w.then && !w.busy) { const by = L => L.sort((a, b) => Math.hypot(a.x - Z.x, (a.y - Z.y) * K) - Math.hypot(b.x - Z.x, (b.y - Z.y) * K))[0]; if (!t.walk) { const o = by(Z.o.filter(o => (o.k === 'item' || o.k === 'coin') && o.y < v.b - .06 && Math.hypot(o.x - Z.x, (o.y - Z.y) * K) > .22)); at = o ? [o.x, o.y] : along(M, 1); } else if (!t.scoop) { const o = by(Z.o.filter(o => (o.k === 'betta' || o.k === 'small') && Y(o.y) > 120)); if (o) at = [o.x, o.y]; } }
+      if (!stop && !w.gone && !w.net && !w.to && !w.then && !w.busy) { const face = (x, y) => { const h = tall(Z.y) * sc.h, a = X(x) - X(Z.x), b = Y(y) - Y(Z.y); return Math.abs(a) < h * .3 + 34 && b > -h - 58 && b < 12; }, by = L => L.sort((a, b) => Math.hypot(a.x - Z.x, (a.y - Z.y) * K) - Math.hypot(b.x - Z.x, (b.y - Z.y) * K))[0]; if (!t.walk) { const o = by(Z.o.filter(o => (o.k === 'item' || o.k === 'coin') && o.y < v.b - .06 && Math.hypot(o.x - Z.x, (o.y - Z.y) * K) > .22 && !face(o.x, o.y))); at = o ? [o.x, o.y] : [1, 1.5, 2, 2.5, .5].map(t => along(M, t)).find(p => !face(...p)) || along(M, 2); } else if (!t.scoop) { const o = by(Z.o.filter(o => (o.k === 'betta' || o.k === 'small') && Y(o.y) > 120)); if (o) at = [o.x, o.y]; } }
       if (!at) return h && h.remove(); if (!h) h = Easy.hand([.5, .5]); h.style.left = X(at[0]) + 'px'; h.style.top = Y(at[1]) + 'px';
     };
     hud(T); Sound.land(T.land, 0, (Z.way || {}).rain);
   }
+  // 주운 것. 많으면 작게 두 줄로 놓아 오른쪽이 잘리지 않는다
+  const bag = T => { const L = Object.entries(T.got).reverse(), few = L.length <= (T.wild && T.f ? 3 : T.wild || T.f ? 4 : 6); return el('div', { class: 'wgot', style: `flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:${few ? '2px 10px' : '0 6px'}` }, L.map(([k, n]) => el('div', { style: `flex:none;display:flex;align-items:center;font-weight:700;font-size:${few ? 16 : 13}px;line-height:1` }, World.pic(k, few ? 34 : L.length > 10 ? 22 : 26, 'item'), String(n)))); };
   // 위아래 표시: 온 만큼의 점, 가방에 든 그림, 집으로
   function hud(T) {
     const max = T.max || 3; $('#ui').replaceChildren(el('div', { class: 'top' }, el('div', { class: 'chip' }, el('div', {}, el('b', {}, Land.of(T.land).name), el('div', { class: 'slots' }, Array.from({ length: max }, (_, i) => el('i', { class: i <= T.n ? 'on' : '' }))))), el('button', { class: 'chip', style: 'margin-left:auto', 'aria-label': '집으로', onclick: async () => { if (await ask('집으로 갈까요?', '찾은 것은 모두 가져가요.', '돌아가기')) Trip.home(); } }, pict('home'))),
-      el('div', { class: 'bar', style: 'justify-content:flex-start;align-items:center;padding-left:12px;gap:10px;overflow:auto hidden' }, T.f && el('div', { class: 'tank', style: 'width:66px;flex:none' }, View.picture(T.f, 66, 49)), T.wild && el('div', { class: 'tank', style: 'width:66px;flex:none' }, View.picture(T.wild, 66, 49)), ...Object.entries(T.got).reverse().map(([k, n]) => el('div', { style: 'flex:none;display:flex;align-items:center;font-weight:700' }, World.pic(k, 34, 'item'), String(n)))));
+      el('div', { class: 'bar', style: 'justify-content:flex-start;align-items:center;padding-left:12px;gap:10px;overflow:auto hidden' }, T.f && el('div', { class: 'tank', style: 'width:66px;flex:none' }, View.picture(T.f, 66, 49)), T.wild && el('div', { class: 'tank', style: 'width:66px;flex:none' }, View.picture(T.wild, 66, 49)), bag(T)));
   }
   // 길에서 만난 일의 끝: 얻은 것이 주인공 머리 위로 떠오른다
   const found = id => { if (W) { W.A.gain({ x: W.Z.x, y: W.Z.y - .05 }, id); Sound.good(); W.me.hero.act('joy'); } };

@@ -134,10 +134,10 @@ const GeneMap = (() => {
   // ---------- 초록 논의 야생 기록 ----------
   const STAMP = { pig: id => 'color:' + Genes.nameOf('pig', id), pat: id => 'pat:' + id, tail: id => 'tail:' + id + '1' };
   function wild() {
-    const s = S(), G = ['pig', 'pat', 'tail'].map(k => [k, Genes.chances(k, s.wildPop[k]).map((n, i) => [L[k].a[i][0], n]).sort((a, b) => b[1] - a[1])]), lack = (k, id) => !s.stamps[STAMP[k](id)];
+    const s = S(), G = ['pig', 'pat', 'tail'].map(k => [k, Genes.chances(k, s.wildPop[k]).map((n, i) => [L[k].a[i][0], n]).filter(([id]) => id !== 'native').sort((a, b) => b[1] - a[1])]), lack = (k, id) => !s.stamps[STAMP[k](id)];
     const count = n => n >= .01 ? `${Math.round(n * 100)}마리` : '아주 드묾';
-    const p = sheet('초록 논의 야생 베타', [el('p', { class: 'note row' }, pict('boat'), el('b', {}, '초록 논에서 베타 100마리를 만나면')), 
-      G.map(([k, A]) => [el('h3', {}, L[k].label), el('div', { class: 'traits grid4 wildpop' }, A.map(([id, n]) => el('div', { class: 'trait' }, Easy.trait(k, id), lack(k, id) ? isNew() : null, el('span', { class: 'nm' }, Easy.called(k, id)), el('b', {}, count(n)), meter(n, 1))))]), Easy.more('계절이 바뀔 때마다 야생 베타의 색도 조금씩 변해요. 내가 놓아준 베타의 유전자도 퍼져요.')]); help(p, G.some(([k, A]) => A.some(([id]) => lack(k, id))) && [isNew(), '도감에 아직 없는 모습']); BookArt.watch(p.box);
+    const p = sheet('초록 논의 집 잃은 베타', [el('p', { class: 'note row' }, pict('boat'), el('b', {}, '집 잃은 베타 100마리를 만나면')), 
+      G.map(([k, A]) => [el('h3', {}, L[k].label), el('div', { class: 'traits grid4 wildpop' }, A.map(([id, n]) => el('div', { class: 'trait' }, Easy.trait(k, id), lack(k, id) ? isNew() : null, el('span', { class: 'nm' }, Easy.called(k, id)), el('b', {}, count(n)), meter(n, 1))))]), Easy.more('계절이 바뀔 때마다 만나는 베타의 색도 조금씩 변해요. 초록 논에는 야생 스플렌덴스도 살아요.')]); help(p, G.some(([k, A]) => A.some(([id]) => lack(k, id))) && [isNew(), '도감에 아직 없는 모습']); BookArt.watch(p.box);
   }
   return { tab, fold, couple, odds, winner, order, one, map, wild, test, isNew, newKey, help };
 })();

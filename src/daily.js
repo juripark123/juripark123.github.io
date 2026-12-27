@@ -1,8 +1,8 @@
 // 날마다 달라지는 것. 오늘의 물가, 마을에 떨어진 것, 오늘 할 수 있는 일 그림 줄
 const Daily = (() => {
   const S = () => Core.S, roll = (n, salt) => { let t = Math.imul((S().day + 1) * 7919 ^ salt * 104729 ^ ((S().seed ||= 1 + Math.random() * 1e9 | 0)), 0x5bd1e995); t ^= t >>> 13; t = Math.imul(t, 0x5bd1e995); return ((t ^ t >>> 15) >>> 0) % n; };
-  // 오늘 물가에 많은 것. 첫날은 야생 베타를 꼭 만난다. 어제와 같은 것이 이어지지 않게 다섯 가지를 섞어 돌린다
-  const KIND = [{ id: 'betta', text: '야생 베타가 많이 보여요' }, { id: 'coin', text: '동전이 반짝여요' }, { id: 'dig', text: '묻힌 것이 많아요' }, { id: 'item', text: '재료가 가득해요' }, { id: 'life', text: '풀숲이 자꾸 흔들려요' }];
+  // 오늘 물가에 많은 것. 첫날은 베타를 꼭 만난다. 어제와 같은 것이 이어지지 않게 다섯 가지를 섞어 돌린다
+  const KIND = [{ id: 'betta', text: '베타가 많이 보여요' }, { id: 'coin', text: '동전이 반짝여요' }, { id: 'dig', text: '묻힌 것이 많아요' }, { id: 'item', text: '재료가 가득해요' }, { id: 'life', text: '풀숲이 자꾸 흔들려요' }];
   function order(w) { const L = [0, 1, 2, 3, 4]; let x = w * 31 + ((S().seed ||= 1 + Math.random() * 1e9 | 0) % 97) + 1; for (let i = 4; i > 0; i--) { x = (x * 1103515245 + 12345) % 2147483648; const j = x % (i + 1); [L[i], L[j]] = [L[j], L[i]]; } if (!w) { L.splice(L.indexOf(0), 1); L.unshift(0); } else if (order(w - 1)[4] === L[0]) L.push(L.shift()); return L; }
   function kind() { const d = S().day - 1; return KIND[order(Math.floor(d / 5))[d % 5]]; }
   const item = () => ITEMS[roll(6, 5)].id;                          // 오늘 많이 나는 재료

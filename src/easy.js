@@ -13,7 +13,7 @@ const Easy = (() => {
   // 예전 메뉴 줄의 제목 -> 그림과 짧은 이름
   const SHORT = [['수초 사기', 'plant', '수초'], ['포기 나누기', 'cutting', '나누기'], ['푹 쉬는 어항', 'tank', '우리 어항'], ['어항 방', 'tank', '어항'], ['쉬어 가는 손님', 'gift', '손님'], ['공부하기', 'study', '공부'], ['건강 수첩', 'health', '건강'], ['도감', 'book', '도감'], ['할머니의 일지', 'diary', '일지'], ['안부 편지', 'mail', '편지'], ['친구 베타', 'family', '친구'], ['우리집 베타 초대하기', 'invite', '초대'], ['지난해 이야기', 'star', '지난해'], ['집 꾸미기', 'nook', '방'], ['내 캐릭터', 'hero', '나'], ['재료와 장식', 'bag', '가방'], ['난이도 조절', 'level', '난이도'], ['설정과 백업', 'gear', '설정'],
     ['베타 쇼', 'show', '베타 쇼'], ['솔이와 겨루기', 'vigor', '솔이'], ['마을 사람들', 'gift', '이웃'], ['마을 가꾸기', 'plant', '가꾸기'], ['분수에 동전 던지기', 'water', '분수'], ['마을 일 돕기', 'care', '돕기'], ['재료 기부하기', 'bag', '기부'],
-    ['분양하기', 'adopt', '분양'], ['새 식구 맞이하기', 'gift', '새 식구'], ['상인의 주문', 'note', '주문'], ['돌봄 용품', 'health', '용품'], ['먹이와 영양제', 'feed', '먹이'], ['장식 사기', 'plant', '장식'], ['장식 만들기', 'bag', '만들기'], ['남는 물건 팔기', 'coin', '팔기'], ['어항과 축양장', 'tank', '어항'], ['유전자 검사', 'dna', '검사'], ['야생 기록', 'fry', '야생'], ['이야기하기', 'talk', '이야기'], ['나가기', 'village', '나가기']];
+    ['분양하기', 'adopt', '분양'], ['새 식구 맞이하기', 'gift', '새 식구'], ['상인의 주문', 'note', '주문'], ['돌봄 용품', 'health', '용품'], ['먹이와 영양제', 'feed', '먹이'], ['장식 사기', 'plant', '장식'], ['장식 만들기', 'bag', '만들기'], ['남는 물건 팔기', 'coin', '팔기'], ['어항과 축양장', 'tank', '어항'], ['유전자 검사', 'dna', '검사'], ['물가 기록', 'fry', '물가'], ['이야기하기', 'talk', '이야기'], ['나가기', 'village', '나가기']];
   function menu(title, sub, fn) {                                 // go(제목, 설명, 할 일) 모양의 옛 부름을 그림 단추로 바꾼다
     const r = SHORT.find(x => title.startsWith(x[0])) || [0, 'star', title.split(' ·')[0]], days = /(\d+)일/.exec(sub || '');
     return tile(r[1], r[2], fn, { full: sub ? `${title}. ${sub}` : title, dot: / · |돌봐|오늘 열려|처음 놀면|있는 사람이/.test(title + (sub || '').replace(/^[^·]*· 돌아온.*/, '')) && !/^(어항 방|솔이)/.test(title), badge: days && /^(베타 쇼|솔이|.*축제)/.test(title) ? days[1] + '일' : null });
@@ -44,7 +44,7 @@ const Easy = (() => {
   // 베타 머리 위의 말풍선. 바라는 것이 그림으로 보이고, 누르면 바로 한다
   function need(ic, label, fn) {
     const b = el('button', { type: 'button', class: 'need', 'aria-label': label, onclick: () => { Sound.pop(); fn(); } }, pict(ic)); let x = null, y = 0;
-    const step = () => { if (!b.isConnected) return; requestAnimationFrame(step); const m = window.stage && stage.me; if (!m || stage.paused) return; const w = stage.w, h = stage.h, low = ($('#ui .name') ? 172 : 120), tx = Math.max(40, Math.min(w - 40, m.x - stage.cam[0] + m.face * w * .1)), ty = Math.max(low, Math.min(h - 170, m.y - stage.cam[1] - w * .16)); if (x == null) { x = tx; y = ty; } x += (tx - x) * .12; y += (ty - y) * .12; b.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; };
+    const step = () => { if (!b.isConnected) return; requestAnimationFrame(step); const m = window.stage && stage.me; if (!m || stage.paused) return; const w = stage.w, h = stage.h, low = ($('#ui .name') ? $('#ui .tray') ? 230 : 172 : 120), tx = Math.max(40, Math.min(w - 40, m.x - stage.cam[0] + m.face * w * .1)), ty = Math.max(low, Math.min(h - 170, m.y - stage.cam[1] - w * .16)); if (x == null) { x = tx; y = ty; } x += (tx - x) * .12; y += (ty - y) * .12; b.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; };
     requestAnimationFrame(step); return b;
   }
   // 유리에 낀 이끼. 손을 대면 그 자리에서부터 닦는다
@@ -146,9 +146,9 @@ const Easy = (() => {
   const wildNeed = () => Core.lampNow() === 1 && !wildOnes().length && ![...Core.broodsNow(), S().opened].some(n => n && n.kids.some(k => Core.helps(k)));   // 집에 야생 베타도, 그 새끼도 없다
   function wildStep() {
     const s = S(); if (Core.lampNow() > 1) return stampStep(); if (Core.lampNow() !== 1) return null; const L = wildOnes();
-    if (s.opened || Core.stage() === 3) return { why: 'fry', name: '여름 등불. 새끼 만나기', say: s.opened && !s.opened.kids.some(k => Core.helps(k)) ? '먼저 태어난 새끼 만나기' : '새끼 만나기', fn: () => Home.breedOpen(1) };
+    if (s.opened || Core.stage() === 3) return { why: 'fry', name: '여름 등불. 새끼 만나기', say: (n => n && !n.kids.some(k => Core.helps(k)))(s.opened || s.nursery) ? '먼저 태어난 새끼 만나기' : '새끼 만나기', fn: () => Home.breedOpen(1) };
     if (Core.broodsNow().some(n => n.kids.some(k => Core.helps(k)))) return null;
-    if (!L.length) return s.slot < 3 ? { find: 1, name: '여름 등불. 야생 베타 찾으러 가기', say: '모험 가기', fn: () => Trip.start() } : null;
+    if (!L.length) return s.slot < 3 ? { find: 1, name: '여름 등불. 초록 논에서 야생 베타 찾기', say: '모험 가기', fn: () => Trip.start() } : null;
     return Core.penFree() && L.some(f => Core.ready(f) && !Health.sick(f)) ? { why: 'breed', name: '여름 등불. 야생 베타와 교배하기', say: '교배하기', fn: () => Home.breedOpen(1) } : null;
   }
   // 지금 켤 수 있는 등불 하나와 얼마나 했는지. 누르면 달력의 등불이 열린다

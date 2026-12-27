@@ -5,6 +5,8 @@
 const Shore = (() => {
   const S = () => Core.S, R = Math.random, pick = a => a[R() * a.length | 0], TAU = Math.PI * 2, px = () => View.style === 'px', K = 844 / 390, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const COVER = { field: ['rice', 1.05], lotus: ['leafcup', 1.05], forest: ['fern', .95], nipa: ['nipah', 1.15], marsh: ['reed', 1.1], falls: ['wetrock', .8], ruins: ['urn', .75], lake: ['moonbush', .95] };
+  // 논의 벼는 철을 따라간다: 봄에는 풀숲, 여름에는 푸른 벼, 가을과 겨울에는 누런 벼
+  const cover = land => land !== 'field' || Core.season() > 1 ? COVER[land] : Core.season() ? ['ricegreen', 1.05] : ['bush', .8];
   const TIP = { lotus: '흔들리는 연잎을 떠 보세요', forest: '물살을 타고 내려와요. 조금 앞을 노려요', nipa: '물이 빠지면 웅덩이로 모여요', marsh: '거품이 나는 곳에 숨어 있어요', falls: '뛰어오를 때 톡 누르세요', ruins: '돌 물고기 사이에 진짜가 있어요', lake: '달빛이 비칠 때만 보여요' };
   const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * K);
   // 물 한 곳을 가로지르는 물길: 위쪽 끝에서 아래쪽 끝으로 [x, y]
@@ -70,7 +72,7 @@ const Shore = (() => {
   function toss(A, o, L) { L.forEach((q, i) => { const c = Walk.near(A.M, o.x + (i ? (i % 2 ? .07 : -.07) : 0), o.y + .012); A.Z.o.push({ k: q.id ? 'item' : 'coin', p: R() * 9, x: c[2], y: Math.min(c[3], A.v.b - .02), ...q }); }); }
   function touch(A, o) {                                           // 스친 풀숲
     if (o.used) return true; const land = o.land; if (!land) return false; const x = A.X(o.x), y = A.Y(o.y), r = R(); o.used = .001; Sound.buzz(10);
-    const DUST = { field: '#f0c75a', lotus: '#cfeefa', forest: '#5f9449', nipa: '#a08a4a', marsh: '#f0d8c0', falls: '#dff6fb', ruins: '#b9744a', lake: '#dfe8ff' }; A.spark(x, y - 14, DUST[land], 14); if (land === 'ruins') { Sound.dig(); A.spark(x, y - 10, '#7a8f4a', 8); } else if (land === 'falls') Sound.splash(); else if (land === 'lake') Sound.glow(1 + (A.Z.sh.glow = (A.Z.sh.glow || 0) + 1) * 2); else Sound.rustle();
+    const DUST = { field: Core.season() > 1 ? '#f0c75a' : '#7fae5a', lotus: '#cfeefa', forest: '#5f9449', nipa: '#a08a4a', marsh: '#f0d8c0', falls: '#dff6fb', ruins: '#b9744a', lake: '#dfe8ff' }; A.spark(x, y - 14, DUST[land], 14); if (land === 'ruins') { Sound.dig(); A.spark(x, y - 10, '#7a8f4a', 8); } else if (land === 'falls') Sound.splash(); else if (land === 'lake') Sound.glow(1 + (A.Z.sh.glow = (A.Z.sh.glow || 0) + 1) * 2); else Sound.rustle();
     if (land === 'nipa') { A.Z.o.push({ k: 'coco', x: o.x, y: o.y, at: Walk.near(A.M, o.x, o.y)[1], dx: 0, go: 1.1, p: 0 }); return true; }
     const c = o.sure || r < .45 ? Trip.meet('land') || Trip.meet('floor') : null; if (c) { A.w.pops.push({ x, y: y - 20, c: c.id, s: c.name, t: 2, hop: 1 }); Sound.good(); return true; }
     if (land === 'field') toss(A, o, R() < .5 ? [{ id: 'straw' }] : [{ n: 2 }]);
@@ -112,7 +114,7 @@ const Shore = (() => {
   function thing(g, o, x, y, h, A) {
     const t = A.w.t + (o.p || 0), u = o.used || 0;
     if (o.k === 'bush' && o.land) {
-      const [id, k] = COVER[o.land], s = Math.max(26, h * .5) * k, e = u / LAST[o.land], sway = Math.sin(t * 9) * Math.max(0, Math.sin(t * 1.3)) * .1; g.save(); g.translate(x, y + s * .06); g.globalAlpha = u ? clamp((1 - e) * 2, 0, 1) : 1;
+      const [id, k] = cover(o.land), s = Math.max(26, h * .5) * k, e = u / LAST[o.land], sway = Math.sin(t * 9) * Math.max(0, Math.sin(t * 1.3)) * .1; g.save(); g.translate(x, y + s * .06); g.globalAlpha = u ? clamp((1 - e) * 2, 0, 1) : 1;
       if (o.land === 'field' && u) { g.rotate(e * 1.1); g.translate(e * s * .4, 0); } else if (o.land === 'falls') { if (u) { g.translate(s * .9 * ease(e) * (o.x < .5 ? -1 : 1), 0); g.rotate(Math.sin(u * 30) * .08); } } else if (o.land === 'ruins') { if (u) g.scale(1 + e * .5, 1 - e * .8); else g.rotate(sway * .25); } else if (u) g.transform(1, 0, Math.sin(u * 22) * .22 * (1 - e), 1, 0, 0); else g.transform(1, 0, -sway, 1, 0, 0);
       if (o.land === 'lake') A.glow(g, 0, -s * .5, s * (.7 + (u ? e * .7 : .06 * Math.sin(t * 2))), 'rgba(196,216,255,.7)');
       const ok = Pics.draw(g, id, s, { foot: 1 }); if (ok && o.land === 'lotus') { const roll = Math.sin(t * 1.4), q = s * .13; g.save(); if (u) g.translate(-s * .12 + s * .3 * e, -s * .86 + s * .86 * e * e); else g.translate(-s * .12 + roll * s * .17, -s * .9 + Math.abs(roll) * s * .02); g.fillStyle = 'rgba(214,242,255,.95)'; g.strokeStyle = 'rgba(60,110,140,.8)'; g.lineWidth = px() ? 2 : 1.2; g.beginPath(); g.ellipse(0, 0, q * .62, q * .5, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-q * .2, -q * .15, q * .14, 0, TAU); g.fill(); g.restore(); }

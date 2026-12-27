@@ -63,7 +63,7 @@ const Health = (() => {
   function morning({ clean, cared, busy } = {}) {
     if (!S()) return []; const h = H(), s = S(), out = [];
     h.dirty = clean ? 0 : h.dirty + 1;
-    const ids = s.fish.map(f => f.id); if (h.known) { const N = s.fish.filter(f => f.wild && !h.known.includes(f.id)).map(f => f.id); if (N.length) { h.guest = s.day + 3; h.fresh = N; } } h.known = ids;
+    const ids = s.fish.map(f => f.id); if (h.known) { const N = s.fish.filter(f => (f.wild || f.lost) && !h.known.includes(f.id)).map(f => f.id); if (N.length) { h.guest = s.day + 3; h.fresh = N; } } h.known = ids;
     if (!on()) { for (const f of s.fish) { delete f.ill; delete f.st; } return out; }
     X().night({ clean, dirty: h.dirty, cold: Core.season() >= 2 && !h.heater }); if (h.guest === s.day + 3) for (const f of s.fish) if ((h.fresh || []).includes(f.id)) X().newcomer(f, h.net);
     const p = patient();

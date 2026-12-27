@@ -18,7 +18,7 @@ const Night = (() => {
   function best(l) {
     if (l.fish.length) return [View.picture(l.fish[l.fish.length - 1], 300, 150, { flare: .8 }), `${nameOfFish(l.fish[l.fish.length - 1])}, 우리 집에 온 날`];
     if (l.cards.length) return [BookArt.card(l.cards[0], S().cards[l.cards[0].id].g ? Core.dress({ ...S().cards[l.cards[0].id].g }, { x: S().cards[l.cards[0].id].g.x }) : null, 300, 150), `${l.cards[0].name}, 처음 만난 날`];
-    const f = Home.cur(); return f ? [View.picture(f, 300, 150), `${josa(nameOfFish(f), '이', '가')} ${REST[(l.day * 7 + 3) % REST.length]}`] : null;
+    const H = S().fish, f = l.day % 2 && H.length > 1 ? H[(l.day >> 1) % H.length] : Home.cur(); return f ? [View.picture(f, 300, 150), `${josa(nameOfFish(f), '이', '가')} ${REST[(l.day * 7 + 3) % REST.length]}`] : null;
   }
   function got(l) {
     const L = []; if (l.coin > 0) L.push(['coin', '', '+' + l.coin]); for (const [k, n] of l.mats.slice(0, 4)) L.push([World.pic(k, 40, 'item'), '', '+' + n]);
@@ -33,7 +33,7 @@ const Night = (() => {
     { const h = Helper.did(); if (h & 1) L.push([Helper.face(40), '먹이 줬어요']); if (h & 2 && (h === 2 || L.length < 1)) L.push([Helper.pic(38), '물이 맑아요']); }
     { const m = Marsh.chip(); if (m) L.push(m); } if (b && !Birthday.done()) L.push([Easy.face(b, 40), '생일']); if (Fair.on()) L.push([pict('lantern'), '축제']); if (Contest.isDay(s.day)) L.push([pict('show'), '베타 쇼']); if (s.day % 7 === 0) L.push([pict('plant'), '장식 수레']);
     if (n) L.push([pict('fry'), Core.nurseryStage ? Core.nurseryStage() : '새끼들']); if (w) L.push([pict(w), w === 'rain' ? '교배 반값' : '눈']);
-    L.push([Daily.icon(k.id === 'item' ? Daily.item() : k.id, 34), { betta: '야생 베타', coin: '동전', dig: '묻힌 것', item: '재료', life: '풀숲 친구' }[k.id]]);
+    L.push([Daily.icon(k.id === 'item' ? Daily.item() : k.id, 34), { betta: '물가의 베타', coin: '동전', dig: '묻힌 것', item: '재료', life: '풀숲 친구' }[k.id]]);
     // 자리가 남으면 사흘 안에 올 일을 흐리게 미리 보여 준다
     for (let n = 1; n < 4 && L.length < 4; n++) { const d = s.day + n; if (d === Parade.DAY && s.mode === 'story') L.push([pict('lantern'), '등불 축제', n]); const who = Object.keys(Birthday.DAY).find(k => Birthday.DAY[k] === (d - 1) % Core.YEAR + 1); if (who) L.push([Easy.face(who, 40), '생일', n]); if (d === Plants.OPEN && L.length < 4) L.push([Easy.face('sis', 40), '수초 가게', n]); if (Contest.isDay(d) && L.length < 4) L.push([pict('show'), '쇼', n]); if ((d - 1) % 14 + 1 === Fair.DAY && L.length < 4) L.push([pict('lantern'), '축제', n]); if (d % 7 === 0 && L.length < 4) L.push([pict('plant'), '수레', n]); }
     return L.slice(0, 4);

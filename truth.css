@@ -3,3 +3,4 @@
 .truthrow{position:relative}.truths{padding-top:4px}.truthrow>.new{left:-5px;top:-8px;font-size:11px;padding:1px 6px}
 .truths{display:grid;gap:8px}.truthrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--paper2)}.px .truthrow{border-radius:0}.truthrow .pict{flex:none;width:38px;height:38px}.truthrow p{margin:0;word-break:keep-all;line-height:1.5}.truthrow small{display:block;font-size:13px;opacity:.7}
 .truthwait{display:flex;flex-wrap:wrap;gap:6px}.truthwait span{padding:5px 12px;border-radius:99px;border:1px dashed var(--line);font-size:14px;opacity:.8}.px .truthwait span{border-radius:0}
+.truthwait .etc{border:0;padding:5px 2px}

@@ -39,7 +39,7 @@ function below(box) {
 const sheets = [];
 function sheet(title, body, { full, foot, onclose, tabs, lock, ic, tap } = {}) {   // tap: 보기만 하는 창. 아무 데나 누르면 닫힌다
   const back = document.activeElement, shade = full ? null : el('div', { class: 'shade', onclick: () => lock || close() }), box = el('div', { class: 'in' }), purse = el('span', { class: 'sheetcoin', hidden: true });
-  const money = () => { const on = full && !lock && Core.S && !box.querySelector('.purse,.won.big') && !!box.querySelector('.btn .won,.price .won,.cost .won,.price.won,.cost.won'); purse.hidden = !on; if (on) purse.replaceChildren(pict('coin'), el('b', {}, Core.S.coin.toLocaleString()), el('span', { class: 'vh' }, '코인 있음')); };
+  const money = () => { const on = full && !lock && Core.S && !box.querySelector('.purse,.won.big') && !!box.querySelector('.btn .won,.pack,.price .won,.cost .won,.price.won,.cost.won'); purse.hidden = !on; if (on) purse.replaceChildren(pict('coin'), el('b', {}, Core.S.coin.toLocaleString()), el('span', { class: 'vh' }, '코인 있음')); };
   if (full && !lock) { new MutationObserver(money).observe(box, { childList: true, subtree: true }); box.addEventListener('click', () => setTimeout(money, 60)); }
   const s = el('section', { class: 'sheet' + (full ? ' full' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: '-1' }, el('header', {}, ic ? pict(ic) : null, el('h2', {}, title), purse, lock ? null : el('button', { class: 'close', 'aria-label': '닫기', onclick: () => close() }, icon('x'))), tabs, box, below(box), foot ? el('footer', {}, foot) : null);
   const fill = (...k) => { const y = box.scrollTop; box.replaceChildren(...k.flat(3).filter(x => x != null && x !== false)); box.scrollTop = y; above(); };
