@@ -14,8 +14,8 @@ const Debut = (() => {
   // ---------- 보고 싶은 곳. at은 그림의 자리(가로는 머리 쪽이 크다) ----------
   const PART = {
     face: { tap: '얼굴을', ask: '얼굴 보고 싶어!', at: () => [655, 0], say: f => ({ calm: '느긋한 눈이네', curious: '눈이 반짝반짝해!', shy: '수줍은 얼굴이야', brave: '씩씩한 얼굴이네!', glut: '입이 오물오물해' }[f.temper] || '눈이 참 맑아') },
-    body: { tap: '몸을', ask: '빛깔 보여 줘!', at: () => [430, 0], say: f => `${Core.colorName(f)} 빛이 곱다!` },
-    tail: { tap: '꼬리를', ask: '꼬리 보여 줘!', at: e => [e.l * .62 + 70, 0], say: f => { const t = Genes.traits(f); return `${t.dbl === '2' ? '더블 ' : ''}${Genes.nameOf('tail', t.tail)} 꼬리네!`; } },
+    body: { tap: '몸을', ask: '빛깔 보여 줘!', at: () => [430, 0], say: f => Genes.traits(f).pat === 'tancho' ? '흰 빛이 곱다!' : `${Core.colorName(f)} 빛이 곱다!` },
+    tail: { tap: '꼬리를', ask: '꼬리 보여 줘!', at: e => [(e.l + 290) / 2, 0], say: f => { const t = Genes.traits(f); return `${t.dbl === '2' ? '더블 ' : ''}${Genes.nameOf('tail', t.tail)} 꼬리네!`; } },
     back: { tap: '등지느러미를', ask: '등지느러미는?', at: e => [350, -e.up * .62], say: () => '깃발처럼 활짝 폈네!' } };
   const mixup = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } return L; };
   // 할머니와, 나와 가장 친한 이웃 둘

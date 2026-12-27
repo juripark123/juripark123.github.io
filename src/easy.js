@@ -191,5 +191,7 @@ const Easy = (() => {
 
   // 빨간 점은 한 화면에 하나만: 오늘 줄, 아래 막대, 나머지 차례로 가장 먼저 할 일에 남긴다
   function oneDot(box) { const L = ['.today .dot', '.bar .dot', '.dot'].flatMap(q => [...box.querySelectorAll(q)]), keep = L[0]; for (const d of L) if (d !== keep) d.remove(); }
-  return { oneDot, springSay, wish, broodStep, bestPair, goodMates, giftRow, gifts, tile, tiles, menu, SHORT, clock, date, hand, poke, need, algae, gauge, hearts, tell, pips, love, trait, called, chip, wants, face, decor, more, fold, nearest, breed, loot, goalArt, wildStep, wildNeed, lampBtn, lampCard, lanterns, fry, sign, learned, known, vh, births };
+  // 할 일 귀띔에서 오류가 나도 집과 마을은 그려져야 한다. 오류는 삼키지 않고 뒤에서 다시 알린다(시험이 잡도록)
+  const safe = f => (...a) => { try { return f(...a); } catch (e) { setTimeout(() => { throw e; }); return null; } };
+  return { oneDot, springSay, wish, broodStep: safe(broodStep), bestPair, goodMates, giftRow, gifts, tile, tiles, menu, SHORT, clock, date, hand, poke, need, algae, gauge, hearts, tell, pips, love, trait, called, chip, wants, face, decor, more, fold, nearest, breed, loot, goalArt, wildStep: safe(wildStep), wildNeed, lampBtn, lampCard, lanterns, fry, sign, learned, known, vh, births };
 })();

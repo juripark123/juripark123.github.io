@@ -85,4 +85,5 @@
 .roomrow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px}.roomgroup{flex:none;width:214px;display:grid;gap:3px;padding:8px;border-radius:14px;background:var(--paper2);text-align:left}.px .roomgroup{border-radius:0}
 .roomgroup .tank{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;height:104px;overflow:hidden}.roomgroup.rg-pair .rg-pic{width:94px;height:71px}.roomgroup .rg-pic{position:relative;width:62px;height:47px}.roomgroup .rg-pic canvas{width:100%;height:auto;display:block}.roomgroup small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
 .roomgroup .rg-say{justify-self:start;padding:1px 9px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:13px;line-height:22px;font-weight:700}.roomgroup.rg-one .rg-say{background:var(--teal)}.roomgroup.rg-no .rg-say{background:var(--line);color:var(--ink)}.px .roomgroup .rg-say{border-radius:0}
+.tile.poor .face,.tile.poor>.pict{opacity:.5}
 .roomfor~h3 small{margin-left:8px;font-weight:400;color:var(--soft)}

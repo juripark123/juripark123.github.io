@@ -505,7 +505,7 @@ const Core = (() => {
   // 이 아이가 지금 등불에 보탬이 되는가. as: 'mate'면 짝으로 골랐을 때
   function helps(f, as) {
     const i = lampNow(); if (i < 0 || !f || f.family) return false;
-    if (i === 1) return shown(f, 'wild') && (as === 'mate' || !!f.parents); if (as === 'mate') return false;
+    if (i === 1) return GOALS[1].at() < GOALS[1].n && shown(f, 'wild') && (as === 'mate' || !!f.parents); if (as === 'mate') return false;
     if (i === 0) { const L = S.fish.filter(x => x.id !== f.id), a = bestStand(L).n; return a < 3 && bestStand([...L, f]).n > a; }
     if (S.fish.some(x => x.id === f.id)) return false;
     return stampsOf(f).some(k => !S.stamps[k] && !k.startsWith('wild')) || (i === 3 && BREEDS.some(b => !S.cards[b.id] && matches(f, b.need)));

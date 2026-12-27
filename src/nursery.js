@@ -137,7 +137,7 @@ const Nursery = (() => {
         const own = !live || enough, on = now === id;
         return el('button', { class: 'fishcard', type: 'button', 'aria-pressed': String(on), style: 'padding:8px;gap:3px', onclick: () => { Sound.tap(); own ? serve(id) : buy(); } },
           el('div', { style: 'display:flex;align-items:center;gap:6px;min-height:34px' }, FeedUI.pic(id, 32), el('b', { style: 'line-height:1.2' }, name)), el('span', { class: 'dots10', role: 'img', 'aria-label': all ? '모두 끝까지 자라요' : live ? '10마리 중 9마리 성장' : '10마리 중 6~7마리 성장' }, Array.from({ length: 10 }, (_, i) => el('i', { class: all || i < (live ? 9 : 6) ? '' : 'no' }))), el('small', { class: 'muted', style: 'text-align:center' }, all ? '모두 자라요' : live ? '열에 아홉이 자라요' : '열에 여섯쯤 자라요'),
-          el('b', { style: `color:var(--${on ? 'teal' : 'coral'})` }, on ? '먹는 중' : own ? '바꾸기' : `${Feed.cost('brine')}코인`), live && !all ? el('small', { class: 'muted', style: 'text-align:center' }, n.fed ? '이 떼 몫은 다 줬어요' : `한 떼에 ${Feed.FRYUSE}번 몫 · ${Feed.count('brine')}번 남음`) : null);
+          el('b', { style: `color:var(--${on ? 'teal' : 'coral'})` }, on ? '먹는 중' : own ? '바꾸기' : `${Feed.cost('brine')}코인`), live && !all ? el('small', { class: 'muted', style: 'text-align:center' }, n.fed ? '이 떼 몫은 다 줬어요' : `한 떼에 ${Feed.FRYUSE}번 먹여요${Feed.count('brine') ? ` · ${Feed.count('brine')}번치 있음` : ''}`) : null);
       };
       return el('div', { class: 'fryfood' }, el('div', { class: 'two', style: 'gap:8px' }, card('fryfood', '치어용 사료'), card('brine', '브라인쉬림프', 1)));
     }

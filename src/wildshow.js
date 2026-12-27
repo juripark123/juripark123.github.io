@@ -43,6 +43,7 @@ const WildShow = (() => {
     stage.on = { idle: false, down: (x, y) => { press(x, y); return true; }, tick: dt => {
       if (k.gone(g) || k.paused()) return; const dx = to[0] - m.x, dy = to[1] - m.y, L = Math.hypot(dx, dy) || 1, v = Math.min([34, 46, 60][g.lv] * z, L * 2), q = Math.min(1, dt * 3); m.vx += (dx / L * v - m.vx) * q; m.vy += (dy / L * v - m.vy) * q; if (Math.abs(dx) > 14) m.face = Math.sign(dx); if (L < 14 * z) go();
       if (over) return; if (rest > 0) { rest -= dt; if (rest <= 0) { n++; slip = 0; left = T; speak(PART[Q[n]][1] + '?'); g.msg.replaceChildren(el('b', {}, PART[Q[n]][0])); Sound.tap(); } return; }
+      if (stage.fish.r && Math.abs(Math.cos(stage.fish.r.yaw(MID, stage.t))) < .6) return;   // 돌아서는 동안에는 짚을 곳이 가려져서 시간을 멈춘다
       left -= dt; bar.style.width = Math.max(0, left / T) * 100 + '%'; if (left <= 0) { Sound.pop(); g.msg.replaceChildren(el('b', {}, '여기예요')); pop.push({ x: 0, y: 0, a: 1.4, id: Q[n] }); next(0); }
     }, draw: (c, dt) => { for (const p of pop) { p.a -= dt * 1.7; if (p.a > 0) { const q = p.id ? spots(stage)[p.id] : [p.x, p.y]; k.halo(c, q[0], q[1], stage.w * .07 * (1.7 - Math.min(1, p.a) * .7), Math.min(1, p.a)); } } pop = pop.filter(p => p.a > 0); } };
   }

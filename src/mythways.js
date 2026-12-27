@@ -36,7 +36,7 @@ const MythWay = (() => {
   const face = (id, w = 40) => BookArt.stamp('myth:' + id, !D().met[id], '물가에 온 손님', w * 2, w * 1.5);
   const todo = () => { const id = D().call; if (!id || home(id)) return null; const c = face(id); c.style.cssText = 'width:40px;height:30px'; return { pic: c, name: '물가에 온 손님 만나기', fn: () => go(), why: 'star' }; };
   function news() {
-    const id = D().call; if (!id) return; return new Promise(ok => { let meet = 0; const p = sheet('물가에 손님이 왔어요', [face(id, 160), el('p', { class: 'center' }, W[id].came), el('p', { class: 'row muted', style: 'justify-content:center' }, pict('star'), W[id].say)], { foot: [btn('나중에', () => p.close(), 'sub'), btn('만나러 가기', () => { meet = 1; p.close(); })], onclose: () => { if (meet) go(ok); else ok(); } }); BookArt.watch(p.box); });
+    const id = D().call; if (!id) return; return new Promise(ok => { let meet = 0; const p = sheet('물가에 손님이 왔어요', [face(id, 160), el('p', { class: 'center' }, W[id].came), el('p', { class: 'row muted', style: 'justify-content:center' }, pict('star'), '이룬 일 : ' + W[id].say)], { foot: [btn('나중에', () => p.close(), 'sub'), btn('만나러 가기', () => { meet = 1; p.close(); })], onclose: () => { if (meet) go(ok); else ok(); } }); BookArt.watch(p.box); });
   }
   // 집 앞 물가에서 만난다. 하루의 시간은 쓰지 않는다. 장면 도중에 끊겨도 다음에 다시 만난다
   function go(after) {

@@ -61,9 +61,11 @@ const Boon = (() => {
   }
   // 예전 저장에서 이미 열린 보답은 하루에 한 사람씩 오늘 줄에서 알린다
   function todo() {
-    const s = S(); if (s.act < 2 || s.day < 4) return null; const wait = id => on(id) && !of(id).seen && Bond.here().includes(id); if (!s.today.boon) { const id = Bond.here().find(wait); if (!id) return null; s.today.boon = id; }
-    const id = s.today.boon; return wait(id) ? { id, name: `${josa(World.person(id).name, '이', '가')} 특별한 일을 함께하고 싶대요`, fn: () => hello(id) } : null;
+    const s = S(); if (s.act < 2 || s.day < 4) return null; const yet = Bond.here().filter(id => of(id).seen && !of(id).n && can(id)), due = yet.includes('boat') ? 'boat' : Object.values(B().use).some(u => u.day === s.day) ? null : yet[0];   // "저녁에 와라"처럼 말만 듣고 아직 못 해 본 보답은 할 수 있게 된 때 다시 알린다. 하루에 하나씩, 밤배는 저녁에만 떠서 먼저
+    const wait = id => on(id) && !of(id).seen && Bond.here().includes(id); if (!s.today.boon) { const id = Bond.here().find(wait); if (!id) return due ? first(due) : null; s.today.boon = id; }
+    const id = s.today.boon; return wait(id) ? { id, name: `${josa(World.person(id).name, '이', '가')} 특별한 일을 함께하고 싶대요`, fn: () => hello(id) } : due ? first(due) : null;
   }
+  const first = id => ({ id, name: `처음 해 보기. ${LIST[id].name}`, fn: () => start(id) });
   // 가게에서 쓴 코인의 10분의 1을 동생이 저금통에 넣어 준다
   function spend(n) { if (on('sis') && of('sis').seen) B().pig += Math.round(n / 10); }
   // 물고기빵: 하루에 한 번, 시간이 흐를 일을 하나 덜어 준다

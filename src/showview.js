@@ -32,9 +32,20 @@ const Show = (() => {
   function enter(d, f, practice) { const L = d.id === 'wild' ? WildShow.mates(f, d, practice) : []; L.length ? WildShow.ask(f, L, m => start(d, f, practice, m ? { mate: m } : {})) : start(d, f, practice); }
   // 아직 덜 친한 아이: 필요한 하트를 보여 준다
   const needRow = d => Contest.novice() ? el('span', { class: 'needlove', role: 'img', 'aria-label': '처음에는 하트 반 칸이면 나가요' }, el('span', { class: 'love' }, el('i', { style: '--v:50%' }, icon('heart'), icon('heart')))) : el('span', { class: 'needlove', role: 'img', 'aria-label': `하트 ${Contest.needs(d)}개가 필요해요` }, Array.from({ length: Contest.needs(d) }, () => icon('heart')));
-  const shyOf = (f, d) => toast(`${josa(nameOfFish(f), '은', '는')} 아직 낯설어해요. 하트 ${Contest.novice() ? '반 칸이' : `${Contest.needs(d)}개가`} 되면 나갈 수 있어요`, 3400);
+  // 덜 친한 아이를 고르면: 얼마나 남았는지 보여 주고, 친해지러 바로 데려간다. 오늘 쓰다듬을 만큼 다 했으면 놀이로, 그것도 다 했으면 연습으로
+  const need = d => Contest.novice() ? 6 : Contest.needs(d) * 12, left = f => f.loveDay && f.loveDay[0] === S().day ? 5 - f.loveDay[1] : 5, warmth = (f, d) => el('span', { class: 'meter' }, el('i', { style: `width:${clamp((f.love || 0) / need(d), .03, 1) * 100}%` }));
+  function shyOf(f, d) {
+    const pet = left(f) > 0, play = !pet && (S().today.rhythm || 0) < 3, name = nameOfFish(f), go = then => { p.close(); S().today.want = [f.id, d.id]; Core.save(); Tanks.visit(f); then(); };
+    const p = sheet('조금 더 친해져요', [el('div', { class: 'tank' }, View.picture(f, 300, 170)), el('div', { class: 'row warmrow' }, icon('heart'), warmth(f, d), needRow(d)), el('p', { class: 'center' }, pet ? `${josa(name, '을', '를')} 쓰다듬으면 하트가 차요` : play ? '오늘은 실컷 쓰다듬었어요. 리듬 헤엄을 하면 하트가 더 차요' : '오늘은 많이 친해졌어요. 다음 쇼에서 만나요')],
+      { foot: [btn('연습하기', () => { p.close(); start(d, f, true); }, pet || play ? 'sub' : 'wide'), pet ? btn('쓰다듬으러 가기', () => go(() => toast(`${josa(name, '을', '를')} 톡톡 쓰다듬어 주세요`))) : play ? btn('리듬 헤엄 하러 가기', () => go(Home.playOpen)) : null].filter(Boolean) });
+  }
+  // 친해지러 간 어항 위의 알림: 얼마나 남았는지, 다 차면 바로 쇼로
+  function chip(f) {
+    const w = S().today.want; if (!w || !f || w[0] !== f.id || S().today.show || S().slot > 2 || !Contest.isDay(S().day)) return null; const d = Contest.div(w[1]); if (!d || !Contest.can(f, d)) return null; const ok = Contest.close(f, d);
+    return el('div', { class: 'tray wantchip', style: 'top:calc(122px + env(safe-area-inset-top));bottom:auto;pointer-events:none' }, ok ? el('button', { style: 'pointer-events:auto', onclick: () => { Sound.tap(); enter(d, f, false); } }, pict('show'), '쇼에 나가요', icon('right')) : el('span', { class: 'chip', role: 'img', 'aria-label': `쇼까지 친밀도 ${f.love} / ${need(d)}` }, pict('show'), '쇼까지', warmth(f, d), icon('heart')));
+  }
   function pick(d, practice) {
-    const okay = f => practice || Contest.close(f, d), L = S().fish.filter(f => Contest.can(f, d)).sort((a, b) => okay(b) - okay(a) || (practice ? 0 : b.love - a.love)), p = sheet('누구와 나갈까요', [practice || L.every(okay) ? null : el('p', { class: 'row', style: 'justify-content:center' }, needRow(d), L.some(okay) ? '하트가 이만큼 차야 나가요' : '하트가 이만큼 차야 나가요. 쓰다듬고 부르고 놀면 차요'), Sift.grid(L, f => { const c = fishCard(f, { sub: L.length > 6 ? nameOfFish(f) : Core.breedName(f), onclick: () => { if (!okay(f)) return shyOf(f, d); p.close(); enter(d, f, practice); } }); c.append(Easy.love(f)); if (!okay(f)) c.classList.add('notyet'); return c; }, { first: '나갈 수 있는 순' })], { full: true });
+    const okay = f => practice || Contest.close(f, d), L = S().fish.filter(f => Contest.can(f, d)).sort((a, b) => okay(b) - okay(a) || (practice ? 0 : b.love - a.love)), p = sheet('누구와 나갈까요', [practice || L.every(okay) ? null : el('p', { class: 'row', style: 'justify-content:center' }, needRow(d), L.some(okay) ? '하트가 이만큼 차야 나가요' : '차면 나가요. 누구와 친해질까요?'), Sift.grid(L, f => { const c = fishCard(f, { sub: L.length > 6 ? nameOfFish(f) : Core.breedName(f), onclick: () => { if (!okay(f)) return shyOf(f, d); p.close(); enter(d, f, practice); } }); c.append(Easy.love(f)); if (!okay(f)) c.classList.add('notyet'); return c; }, { first: '나갈 수 있는 순' })], { full: true });
   }
   // 올해 순위: 쇼마다 받은 점수를 한 해 동안 모은다
   function league() {
@@ -296,5 +307,5 @@ const Show = (() => {
   function card(f) { const L = Contest.ribbons(f), C = Contest.crowned(f); if (!L.length && !C.length) return null; const n = [0, 1, 2].map(i => L.filter(x => x.rank === i).length); return el('div', { class: 'row showown', role: 'img', 'aria-label': `쇼에서 받은 리본. 금 ${n[0]}, 은 ${n[1]}, 동 ${n[2]}` }, C.length ? el('span', {}, Easy.decor('crown', 34), '올해의 베타') : null, n.map((k, i) => k ? el('span', {}, ribbon(i, 34), `${k}`) : null), n.some(Boolean) || C.length ? null : ribbon(3, 34)); }
   // 아침에 알려 주는 말
   const news = () => toast(Contest.last(S().day) ? '오늘은 올해의 베타를 뽑는 날이에요!' : `오늘 베타 쇼가 열려요. ${Contest.today(S().day).slice(1).filter(d => !d.always || WildShow.owned()).map(d => d.name).join(', ')}`, 4600);
-  return { open, start, card, shelf, league, ribbon, portrait, artwork, news, leave, cloths, get G() { return G; } };
+  return { open, start, card, chip, shelf, league, ribbon, portrait, artwork, news, leave, cloths, get G() { return G; } };
 })();

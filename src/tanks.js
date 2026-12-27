@@ -105,7 +105,7 @@ const Tanks = (() => {
         tidying || !sift ? null : sift.el, info && !tidying ? null : tray(), ...(only ? sifted() : [R[0], Core.girlTank() ? big() : null, pens ? desk(pens) : null, R.slice(1),
         Array.from({ length: racks }, (_, i) => el('div', { class: 'rack' }, el('h3', {}, `축양장 ${racks > 1 ? i + 1 : ''}`), el('div', { class: 'frame' }, el('i', { class: 'post', style: wood('post') }), el('i', { class: 'post r', style: wood('post') }), rows(i + 1).map(r => [el('div', { class: 'cells' }, r), el('div', { class: 'board', style: wood('shelf') })])))),
         tidying ? null : MythGarden.door(draw), tidying ? null : hall(), Core.girlTank() ? null : big(),
-        price ? el('div', { class: 'note' }, el('div', { class: 'row', style: 'flex-wrap:nowrap' }, pict('rack'), el('b', { class: 'grow' }, '축양장', el('small', { class: 'muted' }, ' 어항 2개 포함')), btn(`들이기 · ${price.toLocaleString()}코인`, () => { if (!Core.buyRack()) return toast('코인이 부족해요'); Sound.coin(); toast('축양장이 생겼어요. 어항 둘이 함께 왔어요', 3400); draw(); const r = [...p.box.querySelectorAll('.rack')].pop(); r && r.scrollIntoView({ block: 'center' }); }, 'sub'))) : null]));
+        price ? el('div', { class: 'note' }, el('div', { class: 'row', style: 'flex-wrap:nowrap' }, pict('rack'), el('b', { class: 'grow' }, '축양장', el('small', { class: 'muted', style: 'display:block;font-weight:400' }, '어항 2개 포함')), btn(`들이기 · ${price.toLocaleString()}코인`, () => { if (!Core.buyRack()) return toast('코인이 부족해요'); Sound.coin(); toast('축양장이 생겼어요. 어항 둘이 함께 왔어요', 3400); draw(); const r = [...p.box.querySelectorAll('.rack')].pop(); r && r.scrollIntoView({ block: 'center' }); }, 'sub'))) : null]));
       born = 0; if (window.place === 'tank' || window.place === 'room' || window.place === 'shop') Home.ui();
     }
     draw(); if (hold === 'buy') setTimeout(() => { const L = Core.nextTank() && Core.nextTank().rack ? [...p.box.querySelectorAll('.note')].slice(-1) : p.box.querySelectorAll('.cell.spare'); if (L[0]) L[0].scrollIntoView({ block: 'center' }); }, 60); return p;   // '어항' 알림으로 오면 놓을 자리부터 보인다
@@ -119,16 +119,16 @@ const Tanks = (() => {
       let done = false; const p = sheet('자기 전에 정리해요', [], { onclose: () => ok(done) }), end = () => { done = true; p.close(); };
       function draw() {
         const s = S(), L = Core.cups().map(t => Core.byId(t.fish)), n = Core.freeTanks().length, less = L.length - n, buy = Core.nextTank(), key = Aqua.has() && Aqua.lack().map(x => [x.key, Aqua.fits(x.need)]).find(x => x[1].length), big = Core.girlTank(), men = big && !big.girls.length ? s.fish.filter(f => f.sex === 'm' && !pal(f)) : [], T = []; if (!L.length) return end();
-        const again = r => { if (r === false) return; Sound.plop(); draw(); };
+        const solved = () => { if (Core.freeTanks().length < Core.cups().length || Core.putBack()) return draw(); Sound.plop(); end(); }, again = r => { if (r === false) return; Sound.plop(); solved(); };   // 자리가 나면 한 번 더 묻지 않고 넣고 잔다
         if (less > 0) {
-          if (buy) T.push(Easy.tile('tank', buy.rack ? '축양장 사기' : '어항 사기', () => { if (!Core.buyNext()) return toast('코인이 부족해요'); Sound.coin(); draw(); }, { full: `${buy.rack ? '축양장' : '어항'} 사기 ${buy.cost}코인`, badge: buy.cost.toLocaleString() }));
+          if (buy) T.push(Easy.tile('tank', buy.rack ? '축양장 사기' : '어항 사기', () => { if (!Core.buyNext()) return toast(`코인이 ${(buy.cost - s.coin).toLocaleString()} 모자라요`); Sound.coin(); solved(); }, { full: `${buy.rack ? '축양장' : '어항'} 사기 ${buy.cost}코인`, badge: buy.cost.toLocaleString() })); if (buy && s.coin < buy.cost) T[0].classList.add('poor');
           if (men.length) T.push(Easy.tile('star', '큰 어항으로', () => World.pickFish('누가 넓게 살까요', men, f => again(!Core.move(f, big)))));
           if (key) T.push(Easy.tile('show', '수족관에 전시', () => World.pickFish('누구를 전시할까요', key[1], f => again(Aqua.put(key[0], f)))));
-          T.push(Easy.tile('gift', '분양하기', () => makeRoom(null, draw)));
-          T.push(Easy.tile('nook', '직접 정리', () => { p.close(); open(true); }, { full: '어항 방에서 직접 정리하기' }));
+          T.push(Easy.tile('gift', '분양하기', () => makeRoom(null, solved)));
+          T.push(Easy.tile('net', '직접 옮기기', () => { p.close(); open(true); }, { full: '어항 방에서 직접 옮기기' }));
         }
         p.fill(el('div', { class: 'cells wrap' }, L.map(f => el('div', { class: 'cell cupcell' }, tile({ n: 0, f, with: pal(f), items: [] }, 100, pal(f) ? 112 : 74), pal(f) ? el('span', { class: 'plate coupleplate' }, Couple.plates(f)) : el('span', { class: 'plate' }, sexMark(f), nameOfFish(f))))), el('p', { class: 'center' }, less > 0 ? `어항이 ${less}개 모자라요. 어떻게 할까요?` : '빼 둔 아이를 어항에 넣고 자요'),
-          less > 0 ? el('div', { class: 'tiles ' + (T.length > 2 && T.length !== 4 ? 'c3' : 'c2') }, T) : el('div', { class: 'two' }, btn('직접 정리', () => { p.close(); open(true); }, 'sub'), btn('모두 넣고 자기', () => { if (Core.putBack()) return draw(); Sound.plop(); end(); })));
+          less > 0 ? el('div', { class: 'tiles ' + (T.length > 2 && T.length !== 4 ? 'c3' : 'c2') }, T) : el('div', { class: 'two' }, btn('직접 옮기기', () => { p.close(); open(true); }, 'sub'), btn('모두 넣고 자기', () => { if (Core.putBack()) return draw(); Sound.plop(); end(); })));
       }
       draw();
     });
@@ -192,7 +192,7 @@ const Tanks = (() => {
   }
   // 집: 탁자 밑 선반에 다른 어항이 보인다. r은 탁자 다리 사이의 자리
   function shelf(r) {
-    const me = Home.cur(), L = homes(), i = L.indexOf(me), rest = [...L.slice(i + 1), ...L.slice(0, i)], none = Core.freeTanks(), all = [...rest.filter(f => !among(f) && !out(f) && !Annex.holds(f)).map(Core.tankFor), ...none.filter(t => !Annex.where(t))], fit = Math.max(2, Math.floor((r.w + 5) / 47)), show = all.slice(0, fit - 1), left = all.length - show.length + Core.cups().length, full = Math.round(r.h), y = Math.max(r.top, Math.min(r.y, r.end - full)), h = Math.min(full, Math.round(r.end - y)), w = Math.min(Math.round(full * .92), Math.floor((r.w + 5) / fit) - 5);
+    const me = Home.cur(), L = homes(), i = L.indexOf(me), rest = i < 0 ? L : [...L.slice(i + 1), ...L.slice(0, i)], none = Core.freeTanks(), all = [...rest.filter(f => !among(f) && !out(f) && !Annex.holds(f)).map(Core.tankFor), ...none.filter(t => !Annex.where(t))], fit = Math.max(2, Math.floor((r.w + 5) / 47)), show = all.slice(0, fit - 1), left = all.length - show.length + Core.cups().length, full = Math.round(r.h), y = Math.max(r.top, Math.min(r.y, r.end - full)), h = Math.min(full, Math.round(r.end - y)), w = Math.min(Math.round(full * .92), Math.floor((r.w + 5) / fit) - 5);
     if (h < 44) return null;                                      // 낮은 화면에서는 단추에 가리지 않게 올리거나 낮추고, 그럴 자리도 없으면 위쪽 어항 단추에 맡긴다
     return el('div', { class: 'under', style: `left:${r.x}px;top:${y}px;width:${r.w}px;height:${h}px` }, show.map(t => { const f = t.fish && Core.byId(t.fish); return el('button', { type: 'button', style: `width:${w}px`, 'aria-label': f ? `${Couple.names(f)}의 어항 앞으로` : '빈 어항 보기', onclick: () => { Sound.tap(); if (!f) return open(); S().cur = S().fish.indexOf(f); World.room(); } }, tile(t, w, h - 4), f ? pal(f) ? el('span', { class: 'who coupleshelf' }, Couple.plates(f)) : nameTag(f) : null); }), el('button', { type: 'button', class: 'more', style: `width:${w}px${left ? '' : ';font-size:24px'}`, 'aria-label': '어항 방 보기', onclick: () => { Sound.tap(); open(); } }, left ? `+${left}` : '+'), el('i', { class: 'board', style: wood('shelf') }));
   }

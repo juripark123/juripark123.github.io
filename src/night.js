@@ -16,6 +16,7 @@ const Night = (() => {
   // 어제의 한 장: 새 식구, 새 품종, 새 도장 차례로 가장 반가운 것
   const REST = ['새근새근 잤어요', '잎사귀에 기대 잤어요', '바닥에 배를 대고 잤어요', '물풀 사이에서 잤어요', '지느러미를 접고 잤어요', '수면 가까이에서 잤어요'];   // 베타가 정말로 쉬는 모습들
   function best(l) {
+    const lamp = S().lanterns.indexOf(l.day); if (lamp >= 0) { const c = World.lampScene(); c.style.maxWidth = '270px'; return [c, `${Core.SEASONS[lamp]} 등불을 켠 날`]; }   // 등불을 켠 날은 해마다 넷뿐이라 새 식구보다 먼저
     if (l.fish.length) return [View.picture(l.fish[l.fish.length - 1], 300, 150, { flare: .8 }), `${nameOfFish(l.fish[l.fish.length - 1])}, 우리 집에 온 날`];
     if (l.cards.length) return [BookArt.card(l.cards[0], S().cards[l.cards[0].id].g ? Core.dress({ ...S().cards[l.cards[0].id].g }, { x: S().cards[l.cards[0].id].g.x }) : null, 300, 150), `${l.cards[0].name}, 처음 만난 날`];
     const H = S().fish, f = l.day % 2 && H.length > 1 ? H[(l.day >> 1) % H.length] : Home.cur(); return f ? [View.picture(f, 300, 150), `${josa(nameOfFish(f), '이', '가')} ${REST[(l.day * 7 + 3) % REST.length]}`] : null;

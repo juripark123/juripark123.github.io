@@ -15,7 +15,8 @@ const Pal = (() => {
     guest4: ['의자 두 개 들고 가서 입구를 지키고 있겠네.', '물가에 앉아 있으니 떠내려오더군.', '빈 의자 얘기 기억하나? 이젠 빈자리가 아닐세.'] };
   const GET = ['수족관 도우미', '가끔 소포', '평생 친구'];
   const of = id => (S().bond || {})[id], step = id => (of(id) || {}).pal || 0, full = id => step(id) >= NEED.length, on = id => !!SAY[id] && (of(id) || {}).told >= 2;
-  const ready = id => on(id) && !full(id) && Bond.points(id) >= NEED[step(id)], count = n => Object.keys(SAY).filter(id => step(id) >= n), pct = id => full(id) ? 100 : Math.round(Bond.points(id) / NEED[step(id)] * 100);
+  const early = id => step(id) === 0 && !Across.has('aqua');       // 첫걸음은 수족관 도우미라, 수족관을 세운 뒤에 이어진다
+  const ready = id => on(id) && !full(id) && !early(id) && Bond.points(id) >= NEED[step(id)], count = n => Object.keys(SAY).filter(id => step(id) >= n), pct = id => full(id) ? 100 : Math.round(Bond.points(id) / NEED[step(id)] * 100);
   // 선물 말고 다른 일로 쌓은 마음
   function add(id, n) { const b = S().bond = S().bond || {}; (b[id] = b[id] || { n: 0, day: 0, told: 0 }).n += n; }
   const pips = id => el('span', { class: 'pips palpips' }, NEED.map((_, i) => el('i', { class: 'h' + (i < step(id) ? ' on' : '') }, icon('heart'))));
@@ -25,7 +26,7 @@ const Pal = (() => {
   }
   // 이웃 창의 한 줄. give(id)는 bond.js의 선물 창, sent는 오늘 이미 선물했는지
   function row(id, close, give, sent) {
-    const k = step(id); return el('div', { class: 'note', style: 'display:grid;gap:9px' }, el('div', { class: 'row' }, el('b', { class: 'grow' }, full(id) ? '평생 친구' : '단짝'), pips(id)), full(id) ? null : el('div', { class: 'row palnext' }, pict(['tank', 'gift', 'star'][k]), el('span', { class: 'grow' }, meter(Bond.points(id), NEED[k])), el('span', { class: 'muted' }, `${Math.min(Bond.points(id), NEED[k])}/${NEED[k]}`)),
+    const k = step(id); return el('div', { class: 'note', style: 'display:grid;gap:9px' }, el('div', { class: 'row' }, el('b', { class: 'grow' }, full(id) ? '평생 친구' : '단짝'), pips(id)), full(id) ? null : early(id) ? el('div', { class: 'row palnext' }, pict('tank'), el('span', { class: 'grow' }, '물 건너에 수족관을 세우면 도우러 와요')) : el('div', { class: 'row palnext' }, pict(['tank', 'gift', 'star'][k]), el('span', { class: 'grow' }, meter(Bond.points(id), NEED[k])), el('span', { class: 'muted' }, `${Math.min(Bond.points(id), NEED[k])}/${NEED[k]}`)),
       ready(id) ? btn('이야기 나누기', () => { close(); next(id); }, 'wide') : full(id) ? null : sent ? el('p', { class: 'muted' }, '오늘은 선물을 드렸어요.') : btn('선물하기', give, 'sub'));
   }
   // 소포: 두 걸음을 함께 걸은 이웃이 돌아가며 정자에 두고 간다. 사흘에 하나, 쌓이지 않는다

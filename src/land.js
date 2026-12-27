@@ -108,7 +108,7 @@ const Land = (() => {
   const star = id => { const [name, need] = STAR[id], c = { id: 'land-' + id, name, need: typeof need === 'string' ? {} : need }; return [c, typeof need === 'string' ? BookArt.sample('wild:' + need) : BookArt.sampleOf(c)]; };
   // 어디로 갈까. 하나뿐이면 묻지 않는다
   function choose(go) {
-    lands(); if (!trips()) return go('wash'); const m = map(), k = Daily.kind(), been = l => ((S().scenic || {})[l.id] || {}).n, unseen = l => open(l) && !been(l), rank = l => l.id === needAt() && Easy.wildNeed() && open(l) ? 0 : !open(l) ? 3 : Winter.frozen(l.id) ? 2.5 : unseen(l) ? 1 : 2;   // 언 곳은 얼지 않은 곳 뒤에
+    lands(); if (!trips()) return go('wash'); const m = map(), k = Daily.kind(), been = l => ((S().scenic || {})[l.id] || {}).n, unseen = l => open(l) && !been(l), rank = l => l.id === needAt() && Easy.wildNeed() && open(l) ? 0 : !open(l) ? 3 : Winter.frozen(l.id) ? 2.5 : unseen(l) ? l.day && S().day - l.day < 4 ? .5 : 1 : 2;   // 방금 길이 열린 곳이 맨 앞   // 언 곳은 얼지 않은 곳 뒤에
     // 열린 곳과 다음에 열릴 두 곳까지만 보여 준다. 처음 가는 곳이 앞에 온다. 호수는 지도 조각이 나는 곳이 열린 뒤부터
     const shut = LIST.filter(l => l.id !== 'lake' && !open(l) && !(l.only != null && S().day >= l.day)).slice(0, 2), show = LIST.filter(l => open(l) || shut.includes(l) || l.id === 'lake' && (m || S().day >= 29)).map((l, i) => [rank(l), i, l]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
     const p = sheet('어디로 갈까요', [Myth.sign(), el('div', { class: 'places' }, show.map(l => { const o = open(l), lake = l.id === 'lake', c = scene(l), ice = o && Winter.frozen(l.id);
