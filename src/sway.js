@@ -17,6 +17,8 @@ const Sway = (() => {
   const HUNG = [[0, 105], [2, 125], [3, 145], [0, 95], [1, 115], [3, 135], [0, 40]];
   // 살의 세 자리(몸쪽, 끝, 끝자락): [앞 자리를 따라 도는 빠르기, 뒤로 더 누운 거리]. 몸쪽은 척추를, 끝은 몸쪽을, 끝자락은 끝을 따라 돈다
   const CHAIN = [[.6, 5], [1.05, 20], [.95, 35]];
+  // 덜 돈 각을 살의 세 자리(1/3, 2/3, 끝)가 기우는 각으로 바꾸는 배수. 뿌리는 몸을 따라 곧게 서고 끝으로 갈수록 크게 기울어 둥글게 말린다
+  const CURL = [.5, 1.15, 1.8];
   const list = n => new Float32Array(n);
   // 용수철 하나. s = [자리, 빠르기], w 되돌아오는 빠르기, z 흔들림이 잦아드는 정도(1보다 작으면 한 번 지나쳤다가 돌아온다)
   const spring = (s, to, w, z, dt) => { s[1] += ((to - s[0]) * w * w - 2 * z * w * s[1]) * dt; s[0] += s[1] * dt; };
@@ -80,13 +82,13 @@ const Sway = (() => {
   }
   // 그리기에 넘길 값. twin: 유리에 비친 모습이면 옆으로 휘는 쪽이 반대다
   const of = (w, ph, twin) => {
-    const s = twin ? -1 : 1, F = w.out || (w.out = { ray: list(12), lay: list(12), tip: list(12), trail: list(12), hem: list(12), hang: list(12), whip: 0, bend: x => at(w.b, x), side: x => (x > 500 ? -.16 * w.a[2] * Math.min(1, (x - 500) / 160) : at(w.a, x)) * F.sign + F.whip * clamp((560 - x) / 420, 0, 1) }); F.sign = s;
+    const s = twin ? -1 : 1, F = w.out || (w.out = { ray: list(12), curl: list(21), lay: list(12), tip: list(12), trail: list(12), hem: list(12), hang: list(12), whip: 0, bend: x => at(w.b, x), side: x => (x > 500 ? -.16 * w.a[2] * Math.min(1, (x - 500) / 160) : at(w.a, x)) * F.sign + F.whip * clamp((560 - x) / 420, 0, 1) }); F.sign = s;
     for (let i = 0; i < 12; i++) { F.lay[i] = w.lay[i] * s; F.tip[i] = w.tip[i] - w.ray[i]; F.trail[i] = (w.trail[i] - w.lay[i]) * s; F.hem[i] = w.hem[i] - w.tip[i]; F.hang[i] = (w.hang[i] - w.trail[i]) * s; } 
-    // 몸보다 덜 돈 각만큼 살을 옆으로(lay, trail, hang), 그림 면 안에서는 앞으로(ray, tip, hem) 옮긴다
-    F.ray.set(w.ray); if (w.facing && w.yaws) for (let i = 0; i < 7; i++) {
-      let side = 0, along = 0; for (let m = 0; m < 3; m++) {
-        const late = .75 * Math.tanh((w.yaws[HUNG[i][0]] - w.facing[i * 3 + m]) / .75), far = HUNG[i][1] + CHAIN[m][1], x = far * Math.sin(late) * s, y = -20 * Math.tanh(far * (1 - Math.cos(late)) / 20);
-        [F.lay, F.trail, F.hang][m][i + 5] += x - side; [F.ray, F.tip, F.hem][m][i + 5] += y - along; side = x; along = y;
+    // 몸보다 덜 돈 각만큼 살을 둥글게 말고(curl), 그림 면 안에서는 앞으로(ray, tip, hem) 옮긴다
+    F.ray.set(w.ray); F.curl.fill(0); if (w.facing && w.yaws) for (let i = 0; i < 7; i++) {
+      let along = 0; for (let m = 0; m < 3; m++) {
+        const late = .75 * Math.tanh((w.yaws[HUNG[i][0]] - w.facing[i * 3 + m]) / .75), far = HUNG[i][1] + CHAIN[m][1], y = -20 * Math.tanh(far * (1 - Math.cos(late)) / 20);
+        F.curl[i * 3 + m] = late * CURL[m] * (i < 6 ? .86 + .13 * (i % 3) : 1) * s; [F.ray, F.tip, F.hem][m][i + 5] += y - along; along = y;
       }
     }
     F.wave = w.wave; F.lush = .05 + .6 * w.stir; F.stir = w.stir; F.whip = 0; F.body = w.body + ph; F.amp = w.amp; F.v = Math.max(0, w.v); F.pull = clamp(w.pull[0], -.8, 1.1); F.lift = clamp(w.lift[0], -1.3, 1.3); return F;
