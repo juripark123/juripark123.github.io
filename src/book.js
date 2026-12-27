@@ -58,17 +58,34 @@ const Book = (() => {
       if (tab === 'card') p.fill(count(Object.keys(s.cards).length, BREEDS.length), el('div', { class: 'two' }, BREEDS.map(c => { const g = s.cards[c.id]; return el('button', { type: 'button', class: 'fishcard', 'aria-label': `${c.name}. ${needText(c.need)}`, onclick: () => { Sound.tap(); cardOpen(c, g); } }, BookArt.card(c, g && thaw(g.g)), el('b', { style: 'white-space:normal' }, c.name)); })));
       if (tab === 'nov') { const L = Object.values(s.novel).filter(n => s.novelSeen[n.id]); p.fill(L.length ? el('div', { class: 'two' }, L.map(n => el('div', { class: 'fishcard kind' }, el('div', { class: 'tank' }, View.picture(thaw(s.novelSeen[n.id].g), 160, 118)), el('b', {}, n.name), el('span', { class: 'muted' }, `${n.day}일째 발견 · ${n.dom ? '하나만 있어도 보여요' : '둘이 모이면 보여요'}${n.from && s.novel[n.from] ? ` · ${s.novel[n.from].name}에서 발전` : ''}`)))) : el('div', { class: 'note' }, '교배하면 아주 가끔 세상에 없던 변이가 태어나요.')); }
       if (tab === 'hall') p.fill(count(s.hall.length, 12), s.hall.length ? Sift.grid(s.hall.map(g => { const f = Core.byId(g.id); return f && f.temper ? f : thaw(g); }), f => fishCard(f, { sub: Core.breedName(f), onclick: () => Home.detail(f) }), { cls: 'two', first: '걸어 둔 순' }) : el('div', { class: 'note' }, '아끼는 베타를 걸어 두는 곳이에요. 베타 정보에서 리본을 눌러요.'));
-      if (tab === 'photo') p.fill(s.photos.length ? el('div', { class: 'two' }, s.photos.map(x => el('button', { class: 'fishcard', onclick: () => photo(x, draw) }, el('img', { src: x.src, alt: x.name, style: 'width:100%;display:block' }), el('b', {}, x.name), el('span', { class: 'muted' }, `${x.day}일째`)))) : el('div', { class: 'note' }, '어항에서 카메라를 누르면 사진이 여기 모여요.'));
+      if (tab === 'photo') p.fill(s.photos.length ? [el('p', { class: 'muted' }, `사진 ${s.photos.length}장`), album(s.photos, draw)] : el('div', { class: 'note' }, '어항에서 카메라를 누르면 사진이 여기 모여요.'));
       if (tab === 'name') { const L = Object.entries(s.breedNames); p.fill(Strain.book(), btn('지금 보는 베타의 품종 이름 짓기', () => { const f = Home.cur(), k = Core.breedName(f), i = el('input', { type: 'text', maxlength: 12, value: s.breedNames[k] ? s.breedNames[k].name : '' }), q = sheet('품종 이름 짓기', [el('div', { class: 'tank' }, View.picture(f, 330, 220)), el('p', {}, k), i], { foot: [btn('이름 붙이기', () => { if (!i.value.trim()) return; s.breedNames[k] = { name: i.value.trim(), g: Core.slim(f), day: s.day }; Core.save(); q.close(); draw(); })] }); }, 'sub wide'), el('div', { class: 'two' }, L.map(([k, n]) => el('div', { class: 'fishcard kind' }, el('div', { class: 'tank' }, View.picture(thaw(n.g), 160, 118)), el('b', {}, n.name), el('span', { class: 'muted' }, k))))); }
       if (tab === 'life') p.fill(count(Object.keys(s.critters).length, FIELD.critters.length), el('div', { class: 'tiles c3 book' }, FIELD.critters.map(c => s.critters[c.id] ? Easy.tile(BookArt.critter(c, false), c.name, () => { const q = sheet(c.name, [BookArt.critter(c, false, 320, 220), el('p', {}, c.text)], { onclose: () => BookArt.watch(p.box) }); BookArt.watch(q.box); }) : el('div', { class: 'tile' }, el('span', { class: 'face' }, BookArt.critter(c, true))))));
     }
     draw();
   }
-  function photo(x, redraw) { const p = sheet(x.name, el('img', { src: x.src, alt: x.name, class: 'photo' }), { foot: [btn('지우기', async () => { if (await ask('사진을 지울까요?', '지운 사진은 되돌릴 수 없어요.', '지우기')) { S().photos = S().photos.filter(y => y !== x); Core.save(); p.close(); redraw(); } }, 'sub'), Exit.canShare() ? btn('보내기', () => saveImage(x.src, x.name, 1), 'sub') : null, btn('저장하기', () => saveImage(x.src, x.name))].filter(Boolean) }); }
+  // 사진첩. 작은 그림만, 화면에 가까워진 것부터 읽는다. 많아도 느려지지 않게 60장씩 붙인다
+  function album(L, draw) {
+    const box = el('div', { class: 'pshots' }), more = el('div', { class: 'shotmore' }); let n = 0;
+    const eye = new IntersectionObserver(E => { for (const e of E) { if (!e.isIntersecting) continue; if (e.target === more) { add(); continue; } eye.unobserve(e.target); const b = e.target; Shots.mini(b.shot).then(src => { if (src) b.querySelector('img').src = src; else b.classList.add('lost'); }); } }, { rootMargin: '400px' });
+    function add() { for (const x of L.slice(n, n + 60)) { const b = el('button', { type: 'button', class: 'pshot', 'aria-label': `${x.name}, ${x.day}일째 사진 보기`, onclick: () => { Sound.tap(); photo(x, draw); } }, el('img', { alt: '' }), el('span', {}, x.name)); b.shot = x; box.append(b); eye.observe(b); } n += 60; if (n < L.length) { eye.unobserve(more); eye.observe(more); } else { eye.disconnect(); more.remove(); for (const b of box.children) if (!b.querySelector('img').src) eye.observe(b); } }
+    add(); return n < L.length ? el('div', {}, box, more) : box;
+  }
+  function photo(x, redraw) {
+    const p = sheet(x.name, [], { foot: [btn('지우기', drop, 'sub'), Exit.canShare() ? btn('보내기', () => out(1), 'sub') : null, btn('폰에 저장', () => out())].filter(Boolean) }), step = d => { const L = S().photos, y = L[L.indexOf(x) + d]; if (y) { x = y; show(); } };
+    async function out(send) { const me = x, src = await Shots.full(me); if (src) saveImage(src, me.name, send); else toast('이 기기에서 찾을 수 없는 사진이에요'); }
+    async function drop() { const me = x; if (!await ask('사진을 지울까요?', '지운 사진은 되돌릴 수 없어요.', '지우기')) return; S().photos = S().photos.filter(y => y !== me); Core.save(); p.close(); redraw(); }
+    async function show() {
+      const me = x, L = S().photos, i = L.indexOf(x), src = await Shots.full(x); if (me !== x) return; const h = p.el.querySelector('h2'); if (h) h.textContent = x.name;
+      const side = (d, t) => el('button', { type: 'button', class: 'btn sub', 'aria-label': t, disabled: !L[i + d], onclick: () => { Sound.tap(); step(d); } }, t);
+      p.fill(src ? el('img', { src, alt: x.name, class: 'photo' }) : el('div', { class: 'note' }, '이 기기에서 찾을 수 없는 사진이에요.'), i >= 0 && L.length > 1 ? el('div', { class: 'shotnav' }, side(-1, '이전'), el('span', {}, `${i + 1} / ${L.length}`), side(1, '다음')) : null);
+    }
+    show();
+  }
   // 화면의 어항을 보이는 그대로 찍는다. 모든 층을 보이는 차례대로 겹친다
   function shoot(f) {
-    const s = S(); if (s.photos.length >= 24) return toast('사진첩이 가득 찼어요. 도감에서 정리해 주세요');
-    const px = View.style === 'px', w = Math.round(px ? Math.min(420, stage.w) : 420), h = Math.round(w * stage.h / stage.w), c = el('canvas', { width: w, height: h }), g = c.getContext('2d'); stage.show(0); g.imageSmoothingEnabled = !px; g.imageSmoothingQuality = 'high';
+    if (!Shots.room()) return toast('사진첩이 가득 찼어요. 도감에서 정리해 주세요');
+    const px = View.style === 'px', w = Math.round(px ? Math.min(420, stage.w) : Shots.wide ? Math.min(720, Math.max(420, stage.bg.width)) : 420), h = Math.round(w * stage.h / stage.w), c = el('canvas', { width: w, height: h }), g = c.getContext('2d'); stage.show(0); g.imageSmoothingEnabled = !px; g.imageSmoothingQuality = 'high';
     for (const l of stage.box.querySelectorAll(':scope > canvas')) {
       if (l.width < 2 || l.style.display === 'none' || l.style.opacity === '0' || l === stage.mateC && !stage.other) continue; const all = l === stage.bg, k = l.width / (all ? stage.W : stage.w), v = l === stage.fishC && stage.over && stage.over.part && stage.over.clip; g.save();
       if (v) { const x = v[0] * w / stage.w; g.beginPath(); v[1] > 0 ? g.rect(x, 0, w, h) : g.rect(0, 0, x, h); g.clip(); } g.drawImage(l, all ? stage.cam[0] * k : 0, all ? stage.cam[1] * k : 0, stage.w * k, stage.h * k, 0, 0, w, h); g.restore();
@@ -77,9 +94,9 @@ const Book = (() => {
   }
   // 그림 한 장을 사진첩에 넣는다. open이면 바로 크게 보여 준다. 넣었으면 그 사진을 돌려준다
   function keep(c, name, open) {
-    const s = S(); if (s.photos.length >= 24) return void toast('사진첩이 가득 찼어요. 도감에서 정리해 주세요');
+    if (!Shots.room()) return void toast('사진첩이 가득 찼어요. 도감에서 정리해 주세요');
     let src = c.toDataURL('image/webp', .84); if (!src.startsWith('data:image/webp')) src = c.toDataURL('image/jpeg', .8);
-    const x = { src, name, day: s.day }; s.photos.unshift(x); Core.save(); if (Core.failed) { s.photos.shift(); Core.save(); return void toast('저장 공간이 부족해요'); } Sound.photo(); Sound.buzz(20);
+    const x = Shots.add(src, name); if (!x) return; Sound.photo(); Sound.buzz(20);
     document.querySelectorAll('.polaroid,.flash').forEach(e => e.remove()); const fl = el('div', { class: 'flash', 'aria-hidden': 'true' }); if (open) { photo(x, () => {}); $('#toasts').before(fl); setTimeout(() => fl.remove(), 500); return x; } const p = el('button', { type: 'button', class: 'polaroid', 'aria-label': '찍은 사진 보기. 도감에 넣었어요', onclick: () => { p.remove(); photo(x, () => {}); } }, el('img', { src, alt: '' }), pict('book')); $('#toasts').before(fl, p); setTimeout(() => fl.remove(), 500); setTimeout(() => p.remove(), 3200); return x;
   }
   async function saveImage(src, name, send) {
@@ -87,7 +104,7 @@ const Book = (() => {
     const blob = await (async () => { const b = atob(src.split(',')[1]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: src.slice(5, src.indexOf(';')) }); })();
     const fn = `${name}.${blob.type.includes('png') ? 'png' : 'jpg'}`; if (send) return Exit.share(blob, fn); if (await Exit.save(blob, fn)) return;
     try { const d = window.claude && claude.use ? await Promise.race([claude.use('downloads'), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (d) return void await d.save({ filename: `${name}.${blob.type.includes('png') ? 'png' : 'jpg'}`, data: blob }); } catch (e) { return toast('저장하지 않았어요'); }
-    if (location.hostname.includes('claude')) return toast('그림을 길게 눌러 저장해 주세요'); const a = el('a', { href: src, download: name }); a.click();
+    if (location.hostname.includes('claude')) return toast('그림을 길게 눌러 저장해 주세요'); const u = URL.createObjectURL(blob), a = el('a', { href: u, download: fn }); a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); toast('폰에 저장했어요');
   }
   function card(f) {
     const w = 640, h = 860, c = el('canvas', { width: w, height: h }), g = c.getContext('2d'), px = View.style === 'px', cs = getComputedStyle($('#app')), v = n => cs.getPropertyValue(n).trim(); g.fillStyle = v('--paper'); g.fillRect(0, 0, w, h); g.imageSmoothingEnabled = !px;
@@ -106,11 +123,23 @@ const Book = (() => {
     const s = S(), p = sheet('설정과 백업', []); const code = el('textarea', { rows: 3, 'aria-label': '백업 코드', placeholder: '백업 코드를 붙여 넣는 곳' });
     const draw = () => p.fill(el('div', { class: 'styles', role: 'group', 'aria-label': '그림 스타일' }, stylePick(s.set.style, async k => { await setStyle(k); draw(); })),
       Easy.tiles(Easy.tile('music', '음악', () => { Sound.setMusic(!Sound.musicOn()); draw(); }, { full: Sound.musicOn() ? '음악 켜짐' : '음악 꺼짐', off: !Sound.musicOn() }), Easy.tile('sound', '효과음', () => { Sound.setSfx(!Sound.sfxOn()); draw(); }, { full: Sound.sfxOn() ? '효과음 켜짐' : '효과음 꺼짐', off: !Sound.sfxOn() }), Easy.tile('buzz', '진동', () => { s.set.buzz = s.set.buzz ? 0 : 1; Core.save(); draw(); }, { full: s.set.buzz ? '진동 켜짐' : '진동 꺼짐', off: !s.set.buzz }), Easy.tile('level', '난이도', HealthView.difficulty, { full: '난이도 조절' }), Full.can() ? Easy.tile('full', '전체 화면', async () => { await Full.toggle(); draw(); }, { full: Full.on() ? '전체 화면 켜짐' : '전체 화면 꺼짐', off: !Full.on() }) : null),
-      Easy.fold('기록 옮기기와 백업', '기록은 이 기기에만 있어요. 가끔 코드를 복사해 두세요.', code, el('div', { class: 'two' }, btn('코드 만들기', async () => { code.value = Core.exportCode(); code.select(); try { await navigator.clipboard.writeText(code.value); toast('백업 코드를 복사했어요'); } catch (e) { toast('코드를 길게 눌러 복사해 주세요'); } }, 'sub'), btn('불러오기', async () => { if (!code.value.trim()) return toast('코드를 붙여 넣어 주세요'); if (!await ask('불러올까요?', '지금 기록이 백업 코드의 기록으로 바뀌어요.', '불러오기')) return; if (Core.importCode(code.value)) { toast('기록을 불러왔어요'); p.close(); await setStyle(S().set.style); Home.enter(); } else toast('코드를 읽을 수 없어요'); }, 'sub')), Pace.fps ? el('p', { class: 'muted' }, `그리는 빠르기: 1초에 약 ${Pace.fps}장${View.style !== 'px' && Pace.at ? ' · 가볍게 그리는 중' : ''}`) : null),
-      Main.keepBtn(() => p.close()), btn('게임 정보', () => Exit.about(), 'sub wide'),
-      btn('처음부터 다시 하기', async () => { if (await ask('처음부터 할까요?', '새 이야기를 시작해요. 지금 기록은 하나만 따로 보관해서, 시작 화면에서 되돌릴 수 있어요. 찍은 사진은 사라져요.', '새로 하기')) { p.close(); Main.intro(); } }, 'sub wide')); draw();
+      Easy.fold('기록 옮기기와 백업', '기록은 이 기기에만 있어요. 가끔 코드를 복사해 두세요.', code, el('div', { class: 'two' }, btn('코드 만들기', async () => { code.value = Core.exportCode(); code.select(); try { await navigator.clipboard.writeText(code.value); toast('백업 코드를 복사했어요'); } catch (e) { toast('코드를 길게 눌러 복사해 주세요'); } }, 'sub'), btn('불러오기', async () => { if (!code.value.trim()) return toast('코드를 붙여 넣어 주세요'); if (!await ask('불러올까요?', '지금 기록이 백업 코드의 기록으로 바뀌어요.', '불러오기')) return; if (Core.importCode(code.value)) { toast('기록을 불러왔어요'); p.close(); await setStyle(S().set.style); Home.enter(); Shots.adopt().then(Shots.trim); } else toast('코드를 읽을 수 없어요'); }, 'sub')), s.photos.length || Shots.wide ? el('p', {}, '코드에는 사진이 들어가지 않아요. 사진까지 옮기려면 파일로 옮기세요.') : null, el('div', { class: 'two' }, btn('파일로 저장', saveFile, 'sub'), btn('파일 불러오기', () => pickFile(p), 'sub')), Pace.fps ? el('p', { class: 'muted' }, `그리는 빠르기: 1초에 약 ${Pace.fps}장${View.style !== 'px' && Pace.at ? ' · 가볍게 그리는 중' : ''}`) : null),
+      btn('세이브 슬롯', () => Main.files(() => p.close()), 'sub wide'), Main.keepBtn(() => p.close()), btn('게임 정보', () => Exit.about(), 'sub wide'),
+      btn('처음부터 다시 하기', async () => { if (await ask('처음부터 할까요?', '이 칸에서 새 이야기를 시작해요. 지금 기록도 두고 싶으면 세이브 슬롯의 빈 칸에서 시작하세요. 앞 기록은 하나만 따로 보관해요.' + (Shots.wide ? '' : ' 찍은 사진은 사라져요.'), '새로 하기')) { p.close(); Main.intro(); } }, 'sub wide')); draw();
+  }
+  // 기록과 사진을 파일 하나로 옮기기
+  async function saveFile() {
+    const blob = await Shots.pack(), name = `물빛마을-${S().day}일째.txt`;
+    try { const d = window.claude && claude.use ? await Promise.race([claude.use('downloads'), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (d) return void await d.save({ filename: name, data: blob }); } catch (e) { return toast('저장하지 않았어요'); }
+    if (location.hostname.includes('claude')) return toast('여기서는 파일을 만들 수 없어요. 코드로 옮겨 주세요'); const u = URL.createObjectURL(blob), a = el('a', { href: u, download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); toast('내려받기 폴더에 저장했어요');
+  }
+  function pickFile(p) {
+    const i = el('input', { type: 'file', accept: '.txt,text/plain' }); i.onchange = async () => {
+      const f = i.files[0]; if (!f || !await ask('불러올까요?', '지금 칸의 기록이 파일의 기록으로 바뀌어요. 다른 칸은 그대로예요.', '불러오기')) return; toast('불러오고 있어요'); const r = await Shots.unpack(f); if (r < 0) return toast('기록 파일이 아니에요');
+      p.close(); await setStyle(S().set.style); Home.enter(); toast(r ? `기록을 불러왔어요. 사진 ${r}장은 자리가 모자라 못 옮겼어요` : '기록과 사진을 불러왔어요', 4000); Shots.adopt().then(Shots.trim);
+    }; i.click();
   }
   const stylePick = (now, fn) => [['wc', '수채화'], ['px', '픽셀']].map(([k, n]) => el('button', { type: 'button', style: `background-image:url(img/bg-${k}.webp)`, 'aria-pressed': String(now === k), onclick: () => { Sound.tap(); fn(k); } }, n));
-  async function setStyle(k) { try { Pics.load(k); await Promise.all([View.use(k), Scenes.load(k, window.place === 'village' ? Scenes.FLOW['village-map'].when() ? 'village-map' : 'village-square' : 'home').catch(() => {})]); } catch (e) { return toast(e.message); } if (S()) { S().set.style = k; Core.save(); } $('#app').className = k; World.ahead(); stage.resize(); if (S() && window.place && ['room', 'village', 'shop'].includes(window.place)) World.ui(true); }
+  async function setStyle(k) { try { Pics.load(k); await Promise.all([View.use(k), Scenes.load(k, window.place === 'village' ? Scenes.FLOW['village-map'].when() ? 'village-map' : 'village-square' : 'home').catch(() => {})]); } catch (e) { return toast(e.message); } if (S()) { S().set.style = k; if (Core.mine) Core.save(); } $('#app').className = k; World.ahead(); stage.resize(); if (S() && window.place && ['room', 'village', 'shop'].includes(window.place)) World.ui(true); }
   return { shelves, needText, open, got, shoot, keep, photo, card, hall, tree, study, settings, setStyle, stylePick, saveImage };
 })();

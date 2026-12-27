@@ -1,6 +1,6 @@
 // 게임 규칙. 화면을 모르므로 node에서도 돌아간다. 상태는 S 하나에 모두 들어 있다.
 const Core = (() => {
-  const SAVE = 'betta-save-1', SLOTS = ['아침', '낮', '저녁', '밤'], SEASONS = ['봄', '여름', '가을', '겨울'];
+  const SLOTS = ['아침', '낮', '저녁', '밤'], SEASONS = ['봄', '여름', '가을', '겨울'];
   const TEMPERS = { calm: '느긋함', curious: '호기심', shy: '새침', brave: '용감', glut: '먹보' };
   const PRICE = [10, 25, 60, 160, 500], BREED = 40, TEST = 60, GROW = 6, YEAR = 56;
   const NAMES = ['보리', '노을', '단추', '모래', '여울', '콩이', '자두', '이슬', '호두', '바람', '나루', '유자', '감자', '달래', '구름', '솔잎', '매실', '물결', '참깨', '살구', '두부', '하루', '별이', '모과', '앵두', '쑥이', '머루', '온새', '버들', '도토리'];
@@ -536,21 +536,34 @@ const Core = (() => {
   // 새 게임의 첫 두 마리를 넣는다(starter.js에서 고른 쌍). 앞서 넣은 두 마리의 도장과 카드는 지운다
   function begin(pair) { Object.assign(S, { fish: pair, tanks: {}, racks: 0, cap: 2, stamps: {}, cards: {}, seenGenes: {}, decor: { fern: 1, pebble: 1 } }); settle(); for (const x of S.fish) record(x); S.coin = 60; S.dawn = null; today(); }
   let store = typeof localStorage === 'undefined' ? null : localStorage, hook = null, failed = false, rescued = '';
-  // 따로 보관하는 기록 둘(사진은 빼서 작다). DAY: 날이 바뀔 때마다 하나, 지금 기록을 읽을 수 없을 때 쓴다. OLD: 다른 기록이 덮어쓰기 바로 전의 것
-  const DAY = SAVE + '-day', OLD = SAVE + '-old', BAD = SAVE + '-bad', thin = o => JSON.stringify({ ...o, photos: [] }), put = (k, v) => { try { store && store.setItem(k, v); return true; } catch (e) { return false; } }, got = k => { try { return store && store.getItem(k); } catch (e) { return null; } }, drop = k => { try { store && store.removeItem(k); } catch (e) {} };
+  // 따로 보관하는 기록 둘(사진 그림은 빼고 번호만 둔다). DAY: 날이 바뀔 때마다 하나, 지금 기록을 읽을 수 없을 때 쓴다. OLD: 다른 기록이 덮어쓰기 바로 전의 것
+  const thin = o => JSON.stringify({ ...o, photos: (o.photos || []).filter(x => x.id && !x.src) }), put = (k, v) => { try { store && store.setItem(k, v); return true; } catch (e) { return false; } }, got = k => { try { return store && store.getItem(k); } catch (e) { return null; } }, drop = k => { try { store && store.removeItem(k); } catch (e) {} };
+  // 세이브 슬롯 셋. 칸마다 기록과 보관본이 따로 있다(betta-save-1, -2, -3). 예전부터 하던 기록은 첫 칸이다
+  const FILES = 3, LAST = 'betta-slot', path = (n, k = '') => 'betta-save-' + n + k, SAVE = () => path(file), DAY = () => path(file, '-day'), OLD = () => path(file, '-old'), BAD = () => path(file, '-bad'), had = n => !!(got(path(n)) || got(path(n, '-day')));
+  let file = (() => { const n = +got(LAST) || 1, L = [n, 1, 2, 3].filter(had); return L[0] || 1; })();   // 마지막으로 하던 칸. 비었으면 기록이 있는 칸
   let kept = '', mine = false;                                    // mine: 저장된 기록이 지금 하는 이 기록이다. 새로 시작하면 거짓이 되고, 첫 저장 때 앞 기록을 OLD로 옮긴다
-  function aside(raw) {                                           // 하루도 안 지난 기록이 오래 키운 기록을 밀어내지는 않는다
-    let o = null; try { o = JSON.parse(raw); } catch (e) {} if (!o || !Array.isArray(o.fish) || !o.fish.length) { put(BAD, raw); return; }
-    if (!(peek(OLD) && o.day < 2)) put(OLD, thin(o));
+  function aside(raw, n = file) {                                           // 하루도 안 지난 기록이 오래 키운 기록을 밀어내지는 않는다
+    let o = null; try { o = JSON.parse(raw); } catch (e) {} if (!o || !Array.isArray(o.fish) || !o.fish.length) return put(path(n, '-bad'), raw);
+    return !!(peek(path(n, '-old')) && o.day < 2) || put(path(n, '-old'), thin(o));
   }
-  const peek = k => { try { const o = JSON.parse(got(k)); return o && Array.isArray(o.fish) && o.fish.length ? { day: o.day, fish: o.fish.length, name: o.fish[0].name || '' } : null; } catch (e) { return null; } };
-  const oldOne = () => !mine && peek(SAVE) || peek(OLD);        // 새로 시작해서 아직 저장하기 전이면 하던 기록이 제자리에 그대로 있다
-  function takeOld() { if (!mine && peek(SAVE)) { const was = S, r = load(got(SAVE)); if (!r) { S = was; return false; } mine = true; save(); return true; } const j = got(OLD), was = S; if (!j || !load(j)) { S = was; return false; } const now = got(SAVE); mine = true; save(); drop(OLD); if (now) aside(now); return true; }   // 저장돼 있던 것과 자리를 바꾼다
-  function save() { if (!S) return; if (!mine) { mine = true; const was = got(SAVE); if (was) aside(was); } S.last = now(); const j = JSON.stringify(S); failed = !put(SAVE, j); if (failed) { drop(BAD); drop(DAY); drop(OLD); failed = !put(SAVE, j); } const k = (S.seed || '') + '/' + S.day; if (!failed && k !== kept && S.fish.length) { kept = k; put(DAY, thin(S)); } hook && hook(j); }
+  const peek = k => { try { const o = JSON.parse(got(k)); return o && Array.isArray(o.fish) && o.fish.length ? { day: o.day, fish: o.fish.length, name: o.fish[0].name || '', mode: o.mode, last: o.last || 0, face: o.fish[o.cur] || o.fish[0] } : null; } catch (e) { return null; } };
+  const oldOne = () => !mine && peek(SAVE()) || peek(OLD());        // 새로 시작해서 아직 저장하기 전이면 하던 기록이 제자리에 그대로 있다
+  function takeOld() { if (!mine && peek(SAVE())) { const was = S, r = load(got(SAVE())); if (!r) { S = was; return false; } mine = true; save(); return true; } const j = got(OLD()), was = S; if (!j || !load(j)) { S = was; return false; } const now = got(SAVE()); mine = true; save(); drop(OLD()); if (now) aside(now); return true; }   // 저장돼 있던 것과 자리를 바꾼다
+  function save() { if (!S) return; if (!mine) { mine = true; const was = got(SAVE()); if (was) aside(was); put(LAST, String(file)); } S.last = now(); const j = JSON.stringify(S); failed = !put(SAVE(), j); if (failed) for (const k of [BAD(), DAY(), OLD(), ...[1, 2, 3].filter(n => n !== file).flatMap(n => [path(n, '-bad'), peek(path(n)) ? path(n, '-day') : ''])]) if (k && got(k)) { drop(k); if (!(failed = !put(SAVE(), j))) break; } const k = file + '/' + (S.seed || '') + '/' + S.day; if (!failed && k !== kept && S.fish.length) { kept = k; put(DAY(), thin(S)); } hook && hook(j); }
+  // 칸 바꾸기. 지금 기록을 먼저 저장하고 옮긴다. 저장이 안 되거나 그 칸을 읽을 수 없으면 옮기지 않는다. 빈 칸이면 null을 주고 시작 화면으로 간다
+  function moveTo(n) {
+    if (n === file && mine) return S; if (mine) { save(); if (failed) return 0; }
+    const was = [S, file, mine, late]; file = n; mine = false; if (!had(n)) return null; const r = load(); if (r) { put(LAST, String(n)); return r; } [S, file, mine, late] = was; return 0;
+  }
+  const files = () => Array.from({ length: FILES }, (_, i) => { const n = i + 1; return { n, now: n === file && mine, ...(peek(path(n)) || peek(path(n, '-day')) || (had(n) ? { broken: 1 } : { old: peek(path(n, '-old')) })) }; });
+  // 하고 있지 않은 칸 비우기. 마지막 기록은 그 칸에 하나 남겨 되살릴 수 있다
+  function clear(n) { if (n === file && mine) return false; const raw = got(path(n)) || got(path(n, '-day')); if (raw && !aside(raw, n)) return false; drop(path(n)); drop(path(n, '-day')); return true; }
+  function revive(n) { const j = got(path(n, '-old')); if (!j || had(n)) return false; if (!put(path(n), j)) return false; drop(path(n, '-old')); return true; }
   // 새 형질이 생기기 전의 저장: 빈 자리를 '보통'으로 채운다. 모습과 희귀도는 그대로다
   function grow(o) {
     if (o.stamps) for (const [a, b] of [['화이트 코퍼', '화이트 플래티넘'], ['옐로 코퍼', '옐로 골드']]) if (o.stamps['color:' + a]) { o.stamps['color:' + b] ||= o.stamps['color:' + a]; delete o.stamps['color:' + a]; }   // 이름이 바뀐 도장
     let aging = Genes.fill;
+    { const fill = v => { if (!v || typeof v !== 'object') return; if (v.g && v.g.pig && v.g.tail && v.temper) { const x = v.x && typeof v.x === 'object' ? v.x : {}; v.x = { ...x, wild: x.wild || [0, 0], nov: x.nov || [0, 0] }; } Object.values(v).forEach(fill); }; fill(o); }   // 야생의 피와 변이 칸이 없는 베타
     const walk = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) aging(x); Object.values(x).forEach(walk); };
     const old = o.wildPop && !o.wildPop.iris, gone = Genes.GONE, step = o.wildPop && !o.wildPop.size ? 0 : 1, few = !o.wildPop || (o.wildPop.finp || []).length === 4; if (few) aging = Genes.aged; walk(o);
     if (few && !old && o.wildPop) {                               // 지느러미 무늬가 네 가지이던 저장. 야생에서 그동안 변한 만큼은 이어 간다
@@ -601,17 +614,18 @@ const Core = (() => {
   const ripen = () => { if (!late || !S) return; late = false; try { today(); } catch (e) { late = true; } };
   function load(j) {
     if (!j) {                                                      // 켤 때. 기록이 깨져 있으면 그대로 옮겨 두고, 날마다 보관한 것으로 잇는다
-      rescued = ''; j = got(SAVE); const r = j && load(j); if (r) { mine = true; return r; } const d = got(DAY); if (!d) { if (j) put(BAD, j); return null; }
-      if (j) put(BAD, j); const q = load(d); if (q) { rescued = 'day'; mine = true; save(); } return q;
+      rescued = ''; j = got(SAVE()); const r = j && load(j); if (r) { mine = true; return r; } const d = got(DAY()); if (!d) { if (j) put(BAD(), j); return null; }
+      if (j) put(BAD(), j); const q = load(d); if (q) { rescued = 'day'; mine = true; save(); } return q;
     }
     try { const o = JSON.parse(j); if (o.v !== 1 || !Array.isArray(o.fish) || !o.fish.length) return null; grow(o); const base = fresh(); S = Object.assign(base, { tanks: {}, racks: 0 }, o); settle(); if (S.act < 3) S.act = 3; late = false; try { today(); } catch (e) { late = true; } return S; } catch (e) { S = null; return null; }
   }
-  const exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  function importText(t) { const old = S; if (load(t)) { mine = false; save(); return true; } S = old; return false; }
+  const exportCode = () => btoa(unescape(encodeURIComponent(thin(S))));
   function importCode(c) { const old = S; try { const t = decodeURIComponent(escape(atob(c.trim()))); const r = load(t); if (r) { mine = false; save(); return true; } } catch (e) {} S = old; return false; }
 
-  return { get turned() { return turned; }, COMMON, get S() { return S; }, set rnd(r) { R = r; }, set onSave(f) { hook = f; }, get failed() { return failed; }, get rescued() { return rescued; }, oldOne, takeOld, ripen,
+  return { get turned() { return turned; }, COMMON, get S() { return S; }, set rnd(r) { R = r; }, set onSave(f) { hook = f; }, get failed() { return failed; }, get rescued() { return rescued; }, oldOne, takeOld, ripen, moveTo, files, clear, revive, get mine() { return mine; }, get file() { return file; }, get SAVE() { return SAVE(); },
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, wishOn, openWishes, ALL_STAMPS, STEPS,
-    GIFTS, fresh, begin, load, save, exportCode, importCode, awake, dress, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
+    GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
     price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();
