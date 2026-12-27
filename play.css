@@ -100,3 +100,6 @@
 @media(max-height:480px){.g-nature{display:grid;grid-template:auto minmax(0,1fr) auto/1fr 1fr;gap:6px 8px}.g-nature .lask,.g-nature .gtwo,.g-nature .one,.g-nature .gline{grid-column:1/-1}.g-nature .gwild,.g-nature .lask,.g-nature .gline{margin:0}.gwild div{gap:0 6px}}
 /* 공부 카드: 갈래 이름 한 줄, 놀이 이름 한 줄 */
 .pcard>.pkind{grid-column:1/-1;padding:0 10px 0 11px;margin:-3px 0 2px}.pcard canvas:has(~.pkind){aspect-ratio:300/160;object-fit:cover}@media(max-height:560px){.pcard>.pkind{padding:0 8px;margin:-2px 0 1px}.px .pcard>.pkind{font-size:11px;padding:0 5px 0 8px}}
+.tank.fairbox{position:relative;background:none;border:0;box-shadow:none;overflow:visible}.fairplay{display:block;margin:0 auto;width:min(100%,calc((100dvh - 262px)*.81));border-radius:14px}[data-style=px] .fairplay{border-radius:0}
+.tank.fairbox{position:relative;background:none;border:0;box-shadow:none;overflow:visible}.fairplay{display:block;margin:0 auto;width:min(100%,calc((100dvh - 262px)*.81));border-radius:14px}.px .fairplay{border-radius:0}
+.tank.fairbox{position:relative;background:none;border:0;box-shadow:none;overflow:visible}.fairplay{display:block;margin:0 auto;width:min(100%,calc((100dvh - 262px)*.81));border-radius:14px}.px .fairplay{border-radius:0}

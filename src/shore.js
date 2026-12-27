@@ -56,7 +56,7 @@ const Shore = (() => {
   }
   function step(A, dt, stop) {
     const Z = A.Z, sh = Z.sh; if (!sh || stop) return; sh.t += dt; const w = A.w;
-    if (!sh.told && (sh.wait = (sh.wait || 0) + dt) > .9) { sh.told = 1; const k = 'way-' + sh.at; if (TIP[sh.at] && !S().tips[k] && Z.o.some(o => o.k === 'betta')) { S().tips[k] = 1; toast(TIP[sh.at], 3600); } }
+    if (!sh.told && (sh.wait = (sh.wait || 0) + dt) > .9) { sh.told = 1; const k = 'way-' + sh.at; if (TIP[sh.at] && !S().tips[k] && Z.o.some(o => o.k === 'betta' && !o.nap)) { S().tips[k] = 1; toast(TIP[sh.at], 3600); } }
     // 발자국
     if (w.to && !w.busy) { if (!sh.last || dist(sh.last, Z) > .035 + A.tall(Z.y) * .12) { sh.last = { x: Z.x, y: Z.y }; sh.side = -(sh.side || 1); sh.steps.push({ x: Z.x, y: Z.y, s: sh.side, t: 0, r: R() }); if (sh.steps.length > 26) sh.steps.shift(); } }
     for (const s of sh.steps) s.t += dt; sh.steps = sh.steps.filter(s => s.t < 3.2);
