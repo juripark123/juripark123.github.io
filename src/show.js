@@ -11,7 +11,7 @@ const Contest = (() => {
     { id: 'long', name: '활짝 꼬리 부문', text: '하프문, 델타, 하프선, 스페이드, 로즈, 콤테일', ok: t => LONG.includes(t.tail), make: (g, f, r) => { const id = LONG[Math.floor(r() * LONG.length)]; g.tail = [id, id]; } },
     { id: 'short', name: '플라캇 부문', text: '짧고 힘찬 꼬리', ok: t => t.tail === 'plakat' || t.tail === 'hmpk', make: same('tail', 'plakat') },
     { id: 'pat', name: '무늬 부문', text: '몸에 무늬가 있는 베타', ok: t => t.pat !== 'solid', make: (g, f, r) => { if (g.pat.includes('solid')) { const L = Genes.LOCI.pat.a.filter(x => x[0] !== 'solid' && x[2] > 0), id = L[Math.floor(r() * L.length)][0]; g.pat = [id, id]; } } },
-    { id: 'ear', name: '덤보 부문', text: '커다란 가슴지느러미', ok: t => t.ear === 'd', make: same('ear', 'd') },
+    { id: 'ear', name: '큰 귀 부문', text: '커다란 가슴지느러미', ok: t => t.ear === 'd', make: same('ear', 'd') },
     { id: 'crown', name: '크라운테일 부문', text: '왕관처럼 갈라진 꼬리', ok: t => t.tail === 'crown', make: same('tail', 'crown') },
     { id: 'dbl', name: '더블테일 부문', text: '두 갈래로 나뉜 꼬리', ok: t => t.dbl === '2', make: same('dbl', '2') },
     { id: 'giant', name: '자이언트 부문', text: '하프자이언트와 자이언트', ok: t => t.size > 0, make: same('size', 'G') },
@@ -29,7 +29,11 @@ const Contest = (() => {
   // 심사마다 놀이가 두 가지이고 쇼가 열릴 때마다 돌아가며 바뀐다. 처음 나가는 쇼는 늘 [0, 0, 0]
   // 색: 천 고르기 / 등불 비추기. 몸가짐: 고리 지나기 / 볼 때 멈추기. 지느러미: 거울 / 사진 찍기
   const KINDS = [[0, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 0]], KIND = [['천', '등불'], ['고리', '멈추기'], ['거울', '사진']];
-  function kinds(day) { if (!data().n) return KINDS[0]; day += next(day); return KINDS[(Math.floor((day - 1) / 14) * 2 + DAYS.indexOf(inSeason(day))) % 4]; }
+  const nth = day => { day += next(day); return Math.floor((day - 1) / 14) * 2 + DAYS.indexOf(inSeason(day)); };   // 몇 번째 쇼인가(0부터)
+  const kinds = day => data().n ? KINDS[nth(day) % 4] : KINDS[0];
+  // 심사위원 [색, 몸가짐, 지느러미]. 동네 쇼는 마을 사람들이고, 단계가 오를수록 다른 고장에서 온 사람들이 앉는다. 쇼마다 자리가 조금 바뀐다
+  const BENCH = [[['doctor', 'granny', 'boat']], [['tea', 'granny', 'photo'], ['doctor', 'diver', 'photo'], ['tea', 'diver', 'boat']], [['curator', 'master', 'smith'], ['tea', 'master', 'smith'], ['curator', 'diver', 'photo']], [['elder', 'scholar', 'genius']]];
+  const bench = (stage, day) => { const L = BENCH[stage]; return L[nth(day) % L.length]; };
   // 오늘 잘 돌본 만큼 쇼에서 힘이 난다: 먹이, 물갈이, 같이 놀기. 안 해도 깎이지 않는다
   const ready = f => [S().fedClean[0], S().fedClean[1], f.loveDay && f.loveDay[0] === S().day && f.loveDay[1] > 0].map(x => !!x), pep = f => ready(f).filter(Boolean).length;
   const sick = f => typeof Health !== 'undefined' && !!Health.sick(f);
@@ -42,10 +46,11 @@ const Contest = (() => {
   const swim = got => got >= 7 ? 0 : got === 6 ? 3 : got === 5 ? 5 : got >= 3 ? 9 : 17;     // 빛 고리 일곱 개 가운데 지난 수
   const flare = v => v >= .9 ? 0 : v >= .76 ? 3 : v >= .6 ? 5 : v >= .25 ? 9 : 17;        // 심사위원이 볼 때 지느러미를 편 정도의 평균
   const light = v => v >= .9 ? 0 : v >= .78 ? 3 : v >= .62 ? 5 : v >= .35 ? 9 : 17;       // 등불 속에 베타가 있던 시간
+  const TRICK = 2;                                                                         // 쇼 첫머리의 재주. 별 하나에 2점씩 더해진다. 모르면 0점이고 깎이지는 않는다
   const pts = m => 20 - m;                                                                 // 화면에 보이는 점수. 심사마다 20점이 가득이라 클수록 좋다
-  const total = m => pts(m.color) + pts(m.swim) + pts(m.flare) - m.care;
+  const total = m => pts(m.color) + pts(m.swim) + pts(m.flare) - m.care + (m.trick || 0);
   const care = f => Core.dull(f) > 0 ? 3 : 0;                                              // 돌보기를 며칠 쉬어 색이 흐려졌으면
-  const sum = m => m.color + m.swim + m.flare + m.care;
+  const sum = m => m.color + m.swim + m.flare + m.care - (m.trick || 0);
   // 성격마다 거울 앞에서 다르다: 펴지는 빠르기, 지치는 빠르기, 기운이 돌아오는 빠르기. 더 좋은 성격은 없다(시험으로 잰다)
   const MIRROR = { calm: [3, .32, .28, '천천히 펴지만 오래 버텨요. 조금 일찍 비춰 주세요'], curious: [3.8, .37, .35, '거울 속 친구가 궁금해요. 비추면 바로 관심을 보여요'], shy: [3.4, .38, .43, '금방 지치지만 금방 기운을 차려요. 짧게 나눠 비춰 주세요'], brave: [5, .42, .38, '번쩍 펴지만 빨리 지쳐요. 딱 맞춰 비춰 주세요'], glut: [3.4, .35, .32, '간식 생각을 하다가 펴요. 느긋하게 비춰 주세요'] };
   const mirror = f => { const m = MIRROR[f.temper] || MIRROR.glut; return { up: m[0], tire: m[1] * (1 - .16 * trust(f)) * (1 - .03 * pep(f)), rest: m[2], tip: m[3] }; };   // 친할수록 더 버틴다(하트 다섯이면 16%)
@@ -65,7 +70,7 @@ const Contest = (() => {
   function betta(who, d, day) { const r = seeded(`${who}/${d.id}/${yearOf(day)}`), f = Genes.random(r); d.make(f.g, f, r); return Object.assign(f, { name: Core.NAMES[Math.floor(r() * Core.NAMES.length)], temper: 'calm', love: 0, cared: day, x: { wild: [0, 0], nov: [0, 0] }, poss: {} }); }
   function rivals(d, lv, r = Math.random) {
     const day = S().day, who = d.id === 'grand' ? league(day).filter(x => x.who !== 'me').slice(0, 3).map(x => x.who) : shuffle(WHO, r).slice(0, 3), o = ODDS[lv], used = new Set(S().fish.map(f => f.name));
-    return who.map(w => { const f = betta(w, d, day); if (used.has(f.name)) f.name = Core.NAMES.find(n => !used.has(n)) || '물결'; used.add(f.name); return { who: w, f, marks: { color: roll(o.color, r), swim: roll(o.swim, r), flare: roll(o.flare, r), care: r() < o.care ? 3 : 0 } }; });
+    return who.map(w => { const f = betta(w, d, day); if (used.has(f.name)) f.name = Core.NAMES.find(n => !used.has(n)) || '물결'; used.add(f.name); return { who: w, f, marks: { color: roll(o.color, r), swim: roll(o.swim, r), flare: roll(o.flare, r), care: r() < o.care ? 3 : 0, trick: TRICK * (r() < [0, .3, .7][lv] ? 1 : 0) } }; });   // 큰 쇼일수록 상대도 재주를 보여 준다
   }
   // ---------- 올해 순위 ----------
   // 쇼마다 1등 5점, 2등 3점, 3등 2점, 4등 1점. 내가 만나지 않은 이웃은 다른 부문에서 점수를 받는다. 내가 쉰 날도 이웃들은 나간다
@@ -88,6 +93,6 @@ const Contest = (() => {
     out.coin = pay[rank]; s.coin += out.coin; s.vital += 2; s.today.show = 1; Core.save(); return out;
   }
   const ribbons = f => data().log.filter(x => x.id === f.id), crowned = f => (data().crown || []).filter(x => x.id === f.id);
-  return { GRAND, KIND, WHO, kinds, last, yearOf, proud, ready, pep, light, pts, total, betta, league, prize, crowned, DIVS, COIN, RIBBON, LEVEL, MIRROR, ODDS, div, data, isDay, next, today, can, close, needs, hearts, trust, sick, level, swim, flare, care, sum, mirror, hold, LOOK, rivals, table, finish, ribbons };
+  return { TRICK, GRAND, KIND, WHO, BENCH, bench, nth, kinds, last, yearOf, proud, ready, pep, light, pts, total, betta, league, prize, crowned, DIVS, COIN, RIBBON, LEVEL, MIRROR, ODDS, div, data, isDay, next, today, can, close, needs, hearts, trust, sick, level, swim, flare, care, sum, mirror, hold, LOOK, rivals, table, finish, ribbons };
 })();
 if (typeof module !== 'undefined') module.exports = Contest;

@@ -19,6 +19,10 @@ const Scenic = (() => {
 
   // ---------- 공통 화면 ----------
   let live = null;
+  // 별마다 받는 것. 하는 동안 보이는 것과 끝나고 받는 것이 모두 여기서 나온다
+  function loot(id, star) { const o = LIST[id], r = rec(id), got = {}; for (let i = 0; star && i <= star; i++) { const it = o.items[i % o.items.length]; got[it] = (got[it] || 0) + 1; } return { got, coin: star * 3, wild: star === 3, gift: star > 0 && !r.gift && r.sum + star >= EACH ? DECOR.find(x => x.id === o.gift) : null }; }
+  // 하는 동안의 별: 잘한 만큼(play.star)이되, 놀이가 나아가야 하나씩 오른다. 그만두면 이때의 별만큼 받는다
+  const GO = [0, .4, .75], reach = p => p >= GO[2] ? 3 : p >= GO[1] ? 2 : 1;
   function start(T, done) {
     const o = LIST[T.land], lv = Math.min(8, rec(T.land).n), sc = World.backdrop(o.art), d = px() ? 1 : Math.min(Games.slow ? 1.25 : 2, devicePixelRatio || 1), W = sc.W, H = sc.H, k = Math.min(W / 390, H / 620);
     const layer = more => el('canvas', { width: W * d, height: H * d, style: `width:${W}px;height:${H}px;left:0;top:0;${more}` }), low = layer(`filter:${World.dark()}`), top = layer('pointer-events:none'), me = World.heroBox(92 * k), pad = el('div', { style: 'position:absolute;inset:0;touch-action:none' }), g = low.getContext('2d'), q = top.getContext('2d');
@@ -27,18 +31,20 @@ const Scenic = (() => {
     // C: 놀이마다 받는 도구. man은 주인공의 자리(x, y는 발밑, z는 크기)
     const C = { T, lv, sc, W, H, k, t: 0, man: { x: W / 2, y: H * .9, z: 1, speed: 0, face: 1 }, hero: me.hero,
       spark: (x, y, c, n = 9) => { for (let i = 0; i < n; i++) bits.push({ x, y, vx: (R() - .5) * 190, vy: -40 - R() * 150, c, t: .7 }); }, say: (s, x, y, c = '#fff', z = 1) => { pops.push({ s, x, y, c, z, t: 1.1 }); if (pops.length > 12) pops.shift(); },
-      set: (v, left) => hud.set(v, left), end: (star, wait = .7) => { if (!my.over) { my.over = 1; my.star = star; my.wait = wait; } }, item: (c, id, x, y, s) => { c.save(); c.translate(x, y); Scenes.item(c, id, s, { style: View.style }); c.restore(); },
+      set: (v, left) => { hud.set(v, left); if (left != null) C.go = 1 - left; }, go: 0, end: (star, wait = .7) => { if (!my.over) { my.over = 1; my.star = star; my.wait = wait; } }, item: (c, id, x, y, s) => { c.save(); c.translate(x, y); Scenes.item(c, id, s, { style: View.style }); c.restore(); },
       pic: (c, id, x, y, s, m) => { c.save(); c.translate(x, y); if (m && m.flip) c.scale(-1, 1); const ok = Pics.draw(c, id, s, m || {}); c.restore(); return ok; },
       fish: (c, x, y, w, face = 1, a = 1) => { if (T.f) { c.save(); c.globalAlpha *= a; Play.wave(c, C.im = C.im || View.snap(T.f, 132, 99, { flare: .5 }), x, y, w, face, C.t); c.restore(); } } };
-    const play = o.make(C), quit = () => { if (my.over) return; my.over = 1; my.skip = !(play.score && play.score()); my.star = play.star ? play.star() : 1; my.wait = 0; };
-    hud = Play.hud(quit); if (play.bare) $('#ui .pbar').style.visibility = 'hidden'; hud.set(0, 1); Play.tip('sc' + T.land, o.tip); { const say = $('#ui .psay'); if (say) { say.style.top = o.low ? 'auto' : 'calc(76px + env(safe-area-inset-top))'; if (o.low) say.style.bottom = 'calc(8px + env(safe-area-inset-bottom))'; tipOff = say; } }
+    const play = o.make(C), go = () => play.go ? play.go() : C.go, now = () => play.score && play.score() ? Math.min(play.star(), reach(go())) : 0, quit = () => { if (my.over) return; my.star = now(); my.over = 1; my.skip = !my.star; my.wait = 0; };
+    const small = {}, art = it => small[it] = small[it] || (it === 'gift' ? World.pic(o.gift, 40) : World.pic(it, 40, 'item')), what = n => { const z = loot(T.land, n); return [...(z.gift ? [[art('gift'), '']] : []), ...(z.wild ? [['net', '']] : []), ...Object.entries(z.got).map(([it, c]) => [art(it), c]), ...(z.coin ? [['coin', z.coin]] : [])]; };
+    let shown = ''; function gain() { const n = my.over ? my.star : now(), q = play.star(), next = n < 3 && !my.over && (n < q || play.rise) ? n + 1 : 0, was = GO[Math.max(0, n - 1)], part = !next ? 0 : play.part ? play.part(next) : n ? (go() - was) / (GO[n] - was) : 0, key = n + '|' + next + '|' + Math.round(part * 40); if (key === shown) return; shown = key; const w = next ? what(next) : null, a = loot(T.land, n).got, more = w && (w.find(x => x[1] === '' && !(n && what(n).some(y => y[0] === x[0]))) || ['coin', 3]); hud.gain.now(what(n), next ? { next: more, left: '별 ' + next, part } : {}); hud.gain.el.classList.toggle('stuck', !next && n < 3); }
+    hud = Play.hud(quit, null, null, { gain: { own: 1, steps: [] } }); hud.gain.most = 6; hud.gain.el.classList.add('wide'); if (play.bare) $('#ui .pmid .pbar').style.visibility = 'hidden'; hud.set(0, 1); Play.tip('sc' + T.land, o.tip); { const say = $('#ui .psay'); if (say) { say.style.top = o.low ? 'auto' : 'calc(122px + env(safe-area-inset-top))'; if (o.low) say.style.bottom = 'calc(8px + env(safe-area-inset-bottom))'; tipOff = say; } }
     const at = e => { const b = pad.getBoundingClientRect(); return [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height]; }; let on = false;
     pad.addEventListener('pointerdown', e => { if (my.over || live !== my) return; on = true; try { pad.setPointerCapture(e.pointerId); } catch (_) {} play.down && play.down(...at(e)); });
     pad.addEventListener('pointermove', e => { if (on && !my.over) play.move && play.move(...at(e)); }); for (const n of ['pointerup', 'pointercancel']) pad.addEventListener(n, () => { if (on) { on = false; play.up && play.up(); } });
     my.C = C; my.play = play; Sound.land(T.land);
     Games.run(low, dt => {
       if (live !== my) return; const stop = sheets.length > 0; if (stop) dt = 0; C.t += dt;
-      if (!my.over) play.tick(dt); else if (!stop && (my.wait -= dt) <= 0) return finish(); else play.after && play.after(dt);
+      if (!my.over) play.tick(dt); else if (!stop && (my.wait -= dt) <= 0) return finish(); else play.after && play.after(dt); gain();
       g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = !px(); play.draw(g, dt);
       const m = C.man, e = m.z || 1; if (m.hide) me.c.style.visibility = 'hidden'; else { me.c.style.visibility = ''; me.c.style.transformOrigin = '50% 100%'; if (me.draw(dt, m.x, m.y, { speed: m.speed, face: m.face })) me.c.style.transform += ` rotate(${(m.turn || 0).toFixed(2)}rad) scale(${e.toFixed(3)})`; else World.put(q, 'hero', m.x, m.y, 92 * k * e, 0, m.face); }
       q.setTransform(d, 0, 0, d, 0, 0); q.clearRect(0, 0, W, H); q.imageSmoothingEnabled = !px(); play.over && play.over(q, dt);
@@ -46,9 +52,9 @@ const Scenic = (() => {
       q.textAlign = 'center'; q.lineJoin = 'round'; for (const p of pops) { p.t -= dt; p.y -= dt * 36 * k; q.globalAlpha = clamp(p.t * 2.5, 0, 1); q.font = `700 ${22 * k * p.z}px sans-serif`; q.lineWidth = 5; q.strokeStyle = 'rgba(28,44,52,.85)'; q.strokeText(p.s, p.x, p.y); q.fillStyle = p.c; q.fillText(p.s, p.x, p.y); } for (let i = pops.length; i--;) if (pops[i].t <= 0) pops.splice(i, 1); q.globalAlpha = 1;
     });
     function finish() {
-      live = null; if (tipOff) tipOff.remove(); T.feat = 1; if (my.skip) return done(); const id = T.land, r = rec(id), star = clamp(my.star || 1, 1, 3), was = r.sum, first = !r.n; r.n++; r.star = Math.max(r.star, star); r.sum += star;
-      const got = {}; for (let i = 0; i <= star; i++) { const it = o.items[i % o.items.length]; got[it] = (got[it] || 0) + 1; T.got[it] = (T.got[it] || 0) + 1; } const coin = star * 3; S().coin += coin; if (star === 3) T.sure = 1; if (T.f) Core.love(T.f, 1);
-      const D = DECOR.find(x => x.id === o.gift), gift = !r.gift && r.sum >= EACH; if (gift) { r.gift = S().day; S().decor[D.id] = (S().decor[D.id] || 0) + 1; } Core.save(); Sound.win(star); if (gift) Sound.big();
+      live = null; if (tipOff) tipOff.remove(); T.feat = 1; if (my.skip) return done(); const id = T.land, r = rec(id), star = clamp(my.star || 1, 1, 3), { got, coin, wild, gift: D0 } = loot(id, star); r.n++; r.star = Math.max(r.star, star); r.sum += star;
+      S().coin += coin; for (const it in got) T.got[it] = (T.got[it] || 0) + got[it]; if (wild) T.sure = 1; if (T.f) Core.love(T.f, 1);
+      const D = DECOR.find(x => x.id === o.gift), gift = !!D0; if (gift) { r.gift = S().day; S().decor[D.id] = (S().decor[D.id] || 0) + 1; } Core.save(); Sound.win(star); if (gift) Sound.big();
       const n = Math.min(EACH, r.sum), p = sheet(o.name, [el('p', { class: 'pstars', 'aria-label': `별 ${star}개` }, [0, 1, 2].map(i => el('i', { class: i < star ? 'on' : '', style: `animation-delay:${.1 + i * .16}s` }, i < star ? '★' : '☆'))),
         el('div', { class: 'tiles' }, [...Object.entries(got).map(([it, c]) => [World.pic(it, 54, 'item'), Trip.itemName(it), '+' + c]), ['coin', null, '+' + coin]].map((x, i) => Easy.loot(x[0], x[1], x[2], i))),
         star === 3 ? el('p', { class: 'row', style: 'justify-content:center' }, pict('net'), el('b', {}, '이곳을 닮은 야생 베타가 기다려요')) : null,
@@ -102,7 +108,7 @@ const Scenic = (() => {
       if (R() < .7) { const o = x < W / 2 ? x + (112 + R() * 50) * k : x - (112 + R() * 50) * k; if (o > 44 * k && o < W - 44 * k) { L.push({ r, x: o, y: r * GAP + (R() - .5) * 26 * k, z: .7, weak: 1, dew: !good, p: R() * 6, sway: 0 }); if (!good) all++; } } }
     const end = (N + 1) * GAP, Y = y => H * .79 - y + cam, X = p => p.x + Math.sin(C.t * .9 + p.p) * p.sway, star = () => !falls && n >= all * .6 ? 3 : falls <= 2 ? 2 : 1; man.z = .8;
     const from = () => on ? [X(on), on.y] : last ? [X(last), last.y] : [W / 2, -56 * k];
-    return { star, score: () => n, bare: 0, L, get on() { return on; }, get falls() { return falls; }, to: p => [X(p), Y(p.y)],
+    return { star, go: () => C.t && C.far || 0, score: () => n, bare: 0, L, get on() { return on; }, get falls() { return falls; }, to: p => [X(p), Y(p.y)],
       down(x, y) {
         if (jump || wet > 0) return; const [ax, ay] = from(), row = on ? on.r : 0, wy = H * .79 + cam - y; if (row === N && wy > end - 90 * k) { jump = { a: [ax, ay], b: [W / 2, end + 14 * k], t: 0, out: 1 }; Sound.dash(); return; }
         const c = L.filter(p => p !== on && p.r > row - 1 && p.r <= row + 1 && !p.gone).map(p => [Math.hypot(X(p) - x, p.y - wy), p]).sort((a, b) => a[0] - b[0])[0]; if (!c || c[0] > 78 * k) return; const p = c[1]; jump = { a: [ax, ay], p, t: 0 }; man.face = X(p) < ax ? -1 : 1; Sound.dash();
@@ -112,7 +118,7 @@ const Scenic = (() => {
         else if (on) { sink += dt / (hold * (on.weak ? .6 : 1)); on.down = sink; if (sink >= 1) { falls++; wet = .75; man.hide = 1; Sound.plop(); Sound.buzz(40); C.spark(X(on), Y(on.y), '#dff6fb', 24); C.say('풍덩!', X(on), Y(on.y) - 30 * k, '#c9efff'); on.down = 0; } }
         for (const p of L) if (p !== on && p.down) p.down = Math.max(0, p.down - dt * 2);
         let fx, fy, up = 0; if (jump) { const b = jump.b || [X(jump.p), jump.p.y], u = Math.min(1, jump.t); fx = jump.a[0] + (b[0] - jump.a[0]) * u; fy = jump.a[1] + (b[1] - jump.a[1]) * u; up = Math.sin(u * Math.PI) * 46 * k; man.speed = 0; } else [fx, fy] = from();
-        cam += (Math.max(0, Math.min(end - H * .5, fy - GAP * .4)) - cam) * Math.min(1, dt * 5); man.x = fx; man.y = Y(fy) - up + (on && !jump ? clamp(sink, 0, 1) ** 2 * 12 * k : 0) + 4 * k; ghost[0] += (fx - ghost[0]) * Math.min(1, dt * 2.2); ghost[1] += (fy - 46 * k - ghost[1]) * Math.min(1, dt * 2.2); C.set(n, clamp(fy / end, 0, 1));
+        cam += (Math.max(0, Math.min(end - H * .5, fy - GAP * .4)) - cam) * Math.min(1, dt * 5); man.x = fx; man.y = Y(fy) - up + (on && !jump ? clamp(sink, 0, 1) ** 2 * 12 * k : 0) + 4 * k; ghost[0] += (fx - ghost[0]) * Math.min(1, dt * 2.2); ghost[1] += (fy - 46 * k - ghost[1]) * Math.min(1, dt * 2.2); C.set(n, clamp(fy / end, 0, 1)); C.far = clamp(fy / end, 0, 1);
       },
       draw(g) {
         const t = C.t; water(g, C, px() ? '#a5d6cf' : '#bfe0d6', px() ? '#6fb5b0' : '#8cc4b8', cam);
@@ -128,7 +134,7 @@ const Scenic = (() => {
   function nuts(C) {
     const { W, H, k, lv, man } = C, TIME = 25, L = [], foot = H * .93; let t = 0, want = W / 2, next = .6, n = 0, good = 0, seen = 0, ouch = 0, sq = { x: W * .3, to: W * .7, face: 1, toss: 0 }, run = 0; man.y = foot; man.x = W / 2;
     const KIND = [['nut', 1, 1], ['almond', 1, .55], ['nut', 1, 1], ['berry', 2, .9], ['maple', 1, .5]], star = () => { const r = good / Math.max(1, seen); return r >= .78 ? 3 : r >= .48 ? 2 : 1; };
-    return { star, score: () => n, L, down: x => want = x, move: x => want = x,
+    return { star, rise: 1, score: () => n, L, down: x => want = x, move: x => want = x,
       tick(dt) {
         t += dt; ouch = Math.max(0, ouch - dt); sq.toss = Math.max(0, sq.toss - dt * 3); const v = (190 + lv * 14) * k * dt; sq.face = Math.sign(sq.to - sq.x) || 1; if (Math.abs(sq.to - sq.x) < v) sq.to = W * (.1 + R() * .8); else sq.x += sq.face * v;
         if ((next -= dt) <= 0 && t < TIME - 1.6) { const bad = t > 3 && R() < .2 + lv * .025, c = bad ? ['burr', 0, 1.1] : R() < .06 ? ['relic', 4, .9] : pick(KIND); L.push({ id: c[0], v: c[1], x: sq.x, y: H * .2, vy: (70 + R() * 40) * k, vx: (R() - .5) * 120 * k, w: c[2], a: 0, p: R() * 6 }); sq.toss = 1; next = Math.max(.34, .82 - lv * .035 - t * .013); if (!bad) seen++; if (R() < .15) Sound.chit(); }
@@ -152,7 +158,7 @@ const Scenic = (() => {
     const { W, H, k, lv, man } = C, TIME = 32, shore = H * .87, sea = H * .3, span = shore - sea - 26 * k, warn = Math.max(.62, 1.1 - lv * .06); let t = 0, d = 0, held = false, bag = [], bank = 0, wave = { m: 'low', t: 3.4 + R() * 1.4, y: 0, reach: 0 }, back = 0, L = [], lost = 0, fast = 0;
     const X = u => W / 2 + Math.sin(u * 7) * 74 * k, Y = u => shore - u * span, KIND = [['shell', 1], ['shell', 1], ['stone', 2], ['marble', 3], ['relic', 5]], star = () => bank >= 38 ? 3 : bank >= 20 ? 2 : 1;
     const lay = () => { L = KIND.map(([id, v], i) => ({ id, v, u: .24 + i * .178 + (R() - .5) * .04, p: R() * 6 })); }; lay(); const crabs = [0, 1, 2].map(i => ({ x: W * (.1 + i * .37), y: shore - span * (.2 + i * .25), s: i % 2 ? 1 : -1 }));
-    return { star, score: () => bank, get d() { return d; }, get wave() { return wave; }, down: () => { held = true; fast = 1; }, up: () => { held = false; },
+    return { star, go: () => 1, rise: 1, part: n => n === 3 ? (bank - 20) / 18 : n === 2 ? bank / 20 : 0, score: () => bank, get d() { return d; }, get wave() { return wave; }, down: () => { held = true; fast = 1; }, up: () => { held = false; },
       tick(dt) {
         t += dt; if (back > 0) { back -= dt; d = Math.max(0, d - dt * 1.7); man.turn = Math.sin(C.t * 20) * .3; if (back <= 0) man.turn = 0; }
         else { const u = held ? .36 : -.66, was = d; d = clamp(d + u * dt, 0, 1); man.speed = d !== was ? 2 : 0; const s = X(d) - X(was); if (Math.abs(s) > .05) man.face = Math.sign(s); for (const o of [...L]) if (Math.abs(o.u - d) < .035) { L.splice(L.indexOf(o), 1); bag.push(o); Sound.pop(); Sound.buzz(10); C.say('+' + o.v, X(d) + 26 * k, Y(d) - 60 * k, '#fff'); }
@@ -175,7 +181,7 @@ const Scenic = (() => {
   function choir(C) {
     const { W, H, k, lv, man } = C, F = [[.27, .5, 'l2', 0], [.73, .5, 'l4', 2], [.27, .7, 'l7', 4], [.73, .7, 'l8', 5]].map(([x, y, pad, note]) => ({ x: W * x, y: H * y, pad, note, j: 0 })), ROUNDS = 4, first = Math.min(4, 2 + (lv / 3 | 0)), beat = Math.max(.3, .56 - lv * .03); let seq = [], m = 'wait', i = 0, t = .9, round = 0, miss = 0, fog = 1, cheer = 0; man.x = W * .5; man.y = H * .97; man.z = .9;
     const add = () => { let a; do a = R() * 4 | 0; while (seq.length > 1 && seq.at(-1) === a && seq.at(-2) === a); seq.push(a); }; for (let n = 0; n < first; n++) add(); const sing = a => { const f = F[a]; f.j = 1; Sound.glow(f.note); Sound.croak(); C.say('♪', f.x + 34 * k, f.y - 66 * k, '#fff2a8', 1.3); }, star = () => miss === 0 ? 3 : miss === 1 ? 2 : 1;
-    return { star, bare: 1, score: () => round, get seq() { return seq; }, get mode() { return m; },
+    return { star, bare: 1, go: () => round / ROUNDS, score: () => round, get seq() { return seq; }, get mode() { return m; },
       down(x, y) {
         if (m !== 'you') return; const a = F.map((f, n) => [Math.hypot(f.x - x, f.y - 26 * k - y), n]).sort((a, b) => a[0] - b[0])[0]; if (a[0] > 82 * k) return; const n = a[1]; sing(n); Sound.buzz(12);
         if (n !== seq[i]) { miss++; Sound.no(); Sound.buzz(50); F[n].bad = .6; C.say(miss > 2 ? '다음에 또!' : '다시 들어요', W / 2, H * .36, '#ffc0ae', 1.1); if (miss > 2) return C.end(1); m = 'wait'; t = 1.1; i = 0; return; }
@@ -222,7 +228,7 @@ const Scenic = (() => {
   function pipes(C) {
     const { W, H, k, lv, man } = C, cols = lv < 2 ? 3 : lv < 6 ? 4 : 5, rows = lv < 1 ? 4 : lv < 4 ? 5 : 6, z = Math.min((W - 40 * k) / cols, (H * .56) / rows, 84 * k), G = board(cols, rows), { B, s, e } = G, x0 = (W - z * cols) / 2, y0 = H * .5 - z * rows / 2 - 6 * k, ang = B.map(() => 0); let wet = flow(B, cols, rows, s), taps = 0, won = 0, way = null; const star = () => { const x = taps - G.need; return x <= Math.max(4, G.need * .4) ? 3 : x <= G.need * 1.2 ? 2 : 1; }; man.x = W * .16; man.y = H * .97; man.z = .9;
     const spot = c => [x0 + (c % cols + .5) * z, y0 + ((c / cols | 0) + .5) * z];
-    return { star, bare: 1, score: () => taps, G, spot, cols, rows, turn,
+    return { star, bare: 1, go: () => won ? 1 : Math.min(.74, wet.size / G.path.length * .8), score: () => taps, G, spot, cols, rows, turn,
       down(x, y) { if (won) return; const a = Math.floor((x - x0) / z), b = Math.floor((y - y0) / z); if (a < 0 || b < 0 || a >= cols || b >= rows) return; const c = b * cols + a, was = wet.size; B[c] = turn(B[c]); ang[c] = -1; taps++; C.set(taps); Sound.dig(); Sound.buzz(8); wet = flow(B, cols, rows, s); if (wet.size > was) Sound.glow(Math.min(9, wet.size - 1)); const end = (rows - 1) * cols + e; if (wet.has(end) && B[end] & 4) { won = .01; way = []; let n = end; while (n !== s) { way.unshift(n); const d = wet.get(n), X = n % cols, Y = n / cols | 0; n = DIR.map(([dx, dy, p, q]) => [Y * cols + dy * cols + X + dx, p, q, X + dx, Y + dy]).find(([m, p, q, u, v]) => u >= 0 && v >= 0 && u < cols && v < rows && B[n] & p && B[m] & q && wet.get(m) === d - 1)[0]; } way.unshift(s); Sound.big(); C.hero.act('joy'); C.end(star(), 1.9); } },
       tick(dt) { for (let i = 0; i < ang.length; i++) ang[i] = Math.min(0, ang[i] + dt * 7); }, after(dt) { this.tick(dt); if (won) won += dt; },
       draw(g) {
@@ -253,7 +259,7 @@ const Scenic = (() => {
       if (i < 0 || i === at) return; if (at < 0) { at = i; trail = [i]; Sound.glow(0); Sound.buzz(8); pulse = 1; return; } const e = edge(at, i); if (e < 0) return; used.push(e); trail.push(i); at = i; Sound.glow(Math.min(9, used.length)); Sound.buzz(10); C.spark(...P(i), '#fff6c8', 6);
       if (used.length === Q[2].length) { done = 1.15; finger = null; Sound.good(); C.say(Q[0] + '자리', W / 2, box.y - 14 * k, '#fff2a8', 1.2); C.set(no + 1); Q[1].forEach((_, i) => C.spark(...P(i), '#fff6c8', 7)); if (no === 2) { C.hero.act('joy'); C.end(star(), 1.9); } } else if (!Q[2].some((e, n) => !used.includes(n) && e.includes(at))) { miss++; bad = .75; Sound.no(); Sound.buzz(40); C.say('길이 막혔어요', W / 2, box.y + box.h + 40 * k, '#ffc0ae'); }
     }
-    return { star, bare: 1, score: () => no + (used.length ? 1 : 0), get Q() { return Q; }, P, get no() { return no; }, get busy() { return done > 0 || bad > 0; },
+    return { star, bare: 1, go: () => (no + used.length / Q[2].length) / 3, score: () => no + (used.length ? 1 : 0), get Q() { return Q; }, P, get no() { return no; }, get busy() { return done > 0 || bad > 0; },
       down(x, y) { if (done || bad) return; const i = near(x, y, 46 * k); if (i < 0) { finger = [x, y]; return; } if (used.length && edge(at, i) < 0 && i !== at) return; if (!used.length) { at = -1; } step(i); finger = [x, y]; }, move(x, y) { if (done || bad) return; finger = [x, y]; if (at >= 0) step(near(x, y, 27 * k)); }, up() { finger = null; if (!used.length) at = -1; },
       tick(dt) { pulse = Math.max(0, pulse - dt * 2); if (bad && (bad -= dt) <= 0) { bad = 0; used = []; trail = []; at = -1; } if (done && (done -= dt) <= 0) { done = 0; no++; Q = SKY[set[no]]; used = []; trail = []; at = -1; } }, after() {},
       draw(g) {

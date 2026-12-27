@@ -36,7 +36,7 @@ const Tower = (() => {
     const TINT = [['rgba(196,230,234,.8)', 'rgba(130,190,200,.9)'], ['rgba(206,234,220,.8)', 'rgba(142,196,172,.9)'], ['rgba(208,222,244,.8)', 'rgba(146,172,214,.9)']], P2 = ['#8fcbd6', '#93cdb4', '#9db8e0'], tint = i => px() ? [P2[i], P2[i]] : TINT[i];
     const drops = el('div', { class: 'tdrops', 'aria-label': '남은 물방울' }), show = () => drops.replaceChildren(...Array.from({ length: LIVES }, (_, i) => el('i', { class: i < lives ? 'on' : '' })));
     const stop = () => { if (done) return; if (!L.length) { done = true; clean(); Home.enter(); return; } finish(); }, clean = () => { stage.on = {}; stage.hideMe = 0; stage.goal = null; };
-    const hud = Play.hud(stop, drops, old || undefined, { marks: STAR, fill: 1 }); show(); Play.tip('tower', '딱 맞는 자리에서 톡 눌러 쌓아요', 'tap');
+    const hud = Play.hud(stop, drops, old || undefined, { marks: STAR, fill: 1, gain: { k: 'tower', at: [1, ...STAR], unit: '층' } }); show(); Play.tip('tower', '딱 맞는 자리에서 톡 눌러 쌓아요', 'tap');
     const n = () => L.length, high = () => L.length ? L[L.length - 1].top : 0, ground = H - 58 * k;
     // 탑의 흔들림: 높이 올라갈수록, 삐뚤게 쌓을수록 크다
     const lean = () => L.length ? Math.abs(L[L.length - 1].x) : 0, amp = () => clamp((n() - 7) * 1.5, 0, 30) * k + Math.min(12 * k, lean() * .12), bend = h => high() ? amp() * Math.sin(stage.t * (1.05 + Math.min(.5, n() * .008))) * Math.min(1, h / Math.max(high(), 1)) ** 1.6 : 0;

@@ -166,7 +166,7 @@ const QUESTS = [
   { id: 'q08', who: 'sis', ask: '진열장을 꾸밀 조개 세 개를 모아 줄래?', need: { item: 'shell', n: 3 }, coin: 50, thanks: '예쁘다. 값은 넉넉히 쳤어.' },
   { id: 'q09', who: 'sis', ask: '창가에 달 조개 풍경을 만들 거야. 조개 네 개만 모아 줄래?', need: { item: 'shell', n: 4 }, coin: 70, thanks: '들어 봐, 소리 정말 맑지?' },
   { id: 'q10', who: 'doctor', ask: '눈 전체가 까만 단추눈 베타를 관찰하고 싶네! 잠깐 보여 주겠나?', need: { fish: { iris: 'button' } }, coin: 70, thanks: '훌륭해! 홍채까지 까만 눈이라니, 꼭 적어 둬야지!' },
-  { id: 'q11', who: 'doctor', ask: '가슴지느러미가 큰 덤보를 관찰하고 싶네. 잠깐이면 되네.', need: { fish: { ear: 'd' } }, coin: 70, thanks: '이 지느러미 좀 보게! 정말 고맙네.' },
+  { id: 'q11', who: 'doctor', ask: '빅이어나 덤보처럼 가슴지느러미가 큰 아이를 관찰하고 싶네. 잠깐이면 되네.', need: { fish: { ear: 'd' } }, coin: 70, thanks: '이 지느러미 좀 보게! 정말 고맙네.' },
   { id: 'q12', who: 'doctor', ask: '몸이 비치는 베타를 보여 주겠나? 뼈 모양을 그려 두고 싶네.', need: { fish: { body: 'glass' } }, coin: 90, thanks: '등뼈가 보이는군! 그림은 다 그렸네. 고맙네.' },
   { id: 'q13', who: 'boat', ask: '노를 묶을 볏짚 두 단이 필요하다.', need: { item: 'straw', n: 2 }, coin: 30, thanks: '고맙다. 단단히 묶였다.' },
   { id: 'q14', who: 'boat', ask: '배를 고칠 유목 조각 세 개를 구해다오.', need: { item: 'wood', n: 3 }, coin: 55, thanks: '이제 물이 안 샌다. 원래도 안 샜지만.' },

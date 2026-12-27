@@ -36,7 +36,7 @@ const Stream = (() => {
       if (x > -z / 2 && x < w + z / 2) { g.save(); g.globalAlpha = c.dark ? .5 : .38; g.drawImage(shade, x - z / 2, y - z * .373, z, z * .747); g.restore(); }
       const now = d > p[0] ? 1 : -1; if (t > 2 && ahead && now !== ahead) { if (now > 0) { Sound.good(); shine = 1; stage.splash(m.x, m.y, 12, 'rgba(255,223,122,.9)'); } } if (t > 1) ahead = now;
     }
-    const hud = Play.hud(quit, null, old && old.best + '초', { marks: [Math.ceil(all * .6), Math.ceil(all * .9)] }); Play.tip('stream', '위아래로 끌어 고리를 지나고 돌을 피해요', 'updown');
+    const hud = Play.hud(quit, null, old && old.best + '초', { marks: [Math.ceil(all * .6), Math.ceil(all * .9)], gain: { k: 'stream', at: [0, Math.ceil(all * .6), Math.ceil(all * .9)], unit: '고리', end: 1 } }); Play.tip('stream', '위아래로 끌어 고리를 지나고 돌을 피해요', 'updown');
     stage.on = { idle: false, down: (x, y) => { finger = y; return true; }, drag: (x, y) => { finger = y; }, tap: () => true, next: () => { const o = L.find(o => o.k === 'ring' && !o.got && !o.miss); return o ? Y(o) : stage.h * .45; },
       tick: dt => {
         if (over) return; const m = stage.me; m.face = 1; stage.goal = [stage.w * .3 + Idle.snout(stage), finger == null ? stage.h * .45 : finger]; m.pace = 1 + v / 260;
@@ -69,7 +69,7 @@ const Stream = (() => {
     // 결승선을 지나 조금 더 미끄러져 간 뒤 결과가 나온다
     function finish() { if (over) return; over = true; const good = old && +t.toFixed(1) < old.best; Juice.party(); Sound.buzz(40); log.push(Math.round(d), Math.round(stage.me.y / stage.h * 1000)); Juice.end(good ? '새 기록!' : '도착!', leave, { time: 1.15, good, go: dt => { v *= Math.exp(-1.3 * dt); d += v * dt; stage.goal = [stage.w * .3 + Idle.snout(stage), stage.h * .45]; } }); }
     function leave() {
-      gone = true; clean(); const star = rings >= all * .9 ? 3 : rings >= all * .6 ? 2 : 1, fast = +t.toFixed(1), best = !old || fast < old.best, first = !old; rec()[c.id] = { run: best || !ghost ? log : ghost, best: best ? fast : old.best, star: Math.max(star, old ? old.star : 0) }; Core.love(f, 1); Core.save(); Home.enter(); const i = COURSE.indexOf(c), coin = Play.pay('stream', star); Core.save();
+      gone = true; clean(); const star = rings >= all * .9 ? 3 : rings >= all * .6 ? 2 : 1, fast = +t.toFixed(1), best = !old || fast < old.best, first = !old; rec()[c.id] = { run: best || !ghost ? log : ghost, best: best ? fast : old.best, star: Math.max(star, old ? old.star : 0) }; Core.love(f, 1); Core.save(); Home.enter(); const i = COURSE.indexOf(c), coin = Play.pay('stream', star, f); Core.save();
       Play.result({ name: c.name, f, star, big: `${rings} / ${all} · ${fast}초`, best: best && !first, top: rec()[c.id].best + '초', coin, goal: star < 3 ? [rings, [Math.ceil(all * .6), Math.ceil(all * .9)], '개'] : null, line: first && COURSE[i + 1] ? el('p', { style: 'text-align:center' }, `새 물길: ${COURSE[i + 1].name}`) : null, again: () => run(f, c) });
     }
   }

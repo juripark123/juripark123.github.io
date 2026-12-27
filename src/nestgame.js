@@ -11,7 +11,7 @@ const NestGame = (() => {
     const slots = foam.filter(p => p[1] > top + 6).slice(0, ALL);
     const quit = () => { if (over) return; over = true; stage.on = {}; stage.goal = null; Home.enter(); Nursery.open(n); };
     const tell = () => hud.set(safe, left / 26);
-    const hud = Play.hud(quit); Play.hand('drag', '떨어지는 알을 물어 거품집에 올려요');
+    const hud = Play.hud(quit, null, null, { gain: { unit: '개' } }); hud.gain.steps([{ at: GOOD, n: '1칸', ic: 'fry' }]); Play.hand('drag', '떨어지는 알을 물어 거품집에 올려요');
     function egg(g, x, y, r) { g.save(); g.translate(x, y); const art = Pics.draw(g, 'egg', r * 2.5); g.restore(); if (art) return; g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#fbf1d8'; g.fill(); g.lineWidth = px ? 3 : 1.4; g.strokeStyle = px ? '#22303f' : '#78604a'; g.stroke(); g.beginPath(); g.arc(x + r * .2, y + r * .1, r * .35, 0, 7); g.fillStyle = 'rgba(70,52,40,.8)'; g.fill(); }
     stage.on = { idle: false, eggs, tap: () => false,
       tick: dt => {

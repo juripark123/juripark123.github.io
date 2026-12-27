@@ -119,17 +119,26 @@ const Sound = (() => {
     const m = s.tune[k], sing = pass % 3 !== 2;                       // 세 번째마다 가락을 쉬어 덜 질리게 한다
     if (m && (q.mute ? q.auto.has(k) && !pass : sing)) INS[px ? 'chip' : s.lead](q.g, m.f, h(), m.d * s.step, (b ? .19 : .22) * calm);
     if (Math.random() < (s.free || (sing ? 0 : .13))) INS[px ? 'chip' : 'box'](q.g, pick(c.notes) * pick([2, 2, 4]), h(), s.step * 2, rnd(.06, .13) * calm);
+    if (q.kit) {                                                     // 리듬 헤엄의 북: 큰북, 손뼉, 신나는 시간에는 찰랑이
+      const w = s.n === 6, big = w ? !(b % 3) : !(b % 4), clap = w ? b === 3 : b % 4 === 2; if (big && !(s.drum && !w)) osc(q.g, 'sine', b ? 130 : 105, t, .2, b ? .2 : .28, .003, 48); if (clap) hiss(q.g, t, .07, 1500, 2400, .22, 1); if (q.kit > 1) hiss(q.g, t, .035, 6500, 8000, b % 2 ? .1 : .16, 1);
+    }
     if (s.drum && !(b % (s.n === 6 ? 3 : 4))) osc(q.g, 'sine', b ? 150 : 110, t, .22, (b ? .12 : .2) * s.drum, .004, 55);
   }
 
   // 리듬 헤엄: 가락을 한 번만 흘린다. 칠 음은 비워 두고 반주만 미리 적으며, 톡 치면 그 음을 바로 울린다
   // 소리 장치가 없거나 꺼져 있으면 화면의 시간으로 센다
-  function track(kind, gap, o = {}) {                             // o: from, to 마디, rate 빠르기
-    wake(); const S0 = SONGS[kind], s = { ...S0, step: S0.step / (o.rate || 1) }, i0 = (o.from || 0) * s.n, i1 = o.to ? o.to * s.n : s.tune.length, notes = [], auto = new Set(); let last = -9; s.tune.forEach((m, i) => { if (!m || i < i0 || i >= i1) return; const at = (i - i0) * s.step; if (at - last < gap) return auto.add(i); last = at; notes.push({ at, f: m.f, d: m.d }); }); if (o.fill) for (let i = notes.length - 1; i > 0; i--) { const a = notes[i - 1], n = Math.round((notes[i].at - a.at) / s.step), half = n >> 1; if (n * s.step > o.fill) { notes.splice(i, 0, { at: a.at + half * s.step, f: a.f, d: Math.min(2, n - half) }); a.d = Math.min(a.d, half); i += 2; } }
-    want = kind; const live = ac && ac.state === 'running' && musicOn(), LEAD = 1.8; let t = -LEAD, start = 0;   // 첫 방울이 화면 오른쪽 끝에서 입까지 오는 만큼만 기다린다
-    if (live) { apply(); play(kind); start = ac.currentTime + LEAD; Object.assign(song, { s, i: i0, next: start, mute: 1, auto }); }
-    return { notes, step: s.step, len: (i1 - i0) * s.step, now: dt => live ? t = Math.max(t, ac.currentTime - start - (ac.outputLatency || 0)) : t += dt, stop: () => { want = 'tank'; if (song && song.mute) play(null); later(); },
-      hit: n => { if (!ac || ac.state !== 'running' || !sfxOn() && !musicOn()) return; const g = gain(.62, out); INS[pixel() ? 'chip' : s.lead](g, n.f, ac.currentTime + .004, n.d * s.step, .24); setTimeout(() => g.disconnect(), 4000); } };
+  // o: from, to 마디, rate 빠르기, fill 이보다 긴 빈틈을 채움, echo 두 마디씩 짝지어 앞 마디는 저절로 울리고(call) 뒤 마디에서 같은 박자를 친다
+  function track(kind, gap, o = {}) {
+    wake(); const S0 = SONGS[kind], s = { ...S0, step: S0.step / (o.rate || 1) }, i0 = (o.from || 0) * s.n, i1 = o.to ? o.to * s.n : s.tune.length, notes = [], call = [], auto = new Set(); let last = -9;
+    s.tune.forEach((m, i) => { if (!m || i < i0 || i >= i1) return; const at = (i - i0) * s.step, bar = (i - i0) / s.n | 0; if (o.echo && bar % 2) return; if (at - last < gap) return auto.add(i); last = at; const q = { at, f: m.f, d: m.d }; if (!o.echo) return notes.push(q); auto.add(i); call.push(q);
+      const c = s.chords[(i / s.n | 0) + 1]; if (!c || i + s.n >= i1) return; const L = c.notes.map(f => f * 2), f = L.reduce((x, y) => Math.abs(Math.log(y / m.f)) < Math.abs(Math.log(x / m.f)) ? y : x); notes.push({ at: at + s.n * s.step, f, d: m.d }); });
+    if (o.fill && !o.echo) for (let i = notes.length - 1; i > 0; i--) { const a = notes[i - 1], n = Math.round((notes[i].at - a.at) / s.step), half = n >> 1; if (n * s.step > o.fill) { notes.splice(i, 0, { at: a.at + half * s.step, f: a.f, d: Math.min(2, n - half) }); a.d = Math.min(a.d, half); i += 2; } }
+    want = kind; const live = ac && ac.state === 'running' && musicOn(), LEAD = 1.8; let t = -LEAD, start = 0, mine = null;   // 첫 방울이 화면 오른쪽 끝에서 입까지 오는 만큼만 기다린다
+    if (live) { apply(); play(kind); start = ac.currentTime + LEAD; mine = Object.assign(song, { s, i: i0, next: start, mute: 1, auto, kit: 1 }); }
+    const ring = (f, d, v) => { if (!ac || ac.state !== 'running' || !sfxOn() && !musicOn()) return; const g = gain(.62, out); INS[pixel() ? 'chip' : s.lead](g, f, ac.currentTime + .004, d * s.step, v); setTimeout(() => g.disconnect(), 4000); };
+    return { notes, call, step: s.step, beat: s.n === 6 ? 3 : 2, len: (i1 - i0) * s.step, now: dt => live ? t = Math.max(t, ac.currentTime - start - (ac.outputLatency || 0)) : t += dt, stop: () => { want = 'tank'; if (song && song.mute) play(null); later(); },
+      hit: n => ring(n.f, n.d, .24), pluck: (f, v = .15) => ring(f, 1, v), kit: n => { if (mine) mine.kit = n; },              // kit: 1 북, 2 찰랑이까지(신나는 시간)
+      dull: () => { if (!mine || song !== mine) return; const q = mine.soft.frequency, n = ac.currentTime; q.cancelScheduledValues(n); q.setValueAtTime(700, n); q.linearRampToValueAtTime(6000, n + .7); } };   // 놓치면 음악이 잠깐 먹먹해진다
   }
 
   // ---------- 물소리와 장소의 숨소리 ----------

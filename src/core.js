@@ -32,7 +32,7 @@ const Core = (() => {
   const NEW = ['size', 'len', 'face', 'tone', 'scale', 'snout', 'brow', 'eyes', 'iris'];       // 나중에 생긴 자리
   const stampsOf = f => {
     const t = Genes.traits(f);
-    return ['color:' + colorName(f), 'pat:' + t.pat, 'finc:' + t.finc, 'body:' + t.body, 'finp:' + t.finp, 'tail:' + t.tail + t.dbl, 'ear:' + t.ear, ...NEW.map(k => k + ':' + t[k])];
+    return ['color:' + colorName(f), 'pat:' + t.pat, 'finc:' + t.finc, 'body:' + t.body, 'finp:' + t.finp, 'tail:' + t.tail + t.dbl, 'ear:' + (t.ear === 'd' && Genes.bigEar(f) ? 'big' : t.ear), ...NEW.map(k => k + ':' + t[k])];
   };
   const ALL_STAMPS = (() => {
     const L = Genes.LOCI, sh = ['스틸', '로얄블루', '터콰이즈', '코퍼'], out = [];
@@ -45,7 +45,7 @@ const Core = (() => {
     for (const p of L.finc.a) add('지느러미 색', 'finc:' + p[0], p[1]);
     for (const p of L.finp.a) add('지느러미 무늬', 'finp:' + p[0], p[1]);
     for (const p of L.body.a) add('몸 비침', 'body:' + p[0], p[1]);
-    for (const p of L.ear.a) add('가슴지느러미', 'ear:' + p[0], p[1]);
+    for (const [k, n] of [['n', '보통'], ['big', '빅이어'], ['d', '덤보']]) add('가슴지느러미', 'ear:' + k, n);
     for (const k of NEW) (COD[k] ? COD[k].map((n, i) => [i, n]) : L[k].a).forEach(p => add(L[k].label, k + ':' + p[0], p[1]));
     return out;
   })();
@@ -176,7 +176,7 @@ const Core = (() => {
   function mate(a, b) {
     const no = whyNot(a, b); if (no) return no;
     if (S.broods > 0) { if (S.coin >= fee()) S.coin -= fee(); else S.helpDay = S.day; }
-    let kids = brood(a, b);
+    let kids = brood(a, b, 8 + (S.broods && typeof Foam !== 'undefined' ? Foam.eggs(a.sex === 'm' ? a : b) : 0));   // 미리 지은 거품집이 있으면 고를 새끼가 늘어난다
     if (S.broods === 1) kids.forEach((c, i) => { c.sex = i % 2 ? 'f' : 'm'; });   // 첫 배는 암수만 고르게. 형질은 정해 두지 않는다
     settleIn({ kids, step: S.broods === 1 ? GROW : 0, a: a.id, b: b.id, crowd: crowd() }); a.rest = b.rest = S.day + 1; if (typeof Stress !== 'undefined') Stress.pair(a, b); save(); return '';
   }
@@ -223,7 +223,7 @@ const Core = (() => {
     if (typeof DECOR !== 'undefined') { const L = DECOR.filter(d => d.craft); out.cards.forEach(c => { const d = c.decor = L[BREEDS.indexOf(c) % L.length].id; S.decor[d] = (S.decor[d] || 0) + 1; }); }   // 카드마다 장식 하나
     S.coin += out.coin; return out;
   }
-  const slim = f => ({ ...(f.kin ? { kin: f.kin } : {}), ...(f.turn ? { turn: f.turn } : {}), ...(f.tail0 ? { tail0: f.tail0 } : {}), ...(f.was ? { was: f.was } : {}), ...(f.pat0 ? { pat0: f.pat0 } : {}), id: f.id, name: f.name, g: f.g, sex: f.sex, seed: f.seed, fin: f.fin, tint: f.tint, pt: f.pt, x: f.x, parents: f.parents, gen: f.gen });
+  const slim = f => ({ ...(f.ear != null ? { ear: f.ear } : {}), ...(f.kin ? { kin: f.kin } : {}), ...(f.turn ? { turn: f.turn } : {}), ...(f.tail0 ? { tail0: f.tail0 } : {}), ...(f.was ? { was: f.was } : {}), ...(f.pat0 ? { pat0: f.pat0 } : {}), id: f.id, name: f.name, g: f.g, sex: f.sex, seed: f.seed, fin: f.fin, tint: f.tint, pt: f.pt, x: f.x, parents: f.parents, gen: f.gen });
   const stampCount = () => Object.keys(S.stamps).filter(k => !k.startsWith('wild')).length;
 
   // ---------- 어항: 한 어항에 한 마리 ----------

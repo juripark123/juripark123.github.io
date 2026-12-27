@@ -54,3 +54,4 @@
 .oops{animation:oops .3s}@keyframes oops{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media (prefers-reduced-motion:reduce){.seat{transition:none}.film .shot.on,.oops{animation:none}}
 @media (max-height:620px){.showbox{gap:6px;top:74.5%}.film{gap:6px}.film .shot{width:70px;height:48px;padding:3px}.film .shot canvas{height:28px!important}.film .shot .pict{width:11px;height:11px}.showbox .hold{min-height:40px;padding-block:4px}.lineup{height:88px}.seat .tank canvas{height:44px!important;object-fit:contain}}
+.jface{width:52px;height:58px;overflow:hidden;display:block;flex:none}.jface img{width:100%;height:auto;display:block}
