@@ -27,7 +27,7 @@ const Core = (() => {
   };
   function breedName(f) {
     const n = shown(f, 'nov'), w = shown(f, 'wild');
-    return (w ? '이끼빛 ' : '') + (n ? S.novel[n].name + ' ' : '') + Genes.name(f);
+    return (w && !Genes.species(f) ? '이끼빛 ' : '') + (n ? S.novel[n].name + ' ' : '') + Genes.name(f);
   }
   const NEW = ['size', 'len', 'face', 'tone', 'scale', 'snout', 'brow', 'eyes', 'iris'];       // 나중에 생긴 자리
   const stampsOf = f => {
@@ -215,6 +215,7 @@ const Core = (() => {
     for (const k of Genes.KEYS) for (const id of COD[k] ? f.g[k] : [Genes.traits(f)[k]]) S.seenGenes[k + id] = 1;
     S.seenGenes.blB = S.seenGenes.blb = S.seenGenes.siS = S.seenGenes.sis = 1;
     for (const k of stampsOf(f)) if (!S.stamps[k]) { S.stamps[k] = S.day; out.stamps.push(k); out.coin += 20; }
+    { const k = 'wild:' + Genes.species(f); if (k.length > 5 && !S.stamps[k]) { S.stamps[k] = S.day; out.stamps.push(k); out.coin += 20; } }
     if (shown(f, 'wild') && f.parents) S.wildDay = S.day;
     if (shown(f, 'wild') && f.parents && !S.stamps['wild:moss']) { S.stamps['wild:moss'] = S.day; S.wildChild = 1; }
     for (const c of (typeof BREEDS === 'undefined' ? [] : BREEDS)) if (!S.cards[c.id] && matches(f, c.need)) { S.cards[c.id] = { day: S.day, g: slim(f) }; out.cards.push(c); out.coin += 100; }
@@ -222,7 +223,7 @@ const Core = (() => {
     if (typeof DECOR !== 'undefined') { const L = DECOR.filter(d => d.craft); out.cards.forEach(c => { const d = c.decor = L[BREEDS.indexOf(c) % L.length].id; S.decor[d] = (S.decor[d] || 0) + 1; }); }   // 카드마다 장식 하나
     S.coin += out.coin; return out;
   }
-  const slim = f => ({ ...(f.turn ? { turn: f.turn } : {}), ...(f.tail0 ? { tail0: f.tail0 } : {}), ...(f.was ? { was: f.was } : {}), ...(f.pat0 ? { pat0: f.pat0 } : {}), id: f.id, name: f.name, g: f.g, sex: f.sex, seed: f.seed, fin: f.fin, tint: f.tint, pt: f.pt, x: f.x, parents: f.parents, gen: f.gen });
+  const slim = f => ({ ...(f.kin ? { kin: f.kin } : {}), ...(f.turn ? { turn: f.turn } : {}), ...(f.tail0 ? { tail0: f.tail0 } : {}), ...(f.was ? { was: f.was } : {}), ...(f.pat0 ? { pat0: f.pat0 } : {}), id: f.id, name: f.name, g: f.g, sex: f.sex, seed: f.seed, fin: f.fin, tint: f.tint, pt: f.pt, x: f.x, parents: f.parents, gen: f.gen });
   const stampCount = () => Object.keys(S.stamps).filter(k => !k.startsWith('wild')).length;
 
   // ---------- 어항: 한 어항에 한 마리 ----------
@@ -402,6 +403,8 @@ const Core = (() => {
     if (!fancy && R() < .15) f.g.pat = ['native', 'native'];      // 물속에서 만나는 야생 베타는 실제 야생의 모습인 때가 더 많다
     return dress(f, { x: { wild: fancy ? [0, 0] : ['moss', R() < .35 ? 'moss' : 0], nov: [0, 0] }, wild: 1 });
   }
+  // 장소마다 사는 야생 종. 이끼빛 유전자는 초록 논의 스플렌덴스만 지닌다
+  const wildKin = (id, sex) => dress(Genes.wildKin(id, R, sex), { x: { wild: id === 'sp' ? ['moss', R() < .35 ? 'moss' : 0] : [0, 0], nov: [0, 0] }, wild: 1 });
   // 물속에서 짝을 맺음: 알 여덟 개를 병에 담아 온다
   function jarMate(mine, other) {
     const kids = brood(mine, other), n = { kids, step: 0, a: mine.id, b: other.id, crowd: crowd() };
@@ -625,7 +628,7 @@ const Core = (() => {
 
   return { get turned() { return turned; }, COMMON, get S() { return S; }, set rnd(r) { R = r; }, set onSave(f) { hook = f; }, get failed() { return failed; }, get rescued() { return rescued; }, oldOne, takeOld, ripen, moveTo, files, clear, revive, get mine() { return mine; }, get file() { return file; }, get SAVE() { return SAVE(); },
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, wishOn, openWishes, ALL_STAMPS, STEPS,
-    GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
+    GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
     price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();

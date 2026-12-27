@@ -17,10 +17,12 @@ const Able = (() => {
   const resting = f => f.went != null && f.went === Core.S.day - 1;
   const fit = f => !Health.sick(f) && !resting(f);
   const went = f => { const d = Core.S.day; f.trips = f.went === d ? (f.trips || 1) + 1 : 1; f.went = d; if (typeof Stress !== 'undefined') Stress.trip(f); };
+  // 능력의 그림: 속도는 물살을 가르는 지느러미, 눈은 큰 눈, 힘은 둥근 방패
+  const ART = { speed: 'swift', eye: 'sight', grit: 'sturdy' }, mark = (k, w = 22) => { const c = el('canvas', { width: w * 2, height: w * 2, style: `width:${w}px;height:${w}px;flex:none` }); Scenes.late(c, g => { g.clearRect(0, 0, w * 2, w * 2); g.translate(w, w); Pics.draw(g, ART[k], w * 1.9); }); return c; };
   const word = k => LIST.find(x => x[0] === k)[1];
-  const bars = (f, like) => { const v = of(f); return el('span', { class: 'able', role: 'img', 'aria-label': LIST.map(([k, n]) => `${n} ${v[k]}`).join(', ') }, LIST.map(([k, n]) => el('span', { class: k === like ? 'like' : '' }, el('b', {}, n), el('i', {}, Array.from({ length: 5 }, (_, i) => el('u', { class: i < v[k] ? 'on' : '' })))))); };
+  const bars = (f, like) => { const v = of(f); return el('span', { class: 'able', role: 'img', 'aria-label': LIST.map(([k, n]) => `${n} ${v[k]}`).join(', ') }, LIST.map(([k, n]) => el('span', { class: k === like ? 'like' : '' }, mark(k, 17), el('b', {}, n), el('i', {}, Array.from({ length: 5 }, (_, i) => el('u', { class: i < v[k] ? 'on' : '' })))))); };
   // 베타 창에 놓는 카드
   const card = f => el('div', { class: 'note' }, el('div', { class: 'row' }, pict('boat'), el('b', { class: 'grow' }, '모험 능력'), resting(f) ? el('span', { class: 'row muted' }, pict('moon'), '오늘은 쉬어요') : null), bars(f), Easy.more(...LIST.map(x => `${x[1]}: ${x[2]}`)));
-  return { LIST, of, get, resting, fit, went, word, bars, card };
+  return { LIST, of, get, resting, fit, went, word, mark, bars, card };
 })();
 if (typeof module !== 'undefined') module.exports = Able;

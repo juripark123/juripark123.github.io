@@ -25,22 +25,22 @@ const Post = (() => {
   // o = { f, uid 보내는 사람의 번호, who [별명 번호 둘], name 이름 번호, marks 쇼 기록, nov 나만의 변이, best { 놀이: 점수 }, reply: { uid, fid, marks } }
   function write({ f, uid, who, name, marks, nov, both, reply, best }) {
     const o = new Out(), L = Genes.LOCI, at = (k, id) => Math.max(0, L[k].a.findIndex(x => x[0] === id)); Genes.fill(f);
-    o.put(VER, 4); o.put(reply ? 1 : 0, 2); o.put(uid, 24); o.put(short(f.id), 24); o.put(who[0], 5); o.put(who[1], 5); o.put(f.sex === 'm' ? 1 : 0, 1); o.put(Math.max(0, TEMPER.indexOf(f.temper)), 3); o.put(name, 6); o.put(clamp(f.gen || 0, 0, 255), 8); o.put(clamp(f.seed || 0, 0, 100) * 163, 14); o.put(clamp(f.fin, 0, 1) * 255, 8); o.put(clamp(f.tint, 0, 1) * 255, 8);
+    const kin = f.kin ? Genes.KIN.map(([k]) => f.kin[k] || 0) : null; o.put(kin ? VER + 1 : VER, 4); o.put(reply ? 1 : 0, 2); o.put(uid, 24); o.put(short(f.id), 24); o.put(who[0], 5); o.put(who[1], 5); o.put(f.sex === 'm' ? 1 : 0, 1); o.put(Math.max(0, TEMPER.indexOf(f.temper)), 3); o.put(name, 6); o.put(clamp(f.gen || 0, 0, 255), 8); o.put(clamp(f.seed || 0, 0, 100) * 163, 14); o.put(clamp(f.fin, 0, 1) * 255, 8); o.put(clamp(f.tint, 0, 1) * 255, 8);
     o.put(Genes.KEYS.length, 6); for (const k of Genes.KEYS) for (const id of f.g[k]) o.put(at(k, id), 4); o.put(f.tail0 ? at('tail', f.tail0) + 1 : 0, 4);
     o.put(f.pt.seed, 27); putPattern(o, f.pt); const w = f.x && f.x.wild || [0, 0]; o.put(w[0] ? 1 : 0, 1); o.put(w[1] ? 1 : 0, 1);
     o.put(nov ? 1 : 0, 1); if (nov) { o.put(both ? 1 : 0, 1); o.put(nov.pat ? at('pat', nov.pat) + 1 : 0, 4); putPattern(o, nov); for (const k of ['len', 'spread', 'fins']) o.put(clamp(nov[k], .5, 1.5) * 255 - 127.5, 8); o.put(nov.dom ? 1 : 0, 1); o.put(nov.word[0], 4); o.put(nov.word[1], 3); }
-    putMarks(o, marks); if (reply) { o.put(reply.uid, 24); o.put(reply.fid, 24); putMarks(o, reply.marks); } o.put(GAMES.length, 4); for (const k of GAMES) o.put(clamp(Math.floor((best || {})[k] || 0), 0, 16383), 14); return seal(o.b);
+    putMarks(o, marks); if (reply) { o.put(reply.uid, 24); o.put(reply.fid, 24); putMarks(o, reply.marks); } o.put(GAMES.length, 4); for (const k of GAMES) o.put(clamp(Math.floor((best || {})[k] || 0), 0, 16383), 14); if (kin) { o.put(kin.length, 4); kin.forEach(n => o.put(n, 5)); } return seal(o.b);   // 야생 종의 피가 있는 아이만 새 판(2)으로 적는다. 나머지 엽서는 예전 앱에서도 열린다
   }
   function read(text) {
     const u = unseal(text); if (!u) return null;
     try {
-      const i = new In(u.b), ver = i.get(4); if (ver !== VER) return { newer: ver > VER }; const kind = i.get(2), uid = i.get(24), fid = i.get(24), who = [i.get(5), i.get(5)], sex = i.get(1) ? 'm' : 'f', temper = TEMPER[i.get(3)], name = i.get(6), gen = i.get(8), seed = i.get(14) / 163, fin = i.get(8) / 255, tint = i.get(8) / 255, g = {}, n = i.get(6);
+      const i = new In(u.b), ver = i.get(4); if (ver !== VER && ver !== VER + 1) return { newer: ver > VER }; const kind = i.get(2), uid = i.get(24), fid = i.get(24), who = [i.get(5), i.get(5)], sex = i.get(1) ? 'm' : 'f', temper = TEMPER[i.get(3)], name = i.get(6), gen = i.get(8), seed = i.get(14) / 163, fin = i.get(8) / 255, tint = i.get(8) / 255, g = {}, n = i.get(6);
       for (let q = 0; q < n; q++) { const k = Genes.KEYS[q], a = [i.get(4), i.get(4)]; if (!k) continue; if (k === 'finp') a.forEach((x, j) => { if (x === 9) a[j] = 3; }); if (a.some(x => !Genes.LOCI[k].a[x])) return { newer: true }; /* 9는 잠깐 유전자이던 블루림. 테두리로 읽는다. 새 지느러미 무늬를 더할 때는 이 줄도 함께 고친다 */ g[k] = a.map(x => Genes.LOCI[k].a[x][0]); }
       const t0 = i.get(4), ps = i.get(27), pt = { seed: ps, ...getPattern(i) }, wild = [i.get(1), i.get(1)].map(x => x ? 'moss' : 0); let nov = null, both = 0;
       if (t0 > Genes.LOCI.tail.a.length) return { newer: true };
       if (i.get(1)) { both = i.get(1); const p = i.get(4); if (p > Genes.LOCI.pat.a.length) return { newer: true }; nov = { pat: p ? Genes.LOCI.pat.a[p - 1][0] : '', ...getPattern(i) }; for (const k of ['len', 'spread', 'fins']) nov[k] = (i.get(8) + 127.5) / 255; nov.dom = !!i.get(1); nov.word = [i.get(4), i.get(3)]; }
-      const marks = getMarks(i), reply = kind === 1 ? { uid: i.get(24), fid: i.get(24), marks: getMarks(i) } : null, best = {}, N = i.get(4); for (let q = 0; q < N; q++) { const v = i.get(14); if (GAMES[q] && v) best[GAMES[q]] = v; } const end = i.i, sum = i.get(16); if (sum !== sumOf(u.b.slice(0, end)) || !temper || u.b.length - i.i > 4) return null;
-      const f = Genes.fill({ id: 'p' + uid.toString(36) + '-' + fid.toString(36), g, sex, seed, fin, tint, pt }); if (t0) f.tail0 = Genes.LOCI.tail.a[t0 - 1][0];
+      const marks = getMarks(i), reply = kind === 1 ? { uid: i.get(24), fid: i.get(24), marks: getMarks(i) } : null, best = {}, N = i.get(4); for (let q = 0; q < N; q++) { const v = i.get(14); if (GAMES[q] && v) best[GAMES[q]] = v; } const kin = {}; if (ver > VER) { const N = i.get(4); if (N > Genes.KIN.length) return { newer: true }; for (let q = 0; q < N; q++) { const v = i.get(5); if (v > 16) return null; if (v) kin[Genes.KIN[q][0]] = v; } } const end = i.i, sum = i.get(16); if (sum !== sumOf(u.b.slice(0, end)) || !temper || u.b.length - i.i > 4) return null;
+      const f = Genes.fill({ id: 'p' + uid.toString(36) + '-' + fid.toString(36), g, sex, seed, fin, tint, pt }); if (Object.keys(kin).length) f.kin = kin; if (t0) f.tail0 = Genes.LOCI.tail.a[t0 - 1][0];
       return { code: u.code, uid, fid, who, f, temper, name, gen, wild, nov, both, marks, reply, best };
     } catch (e) { return null; }
   }

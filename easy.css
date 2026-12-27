@@ -284,12 +284,12 @@
 /* 귀띔 : 내용. 낱말 가운데에서 줄이 바뀌지 않게 */
 .wish>b{word-break:keep-all;text-wrap:balance}
 /* 모험 능력 */
-.able{display:grid;gap:3px;width:100%;font-size:13px}.able>span{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:4px;padding:1px 4px;border-radius:7px}.able b{font-weight:600;white-space:nowrap}
+.able{display:grid;gap:3px;width:100%;font-size:13px}.able>span{display:grid;grid-template-columns:17px 28px 1fr;align-items:center;gap:4px;padding:1px 4px;border-radius:7px}.able b{font-weight:600;white-space:nowrap}
 .able i{display:flex;gap:3px}.able u{flex:1;height:8px;border-radius:5px;background:color-mix(in srgb,var(--line) 60%,transparent)}.able u.on{background:var(--teal)}.able .like{background:#ffe9a8;color:#4a3a12}.able .like u.on{background:#d98a2b}.px .able>span,.px .able u{border-radius:0}
 .note .able{margin-top:8px;font-size:14px}.note .able u{height:11px}
 .fishcard.nap{opacity:.62}.fishcard.nap>.able{display:none}.fishcard .why{display:flex;align-items:center;gap:4px;font-size:13px}.fishcard .why .pict.pict{width:20px;height:20px}
 .goodat{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 10px}.goodat b{padding:1px 9px;border-radius:9px;background:#ffe9a8;color:#4a3a12}
-.place .liked{position:absolute;right:8px;top:8px;padding:2px 8px;border-radius:9px;background:#ffe9a8;color:#4a3a12;font:600 13px/1.5 var(--body,inherit)}.px .place .liked,.px .goodat b{border-radius:0}
+.place .liked{position:absolute;right:6px;bottom:8px;display:flex;align-items:center;gap:3px;padding:2px 7px 2px 3px;border-radius:9px;background:#ffe9a8;color:#4a3a12;font:600 13px/1.5 var(--body,inherit)}.px .place .liked,.px .goodat b{border-radius:0}
 .swapwild{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px}.swapwild>div{display:grid;justify-items:center;gap:4px;text-align:center;font-size:14px}.swapwild canvas{max-width:100%}.swapwild>.icon{margin-top:66px}
 
 /* 베타 이름표: 암수와 이름 */
