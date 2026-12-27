@@ -200,6 +200,7 @@ const Winter = (() => {
         const fish = q => { if (!pic) pic = View.snap(f, 132, 99, { flare: .3 }); const lift = mode === 'show' ? clamp(1 - (t - (no ? .7 : 1.2)) / .4, 0, 1) : ease(q.up); if (lift <= 0) return; g.save(); g.globalAlpha = Math.min(1, lift * 2); Play.wave(g, pic, q.x + (mode === 'open' ? z * .1 : 0), Y - z * (.12 + .5 * lift), z * .72, 1, C.t); g.restore(); };
         for (const q of [...L].sort((a, b) => a.z - b.z)) {
           const y = Y + q.z * 40 * k; ripple(g, q.x, y, z * (.36 + .03 * Math.sin(C.t * 2 + q.p)), .55, k); g.save(); g.translate(q.x - q.up * z * .22, y + 8 * k); g.rotate(Math.sin(C.t * 1.6 + q.p) * .03 - q.up * .5); const s = z * (1 + q.z * .1); Pics.draw(g, q.id, s, { foot: 1 }); g.restore(); if (q.has && (mode === 'show' || mode === 'open' && q.up)) fish(q);
+          if (mode === 'pick' && no < 2 && q === L[0]) { g.save(); g.font = `700 ${22 * k}px ${Juice.face()}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 6 * k; g.strokeStyle = 'rgba(40,52,40,.85)'; g.strokeText('어디에 숨었을까요?', W / 2, top + 26 * k); g.fillStyle = '#ffe48a'; g.fillText('어디에 숨었을까요?', W / 2, top + 26 * k); g.restore(); }
           if (mode === 'pick') { const b = Math.sin(C.t * 5) * 4 * k; g.fillStyle = '#ffe48a'; g.strokeStyle = 'rgba(60,46,24,.85)'; g.lineWidth = 3 * k; g.beginPath(); g.moveTo(q.x - 12 * k, y + 24 * k + b); g.lineTo(q.x + 12 * k, y + 24 * k + b); g.lineTo(q.x, y + 10 * k + b); g.closePath(); g.stroke(); g.fill(); }
         }
       } };
@@ -264,7 +265,7 @@ const Winter = (() => {
   // ---------- 공장 옆 따뜻한 물길: 번져 오는 살얼음을 깨어 물길을 지킨다 ----------
   function thaw(C) {
     const { W, H, k, lv, man } = C, TIME = 27, N = 5, top = 172 * k, low = H - 116 * k, M = clamp(Math.floor((low - top) / ((W - 20 * k) / N)), 4, 6), s = Math.min((W - 20 * k) / N, (low - top) / M), X0 = (W - s * N) / 2, Y0 = top + (low - top - s * M) / 2, FULL = 12; man.hide = 1;
-    const cell = Array.from({ length: N * M }, (_, i) => ({ c: i % N, r: i / N | 0, x: X0 + (i % N + .5) * s, y: Y0 + ((i / N | 0) + .5) * s, a: 0, hp: 0, p: R() * 9, j: R() * 6 })), f = Land.wild('warm', 'm'), fish = { x: W / 2, y: Y0 + s * M / 2, face: 1, tx: W / 2, ty: Y0 + s * M / 2 }, VX = W / 2, VY = H - 54 * k; let pic = null, t = 0, n = 0, next = .4, heat = 0, gush = 0, sum = 0, told = 0;
+    const cell = Array.from({ length: N * M }, (_, i) => ({ c: i % N, r: i / N | 0, x: X0 + (i % N + .5) * s, y: Y0 + ((i / N | 0) + .5) * s, a: 0, hp: 0, p: R() * 9, j: R() * 6 })), f = Land.wild('warm', 'm'), fish = { x: W / 2, y: Y0 + s * M / 2, face: 1, tx: W / 2, ty: Y0 + s * M / 2 }, VX = W / 2, VY = H - 54 * k; let pic = null, t = 0, n = 0, next = .4, heat = 0, gush = 0, sum = 0, told = 0, mercy = 0;
     const open = () => cell.filter(a => a.a < .6).length / cell.length, keep = () => t ? sum / t : 1, star = () => n >= 20 && keep() >= .8 ? 3 : n >= 10 && keep() >= .6 ? 2 : 1, edge = a => a.c === 0 || a.r === 0 || a.c === N - 1 || a.r === M - 1;
     const grow = () => { const L = cell.filter(a => !a.hp).map(a => [a, (edge(a) ? 1 : .1) + cell.filter(b => b.hp && Math.abs(b.c - a.c) + Math.abs(b.r - a.r) === 1).length * 1.3]); let r = R() * L.reduce((q, x) => q + x[1], 0); const x = L.find(q => (r -= q[1]) < 0); if (x) { x[0].hp = 1; x[0].a = .02; x[0].age = 0; } };
     for (let i = 0; i < 4; i++) grow();
@@ -275,6 +276,7 @@ const Winter = (() => {
       },
       tick(dt) {
         t += dt; sum += open() * dt; gush = Math.max(0, gush - dt); if ((next -= dt) <= 0 && !gush) { grow(); if (R() < .1 + lv * .05) grow(); next = Math.max(.24, .56 - t * .009 - lv * .016); }
+        if (!mercy && heat < FULL && cell.every(a => a.hp)) { mercy = 1; heat = FULL; told = 1; Sound.good(); C.say('밸브를 눌러요!', VX, VY - 50 * k, '#ffe48a', 1.1); }   // 물이 다 얼어 버리면 한 번은 밸브가 열린다
         for (const a of cell) { if (a.hp) { a.a = Math.min(1, a.a + dt * 1.1); if (a.hp === 1 && (a.age += dt) > 4.2) { a.hp = 2; a.age = -999; } } else a.a = Math.max(0, a.a - dt * 6); }
         const d = Math.hypot(fish.tx - fish.x, fish.ty - fish.y); if (d < 8 * k || cell.some(a => a.a > .5 && Math.hypot(a.x - fish.tx, a.y - fish.ty) < s * .4)) { const L = cell.filter(a => a.a < .3), q = L.length ? pick(L) : pick(cell); fish.tx = q.x; fish.ty = q.y; } else { const v = 58 * k * dt / d; fish.x += (fish.tx - fish.x) * v; fish.y += (fish.ty - fish.y) * v; if (Math.abs(fish.tx - fish.x) > 6 * k) fish.face = Math.sign(fish.tx - fish.x); }
         C.set(n, 1 - t / TIME); if (t >= TIME) C.end(star());
@@ -294,6 +296,6 @@ const Winter = (() => {
     reed: { name: '부들 숨바꼭질', tip: '베타가 숨은 부들을 눈으로 따라가요', art: 'reed', gift: 'hollow', items: ['straw', 'weed', 'straw'], make: hide },
     maple: { name: '단풍잎 잇기', low: 1, tip: '같은 잎을 셋 이상 끌어서 이어요', art: 'maple', gift: 'maple', items: ['almond', 'marble', 'almond'], make: link },
     spring: { name: '온천 달걀', tip: '고리가 노랗게 빛날 때 건져요', art: 'spring', gift: 'teapot', items: ['stone', 'marble', 'stone'], make: eggs },
-    warm: { name: '살얼음 깨기', tip: '살얼음을 톡톡! 베타의 물길을 지켜요', art: 'warm', gift: 'boot', items: ['relic', 'wood', 'relic'], make: thaw } });
+    warm: { name: '살얼음 깨기', tip: '얼음을 톡톡 깨요. 고리가 차면 밸브를 눌러요', art: 'warm', gift: 'boot', items: ['relic', 'wood', 'relic'], make: thaw } });
   Object.assign(Scenic.PIC, { reed: [['cattail1', -.16, .06, .8], ['cattail2', .16, .1, .72]], maple: [['ginkgo', -.18, .14, .52], ['lfgreen', .2, .14, .5], ['lfred', .02, -.12, .62]], spring: [['eggbasket', 0, .06, .9]], warm: [['icepane', -.04, .12, .78], ['valve', .12, -.16, .5]] });
 })();

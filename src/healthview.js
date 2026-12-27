@@ -15,7 +15,7 @@ const HealthView = (() => {
   // 어항 화면 위의 알림. 다른 어항의 베타가 앓으면 그쪽으로 데려간다
   function chip(cur) {
     const f = Health.patient(); if (!f) return null; const i = f.ill, n = nameOfFish(f), mine = f === cur;
-    const t = i.phase === 'care' ? `${n} ${Health.of(i.id).days - i.left + 1}/${Health.of(i.id).days}일` : n;
+    const t = i.phase === 'care' ? `${n} ${Health.of(i.id).days - i.left + 1}/${Health.of(i.id).days}일` : `${n} 아파요`;
     return el('div', { class: 'tray', style: 'top:calc(122px + env(safe-area-inset-top));bottom:auto;pointer-events:none' }, el('button', { style: 'pointer-events:auto', onclick: () => { Sound.tap(); if (!mine) { S().cur = S().fish.indexOf(f); if (window.place === 'tank') Home.show(); else { World.stageFull(); Home.enter(); } } open(f); } }, pict('health'), t, icon('right')));
   }
   const CARE = { water: ['water', '물갈이'], warm: ['heater', '따뜻하게'], med: ['med', '박사의 약'], fast: ['nofeed', '먹이 쉬기'], smooth: ['plant', '장식 다듬기'], tools: ['net', '뜰채 따로'], rest: ['moon', '푹 쉬기'] };

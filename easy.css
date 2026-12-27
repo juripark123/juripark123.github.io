@@ -436,3 +436,7 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .wtglass{position:relative;flex:1;height:20px;border-radius:99px;background:#dfe9ec;box-shadow:inset 0 0 0 2px rgba(60,80,90,.4);overflow:hidden}.px .wtglass{border-radius:0}.wtok{position:absolute;top:0;bottom:0;background:#a9dd8d}.wtnow{position:absolute;left:0;top:6px;bottom:6px;border-radius:0 99px 99px 0;background:#d9503c}.wtbox[data-at=ok] .wtok{background:#6fca53}
 .wtheat{flex:1;min-width:0;height:44px;margin:0;accent-color:#e07a3a;touch-action:none}
 .wtfrost{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 70px 26px rgba(232,244,255,.85);transition:opacity .3s}
+.hand.slide{animation:handslide 1.9s ease-in-out infinite}@keyframes handslide{0%,12%{transform:none}70%,86%{transform:translateX(104px)}100%{transform:none}}
+.nmgoal small{font-weight:700;color:var(--soft);white-space:nowrap}
+.px .place>b{max-width:calc(100% - 16px);padding:2px 6px;font-size:13px;white-space:nowrap}.px .place>b .newtag{margin-left:3px;padding:0 3px;font-size:10px}
+.px .top:has(.tankchip):has(.clock>.pict) .suns .pict:not(.now){display:none}

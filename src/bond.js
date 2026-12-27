@@ -23,6 +23,8 @@ const Bond = (() => {
   // 선물 하나가 주는 마음과, 전에 드려 봐서 아는지. 예전 저장의 like는 가장 좋아하는 것을 알아냈다는 표시
   const worth = (id, i) => WHO[id].like === i.id ? 3 : WHO[id].also === i.id || i.season != null ? 2 : 1, knows = (id, it) => { const p = peek(id); return !!(p.seen && p.seen[it]) || !!p.like && WHO[id].like === it && !['guest1', 'guest4'].includes(id); };
   const hearts = n => el('span', { class: 'hearts', role: 'img', 'aria-label': `마음 ${n}` }, Array.from({ length: n }, () => icon('heart')));
+  // 생일에 받은 재료: 좋아하는 것이면 마음이 더 오르고, 다음부터 하트가 보인다
+  function gift(id, i) { if (!WHO[id]) return 1; const b = B(id), n = worth(id, i); b.n += n - 1; (b.seen = b.seen || {})[i.id] = 1; if (n === 3) b.like = 1; return n; }
   const stuff = () => ITEMS.filter(i => S().mats[i.id] > 0), can = id => S().act >= 2 && !!WHO[id], today = id => peek(id).day === S().day;
   const here = () => ['granny', 'bro', 'sis', 'doctor', 'boat', ...(S().day % 7 === 0 ? ['peddler'] : []), ...(S().act >= 3 ? ['guest1', 'guest2', 'guest3', 'guest4'] : [])];
   const heart = id => { const k = peek(id).told; return '♥'.repeat(k) + '♡'.repeat(NEED.length - k); };
@@ -46,5 +48,5 @@ const Bond = (() => {
     const p = sheet('마을 사람들', [el('div', { class: 'folk' }, here().map(id => { const c = World.portrait(id, '').firstChild, k = peek(id), full = k.told >= NEED.length, bday = Birthday.today() === id && !Birthday.done(); c.style.cssText = 'width:64px;height:72px;display:block'; return el('button', { type: 'button', class: 'tile', 'aria-label': `${World.person(id).name}. 마음 ${points(id)}. ${ready(id) ? '들려줄 이야기가 있어요' : today(id) ? '오늘 선물했어요' : ''}`, onclick: () => { Sound.tap(); p.close(); World.talk(id); } }, el('span', { class: 'face' }, c, bday ? el('span', { class: 'why' }, pict('gift')) : ready(id) ? el('span', { class: 'why' }, pict('talk')) : null, el('span', { class: 'fav', role: 'img', 'aria-label': fav(id) ? `${ITEMS.find(i => i.id === fav(id)).name}을(를) 좋아해요` : '좋아하는 것을 아직 몰라요' }, fav(id) ? World.pic(fav(id), 26, 'item') : '?'), bday || ready(id) ? el('i', { class: 'dot' }) : null), el('span', { class: 'nm' }, World.person(id).name.split(' ').pop()), el('span', { class: 'heartbar', style: `--v:${full ? Pal.pct(id) : Math.round(points(id) / next(id) * 100)}%` }), el('span', { class: 'pips' }, NEED.map((_, i) => el('i', { class: 'h' + (i < k.told ? ' on' : '') }, icon('heart'))))); })), here().some(id => !fav(id)) ? el('p', { class: 'muted center' }, el('b', {}, '?'), ' 좋아하는 선물을 아직 몰라요') : null]);
   }
   const news = () => can('granny') && here().some(ready);
-  return { WHO, told, hear, worth, row, open, news, here, points, ready };
+  return { WHO, gift, knows, hearts, told, hear, worth, row, open, news, here, points, ready };
 })();

@@ -9,7 +9,7 @@ const Shore = (() => {
   const WAY = { mill: 'forest', farm: 'falls', peat: 'lake', reed: 'marsh', maple: 'lotus', spring: 'lake', warm: 'forest' };
   // 논의 벼는 철을 따라간다: 봄에는 풀숲, 여름에는 푸른 벼, 가을과 겨울에는 누런 벼
   const cover = land => land !== 'field' || Core.season() > 1 ? COVER[land] : Core.season() ? ['ricegreen', 1.05] : ['bush', .8];
-  const TIP = { lotus: '흔들리는 연잎을 떠 보세요', forest: '물살을 타고 내려와요. 조금 앞을 노려요', nipa: '물이 빠지면 웅덩이로 모여요', marsh: '거품이 나는 곳에 숨어 있어요', falls: '뛰어오를 때 톡 누르세요', ruins: '돌 물고기 사이에 진짜가 있어요', lake: '달빛이 비칠 때만 보여요', mill: '물살을 타고 내려와요. 조금 앞을 노려요', farm: '뛰어오를 때 톡 누르세요', peat: '물빛이 밝아질 때만 보여요', reed: '부들 사이 거품이 나는 곳을 떠요', maple: '흔들리는 단풍잎 밑을 떠 보세요', spring: '김이 걷힌 자리에서만 보여요', warm: '물살을 타고 내려와요. 조금 앞을 노려요' };
+  const TIP = { lotus: '흔들리는 연잎을 떠 보세요', forest: '물고기가 내려오는 앞쪽을 눌러 떠요', nipa: '물이 빠지면 물고기가 웅덩이로 모여요', marsh: '물고기는 거품이 나는 곳에 숨어요', falls: '물고기가 뛰어오를 때 톡 눌러요', ruins: '돌 물고기 사이에 진짜가 있어요', lake: '물고기는 달빛이 비칠 때만 보여요', mill: '물고기가 내려오는 앞쪽을 눌러 떠요', farm: '물고기가 뛰어오를 때 톡 눌러요', peat: '물고기는 물빛이 밝을 때만 보여요', reed: '부들 사이 거품이 나는 곳을 떠요', maple: '흔들리는 단풍잎 밑을 떠 보세요', spring: '물고기는 김이 걷힌 자리에서만 보여요', warm: '물고기가 내려오는 앞쪽을 눌러 떠요' };
   const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * K);
   // 물 한 곳을 가로지르는 물길: 위쪽 끝에서 아래쪽 끝으로 [x, y]
   function course(Q, v) {
@@ -62,7 +62,7 @@ const Shore = (() => {
     for (const s of sh.steps) s.t += dt; sh.steps = sh.steps.filter(s => s.t < 3.2);
     for (const l of sh.loose) { l.u += l.v * dt; if (l.u > 1) l.u = 0; }
     if (sh.land === 'nipa') { const L = tide(sh.t); if (L < .2 && !sh.low) { sh.low = 1; Sound.wave ? Sound.wave() : Sound.splash(); } if (L > .8) sh.low = 0; }
-    if (sh.land === 'lake') { const Q = A.M.water, i = 0, c = course.memo && course.memo.Q === Q[i] ? course.memo.L : (course.memo = { Q: Q[i], L: course(Q[i], A.v) }).L; if (c.length > 1) { const a = at([...c].sort((p, q) => p[0] - q[0]), .5 + .46 * Math.sin(sh.t * .42)); sh.moon = { x: a[0], y: a[1] + Math.sin(sh.t * .9) * .012 }; } }
+    if (sh.land === 'lake') { const Q = A.M.water, i = 0, c = course.memo && course.memo.Q === Q[i] ? course.memo.L : (course.memo = { Q: Q[i], L: course(Q[i], A.v) }).L; if (c.length > 1) { const a = at([...c].sort((p, q) => p[0] - q[0]), .5 + (sh.at === 'spring' ? .24 : .46) * Math.sin(sh.t * .42)); sh.moon = { x: a[0], y: a[1] + Math.sin(sh.t * .9) * .012 }; } }
     for (const o of [...Z.o]) {
       if (o.k === 'pad' && o.off) { o.off += dt; if (o.off > .9) A.drop(o); }
       if (o.used) { o.used += dt; if (o.used > (LAST[o.land] || .5)) A.drop(o); }

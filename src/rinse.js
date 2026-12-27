@@ -92,17 +92,19 @@ const Warm = (() => {
   let live = null;
   // 데우는 동안 베타의 모습: 차가울수록 지느러미를 접고 바닥에 가라앉아 느리다. 병과 지친 모습에 쓰는 값과 같다
   const look = f => { if (!live || live.f !== f || live.ended) return null; const c = clamp((23.5 - live.T) / 5, 0, 1); return { clamp: .85 * c, slow: .6 * c, low: .8 * c, hush: 0 }; };
+  const well = () => { const c = Home.cur(); return Health.sick(c) ? S().fish.find(f => !Health.sick(f)) : c; };   // 보던 아이가 아프면 건강한 아이의 어항에서 한다
   function start() {
-    if (!on() || S().today.warm) return; if (window.place !== 'tank') { World.stageFull(); Home.enter(); }
+    if (!on() || S().today.warm) return; const w = well(); if (!w) return; if (w !== Home.cur()) { S().cur = S().fish.indexOf(w); window.place = ''; } if (window.place !== 'tank') { World.stageFull(); Home.enter(); }
     const f = stage.f, G = Easy.gauge('heater', '알맞게 따뜻한 시간'), my = live = { f, T: 18, heat: 0, ok: 0, t: 0, ended: 0 }; let gust = 0, next = 4.5, said = 0, was = 0; stage.rest = [.5, .6];
     const at = T => clamp((T - LOW) / (HIGH - LOW), 0, 1) * 100, fill = el('i', { class: 'wtnow' }), num = el('b', { class: 'wtnum' }), glass = el('div', { class: 'wtglass' }, el('i', { class: 'wtok', style: `left:${at(OK[0])}%;width:${at(OK[1]) - at(OK[0])}%` }), fill), say = el('p', { class: 'wtsay' }, '히터를 밀어 초록 칸에 머물게 해요');
     const knob = el('input', { type: 'range', min: 0, max: 100, value: 0, step: 1, class: 'wtheat', 'aria-label': '히터 세기', oninput: () => { my.heat = knob.value / 100; Easy.hand(null); } }), box = el('div', { class: 'wtbox ui' }, say, el('div', { class: 'row' }, num, glass), el('div', { class: 'row' }, pict('snow'), knob, pict('heater')));
     const frost = el('div', { class: 'wtfrost', 'aria-hidden': 'true' }); stage.box.append(frost); const stop = done => { if (my.ended) return; my.ended = 1; live = null; frost.remove(); stage.rest = null; Home.done(); if (done) { Easy.hearts(6); Easy.tell('heater', '따뜻해졌어요', '사흘 동안 밤에도 물이 식지 않아요'); } };
-    Home.scene(G.box, () => stop()); $('#ui').append(box); Easy.hand([.5, .91], 'rub');
+    Home.scene(G.box, () => stop()); $('#ui').append(box); { const u = $('#ui').getBoundingClientRect(), r = knob.getBoundingClientRect(); Easy.hand([(r.left - u.left + 14) / u.width, (r.top - u.top + r.height * .55) / u.height], 'slide'); } if (stage.me) stage.me.y = Math.max(stage.me.y, stage.h * .66);   // 손가락은 히터 손잡이를 가리킨다. 찬물의 베타는 처음부터 아래에 있다
+   
     my.tick = dt => {
       if (my.ended) return; my.t += dt; next -= dt; if (next <= 0) { gust = 1.5; next = 4.8 + Math.random() * 1.6; Sound.wave ? Sound.wave() : Sound.splash(); for (let i = 0; i < 12; i++) stage.splash(stage.w * Math.random(), stage.h * (.16 + Math.random() * .3), 1, 'rgba(236,246,255,.95)'); } gust = Math.max(0, gust - dt);
       const goal = 16 + my.heat * 18; my.T += (goal - my.T) * (1 - Math.exp(-dt * .62)) - (gust ? 2.3 * dt : 0); my.T = clamp(my.T, 15, HIGH); const good = my.T >= OK[0] && my.T <= OK[1]; if (good) { my.ok += dt; if (!was) { Sound.pop(); Easy.hearts(2); } } was = good;
-      const st = good ? 'ok' : my.T > OK[1] ? 'hot' : 'cool', c = clamp((23.5 - my.T) / 6, 0, 1); G.set(my.ok / NEED); fill.style.width = at(my.T) + '%'; num.textContent = Math.round(my.T) + '도'; box.dataset.at = st; frost.style.opacity = Math.max(c, gust * .5); const w = gust ? 'gust' : st; if (w !== said) { said = w; say.textContent = { gust: '찬바람이 들어와요', ok: '딱 좋아요', hot: '조금 뜨거워요. 살짝 줄여요', cool: my.t > 1.2 ? '아직 차가워요. 히터를 올려요' : '히터를 밀어 초록 칸에 머물게 해요' }[w]; }
+      const st = good ? 'ok' : my.T > OK[1] ? 'hot' : 'cool', c = clamp((23.5 - my.T) / 6, 0, 1); G.set(my.ok / NEED); fill.style.width = at(my.T) + '%'; num.textContent = (good ? Math.round(Math.max(OK[0], Math.min(OK[1], my.T))) : my.T < OK[0] ? Math.min(OK[0] - 1, Math.round(my.T)) : Math.max(OK[1] + 1, Math.round(my.T))) + '도'; box.dataset.at = st; frost.style.opacity = Math.max(c, gust * .5); const w = gust ? 'gust' : st; if (w !== said) { said = w; say.textContent = { gust: '찬바람이 들어와요', ok: '딱 좋아요', hot: '조금 뜨거워요. 살짝 줄여요', cool: my.t > 1.2 ? '아직 차가워요. 히터를 올려요' : '히터를 밀어 초록 칸에 머물게 해요' }[w]; }
       stage.rest = [.5, good ? .42 : my.T > OK[1] ? .3 : .74]; if (my.ok >= NEED) { finish(); stop(1); }
     };
     stage.on = { ...stage.on, tick: my.tick }; my.knob = v => { knob.value = v * 100; my.heat = v; };
@@ -110,6 +112,6 @@ const Warm = (() => {
   function finish() {
     const s = S(); s.today.warm = 1; s.warm = s.day + KEEP; for (const f of s.fish) { Stress.calm(f, 14); Core.love(f, f === Home.cur() ? 2 : 1); } Core.save(); Sound.win(3);
   }
-  const todo = () => on() && !S().today.warm && !Health.sick(Home.cur()) ? { pic: 'heater', name: '추운 날, 어항 따뜻하게 하기', fn: start, why: 'snow' } : null;
+  const todo = () => on() && !S().today.warm && well() ? { pic: 'heater', name: '추운 날, 어항 따뜻하게 하기', fn: start, why: 'snow' } : null;
   return { on, cold, safe, look, todo, start, SNAP, get live() { return live; } };
 })();
