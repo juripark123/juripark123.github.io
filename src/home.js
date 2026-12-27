@@ -73,14 +73,14 @@ const Home = (() => {
     const fast = x => Health.sick(x) && x.ill.phase === 'care' && Health.of(x.ill.id).care.includes('fast'), L = S().fish.filter(x => !fast(x));   // 먹이를 쉬기로 한 아이는 빼고 준다
     if (L.length && fast(cur())) { const n = nameOfFish(cur()); S().cur = S().fish.indexOf(L[0]); show(); Easy.tell('nofeed', `${josa(n, '은', '는')} 오늘 쉬어요`, '다른 아이들에게 먹이를 줘요', 3000); }
     mode = 'feed'; stage.soft = 0; const f = cur();
-    FeedUI.feed(f, { list: L.length ? L : S().fish, done, after: r => { if (mode !== 'feed') return; S().tips.fed = 1; const o = Core.care(0); toast(FeedUI.praise(r)); done(); if (r.perk) { Idle.next(stage, 'dart'); Easy.tell('heart', '기운을 차렸어요'); } o && pass(o); } });
+    FeedUI.feed(f, { list: L.length ? L : S().fish, done, after: r => { if (mode !== 'feed') return; S().tips.fed = 1; const o = Core.care(0); toast(FeedUI.praise(r)); done(); if (r.perk) { Idle.next(stage, 'dart'); Easy.tell('heart', '기운을 차렸어요'); } o && pass(o); Truth.after('feed'); } });
   }
   // 물갈이: 이끼를 문질러 지운다
   function clean(ev) {
     if (S().fedClean[1]) return Easy.tell('water', '맑아요'); if (!Feed.have('cond')) { const buy = () => FeedUI.need('cond', () => clean()); return ev && ev.type === 'pointerdown' ? addEventListener('pointerup', () => setTimeout(buy, 60), { once: true }) : buy(); }   // 누른 손가락을 뗀 뒤에 열어야 창이 바로 닫히지 않는다
     mode = 'clean'; let o = null; const G = Easy.gauge('water', '이끼 닦기'), W = Rinse.start(stage, { ev, shine,
       progress: p => { Easy.hand(null); G.set(p); }, washed: () => { if (Feed.take) Feed.take('cond'); o = Core.care(1); G.set(1); },          // 다 닦은 순간 물갈이약을 쓰고 저장한다. 물이 차는 동안 나가도 그대로다
-      end: ok => { stage.on = {}; done(); if (!ok) return; Easy.tell(['water', 'shine'], '반짝!', '물이 맑아지고 색이 또렷해졌어요'); o && pass(o); Idle.next(stage, 'dart'); } });
+      end: ok => { stage.on = {}; done(); if (!ok) return; Easy.tell(['water', 'shine'], '반짝!', '물이 맑아지고 색이 또렷해졌어요'); o && pass(o); Truth.after('water'); Idle.next(stage, 'dart'); } });
     work(G.box, W.stop); $('#ui .snapper').remove(); stage.on = { ...stage.on, tick: W.tick }; if (!ev || ev.type !== 'pointerdown') Easy.hand([.5, .5], 'rub');
   }
   // 맑아진 물에 빛이 한 번 쓸고 지나간다
@@ -182,8 +182,8 @@ const Home = (() => {
       const b = p.el.querySelector('footer .btn'); if (trying) { b.disabled = !ok; b.setAttribute('aria-pressed', String(kept())); b.replaceChildren(icon('heart'), kept() ? '찜한 짝이에요' : '이 짝 찜하기'); BookArt.watch(p.box); return; } if (away()) { b.disabled = false; b.replaceChildren(`${nameOfFish(away())} 집으로 데려오기`); BookArt.watch(p.box); return; } b.disabled = !!no; b.replaceChildren(no || (s.broods === 0 ? '첫 교배하기' : s.coin >= Core.fee() ? won(`교배하기 · ${Core.fee()}코인`) : '할머니의 도움으로 교배하기')); BookArt.watch(p.box);
     };
     const danceChip = () => el('button', { type: 'button', class: 'bchip', 'aria-label': `구애 춤 추고 교배하기${s.dance ? `. 지난 기록 하트 ${s.dance} / ${Dance.STEPS}` : ''}`, onclick: () => { Sound.tap(); dance(); } }, pict('breed'), el('span', {}, '구애 춤'), s.dance ? el('span', { class: 'dancehearts', 'aria-hidden': 'true' }, icon('heart'), `${s.dance}/${Dance.STEPS}`) : null);
-    function dance() { const no = Core.whyNot(pickM, pickF); if (no) return toast(no); p.close(); Dance.play(pickM, pickF, ok => { S().dance = Math.max(S().dance || 0, ok); enter(); go(ok); }); }
-    function go(ok) { const no = Core.mate(pickM, pickF); if (no) return toast(no); if (kept()) s.wish2 = null; p.close(); for (const f of [pickM, pickF]) if (folk.includes(f)) { const h = Birthday.hostName(f); Birthday.thank(f); toast(el('span', { class: 'tell' }, pict('breed'), el('b', {}, `${josa(h, '이', '가')} 새끼 소식에 기뻐해요`)), 3200); } const born = Core.newest; const plus = Dance.gain(Math.max(ok, S().dance || 0)), nest = S().broods > 1 ? Foam.use(pickM.sex === 'm' ? pickM : pickF) : 0; if (nest) { born.crowd += nest; Core.save(); toast(`거품집 덕분에 고를 새끼가 ${born.kids.length}마리예요`, 3600); } if (plus) { born.crowd += plus; Core.save(); toast(`${ok ? '춤이 잘 맞아서' : '익힌 춤 덕분에'} 치어가 ${plus}마리 더 태어나요`, 3600); } Sound.big(); if (S().broods === 1) { toast('첫 새끼들은 바로 자랐어요'); Nursery.reveal(); } else { ui(); Nursery.open(born); } }
+    function dance() { const no = Core.whyNot(pickM, pickF); if (no) return toast(no); p.close(); Vow.play(pickM, pickF, 'meet', () => Dance.play(pickM, pickF, ok => { S().dance = Math.max(S().dance || 0, ok); go(ok, 1); }), Vow.seen()); }
+    function go(ok, danced) { const no = Core.mate(pickM, pickF); if (no) { if (danced) enter(); return toast(no); } if (kept()) s.wish2 = null; p.close(); for (const f of [pickM, pickF]) if (folk.includes(f)) { const h = Birthday.hostName(f); Birthday.thank(f); toast(el('span', { class: 'tell' }, pict('breed'), el('b', {}, `${josa(h, '이', '가')} 새끼 소식에 기뻐해요`)), 3200); } const born = Core.newest; const plus = Dance.gain(Math.max(ok, S().dance || 0)), nest = S().broods > 1 ? Foam.use(pickM.sex === 'm' ? pickM : pickF) : 0; if (nest) { born.crowd += nest; Core.save(); toast(`거품집 덕분에 고를 새끼가 ${born.kids.length}마리예요`, 3600); } if (plus) { born.crowd += plus; Core.save(); toast(`${ok ? '춤이 잘 맞아서' : '익힌 춤 덕분에'} 치어가 ${plus}마리 더 태어나요`, 3600); } Vow.play(pickM, pickF, danced ? 'hug' : 'both', () => { enter(); Sound.big(); if (S().broods === 1) { toast('첫 새끼들은 바로 자랐어요'); Nursery.reveal(); } else { ui(); Nursery.open(born); } }, Vow.seen()); }
     draw();
   }
   // 새 품종 카드마다 가장 잘 나올 짝을 하나씩, 잘 나오는 차례로. 한 짝이 여러 카드의 으뜸이면 한 번만 나온다. 비슷하면 집에 있는 아이가 먼저고, 여덟 쌍이 안 되면 다른 짝도 뒤에 붙인다
@@ -239,7 +239,7 @@ const Home = (() => {
       go('어항 방', `베타 ${s.fish.length}마리 · 어항 ${s.cap}개`, listOpen), go('공부하기', '한 칸을 쓰고 유전 지도를 밝혀요', () => Book.study()), s.act >= 2 ? go('도감', '도장과 품종 카드를 모아요', () => Book.open()) : null,
       tile(Helper.pic(44), '도우미', Helper.open, { full: '돌보기 도우미. 여과기와 연못 꼬마' }), tile('family', '친구', () => Friend.open(), { full: '친구 베타. 엽서로 베타를 주고받아요' }), tile('invite', '초대', () => Invite.open(), { full: `우리집 베타 초대하기. ${s.invites ? `초대장 ${s.invites}장` : '초대장이 필요해요'}`, badge: s.invites || null }),
       group('nook', '꾸미기', '꾸미기. 집, 내 캐릭터, 재료와 장식', [s.act >= 2 ? go('집 꾸미기', '벽지, 커튼, 깔개, 방석을 바꿔요', () => Nook.open()) : null, go('내 캐릭터', '머리와 옷을 바꿔요', () => Maker.open()), go('재료와 장식', '모은 것을 보고 장식을 만들어요', () => World.bag())]),
-      group('note', '기록', '기록. 건강 수첩, 일지, 편지, 지난 이야기', [go('건강 수첩', '베타에게 생기는 탈과 돌보는 법', HealthView.book), Diary.fresh() ? null : diary, Mail.unread() ? null : mail, Album.row(tile), Ending.row(go)]),
+      group('note', '기록', '기록. 건강 수첩, 일지, 편지, 지난 이야기', [go('건강 수첩', '베타에게 생기는 탈과 돌보는 법', HealthView.book), Diary.fresh() ? null : diary, Mail.unread() ? null : mail, Truth.row(tile), Album.row(tile), Ending.row(go)]),
       go('설정과 백업', '그림 스타일, 소리, 난이도, 백업 코드', () => Book.settings()),
       Guest.row(go), Diary.fresh() ? diary : null, Mail.unread() ? mail : null)]);
   }

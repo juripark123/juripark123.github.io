@@ -168,7 +168,7 @@ const World = (() => {
   }
   // 말을 건다. 처음 만났는지, 등불, 밤, 계절에 따라 다른 말을 한다
   function talk(id, extra = [], line) {
-    const s = S(), v = person(id), met = s.friend['met' + id]; let t = line; if (!t) { if (!met && Core.year() < 2) t = v.first; else { const n = (s.friend['n' + id] = (s.friend['n' + id] || 0) + 1), lit = s.lanterns.some(Boolean); t = s.slot === 3 && n % 3 === 0 ? v.night : lit && n % 5 === 0 ? v.lantern : n % 4 === 0 ? v.season[Core.season()] : v.lines[(n * 3 + s.day) % v.lines.length]; } } s.friend['met' + id] = 1; Core.save();
+    const s = S(), v = person(id), met = s.friend['met' + id]; let t = line; if (!t) { if (!met && Core.year() < 2) t = v.first; else { const n = (s.friend['n' + id] = (s.friend['n' + id] || 0) + 1), lit = s.lanterns.some(Boolean); t = Truth.say(id) || (s.slot === 3 && n % 3 === 0 ? v.night : lit && n % 5 === 0 ? v.lantern : n % 4 === 0 ? v.season[Core.season()] : v.lines[(n * 3 + s.day) % v.lines.length]); } } s.friend['met' + id] = 1; Core.save();
     const q = s.quests.map(x => QUESTS.find(y => y.id === x)).filter(x => x && x.who === id); if (q.length && !line && met) t = q[0].ask; const p = sheet(v.name, [portrait(id, t), Birthday.row(id, () => p.close()), q.map(x => questCard(x, () => p.close(), 1)), extra, Bond.row(id, () => p.close(), line => talk(id, [], line))]); return p;
   }
   // 사람 그림(art/flow/people). 있으면 쓰고, 없거나 아직 안 왔으면 코드로 그린 사람이 나온다

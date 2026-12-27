@@ -145,6 +145,7 @@ const Nursery = (() => {
       p.fill(el('div', { class: 'tank' }, c), mumdad(n), strip(p, n), Album.wait(), NestGame.can(n) ? el('div', { class: NestGame.trust(n) ? 'two' : '' }, NestGame.trust(n) ? btn('아빠에게 맡기기', () => { NestGame.leave(n); p.close(); open(n); }, 'wide') : null, btn('아빠 베타 돕기', () => { p.close(); NestGame.play(n); }, 'sub wide')) : null, food(say), el('div', { class: 'row' }, pict('fry'), el('b', { class: 'grow' }, G[2] + (st ? ` · ${crowdOf(n)}마리` : '')), S().jar ? pict('gift') : null), el('div', { class: 'growth' }, el('small', {}, '알'), Easy.pips(n.step, Core.GROW), el('small', {}, '다 자람')), Core.penFree() ? null : btn('다음 짝 맞춰 보기', () => { p.close(); Home.breedOpen('try'); }, 'sub wide'), el('details', {}, el('summary', { class: 'muted' }, '실제로는?'), el('p', { class: 'muted' }, `${G[3]} ${G[4]}`)));
     }
     draw();
+    Truth.after(st < 2 ? 'mate' : 'swim', p.box);
   }
 
   // ---------- 새끼 공개 ----------

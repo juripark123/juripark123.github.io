@@ -25,6 +25,7 @@
 .p-plant{background-image:url(art/ui/wc-plant.webp)}.px .p-plant{background-image:url(art/ui/px-plant.webp)}
 .p-mirror{background-image:url(art/ui/wc-mirror.webp)}.px .p-mirror{background-image:url(art/ui/px-mirror.webp)}
 /* 전체 화면 */
+#veil{align-content:center;gap:22px}#veil .tapfull{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.5);font-size:16px}.px #veil .tapfull{border-radius:0;background:rgba(0,0,0,.22)}
 .p-full{background-image:url(art/ui/wc-full.webp)}.px .p-full{background-image:url(art/ui/px-full.webp)}
 .top .fullbtn{margin-left:auto;padding:5px 9px}.top .fullbtn+.coin{margin-left:0}.top:has(.fullbtn){gap:6px}.top:has(.fullbtn) .suns .pict:not(.now){display:none}
 .tray button{padding:7px 14px 7px 10px}.tray button.done .pict{opacity:.55}

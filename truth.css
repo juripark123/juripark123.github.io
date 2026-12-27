@@ -1,0 +1,5 @@
+/* 진짜 베타 이야기: 그 순간의 한 줄과 모아 보기 (src/truth.js) */
+.truth{display:flex;align-items:center;gap:10px;text-align:left}.truth .pict{flex:none;width:36px;height:36px}.truth small{display:block;font-size:13px;opacity:.75;line-height:1.3}.truth b{display:block;font-weight:400;word-break:keep-all;line-height:1.45}
+.truthbar{position:absolute;z-index:6;left:14px;right:14px;bottom:calc(98px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;padding:11px 16px;border-radius:20px;background:var(--ink);color:#fffaf0;pointer-events:none;animation:pop .3s}.truthbar.up{bottom:auto;top:calc(72px + env(safe-area-inset-top))}.px .truthbar{border-radius:0}
+.truths{display:grid;gap:8px}.truthrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--paper2)}.px .truthrow{border-radius:0}.truthrow .pict{flex:none;width:38px;height:38px}.truthrow p{margin:0;word-break:keep-all;line-height:1.5}.truthrow small{display:block;font-size:13px;opacity:.7}
+.truthwait{display:flex;flex-wrap:wrap;gap:6px}.truthwait span{padding:5px 12px;border-radius:99px;border:1px dashed var(--line);font-size:14px;opacity:.8}.px .truthwait span{border-radius:0}
