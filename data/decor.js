@@ -78,6 +78,9 @@ const DECOR = [
   { id: 'glowbox', name: '꽃빛 등', cat: 'home', size: .34, use: 'glow', glow: [0, -.5], price: null, craft: null, cart: 300, mood: ['warm', 'light'], text: '꽃물 들인 종이로 만든 등이에요. 물에 젖지 않아요.' },
   { id: 'minifount', name: '물고기 분수', cat: 'stone', size: .46, use: 'around', price: null, craft: null, cart: 480, mood: ['cool', 'dark'], text: '옛 도시의 분수를 작게 본떴어요.' },
   { id: 'toyball', name: '알록달록 공', cat: 'deco', size: .24, use: 'push', nose: [.5, .5], price: null, craft: null, cart: 220, mood: ['light', 'warm'], text: '코로 톡톡 밀며 놀아요.' },
+  { id: 'clayboat', name: '흙배', cat: 'home', size: .5, use: 'around', ledge: [.26, .4], price: null, craft: null, market: 1, mood: ['warm', 'dark'], text: '밤배 장터에서 바꿔 온, 흙으로 빚은 작은 배예요.' },
+  { id: 'lotuslamp', name: '연꽃 도자기 등', cat: 'home', size: .34, use: 'glow', glow: [0, -.5], price: null, craft: null, market: 1, mood: ['warm', 'light'], text: '밤 강에서 가장 환하던 연꽃 등이에요.' },
+  { id: 'gourd', name: '조롱박 집', cat: 'home', size: .44, use: 'in', ledge: [.12, .84], price: null, craft: null, market: 1, mood: ['warm', 'dark'], text: '속을 비운 조롱박이에요. 숨기 좋은 구멍이 있어요.' },
   { id: 'crown', name: '축제 왕관', cat: 'deco', size: 0.24, use: 'mirror', price: null, craft: null, mood: ['light', 'warm'], text: '등불 축제의 주인공에게만 주는 왕관이에요.' },
 ];
 
@@ -85,7 +88,7 @@ const DECOR = [
 const DECOR_IN = {
   pot: { mouth: [.79, .42], seat: .42, deep: .64 }, cup: { bowl: [.4, .04], deep: .9 }, boat: { bowl: [.5, .3], deep: .72, side: 1 }, nest: { bowl: [.5, .14], deep: .92 }, stump: { bowl: [.5, .0], deep: .74 },
   pavilion: { through: .62, deep: .62 }, bridge: { through: .22, deep: .7 }, ring: { through: .5, deep: .62 },
-  coco: { mouth: [.62, .6], seat: .36, deep: .42 }, hollow: { mouth: [.83, .52], seat: .5, deep: .36 }, well: { bowl: [.51, .06], deep: .8 }, boot: { bowl: [.28, -.04], deep: .62 },
+  coco: { mouth: [.62, .6], seat: .36, deep: .42 }, gourd: { mouth: [.72, .7], seat: .42, deep: .36 }, hollow: { mouth: [.83, .52], seat: .5, deep: .36 }, well: { bowl: [.51, .06], deep: .8 }, boot: { bowl: [.28, -.04], deep: .62 },
 };
 
 // 바닥재와 물빛. 한 번 구하면 모든 어항에서 쓴다. act가 있으면 그 막이 열릴 때 생긴다

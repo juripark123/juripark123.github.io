@@ -16,9 +16,9 @@ const Truth = (() => {
     if (S().day < 2) return; let k = '';
     if (home && Home.mode === 'mirror') k = stage.flaring && m.flare > .7 ? 'mirror' : '';
     else if (home && !Home.mode && stage.stageOf >= 3 && !Decorate.editing && m.act) { const a = m.act; k = a.k === 'breathe' && now - proud < 60000 && had().air ? 'pant' : a.k; if (/^(breathe|pant|nest|nap|beg)$/.test(k) && !a.go) k = ''; }
-    else if (window.place === 'trip') k = 'trip';
+    else if (window.place === 'trip') k = Trip.T && Land.of(Trip.T.land).only === 3 && next('stray') ? 'stray' : 'trip';
     if (k !== seen) { seen = k; since = now; } if (!k || !free('look') || sheets.length) return;
-    if (k === 'trip' && now - since < 3500) return; const x = next(k); if (x) { show(x); spend('look'); }
+    if ((k === 'trip' || k === 'stray') && now - since < 3500) return; const x = next(k); if (x) { show(x); spend('look'); }
   }
   setInterval(look, 1000);
   // 주민의 말. 처음 만난 날의 인사 다음부터 하루에 하나. 부탁이 있는 주민은 부탁을 먼저 말하니 아껴 둔다

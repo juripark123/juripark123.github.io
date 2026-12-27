@@ -65,7 +65,7 @@ const Health = (() => {
     h.dirty = clean ? 0 : h.dirty + 1;
     const ids = s.fish.map(f => f.id); if (h.known) { const N = s.fish.filter(f => (f.wild || f.lost) && !h.known.includes(f.id)).map(f => f.id); if (N.length) { h.guest = s.day + 3; h.fresh = N; } } h.known = ids;
     if (!on()) { for (const f of s.fish) { delete f.ill; delete f.st; } return out; }
-    X().night({ clean, dirty: h.dirty, cold: Core.season() >= 2 && !h.heater }); if (h.guest === s.day + 3) for (const f of s.fish) if ((h.fresh || []).includes(f.id)) X().newcomer(f, h.net);
+    X().night({ clean, dirty: h.dirty, cold: Core.season() >= 2 && !h.heater && !(s.warm >= s.day) }); if (h.guest === s.day + 3) for (const f of s.fish) if ((h.fresh || []).includes(f.id)) X().newcomer(f, h.net);
     const p = patient();
     if (p) {
       const i = p.ill; if (i.phase === 'care' && (i.tended || clean || cared)) { i.left -= i.id === 'bloat' && gut(p) ? 2 : 1; i.tended = 0; }
@@ -105,7 +105,7 @@ const Health = (() => {
 
   // 그림에 넘기는 값. 건강하면 null. 나아 갈수록 옅어진다
   const memo = new WeakMap();                                     // 매 프레임 부르므로 상태가 바뀔 때만 새로 만든다
-  function look(f) { if (!sick(f)) return X().look(f); const key = sig(f), m = memo.get(f); if (m && m.key === key) return m.o; const k = of(f.ill.id), p = f.ill.phase === 'care' ? .25 + .55 * f.ill.left / k.days : 1, o = { white: 0, gold: 0, ragged: 0, belly: 0, dark: 0, clamp: 0, slow: 0, low: 0, top: 0, tilt: 0, rub: 0, needle: 0 }; for (const x in k.look) o[x] = k.look[x] * p; memo.set(f, { key, o }); return o; }
+  function look(f) { const w = typeof Warm !== 'undefined' && Warm.look(f); if (w) return w; if (!sick(f)) return X().look(f); const key = sig(f), m = memo.get(f); if (m && m.key === key) return m.o; const k = of(f.ill.id), p = f.ill.phase === 'care' ? .25 + .55 * f.ill.left / k.days : 1, o = { white: 0, gold: 0, ragged: 0, belly: 0, dark: 0, clamp: 0, slow: 0, low: 0, top: 0, tilt: 0, rub: 0, needle: 0 }; for (const x in k.look) o[x] = k.look[x] * p; memo.set(f, { key, o }); return o; }
   const sig = f => sick(f) ? f.ill.id + (f.ill.phase === 'care' ? f.ill.left : 'x') : X().level(f) || '';
 
   return { risks, risk, whyText, RATE, GOODS, diff, H, of, sick, patient, on, set, morning, fall, chance, weights, observe: look4, canGuess, guess, choices, treat, buy, look, sig, gut, set rnd(r) { R = r; } };

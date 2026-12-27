@@ -49,6 +49,7 @@ const Decorate = (() => {
     bridge: g => poly(g, [[.32, .35], [.42, .33], [.55, .2], [.7, .16], [.92, .11], [1.1, .11], [1.1, 1.1], [.32, 1.1]]),
     ring: g => g.rect(-.1, -.1, .6, 1.2),
     coco: g => { g.moveTo(-.1, -.1); g.lineTo(.68, -.1); g.lineTo(.68, .39); g.quadraticCurveTo(.54, .42, .53, 1); g.lineTo(.53, 1.1); g.lineTo(-.1, 1.1); g.closePath(); },
+    gourd: g => { g.moveTo(-.1, -.1); g.lineTo(.695, -.1); g.ellipse(.695, .76, .165, .13, 0, -Math.PI / 2, Math.PI / 2, true); g.lineTo(.695, 1.1); g.lineTo(-.1, 1.1); g.closePath(); },
     hollow: g => { g.moveTo(-.1, -.1); g.lineTo(.84, -.1); g.ellipse(.84, .63, .185, .34, .12, -Math.PI / 2, Math.PI / 2, true); g.lineTo(.8, 1.1); g.lineTo(-.1, 1.1); g.closePath(); },
     well: g => { g.moveTo(-.1, .16); g.lineTo(.17, .16); g.quadraticCurveTo(.2, .29, .51, .29); g.quadraticCurveTo(.83, .29, .86, .16); g.lineTo(1.1, .16); g.lineTo(1.1, 1.1); g.lineTo(-.1, 1.1); g.closePath(); },
     boot: g => { g.moveTo(-.1, .05); g.lineTo(.03, .05); g.quadraticCurveTo(.24, .16, .44, .07); g.lineTo(.56, .03); g.lineTo(1.1, .03); g.lineTo(1.1, 1.1); g.lineTo(-.1, 1.1); g.closePath(); },

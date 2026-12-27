@@ -19,6 +19,7 @@ const TRUTHS = [
   { id: 'rice', ic: 'map', at: 'trip', when: '모험을 떠날 때', text: '야생 베타는 논이나 웅덩이처럼 얕고 잔잔한 물에 살아요' },
   { id: 'shallow', ic: 'map', at: 'trip', when: '모험을 또 떠날 때', text: '깊이가 5센티미터쯤인 물에서 살던 야생 베타도 있어요' },
   { id: 'dull', ic: 'dna', at: 'trip', when: '모험에 익숙해질 때', text: '야생 베타는 회색이나 갈색, 초록빛이 많고 지느러미도 짧아요' },
+  { id: 'stray', ic: 'tank', at: 'stray', when: '겨울의 따뜻한 물가에 갔을 때', text: '기르던 물고기를 물가에 풀어 주면 안 돼요. 풀려난 아이도 힘들고, 그곳에 살던 물고기에게 병을 옮길 수 있어요' },
   { id: 'tea', ic: 'water', at: 'tea', when: '아몬드잎을 띄운 다음', text: '야생 베타 가운데는 낙엽이 우러나 홍차처럼 짙은 물에 사는 종도 있어요' },
   { id: 'bugs', ic: 'feed', at: 'feed', when: '먹이를 준 다음', text: '야생 베타는 작은 물속 동물과 애벌레를 먹고 살아요' },
   { id: 'bred', ic: 'adopt', at: 'granny', when: '분양소 할머니가 해 줘요', text: '고운 색과 긴 지느러미는 사람들이 오래 골라 키운 모습이에요', say: '저 고운 색과 긴 지느러미는 말이다, 사람들이 아주 오래 골라 키운 거란다.' },

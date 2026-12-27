@@ -5,7 +5,7 @@
 // 한 번 갈 때마다: 앞뒤 화면에 그 지역의 일 둘(차례는 번갈아), 깜짝 만남 둘, 더 멀리 가면 다른 지역에서 놀러 온 손님(여섯 짝을 섞어 차례로). S.way에 적어 두어 어제와 겹치지 않는다
 const Wander = (() => {
   const S = () => Core.S, R = Math.random, pick = a => a[R() * a.length | 0], TAU = Math.PI * 2, px = () => View.style === 'px', K = 844 / 390, mix = L => [...L].sort(() => R() - .5);
-  const BY = { field: ['frog', 'sparrow'], forest: ['leaf', 'squirrel'], marsh: ['fog', 'raft'], lake: ['fly', 'star'], lotus: ['bud', 'frog'], nipa: ['crab', 'raft'], falls: ['leap', 'bow'], ruins: ['stone', 'lamp'], wash: ['frog', 'raft'], mill: ['sparrow', 'squirrel'], farm: ['leap', 'fly'], peat: ['fog', 'leaf'] }, LUCK = ['rain', 'school', 'ducks', 'trail'], VISIT = { field: ['squirrel', 'raft'], forest: ['frog', 'raft', 'sparrow'], marsh: ['frog', 'sparrow', 'squirrel'], lake: ['frog', 'raft', 'squirrel'], lotus: ['raft', 'fly', 'crab'], nipa: ['leap', 'sparrow'], falls: ['frog', 'squirrel', 'raft'], ruins: ['frog', 'squirrel', 'fly'], wash: ['sparrow', 'fly', 'crab'], mill: ['frog', 'raft', 'leaf'], farm: ['frog', 'raft', 'sparrow'], peat: ['frog', 'raft', 'fly'] };
+  const BY = { field: ['frog', 'sparrow'], forest: ['leaf', 'squirrel'], marsh: ['fog', 'raft'], lake: ['fly', 'star'], lotus: ['bud', 'frog'], nipa: ['crab', 'raft'], falls: ['leap', 'bow'], ruins: ['stone', 'lamp'], wash: ['frog', 'raft'], mill: ['sparrow', 'squirrel'], farm: ['leap', 'fly'], peat: ['fog', 'leaf'], reed: ['raft', 'sparrow'], maple: ['leaf', 'squirrel'], spring: ['lamp', 'stone'], warm: ['sparrow', 'raft'] }, LUCK = ['rain', 'school', 'ducks', 'trail'], VISIT = { field: ['squirrel', 'raft'], forest: ['frog', 'raft', 'sparrow'], marsh: ['frog', 'sparrow', 'squirrel'], lake: ['frog', 'raft', 'squirrel'], lotus: ['raft', 'fly', 'crab'], nipa: ['leap', 'sparrow'], falls: ['frog', 'squirrel', 'raft'], ruins: ['frog', 'squirrel', 'fly'], wash: ['sparrow', 'fly', 'crab'], mill: ['frog', 'raft', 'leaf'], farm: ['frog', 'raft', 'sparrow'], peat: ['frog', 'raft', 'fly'], reed: ['frog', 'fly', 'leaf'], maple: ['frog', 'raft', 'sparrow'], spring: ['sparrow', 'squirrel'], warm: ['squirrel', 'lamp'] };
   const MIST = { peat: '176,170,150' }, haze = T => MIST[T] || '236,205,186';   // 안개 빛. 습지는 붉고 검은 물 숲은 잿빛
   const line = () => px() ? '#22303f' : 'rgba(70,52,34,.75)', dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * K);
 
@@ -17,7 +17,7 @@ const Wander = (() => {
     if (s.day < 6 || Core.season() === 3) { const at = luck.indexOf('rain'), dry = rest.filter(k => k !== 'rain'); if (at >= 0) luck[at] = dry.shift(); rest.splice(0, 9, ...dry); }   // 첫 닷새는 맑고(weather.js) 겨울에는 눈이 온다. 마을과 다르게 물가에만 비가 오지 않게
     const three = [[own[i], luck[0]], [], [own[1 - i], luck[1]]];   /* 가운데는 그곳만의 놀이(scenic.js)라 비워 둔다 */ d.was = [own[i], guest, ...luck]; Core.save(); return [...three, [guest], [rest[0]]];   // 넷째, 다섯째 화면은 더 멀리 갔을 때
   }
-  const plan = T => (L => Winter.frozen(T.land) ? Winter.quiet(L) : L)((T.way = T.way || today(T))[T.n % 5]);
+  const plan = T => (L => Winter.frozen(T.land) ? Winter.quiet(L) : Land.of(T.land).only === 3 ? L.map(k => k === 'rain' ? 'school' : k) : L)((T.way = T.way || today(T))[T.n % 5]);
   // 화면 다섯의 차례. 지난번에 본 풍경은 뒤로 보낸다
   function order() { const d = (S().way = S().way || { own: {}, pair: [], was: [], bg: [] }), L = mix([1, 2, 3, 4, 5]), o = [...L.filter(n => !d.bg.includes(n)), ...L.filter(n => d.bg.includes(n))]; d.bg = o.slice(0, 3); return o; }
   function fill(T, M, v, Z) {
@@ -150,20 +150,20 @@ const Wander = (() => {
   }
   // 물속도 지역마다 다르게. push: 물살과 거품 기둥, back: 반짝임보다 뒤에 까는 어둠과 별자리
   function push(T, dt, H, W, k) {
-    const m = stage.me, hold = 1.45 - .15 * Able.get(T.f, 'grit'); if (T.land === 'forest' || T.land === 'mill') { const b = stream(m.y / H); if (b) { m.vx += b * 1500 * hold * k * dt; if (R() < dt * 8) stage.splash(m.x, m.y, 1, 'rgba(230,214,150,.9)'); } }
+    const m = stage.me, hold = 1.45 - .15 * Able.get(T.f, 'grit'); if (T.land === 'forest' || T.land === 'mill' || T.land === 'warm') { const b = stream(m.y / H); if (b) { m.vx += b * 1500 * hold * k * dt; if (R() < dt * 8) stage.splash(m.x, m.y, 1, 'rgba(230,214,150,.9)'); } }
     if (T.land === 'falls') for (const c of [.18, .5, .82]) if (Math.abs(m.x - W * c) < 58 * k && m.y < H * .72) { m.vy += 1500 * hold * k * dt; if (R() < dt * 12) stage.splash(m.x, m.y - 14, 1, 'rgba(255,255,255,.9)'); }   // 폭포: 아래로 쏟아지는 물기둥
     if (T.land === 'nipa') m.vx += tide(stage.t) * 520 * hold * k * dt;                                                          // 야자 숲: 밀물과 썰물
-    if (T.land === 'field' || T.land === 'wash') for (const c of [.22, .52, .8]) if (Math.abs(m.x - W * c) < 42 * k) { m.vy -= 900 * hold * k * dt; if (R() < dt * 10) stage.splash(m.x, m.y + 14, 1, 'rgba(255,255,255,.9)'); }
+    if (T.land === 'field' || T.land === 'wash' || T.land === 'spring') for (const c of [.22, .52, .8]) if (Math.abs(m.x - W * c) < 42 * k) { m.vy -= 900 * hold * k * dt; if (R() < dt * 10) stage.splash(m.x, m.y + 14, 1, 'rgba(255,255,255,.9)'); }
   }
   const tide = t => Math.sin(t * .55) ** 3;
   const stream = y => y > .3 && y < .41 ? 1 : y > .56 && y < .67 ? -1 : 0;
   function back(g, T, hides, found, H, W, k) {
     const t = stage.t, c = stage.cam, P = px(); g.save();
-    if (T.land === 'forest' || T.land === 'mill') for (const [y0, y1, d] of [[.3, .41, 1], [.56, .67, -1]]) {   // 물살: 위아래가 옅게 풀리는 띠, 붓자국, 떠내려가는 잎
+    if (T.land === 'forest' || T.land === 'mill' || T.land === 'warm') for (const [y0, y1, d] of [[.3, .41, 1], [.56, .67, -1]]) {   // 물살: 위아래가 옅게 풀리는 띠, 붓자국, 떠내려가는 잎
       const q = g.createLinearGradient(0, H * (y0 - .03), 0, H * (y1 + .03)); q.addColorStop(0, 'rgba(255,250,214,0)'); q.addColorStop(.35, 'rgba(255,250,214,.17)'); q.addColorStop(.65, 'rgba(255,250,214,.17)'); q.addColorStop(1, 'rgba(255,250,214,0)'); g.fillStyle = q; g.fillRect(c[0], H * (y0 - .03), stage.w, H * (y1 - y0 + .06));
       for (let i = 0; i < 12; i++) { const L = stage.w + 160, x = c[0] - 80 + (((i * 97 + d * t * (260 + i % 3 * 70) * k - c[0]) % L) + L) % L, y = H * (y0 + (y1 - y0) * ((i * .37) % 1)) + Math.sin(t * 1.4 + i) * 5 * k; if (i % 4) Sea.streak(g, x, y, d * (64 + i % 3 * 26) * k, (3 + i % 2) * k, .55); else { g.save(); g.translate(x, y); g.rotate(t * 1.6 + i); g.globalAlpha = .85; Pics.draw(g, 'mapleaf', (15 + i) * k); g.restore(); } }
     }
-    if (T.land === 'field' || T.land === 'wash') for (const x0 of [.22, .52, .8]) for (let i = 0; i < 12; i++) { const u = (t * .32 + i / 12) % 1, r = (3 + i % 4 * 1.6) * k, x = W * x0 + Math.sin(t * 2 + i * 1.7) * 22 * k, y = H * (.95 - u * .84); g.save(); g.translate(x, y); g.globalAlpha = Math.min(1, u * 8, (1 - u) * 5) * .9; Pics.draw(g, 'bubble', r * 2.8); g.restore(); }
+    if (T.land === 'field' || T.land === 'wash' || T.land === 'spring') for (const x0 of [.22, .52, .8]) for (let i = 0; i < 12; i++) { const u = (t * .32 + i / 12) % 1, r = (3 + i % 4 * 1.6) * k, x = W * x0 + Math.sin(t * 2 + i * 1.7) * 22 * k, y = H * (.95 - u * .84); g.save(); g.translate(x, y); g.globalAlpha = Math.min(1, u * 8, (1 - u) * 5) * .9; Pics.draw(g, 'bubble', r * 2.8); g.restore(); }
     Sea.draw(T.land, W, H, k);   // 연잎, 기둥, 뿌리, 물기둥은 베타 뒤에 (sea.js)
     if (T.land === 'nipa') { const v = tide(t), L = stage.w + 160; if (T.tide == null) T.tide = 0; T.tide += v * 5 * k; for (let i = 0; i < 14; i++) { const x = c[0] - 80 + (((i * 97 + T.tide - c[0]) % L) + L) % L, y = H * (.14 + .72 * ((i * .37) % 1)); Sea.streak(g, x, y, (v < 0 ? -1 : 1) * (30 + Math.abs(v) * 80) * k, (3 + i % 2) * k, .12 + Math.abs(v) * .55); } }
     if (T.land === 'marsh' || T.land === 'peat') { const m = stage.me, r = (140 + found * 26) * k, q = g.createRadialGradient(m.x, m.y, r * .45, m.x, m.y, r * 1.35); q.addColorStop(0, 'rgba(64,20,8,0)'); q.addColorStop(.35, `rgba(64,20,8,${.16 - found * .012})`); q.addColorStop(.75, `rgba(64,20,8,${.62 - found * .05})`); q.addColorStop(1, `rgba(64,20,8,${.8 - found * .06})`); g.fillStyle = q; g.fillRect(c[0] - 4, c[1] - 4, stage.w + 8, stage.h + 8); }

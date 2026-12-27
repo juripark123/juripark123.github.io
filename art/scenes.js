@@ -529,7 +529,7 @@ function pixelate(c, n, cut, sat = 1.3) {
 
 // ---------- 밖에서 쓰는 함수 ----------
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, Math.round(w)); c.height = max(1, Math.round(h)); return c; };
-const DRAW = { home, village, adopt, goods, lab, plants: () => goods(), canal, field1: () => field(1), field2: () => field(2), field3: () => field(3), field4: () => field(4), field5: () => field(5), lotus: () => field(3), nipa: () => field(5), falls: () => field(2), ruins: () => field(4), wash: () => field(1), mill: () => field(2), farm: () => field(3), peat: () => field(4), forest: () => field(2), marsh: () => field(4), lake: () => field(3), 'village-map': village, 'village-square': village }, INSIDE = { home: 1, adopt: 1, goods: 1, lab: 1, plants: 1 };
+const DRAW = { home, village, adopt, goods, lab, plants: () => goods(), canal, field1: () => field(1), field2: () => field(2), field3: () => field(3), field4: () => field(4), field5: () => field(5), lotus: () => field(3), nipa: () => field(5), falls: () => field(2), ruins: () => field(4), wash: () => field(1), mill: () => field(2), farm: () => field(3), peat: () => field(4), reed: () => field(4), maple: () => field(3), spring: () => field(1), warm: () => field(2), forest: () => field(2), marsh: () => field(4), lake: () => field(3), 'village-map': village, 'village-square': village }, INSIDE = { home: 1, adopt: 1, goods: 1, lab: 1, plants: 1 };
 // 그리는 동안만 공통 값을 바꾸고 끝나면 되돌린다
 function using(ctx, seed, o, f) { const old = [g, R, after, S, ph, se, vit, lan, PX, UNIT, wet]; wet = !!o.rain; g = ctx; R = rng(seed); after = null; ph = o.phase ?? 1; se = o.season ?? 0; vit = o.vitality ?? 1; lan = o.lanterns ?? 0; S = SEASON[se] || SEASON[se = 0]; PX = o.style === 'px'; UNIT = o.unit || 1; g.save(); try { f(); } finally { g.restore(); [g, R, after, S, ph, se, vit, lan, PX, UNIT, wet] = old; } }
 
@@ -559,11 +559,17 @@ const FLOW = {
   forest: { spots: {}, moon: [.5, .06] }, marsh: { spots: {}, moon: [.3, .1] }, lake: { spots: {}, always: 1 },
   lotus: { spots: {}, moon: [.3, .08], pink: 1 }, nipa: { spots: {}, moon: [.6, .06] }, falls: { spots: {}, moon: [.2, .05] }, ruins: { spots: {}, moon: [.4, .07] },
   wash: { spots: {}, moon: [.7, .07] }, mill: { spots: {}, moon: [.2, .07] }, farm: { spots: {}, moon: [.7, .07] }, peat: { spots: {}, moon: [.5, .05] },
+  // own: 이 철에 맞게 그린 그림이라 그 철에는 색을 바꾸지 않는다
+  reed: { spots: {}, moon: [.3, .06], own: 2, when: () => Core.S && Core.S.day >= 29 }, maple: { spots: {}, moon: [.6, .06], own: 2, when: () => Core.S && Core.S.day >= 29 },
+  spring: { spots: {}, moon: [.4, .05], own: 3, when: () => Core.S && Core.season() === 3 }, warm: { spots: {}, moon: [.3, .06], own: 3, when: () => Core.S && Core.season() === 3 },
   // 한눈에 보는 마을. 긴 화면은 map, 짧은 화면은 square. fill은 자르지 않고 그림 전체를 쓴다. when은 미리 받아 둘 화면
   'village-map': { spots: {}, fill: 1, when: () => innerHeight >= innerWidth * 1.72, glows: [[.3, .24, 34], [.82, .27, 40], [.2, .43, 40], [.9, .5, 34], [.52, .56, 44], [.22, .68, 40, '#8fe0e0'], [.65, .87, 34]] },
   'village-square': { spots: {}, fill: 1, when: () => innerHeight < innerWidth * 1.72, glows: [[.23, .25, 34], [.54, .24, 46], [.8, .28, 30], [.22, .54, 40], [.5, .56, 46], [.8, .54, 34], [.21, .82, 40, '#8fe0e0'], [.78, .81, 30]] } };
 // 물이 언 겨울 그림이 따로 있는 곳. 모두 art/flow/{wc,px}-lands-ice.webp 한 장에 이 차례로 나란히(한 칸 780 x 1688) 있고, 겨울에 갈 때만 읽어 그 칸만 떼어 둔다
 const ICED = ['wash', 'mill', 'lotus', 'forest', 'falls', 'ruins', 'lake'];
+// 한 파일에 나란히 있는 풍경 [파일, 칸]. 게임 링크의 파일 수를 아끼려고 두 장에 셋씩 담았다
+const SIDE = { farm: ['farm', 0], reed: ['farm', 1], maple: ['farm', 2], peat: ['peat', 0], spring: ['peat', 1], warm: ['peat', 2] };
+const sideTile = (i, name) => { const c = document.createElement('canvas'); c.width = 780; c.height = 1688; c.getContext('2d').drawImage(i, SIDE[name][1] * 780, 0, 780, 1688, 0, 0, 780, 1688); return c; };
 const iceTile = (i, name) => { const c = document.createElement('canvas'); c.width = 780; c.height = 1688; c.getContext('2d').drawImage(i, ICED.indexOf(name.slice(0, -4)) * 780, 0, 780, 1688, 0, 0, 780, 1688); return c; };
 // 그림이 오는 중이면 코드 그림을 대신 보이지 않고 비워 두었다가, 도착하면 부드럽게 나타낸다. 끝내 못 받은 그림(BAD)만 코드 그림이 나온다
 const BAD = {}, LATE = new Set();
@@ -582,7 +588,7 @@ const FIXED = { 'px-village': 'px-village-day' };   // 노란 낮 하늘을 푸�
 let CODE;
 function fit(name, art) { CODE ||= JSON.parse(JSON.stringify([SPOTS, GROUND])); Object.assign(SPOTS[name], CODE[0][name], art && FLOW[name].spots); if (GROUND[name]) GROUND[name] = art && FLOW[name].ground || CODE[1][name]; }
 // 그림 한 장 읽기. 이미 읽는 중이면 그것을 기다리고, 실패했으면 다음에 다시 시도한다
-const fetchArt = (style, name) => { const key = style + '-' + name; return WAIT[key] ||= new Promise(ok => { const i = new Image(); const ice = name.endsWith('-ice'); i.onload = () => { IMG[key] = ice ? iceTile(i, name) : i; delete BAD[key]; ok(true); arrive(); if (api.onart) api.onart(name, style); }; i.onerror = () => { delete WAIT[key]; const again = BAD[key]; BAD[key] = 1; ok(false); arrive(); if (!again && api.onart) api.onart(name, style); }; i.src = `${BASE}flow/${ice ? style + '-lands-ice' : FIXED[key] || key}.webp`; }); };
+const fetchArt = (style, name) => { const key = style + '-' + name; return WAIT[key] ||= new Promise(ok => { const i = new Image(); const ice = name.endsWith('-ice'); i.onload = () => { IMG[key] = ice ? iceTile(i, name) : SIDE[name] ? sideTile(i, name) : i; delete BAD[key]; ok(true); arrive(); if (api.onart) api.onart(name, style); }; i.onerror = () => { delete WAIT[key]; const again = BAD[key]; BAD[key] = 1; ok(false); arrive(); if (!again && api.onart) api.onart(name, style); }; i.src = `${BASE}flow/${ice ? style + '-lands-ice' : SIDE[name] ? style + '-' + SIDE[name][0] : FIXED[key] || key}.webp`; }); };
 // load(스타일, 지금 장면)은 그 한 장이 준비되면 끝나고, 나머지는 집과 마을부터 뒤에서 읽는다. 장면을 안 적으면 집이다. 값 없이 부르면 모두 기다린다
 let turn = 0;
 async function load(style, now = 'home') {
@@ -597,7 +603,7 @@ async function load(style, now = 'home') {
 const RAMP = { 1: ['#24452f', '#5f9446', '#bcd688'], 2: ['#5c3a24', '#c98a3a', '#f3d68c'], 22: ['#5a2a24', '#c8602f', '#f2b765'], 3: ['#5b7080', '#c2d1d9', '#fcfdfc'] };
 const seasoned = new Map();
 function recolor(im, key, name, own) {
-  if (!se || key.endsWith('-ice')) return im; const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
+  if (!se || key.endsWith('-ice') || FLOW[name].own === se) return im; const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
   const f = own || FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], bloom = f.bloom || [], areas = f.views && f.glass ? [...f.views, ...behindTank(f.glass)] : f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
   const snow = se === 3 && name === 'home';   // 겨울 창밖: 옅은 나뭇잎까지 희게, 지붕과 벽에도 눈빛
   const lut = k => { const [a, b, d] = RAMP[k].map(hex); return Array.from({ length: 256 }, (_, i) => { const t = i / 127.5; return [0, 1, 2].map(n => t < 1 ? a[n] + (b[n] - a[n]) * t : b[n] + (d[n] - b[n]) * (t - 1)); }); }, A = lut(se), B = se === 2 ? lut(22) : A, st = (v, a, b) => { v = (v - a) / (b - a); return v < 0 ? 0 : v > 1 ? 1 : v; };
@@ -605,7 +611,7 @@ function recolor(im, key, name, own) {
     for (let y = 0, i = 0; y < H1; y++) { const v = (y + Y0) / h, path = se === 3 && all && !f.below && (name === 'village' ? v > .725 && v < .8 : v > .4);
       for (let u = 0; u < W1; u++, i += 4) { const r = d[i], G = d[i + 1], b = d[i + 2], M = max(r, G, b), n = min(r, G, b), D = M - n; if (D < 12) continue;
         const hue = 60 * (M === r ? (G - b) / D : M === G ? 2 + (b - r) / D : 4 + (r - G) / D), s = D / M; let k = st(hue, 46, 62) * (1 - st(hue, 140, 165)) * (snow ? st(s, .08, .17) : st(s, .1, .26)); if (snow && hue > 5 && hue < 62) k = max(k, st(r * .3 + G * .59 + b * .11, 95, 165) * st(s, .1, .2) * .62);
-        if ((f.pink || !all) && (hue < 8 || hue > 320) && n > 95) k = max(k, st(s, .08, .2)); if ((hue < 25 || hue > 300) && n > 140 && bloom.some(([a, b, c, e]) => (u + X0) / w > a && (u + X0) / w < c && v > b && v < e)) k = max(k, st(s, .03, .08)); if (path && hue > 18 && hue < 50) k = max(k, st(r * .3 + G * .59 + b * .11, 120, 175) * .75); if (k <= 0) continue;
+        if ((f.pink || !all) && (hue < 8 || hue > 320) && n > 95) k = max(k, st(s, .08, .2)); if ((hue < 25 || hue > 300) && n > 140 && bloom.some(([a, b, c, e]) => (u + X0) / w > a && (u + X0) / w < c && v > b && v < e)) k = max(k, st(s, .03, .08)); if (path && hue > 18 && hue < 50) k = max(k, st(r * .3 + G * .59 + b * .11, 120, 175) * .75 * (name === 'village' ? 1 : st(v, .4, .52))); if (k <= 0) continue;
         const L = min(255, r * .3 + G * .59 + b * .11 + (se === 3 ? 42 : 0)) | 0, q = se === 2 ? .5 + .5 * sin((u + X0) / w * 9 + sin(v * 13) * 2) : 0, p = A[L], o = B[L]; k *= thin * (se === 1 && hue > 40 && hue < 170 ? .6 : .92);
         for (let z = 0; z < 3; z++) d[i + z] += (p[z] + (o[z] - p[z]) * q - d[i + z]) * k; } }
     x.putImageData(m, X0, Y0); } } catch (e) { return im; }   // 파일을 바로 연 경우처럼 그림을 읽을 수 없으면 색조만 바꾼다
@@ -637,7 +643,7 @@ function windowLight({ cols, rows, tank: [left, rim], water }, out, W) {
 }
 function flowArt(src, key, name, W, o) {
   const f = FLOW[name], im = recolor(src, key, name), k = max(W / im.width, HH / im.height), ox = (W - im.width * k) / 2, oy = (HH - im.height * k) / 2, put = () => f.fill ? g.drawImage(im, 0, 0, W, HH) : g.drawImage(im, ox, oy, im.width * k, im.height * k);
-  put(); const tint = [null, null, '#fff3e4', '#eef2f9'][se]; if (tint) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = tint; g.fillRect(0, 0, W, HH); g.restore(); }
+  put(); const tint = [null, null, '#fff3e4', '#eef2f9'][se]; if (tint && f.own !== se) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = tint; g.fillRect(0, 0, W, HH); g.restore(); }
   // 저녁 하늘: 푸른 하늘 위쪽을 노을빛으로 덮는다
   if (ph === 2 && !INSIDE[name] && !f.fill) { const y = HH * (f.below ? .16 : .36); g.save(); g.fillStyle = lin(0, 0, 0, y, 'rgba(240,150,128,.68)', 'rgba(250,178,120,.5)', 'rgba(255,205,140,0)'); g.fillRect(0, 0, W, y); g.restore(); }
   const out = [null, null, ['#ffc48c', '#f0a58c'], ['#56659f', '#6473a8']][ph] || (wet ? ['#b3c2cd', '#c8d2d3'] : null); if (out) for (const [x, y, w, h] of f.glass ? [] : f.views || []) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = lin(0, y * HH, 0, (y + h) * HH, ...out); g.fillRect(x * W, y * HH, w * W, h * HH); g.restore(); }
@@ -694,7 +700,7 @@ const SPOTS = {
   village: { home: [.0345, .43, .124, .312], stand: [.161, .588, .08, .154], adopt: [.2615, .41, .1345, .332], goods: [.4245, .455, .1245, .287], plaza: [.565, .56, .14, .205], lab: [.7255, .405, .1145, .337], empty: [.85, .475, .074, .267], gate: [.932, .53, .066, .24], plants: [1.3, .5, 0, .2] },
   plants: { who: [.3, .33, .4, .26], counter: [.02, .585, .96, .255] }, adopt: { who: [.36, .33, .28, .26], counter: [.02, .585, .96, .255] }, goods: { who: [.34, .33, .32, .26], counter: [.02, .585, .96, .255] }, lab: { who: [.36, .37, .28, .22], counter: [.02, .585, .96, .255] },
   field1: { who: [.31, .6, .3, .26], left: [.1, .42, .25, .15], right: [.6, .42, .25, .15] }, field2: { who: [.3, .72, .3, .2], left: [.02, .58, .28, .16], right: [.62, .58, .34, .16] }, field3: { who: [.3, .8, .3, .16], left: [.12, .74, .22, .12], right: [.42, .56, .4, .2] }, field4: { who: [.36, .74, .3, .2], left: [.05, .58, .25, .14], right: [.62, .48, .32, .16] }, field5: { who: [.27, .66, .3, .24], left: [.05, .44, .34, .2], right: [.68, .44, .3, .18] },
-  canal: { mural: [.17, .34, .66, .34], water: [.14, .22, .72, .68] }, forest: {}, marsh: {}, lake: {}, lotus: {}, nipa: {}, falls: {}, ruins: {}, wash: {}, mill: {}, farm: {}, peat: {}, 'village-map': {}, 'village-square': {} };
+  canal: { mural: [.17, .34, .66, .34], water: [.14, .22, .72, .68] }, forest: {}, marsh: {}, lake: {}, lotus: {}, nipa: {}, falls: {}, ruins: {}, wash: {}, mill: {}, farm: {}, peat: {}, reed: {}, maple: {}, spring: {}, warm: {}, 'village-map': {}, 'village-square': {} };
 
 // 사람 발밑이 놓일 높이. 그림이 바뀌면 함께 바뀐다
 const GROUND = { village: .764 };
