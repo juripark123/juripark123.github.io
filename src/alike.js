@@ -1,10 +1,10 @@
 // 비슷한 꼬리를 나란히 견준다: 같은 몸 크기로 활짝 편 두 꼬리와, 한쪽 위에 다른 쪽의 테두리를 겹친 그림
 const Alike = (() => {
   // 가장 헷갈리는 짝. 앞이 칠한 꼬리, 뒤가 선으로 겹치는 꼬리
-  const PAIRS = [['delta', 'half'], ['plakat', 'hmpk'], ['comb', 'crown'], ['half', 'sun'], ['veil', 'spade'], ['half', 'rose']];
+  const PAIRS = [['delta', 'half'], ['plakat', 'hmpk'], ['comb', 'crown'], ['half', 'sun'], ['veil', 'spade'], ['half', 'rose'], ['comb', 'sun']];
   const SAY = {
-    delta: '활짝 펴도 반달보다 좁아요', half: '활짝 펴면 반달 모양이에요', plakat: '짧고 부채처럼 좁아요', hmpk: '짧지만 반달처럼 펴져요', comb: '끝이 조금만 삐죽해요', crown: '살이 길게 삐죽해요',
-    sun: '반달 끝이 삐죽해요', veil: '길게 아래로 늘어져요', spade: '가운데 끝이 뾰족해요', rose: '꽃잎처럼 겹겹이 주름져요',
+    delta: '활짝 펴도 반달보다 좁아요', half: '활짝 펴면 반달 모양이에요', plakat: '짧고 부채처럼 좁아요', hmpk: '짧지만 반달처럼 펴져요', comb: '반달보다 좁고 끝이 얕게 갈라져요', crown: '살이 길게 삐죽해요',
+    sun: '반달로 펴지고 끝이 갈라져요', veil: '길게 아래로 늘어져요', spade: '가운데 끝이 뾰족해요', rose: '꽃잎처럼 겹겹이 주름져요',
   };
   const of = v => { const own = PAIRS.find(p => p[1] === v) || PAIRS.find(p => p[0] === v); return own || null; };
   const VIEW = { l: 20, r: 465, up: 238, dn: 238, same: 1 }, ROOT = 352;            // 꼬리가 시작하는 자리(몸 그림의 가로 자리)
