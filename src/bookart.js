@@ -28,10 +28,10 @@ const BookArt = (() => {
   const memo = new Map(), keep = (id, f) => { if (!memo.has(id) || memo.get(id).cared !== Core.S.day) memo.set(id, f()); return memo.get(id); };
   // 꼬리 도장의 견본은 기본 모습으로(크라운은 싱글 레이, 하프문은 180도)
   const basic = f => (f.pt.v[1] = .2, f);
-  const sample = key => keep(key, () => /^tail:(crown|rose|half)/.test(key) ? basic(make(key, want(key))) : key === 'size:dwarf' ? { ...make(key, want('size:0')), bulk: .05 } : key === 'ear:big' ? { ...make(key, want('ear:d')), ear: .3 } : key === 'ear:d' ? { ...make(key, want(key)), ear: .85 } : /^wild:(?!moss)/.test(key) ? Core.dress({ ...Genes.wildKin(key.slice(5), () => .42, 'm'), id: 'book:' + key, seed: 7, fin: .6, tint: .3, pt: Genes.pattern(num(key) % Genes.SEEDS) }, { temper: 'calm', cared: Core.S.day }) : key === 'wild:moss' ? make(key, SHOW.wild, { wild: ['moss', 'moss'], nov: [0, 0] }) : make(key, want(key)));
+  const sample = key => keep(key, () => key.startsWith('myth:') ? Core.dress({ ...Genes.makeMyth(key.slice(5)), id: 'book:' + key }, { temper: 'calm', cared: Core.S.day }) : /^tail:(crown|rose|half)/.test(key) ? basic(make(key, want(key))) : key === 'size:dwarf' ? { ...make(key, want('size:0')), bulk: .05 } : key === 'ear:big' ? { ...make(key, want('ear:d')), ear: .3 } : key === 'ear:d' ? { ...make(key, want(key)), ear: .85 } : /^wild:(?!moss)/.test(key) ? Core.dress({ ...Genes.wildKin(key.slice(5), () => .42, 'm'), id: 'book:' + key, seed: 7, fin: .6, tint: .3, pt: Genes.pattern(num(key) % Genes.SEEDS) }, { temper: 'calm', cared: Core.S.day }) : key === 'wild:moss' ? make(key, SHOW.wild, { wild: ['moss', 'moss'], nov: [0, 0] }) : make(key, want(key)));
   const sampleOf = card => keep('card:' + card.id, () => make('card:' + card.id, SHAPE.test('card:' + card.id) ? { pig: 'orange', ...card.need } : card.need));
   // 색이 주제인 도장만 색으로 그리고, 무늬나 모양처럼 색과 상관없는 도장은 회색으로 그린다. 지느러미 색은 몸만 회색
-  const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card'], kindOf = key => key.split(':')[0], isGray = key => !key.startsWith('iris:albino') && !HUED.includes(kindOf(key));
+  const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card', 'myth'], kindOf = key => key.split(':')[0], isGray = key => !key.startsWith('iris:albino') && !HUED.includes(kindOf(key));
   const DEEP = /^(pat:tancho|finp:(?!fly|clear|tint))/;                              // 흰 바탕이라 줄기가 옅은 칸. 같은 그림을 곱해 명암을 짙게 한다
   function gray(c, deep) {
     const a = copy(c), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -83,6 +83,7 @@ const BookArt = (() => {
   // 못 만난 것은 색을 뺀 모양만 보여 준다. 모양이 같은 실루엣은 한 번만 그려 나눠 쓴다
   const FORM = ['tail', 'dbl', 'ear', 'size', 'len', 'snout', 'brow'];
   function shadow(f, w, h, o) {
+    if (f.myth) return shade(copy(View.snap(f, w, h, o)));
     const t = Genes.traits(f), want = Object.fromEntries(FORM.filter(k => k in t).map(k => [k, t[k]])), id = 'form:' + JSON.stringify([want, w, h, o]);
     if (!done.has(id)) done.set(id, shade(copy(View.snap(make('form', want), w, h, o)))); return copy(done.get(id));
   }

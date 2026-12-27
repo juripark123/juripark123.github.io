@@ -10,14 +10,14 @@ const View = (() => {
   const gray = (c, k) => { const l = c[0] * .3 + c[1] * .6 + c[2] * .1; return c.map((x, i) => x + (l * .7 + [.27, .26, .24][i] - x) * k); };
   // 색과 무늬. 새 변이, 야생 광택, 흐려진 색, 어린 모습을 더한다
   function lookOf(f, stage = 3) {
-    const nov = Core.shown(f, 'nov'), wild = !(f.g && Genes.species(f)) && Core.shown(f, 'wild'), dull = stage < 3 ? 0 : Math.max(Core.dull(f), typeof Stress === 'undefined' ? 0 : Stress.pale(f)), sig = [f.g ? Object.values(f.g).join() : '', nov, wild, dull.toFixed(2), stage, Feed.level(f), f.turn || 0, f.kin ? Object.entries(f.kin).join() : ''].join('|');
+    const nov = Core.shown(f, 'nov'), wild = !(f.g && Genes.species(f)) && Core.shown(f, 'wild'), dull = stage < 3 ? 0 : Math.max(Core.dull(f), typeof Stress === 'undefined' ? 0 : Stress.pale(f)), sig = [f.g ? Object.values(f.g).join() : '', nov, wild, dull.toFixed(2), stage, Feed.level(f), f.turn || 0, f.kin ? Object.entries(f.kin).join() : '', f.myth || ''].join('|');
     const old = looks.get(f); if (old && old.sig === sig) return old.lk;
     const lk = look(f);
     if (wild) { lk.irid = rgb('#5f9e3a'); lk.shine = Math.max(lk.shine, .55); lk.finShine = Math.max(lk.finShine, .5); }
     if (nov) { const n = Core.S.novel[nov]; if (n && n.pat) { lk.pt = { seed: f.pt.seed, v: n.v, col: n.col }; lk.pat = PATS.indexOf(n.pat); } }
     if (nov || wild) lk.coat = coat(lk.pt, mix3(lk.pig, lk.irid, lk.shine * .9), PATS[lk.pat], { pig: Genes.traits(f).pig, irid: lk.irid });
     if (stage < 3) { lk.pat = 0; lk.finp = 0; lk.face = 0; lk.pine = 0; lk.metal = 0; lk.shine *= .25; lk.finShine *= .25; const pale = rgb('#e9dcc8'); lk.pig = mix3(lk.pig, pale, .3); lk.finc = mix3(lk.finc, pale, .35); }
-    if (stage > 2) FeedUI.tint(f, lk);
+    if (stage > 2 && !f.myth) FeedUI.tint(f, lk);                 // 환상의 베타는 먹이로도 모습이 바뀌지 않는다
     if (dull) { for (const k of ['pig', 'irid', 'finc']) lk[k] = gray(lk[k], dull * 2.4); lk.coat = lk.coat.map((x, i) => i % 4 === 3 ? x : x + (.62 - x) * dull * 1.6); }
     looks.set(f, { sig, lk }); return lk;
   }
@@ -30,7 +30,7 @@ const View = (() => {
   function shape(f, stage = 3) {
     const n = Core.S && Core.S.novel[Core.shown(f, 'nov')], girl = girlish(f, stage), pk = PK.includes(Genes.traits(f).tail), o = { len: 1, reach: stage < 3 ? .88 + f.fin * .24 : 1 + (reachOf(Genes.traits(f).tail, f.fin) - 1) * (1 - .5 * girl), spread: 1, vent: 1, ramp: Genes.traits(f).tail === 'hmpk' ? 55 : 110, fins: .92 + f.fin * (.02 + .5 * (GROW[Genes.traits(f).tail] || .24)), size: .96 + f.fin * .08 };
     if (n) { o.len *= n.len; o.spread *= n.spread; o.fins *= n.fins; }
-    if (stage > 2) FeedUI.shape(f, o);
+    if (stage > 2 && !f.myth) FeedUI.shape(f, o);
     if (pk) o.vent = 1 + .3 * (1 - girl);                        // 플라캇 수컷은 배지느러미가 길다
     if (girl) { const to = (k, x) => o[k] *= 1 + (x - 1) * girl; to('len', pk ? .8 : .54); to('spread', pk ? .9 : Math.min(1, .68 / TAILS[Genes.traits(f).tail][1])); o.ramp = Math.min(o.ramp, 110 - 55 * girl); to('fins', pk ? .82 : .6); to('size', .89 + .08 * wildness(f)); }   // 야생 베타는 암수의 몸이 비슷하다
     if (f.kin) o.size *= 1 - .06 * wildness(f); if (f.kin) o.size *= 1 - .18 * ((f.kin.im || 0) + (f.kin.si || 0)) / 16 + Object.entries(FARSIZE).reduce((n, [k, v]) => n + v * (f.kin[k] || 0) / 16, 0); if (Genes.farOf(f)) { o.len *= .84; o.fins *= .8; o.vent = 1; if (Genes.farOf(f) === 'di') { o.len *= .62; o.spread *= .62; o.fins *= .82; } }   // 브라우노룸은 3cm쯤, 마크로스토마는 10cm쯤 자란다   // 임벨리스와 시암오리엔탈리스는 몸이 더 작다

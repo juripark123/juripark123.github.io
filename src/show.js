@@ -39,7 +39,7 @@ const Contest = (() => {
   // 오늘 잘 돌본 만큼 쇼에서 힘이 난다: 먹이, 물갈이, 같이 놀기. 안 해도 깎이지 않는다
   const ready = f => [S().fedClean[0], S().fedClean[1], f.loveDay && f.loveDay[0] === S().day && f.loveDay[1] > 0].map(x => !!x), pep = f => ready(f).filter(Boolean).length;
   const sick = f => typeof Health !== 'undefined' && !!Health.sick(f);
-  const can = (f, d) => !sick(f) && d.ok(Genes.traits(f), f);
+  const can = (f, d) => !sick(f) && !f.myth && d.ok(Genes.traits(f), f);
   // 친밀도. 하트 하나가 12이다. 동네 쇼는 하트 하나, 물가 쇼는 둘, 큰 쇼는 셋이 있어야 나간다. 연습은 누구나 한다
   const HEART = 12, hearts = f => Math.min(5, Math.floor((f.love || 0) / HEART)), needs = d => d.id === 'grand' ? 3 : level(d.id) + 1, close = (f, d) => hearts(f) >= needs(d), trust = f => Math.min(1, (f.love || 0) / 60);
   const level = id => id === 'grand' ? 2 : Math.min(2, data().gold[id] || 0);                                   // 그 부문에서 금 리본을 받을수록 상대가 노련해진다

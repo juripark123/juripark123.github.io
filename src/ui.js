@@ -51,7 +51,7 @@ const above = () => { const q = sheets.at(-1), y = q && !q.el.classList.contains
 const live = () => { above(); setTimeout(above, 60); setTimeout(above, 350); if (window.stage) stage.paused = sheets.some(s => s.el.classList.contains('full')); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && sheets.length && !sheets[sheets.length - 1].lock) sheets[sheets.length - 1].close(); });
 function ask(title, text, yes, no = '아니요') { return new Promise(ok => { let v = false; const s = sheet(title, el('p', {}, text), { foot: [btn(no, () => s.close(), 'sub'), btn(yes, () => { v = true; s.close(); })], onclose: () => ok(v) }); }); }
-const tier = f => { const n = Genes.tier(f); return el('span', { class: 'tier t' + n }, Genes.TIERS[n]); };
+const tier = f => { if (f.myth) return el('span', { class: 'tier myth' }, Genes.tierName(f)); const n = Genes.tier(f); return el('span', { class: 'tier t' + n }, Genes.TIERS[n]); };
 const nameOfFish = f => f.name || Core.breedName(f);
 const sexMark = f => el('i', { class: 'sx ' + f.sex, role: 'img', 'aria-label': f.sex === 'm' ? '수컷' : '암컷' }, f.sex === 'm' ? '♂' : '♀');
 const nameTag = f => el('span', { class: 'who' }, sexMark(f), el('b', {}, nameOfFish(f)));
@@ -64,7 +64,7 @@ const Swimmers = (() => {
     const x = q.x - st.cam[0], y = q.y - st.cam[1] + View.extent(f, stage).dn * st.scaleOf() + 6; t.e.style.display = ''; t.e.style.transform = `translate(${Math.max(34, Math.min(st.w - 34, x)).toFixed(1)}px,${Math.max(8, Math.min(st.h - 28, y)).toFixed(1)}px) translateX(-50%)`;
   }
   function show(st) {
-    if (n++ % 12 === 0) off = !!st.glass || ['room', 'shop'].includes(window.place) || !!document.querySelector('.intro') || !!document.querySelector('#ui .name') && !(Girls.list().length > 1 && Girls.list().includes(st.f));
+    if (n++ % 12 === 0) off = !!(st.f && st.f.myth && !Core.S.fish.includes(st.f)) || !!st.glass || ['room', 'shop'].includes(window.place) || !!document.querySelector('.intro') || !!document.querySelector('#ui .name') && !(Girls.list().length > 1 && Girls.list().includes(st.f));
     const o = st.other; put(st, 'me', off || st.hideMe || st.me && st.me.strike ? null : st.f, st.me, st.stageOf); put(st, 'other', o && !st.glass && !o.shadow && (o.a == null || o.a > .5) ? o.f : null, o, 3);
   }
   return { show };
@@ -75,7 +75,7 @@ const lampMark = full => el('span', { class: 'lampy' + (full ? ' full' : ''), ro
 // 짝이 되면 새 품종 카드가 나올 수 있는 아이
 const cardMark = () => el('span', { class: 'lampy cardy', role: 'img', 'aria-label': '새 품종 카드가 나올 수 있어요' }, pict('book'));
 // 몸도 지느러미도 깨끗한 한 색인 아이
-const oneMark = f => !f.family && Genes.oneColor(f) ? el('span', { class: 'tier one' }, '온몸 한 색') : null;
+const oneMark = f => !f.family && !f.myth && Genes.oneColor(f) ? el('span', { class: 'tier one' }, '온몸 한 색') : null;
 // 오늘 교배해서 쉬는 아이인가(내일 다시 된다). 친구의 베타는 친구 집 날짜라 보지 않는다
 const bred = f => (f.rest || 0) > Core.S.day && Core.byId(f.id) === f;
 const bredMark = f => bred(f) ? el('span', { class: 'tier bredtag' }, '교배함', el('small', {}, '내일 또')) : null;

@@ -5,4 +5,5 @@
 .stamp.has .art{border-radius:9px}.px .stamp.has .art{border-radius:0}
 .stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .life .fishcard>span{font-size:14px}
+.tier.myth{background:linear-gradient(90deg,#cfe9fb,#e3f7b4);color:#1f4a57}.px .tier.myth{background:#cfeee0}
 .sheet>.in>.art{aspect-ratio:auto!important;min-height:28vh}

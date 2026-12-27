@@ -32,7 +32,7 @@ const Bond = (() => {
   }
   function tell(id) {
     const b = B(id), k = b.told, [t, text] = WHO[id].tell[k]; b.told++; S().coin += COIN[k]; S().vital += 4; let d = ''; if (k === 1) { d = Core.GIFTS[id]; S().decor[d] = (S().decor[d] || 0) + 1; } Core.save(); Sound.big();
-    World.alone(id); sheet(t, [World.portrait(id, `"${text}"`), el('div', { class: 'row note' }, d ? World.pic(d, 56) : null, el('p', { class: 'grow' }, `${COIN[k]}코인${d ? `과 '${Core.decorOf(d).name}' 장식을` : '을'} 받았어요.`))], { onclose: () => { World.alone(null); Home.ui(); } });
+    World.alone(id); sheet(t, [World.portrait(id, `"${text}"`), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${COIN[k]}`), d ? Easy.loot(World.pic(d, 56), Core.decorOf(d).name, '+1', 1) : null)], { onclose: () => { World.alone(null); Home.ui(); } });
   }
   // 이야기 창에 들어가는 한 줄: 하트, 선물, 사연
   function row(id, close, again) {

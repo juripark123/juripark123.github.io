@@ -108,6 +108,6 @@ const Debut = (() => {
     g.restore(); g.strokeStyle = 'rgba(60,50,35,.25)'; g.lineWidth = 1.5; g.strokeRect(M, M, w, h); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = P ? '#22303f' : '#4b3a2b'; g.font = `700 46px ${v('--title')}`; g.fillText(nameOfFish(g0.f), M + 8, M + h + 62, 400); g.fillStyle = '#7d6b57'; g.font = `24px ${v('--body')}`; g.fillText(`첫 무대, ${Core.year()}년째 ${Core.SEASONS[Core.season()]} ${(d - 1) % 14 + 1}일`, M + 8, M + h + 106, 400); g.save(); g.translate(W - 88, M + h + 62); g.rotate(.08); rosette(g, 138); g.restore(); return c;
   }
   // 베타 정보 창: 받은 첫 리본, 또는 아직 설 수 있으면 무대로 가는 단추
-  function card(f) { if (f.first) return el('div', { class: 'row showown' }, el('span', {}, ribbon(38), '첫 무대에 섰어요')); return can(f) ? btn('첫 무대에 서기', () => start(f), 'sub wide') : null; }
+  function card(f) { if (f.myth) return null; if (f.first) return el('div', { class: 'row showown' }, el('span', {}, ribbon(38), '첫 무대에 섰어요')); return can(f) ? btn('첫 무대에 서기', () => start(f), 'sub wide') : null; }
   return { start, can, next, todo, kept, card, ribbon, portrait, leave, PART, get G() { return G; } };
 })();

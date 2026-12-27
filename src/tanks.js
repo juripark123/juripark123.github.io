@@ -108,7 +108,7 @@ const Tanks = (() => {
           if (buy) T.push(Easy.tile('tank', buy.rack ? '축양장 사기' : '어항 사기', () => { if (!Core.buyNext()) return toast('코인이 부족해요'); Sound.coin(); draw(); }, { full: `${buy.rack ? '축양장' : '어항'} 사기 ${buy.cost}코인`, badge: buy.cost.toLocaleString() }));
           if (men.length) T.push(Easy.tile('star', '큰 어항으로', () => World.pickFish('누가 넓게 살까요', men, f => again(!Core.move(f, big)))));
           if (key) T.push(Easy.tile('show', '수족관에 전시', () => World.pickFish('누구를 전시할까요', key[1], f => again(Aqua.put(key[0], f)))));
-          T.push(Easy.tile('gift', '분양하기', () => World.pickFish('누구를 보낼까요', s.fish.filter(x => !x.family), async x => { if (!await ask('떠나보낼까요?', `${josa(nameOfFish(x), '은', '는')} ${Core.price(x)}코인에 좋은 집으로 가요. ${Core.priceNote(x)}`, '보내기')) return; if (!Core.adopt(x)) return toast('마지막 두 마리는 곁에 두어요'); Sound.coin(); draw(); }, x => `${Core.price(x)}코인`, null, PRICE)));
+          T.push(Easy.tile('gift', '분양하기', () => World.pickFish('누구를 보낼까요', s.fish.filter(x => !x.family && !x.myth), async x => { if (!await ask('떠나보낼까요?', `${josa(nameOfFish(x), '은', '는')} ${Core.price(x)}코인에 좋은 집으로 가요. ${Core.priceNote(x)}`, '보내기')) return; if (!Core.adopt(x)) return toast('마지막 두 마리는 곁에 두어요'); Sound.coin(); draw(); }, x => `${Core.price(x)}코인`, null, PRICE)));
           T.push(Easy.tile('nook', '직접 정리', () => { p.close(); open(true); }, { full: '어항 방에서 직접 정리하기' }));
         }
         p.fill(el('div', { class: 'cells wrap' }, L.map(f => el('div', { class: 'cell cupcell' }, tile({ n: 0, f, items: [] }, 100, 74), el('span', { class: 'plate' }, sexMark(f), nameOfFish(f))))), el('p', { class: 'center' }, less > 0 ? `어항이 ${less}개 모자라요` : '빼 둔 아이를 어항에 넣고 자요'),
@@ -123,7 +123,7 @@ const Tanks = (() => {
   function keep(f, then) {
     const r = Core.keep(f); if (typeof r !== 'string') { then && then(r); return true; }
     const s = S(), n = Core.nextTank(), gift = n && !s.kept && s.coin < n.cost, poor = !gift && (!n || s.coin < n.cost); let ok = null;
-    const send = () => { q.close(); World.pickFish('누구를 보낼까요', s.fish.filter(x => !x.family), async x => { if (!await ask('떠나보낼까요?', `${josa(nameOfFish(x), '은', '는')} ${Core.price(x)}코인에 좋은 집으로 가요. ${Core.priceNote(x)}`, '보내기')) return; if (!Core.adopt(x)) return toast('마지막 두 마리는 곁에 두어요'); Sound.coin(); keep(f, then); }, x => `${Core.price(x)}코인`, null, PRICE); };
+    const send = () => { q.close(); World.pickFish('누구를 보낼까요', s.fish.filter(x => !x.family && !x.myth), async x => { if (!await ask('떠나보낼까요?', `${josa(nameOfFish(x), '은', '는')} ${Core.price(x)}코인에 좋은 집으로 가요. ${Core.priceNote(x)}`, '보내기')) return; if (!Core.adopt(x)) return toast('마지막 두 마리는 곁에 두어요'); Sound.coin(); keep(f, then); }, x => `${Core.price(x)}코인`, null, PRICE); };
     // 사지 않고도 지낼 자리: 수족관의 빈자리와 암컷 어항
     const spots = () => {
       const key = Aqua.has() && Aqua.lack().map(x => [x, [...(Core.matches(f, x.need) && !ill(f) ? [f] : []), ...(s.fish.length > 2 ? Aqua.fits(x.need) : [])]]).filter(x => x[1].length).sort((a, b) => b[1].includes(f) - a[1].includes(f))[0], G = Core.girlTank(), man = Core.bigSolo(), males = G && !G.girls.length ? s.fish.filter(x => x.sex === 'm') : [], ok = x => x.sex === 'f' && !x.family && !Core.girlNo(x) && !among(x), L = s.fish.filter(ok), girls = !man && L.length + (ok(f) ? 1 : 0) >= (G ? Math.max(1, Core.GIRLS.min - G.girls.length) : Core.GIRLS.min) && L.length && (G ? G.girls.length < Core.GIRLS.max : s.coin >= Core.GIRLS.cost && L.length >= Core.GIRLS.min), T = [];

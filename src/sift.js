@@ -7,7 +7,7 @@ const Sift = (() => {
     ['꼬리', f => Genes.traits(f).tail, f => Genes.nameOf('tail', Genes.traits(f).tail)],
     ['빛깔', f => { const t = Genes.traits(f); return t.si === 2 ? Core.colorName(f) : t.pig; }, f => { const t = Genes.traits(f); return t.si === 2 ? Core.colorName(f) : Genes.nameOf('pig', t.pig); }],
     ['무늬', f => Genes.traits(f).pat, f => Genes.nameOf('pat', Genes.traits(f).pat)],
-    ['등급', rank, f => f.family ? '우리 가족' : Genes.TIERS[Genes.tier(f)]],
+    ['등급', rank, f => f.family ? '우리 가족' : Genes.tierName(f)],
     ['성격', f => f.temper || '', f => Core.TEMPERS[f.temper] || '']];
   const MANY = 3;                                                 // 이보다 많을 때만 나온다
   // 늘어놓는 순서. [이름, 값(큰 것이 앞), 글로 견주는가]. 모두 값이 같으면 그 순서는 보이지 않는다

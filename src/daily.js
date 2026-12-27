@@ -29,7 +29,7 @@ const Daily = (() => {
     const out = Feed.low().find(id => s.coin >= Feed.cost(id)); if (out) add(FeedUI.pic(out, 38), `${josa(Feed.item(out).name, '이', '가')} 곧 떨어져요`, () => FeedUI.shop(out), 0, 'basket');
     if (Guest.due()) { const c = View.picture(s.guest.f, 40, 30); c.style.cssText = 'width:40px;height:30px'; add(c, '지친 손님 돌보기', Guest.open, 1, 'care'); }
     if (b && !Birthday.done()) once(face(b), `${World.person(b).name}의 생일`, () => World.talk(b), 1, 'gift');
-    if (s.day % 7 === 0) once(face('peddler'), '떠돌이 상인의 장식 수레', World.peddler, 0, 'plant');
+    const cart = () => { const c = Town.thumb('cart'); c.style.cssText = 'width:42px;height:42px'; return c; }; if (s.day % 7 === 0) once(b === 'peddler' ? cart() : face('peddler'), '떠돌이 상인의 장식 수레', World.peddler, 0, 'plant');
     const goods = Stock.today(); if (goods) once(goods.pic(40), goods.name, goods.go, 0, 'basket');
     if (Contest.isDay(s.day) && !s.today.show) once(pict('show'), '오늘은 베타 쇼', () => Show.open(), 1);
     const breeder = BreederView.todo(); if (breeder) once(breeder.pic, breeder.name, breeder.fn, 1, 'show');
@@ -47,7 +47,7 @@ const Daily = (() => {
     const vow = Festival.todo(); if (vow) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict(vow.pic), name: vow.name, fn: vow.fn, dot: 1, why: 'star', once: 1 });
     const deco = Nook.todo(); if (deco) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict('nook'), name: deco.name, fn: deco.fn, dot: 1, why: 'star' });
     const kinline = Strain.todo(); if (kinline) add(pict(kinline.pic), kinline.name, kinline.fn, 1, kinline.why);
-    const memo = Album.todo(); if (memo) L.splice(s.today.trip ? 0 : 1, 0, { pic: memo.pic === 'camera2' ? Album.bit(38) : pict(memo.pic), name: memo.name, fn: memo.fn, dot: 1, why: memo.why }); const aid = Helper.todo(); if (aid) add(aid.pic, aid.name, aid.fn, 1, aid.why);
+    const memo = Album.todo(); if (memo) L.splice(s.today.trip ? 0 : 1, 0, { pic: memo.pic === 'camera2' ? Album.bit(38) : pict(memo.pic), name: memo.name, fn: memo.fn, dot: 1, why: memo.why, once: memo.pic === 'gift' }); const aid = Helper.todo(); if (aid) add(aid.pic, aid.name, aid.fn, 1, aid.why);
     const yard = Yard.todo(); if (yard) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict('plant'), name: yard.name, fn: yard.fn, dot: 1, why: 'star' }); const old = Marsh.todo(); if (old) L.splice(s.today.trip ? 0 : 1, 0, { ...old, dot: 1 }); const far = Across.news() || Across.todo(); if (far) L.splice(s.today.trip ? 0 : 1, 0, { pic: far.pic === 'bridge' ? Easy.decor('bridge', 40) : pict(far.pic), name: far.name, fn: far.fn, dot: 1, why: far.why });
     if (s.day > 3) {                                              // 넷째 날부터는 오후에도 할 일이 줄에 남는다
       const p = HealthView.due() && Health.patient(); if (p) { const c = View.picture(p, 40, 30); c.style.cssText = 'width:40px;height:30px'; L.splice(s.today.trip ? 0 : 1, 0, { pic: c, name: `${nameOfFish(p)} 돌보기`, fn: () => HealthView.go(p), dot: 1, why: 'health' }); }

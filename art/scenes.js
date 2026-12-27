@@ -593,9 +593,9 @@ async function load(style, now = 'home') {
 // 봄 그림의 풀과 나뭇잎(초록)을 골라 다른 계절 색으로 바꾼다. 최근에 쓴 세 장만 기억한다
 const RAMP = { 1: ['#24452f', '#5f9446', '#bcd688'], 2: ['#5c3a24', '#c98a3a', '#f3d68c'], 22: ['#5a2a24', '#c8602f', '#f2b765'], 3: ['#5b7080', '#c2d1d9', '#fcfdfc'] };
 const seasoned = new Map();
-function recolor(im, key, name) {
+function recolor(im, key, name, own) {
   if (!se) return im; const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
-  const f = FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], bloom = f.bloom || [], areas = f.views && f.glass ? [...f.views, ...behindTank(f.glass)] : f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
+  const f = own || FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], bloom = f.bloom || [], areas = f.views && f.glass ? [...f.views, ...behindTank(f.glass)] : f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
   const snow = se === 3 && name === 'home';   // 겨울 창밖: 옅은 나뭇잎까지 희게, 지붕과 벽에도 눈빛
   const lut = k => { const [a, b, d] = RAMP[k].map(hex); return Array.from({ length: 256 }, (_, i) => { const t = i / 127.5; return [0, 1, 2].map(n => t < 1 ? a[n] + (b[n] - a[n]) * t : b[n] + (d[n] - b[n]) * (t - 1)); }); }, A = lut(se), B = se === 2 ? lut(22) : A, st = (v, a, b) => { v = (v - a) / (b - a); return v < 0 ? 0 : v > 1 ? 1 : v; };
   try { for (const [ax, ay, aw, ah, thin = 1] of areas) { const X0 = Math.round(ax * w), Y0 = Math.round(ay * h), W1 = Math.round(aw * w), H1 = Math.round(ah * h), m = x.getImageData(X0, Y0, W1, H1), d = m.data;
@@ -698,6 +698,8 @@ const GROUND = { village: .764 };
    Scenes.load(style, 장면)   Flow 그림 읽기. 아직 오지 않은 장면은 코드 그림이 나온다
    Scenes.onart = (장면, 스타일) => {}   그림이 하나 도착할 때마다 불린다. 지금 보이는 장면이면 paint를 다시 부른다
    SPOTS와 GROUND는 paint를 부를 때 그 그림에 맞게 바뀌므로, paint 뒤에 읽는다 */
-const api = { miss: 0, late, arrive, soft: fadeIn, paint, decor, item, critter, person, load, SPOTS, GROUND, FLOW, SCENES: Object.keys(DRAW), DECOR: Object.keys(Dc), ITEMS: Object.keys(It), PEOPLE: Object.keys(FOLK), WIDE: { village: 2.4 } };
+// 마을 말고 다른 지도 그림도 같은 계절 빛깔로. 봄이면 그대로 돌려준다
+const inSeason = (im, key, season) => { const o = se; se = season; try { return recolor(im, key, 'across', { below: 1 }); } finally { se = o; } };
+const api = { miss: 0, inSeason, late, arrive, soft: fadeIn, paint, decor, item, critter, person, load, SPOTS, GROUND, FLOW, SCENES: Object.keys(DRAW), DECOR: Object.keys(Dc), ITEMS: Object.keys(It), PEOPLE: Object.keys(FOLK), WIDE: { village: 2.4 } };
 return api;
 })();

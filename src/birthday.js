@@ -25,7 +25,7 @@ const Birthday = (() => {
   }
   function finish(id, text, body) { const s = S(); s.today.birth = 1; s.vital += 6; Core.save(); Sound.party(); sheet('생일 축하해요!', [World.portrait(id, text), body], { tap: 1, onclose: () => World.ui(window.place !== 'tank') }); }
   function pick(id, close) {
-    const s = S(), L = s.fish.filter(f => !f.family); if (s.fish.length <= 2) return toast('마지막 두 마리는 곁에 두어요');
+    const s = S(), L = s.fish.filter(f => !f.family && !f.myth); if (s.fish.length <= 2) return toast('마지막 두 마리는 곁에 두어요');
     World.pickFish('누구를 선물할까요', L, async f => { if (!await ask('선물할까요?', `${josa(nameOfFish(f), '은', '는')} ${World.person(id).name} 곁에서 살아요. 언제든 보러 가고, 짝도 맞출 수 있어요.`, '선물하기')) return; if (!Core.present(f, id)) return toast('마지막 두 마리는 곁에 두어요'); close(); finish(id, YES[id], el('div', { class: 'tank pop' }, View.picture(f, 330, 220, { flare: .6 }))); });
   }
   const THANKS = { granny: '내 생일을 기억해 주었구나. 고맙다.', bro: '생일을 기억해 줬네! 고마워!', sis: '기억하고 있었어? 고마워.', doctor: '생일을 기억해 주다니, 고맙네!', boat: '기억해 줬군. 고맙다.', guest1: '생일을 기억해 줬구나! 고마워.', guest3: '내 생일 알고 있었어? 최고야!', guest4: '내 생일을 다 기억하고, 고맙구먼.' };

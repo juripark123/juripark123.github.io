@@ -3,7 +3,7 @@
 const Friend = (() => {
   const S = () => Core.S, R = Math.random, KEEP = 40, WAIT = 7, GIFTS = 3, LINK = 'https://claude.ai/artifact/L8m6cC6pUkBmvqCjwyjkBr', MILE = { 1: 'bell', 3: 'lantern', 7: 'crown' };
   const roll = () => [R() * Post.ADJ.length | 0, R() * Post.NOUN.length | 0], D = () => S().pals = S().pals || { uid: 1 + (R() * 0xfffffe | 0), who: roll(), nick: {}, marks: {}, list: [], met: {} };
-  const cache = new Map(), keyOf = c => c.uid + '.' + c.fid, mine = () => S().fish.filter(f => !f.family);
+  const cache = new Map(), keyOf = c => c.uid + '.' + c.fid, mine = () => S().fish.filter(f => !f.family && !f.myth);
 
   // ---------- 엽서와 베타 사이 ----------
   const nameNo = f => { const n = Core.NAMES.indexOf(f.name), own = D().nick[f.id]; return own != null ? own : n >= 0 ? n : Post.hash(f.id) % Core.NAMES.length; };

@@ -31,6 +31,7 @@ const Core = (() => {
   }
   const NEW = ['size', 'len', 'face', 'tone', 'scale', 'snout', 'brow', 'eyes', 'iris'];       // 나중에 생긴 자리
   const stampsOf = f => {
+    if (f.myth) return [];                                       // 환상의 베타는 진짜 형질이 아니라 도장을 찍지 않는다
     const t = Genes.traits(f);
     return ['color:' + colorName(f), 'pat:' + t.pat, 'finc:' + t.finc, 'body:' + t.body, 'finp:' + t.finp, 'tail:' + t.tail + t.dbl, 'ear:' + (t.ear === 'd' && Genes.bigEar(f) ? 'big' : t.ear), ...NEW.map(k => k + ':' + (k === 'size' && Genes.dwarf(f) ? 'dwarf' : t[k]))];
   };
@@ -49,7 +50,7 @@ const Core = (() => {
     for (const k of NEW) (COD[k] ? [...COD[k].map((n, i) => [i, n]), ['dwarf', '드워프']] : L[k].a).forEach(p => add(L[k].label, k + ':' + p[0], p[1]));
     return out;
   })();
-  const matches = (f, need) => { const t = Genes.traits(f); return Object.entries(need).every(([k, v]) => [].concat(v).includes(t[k])); };
+  const matches = (f, need) => { if (f.myth) return false; const t = Genes.traits(f); return Object.entries(need).every(([k, v]) => [].concat(v).includes(t[k])); };
 
   // ---------- 알아낸 유전자 ----------
   // poss[k] = 숨은 자리 후보(순위 목록). 하나로 좁혀지면 알아낸 것이다.
@@ -213,7 +214,7 @@ const Core = (() => {
   // 도장과 품종 카드. 우리집 베타는 세지 않는다
   function record(f) {
     const out = { stamps: [], cards: [], coin: 0 };
-    if (f.family) return out;
+    if (f.family || f.myth) return out;
     for (const k of Genes.KEYS) for (const id of COD[k] ? f.g[k] : [Genes.traits(f)[k]]) S.seenGenes[k + id] = 1;
     S.seenGenes.blB = S.seenGenes.blb = S.seenGenes.siS = S.seenGenes.sis = 1;
     for (const k of stampsOf(f)) if (!S.stamps[k]) { S.stamps[k] = S.day; out.stamps.push(k); out.coin += 20; }
@@ -225,7 +226,7 @@ const Core = (() => {
     if (typeof DECOR !== 'undefined') { const L = DECOR.filter(d => d.craft && !d.fresh); out.cards.forEach(c => { const d = c.decor = L[BREEDS.indexOf(c) % L.length].id; S.decor[d] = (S.decor[d] || 0) + 1; }); }   // 카드마다 장식 하나
     S.coin += out.coin; return out;
   }
-  const slim = f => ({ ...(f.ear != null ? { ear: f.ear } : {}), ...(f.bulk != null ? { bulk: f.bulk } : {}), ...(f.kin ? { kin: f.kin } : {}), ...(f.turn ? { turn: f.turn } : {}), ...(f.tail0 ? { tail0: f.tail0 } : {}), ...(f.was ? { was: f.was } : {}), ...(f.pat0 ? { pat0: f.pat0 } : {}), id: f.id, name: f.name, g: f.g, sex: f.sex, seed: f.seed, fin: f.fin, tint: f.tint, pt: f.pt, x: f.x, parents: f.parents, gen: f.gen });
+  const slim = f => ({ ...(f.myth ? { myth: f.myth } : {}), ...(f.ear != null ? { ear: f.ear } : {}), ...(f.bulk != null ? { bulk: f.bulk } : {}), ...(f.kin ? { kin: f.kin } : {}), ...(f.turn ? { turn: f.turn } : {}), ...(f.tail0 ? { tail0: f.tail0 } : {}), ...(f.was ? { was: f.was } : {}), ...(f.pat0 ? { pat0: f.pat0 } : {}), id: f.id, name: f.name, g: f.g, sex: f.sex, seed: f.seed, fin: f.fin, tint: f.tint, pt: f.pt, x: f.x, parents: f.parents, gen: f.gen });
   const stampCount = () => Object.keys(S.stamps).filter(k => !k.startsWith('wild')).length;
 
   // ---------- 어항: 한 어항에 한 마리 ----------
@@ -309,7 +310,7 @@ const Core = (() => {
     quit(f); if (S.cur >= S.fish.length) S.cur = 0;
   }
   function adopt(f, mult = 1) {
-    if (f.family) return 0;
+    if (f.family || f.myth) return 0;
     if (S.fish.includes(f) && S.fish.length <= 2) return 0;      // 마지막 두 마리는 남겨 둔다
     const c = Math.round(price(f) * mult); if (typeof Mail !== 'undefined' && S.fish.includes(f)) Mail.sent(f); S.coin += c; S.sold++; sent(f); if (S.fish.includes(f)) part(f); else S.past[f.id] = { ...slim(f), poss: f.poss, left: S.day }; save(); return c;
   }
@@ -338,7 +339,7 @@ const Core = (() => {
     if (cups().length) putBack();                                 // 자지 않고 밤을 넘겨도 빈 어항이 있으면 들어간다
     if (typeof Night !== 'undefined') Night.dusk();
     const before = season(), kept = [S.fedClean[1], S.fedClean[0] && S.fedClean[1]]; S.slot = 0; S.day++; out.days++; S.today = {}; S.fedClean = [0, 0];
-    S.stand.forEach((s, i) => { if (s && s.sell) { const f = byId(s.id); if (!f || !S.fish.includes(f) || S.fish.length <= 2) return; const c = Math.round(price(f) * 1.2 * (1 + .1 * stars(f))); S.coin += c; S.sold++; sent(f); out.sold.push({ name: f.name || breedName(f), coin: c }); if (typeof Mail !== 'undefined') Mail.sent(f); part(f); S.stand[i] = null; S.vital += 2; } });
+    S.stand.forEach((s, i) => { if (s && s.sell) { const f = byId(s.id); if (!f || f.myth || !S.fish.includes(f) || S.fish.length <= 2) return; const c = Math.round(price(f) * 1.2 * (1 + .1 * stars(f))); S.coin += c; S.sold++; sent(f); out.sold.push({ name: f.name || breedName(f), coin: c }); if (typeof Mail !== 'undefined') Mail.sent(f); part(f); S.stand[i] = null; S.vital += 2; } });
     if (girlTank() && ['good', 'solo'].includes(girlMood())) for (const id of girlTank().girls) { const f = S.fish.find(f => f.id === id); if (f) love(f, 1); }   // 사이좋은 어항에서는 날마다 조금씩 더 친해진다
     if (season() !== before) driftWild();
     if (S.day === YEAR + 1) { out.news.push('festival'); if (S.act < 4) S.act = 4; }
@@ -401,7 +402,7 @@ const Core = (() => {
       S.wildPop[k] = w.map(x => x / s);
     }
   }
-  function release(f) { if (!isWild(f)) for (const k of Genes.KEYS) for (const id of f.g[k]) S.wildPop[k][rank(k, id)] += .02; for (const k of Genes.KEYS) { const s = S.wildPop[k].reduce((a, b) => a + b); S.wildPop[k] = S.wildPop[k].map(x => x / s); } part(f); save(); }
+  function release(f) { if (!isWild(f) && !f.myth) for (const k of Genes.KEYS) for (const id of f.g[k]) S.wildPop[k][rank(k, id)] += .02; for (const k of Genes.KEYS) { const s = S.wildPop[k].reduce((a, b) => a + b); S.wildPop[k] = S.wildPop[k].map(x => x / s); } part(f); save(); }
   // 물가에서 만나는 베타는 둘이다. 야생 베타(wild: 그 장소에 사는 진짜 야생 종)와 집 잃은 베타(lost: 사람이 기르던 쇼베타 모습). 예전 저장의 이끼빛 아이는 야생으로 둔다
   const isWild = f => !!f && !!f.wild && !!(f.kin || shown(f, 'wild')), kindName = f => isWild(f) ? '야생 베타' : '집 잃은 베타';
   // 집 잃은 베타. fancy: 드물게 오는 유난히 화려한 아이. 둘을 뽑아 더 귀한 쪽
@@ -474,7 +475,7 @@ const Core = (() => {
   // ---------- 의뢰와 부탁 ----------
   // 부탁받는 것: 재료(item, mix), 베타 보여 주기(fish 형질, look 빛깔, temper 성격, bond 친한 아이, born 집에서 태어난 아이), 함께 놀고 오기(play)
   const itemsOf = q => q.need.mix || (q.need.item ? [[q.need.item, q.need.n]] : []), PLAYS = ['hunt', 'stream', 'foam', 'rhythm', 'tower', 'sort', 'trio', 'trick', 'mirror'];
-  const wanted = (f, q) => { const n = q.need; return !f.family && (n.fish ? matches(f, n.fish) : n.look ? typeof See !== 'undefined' && See.has(f, ...n.look) : n.temper ? f.temper === n.temper : n.bond ? f.love >= n.bond : n.born ? !!f.parents : false); };
+  const wanted = (f, q) => { const n = q.need; return !f.family && !f.myth && (n.fish ? matches(f, n.fish) : n.look ? typeof See !== 'undefined' && See.has(f, ...n.look) : n.temper ? f.temper === n.temper : n.bond ? f.love >= n.bond : n.born ? !!f.parents : false); };
   const isShow = q => !itemsOf(q).length && !q.need.play, canDo = q => q.need.play ? PLAYS.some(k => S.today[k]) : isShow(q) ? S.fish.some(f => wanted(f, q)) && (!q.sell || S.fish.length > 2) : itemsOf(q).every(([k, n]) => (S.mats[k] || 0) >= n);
   const questPay = q => q.coin + (vitality() >= 5 ? 10 : 0);       // 활기 5단계의 보답
   function ordersOfDay() {
@@ -528,7 +529,7 @@ const Core = (() => {
     dress(f, any ? {} : { temper: 'brave' }); S.gift = S.giftDay && tank ? 2 : 1; return { f, got: keep(f), tank };
   }
   // 생일 선물: 베타가 그 주민 곁으로 간다
-  function present(f, who) { if (!f || f.family || S.fish.length <= 2 || (S.homes || {})[who]) return 0; S.homes = { ...(S.homes || {}), [who]: { f: { ...slim(f), temper: f.temper }, day: S.day } }; S.friend[who] = (S.friend[who] || 0) + 3; part(f); save(); return 1; }
+  function present(f, who) { if (!f || f.family || f.myth || S.fish.length <= 2 || (S.homes || {})[who]) return 0; S.homes = { ...(S.homes || {}), [who]: { f: { ...slim(f), temper: f.temper }, day: S.day } }; S.friend[who] = (S.friend[who] || 0) + 3; part(f); save(); return 1; }
   function doQuest(id, f) {
     const q = QUESTS.find(q => q.id === id);
     if (q.need.play) { if (!canDo(q)) return 0; }
@@ -639,7 +640,7 @@ const Core = (() => {
       rescued = ''; j = got(SAVE()); const r = j && load(j); if (r) { mine = true; return r; } const d = got(DAY()); if (!d) { if (j) put(BAD(), j); return null; }
       if (j) put(BAD(), j); const q = load(d); if (q) { rescued = 'day'; mine = true; save(); } return q;
     }
-    try { const o = JSON.parse(j); if (o.v !== 1 || !Array.isArray(o.fish) || !o.fish.length) return null; grow(o); const base = fresh(); S = Object.assign(base, { tanks: {}, racks: 0, giftDay: 0 }, o); settle(); if (S.act < 3) S.act = 3; late = false; try { today(); } catch (e) { late = true; } return S; } catch (e) { S = null; return null; }
+    try { const o = JSON.parse(j); if (o.v !== 1 || !Array.isArray(o.fish) || !o.fish.length) return null; grow(o); const base = fresh(); S = Object.assign(base, { tanks: {}, racks: 0, giftDay: 0 }, o); for (const f of S.fish) if (f.myth) Genes.fixMyth(f); settle(); if (S.act < 3) S.act = 3; late = false; try { today(); } catch (e) { late = true; } return S; } catch (e) { S = null; return null; }
   }
   function importText(t) { const old = S; if (load(t)) { mine = false; save(); return true; } S = old; return false; }
   const exportCode = () => btoa(unescape(encodeURIComponent(thin(S))));
