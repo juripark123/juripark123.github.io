@@ -6,7 +6,7 @@ const BookArt = (() => {
   // 그 형질이 더 잘 보이는 바탕
   const SHOW = {
     pat: { pig: 'clear' }, finp: { pig: 'clear' }, 'finp:fly': { pig: 'orange' }, 'finp:clear': { pig: 'orange' }, tail: { pig: 'clear' }, body: { pig: 'clear', tail: 'veil' }, 'pat:dragon': { pig: 'black' }, 'pat:samurai': { pig: 'black' }, 'pat:tancho': { pig: 'red' }, 'pat:native': { pig: 'black', bl: 0 }, face: { pig: 'black', si: 0, bl: 0, pat: 'dragon' }, 'face:mask': { pig: 'black', si: 2, bl: 0, pat: 'dragon' }, scale: { pig: 'yellow' },
-    snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, size: { tail: 'plakat', pig: 'yellow' }, len: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
+    snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, 'iris:albino': { pig: 'clear' }, size: { tail: 'plakat', pig: 'yellow' }, len: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
   };
   // 보여 줄 자리만 크게. 몸 가운데가 (500, 275)인 그림에서 왼쪽, 오른쪽, 위, 아래. same은 몸 크기를 서로 견주게 같은 배율로 그린다
   const HEAD = { l: 585, r: 775, up: 72, dn: 72 }, ZOOM = { 'pat:tancho': { l: 400, r: 775, up: 132, dn: 150 }, face: { l: 455, r: 775, up: 112, dn: 128 }, snout: HEAD, brow: HEAD, eyes: HEAD, iris: HEAD, ear: { l: 430, r: 770, up: 118, dn: 138 }, scale: { l: 455, r: 625, up: 68, dn: 60 }, size: { l: 85, r: 855, up: 283, dn: 295, same: 1 } };
@@ -29,7 +29,7 @@ const BookArt = (() => {
   const sample = key => keep(key, () => key === 'size:dwarf' ? { ...make(key, want('size:0')), bulk: .05 } : key === 'ear:big' ? { ...make(key, want('ear:d')), ear: .3 } : key === 'ear:d' ? { ...make(key, want(key)), ear: .85 } : /^wild:(?!moss)/.test(key) ? Core.dress({ ...Genes.wildKin(key.slice(5), () => .42, 'm'), id: 'book:' + key, seed: 7, fin: .6, tint: .3, pt: Genes.pattern(num(key) % Genes.SEEDS) }, { temper: 'calm', cared: Core.S.day }) : key === 'wild:moss' ? make(key, SHOW.wild, { wild: ['moss', 'moss'], nov: [0, 0] }) : make(key, want(key)));
   const sampleOf = card => keep('card:' + card.id, () => make('card:' + card.id, SHAPE.test('card:' + card.id) ? { pig: 'orange', ...card.need } : card.need));
   // 색이 주제인 도장만 색으로 그리고, 무늬나 모양처럼 색과 상관없는 도장은 회색으로 그린다. 지느러미 색은 몸만 회색
-  const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card'], kindOf = key => key.split(':')[0], isGray = key => !HUED.includes(kindOf(key));
+  const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card'], kindOf = key => key.split(':')[0], isGray = key => !key.startsWith('iris:albino') && !HUED.includes(kindOf(key));
   const DEEP = /^(pat:tancho|finp:(?!fly|clear|tint))/;                              // 흰 바탕이라 줄기가 옅은 칸. 같은 그림을 곱해 명암을 짙게 한다
   function gray(c, deep) {
     const a = copy(c), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);

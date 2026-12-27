@@ -140,6 +140,7 @@ const Core = (() => {
     return { ...f, g };
   }
   function brood(a, b, n = 8) {
+    if (Genes.frail(a) || Genes.frail(b)) n = 2;                  // 멜라노 암컷의 알은 둘쯤만 깬다. 아주 막지는 않는다
     const A = awake(a), B = awake(b), asleep = Genes.KEYS.filter(k => A.g[k].join() !== a.g[k].join() || B.g[k].join() !== b.g[k].join());   // 겉모습과 다르게 이어진 자리는 추리에 쓰지 않는다
     const kids = Array.from({ length: n }, () => {
       const c = Genes.breed(A, B, R), x = {};
@@ -313,7 +314,7 @@ const Core = (() => {
     const c = Math.round(price(f) * mult); if (typeof Mail !== 'undefined' && S.fish.includes(f)) Mail.sent(f); S.coin += c; S.sold++; sent(f); if (S.fish.includes(f)) part(f); else S.past[f.id] = { ...slim(f), poss: f.poss, left: S.day }; save(); return c;
   }
   const MOOD = f => { const t = Genes.traits(f), m = new Set(); if (shown(f, 'wild')) m.add('green');
-    if (t.si === 2) m.add(t.met === 'm' ? t.pig === 'clear' ? 'light' : 'warm' : 'cool'); else { m.add({ red: 'warm', orange: 'warm', yellow: 'warm', black: 'dark', clear: 'light', choco: 'warm', violet: 'cool' }[t.pig]); if (t.si) m.add(t.met === 'm' ? 'warm' : 'cool'); }
+    if (t.si === 2) m.add(t.met === 'm' ? t.pig === 'clear' ? 'light' : 'warm' : 'cool'); else { m.add({ red: 'warm', orange: 'warm', yellow: 'warm', black: 'dark', clear: 'light', choco: 'warm', violet: 'cool', melano: 'dark' }[t.pig]); if (t.si) m.add(t.met === 'm' ? 'warm' : 'cool'); }
     if (t.finc === 'white' || t.finc === 'cello') m.add('light'); if (t.finc === 'black') m.add('dark'); return m; };
   function stars(f) {
     const its = (tankFor(f) || { items: [] }).items, m = MOOD(f), hit = its.filter(i => (decorOf(i.id).mood || []).some(x => m.has(x))).length;
@@ -530,7 +531,7 @@ const Core = (() => {
   // ---------- 저장 ----------
   function fresh(mode = 'story') {
     mine = false;
-    S = { v: 1, law: 5, mode, day: 1, slot: 0, coin: 60, act: 3, fish: [], cur: 0, cap: 2, racks: 0, nursery: null, opened: null, jar: null, past: {}, stamps: {}, cards: {}, seenGenes: {}, novel: {}, novelSeen: {}, breedNames: {}, hall: [], photos: [],
+    S = { v: 1, law: 6, mode, day: 1, slot: 0, coin: 60, act: 3, fish: [], cur: 0, cap: 2, racks: 0, nursery: null, opened: null, jar: null, past: {}, stamps: {}, cards: {}, seenGenes: {}, novel: {}, novelSeen: {}, breedNames: {}, hall: [], photos: [],
       study: {}, guess: null, mats: {}, decor: { fern: 1, pebble: 1 }, tanks: {}, stand: [null, null, null], lanterns: [0, 0, 0, 0], invites: 0, vital: 0, order: null, quests: [], questLog: [], questDone: 0, friend: {}, critters: {},
       wildPop: KEYSW(), wildChild: 0, noMate: 0, broods: 0, kept: 0, sold: 0, helpDay: 0, fedClean: [0, 0], today: {}, wish: null, wishDone: [], last: now(), stock: { open: {}, fresh: {} }, tips: {}, set: { style: 'wc', sound: 1, music: 1, buzz: 1 } };
     const g = o => Object.assign(Object.fromEntries(Genes.KEYS.map(k => [k, [COMMON[k], COMMON[k]]])), o);
@@ -584,7 +585,7 @@ const Core = (() => {
       for (const c of Object.values(o.cards || {})) if (c && c.g && c.g.g) for (const k of Object.keys(Genes.DOM)) { const p = c.g.g[k], v = rank(k, p[0]) <= rank(k, p[1]) ? p[0] : p[1]; c.g.g = { ...c.g.g, [k]: [v, v] }; }
       for (const f of o.fish) if (!f.family) for (const k of stampsOf(f)) o.stamps[k] ||= o.day;
     }
-    if (o.wildPop) for (const k of ['pat', 'tail', 'finp']) { const p = o.wildPop[k], L = Genes.LOCI[k].a; if (p && p.length < L.length) { const q = L.map((x, i) => p[i] ?? x[2]), s = q.reduce((x, y) => x + y, 0); o.wildPop[k] = q.map(x => x / s); } }   // 새 유전자가 생기기 전의 저장
+    if (o.wildPop) for (const k of ['pat', 'tail', 'finp', 'iris', 'pig']) { const p = o.wildPop[k], L = Genes.LOCI[k].a; if (p && p.length < L.length) { const q = L.map((x, i) => p[i] ?? x[2]), s = q.reduce((x, y) => x + y, 0); o.wildPop[k] = q.map(x => x / s); } }   // 새 유전자가 생기기 전의 저장
     if (!(o.law >= 3)) {                                          // 크라운이 하나뿐이면 콤테일이나 하프선이 되는 규칙. 그 전부터 있던 베타와 카드, 사진은 꼬리 모습을 그대로 지킨다
       const keep = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) Genes.settle(x); Object.values(x).forEach(keep); }; keep(o);
     }
@@ -601,7 +602,10 @@ const Core = (() => {
     if (!(o.law >= 5)) {                                          // 야생형, 그리즐, 블루림, 라운드테일이 생겼다. 그 전부터 있던 베타의 희귀도는 내려가지 않는다
       const mark = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) x.was ||= 6; Object.values(x).forEach(mark); }; mark(o);
     }
-    o.law = 5;                                                    // 이 저장은 새 우열과 새 비율로 옮겼다
+    if (!(o.law >= 6)) {                                          // 알비노와 멜라노가 생겼다. 그 전부터 있던 베타의 희귀도는 내려가지 않는다
+      const mark = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) x.was ||= 7; Object.values(x).forEach(mark); }; mark(o);
+    }
+    o.law = 6;                                                    // 이 저장은 새 우열과 새 비율로 옮겼다
     if (!old) return;
     for (const k of Genes.KEYS) {                                 // 야생의 비율은 새 비율에 그동안 변한 만큼을 곱해 옮긴다
       const was = o.wildPop[k], base = Genes.RATE3[k], a = Genes.LOCI[k].a.map(x => { const i = base ? base.findIndex(y => y[0] === x[0]) : -1; return x[2] * (step && was && was.length === (base || []).length && i >= 0 ? clamp(was[i] / base[i][1], .4, 3) : 1); }), s = a.reduce((x, y) => x + y, 0);
