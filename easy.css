@@ -48,12 +48,14 @@
 .need{position:absolute;left:0;top:0;width:62px;height:58px;display:grid;place-items:center;z-index:2}
 .need::before{content:'';position:absolute;inset:0 0 6px;border-radius:50%;background:var(--paper);box-shadow:0 2px 7px rgba(30,60,60,.3)}
 .need::after{content:'';position:absolute;left:50%;bottom:0;width:13px;height:13px;margin-left:-7px;rotate:45deg;background:var(--paper)}
+.need.under::before{inset:6px 0 0}.need.under::after{bottom:auto;top:0}.need.under .pict:not(.hand){margin-top:6px}
+.px .need.under::after{box-shadow:-2px -2px 0 var(--ink)}
 .px .need::before{border-radius:0;box-shadow:0 0 0 2px var(--ink)}
 .px .need::after{box-shadow:2px 2px 0 var(--ink)}
 .need .pict:not(.hand),.px .need .pict:not(.hand){position:relative;z-index:1;width:38px;height:38px;margin-top:-6px;animation:want 1.7s ease-in-out infinite}
 @keyframes want{0%,60%,100%{transform:none}70%{transform:rotate(-9deg) scale(1.08)}85%{transform:rotate(8deg) scale(1.08)}}
 .moss{position:absolute;width:112px;height:112px;touch-action:none}.rinse{position:absolute;inset:0;touch-action:none;overflow:hidden}.rinse canvas{position:absolute;left:0;width:100%}.rinse-moss{transition:opacity .45s;animation:rinsein .3s}.rinse-top{top:0;height:100%}.px .rinse canvas{image-rendering:pixelated}@keyframes rinsein{from{opacity:0}}
-.moss.l{left:-8px;top:44%}.moss.r{right:-14px;top:calc(120px + env(safe-area-inset-top))}
+.moss.l{left:-8px;top:44%}.moss.r{right:-14px;top:calc(176px + env(safe-area-inset-top))}
 .moss canvas{width:100%;height:100%;display:block}
 .gauge{display:flex;align-items:center;gap:9px}.gauge .meter{display:block;width:120px;height:14px}.gauge .meter i{width:0;transition:width .25s}
 .heartup{position:absolute;z-index:6;width:24px;height:24px;margin-left:-12px;color:#d9584a;pointer-events:none;animation:heartup 1.4s ease-out both}

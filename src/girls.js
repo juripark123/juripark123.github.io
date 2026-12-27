@@ -153,7 +153,7 @@ const Couple = (() => {
   function beside() { const o = stage.other, m = stage.me; if (!o || !o.couple) return; const b = room(o); o.up = m.y > stage.H * .48 ? -1 : 1; o.x = clamp(m.x - m.face * 24, b.l, b.r); o.y = clamp(m.y + o.up * b.h * .85, b.t, b.b); o.vx = o.vy = 0; o.k = 'side'; o.until = stage.t + 3; }
   // 몸의 크기와 갈 수 있는 곳
   function room(o) {
-    const s = stage.scaleOf(), e = View.extent(o.f, 3), big = View.bigOf(o.f), w = (e.r - e.l) * s * big, h = (e.up + e.dn) * s * big, half = Math.min(stage.W * .46, w * .5 + 4), top = stage.glass ? Math.max(stage.H * .185, stage.ebb ? stage.ebb + 46 * (stage.u || stage.w) / 390 : Math.min(stage.H * .4, 112 + e.up * s * .75)) : stage.H * .2;
+    const s = stage.scaleOf(), e = View.extent(o.f, 3), big = View.bigOf(o.f), w = (e.r - e.l) * s * big, h = (e.up + e.dn) * s * big, half = Math.min(stage.W * .46, w * .5 + 4), top = stage.glass ? Math.max(stage.H * .185, stage.ebb ? stage.ebb + 46 * (stage.u || stage.w) / 390 : Math.min(stage.H * .4, (stage.y0 ? stage.H * .15 : 112) + e.up * s * .75)) : stage.H * .2;
     return { w, h: Math.min(h, stage.H * .3), l: half, r: stage.W - half, t: top, b: Math.max(top + 10, (stage.floor || stage.H * (stage.glass ? .8 : .64)) - e.dn * s * .4) };
   }
   function choose(o) {
@@ -188,7 +188,7 @@ const Couple = (() => {
   }
   // 먹이 주기: 짝도 떨어진 먹이를 받아먹는다
   function eat(o, f) { if (f.gone) return; f.gone = 1; stage.foods = stage.foods.filter(x => x !== f); o.vx *= .4; o.vy *= .4; o.full = Math.min(1, (o.full || 0) + .16); stage.splash(f.x, f.y, 6); Sound.bite(1); if (stage.on.eat) stage.on.eat(f, 0); }
-  function heart(x, y) { const h = el('i', { class: 'heartup', style: `left:${clamp(x - stage.cam[0], 24, stage.w - 24)}px;top:${y - stage.cam[1]}px` }, icon('heart')); $('#toasts').parentNode.append(h); setTimeout(() => h.remove(), 1700); }
+  function heart(x, y) { const h = el('i', { class: 'heartup', style: `left:${clamp(x - stage.cam[0], 24, stage.w - 24)}px;top:${y - stage.cam[1] + (stage.y0 || 0)}px` }, icon('heart')); $('#toasts').parentNode.append(h); setTimeout(() => h.remove(), 1700); }
   // 물에서 짝을 누르면 그 아이를 돌본다. 헤엄치던 자리와 몸의 방향은 그대로 이어진다
   function pick(x, y) {
     const o = stage.other, m = stage.me; if (!o || !o.couple || Decorate.editing) return false; const b = room(o), far = q => Math.hypot((q.x - x) / (b.w * .55), (q.y - y) / (b.h * .6)); if (far(o) > 1 || far(m) < far(o)) return false;

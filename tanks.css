@@ -79,7 +79,7 @@
 .factgo{display:grid;justify-items:center;align-content:center;min-width:0}.factgo .tank{width:100%}.factto{margin-top:-7px;position:relative;padding:0 8px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:12px;line-height:21px;font-weight:700;white-space:nowrap}.px .factto{border-radius:0}
 .factlook{display:grid;align-content:center;row-gap:3px;min-width:0;text-align:left}
 .dealbtn{display:flex;align-items:center;justify-content:center;gap:6px;padding-left:8px;padding-right:8px;white-space:nowrap}.dealbtn .pict{width:24px;height:24px}
-.infobtn{position:absolute;right:12px;top:calc(174px + env(safe-area-inset-top));z-index:1;align-content:center}.infobtn .pict{width:23px;height:23px}.infobtn span{font-size:11px;line-height:12px;font-weight:700}
+.infobtn{position:absolute;right:62px;top:calc(66px + env(safe-area-inset-top));z-index:1;align-content:center}.infobtn .pict{width:23px;height:23px}.infobtn span{font-size:11px;line-height:12px;font-weight:700}
 /* 자리 만들기: 함께 사는 어항은 묶어서, 옆으로 넘겨 본다 */
 .roomfor{display:flex;align-items:center;gap:12px}.roomfor .tank{flex:none;width:92px}.roomfor .tank canvas{width:100%;display:block}.roomfor .who,.roomgroup .who{display:none}.roomfor .pict{width:44px;height:44px;flex:none}
 .roomrow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px}.roomgroup{flex:none;width:214px;display:grid;gap:3px;padding:8px;border-radius:14px;background:var(--paper2);text-align:left}.px .roomgroup{border-radius:0}

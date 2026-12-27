@@ -43,8 +43,8 @@ const Easy = (() => {
   // ---------- 어항 속의 부름 ----------
   // 베타 머리 위의 말풍선. 바라는 것이 그림으로 보이고, 누르면 바로 한다
   function need(ic, label, fn) {
-    const b = el('button', { type: 'button', class: 'need', 'aria-label': label, onclick: () => { Sound.pop(); fn(); } }, pict(ic)); let x = null, y = 0;
-    const step = () => { if (!b.isConnected) return; requestAnimationFrame(step); const m = window.stage && stage.me; if (!m || stage.paused) return; const w = stage.w, h = stage.h, low = ($('#ui .name') ? $('#ui .tray') ? 230 : 172 : 120), tx = Math.max(40, Math.min(w - 40, m.x - stage.cam[0] + m.face * w * .1)), ty = Math.max(low, Math.min(h - 170, m.y - stage.cam[1] - w * .16)); if (x == null) { x = tx; y = ty; } x += (tx - x) * .12; y += (ty - y) * .12; b.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; };
+    const b = el('button', { type: 'button', class: 'need', 'aria-label': label, onclick: () => { Sound.pop(); fn(); } }, pict(ic)); let x = null, y = 0, under = false;   // under: 수면에 올라와 있으면 이름 줄과 얼굴을 가리지 않게 배 밑에 뜬다
+    const step = () => { if (!b.isConnected) return; requestAnimationFrame(step); const m = window.stage && stage.me; if (!m || stage.paused) return; const w = stage.w, h = stage.h, low = ($('#ui .name') ? $('#ui .tray') ? 230 : 172 : 120), tx = Math.max(40, Math.min(w - 40, m.x - stage.cam[0] + m.face * w * .1)), y0 = stage.y0 || 0, top = y0 ? y0 + h * Decorate.TANK.rim + 62 : low, above = Math.min(h - 170, m.y - stage.cam[1] - w * .16) + y0; if (y0) under = above < top + (under ? 24 : 0); b.classList.toggle('under', under); const ty = under ? above + w * .3 + 58 : Math.max(top, above); if (x == null) { x = tx; y = ty; } x += (tx - x) * .12; y += (ty - y) * .12; b.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`; };
     requestAnimationFrame(step); return b;
   }
   // 유리에 낀 이끼. 손을 대면 그 자리에서부터 닦는다
@@ -55,7 +55,7 @@ const Easy = (() => {
   function gauge(ic, label, end) { const bar = el('i', {}), box = el('span', { class: 'gauge', role: 'progressbar', 'aria-label': label }, pict(ic), el('span', { class: 'meter' }, bar), end ? pict(end) : null); return { box, set(p) { bar.style.width = Math.max(0, Math.min(1, p)) * 100 + '%'; box.setAttribute('aria-valuenow', Math.round(p * 100)); } }; }
   // 베타에게서 떠오르는 하트
   function hearts(n = 5) {
-    const m = window.stage && stage.me; if (!m) return; const x = Math.max(30, Math.min(stage.w - 30, m.x - stage.cam[0])), y = m.y - stage.cam[1];
+    const m = window.stage && stage.me; if (!m) return; const x = Math.max(30, Math.min(stage.w - 30, m.x - stage.cam[0])), y = m.y - stage.cam[1] + (stage.y0 || 0);
     for (let i = 0; i < n; i++) { const h = el('i', { class: 'heartup', style: `left:${x + (i - (n - 1) / 2) * 17}px;top:${y - 26}px;animation-delay:${i * .09}s` }, icon('heart')); $('#toasts').parentNode.append(h); setTimeout(() => h.remove(), 1700); }
   }
   // 그림과 짧은 글로 된 알림

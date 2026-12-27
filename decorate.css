@@ -52,13 +52,15 @@
 .px .deco-mark{border-radius:0;box-shadow:0 0 0 2px var(--ink)}
 .deco-use{display:inline-flex;align-items:center;gap:6px}.deco-use .deco-mark{position:static;flex:none;width:36px;height:28px}
 /* 유리 어항이 놓인 탁자. 어항은 아래 메뉴 위에 앉는다 */
-#app.tanked #stage{bottom:calc(88px + env(safe-area-inset-bottom))}
+/* 유리 윗선(어항 높이의 7.8%, decorate.js의 TANK.rim)이 이름 줄 바로 밑 120px에 오게 한다 */
+#app.tanked #stage{top:calc((120px + env(safe-area-inset-top) - .078*(100% - 88px - env(safe-area-inset-bottom)))/.922);bottom:calc(88px + env(safe-area-inset-bottom))}
+#scene .tankroom{display:none}#app.tanked #scene .tankroom{display:block}
 #app.tanked #scene{background:#8a6440 url(img/tanks/wc-desk.webp) center bottom/auto calc(100px + env(safe-area-inset-bottom)) repeat-x}
 #app.px.tanked #scene{background-image:url(img/tanks/px-desk.webp)}
 .postermark{width:30px;height:30px;border-radius:6px;display:block;margin:auto;box-shadow:inset 0 0 0 2px var(--line);background:radial-gradient(circle at 70% 28%,#ffe7a6 0 13%,transparent 14%),linear-gradient(160deg,transparent 58%,#5f9a6b 59%),linear-gradient(#bfe0e6,#e6f0dc)}
 .px .postermark{border-radius:0}
 /* 사진 */
-.snapper{position:absolute;right:12px;top:calc(120px + env(safe-area-inset-top));z-index:1}
+.snapper{position:absolute;right:12px;top:calc(66px + env(safe-area-inset-top));z-index:1}
 .snapper svg{width:25px;height:25px}
 .flash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:7;animation:flash .45s ease-out both}@keyframes flash{from{opacity:.85}to{opacity:0}}
 .polaroid{position:absolute;right:14px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:6;width:92px;padding:6px 6px 26px;background:#fffdf6;box-shadow:0 4px 14px rgba(20,40,40,.4);transform:rotate(4deg);animation:polaroid .5s cubic-bezier(.2,1.4,.4,1) both}

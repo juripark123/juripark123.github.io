@@ -113,6 +113,7 @@ const Book = (() => {
   function shoot(f) {
     if (!Shots.room()) return toast('사진첩이 가득 찼어요. 도감에서 정리해 주세요');
     const px = View.style === 'px', w = Math.round(px ? Math.min(420, stage.w) : Shots.wide ? Math.min(720, Math.max(420, stage.bg.width)) : 420), h = Math.round(w * stage.h / stage.w), c = el('canvas', { width: w, height: h }), g = c.getContext('2d'); stage.show(0); g.imageSmoothingEnabled = !px; g.imageSmoothingQuality = 'high';
+    if (stage.y0) { const q = w / stage.w; Decorate.room(g, 0, -stage.y0 * q, w, h + stage.y0 * q); }
     for (const l of stage.box.querySelectorAll(':scope > canvas')) {
       if (l.width < 2 || l.style.display === 'none' || l.style.opacity === '0' || l === stage.mateC && !stage.other) continue; const all = l === stage.bg, k = l.width / (all ? stage.W : stage.w), v = l === stage.fishC && stage.over && stage.over.part && stage.over.clip; g.save();
       if (v) { const x = v[0] * w / stage.w; g.beginPath(); v[1] > 0 ? g.rect(x, 0, w, h) : g.rect(0, 0, x, h); g.clip(); } g.drawImage(l, all ? stage.cam[0] * k : 0, all ? stage.cam[1] * k : 0, stage.w * k, stage.h * k, 0, 0, w, h); g.restore();

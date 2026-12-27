@@ -40,7 +40,7 @@ class Stage {
   // roof: 물 위로 더 그려 두는 높이. head: 그중 카메라가 올라가도 되는 만큼(화면 위쪽 표시에 먹이가 가려지지 않게)
   world(kx, ky, paint, roof = 0) { this.roof = roof; this.head = 0; this.fly = 0; this.brisk = 0; this.kx = kx > 1 ? Wide.span(kx) : kx; this.ky = ky; this.paint = paint || null; this.resize(); }
   resize() {
-    if (this.fx) this.box.style.transform = ''; const r = this.box.getBoundingClientRect(); this.w = r.width || 390; this.h = r.height || 700; this.u = Wide.unit(this.w, this.h); this.W = this.w * this.kx; this.H = this.h * this.ky; this.backdrop();
+    if (this.fx) this.box.style.transform = ''; const r = this.box.getBoundingClientRect(); this.w = r.width || 390; this.h = r.height || 700; this.y0 = this.glass === 1 && !Fit.wide ? this.box.offsetTop : 0; this.u = Wide.unit(this.w, this.h); this.W = this.w * this.kx; this.H = this.h * this.ky; this.backdrop();
     if (this.me) { this.me.x = Math.min(this.W * .95, Math.max(this.W * .05, this.me.x)); this.me.y = Math.min(this.H * .92, Math.max(this.H * .1, this.me.y)); }
   }
   backdrop() {                                                    // 배경은 바뀔 때 한 번만 그린다
@@ -64,7 +64,7 @@ class Stage {
   // raw: 몸이 실제로 막히는 곳. 아니면 쉬엄쉬엄 노닐 때의 자리
   fit(raw) {
     if (this.ky > 1 || this.air || this.floor || !this.f) return null; const p = window.place, e = View.extent(this.f, this.stageOf), s = this.scaleOf(), up = e.up * s, dn = e.dn * s;
-    if (p === 'tank') { const a = this.me && this.me.act; if (raw || Decorate.editing || !this.wander || a && /breathe|beg|nest|bubble/.test(a.k)) return null; return { t: Math.max(this.H * .185, Math.min(this.H * .42, 112 + up * .75)) }; }
+    if (p === 'tank') { const a = this.me && this.me.act; if (raw || Decorate.editing || !this.wander || a && /breathe|beg|nest|bubble/.test(a.k)) return null; return { t: Math.max(this.H * .185, Math.min(this.H * .42, (this.y0 ? this.H * .15 : 112) + up * .75)) }; }
     if (!['room', 'show', 'shop'].includes(p)) return null; const t = Math.max(this.H * .1, up * .6), b = Math.min(this.H * .9, this.H - dn * .8); return b > t ? { t, b } : { t: (t + b) / 2, b: (t + b) / 2 };
   }
   mouth() { return Idle.lips(this, this.me); }

@@ -187,7 +187,7 @@ const Tanks = (() => {
     if (stage.calm || !box.animate) return turn();
     const c = el('canvas', { width: Math.round(w), height: Math.round(h), style: 'position:absolute;inset:0;width:100%;height:100%' }), g = c.getContext('2d'); stage.show(0);
     for (const k of box.querySelectorAll(':scope > canvas')) if (k.width > 1 && k.style.display !== 'none' && k.style.opacity !== '0') { if (k.style.width && k !== stage.bg) continue; if (k === stage.bg) g.drawImage(k, -stage.cam[0], -stage.cam[1], stage.W, stage.H); else g.drawImage(k, 0, 0, w, h); }
-    const old = el('div', { class: 'leaving' }, c), wall = el('div', { class: 'between', style: `width:${gap}px;${d > 0 ? 'left:100%' : `left:-${gap}px`}` }, el('i', { style: wood('post') })); old.append(wall); box.parentNode.insertBefore(old, box); turn(); stage.show(0);
+    const old = el('div', { class: 'leaving', style: `top:${box.offsetTop}px;left:${box.offsetLeft}px;right:auto;bottom:auto;width:${w}px;height:${h}px` }, c), wall = el('div', { class: 'between', style: `width:${gap}px;${stage.y0 ? `top:${Decorate.TANK.rim * 100}%;` : ''}${d > 0 ? 'left:100%' : `left:-${gap}px`}` }, el('i', { style: wood('post') })); old.append(wall); box.parentNode.insertBefore(old, box); turn(); stage.show(0);
     const o = { duration: 430, easing: 'cubic-bezier(.35,.05,.2,1)' }; busy = performance.now() + 380; box.animate([{ transform: `translateX(${d * (w + gap)}px)` }, { transform: 'none' }], o); old.animate([{ transform: 'none' }, { transform: `translateX(${-d * (w + gap)}px)` }], { ...o, fill: 'forwards' }).onfinish = () => old.remove(); setTimeout(() => old.remove(), 3000);
   }
   // 집: 탁자 밑 선반에 다른 어항이 보인다. r은 탁자 다리 사이의 자리
