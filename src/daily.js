@@ -27,7 +27,7 @@ const Daily = (() => {
     if (!s.today.trip) add(pict('boat'), `모험 떠나기. ${k.text}`, () => Trip.start(), 1, icon(k.id === 'item' ? item() : k.id, 21));
     if (Core.giftDue()) once(face('granny'), '할머니가 새 식구를 맡기고 싶대요', () => { World.enter('adopt'); World.newcomer(); }, 1, 'tank');
     const out = Feed.low().find(id => s.coin >= Feed.cost(id)); if (out) add(FeedUI.pic(out, 38), `${josa(Feed.item(out).name, '이', '가')} 곧 떨어져요`, () => FeedUI.shop(out), 0, 'basket');
-    if (Guest.due()) { const c = View.picture(s.guest.f, 40, 30); c.style.cssText = 'width:40px;height:30px'; add(c, '지친 손님 돌보기', Guest.open, 1, 'care'); }
+    if (Guest.due()) { const c = View.picture(s.guest.f, 40, 30); c.style.cssText = 'width:40px;height:30px'; once(c, '지친 손님 돌보기', Guest.open, 1, 'care'); }
     if (b && !Birthday.done()) once(face(b), `${World.person(b).name}의 생일`, () => World.talk(b), 1, 'gift');
     const cart = () => { const c = Town.thumb('cart'); c.style.cssText = 'width:42px;height:42px'; return c; }; if (s.day % 7 === 0) once(b === 'peddler' ? cart() : face('peddler'), '떠돌이 상인의 장식 수레', World.peddler, 0, 'plant');
     for (const x of [Market.todo(), Warm.todo()]) if (x) once(x.art ? x.art() : pict(x.pic), x.name, x.fn, 1, x.why);
@@ -37,7 +37,7 @@ const Daily = (() => {
     const bow = Debut.todo(); if (bow) once(bow.pic, bow.name, bow.fn, 1, bow.why);
     const duo = Couple.todo(); if (duo) once(pict('breed'), duo.name, duo.fn, 0, window.icon('heart'));
     const pal = Invite.todo(); if (pal) once(pict(pal.pic), pal.name, pal.fn, 0, window.icon('camera'));
-    if (Fair.due()) once(pict('lantern'), '마을 축제', () => Fair.play(), 1);
+    if (Fair.due()) once(Fair.pic(40), '마을 축제', () => Fair.play(), 1);
     const tb = Town.canBuild(); const seen = s.canTown = s.canTown || {}; if (tb && s.day - (seen[tb.id] = seen[tb.id] || s.day) < 2) { const c = Town.thumb(tb.id); c.style.cssText = 'width:42px;height:42px'; add(c, `${josa(tb.name, '을', '를')} 세울 수 있어요`, Town.open, 1, 'plaza'); }   // 처음 세울 수 있게 된 이틀만 알린다
     const nt = s.day > 3 && !(s.giftDay && Core.giftDue()) && !Core.freeTanks().length && Core.nextTank(); if (nt && s.coin >= nt.cost) add(pict(nt.rack ? 'rack' : 'tank'), nt.rack ? '새 축양장을 들일 수 있어요' : '새 어항을 놓을 수 있어요', () => Tanks.open('buy'), 0, 'coin');   // 꽉 찼을 때만. 할머니가 어항을 들고 온 날에는 권하지 않는다
     const q = s.quests.map(x => QUESTS.find(y => y.id === x)).find(q => q && World.ready(q)); if (q) add(face(q.who), `${World.person(q.who).name}의 부탁을 들어줄 수 있어요`, () => World.askOne(q), 1, 'note'); const tale = s.day > 3 && !s.today.tale && Bond.told();   // 이웃 여럿의 사연이 한꺼번에 밀려도 줄에는 하루 하나
@@ -64,6 +64,8 @@ const Daily = (() => {
       const p = HealthView.due() && Health.patient(); if (p) { const c = View.picture(p, 40, 30); c.style.cssText = 'width:40px;height:30px'; L.splice(s.today.trip ? 0 : 1, 0, { pic: c, name: `${nameOfFish(p)} 돌보기`, fn: () => HealthView.go(p), dot: 1, why: 'health' }); }
       const fit = s.fish.find(f => !f.family && !Health.sick(f)); if (s.today.trip && s.slot < 3 && fit && !['hunt', 'stream', 'foam', 'rhythm'].some(k => s.today[k])) add(pict('play'), '베타와 놀기', () => { if (Health.sick(Home.cur())) s.cur = s.fish.indexOf(fit); World.stageFull(); Home.enter(); Home.playOpen(); }, 0, 'coin');
     }
+    // 다 자란 새끼들이 기다리면 할 일이 많은 날에도 줄에서 밀려나지 않는다
+    if (s.opened || Core.stage() === 3) { const i = L.findIndex(x => /새끼 만나기/.test(x.name)), x = i < 0 ? { pic: pict('fry'), name: '새끼 만나기', fn: () => Home.breedOpen(), dot: 1, why: 'gift' } : L.splice(i, 1)[0]; L.push({ ...x, once: 1 }); }
     // 오늘만 있는 일은 다른 할 일에 밀려나지 않게 모험 바로 뒤로 모은다
     { const at = s.today.trip ? 0 : 1, now = L.filter(x => x.once), rest = L.filter(x => !x.once); if (now.length) L.splice(0, L.length, ...rest.slice(0, at), ...now, ...rest.slice(at)); }
     // 낮이 남아 있으면 가게와 한 번 더 가는 모험을, 밤이면 맨 앞에 잠자기를 보여 준다

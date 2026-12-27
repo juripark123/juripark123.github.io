@@ -60,11 +60,13 @@ const Stock = (() => {
     const x = next(shop); if (!x) return null; const n = count(x), need = x.need || 1, s = S();
     return el('div', { class: 'stocknext' }, pict('basket'), el('span', {}, el('b', {}, '다음 새 물건 : '), ready(x) ? '곧 들어와요' : done(x) ? x.min - s.day < 2 ? '내일 들어와요' : `${x.min - s.day}일 뒤에 들어와요` : `${x.say}${need > 1 ? ` (${n}/${need})` : ''}`), ready(x) || done(x) ? null : el('small', {}, `늦어도 ${x.day - s.day}일 뒤`));
   }
+  // 새 물건이 놓인 선반을 바로 편다. 가게 안의 빨간 점을 하나씩 눌러 찾지 않아도 된다
+  const see = d => !d.cat ? HealthView.shop() : World.shop(!d.price);
   // 오늘 새 물건이 온 가게. 아침 소식과 "오늘" 줄에 쓴다. 보고 나면 사라진다
   function today() {
     const L = (S().today.stock || []).filter(k => SHOPS[k] && news(k)), k = L.find(k => SHOPS[k].door && box().open[SHOPS[k].shelves[0].id] === S().day) || L[0]; if (!k) return null; const d = every().find(d => isNew(d.id) && !d.id.includes(':') && shopOf(d.from) === k);
     const door = SHOPS[k].door && box().open[SHOPS[k].shelves[0].id] === S().day;
-    return { name: door ? `${josa(SHOPS[k].name, '이', '가')} 문을 열었어요` : `${SHOPS[k].name}에 새 물건이 왔어요`, short: door ? SHOPS[k].name : '새 물건', go: SHOPS[k].go, pic: n => typeof DECOR !== 'undefined' && DECOR.includes(d) ? Easy.decor(d.id, n) : pict(d.id) };
+    return { name: door ? `${josa(SHOPS[k].name, '이', '가')} 문을 열었어요` : `${SHOPS[k].name}에 새 물건이 왔어요`, short: door ? SHOPS[k].name : '새 물건', go: () => { SHOPS[k].go(); if (k === 'goods') see(d); }, pic: n => typeof DECOR !== 'undefined' && DECOR.includes(d) ? Easy.decor(d.id, n) : pict(d.id) };
   }
   return { add, box, open, isNew, sort, saw, news, lately, next, morning, badge, hint, today, shelves: k => SHOPS[k].shelves, of };
 })();

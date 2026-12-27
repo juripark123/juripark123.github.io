@@ -11,7 +11,7 @@ const CARES = {
   rest: { name: '조용히 쉬게 하기', text: '불빛과 소리를 줄이고 가만히 둬요' },
 };
 const ILLNESS = [
-  { id: 'ich', tip: '하얀 점이 먼지인지 병인지, 지느러미까지 찬찬히 보렴.', name: '백점병', en: 'Ich', days: 3, like: ['velvet', 'finrot'], care: ['med', 'water'], also: ['tools', 'rest'],
+  { id: 'ich', tip: '하얀 점이 먼지인지 병인지, 지느러미까지 찬찬히 보렴.', name: '백점병', en: 'Ich', days: 3, like: ['velvet', 'finrot'], care: ['med', 'water'], also: ['tools', 'rest', 'warm'],
     key: '몸과 지느러미에 소금알 같은 하얀 점', look: { white: 1, clamp: .4, rub: 1, slow: .3 },
     clues: { body: '소금알 같은 하얀 점이 콕콕 있어요.', fin: '지느러미에도 하얀 점이 보여요. 조금 접고 있어요.', move: '장식에 몸을 슥 문질러요. 간지러운가 봐요.', water: '물은 맑아요. 요즘 바깥에서 온 물풀과 도구를 함께 썼어요.' },
     why: '아주 작은 기생충이 피부에 붙어서 생겨요. 새 물고기나 물풀, 젖은 도구를 따라 들어와요.',

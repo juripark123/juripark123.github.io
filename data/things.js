@@ -22,3 +22,5 @@ const THINGS = {"wc":{"wheel":[0,0,272,274,6],"ctank":[274,0,271,260,6],"lantern
 // 물갈이약, 박사의 약, 물총, 수련 물통, 카드 뒷면, 심사 탁자: art/flow/{wc,px}-odd.webp
 { const M = {"wc":{"showtable":[0,0,900,202,30],"cardback":[0,204,330,249,30],"lilytub":[332,204,300,164,30],"med":[634,204,220,214,30],"cond":[0,455,104,240,30],"squirt":[106,455,86,300,30]},"px":{"showtable":[0,0,230,52,30],"cardback":[0,54,84,63,30],"lilytub":[86,54,80,44,30],"med":[168,54,54,53,30],"cond":[0,119,25,58,30],"squirt":[27,119,22,76,30]}}; for (const k in M) Object.assign(THINGS[k], M[k]); }
 THINGS.wc.rainball = [200, 460, 160, 160, 30]; THINGS.px.rainball = [60, 122, 44, 44, 30];   // 할머니의 뜰 무지개 방울
+// 눈꽃 축제의 눈사람과 눈덩이(art/flow/{wc,px}-snow.webp). 눈사람은 머리 가운데 (193,105) 반지름 103, 몸 가운데 (193,345) 반지름 155
+{ const M = {"wc":{"snowman":[0,0,395,500,23],"snowball":[399,0,255,256,23]},"px":{"snowman":[0,0,394,500,23],"snowball":[398,0,260,256,23]}}; for (const st in M) Object.assign(THINGS[st], M[st]); }

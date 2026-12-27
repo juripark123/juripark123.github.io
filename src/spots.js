@@ -82,7 +82,7 @@
   // ---------- 검은 물 숲: 등불로 찾기. 끌어서 비추고, 숨은 베타를 잠깐 비추고 있으면 찾는다 ----------
   function seek(C) {
     const { W, H, k, lv, man } = C, TIME = 26, top = H * .24, low = H * .93, RAD = Math.max(66, 88 - lv * 2.5) * k, kin = Land.KIN.peat.filter(x => Genes.KIN.some(y => y[0] === x)), kinds = kin.length ? kin : ['br']; let t = 0, x = W / 2, y = H * .62, tx = x, ty = y, n = 0, run = 0, mask = null; man.hide = 1;
-    const B = mix([['roots', 0], ['stump', 0], ['mlog', 1], ['pandan', 0], ['roots', 1], ['pandan', 1]]).map(([id, flip], i) => ({ id, flip, x: W * (.17 + (i % 2) * .62 + (R() - .5) * .16), y: H * (.42 + (i >> 1) * .21 + (R() - .5) * .05), s: (id === 'mlog' ? 118 : 138) * k }));
+    const reed = Core.season() === 3 ? 'frostpandan' : 'pandan', B = mix([['roots', 0], ['stump', 0], ['mlog', 1], [reed, 0], ['roots', 1], [reed, 1]]).map(([id, flip], i) => ({ id, flip, x: W * (.17 + (i % 2) * .62 + (R() - .5) * .16), y: H * (.42 + (i >> 1) * .21 + (R() - .5) * .05), s: (id === 'mlog' ? 118 : 138) * k }));
     const F = [], body = kinds.map(q => Core.wildKin(q, 'm')), free = () => { for (let i = 0; i < 40; i++) { const a = W * (.12 + R() * .76), b = top + 44 * k + R() * (low - top - 80 * k); if (Math.hypot(a - x, b - y) > RAD * 1.5 && !F.some(f => Math.hypot(f.x - a, f.y - b) < 84 * k)) return [a, b]; } return [W * R(), H * .6]; };
     const add = () => { const [a, b] = free(); F.push({ x: a, y: b, f: pick(body), face: R() < .5 ? 1 : -1, p: R() * 9, lit: 0, blink: R() * 2.5 }); }; for (let i = 0; i < 3; i++) add(); const star = () => n >= 15 ? 3 : n >= 7 ? 2 : 1;
     return { star, score: () => n, rise: 1, F, get at() { return [x, y]; }, part: s => Math.min(s > 1 ? t / TIME / (s === 3 ? .75 : .4) : 1, clamp(s === 3 ? (n - 7) / 8 : s === 2 ? n / 7 : n, 0, 1)),
@@ -161,7 +161,7 @@ const Winter = (() => {
         }
       } };
   }
-  Scenic.LIST.snow = { name: '눈 속 보물찾기', tip: '숫자는 둘레에 묻힌 보물 수예요', art: 'field1', cold: 1, items: ['frost', 'marble', 'frost'], make: snow };
+  Scenic.LIST.snow = { name: '눈 속 보물찾기', tip: '눈을 눌러 치워요. 숫자는 둘레의 보물 수예요', art: 'field1', cold: 1, items: ['frost', 'marble', 'frost'], make: snow };
   Scenic.PIC.snow = [['snowpile', 0, .14, .9], ['frost', .02, -.2, .46]];
   return { ICE, frozen, key, fill, quiet, glaze, peek, holes, mound, gift };
 })();
@@ -254,7 +254,7 @@ const Winter = (() => {
         const m = Math.max(12, Math.round((a + b) * 3.1 / (56 * k))); for (let i = 0; i < m; i++) { const u = i / m * TAU - Math.PI / 2; C.pic(g, 'hotrock', cx + Math.cos(u) * a, cy + Math.sin(u) * b, (58 + i * 7 % 3 * 9) * k, { flip: i % 2 }); }
         for (const e of E) {
           if (e.t < 0 && !e.out) continue; const u = e.out, up = u ? ease(Math.min(1, u / .3)) : 0, hot = ripe(e), r = S * .5, wob = hot ? Math.sin(C.t * 26) * 2.4 * k : Math.sin(C.t * 2 + e.p) * 1.5 * k, pop = Math.min(1, e.t * 5);
-          g.save(); g.globalAlpha = u ? clamp((.55 - u) * 5, 0, 1) : 1; ripple(g, e.x, e.y + r * .55, r * 1.05 * pop, .6, k); const id = e.how === 'raw' && u || !hot && !u && e.t < e.need * .7 ? 'eggraw' : 'eggdone'; g.save(); g.translate(e.x + wob, e.y - (e.how === 'over' && u ? -up * 14 * k : up * 46 * k)); if (e.how === 'over' && u) g.filter = 'brightness(.55)'; Pics.draw(g, id, S * .82 * pop); g.restore();
+          g.save(); g.globalAlpha = u ? clamp((.55 - u) * 5, 0, 1) : 1; ripple(g, e.x, e.y + r * .55, r * 1.05 * pop, .6, k); const id = e.how === 'raw' && u || !hot && !u ? 'eggraw' : 'eggdone'; g.save(); g.translate(e.x + wob, e.y - (e.how === 'over' && u ? -up * 14 * k : up * 46 * k)); if (e.how === 'over' && u) g.filter = 'brightness(.55)'; Pics.draw(g, id, S * .82 * pop); g.restore();
           if (!u) { const v = clamp(e.t / e.need, 0, 1); g.lineCap = 'round'; g.lineWidth = 7 * k; g.strokeStyle = 'rgba(40,86,92,.4)'; g.beginPath(); g.arc(e.x, e.y, r * 1.12, 0, TAU); g.stroke(); g.strokeStyle = hot ? '#ffd23f' : '#ffffff'; g.lineWidth = (hot ? 9 : 6) * k; g.beginPath(); g.arc(e.x, e.y, r * 1.12, -Math.PI / 2, -Math.PI / 2 + TAU * (hot ? 1 - (e.t - e.need) / OK : v)); g.stroke(); } g.restore();
         }
         for (let i = 0; i < 9; i++) { const u = (C.t * .13 + i / 9) % 1; steam(g, C, W * (.1 + (i * .37) % .8) + Math.sin(C.t * .6 + i) * 14 * k, low - (low - top) * 1.2 * u, (34 + u * 46) * k, .3 * Math.sin(u * Math.PI)); }

@@ -35,13 +35,18 @@ const Parade = (() => {
     const c = el('canvas', { width: 700, height: 420, style: 'width:100%;display:block;border-radius:var(--r)' }); Games.run(c, (dt, t) => night(c.getContext('2d'), 700, 420, t, [[p, s.parade[p]]]));
     sheet(`${nameOfFish(f)} 초롱`, [c, el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${coin}`), all ? Easy.loot('invite', '초대장', '+1', 1) : null, Easy.loot('lantern', '초롱 줄', `${count()}/${pigs().length}`, 2))], { tap: 1, onclose: () => { done && done(); Home.ui(); } });
   }
+  // 뒤에 깔리는 밤 호수. 한 번 그려 두고 쓴다
+  let lake = null, lakeKey = '';
+  function still(W, H) {
+    const key = [View.style, W, H].join(); if (lake && lakeKey === key) return lake; lakeKey = key; lake = el('canvas', { width: W, height: H });
+    return Scenes.late(lake, g => { const w = W * 1.5, h = w * 844 / 390; g.translate((W - w) / 2, H * .24 - h * .432); Scenes.paint(g, 'lake', w, h, { phase: 3, season: 3, vitality: 0, lanterns: 0, style: View.style }); });
+  }
   // 밤 물 위를 흘러가는 등불들
   function night(g, W, H, t, L) {
-    const px = View.style === 'px', sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#1c2a4e'); sky.addColorStop(.42, '#33507a'); sky.addColorStop(.43, '#1f4460'); sky.addColorStop(1, '#0f2738'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(255,250,220,${.35 + .35 * Math.sin(t * 1.3 + i * 2)})`; const s = 2 + i % 3; g.fillRect(i * 131 % W, i * 57 % (H * .34), s, s); }
+    const px = View.style === 'px', bg = still(W, H); g.fillStyle = '#1f4460'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = !px; g.drawImage(bg, 0, 0, W, H);
     const one = L.length === 1, n = one ? H * .5 : Math.min(W * .27, H * .38), gap = one ? 0 : n * 1.2, span = Math.max(W + n * 1.4, L.length * gap);
     L.map(([p, r], i) => { const x = one ? W / 2 + Math.sin(t * .5) * 24 : ((i * gap + t * 34) % span + span) % span - n * .7, row = one ? 0 : i % 2; return { p, r, x, y: H * (one ? .2 : row ? .4 : .2) + Math.sin(t * 1.5 + i * 1.7) * 5, k: row ? 1.1 : .9 }; }).sort((a, b) => a.k - b.k).forEach(o => {
-      const m = n * o.k, Y = o.y + m * 1.26; g.save(); g.translate(o.x, Y); g.globalAlpha = .32; for (let j = 0; j < 5; j++) { const w = m * (.8 - j * .11) * (1 + .1 * Math.sin(t * 3 + j)); g.fillStyle = '#ffd98a'; if (px) g.fillRect(-w / 2 | 0, j * m * .11 | 0, w, m * .05); else { g.beginPath(); g.ellipse(0, j * m * .11, w / 2, m * .028, 0, 0, TAU); g.fill(); } } g.restore(); g.fillStyle = '#6d4a30'; g.fillRect(o.x - m * .46, Y - m * .09, m * .92, m * .08); paper(g, o.x, o.y, m, o.p, fishOf(o.r)); });
+      const m = n * o.k, Y = o.y + m * 1.26; g.save(); g.translate(o.x, Y); g.globalAlpha = .32; for (let j = 0; j < 5; j++) { const w = m * (.8 - j * .11) * (1 + .1 * Math.sin(t * 3 + j)); g.fillStyle = '#ffd98a'; if (px) g.fillRect(-w / 2 | 0, j * m * .11 | 0, w, m * .05); else { g.beginPath(); g.ellipse(0, j * m * .11, w / 2, m * .028, 0, 0, TAU); g.fill(); } } g.restore(); paper(g, o.x, o.y, m, o.p, fishOf(o.r)); });
   }
   const order = () => Object.entries(hung()).filter(([p]) => pigs().includes(p)).sort((a, b) => a[1].day - b[1].day);
   // 축제 밤의 행렬. 건 등불이 없으면 지나간다

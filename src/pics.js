@@ -4,14 +4,15 @@ const Pics = (() => {
   const came = [];                                                // 두 모음 가운데 하나가 도착했을 때 부를 것
   const sheets = {}, small = new Map(), SAME = { bloodworm: 'mosq' };   // 물가의 장구벌레는 먹이의 장구벌레와 같은 그림
   function sheet(st, more) {
-    if (!more && !sheets[st + 1]) sheet(st, 1); const file = st + ({ 30: '-odd', 6: '-spots', 7: '-fishbag', 8: '-school-things', 21: '-boon', 22: '-glass' }[more] || ['-things', '-more', '-place', '-sea', '-play'][more || 0]); if (more) st += more;
+    if (!more && !sheets[st + 1]) sheet(st, 1); const file = st + ({ 30: '-odd', 6: '-spots', 7: '-fishbag', 8: '-school-things', 21: '-boon', 22: '-glass', 23: '-snow' }[more] || ['-things', '-more', '-place', '-sea', '-play'][more || 0]); if (more) st += more;
     if (sheets[st]) return sheets[st]; const i = sheets[st] = new Image();
     i.onload = () => { i.ok = 1; came.forEach(f => f()); Scenes.arrive(); }; i.onerror = () => { i.bad = 1; Scenes.arrive(); setTimeout(() => { delete sheets[st]; }, 20000); };
     i.src = `art/flow/${file}.webp`; return i;
   }
   const spot = (id, st) => THINGS[st][SAME[id] || id];
-  // 푸른 벼: 누런 벼 그림의 색만 바꾼다
-  const TINT = { ricegreen: ['rice', 'rgba(70,150,60,.5)'], leafgreen: ['mapleaf', 'rgba(104,152,70,.8)'], greenpile: ['leafpile', 'rgba(96,142,66,.62)'] };
+  // 푸른 벼: 누런 벼 그림의 색만 바꾼다. 붉은 습지의 풀숲과 눈 내린 풀숲도 같은 그림에 색만 입힌다
+  const TINT = { ricegreen: ['rice', 'rgba(70,150,60,.5)'], leafgreen: ['mapleaf', 'rgba(104,152,70,.8)'], greenpile: ['leafpile', 'rgba(96,142,66,.62)'], redbush: ['bush', 'rgba(150,64,34,.66)'], frostbush: ['bush', 'rgba(226,236,242,.62)'], frostpandan: ['pandan', 'rgba(226,236,242,.5)'] };
+  const bush = land => land === 'marsh' ? 'redbush' : land !== 'nipa' && Core.S && Core.season() === 3 ? 'frostbush' : 'bush';   // 그 물가에 어울리는 풀숲
   const green = new Map(); function leafy(st, R, im, id) { let c = green.get(st + id); if (c) return c; c = document.createElement('canvas'); c.width = R[2]; c.height = R[3]; const q = c.getContext('2d'); q.drawImage(im, R[0], R[1], R[2], R[3], 0, 0, R[2], R[3]); q.globalCompositeOperation = 'source-atop'; q.fillStyle = TINT[id][1]; q.fillRect(0, 0, R[2], R[3]); green.set(st + id, c); return c; }
   // 가운데(foot이면 바닥 가운데)를 원점에 둔다. size는 긴 쪽의 길이. 그렸거나 오는 중이면 참
   function draw(g, id, size, { style = View.style, foot = 0, turn = 0 } = {}) {
@@ -56,5 +57,5 @@ const Pics = (() => {
   // 픽셀 그림을 줄인 뒤 흐린 가장자리를 없앤다
   function hard(c) { const q = c.getContext('2d'), im = q.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 100 ? 255 : 0; q.putImageData(im, 0, 0); }
   for (const k of ['item', 'critter']) { const old = Scenes[k]; Scenes[k] = (g, id, size, o = {}) => { if (!draw(g, id, size * .96, { style: o.style || 'wc' })) old(g, id, size, o); }; }
-  return { draw, chest, art, fit, wave, ring, hard, came, load: st => sheet(st), ready: st => !!(sheets[st] && sheets[st].ok && sheets[st + 1] && sheets[st + 1].ok) };
+  return { draw, bush, chest, art, fit, wave, ring, hard, came, load: st => sheet(st), ready: st => !!(sheets[st] && sheets[st].ok && sheets[st + 1] && sheets[st + 1].ok) };
 })();

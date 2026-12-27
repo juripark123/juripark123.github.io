@@ -1,0 +1,12 @@
+/* 텃세 겨루기 (src/turf.js) */
+.turfkeys{position:absolute;left:12px;right:12px;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:520px;margin:0 auto;touch-action:none;-webkit-user-select:none;user-select:none}
+.turfkey{position:relative;flex:1;max-width:150px;min-height:98px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;border:2px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);touch-action:none;-webkit-touch-callout:none;font:inherit}
+.turfpic{display:block;width:104px;max-width:100%;height:60px;overflow:hidden;pointer-events:none}.turfpic canvas{display:block;width:160px!important;max-width:none}.turfpic.push{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}.turfpic.hold{-webkit-mask-image:linear-gradient(270deg,transparent,#000 34%);mask-image:linear-gradient(270deg,transparent,#000 34%)}.turfpic.push canvas{margin:-24px 0 0 -54px}.turfpic.hold canvas{margin:-24px 0 0 -4px}.turfkey b{font-size:17px;line-height:1.2}
+.turfkey.on{transform:translateY(3px) scale(.97);background:#ffe9b8;border-color:var(--coral)}
+.turfkey.hot,.turfup.hot{box-shadow:0 0 0 4px #ffd76a,0 0 18px 4px rgba(255,215,106,.7)}
+.turfup{flex:none;min-width:74px;padding:9px 6px;border-radius:14px;background:var(--paper);color:var(--ink);text-align:center;font-size:14px;font-weight:700;line-height:1.3}
+.px .turfkey,.px .turfup{border-radius:0}
+.turfair{display:flex;align-items:center;gap:6px}.turfair .gauge>.pict{display:none}.turfair .meter{width:92px}.turfair .low .meter i{background:var(--coral)}
+.turfnote{position:absolute;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom));margin:0;text-align:center;font-size:15px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(10,40,50,.9),0 0 10px rgba(10,40,50,.6)}
+.turfgot .icon{width:44px;height:44px;color:var(--coral)}.turfgot .icon path{fill:currentColor}
+.turfask{gap:12px}.turfask button{min-height:54px;padding:0 22px;font-size:17px;font-weight:700}.turfask .go{background:var(--coral);color:#fffaf0}

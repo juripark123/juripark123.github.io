@@ -23,7 +23,7 @@ const Trip = (() => {
   // 화면 끝에 닿았을 때: 세 곳을 지나면 더 갈지 고른다. 더 가면 한 칸을 더 쓴다
   function onward() {
     if (!T) return; if (T.n + 1 < T.max) { T.n++; return path(); } if (T.max > 3 || S().slot > 2) return home();
-    const p = sheet('더 멀리 가 볼까요?', [el('p', { class: 'muted' }, '하루에서 한 칸을 더 써요'), el('div', { class: 'two' }, btn('집으로', () => { far = 0; p.close(); }, 'sub'), btn('더 멀리', () => { far = 1; p.close(); }))], { lock: true, onclose: () => { if (far) { T.max = 5; T.cost = 2; T.n++; path(); } else home(); } }); let far = 0;
+    const p = sheet('더 멀리 가 볼까요?', [el('p', { class: 'muted' }, '하루에서 한 칸을 더 써요'), el('div', { class: 'two' }, btn('집으로', () => { far = 0; p.close(); }, 'sub'), btn('더 멀리', () => { far = 1; p.close(); }))], { onclose: () => { if (far === 2) Walk.stay(); else if (far) { T.max = 5; T.cost = 2; T.n++; path(); } else home(); } }); let far = 2;   // 닫으면 이 자리에 더 있는다. 못 만난 베타가 보일 때 돌아설 수 있게
   }
   const box = (title, body, foot, o = {}) => { const p = sheet(title, body, { lock: true, foot, ...o }); return p; };
   function got(id, n = 1) { get(id, n); Sound.good(); return el('div', { class: 'row', style: 'flex-wrap:nowrap' }, World.pic(id, 64, 'item'), el('b', { class: 'grow' }, `${itemName(id)} ${n}개를 얻었어요`), Hero.view({ w: 84, h: 92, tall: 66, act: 'joy', style: View.style, look: S().look })); }
@@ -72,6 +72,7 @@ const Swim = (() => {
     const put = (kind, x, y) => stage.drop(kind, Math.max(30, Math.min(W - 30, x)), y), add = () => {                                            // 먹이는 떼로 온다
       const kind = pick(sk.jump ? ['flea', 'larva', 'shrimp', 'fly'] : ['flea', 'larva', 'shrimp']), x = 60 + Math.random() * (W - 120), y = H * (.18 + Math.random() * .4), dir = x < W / 2 ? 1 : -1; if (kind === 'fly' || kind === 'shrimp') return put(kind, x, kind === 'fly' ? H * .045 : stage.floor - 10);
       for (let i = 0; i < 5; i++) put(kind, x + dir * i * 30 * k, y + Math.sin(i * .9) * 26 * k); }; while (stage.foods.length < 24) add();
+    let turfAt = Turf.due(T) ? 5 : 0;   // 그곳에 사는 수컷이 길을 막는다 (turf.js)
     let bigAt = !T.big && T.n && Math.random() < .55 ? 7 + Math.random() * 5 : 0;
     const stop = () => { if (ended) return; ended = true; stage.on = {}; Sea.end(); stage.fly = 0; stage.brisk = 0; stage.boost = 1; Lurk.end(); stage.other = null; stage.floor = 0; stage.air = 0; done(); };
     const num = el('b', { style: 'white-space:nowrap' }, `0/${ALL}`), bar = Easy.gauge('feed', '먹이를 다 채우면 다른 베타가 다가와요', 'breed'), msg = el('div', { class: 'swimsay' }), say = t => { if (msg.textContent !== t) msg.textContent = t; }, act = el('div', { class: 'tray', style: 'bottom:calc(30px + env(safe-area-inset-bottom))' });
@@ -85,7 +86,7 @@ const Swim = (() => {
     const low = ['falls', 'nipa', 'lotus', 'ruins'].includes(T.land), back = g => Wander.back(g, T, hides, found, H, W, k);   // 물살은 먹이 뒤에 그린다
     stage.on = { hides, under: g => { if (low) back(g); }, eat: () => { if (met < max && !stage.other && !Lurk.on) { meal++; bar.set(meal / FULL); if (meal >= FULL) { meal = 0; met++; encounter(T, met); } } },
       tick: dt => {
-        if (ended) return; if (bigAt && !stage.other && (bigAt -= dt) <= 0) { bigAt = 0; T.big = 1; Lurk.start(T, say); } Lurk.tick(dt); if (stage.foods.length < 22) add(); const m = stage.me, o = stage.mouth(); if (stage.goal) Play.pull(dt, 42 * k, 220 * k); if (!stage.other && !Lurk.on) Wander.push(T, dt, H, W, k);
+        if (ended) return; if (turfAt && !stage.other && !Lurk.on && (turfAt -= dt) <= 0) { turfAt = 0; say(''); return Turf.meet(T, low ? null : back); } if (bigAt && !stage.other && (bigAt -= dt) <= 0) { bigAt = 0; T.big = 1; Lurk.start(T, say); } Lurk.tick(dt); if (stage.foods.length < 22) add(); const m = stage.me, o = stage.mouth(); if (stage.goal) Play.pull(dt, 42 * k, 220 * k); if (!stage.other && !Lurk.on) Wander.push(T, dt, H, W, k);
         for (const h of hides) if (!h.done && Math.min(Math.hypot(h.x - o[0], h.y - o[1]), Math.hypot(h.x - m.x, h.y - m.y)) < 36 * k) take(h);
         if (!stage.other && !Lurk.on) { if (sayFor > 0) sayFor -= dt; else say(''); if (met < max) bar.set(meal / FULL); else bar.box.parentNode.style.visibility = 'hidden'; }
         if (sk.jump) { stage.fly = m.y < surf ? 1 : 0; if (m.y < surf) { m.vy += 900 * k * dt; if (wet) { wet = false; stage.splash(m.x, surf, 14); Sound.splash(); } } else if (!wet) { wet = true; stage.splash(m.x, surf, 18); Sound.plop(); } else if (m.y < surf + 34 * k && m.vy < -60 * k && stage.goal && stage.toWorld(stage.goal)[1] < surf) m.vy = Math.min(m.vy, -330 * k); }

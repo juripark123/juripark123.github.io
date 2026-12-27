@@ -9,7 +9,7 @@ const Shore = (() => {
   // 새 장소의 물고기는 있던 방식을 빌린다: 물살 타고 내려오기, 뛰어오르기, 빛이 비칠 때만 보이기. 빨래터는 그림자 뜨기
   const WAY = { mill: 'forest', farm: 'falls', peat: 'lake', reed: 'marsh', maple: 'lotus', spring: 'lake', warm: 'forest' };
   // 논의 벼는 철을 따라간다: 봄에는 풀숲, 여름에는 푸른 벼, 가을과 겨울에는 누런 벼
-  const cover = land => land !== 'field' || Core.season() > 1 ? COVER[land] : Core.season() ? ['ricegreen', 1.05] : ['bush', .8];
+  const cover = land => land !== 'field' || Core.season() > 1 ? COVER[land] : Core.season() ? ['ricegreen', 1.05] : ['bush', .8], icy = L => L[0] === 'pandan' && Core.season() === 3 ? ['frostpandan', L[1]] : L;
   const TIP = { lotus: '흔들리는 연잎을 떠 보세요', forest: '물고기가 내려오는 앞쪽을 눌러 떠요', nipa: '물이 빠지면 물고기가 웅덩이로 모여요', marsh: '물고기는 거품이 나는 곳에 숨어요', falls: '물고기가 뛰어오를 때 톡 눌러요', ruins: '돌 물고기 사이에 진짜가 있어요', lake: '물고기는 달빛이 비칠 때만 보여요', mill: '물고기가 내려오는 앞쪽을 눌러 떠요', farm: '물고기가 뛰어오를 때 톡 눌러요', peat: '물고기는 물빛이 밝을 때만 보여요', reed: '부들 사이 거품이 나는 곳을 떠요', maple: '흔들리는 단풍잎 밑을 떠 보세요', spring: '물고기는 김이 걷힌 자리에서만 보여요', warm: '물고기가 내려오는 앞쪽을 눌러 떠요' };
   const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * K);
   // 물 한 곳을 가로지르는 물길: 위쪽 끝에서 아래쪽 끝으로 [x, y]
@@ -107,10 +107,12 @@ const Shore = (() => {
   let mud = null;
   function below(g, A) {                                           // 물건들 아래: 발자국, 갯벌, 달빛, 떠가는 잎
     const Z = A.Z, sh = Z.sh; if (!sh) return; const land = sh.land, P = px(), t = A.w.t;
-    if (land === 'nipa') { const L = tide(sh.t); if (L < .99) { const k = 1 - (1 - DRY) * (1 - L), a1 = Math.min(1, (1 - L) * 1.6), D = P ? 6 : 9, w = Math.ceil(A.sc.W / D), hh = Math.ceil(A.sc.H / D); g.save();
+    if (land === 'nipa') { const L = tide(sh.t); if (L < .99) { const k = 1 - (1 - DRY) * (1 - L), a1 = Math.min(1, (1 - L) * 1.6), D = P ? 6 : 4, w = Math.ceil(A.sc.W / D), hh = Math.ceil(A.sc.H / D); g.save();
       // 드러난 갯벌: 작은 그림판에 그려 키우면 물가가 칼로 자른 듯하지 않고 번진다
       if (!mud || mud.width !== w || mud.height !== hh) mud = el('canvas', { width: w, height: hh }); const m = mud.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, w, hh); m.scale(1 / D, 1 / D);
-      A.M.water.forEach((Q, i) => { const c = sh.mid[i], ring = () => { m.beginPath(); poly(m, A, Q, c, .86); poly(m, A, Q, c, k * .9); }; ring(); m.fillStyle = P ? '#c9aa72' : '#cfb283'; m.fill('evenodd'); });
+      A.M.water.forEach((Q, i) => { const c = sh.mid[i], ring = () => { m.beginPath(); poly(m, A, Q, c, .97); poly(m, A, Q, c, k * .9); }; ring(); m.fillStyle = P ? '#c9aa72' : '#cfb283'; m.fill('evenodd'); });
+      // 갯벌의 결은 모래밭 그림(-play의 top-sand)으로. 겨울에는 눈빛을 조금 얹는다
+      const sand = Pics.art('top-sand'); if (sand) { m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = 'source-in'; m.drawImage(sand.im, sand.x, sand.y, sand.w, sand.h, 0, 0, w, hh); m.globalCompositeOperation = 'source-atop'; if (Core.season() === 3) { m.fillStyle = 'rgba(214,224,230,.5)'; m.fillRect(0, 0, w, hh); } m.globalCompositeOperation = 'source-over'; }
       g.globalAlpha = a1 * .62; g.imageSmoothingEnabled = !P; g.drawImage(mud, 0, 0, w * D, hh * D); g.save(); g.beginPath(); A.M.water.forEach((Q, i) => { poly(g, A, Q, sh.mid[i], .82); poly(g, A, Q, sh.mid[i], k * .93); }); g.clip('evenodd'); g.fillStyle = P ? '#a5854f' : 'rgba(120,92,52,.75)'; g.globalAlpha = a1 * .5; for (let j = 0; j < 70; j++) { const x = A.sc.W * (j * .618 % 1), y = A.sc.H * (.12 + .8 * (j * .3819 % 1)), q = 1.2 + j % 3; P ? g.fillRect(x, y, 4, 4) : (g.beginPath(), g.ellipse(x, y, q * 1.6, q * .7, 0, 0, TAU), g.fill()); } g.restore(); g.globalAlpha = 1;
       if (L < .6) for (const a of sh.shells) { const x = A.X(a.x), y = A.Y(a.y), s = Math.max(22, A.tall(a.y) * A.sc.h * .26); g.globalAlpha = clamp((.6 - L) * 4, 0, 1); A.glow(g, x, y, s, 'rgba(255,246,200,.7)'); A.item(g, a.id, x, y - s * .2, s); } g.restore(); } }
     if (land === 'lake' && sh.moon) { const m = sh.moon, x = A.X(m.x), y = A.Y(m.y), r = A.sc.w * .19; g.save(); g.translate(x, y); g.scale(1, .42); const c = g.createRadialGradient(0, 0, 4, 0, 0, r); c.addColorStop(0, 'rgba(255,253,228,.92)'); c.addColorStop(.55, 'rgba(238,242,255,.5)'); c.addColorStop(1, 'rgba(210,222,255,0)'); g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.restore(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.6; for (let i = 0; i < 4; i++) { const w = r * (.25 + .12 * Math.sin(t * 2 + i * 2)); g.beginPath(); g.moveTo(x - w + i * 6 - 9, y - 12 + i * 8); g.lineTo(x + w + i * 6 - 9, y - 12 + i * 8); g.stroke(); } }
@@ -125,7 +127,7 @@ const Shore = (() => {
   function thing(g, o, x, y, h, A) {
     const t = A.w.t + (o.p || 0), u = o.used || 0;
     if (o.k === 'bush' && o.land) {
-      const [id, k] = cover(o.land), s = Math.max(26, h * .5) * k, e = u / LAST[o.land], sway = Math.sin(t * 9) * Math.max(0, Math.sin(t * 1.3)) * .1; g.save(); g.translate(x, y + s * .06); g.globalAlpha = u ? clamp((1 - e) * 2, 0, 1) : 1;
+      const [id, k] = icy(cover(o.land)), s = Math.max(26, h * .5) * k, e = u / LAST[o.land], sway = Math.sin(t * 9) * Math.max(0, Math.sin(t * 1.3)) * .1; g.save(); g.translate(x, y + s * .06); g.globalAlpha = u ? clamp((1 - e) * 2, 0, 1) : 1;
       if (o.land === 'field' && u) { g.rotate(e * 1.1); g.translate(e * s * .4, 0); } else if (o.land === 'falls') { if (u) { g.translate(s * .9 * ease(e) * (o.x < .5 ? -1 : 1), 0); g.rotate(Math.sin(u * 30) * .08); } } else if (o.land === 'ruins') { if (u) g.scale(1 + e * .5, 1 - e * .8); else g.rotate(sway * .25); } else if (o.land === 'wash' || o.land === 'farm' || o.land === 'spring') g.rotate(u ? Math.sin(u * 26) * .14 * (1 - e) : sway * .22); else if (u) g.transform(1, 0, Math.sin(u * 22) * .22 * (1 - e), 1, 0, 0); else g.transform(1, 0, -sway, 1, 0, 0);
       if (o.land === 'lake') A.glow(g, 0, -s * .5, s * (.7 + (u ? e * .7 : .06 * Math.sin(t * 2))), 'rgba(196,216,255,.7)');
       const ok = Pics.draw(g, id, s, { foot: 1 }); if (ok && o.land === 'lotus') { const roll = Math.sin(t * 1.4), q = s * .13; g.save(); if (u) g.translate(-s * .12 + s * .3 * e, -s * .86 + s * .86 * e * e); else g.translate(-s * .12 + roll * s * .17, -s * .9 + Math.abs(roll) * s * .02); g.fillStyle = 'rgba(214,242,255,.95)'; g.strokeStyle = 'rgba(60,110,140,.8)'; g.lineWidth = px() ? 2 : 1.2; g.beginPath(); g.ellipse(0, 0, q * .62, q * .5, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-q * .2, -q * .15, q * .14, 0, TAU); g.fill(); g.restore(); }

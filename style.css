@@ -54,6 +54,7 @@ p{margin:0}
 .px .round{border-radius:0;box-shadow:0 0 0 2px var(--ink)}
 /* 아래 */
 .bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:var(--paper);box-shadow:0 -1px 8px rgba(30,60,60,.2)}
+.bar.wbar{min-height:68px}
 .px .bar{box-shadow:0 -3px 0 var(--ink)}
 .bar button{position:relative;flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;font-size:13px;line-height:1.1}
 .px .bar button{border-radius:0}

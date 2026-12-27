@@ -152,7 +152,7 @@ const BoonPlay = (() => {
     }
     b.run(dt => {
       b.back(); t += dt; const r = Math.min(b.W * .36, (b.H - 200) * .46, 260), cx = b.W / 2, cy = 66 + r + Math.max(0, (b.H - 190 - r * 2) / 2 - 20), off = Math.abs(v - goal) / 100, f = Math.max(0, off - .02) * 5;
-      const n1 = Math.max(12, Math.round(r * 2 * (px() ? .5 : 1) / (1 + f * 13))); small.width = small.height = n1; q.fillStyle = '#e6efe4'; q.fillRect(0, 0, n1, n1); q.save(); q.translate(n1 / 2, n1 / 2); q.scale(n1 / r / 2, n1 / r / 2); sample(q, r); q.restore();
+      const n1 = Math.max(12, Math.round(r * 2 * (px() ? .5 : 1 + Math.max(0, 1 - f * 8)) / (1 + f * 13))); small.width = small.height = n1; q.fillStyle = '#e6efe4'; q.fillRect(0, 0, n1, n1); q.save(); q.translate(n1 / 2, n1 / 2); q.scale(n1 / r / 2, n1 / r / 2); sample(q, r); q.restore();
       g.save(); g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.clip(); g.imageSmoothingEnabled = !px() || f > .1; g.drawImage(small, cx - r, cy - r, r * 2, r * 2); const e = g.createRadialGradient(cx, cy, r * .6, cx, cy, r); e.addColorStop(0, 'rgba(20,24,34,0)'); e.addColorStop(1, 'rgba(20,24,34,.6)'); g.fillStyle = e; g.fillRect(cx - r, cy - r, r * 2, r * 2); g.restore();
       Pics.fit(g, 'boeye', cx, cy, r * 2 / EYE, r * 2 / EYE);
       if (end) { end += dt; if (end > 1.5 && !b.over) { b.close(); looked(n, best, kid); } return; }
@@ -162,7 +162,7 @@ const BoonPlay = (() => {
   }
   function looked(n, x, kid) {
     if (n.scope) return; n.scope = 1; const found = []; if (!Genes.COD[x.k]) for (const f of [n.a, n.b].map(Core.byId)) if (f && S().fish.includes(f) && !f.family && !Core.knows(f, x.k)) { const id = Core.hiddenOf(f, x.k); f.poss[x.k] = [Genes.LOCI[x.k].a.findIndex(a => a[0] === id)]; found.push([f, id]); }
-    Boon.used('doctor'); const v = Genes.COD[x.k] ? +x.v : x.v, p = finish('현미경 보기', 'doctor', `이 떼에 이런 모습이 자라고 있네! 여덟에 ${x.c}마리쯤일세.`.replace('여덟', ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n.kids.length] || n.kids.length), [], { extra: el('div', { class: 'boonsee' }, Easy.chip(x.k, v), found.length ? el('div', {}, found.map(([f, id]) => el('p', {}, el('b', {}, nameOfFish(f)), `에게 숨은 ${Genes.seen(x.k, id)}`))) : null) }); BookArt.watch(p.box);
+    Boon.used('doctor'); const v = Genes.COD[x.k] ? +x.v : x.v, p = finish('현미경 보기', 'doctor', (x.c === n.kids.length ? '이 떼는 거의 다 이런 모습으로 크겠네!' : `이 떼에 이런 모습이 자라고 있네! 여덟에 ${x.c}마리쯤일세.`).replace('여덟', ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n.kids.length] || n.kids.length), [], { extra: el('div', { class: 'boonsee' }, Easy.chip(x.k, v), found.length ? el('div', {}, found.map(([f, id]) => el('p', {}, el('b', {}, nameOfFish(f)), `에게 숨은 ${Genes.seen(x.k, id)}`))) : null) }); BookArt.watch(p.box);
   }
 
   // ---------- 떠돌이 상인: 바라는 물건을 부탁하고, 다음에 올 때 꾸러미를 푼다 ----------

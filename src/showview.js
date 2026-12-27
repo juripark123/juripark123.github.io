@@ -209,7 +209,7 @@ const Show = (() => {
     const face = (c, txt) => { J.e.classList.toggle('up', c === 'look'); J.say.className = 'gaze ' + c; J.say.textContent = txt; }, count = () => { num.textContent = `${got} / ${RINGS}`; };
     const end = async () => { ring = null; stage.on = {}; stage.boost = 1; stage.goal = null; stage.down = null; stage.wander = true; face('', ''); g.marks.swim = Contest.swim(got); if (await verdict(1, 'swim')) fins(); };
     stage.on = { idle: false, down: null, tick: dt => {
-      if (gone(g) || g.over || paused()) return; if (stage.goal) begun = true; if (!begun) return; left -= dt; t -= dt; ring.t += dt; bar.style.width = clamp(left / T, 0, 1) * 100 + '%';
+      if (gone(g) || g.over || paused()) return; if (stage.goal) begun = true; if (!begun) { m.vx *= .9; m.vy *= .9; m.y += (stage.h * .52 - m.y) * Math.min(1, dt * 1.6); return; } left -= dt; t -= dt; ring.t += dt; bar.style.width = clamp(left / T, 0, 1) * 100 + '%';
       if (state === 'look') { seen += dt; if (seen > .3 && !caught && Math.hypot(m.vx, m.vy) > 55 * stage.w / 350) { caught = 1; got = Math.max(0, got - 1); count(); face('look', '어머, 움직였네'); Sound.no(); Sound.buzz(30); num.classList.remove('oops'); void num.offsetWidth; num.classList.add('oops'); } }
       else { const o = stage.mouth(); if (Math.hypot(o[0] - ring.x, o[1] - ring.y) < r * 1.15) { got++; count(); pop.push({ ...ring, a: 1 }); stage.splash(ring.x, ring.y, 7); Sound.bite(got); Sound.buzz(12); if (got >= RINGS) return end(); put(); } }
       if (left <= 0) return end(); if (t > 0) return;
