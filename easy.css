@@ -374,7 +374,8 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 /* 집 꾸미기: 방이 보이게 아래에 낮게 놓는 창 */
 .shade.clear{background:none}
 #app.nooking #ui{opacity:0;pointer-events:none}#app.nooking #ui *{pointer-events:none!important}
-#scene,#stage{transition:translate .35s cubic-bezier(.3,.7,.3,1)}
+#front{position:absolute;inset:0;overflow:hidden;pointer-events:none}#front canvas{position:absolute}
+#scene,#stage,#front{transition:translate .35s cubic-bezier(.3,.7,.3,1)}
 .sheet.nook{box-shadow:0 -6px 22px rgba(30,24,16,.28)}
 .sheet.nook>header{position:absolute;right:4px;top:0;padding:3px;z-index:1}.sheet.nook>header h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .nooktabs{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px 18px 4px 12px;margin-right:50px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}

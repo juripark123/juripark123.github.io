@@ -23,16 +23,18 @@ const World = (() => {
   // 집에서는 모자와 배낭을 벗고 의자에 앉아 쉬거나, 책을 읽거나, 어항을 닦는다. 하는 일은 시간대마다 다르고, 방을 다시 그려도 이어서 한다
   const stools = {}, CHORE = [['tea', 'wipe', 'note'], ['read', 'watch', 'wipe'], ['watch', 'tea', 'note'], ['read', 'doze']]; let busyAt = null, reseat = null;
   function stool() { const st = View.style; if (stools[st]) return stools[st]; const i = stools[st] = new Image(); i.onload = () => { i.ok = 1; }; i.onerror = () => setTimeout(() => delete stools[st], 9000); i.src = `art/hero/${st}-stool.webp`; return i; }
-  function atHome(again) {
+  function atHome(again, slow) {
     const tall = scene.h * .262, me = heroBox(tall, ['hat', 'pack']), sc = scene, u = tall / 632, slot = S().slot, L = S().fish.some(f => Health.sick(f)) ? ['watch', 'note'] : CHORE[slot], X = { sit: sc.x + sc.w * .143, wipe: sc.x + sc.w * .2 }, Y = sc.y + sc.h * .735, d = Math.min(2, devicePixelRatio || 1);
     if (!busyAt || !L.includes(busyAt.n) || busyAt.slot !== slot) busyAt = { n: L[(S().day + slot) % L.length], slot, t: 0 }; let hi = !again, x = X[busyAt.n] || X.sit, seat = null;
     // 의자는 몸 뒤에 한 번만 그린다. 바닥 그림자까지
     const W = Math.ceil(300 * u), H = Math.ceil(220 * u), c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), style: `width:${W}px;height:${H}px;left:${Math.round(X.sit - 8 * u - W / 2)}px;top:${Math.round(Y - H + 30 * u)}px;pointer-events:none;filter:${dark()}` });
     reseat = () => { if (scene === sc) seat = null; };
     const put = (im, at) => { const g = c.getContext('2d'), px = View.style === 'px', k = d * u; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = 'rgba(52,30,16,.26)'; g.beginPath(); if (px) g.rect(62, 176, 208, 26); else g.ellipse(166, 188, 112, 16, 0, 0, Math.PI * 2); g.fill(); g.imageSmoothingEnabled = !px || k < 1; g.imageSmoothingQuality = 'high'; if (at) { if (px) g.imageSmoothingEnabled = false; g.drawImage(im, ...at, 52, 28, 196, 168); } else g.drawImage(im, 52, 28, 196, 168); };
-    $('#scene').append(c, me.c); me.hero.act(X[busyAt.n] ? null : 'sit'); for (let i = 0; i < 7; i++) me.hero.update(.1, {});   // 처음부터 앉아 있게
+    $('#scene').append(c); const front = el('div', { id: 'front', 'aria-hidden': 'true' }, me.c); $('#front')?.remove(); $('#stage').after(front); front.style.translate = $('#stage').style.translate;
+    if (slow) front.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 1200, fill: 'backwards' });   // 큰 어항이 제자리로 줄어드는 동안에는 가리지 않는다
+    me.hero.act(X[busyAt.n] ? null : 'sit'); for (let i = 0; i < 7; i++) me.hero.update(.1, {});   // 처음부터 앉아 있게
     Games.run(me.c, dt => {
-      if (scene !== sc || Games.busy || sheets.some(q => q.el.classList.contains('full'))) return; if (!seat) { const own = Nook.stool(), im = stool(); if (im.ok) { put(...(own ? [own.im, own.at] : [im])); if (own !== 0) seat = im; } else return; }
+      if (scene !== sc || window.place !== 'room') return void front.remove(); if (Games.busy || sheets.some(q => q.el.classList.contains('full'))) return; if (!seat) { const own = Nook.stool(), im = stool(); if (im.ok) { put(...(own ? [own.im, own.at] : [im])); if (own !== 0) seat = im; } else return; }
       const n = busyAt.n, to = X[n] || X.sit, gap = to - x, go = Math.abs(gap) > .5; busyAt.t += dt;
       if (go) { if (me.hero.doing()) me.hero.act(null); x += Math.sign(gap) * Math.min(Math.abs(gap), dt * tall * .32); return void me.draw(dt, x, Y, { speed: .32, face: gap }); }
       const now = me.hero.doing(); if (hi && !X[n]) { hi = false; me.hero.act('hello', () => me.hero.act(n)); } else if (now !== n && now !== 'hello') me.hero.act(n);
@@ -48,7 +50,7 @@ const World = (() => {
   }
   function stageFull() { const b = $('#stage'); b.style.cssText = ''; stage.glass = stage.soft = 0; $('#app').classList.remove('tanked'); }
   function room(slow) {
-    const again = window.place === 'room'; leave(); window.place = 'room'; backdrop('home'); atHome(again); Nook.air(); const t = spot('tank'), s = S(), f = Home.cur();
+    const again = window.place === 'room'; leave(); window.place = 'room'; backdrop('home'); atHome(again, slow); Nook.air(); const t = spot('tank'), s = S(), f = Home.cur();
     if (slow) Object.assign($('#stage').style, { inset: 'auto', left: 0, top: 0, width: scene.W + 'px', height: scene.H + 'px' }), $('#stage').offsetWidth;
     $('#stage').style.visibility = ''; stage.on = {}; stage.foods = []; stage.other = null; stage.goal = null; stage.hungry = 0; stage.flaring = 0; stage.zoom = .62; stage.shade = ''; stage.rest = null; stage.wander = true; stage.home = null; stage.air = 0; stage.items = Core.tankFor(f).items; if (stage.f !== f) stage.put(f); stage.stageOf = 3; if (Couple.of(f)) stage.zoom = Couple.zoom('room'); Couple.live(f); stageAt({ x: t.x + t.w * .02, y: t.y + t.h * .1, w: t.w * .96, h: t.h * .88 }, slow); stage.world(1, 1, g => Decorate.atHome(stage, g)); Sound.ambient('tank'); ui();
   }
@@ -66,7 +68,7 @@ const World = (() => {
     if (!scene || (scene.art || scene.name) !== name.replace(/2$/, '') || style !== View.style || !scene.c.isConnected) return;
     if (window.place === 'trip') Trip.redraw(); else if (window.place === 'village') village(walk && walk.at); else if (['room', 'shop'].includes(window.place)) ui(true); Scenes.soft($('#scene'));
   }
-  function leave() { walk = null; inside = null; $('#scene').replaceChildren(); $('#stage').style.transition = ''; }
+  function leave() { walk = null; inside = null; $('#front')?.remove(); $('#scene').replaceChildren(); $('#stage').style.transition = ''; }
 
   // ---------- 마을 ----------
   const DOORS = { home: '우리 집', stand: '진열대', adopt: '분양소', goods: '잡화점', plaza: '광장', lab: '연구실', empty: '빈 가게', gate: '마을 어귀', plants: '수초 가게' };

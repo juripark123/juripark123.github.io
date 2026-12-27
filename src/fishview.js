@@ -32,13 +32,13 @@ const View = (() => {
     if (n) { o.len *= n.len; o.spread *= n.spread; o.fins *= n.fins; }
     if (stage > 2 && !f.myth) FeedUI.shape(f, o);
     if (pk) o.vent = 1 + .3 * (1 - girl);                        // 플라캇 수컷은 배지느러미가 길다
-    if (girl) { const to = (k, x) => o[k] *= 1 + (x - 1) * girl; to('len', pk ? .8 : .54); to('spread', pk ? .9 : Math.min(1, .68 / TAILS[Genes.traits(f).tail][1])); o.ramp = Math.min(o.ramp, 110 - 55 * girl); to('fins', pk ? .82 : .6); to('size', .89 + .08 * wildness(f)); }   // 야생 베타는 암수의 몸이 비슷하다
+    if (girl) { const to = (k, x) => o[k] *= 1 + (x - 1) * girl; const two = Genes.traits(f).dbl === '2', T = tailOf(Genes.traits(f).tail, two); to('len', two ? pk ? .96 : .76 : pk ? .8 : .54); to('spread', two ? Math.min(1, .94 / T[1]) : pk ? .9 : Math.min(1, .68 / T[1])); o.ramp = Math.min(o.ramp, 110 - 55 * girl); to('fins', pk ? .82 : .6); to('size', .89 + .08 * wildness(f)); }   // 야생 베타는 암수의 몸이 비슷하다
     if (f.kin) o.size *= 1 - .06 * wildness(f); if (f.kin) o.size *= kinSize(f); if (Genes.farOf(f)) { o.len *= .84; o.fins *= .8; o.vent = 1; if (Genes.SPEAR.includes(Genes.farOf(f))) { o.len *= .62; o.spread *= .62; o.fins *= .82; } }
     const ail = stage < 3 || typeof Health === 'undefined' ? null : Health.look(f); if (ail && ail.needle) { o.spread *= 1 - .62 * ail.needle; o.len *= 1 + .06 * ail.needle; }
     if (stage < 3) { o.len *= .6; o.fins *= .55; o.spread *= .8; }
     o.size *= bigOf(f, stage); return o;
   }
-  const extent = (f, stage) => { const s = shape(f, stage), t = Genes.traits(f), T = TAILS[t.tail], short = shortOf(f), tall = T[5] > .5 && T[3] > .1 || T[0] < .6 ? 0 : 206 * s.reach * Math.min(1, s.len + .1) * (.35 + .65 * Math.min(1.1, T[1] * s.spread)); return { l: 500 - tailLen(short) - 215 * T[0] * s.len * s.reach, r: 507 + snoutLen(short, { long: 1, stub: -1 }[t.snout] || 0), up: Math.max(70 + 165 * T[2] * s.fins, tall), dn: Math.max(70 + 165 * T[2] * s.fins + T[3] * 90 * s.len, tall, stage < 3 ? 0 : 205 * s.vent / 1.3) }; };
+  const extent = (f, stage) => { const s = shape(f, stage), t = Genes.traits(f), two = t.dbl === '2', T = tailOf(t.tail, two), short = shortOf(f), tall = T[5] > .5 && T[3] > .1 || T[0] < .6 ? 0 : 206 * s.reach * (two && !(T[5] > 0) ? Math.min(1, T[0] * s.len) : Math.min(1, s.len + .1)) * (.35 + .65 * Math.min(1.1, T[1] * s.spread)); return { l: 500 - tailLen(short) - 215 * T[0] * s.len * s.reach, r: 507 + snoutLen(short, { long: 1, stub: -1 }[t.snout] || 0), up: Math.max(70 + 165 * T[2] * s.fins, tall), dn: Math.max(70 + 165 * T[2] * s.fins + T[3] * 90 * s.len, tall, stage < 3 ? 0 : 205 * s.vent / 1.3) }; };
 
   class Fish {                                                    // 화면 하나에 베타 한 마리
     constructor(canvas) { this.c = canvas; this.style = null; }

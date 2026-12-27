@@ -96,7 +96,7 @@ const Nook = (() => {
     const s = S(), n = N(), app = $('#app'), key = (t, p) => t.id + ':' + p.id, wear = () => ({ ...n.on, ...trial }); const T = here(); T.forEach(t => { n.seen[t.id] = 1; }); id = [id, n.on.wall, n.old && Core.season() === 3 ? 'xmas' : ''].find(x => x && T.some(t => t.id === x)) || T[0].id; trial = null; let at = null;
     const tabs = el('div', { class: 'nooktabs', role: 'group', 'aria-label': '테마' }), row = el('div', { class: 'nookrow' }), bar = el('div', { class: 'nookbuy' });
     const p = sheet('집 꾸미기', [bar, row], { tabs, onclose: () => { trial = null; app.classList.remove('nooking'); slide(0); World.room(); } }); p.el.classList.add('nook'); const shade = p.el.previousElementSibling; if (shade && shade.classList.contains('shade')) shade.classList.add('clear'); app.classList.add('nooking');
-    function slide(y) { for (const q of ['#scene', '#stage']) $(q).style.translate = y ? `0 ${y}px` : ''; }
+    function slide(y) { for (const q of ['#scene', '#stage', '#front']) if ($(q)) $(q).style.translate = y ? `0 ${y}px` : ''; }
     // 고른 자리가 창 위로 보이게 방을 위아래로 옮긴다
     function look(q) { const c = World.scene, H = p.el.offsetTop, [a, b] = SPAN[q.id].map(v => c.y + v / 844 * c.h), low = H - (c.y + c.h), up = -c.y; let y = b > H - 8 ? H - 8 - b : 0; if (a + y < 8) y = b - a > H - 16 ? 8 - a : Math.max(y, 8 - a); slide(Math.round(Math.max(low, Math.min(up, y)))); }
     const repaint = () => { World.redress(); };
