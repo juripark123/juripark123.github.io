@@ -172,8 +172,9 @@ class Stage {
       if (flow && q.sweep) flow.whip = Math.max(-1.3, Math.min(1.3, flow.whip + q.sweep));   // 플레어링하며 꼬리를 휘두른다 (flare.js)
       view.draw(f, { d, flow: q.hug ? Vow.flow(flow, q.hug) : flow, scale: s, x: q.x - this.cam[0] + mid * head * .55, y: q.y - this.cam[1], near: q.near, stage, now: t, time: q.beat + q.ph, tilt: pitch * head + (q.roll || 0), gape: q.gape || 0, flare: Math.max(q.flare, q.full * .3, q.fan || 0, .07 + .05 * Math.sin(q.beat * .9)), gill: Math.max(q.flare * (q.cover == null ? 1 : q.cover), q.puff || 0), len: 1 + q.sq * .14, spread: 1 - q.sq * .3, fins: 1 - q.sq * .28, ...Strike.live(q, flow, head, pitch) });
     };
-    if (this.other) { this.mate = this.mate || new View.Fish(this.mateC); this.mateC.style.opacity = this.other.a == null ? 1 : this.other.a; this.mateC.style.filter = this.other.shadow ? 'brightness(.25) blur(2px)' : ''; const o = this.other; this.mate.ready().steer(o.front ? 0 : o.face, t); paintFish(this.mate, o.f, o, 3); }
+    if (this.other) { this.gone = 0; this.mate = this.mate || new View.Fish(this.mateC); this.mateC.style.opacity = this.other.a == null ? 1 : this.other.a; this.mateC.style.filter = this.other.shadow ? 'brightness(.25) blur(2px)' : ''; const o = this.other; this.mate.ready().steer(o.front ? 0 : o.face, t); paintFish(this.mate, o.f, o, 3); }
     else if (this.mate && this.mateC.style.opacity !== '0') { this.mateC.style.opacity = '0'; this.mate.clear(); }
+    else if (this.mate && !this.other && (this.gone = (this.gone || 0) + dt) > 8 && this.mateC.width > 64) this.mate.size(64, 64, 1);   // 떠난 지 8초가 지나면 큰 화면을 비워 메모리를 돌려준다. 다시 오면 paintFish가 제 크기로 되돌린다
     if (!this.hideMe) paintFish(this.fish, this.f, m, this.stageOf); else this.fish.clear();
     Swimmers.show(this);
     const cl = this.over && this.over.part && this.over.clip, cs = cl ? cl[1] > 0 ? `inset(0 0 0 ${Math.max(0, cl[0]).toFixed(1)}px)` : `inset(0 ${Math.max(0, this.w - cl[0]).toFixed(1)}px 0 0)` : ''; if (this.clipped !== cs) this.fishC.style.clipPath = this.clipped = cs;   // 항아리 안에 든 몸이 뒤로 삐져나오지 않게

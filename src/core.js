@@ -383,6 +383,7 @@ const Core = (() => {
     if (typeof Rival !== 'undefined' && !out.news.length) { const m = Rival.morning(); if (m) out.news.push(m); }
     if (typeof Guest !== 'undefined' && !out.news.length) { const m = Guest.morning(); if (m) out.news.push(m); }
     if (typeof Plants !== 'undefined') Plants.morning();   // 푹 쉬는 어항
+    if (typeof MythWay !== 'undefined') { const m = MythWay.morning(); if (m) out.news.push(m); }   // 찾아오는 환상의 베타
     if (typeof Land !== 'undefined') { const m = Land.morning(); if (m) out.news.push(m); }
     if (typeof Feed !== 'undefined') Feed.morning(); if (typeof Stock !== 'undefined') Stock.morning(); if (typeof Plants !== 'undefined' && Plants.opened()) out.news.push('plants');
     if (typeof Helper !== 'undefined') Helper.morning();

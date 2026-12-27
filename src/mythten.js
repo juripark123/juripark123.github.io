@@ -189,7 +189,7 @@
       water: ['rgba(140,214,214,.50)', 'rgba(38,132,150,.66)', 'rgba(12,64,92,.84)'], veil: { cols: ['#8ed0cf', '#3f9aa8', '#1b5f78'], line: ['#e2fbf6', '#154e66'] }, mote: twig, fall: -1 },
     maple: { scene: rake, when: T => se() === 2 && S().slot === 1 && thaw(T), rate: n => .05 + .035 * n, title: '물이 낙엽으로 덮였어요', tip: '낙엽을 밀어서 치워요', hand: [[.5, .44], 'rub'], hint: '가을 낮의 물가', now: '가을 낮에만 만나요', text: '꼬리가 커다란 단풍잎이에요. 헤엄치면 잎이 한 장 떨어진 것 같아요.', back: '낙엽이 뜬 물가로 돌아가요.',
       water: ['rgba(226,178,110,.48)', 'rgba(132,82,46,.66)', 'rgba(58,32,26,.84)'], veil: { cols: ['#b98a55', '#7d5334', '#472a22'], line: ['#f1cf94', '#3c221b'] }, mote: leafMote, fall: 1 },
-    dusk: { scene: sunset, when: T => se() === 2 && S().slot === 2 && !Weather.now(), rate: n => .06 + .04 * n, title: '해가 지고 있어요', tip: '해를 물까지 끌어 내려요', hand: [[.5, .22], 'tap'], hint: '맑은 가을 저녁', now: '맑은 가을 저녁에만 만나요', text: '온몸에 저녁 하늘이 담겼어요. 금빛에서 보랏빛으로 천천히 물들어요.', back: '노을 지는 물가로 돌아가요.',
+    dusk: { scene: sunset, when: T => se() === 2 && S().slot === 2 && !Weather.now(), rate: n => .06 + .04 * n, title: '해가 지고 있어요', tip: '해를 물까지 끌어 내려요', hand: [[.5, .22], 'tap'], hint: '맑은 가을 저녁', now: '맑은 가을 저녁에만 만나요', text: '온몸에 저녁 하늘이 담겼어요. 비늘마다 금빛에서 보랏빛으로 천천히 물들어요.', back: '노을 지는 물가로 돌아가요.',
       water: ['rgba(248,186,120,.50)', 'rgba(186,84,104,.62)', 'rgba(60,38,92,.84)'], veil: { cols: ['#f0b07a', '#b86484', '#4d3a78'], line: ['#ffe6b8', '#3c2c62'] }, mote: lamp('#ff9d5a', '#ffe6a8'), fall: -1 },
     fire: { scene: embers, when: T => se() === 3 && at(T, 'spring', 'warm'), rate: n => .08 + .05 * n, title: '물 밑이 따뜻해요', tip: '톡톡 눌러 불씨를 살려요', hand: [[.5, .62], 'tap'], hint: '겨울의 온천과 공장 옆 물길', now: '겨울, 따뜻한 물에서만 만나요', text: '식은 숯 같은 몸 틈으로 불빛이 새어 나와요. 곁에 있으면 물이 포근해요.', back: '따뜻한 물로 돌아가요.',
       water: ['rgba(96,60,56,.66)', 'rgba(56,30,34,.82)', 'rgba(24,12,18,.93)'], veil: { cols: ['#6f4e4c', '#432a30', '#1f1319'], line: ['#c8a096', '#180d12'] }, mote: lamp('#ff7a22', '#ffe28a'), fall: -1 },
@@ -197,5 +197,6 @@
       water: ['rgba(226,220,204,.55)', 'rgba(120,118,112,.66)', 'rgba(44,44,48,.84)'], veil: { cols: ['#f1ead9', '#eae1cc', '#e0d5bc'], line: ['#fbf7ec', '#cfc2a4'], paper: 1 }, mote: smoke, fall: 1 },
     jade: { scene: mend, when: T => at(T, 'ruins') && thaw(T), rate: n => .07 + .045 * n, title: '물속에 깨진 접시가 있어요', tip: '조각을 끌어다 맞춰요', hand: [[.48, .735], 'tap'], hint: '잠긴 옛 사원', text: '비췻빛 몸에 흰 꽃이 새겨져 있어요. 금이 간 자리를 금으로 이어 더 고와요.', back: '옛 사원의 물로 돌아가요.',
       water: ['rgba(120,172,154,.55)', 'rgba(44,96,90,.70)', 'rgba(14,46,50,.88)'], veil: { cols: ['#5f9484', '#2f6660', '#15393c'], line: ['#cfe8d8', '#0f2e31'] }, mote: lamp('#d9a93a', '#fff0b4'), fall: -1 } };
+  Object.assign(Myth.kit, { pixel, shadow, dot, line, glowAt, fade, petal, lamp, bead, leafMote, at, thaw, se });   // mythlate.js가 같이 쓴다
   for (const id in K) Myth.add(id, K[id]);
 })();

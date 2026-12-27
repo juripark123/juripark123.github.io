@@ -1,3 +1,8 @@
+// 첫 화면에 꼭 필요한 그림은 코드를 받는 동안 함께 받기 시작한다. 예전에는 코드를 다 읽은 뒤에야 받기 시작했다. 목록이 틀려도 그림은 제 차례에 다시 받으니 게임은 그대로다
+try {
+  const n = localStorage.getItem('betta-slot') || 1, j = localStorage.getItem('betta-save-' + n) || localStorage.getItem('betta-save-' + n + '-day') || '', st = /"set":\{[^}]*"style":"px"/.test(j) ? 'px' : 'wc';
+  for (const f of [`img/fish-${st}`, `img/face-${st}`, `art/flow/${st}-water-tank`, 'art/flow/quill', ...(j ? [`art/flow/${st}-home`, `art/flow/${st}-things`, `art/flow/${st}-more`] : [])]) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = f + '.webp'; document.head.append(l); }
+} catch (e) {}
 // 접는 폰을 펼쳤거나 태블릿일 때. 폰 화면을 그대로 키워 채운다(화면 배율을 바꾸므로 누르는 자리도 함께 맞는다)
 // 세로보다 가로가 더 긴 화면만 가운데에 놓고 양옆을 물빛으로 둔다. 보통 폰은 아무것도 바꾸지 않는다
 const Fit = (() => {

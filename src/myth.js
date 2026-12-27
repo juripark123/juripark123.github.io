@@ -1,5 +1,6 @@
 // 환상의 베타: 이 게임에만 있는 아이를 모험에서 만난다. 얼음 베타는 겨울 언 물 아래, 반딧불 베타는 여름 저녁의 물가, 물방울 베타는 비 오는 날, 밤하늘 베타는 맑은 저녁
 // 모습은 lib/genes.js의 MYTH에 고정되어 있다. 여기는 언제 나오는지, 만나는 장면, 어항에 어리는 빛을 맡는다
+// 둘째 해부터 만나는 스물한 종(모란부터 악마까지)의 장면은 mythlate.js, 할 일을 마치면 찾아오는 아이의 조건은 mythways.js에 있다
 // 단풍부터 수박까지 열 종의 장면은 mythten.js가 Myth.add로 더한다. 모습은 옷 그림 한 장이다(art/myth-*.webp, paint.js의 SUIT, my)
 // 새 아이를 더할 때: genes.js의 MYTH, render.js의 MYTHC, 옷 그림(인수인계/환상열종/옷), 그리고 mythten.js에 장면과 한 줄
 // 얼지 않는 겨울 장소는 land.js의 그 장소에 warm: 1을 적는다. 그곳에서는 얼음 베타가 나오지 않는다
@@ -11,7 +12,7 @@ const Myth = (() => {
     ice: { when: T => Core.season() === 3 && !Land.of(T.land).warm, title: '얼음 밑에 누가 있어요', tip: '문질러서 서리를 닦아요', hint: '겨울, 언 물 아래', text: '얼음 결정 같은 꼬리로 헤엄칠 때마다 물속에 눈이 내려요.', back: '언 물 아래로 돌아가요.' },
     glow: { when: () => Core.season() === 1 && S().slot >= 2, title: '물속에서 무언가 깜빡여요', tip: '문질러서 물속을 비춰요', hint: '여름 저녁, 어두운 물가', text: '지느러미 끝이 반딧불처럼 천천히 밝아졌다 잦아들어요.', back: '여름 물가로 돌아가요.' },
     drop: { scene: rings, when: () => Weather.rain(), rate: n => .34 * (n + 1), title: '빗방울 사이에 누가 있어요', tip: '보글보글 올라오는 곳을 눌러요', hint: '비 오는 날의 물가', now: '비 오는 날에만 만나요', text: '지느러미에 빗방울이 맺혀 헤엄칠 때마다 또르르 굴러요.', back: '빗물을 따라 돌아가요.' },
-    moon: { scene: moonlit, when: T => (S().slot >= 2 && !Weather.now() || T.land === 'lake') && !Winter.frozen(T.land) && Land.trips() >= 4, rate: n => .06 + .03 * n, title: '달빛 아래 누가 있어요', tip: '달을 끌어 그림자를 비춰요', hint: '맑은 저녁, 달이 비친 물가', now: '맑은 저녁에만 만나요', text: '둥글게 펼친 꼬리가 달을 닮았어요. 밤하늘 같은 몸에 잔별이 떠요.', back: '달이 비친 물가로 돌아가요.' } };
+    moon: { scene: moonlit, when: T => (S().slot >= 2 && !Weather.now() || T.land === 'lake') && !Winter.frozen(T.land) && Land.trips() >= 4, rate: n => .06 + .03 * n, title: '달빛 아래 누가 있어요', tip: '달을 끌어 그림자를 비춰요', hint: '맑은 저녁, 달이 비친 물가', now: '맑은 저녁에만 만나요', text: '꼬리 끝에 달빛이 번져요. 밤하늘 같은 몸에 초승달과 잔별이 떠요.', back: '달이 비친 물가로 돌아가요.' } };
   KIND.glow.now = '여름 저녁에만 만나요';
   KIND.drop.first = 1;
   const IDS = Object.keys(KIND), add = (id, K) => { KIND[id] = K; IDS.push(id); }, home = id => S().fish.some(f => f.myth === id);
@@ -47,12 +48,12 @@ const Myth = (() => {
     else pad.onpointerdown = e => { if (open) return; try { pad.setPointerCapture(e.pointerId); } catch (x) {} last = null; tip.textContent = ''; $('#ui').querySelectorAll('.hand').forEach(h => h.remove()); rub(e); };
     if (!game) pad.onpointermove = e => { if (!open && last && e.buttons) rub(e); }; pad.onpointerup = pad.onpointercancel = () => { last = null; if (game && game.up) game.up(); };
     function reveal() { if (open) return; open = 1; if (game) stage.home = [cx, H * .3]; quit.remove(); tip.remove(); Sound.reveal(4); Sound.buzz(20); setTimeout(() => { if (!over) ask(); }, 1500); }
-    stage.on = { eat: () => {}, idle: false, down: () => true, tap: () => true, tick: dt => { if (game && !open) game.tick(dt); if (open && clear < 1.3) { clear += dt * 1.1; stage.me.flare = Math.min(1, clear * 1.4); const a = Math.min(1, clear); v.hole(cx, cy, rx * 1.3 * a, ry * 1.35 * a); } }, draw: (g, dt) => { drift(g, dt, bits, id, W, H, k, px); v.draw(g); if (game) game.draw(g, dt, open, clear); else if (!ice && !open) sparks(g, W, H, k, px); } };
+    stage.on = { eat: () => {}, idle: false, down: () => true, tap: () => true, tick: dt => { if (game && !open) game.tick(dt); if (game && open && stage.me.y > H * .32) stage.me.y -= (stage.me.y - H * .28) * Math.min(1, dt * 1.3); if (open && clear < 1.3) { clear += dt * 1.1; stage.me.flare = Math.min(1, clear * 1.4); const a = Math.min(1, clear); v.hole(cx, cy, rx * 1.3 * a, ry * 1.35 * a); } }, draw: (g, dt) => { drift(g, dt, bits, id, W, H, k, px); v.draw(g); if (game) game.draw(g, dt, open, clear); else if (!ice && !open) sparks(g, W, H, k, px); } };
     function end() { if (over) return; over = true; if (!open) D().wait[id] = 1; stage.on = {}; stage.flaring = 0; stage.home = null; stage.foods = []; Core.save(); done(); }
     // 드러난 뒤: 베타는 위에서 헤엄치고, 아래 창에서 고른다. 자리가 없으면 다음 모험에서 다시 기다려 준다
     function ask() {
       const d = D(), first = !d.met[id]; d.met[id] = d.met[id] || S().day; delete d.wait[id]; d.n[id] = 0; Core.save(); let took = false; stage.home = [cx, H * .3];
-      const room = Core.freeTanks().length ? 1 : Core.cups().length < Core.CUPS ? 2 : 0;
+      const room = Core.freeTanks().length ? 1 : Core.cups().length < Core.CUPS ? 2 : 0; MythWay.greeted(id, room); Core.save();
       const p = sheet(`${K.name || Genes.mythName(f)}를 만났어요`, [el('div', { class: 'row' }, tier(f), el('span', {}, '이 게임에만 있는 아이예요')), el('p', {}, K.text), first ? el('p', { class: 'row muted' }, pict('book'), '도감에 환상의 베타 칸이 채워졌어요') : null, room === 2 ? el('p', { class: 'row muted' }, pict('tank'), '빈 어항이 없어서 잠시 통에 둬요') : room ? null : el('p', { class: 'row muted' }, pict('tank'), el('span', { class: 'grow' }, '빈 어항이 없어요. 자리를 만들면 다시 만나요'))],
         { lock: true, onclose: () => { if (!took) { if (!room) d.wait[id] = 1; Core.save(); } end(); }, foot: [btn(room ? '인사만 하기' : '다음에 만나기', () => p.close(), room ? 'sub' : 'wide'), room ? btn('데려가기', () => { const r = Core.keep(f, room === 2); if (typeof r === 'string') return toast(r); took = true; T.kin = f; Sound.big(); toast('얼른 집으로 데려가요'); p.close(); }) : null].filter(Boolean) });
       const dim = p.el.previousElementSibling; if (dim && dim.classList.contains('shade')) dim.style.background = 'none'; stage.home = [cx, Math.max(H * .2, Math.min(H * .3, (p.el.offsetTop + 50 * k) / 2))];   // 고르는 동안 베타가 어둡게 가려지지 않는다
@@ -155,8 +156,12 @@ const Myth = (() => {
   // ---------- 도감 ----------
   // 진짜 품종과 야생 종의 칸이 끝난 뒤에 따로 둔다. 도장 수에는 넣지 않는다
   function shelf() {
-    const d = (S().myth || {}).met || {}; return [el('h3', { class: 'part' }, '환상의 베타'), el('p', { class: 'muted' }, '실제로는 없고 이 게임에만 사는 아이들이에요.'), el('div', { class: 'tiles c3 book' }, IDS.map(id => { const on = d[id], n = Genes.MYTH[id].name; return Easy.tile(BookArt.stamp('myth:' + id, !on, n), on ? n : KIND[id].hint, () => show(id), { full: on ? n : `아직 못 만난 환상의 베타. 귀띔: ${KIND[id].hint}` }); }))];
+    const d = (S().myth || {}).met || {}; return [el('h3', { class: 'part' }, '환상의 베타'), el('p', { class: 'muted' }, '실제로는 없고 이 게임에만 사는 아이들이에요.'), el('div', { class: 'tiles c3 book' }, PART.map(([t, say, ok]) => { const L = IDS.filter(ok), have = L.filter(id => d[id]), id = have.at(-1) || L[0]; return Easy.tile(BookArt.stamp('myth:' + id, !have.length, t), t, () => part(t, say, L), { full: `${t}. ${have.length} / ${L.length}`, badge: have.length === L.length ? '✓' : `${have.length}/${L.length}` }); }))];
   }
-  function show(id) { const on = ((S().myth || {}).met || {})[id], n = Genes.MYTH[id].name, q = sheet(on ? n : '아직 못 만난 아이', [BookArt.stamp('myth:' + id, !on, n, 320, 240), on ? el('p', {}, KIND[id].text) : null, el('p', { class: on ? 'muted' : '' }, on ? `${on}일째에 처음 만났어요 · ${KIND[id].hint}` : `귀띔 : ${KIND[id].hint}에서 아주 가끔 만나요`), on ? el('p', { class: 'muted' }, '모습이 언제나 같고, 새끼는 낳지 않아요.') : null], { onclose: () => BookArt.watch(sheets.at(-1) ? sheets.at(-1).box : document.body) }); BookArt.watch(q.box); }
-  return { KIND, IDS, add, now, sign, rainy, due, start, aura, shelf, show, chance, back: f => KIND[f.myth].back };
+  const late = id => /째 해부터/.test(KIND[id].hint), PART = [['모험에서 만나는 아이', '모험하다가 아주 가끔 만나요.', id => !KIND[id].way && !late(id)], ['둘째 해부터 모험에서', '둘째 해가 되면 모험하다가 가끔 만나요.', id => !KIND[id].way && late(id)], ['찾아오는 아이', '귀띔에 적힌 일을 마치면 며칠 안에 집 앞 물가로 찾아와요.', id => KIND[id].way]];
+  function part(t, say, L) {
+    const d = (S().myth || {}).met || {}, q = sheet(t, [el('p', { class: 'muted' }, say), el('div', { class: 'tiles c3 book' }, L.map(id => { const on = d[id], n = Genes.MYTH[id].name; return Easy.tile(BookArt.stamp('myth:' + id, !on, n), on ? n : KIND[id].hint, () => show(id), { full: on ? n : `아직 못 만난 환상의 베타. 귀띔: ${KIND[id].hint}`, dot: (S().myth || {}).call === id }); }))], { full: true, onclose: () => BookArt.watch(sheets.at(-1) ? sheets.at(-1).box : document.body) }); BookArt.watch(q.box);
+  }
+  function show(id) { const on = ((S().myth || {}).met || {})[id], n = Genes.MYTH[id].name, q = sheet(on ? n : '아직 못 만난 아이', [BookArt.stamp('myth:' + id, !on, n, 320, 240), on ? el('p', {}, KIND[id].text) : null, el('p', { class: on ? 'muted' : '' }, on ? `${on}일째에 처음 만났어요 · ${KIND[id].hint}` : KIND[id].way ? `귀띔 : ${KIND[id].hint}` : `귀띔 : ${KIND[id].hint}에서 아주 가끔 만나요`), on ? null : MythWay.gauge(id), on ? el('p', { class: 'muted' }, '모습이 언제나 같고, 새끼는 낳지 않아요.') : null], { onclose: () => BookArt.watch(sheets.at(-1) ? sheets.at(-1).box : document.body) }); BookArt.watch(q.box); }
+  return { KIND, IDS, add, kit: {}, now, sign, rainy, due, start, aura, shelf, show, chance, back: f => KIND[f.myth].back };
 })();

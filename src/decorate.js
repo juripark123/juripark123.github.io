@@ -59,13 +59,13 @@ const Decorate = (() => {
   const moves = new Map(), glad = [];                              // 떨어지는 중인 장식, 떠오르는 하트
   // 베타가 건드린 장식. kind: 없으면 흔들흔들, glint 반짝, glow 환해짐
   const felt = new Map(), touch = (st, i, dir, kind) => { felt.set(i, { t: st.t, dir, kind }); }, feel = (st, i) => { const f = felt.get(i); if (!f) return null; const e = st.t - f.t; if (e < 0 || e > (f.kind === 'glow' ? 6 : 2.6)) { felt.delete(i); return null; } return { ...f, e }; };
-  let wait = 0, shown = false, dirty = true;
+  let wait = 0, shown = true, dirty = true;
   Pics.came.push(() => { sprites.clear(); dirty = true; });
   const beds = {}, bedOf = st => { if (beds[st]) return beds[st]; const i = beds[st] = new Image(); i.onload = () => { i.ok = 1; Scenes.arrive(); if (window.stage && stage.backdrop && tankOf(stage.items)) stage.backdrop(); }; i.onerror = () => { i.bad = 1; }; i.src = `art/flow/${st}-floors.webp`; return i; }, BED = ['white', 'black', 'soil', 'pink', 'pebble', 'grass'];
   function paint(st, dt = 0) {                                     // stage.show가 부른다. 뒤 장식은 베타 뒤, 앞 장식은 베타 앞
     const T = tankOf(st.items), on = !!(T && T.items.length && Scenes.decor);
-    if (!on) { if (shown) for (const c of [st.decoB, st.decoF]) { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); } shown = false; return; }
-    const busy = moves.size || (ed && ed.drag); wait -= dt; if (!busy && !dirty && shown && (st.calm || wait > 0)) return; wait = .032; dirty = false; shown = true;   // 1초에 30번이면 충분하다
+    if (!on) { if (shown) for (const c of [st.decoB, st.decoF]) { c.width = c.height = 1; c.style.display = 'none'; } shown = false; return; }   // 빈 화면 두 겹을 폰이 겹쳐 그리지 않게 치운다
+    const busy = moves.size || (ed && ed.drag); wait -= dt; if (!busy && !dirty && shown && (st.calm || wait > 0)) return; wait = .032; dirty = false; if (!shown) st.decoB.style.display = st.decoF.style.display = ''; shown = true;   // 1초에 30번이면 충분하다
     const q = px() ? .5 : Math.min(2, window.devicePixelRatio || 1), w = Math.round(st.w * q), h = Math.round(st.h * q), G = [st.decoB, st.decoF].map(c => { if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(q, 0, 0, q, -st.cam[0] * q, -st.cam[1] * q); g.imageSmoothingEnabled = !px(); return g; });
     const t = st.calm ? 0 : st.t, hz = (HAZE[T.water || ''] || HAZE[''])[px() ? 1 : 0], night = S().slot === 3;
     const ov = st.over && st.over.a > .02 && T.items.includes(st.over.i) ? st.over : null; let past = false;                      // 베타가 뒤로 들어간 장식부터는 베타 앞에도 겹쳐 그린다

@@ -47,6 +47,7 @@ const Daily = (() => {
     const kin = Parade.kin() || Easy.broodStep(); if (kin) add(pict(kin.pic), kin.name, kin.fn, 1, kin.why || 'book');
     const hope = s.act >= 4 && Core.lampNow() < 0 && Core.wishOn(); if (hope) add(pict(hope.ic || 'star'), `올해의 소원. ${hope.name}`, Home.dayOpen, 0, 'star');
     const vow = Festival.todo(); if (vow) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict(vow.pic), name: vow.name, fn: vow.fn, dot: 1, why: 'star', once: 1 });
+    const wonder = MythWay.todo(); if (wonder) L.unshift({ ...wonder, dot: 1 });
     const deco = Nook.todo(); if (deco) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict('nook'), name: deco.name, fn: deco.fn, dot: 1, why: 'star' });
     const kinline = Strain.todo(); if (kinline) add(pict(kinline.pic), kinline.name, kinline.fn, 1, kinline.why);
     const memo = Album.todo(); if (memo) L.splice(s.today.trip ? 0 : 1, 0, { pic: memo.pic === 'camera2' ? Album.bit(38) : pict(memo.pic), name: memo.name, fn: memo.fn, dot: 1, why: memo.why, once: memo.pic === 'gift' }); const aid = Helper.todo(); if (aid) add(aid.pic, aid.name, aid.fn, 1, aid.why);
