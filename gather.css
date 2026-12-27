@@ -7,10 +7,11 @@
 .gman{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;width:100%;height:102px;padding:3px 2px 4px;border-radius:14px;background:var(--paper);touch-action:none;user-select:none;-webkit-user-select:none}
 .gman.on{box-shadow:0 0 0 3px var(--coral)}.gman.ok{background:color-mix(in srgb,#bfe3a8 60%,var(--paper))}.gface canvas,.gwish canvas{display:block;pointer-events:none}
 .gwish{display:flex;gap:4px;justify-content:center;min-height:36px;align-items:center}.gw{position:relative;display:grid;place-items:center;width:38px;height:36px;border-radius:11px;background:var(--paper2);overflow:visible}.gw canvas{max-width:36px;max-height:33px;object-fit:contain}
-.gw .icon{position:absolute;right:-4px;top:-5px;width:18px;height:18px;padding:2px;border-radius:50%;background:var(--coral);color:#fffaf0}.gw.n .icon{fill:currentColor}.gw.f .icon,.gmark.f{background:#4e6474}.gw.f .icon path,.gmark.f path{stroke-width:3.4}
+.gw .icon{position:absolute;right:-3px;top:-6px;width:18px;height:18px;padding:2px;border-radius:50%;background:var(--coral);color:#fffaf0}.gw.n .icon{fill:currentColor}.gw.f .icon,.gmark.f{background:#4e6474}.gw.f .icon path,.gmark.f path{stroke-width:3.4}
 .gw.met{box-shadow:0 0 0 2.5px #5b9a4a}
 .gtray{min-height:102px;padding:8px;border-radius:18px;background:color-mix(in srgb,#8b6a45 34%,transparent)}
-.gkey{justify-content:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--paper);font-size:14px;width:max-content;margin:0 auto}.gmark{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--coral);color:#fffaf0}.gmark .icon{width:14px;height:14px}.gmark.n .icon{fill:currentColor}.gmark.f{margin-left:8px}
+.gkey{justify-content:center;gap:4px 14px;padding:5px 14px;border-radius:18px;background:var(--paper);font-size:14px;width:max-content;max-width:100%;margin:0 auto}.gkey .row{gap:5px;flex-wrap:nowrap}.gsee{display:grid;place-items:center;height:24px}.gsee canvas{display:block;width:30px!important;height:auto!important}.gsee .who{display:none}
+.gplan{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;width:28px}.gplan i{height:10px;border-radius:3px;background:color-mix(in srgb,#8b6a45 24%,transparent)}.gplan .on{background:var(--teal)}.px .gplan i{border-radius:0}.gmark{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--coral);color:#fffaf0}.gmark .icon{width:14px;height:14px}.gmark.n .icon{fill:currentColor}
 .gghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(20,40,40,.4))}
 .gdone{pointer-events:none}.gdone .gman{animation:tkpop .4s}
 .gphoto{width:100%;aspect-ratio:340/250;display:block;border-radius:10px;border:7px solid #fffaf0;box-shadow:0 2px 8px rgba(30,50,50,.35)}.px .gphoto{border-radius:0}
@@ -20,4 +21,8 @@
 .px .gtop,.px .gseat,.px .gman,.px .gw,.px .gtray,.px .gkey,.px .gfaces button,.px .gbadge{border-radius:0}.px .gw .icon,.px .gmark{border-radius:0}
 .ghead{display:block;width:34px;height:33px;overflow:hidden;border-radius:9px}.gw .ghead canvas{max-width:none;max-height:none}.ghead.tall canvas{width:88px!important;height:98px!important;margin:-3px 0 0 -27px}.px .ghead{border-radius:0}
 .gheart{color:var(--coral)}.gheart .icon{width:36px;height:36px;fill:currentColor;display:block}
-@media(max-height:700px){.gseat{height:84px}.gman{height:80px;padding:2px}.gface canvas{width:36px!important;height:40px!important}.gthing{min-height:50px}.gthing .tank{max-width:74px}.gwish{min-height:33px}.gw{height:33px}.gtray{min-height:88px;padding:5px;gap:5px}.gseats{gap:5px}.gtop{padding:2px 10px}.gkey{padding:2px 10px;font-size:13px}}
+@media(max-height:700px){.gseat{height:84px}.gman{height:80px;padding:2px}.gface canvas{width:36px!important;height:40px!important}.gthing{min-height:50px}.gthing .tank{max-width:74px}.gwish{min-height:33px}.gw{height:33px}.gtray{min-height:88px;padding:5px;gap:5px}.gseats{gap:5px}.gtop{padding:2px 10px}.gkey{padding:2px 8px;font-size:13px}}
+/* 넓은 줄에서는 조각이 카드 밖으로 나가지 않게, 긴 화면에서는 카드를 크게 */
+.gseats[style*="4"] .gw,.gtray[style*="4"] .gw{width:33px}.gseats[style*="4"] .gwish,.gtray[style*="4"] .gwish{gap:5px}.gseats[style*="4"] .ghead,.gtray[style*="4"] .ghead{width:33px}
+@media(min-height:820px){.gseat{height:122px}.gman{height:118px}.gtray{min-height:118px}}
+@media(max-height:700px){.gphoto{aspect-ratio:340/215;object-fit:cover;object-position:50% 75%}.gkey{gap:1px 10px}.gkey .row{gap:4px}.gkey .gmark{width:18px;height:18px}.gsee{height:20px}.gplan i{height:8px}}

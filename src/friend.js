@@ -28,7 +28,7 @@ const Friend = (() => {
   // 놀이가 끝나 기록이 바뀔 때 부른다. 친구의 기록을 처음 넘으면 10코인. 사람과 놀이마다 한 번뿐이다
   function beat(k, was, now) {
     if (!S().pals || !GAME[k]) return; const d = D(), L = rivals(k).filter(r => r.v >= was && r.v < now && !(d.beat || {})[r.uid + k]); if (!L.length) return; d.beat = d.beat || {}; for (const r of L) d.beat[r.uid + k] = 1; const c = L.length * 10; S().coin += c; Core.save();
-    setTimeout(() => { Sound.good(); toast(el('span', { class: 'tell' }, pict('star'), el('b', {}, `${L[0].name}${L.length > 1 ? ` 말고도 ${L.length - 1}명` : ''}의 기록을 넘었어요! +${c}코인`)), 4200); }, 1200);
+    setTimeout(() => { Sound.good(); toast(el('span', { class: 'tell' }, pict('star'), el('b', {}, `${L[0].name}${L.length > 1 ? ` 말고도 ${L.length - 1}명` : ''}의 기록을 넘었어요!`), el('b', { style: 'white-space:nowrap' }, `+${c}코인`)), 4200); }, 1200);
   }
   function board() {
     const me = records(), p = sheet('놀이 기록', [], { full: true }), all = Post.GAMES.map(k => ({ k, L: [...rivals(k), ...(me[k] ? [{ me: 1, name: '나', v: me[k] }] : [])].sort((a, b) => b.v - a.v || (b.me || 0) - (a.me || 0)) })).sort((a, b) => b.L.length - a.L.length);
@@ -65,7 +65,7 @@ const Friend = (() => {
   }
   function arrive(r) {
     const { c } = r; Sound.big(); const loot = [r.gift ? Easy.loot(World.pic(r.gift.id, 54, 'item'), r.gift.name, '+1') : null, r.mile ? Easy.loot(Easy.decor(r.mile, 54), Core.decorOf(r.mile).name, '+1', 1) : null, r.coin ? Easy.loot('coin', null, '+' + r.coin, 2) : null].filter(Boolean);
-    const p = sheet(r.mineF ? '답장이 왔어요' : '친구 베타가 놀러 왔어요', [r.mineF ? duo(c, r.mineF) : face(c.f, from(c)), el('div', { class: 'row', style: 'justify-content:center' }, tier(c.f), el('span', {}, Core.breedName(c.f))), loot.length ? el('div', { class: 'tiles' }, loot) : null], { foot: [btn('만나기', () => { p.close(); visit(r.p); })] }); Home.ui();
+    const p = sheet(r.mineF ? '답장이 왔어요' : '친구 베타가 놀러 왔어요', [r.mineF ? duo(c, r.mineF) : face(c.f, from(c)), el('div', { class: 'row', style: 'justify-content:center' }, tier(c.f), el('span', {}, Core.breedName(c.f))), loot.length ? el('div', { class: 'tiles c3 mid' }, loot) : null], { foot: [btn('만나기', () => { p.close(); visit(r.p); })] }); Home.ui();
   }
   // 답장: 친구가 우리 아이와 함께 쇼에 나갔던 결과
   function duo(c, f) {
@@ -101,7 +101,7 @@ const Friend = (() => {
   // ---------- 친구 수첩 ----------
   function open() {
     const p = sheet('친구 베타', [], { full: true }), L = pals(), d = D(), to = fn => () => { p.close(); fn(); };
-    p.fill(Easy.tiles(Easy.tile('mail', '엽서 보내기', to(pickSend)), Easy.tile('gift', '엽서 열기', to(paste)), L.length ? Easy.tile('star', '놀이 기록', to(board)) : null),
+    p.fill(Easy.tiles(Easy.tile('mail', '엽서 보내기', to(pickSend)), Easy.tile('invite', '엽서 열기', to(paste)), L.length ? Easy.tile('star', '놀이 기록', to(board)) : null),
       L.length ? Sift.grid(L.map(x => x.c.f), f => { const { p: x, c } = L.find(x => x.c.f === f); return fishCard(f, { sub: from(c), onclick: to(() => visit(x)) }); }, { first: '놀러 온 순' }) : el('div', { class: 'note' }, el('div', { class: 'invhow' }, el('span', { class: 'invpic' }, pict('tank')), el('i', { class: 'invarrow', 'aria-hidden': 'true' }, '→'), pict('mail'), el('i', { class: 'invarrow', 'aria-hidden': 'true' }, '→'), el('span', { class: 'invpic' }, pict('family'))), el('p', { class: 'center' }, '내 베타를 엽서로 보내면 친구 게임에 놀러 가요. 친구의 엽서를 열면 친구 베타가 와요.')),
       el('p', { class: 'center muted' }, `내 별명 : ${Post.nick(d.who)}`));
   }

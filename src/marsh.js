@@ -122,8 +122,9 @@ const Marsh = (() => {
       g.imageSmoothingEnabled = !px(); g.drawImage(still.c, 0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2; g.beginPath(); for (let x = 0; x <= W; x += 8) g.lineTo(x, wl + Math.sin(x * .05 + t * 1.6) * 1.8); g.stroke();
     } else ground(g, H, t, level, b);
     const draw = id => { const p = spotOf(id, H, t); if (id !== hide) animal(g, id, p.x, p.y, p.n, p.dir, t, Math.max(0, Math.sin(t * .9 + id.length) - .8) * 3, of(id).act); };
-    for (const id of L) draw(id); if (level === 1) kits(g, H, on, true, t);
-    if (M() && M().step >= 2 && level === 1) nest(g, H, t); if (night()) { g.fillStyle = 'rgba(18,26,70,.46)'; g.fillRect(0, 0, W, H); if (L.includes('firefly')) draw('firefly'); } else if (S().slot === 2) { g.fillStyle = 'rgba(226,120,50,.14)'; g.fillRect(0, 0, W, H); }
+    for (const id of L) if (id !== 'strider') draw(id); if (level === 1) kits(g, H, on, true, t);
+    if (M() && M().step >= 2 && level === 1) nest(g, H, t); if (L.includes('strider')) draw('strider');   // 소금쟁이는 물 위를 걷는다. 개구리밥이나 거품집 뒤로 숨지 않게
+    if (night()) { g.fillStyle = 'rgba(18,26,70,.46)'; g.fillRect(0, 0, W, H); if (L.includes('firefly')) draw('firefly'); } else if (S().slot === 2) { g.fillStyle = 'rgba(226,120,50,.14)'; g.fillRect(0, 0, W, H); }
   }
   let still = null; function ground(g, H, t, level, b) {
     const wl = line(H), hp = level * Math.min(1, .45 + (wet() ? pics() : 0) / 16), y = wl + (H - wl) * (1 - level); g.imageSmoothingEnabled = !px();
@@ -143,20 +144,21 @@ const Marsh = (() => {
   let view = null;                                                 // 열려 있는 연못 창
   function open() {
     if (!M() && !begin()) return; if (view && view.p.el.isConnected) return; const p = sheet('옛 연못', [], { full: true, onclose: () => { view = null; peek = null; window.place === 'village' ? World.ui(true) : Home.ui(); } }); p.el.classList.add('marsh'); Sound.hold('field', p.el);
-    const box = el('div', { class: 'marshbox' }), c = el('canvas', { role: 'img', 'aria-label': '옛 연못' }), lay = el('div', { class: 'marshlay' }), foot = el('div', { class: 'marshbar' }); p.fill(box, foot); box.append(c, lay); let H = 500; const g = c.getContext('2d'); 
+    const box = el('div', { class: 'marshbox' }), c = el('canvas', { role: 'img', 'aria-label': '옛 연못' }), lay = el('div', { class: 'marshlay' }), foot = el('div', { class: 'marshbar' }); p.fill(box, foot); box.append(c, lay); let H = 500, at = 0; const g = c.getContext('2d'); 
     const fitH = () => { const h = Math.max(300, Math.round(W * box.clientHeight / Math.max(1, box.clientWidth))); if (h !== H || !c.width || c.width !== W * D) { v.H = H = h; c.width = W * D; c.height = H * D; } }; const v = view = { p, H, level: wet() ? 1 : 0, rise: 0, hide: null, marks: {}, draw };
     function draw() {
       lay.replaceChildren(); foot.replaceChildren(); v.marks = {}; if (!wet()) return ditch(v, lay, foot);
       S().today.marsh = 1; const q = next(), n = pics();
       const other = night() ? 'day' : 'night'; lay.append(el('button', { type: 'button', class: 'marshsky', 'aria-label': night() ? '낮 손님 보기' : '밤 손님 보기', onclick: () => { Sound.tap(); peek = !night(); draw(); } }, pict(night() ? 'noon' : 'moon'), el('b', {}, night() ? '낮 보기' : '밤 보기'), news1(other) ? el('i', { class: 'dot' }) : null));
       lay.append(el('button', { type: 'button', class: 'marshgoal', onclick: () => toast(q ? `손님 ${q[0]}가지를 찍으면 놓을 자리가 하나 늘어요` : '손님을 모두 만나 봐요'), 'aria-label': `손님 ${n} / ${q ? q[0] : LIFE.length}` }, icon('camera'), el('b', {}, `${n}/${q ? q[0] : LIFE.length}`), q ? el('small', {}, '자리 +1') : null));
-      for (const id of here()) { const fresh = !M().pic[id], done = left(id) < 1, b = el('button', { type: 'button', class: 'guest' + (fresh ? ' fresh' : '') + (done ? ' done' : ''), 'aria-label': `${of(id).name} 찍기`, onclick: e => { Sound.tap(); const k = e.detail ? nearest(v, e) : id; left(k) < 1 ? toast('오늘은 다 찍었어요') : snap(k); } }, el('span', { class: 'tagm' }, id === 'betta' ? sexMark(wild()) : null, fresh ? '새 손님' : of(id).name, done ? icon('check') : null)); v.marks[id] = b; lay.append(b); }
+      for (const id of here()) { const fresh = !M().pic[id], done = left(id) < 1, b = el('button', { type: 'button', class: 'guest' + (fresh ? ' fresh' : '') + (done ? ' done' : ''), 'aria-label': `${of(id).name} 찍기`, onclick: e => { Sound.tap(); const k = e.detail ? nearest(v, e) : id; left(k) < 1 ? toast('오늘은 다 찍었어요') : snap(k); } }, el('span', { class: 'tagm' }, id === 'betta' ? sexMark(wild()) : null, fresh ? '새 손님' : of(id).name, done ? icon('check') : null)); v.marks[id] = b; lay.append(b); spot1(id, at); }
       for (const x of scenes()) if (left(x.id) > 0) lay.append(el('button', { type: 'button', class: 'btn duo', onclick: () => { Sound.tap(); snap(x.id); } }, pict('star'), `명장면: ${x.name}`));
       const f = Easy.tile(el('span', { class: 'shot mini' }, thumb(Object.keys(M().pic)[0] || 'strider', 56)), '사진첩', book, { badge: `${n}/${LIFE.length}`, full: `연못 사진첩 ${n} / ${LIFE.length}`, dot: !!PRIZE[M().gift || 0] && stars() >= PRIZE[M().gift || 0][0] }), e = Easy.tile('plant', '놓기', place, { badge: `${M().on.length}/${room()}`, full: `연못에 놓기 ${M().on.length} / ${room()}`, dot: M().on.length < room() && KIT.some(k => !M().on.includes(k.id) && (M().own[k.id] || can(k))) }); foot.append(e, f);
       if (!M().on.length && !here().some(id => !M().pic[id])) Easy.poke(e.firstChild); else if (!n) { const b = v.marks[here()[0]]; if (b) { Easy.poke(b); b.classList.add('poked'); } }
       if (news()) setTimeout(() => { if (view === v && !sheets.some(s => s !== p && sheets.indexOf(s) > sheets.indexOf(p))) event(tell()); }, 700);
     }
-    Games.run(c, (dt, t) => { if (sheets.at(-1) !== p) return; fitH(); if (v.rise) { v.level = Math.min(1, v.level + dt * .42); if (v.level === 1) { v.rise = 0; draw(); Sound.big(); } } g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); const L = wet() && v.level === 1 ? here() : []; paint(g, H, t, { level: v.level, L, on: wet() ? M().on : [], hide: v.hide }); Weather.draw(g, W, H * .47, dt); const k = box.clientWidth / W; for (const id of L) { const b = v.marks[id]; if (b) { const q = spotOf(id, H, t); b.style.transform = `translate(${Math.round(Math.max(34, Math.min(W - 34, q.x)) * k - 34)}px,${Math.round(Math.min(q.y, H - 52) * k - 34)}px)`; } } });
+    Games.run(c, (dt, t) => { if (sheets.at(-1) !== p) return; fitH(); if (v.rise) { v.level = Math.min(1, v.level + dt * .42); if (v.level === 1) { v.rise = 0; draw(); Sound.big(); } } g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); const L = wet() && v.level === 1 ? here() : []; paint(g, H, t, { level: v.level, L, on: wet() ? M().on : [], hide: v.hide }); Weather.draw(g, W, H * .47, dt); for (const id of L) spot1(id, t); at = t; });
+    function spot1(id, t) { const k = box.clientWidth / W, b = v.marks[id]; if (b) { const q = spotOf(id, H, t); b.style.transform = `translate(${Math.round(Math.max(34, Math.min(W - 34, q.x)) * k - 34)}px,${Math.round(Math.min(q.y, H - 52) * k - 34)}px)`; } }
     draw(); return p;
   }
   // 둘이 겹쳐 있으면 손가락에 더 가까운 손님

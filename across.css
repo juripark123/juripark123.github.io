@@ -10,7 +10,7 @@
 .bridgepic .pict,.px .bridgepic .pict{width:84px;height:84px}
 .aqtop{padding:8px 13px;border-radius:14px;background:var(--paper)}.px .aqtop{border-radius:0}.aqtop .pict{width:26px;height:26px}
 .aqtabs{display:flex;gap:6px;overflow-x:auto;margin:0 -4px;padding:6px 4px 4px;scrollbar-width:none}.aqtabs::-webkit-scrollbar{display:none}
-.aqtabs button{position:relative;flex:1 0 58px;min-height:48px;padding:5px 8px;border-radius:14px;background:var(--paper);font-size:15px;line-height:1.2;white-space:nowrap}.px .aqtabs button{border-radius:0}
+.aqtabs button{position:relative;flex:1 0 auto;min-width:58px;min-height:48px;padding:5px 8px;border-radius:14px;background:var(--paper);font-size:15px;line-height:1.2;white-space:nowrap}.px .aqtabs button{border-radius:0}
 .aqtabs small{display:block;font-size:13px;text-align:center}.aqtabs [aria-selected=true]{box-shadow:0 0 0 3px var(--coral)}.aqtabs .shut{background:color-mix(in srgb,var(--paper) 82%,transparent);border:2px dashed var(--line)}.aqtabs .dot{top:-1px;right:2px}
 .aqwall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 9px}
 .aqwall .cell{padding-bottom:26px}.aqwall .cell .plate{bottom:31px}.aqwall .cell>.pips{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:1px;margin:auto;width:max-content;padding:1px 7px;border-radius:99px;background:var(--paper)}.px .aqwall .cell>.pips{border-radius:0}.aqwall .pips .pict.pict{width:19px;height:19px}
@@ -36,3 +36,4 @@
 .aqrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.aqrow .tank{min-width:0}.aqrow canvas{width:100%;height:auto}.aqrow .who{display:none}
 .aqtopic small{font-size:13px;opacity:.75}.aqtopic .who{display:none}.aqname{display:grid;gap:5px}.aqname input{width:100%}
 .fishcard.aqon{box-shadow:0 0 0 3px var(--coral)}
+@media(max-width:400px){.aqtabs{gap:4px}.aqtabs button{min-width:46px;padding:5px;font-size:14px}.aqtabs small{font-size:12px}.aqtabs .shut .pict{width:15px;height:15px;margin-right:0}}
