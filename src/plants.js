@@ -1,4 +1,4 @@
-// 수초 가게와 푹 쉬는 어항. 잡화점 동생이 여는 작은 온실 가게로, 잡화점의 기본 수초에 열두 가지를 더 판다
+// 수초 가게와 푹 쉬는 어항. 잡화점 동생이 여는 작은 온실 가게로, 잡화점의 기본 수초에 스물여덟 가지를 더 판다
 // 수초는 하는 일이 넷이다: 숨을 풀숲, 쉴 잎, 물 위 풀, 바닥 풀. 한 어항에 세 가지가 모이면 "푹 쉬는 어항"이 되어 아침마다 조금 더 친해지고 스트레스가 더 잘 풀린다
 // 시들지 않고 돌볼 것도 없다. 닷새에 한 번, 어항에 심은 수초 하나를 골라 포기를 나누면 공짜로 하나가 는다
 // 저장: S.plants = { split: 마지막으로 나눈 날, n: 나눈 횟수, met: 1 }, 어항의 t.cozy(알림을 한 번만). 들어온 물건은 S.stock. 근거: test/수초자료.md
@@ -15,6 +15,10 @@ const Plants = (() => {
     { id: 'pb', say: '어항에 수초 다섯 포기 심기', when: planted, need: 5, day: OPEN + 7, min: OPEN + 3 },
     { id: 'pc', say: '푹 쉬는 어항 하나 만들기', when: cozies, need: 1, day: OPEN + 14, min: OPEN + 7 },
     { id: 'pd', say: '포기 나누기 세 번', when: () => P().n, need: 3, day: OPEN + 22, min: OPEN + 13 },
+    { id: 'pe', say: '어항에 수초 열두 포기 심기', when: planted, need: 12, day: OPEN + 30, min: OPEN + 17 },
+    { id: 'pf', say: '푹 쉬는 어항 셋 만들기', when: cozies, need: 3, day: OPEN + 38, min: OPEN + 21 },
+    { id: 'pg', say: '포기 나누기 여섯 번', when: () => P().n, need: 6, day: OPEN + 46, min: OPEN + 25 },
+    { id: 'ph', say: '수초 스무 가지 모으기', when: () => DECOR.filter(d => d.cat === 'plant' && S().decor[d.id] > 0).length, need: 20, day: OPEN + 54, min: OPEN + 29 },
   ], { name: '수초 가게', go: () => World.enter('plants'), door: 1, shut: () => { delete P().met; } });
   // 가게는 첫 선반과 함께 아침에 문을 연다. 그 전에는 동생이 잡화점에 있고, 푹 쉬는 어항은 잡화점의 기본 수초로 만든다
   const on = () => !!S() && !!Stock.box().open[FIRST], opened = () => on() && Stock.box().open[FIRST] === S().day;
@@ -25,7 +29,7 @@ const Plants = (() => {
   const wait = () => Math.max(0, P().split ? P().split + EVERY - S().day : 0), kinds = () => DECOR.filter(d => d.cat === 'plant' && tanks().some(t => t.items.some(i => i.id === d.id))), ready = () => on() && !wait() && kinds().length > 0;
   function split(id) { if (!ready() || !kinds().some(d => d.id === id)) return false; const p = P(), s = S(); p.split = s.day; p.n++; s.decor[id] = (s.decor[id] || 0) + 1; Core.save(); return true; }
   // 진짜 수초가 느는 법. 확인한 것만 종류대로 적고, 나머지는 그냥 나눴다고 한다
-  const RUN = { vallis: 1 }, CUT = { cabomba: 1, ludwigia: 1, foxtail: 1 }, ROOT = { fern: 1, anubias: 1, buce: 1 }, TUFT = { mossy: 1 }, FLOAT = { duckweed: 1 };
+  const RUN = { vallis: 1, corkscrew: 1, hyacinth: 1, lettuce: 1 }, CUT = { cabomba: 1, ludwigia: 1, foxtail: 1, hornwort: 1, octopus: 1, mermaid: 1 }, ROOT = { fern: 1, anubias: 1, buce: 1, bolbitis: 1, pinto: 1 }, TUFT = { mossy: 1, riccia: 1 }, FLOAT = { duckweed: 1 };
   const how = id => RUN[id] ? '옆으로 뻗은 줄기 끝에 아기 포기가 달렸어' : CUT[id] ? '줄기를 똑 잘라 심으면 새 포기가 돼' : ROOT[id] ? '굵은 뿌리줄기를 잎과 함께 나눴어' : TUFT[id] ? '한 줌 떼어 두면 다시 자라' : FLOAT[id] ? '물 위에 잔뜩 퍼져서 한 줌 덜었어' : '뿌리가 다치지 않게 살살 나눴어';
 
   // 아침: 푹 쉬는 어항의 베타와 조금 더 친해진다
@@ -41,6 +45,7 @@ const Plants = (() => {
   function shop() {
     const L = Stock.sort(list()), foot = [btn('어항에 심으러 가기', () => { p.close(); board(); }, 'wide')], p = sheet('수초 사기', [], { full: true, ic: 'plant', foot, onclose: () => { Stock.saw(L.map(d => d.id)); World.ui(); } }); let kind = '';
     const draw = () => p.fill(Stock.hint('plant'), legend(), el('div', { class: 'stocktabs', role: 'group', 'aria-label': '수초 종류' }, [['', '모두'], ...KEYS.map(k => [k, JOB[k][0].split(' ').pop() === '풀' ? JOB[k][0].split(' ')[0] + (k === 'top' ? ' 위' : '') : JOB[k][0]])].map(([k, t]) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(kind === k), onclick: () => { Sound.tap(); kind = k; draw(); } }, t))),
+      el('div', { class: 'plooks', role: 'img', 'aria-label': '사면 어린 모습, 보통 모습, 우거진 모습으로 바꿔 심을 수 있어요' }, [1, 0, 2].map(v => Easy.decor('lily' + (v ? '~' + v : ''), 46)), el('span', {}, '하나를 사면 세 모습으로', el('br'), '바꿔 심을 수 있어요')),
       el('div', { class: 'two' }, L.filter(d => !kind || job(d.id) === kind).map(d => { const ok = S().coin >= d.price; return el('div', { class: 'fishcard good' + (ok ? '' : ' far'), 'aria-label': `${d.name}. ${d.text}` }, Stock.badge(d.id), Easy.decor(d.id, 76), el('b', {}, d.name, S().decor[d.id] ? el('small', {}, ` ×${S().decor[d.id]}`) : null), d.real ? el('small', { class: 'muted preal' }, d.real) : null, chip(d.id), btn(`${d.price}코인`, () => { if (!buy(d.id)) return toast('코인이 부족해요'); Sound.coin(); toast(`${josa(d.name, '을', '를')} 샀어요`, 1500); draw(); World.ui(); }, ok ? '' : 'sub')); })));
     draw(); return p;
   }
