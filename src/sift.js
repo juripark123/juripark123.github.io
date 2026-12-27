@@ -1,26 +1,40 @@
-// 베타 골라 보기: 암수, 꼬리, 빛깔, 무늬, 성격으로 거른다. 어항 방과 베타를 고르는 창에서 같이 쓴다
+// 베타 골라 보기와 줄 세우기: 암수, 등급, 꼬리, 빛깔, 무늬, 성격으로 거르고, 등급이나 친한 순서로 늘어놓는다. 베타가 여럿 나오는 모든 화면에서 같이 쓴다
 // 지금 있는 베타에게서 볼 수 있는 것만 나오고, 마릿수는 다른 줄에서 고른 것까지 셈한 수다
 const Sift = (() => {
-  const KIND = [
+  const rank = f => f.family ? -1 : Genes.tier(f), KIND = [
     ['암수', f => f.sex, f => f.sex === 'm' ? '♂ 수컷' : '♀ 암컷'],
     ['꼬리', f => Genes.traits(f).tail, f => Genes.nameOf('tail', Genes.traits(f).tail)],
     ['빛깔', f => { const t = Genes.traits(f); return t.si === 2 ? Core.colorName(f) : t.pig; }, f => { const t = Genes.traits(f); return t.si === 2 ? Core.colorName(f) : Genes.nameOf('pig', t.pig); }],
     ['무늬', f => Genes.traits(f).pat, f => Genes.nameOf('pat', Genes.traits(f).pat)],
+    ['등급', rank, f => f.family ? '우리 가족' : Genes.TIERS[Genes.tier(f)]],
     ['성격', f => f.temper || '', f => Core.TEMPERS[f.temper] || '']];
-  const MANY = 6;                                                 // 이보다 많을 때만 나온다
-  // draw는 고른 것이 바뀔 때 부른다. 돌려주는 것: el(줄), pass(베타), on(고른 것이 있는가)
-  function make(list, draw) {
-    const pick = KIND.map(() => null), box = el('div', { class: 'sift' }); let open = -1;
+  const MANY = 3;                                                 // 이보다 많을 때만 나온다
+  // 늘어놓는 순서. [이름, 값(큰 것이 앞), 글로 견주는가]. 모두 값이 같으면 그 순서는 보이지 않는다
+  const came = f => { const i = Core.S.fish.indexOf(f); return i < 0 ? -1 : i; }, SORTS = [['귀한 순', f => f.family ? -1 : Genes.tier(f) * 1000 + Genes.score(f)], ['친한 순', f => f.love || 0], ['새로 온 순', came], ['오래된 순', f => -came(f)], ['이름 순', nameOfFish, 1]];
+  // draw는 고른 것이 바뀔 때 부른다. first: 처음 차례의 이름, sorts, more: 이 화면에만 있는 순서(앞에, 뒤에), sort: 처음부터 골라 둘 순서의 이름, keep: 창을 다시 그려도 고른 것을 남길 빈 객체
+  // 돌려주는 것: el(줄), pass(베타), on(거르는 중인가), sorted(고른 순서의 이름, 없으면 ''), view(베타들) 걸러서 늘어놓은 것
+  function make(list, draw, { first = '처음 차례', sorts = [], sort = '', keep = {}, more = [] } = {}) {
+    const pick = keep.pick ||= KIND.map(() => null), box = el('div', { class: 'sift' }), S = [...sorts, ...SORTS, ...more].filter(s => new Set(list.map(s[1])).size > 1); let open = -1, by = S.find(s => s[0] === (keep.by ?? sort)) || null; pick.forEach((v, i) => { if (v != null && !list.some(f => KIND[i][1](f) === v)) pick[i] = null; });
     const pass = (f, skip = -1) => KIND.every((k, i) => i === skip || pick[i] == null || k[1](f) === pick[i]), on = () => pick.some(x => x != null);
-    const kinds = i => { const M = new Map(); for (const f of list) { const v = KIND[i][1](f), o = M.get(v) || { v, name: KIND[i][2](f), n: 0 }; if (pass(f, i)) o.n++; M.set(v, o); } return [...M.values()].sort((a, b) => b.n - a.n); };
-    const change = () => { Sound.pop(); show(); draw(); };
+    const kinds = i => { const M = new Map(); for (const f of list) { const v = KIND[i][1](f), o = M.get(v) || { v, name: KIND[i][2](f), n: 0 }; if (pass(f, i)) o.n++; M.set(v, o); } return i === 4 ? [...M.values()].sort((a, b) => b.v - a.v) : [...M.values()].sort((a, b) => b.n - a.n); };
+    const view = L => { L = L.filter(f => pass(f)); if (!by) return L; const v = new Map(L.map(f => [f, by[1](f)])); return L.map((f, i) => [f, i]).sort(([a, i], [b, j]) => (by[2] ? v.get(a).localeCompare(v.get(b), 'ko') : v.get(b) - v.get(a)) || i - j).map(x => x[0]); };
+    const change = () => { keep.by = by ? by[0] : ''; Sound.pop(); show(); draw(); }, toggle = i => { Sound.tap(); open = open === i ? -1 : i; show(); };
     function show() {
-      const K = KIND.map((_, i) => kinds(i));
-      box.replaceChildren(el('div', { class: 'siftrow', role: 'group', 'aria-label': '골라 보기' }, KIND.map((k, i) => K[i].length < 2 ? null : el('button', { type: 'button', class: pick[i] != null ? 'set' : '', 'aria-expanded': String(open === i), 'aria-label': `${k[0]}${pick[i] != null ? ` ${K[i].find(o => o.v === pick[i]).name}` : ''} 골라 보기`, onclick: () => { Sound.tap(); open = open === i ? -1 : i; show(); } }, pick[i] != null ? K[i].find(o => o.v === pick[i]).name.replace(/^([♂♀]).*/, '$1') : k[0])),
-        on() ? el('button', { type: 'button', class: 'off', 'aria-label': '모두 보기', onclick: () => { pick.fill(null); open = -1; change(); } }, icon('x')) : null));
-      if (open >= 0) box.append(el('div', { class: 'siftrow opts', role: 'group', 'aria-label': KIND[open][0] }, K[open].filter(o => o.n || o.v === pick[open]).map(o => el('button', { type: 'button', 'aria-pressed': String(o.v === pick[open]), onclick: () => { pick[open] = o.v === pick[open] ? null : o.v; open = -1; change(); } }, o.name, el('small', {}, o.n)))));
+      const K = KIND.map((_, i) => kinds(i)), at = box.firstChild ? box.firstChild.scrollLeft : 0, opt = (name, sel, n, fn) => el('button', { type: 'button', 'aria-pressed': String(sel), onclick: fn }, name, n == null ? null : el('small', {}, n));
+      box.replaceChildren(el('div', { class: 'siftrow', role: 'group', 'aria-label': '정렬과 골라 보기' },
+        on() || by ? el('button', { type: 'button', class: 'off', 'aria-label': '처음대로 모두 보기', onclick: () => { pick.fill(null); by = null; open = -1; change(); } }, icon('x')) : null,
+        S.length ? el('button', { type: 'button', class: 'order' + (by ? ' set' : ''), 'aria-expanded': String(open === 9), 'aria-label': `정렬${by ? ' ' + by[0] : ''}`, onclick: () => toggle(9) }, el('i', { class: 'updown', 'aria-hidden': 'true' }), by ? by[0] : '정렬') : null,
+        KIND.map((k, i) => K[i].length < 2 ? null : el('button', { type: 'button', class: pick[i] != null ? 'set' : '', 'aria-expanded': String(open === i), 'aria-label': `${k[0]}${pick[i] != null ? ` ${K[i].find(o => o.v === pick[i]).name}` : ''} 골라 보기`, onclick: () => toggle(i) }, pick[i] != null ? K[i].find(o => o.v === pick[i]).name : k[0]))));
+      const row = box.firstChild, fade = () => row.classList.toggle('more', row.scrollWidth - row.clientWidth - row.scrollLeft > 6); row.scrollLeft = at; row.onscroll = fade; requestAnimationFrame(fade);   // 옆으로 더 있으면 끝이 흐려진다
+      if (open === 9) box.append(el('div', { class: 'siftrow opts', role: 'group', 'aria-label': '정렬' }, opt(first, !by, null, () => { by = null; open = -1; change(); }), S.map(s => opt(s[0], by === s, null, () => { by = s; open = -1; change(); }))));
+      else if (open >= 0) box.append(el('div', { class: 'siftrow opts', role: 'group', 'aria-label': KIND[open][0] }, K[open].filter(o => o.n || o.v === pick[open]).map(o => opt(o.name, o.v === pick[open], o.n, () => { pick[open] = o.v === pick[open] ? null : o.v; open = -1; change(); }))));
     }
-    show(); return { el: box, pass: f => pass(f), on };
+    show(); return { el: box, pass: f => pass(f), on, view, sorted: () => by ? by[0] : '' };
   }
-  return { make, MANY };
+  // 거르는 줄이 달린 베타 칸들. card(베타)는 한 번만 부르고 다시 쓴다. o는 make와 같고, cls: 칸을 늘어놓는 모양, after: 다시 늘어놓은 뒤
+  function grid(list, card, o = {}) {
+    const made = new Map(), get = f => made.get(f) || (made.set(f, card(f)), made.get(f)), cls = o.cls || 'two' + (list.length > 6 ? ' many' : ''); if (list.length <= MANY) return el('div', { class: cls }, list.map(get));
+    const box = el('div', { class: 'sifted' }), body = el('div', {}), draw = () => { const L = s.view(list); body.replaceChildren(L.length ? el('div', { class: cls }, L.map(get)) : el('p', { class: 'center' }, '이런 아이는 없어요')); o.after && o.after(); }, s = make(list, draw, o); draw(); box.append(s.el, body); return box;
+  }
+  return { make, grid, MANY };
 })();

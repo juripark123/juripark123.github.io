@@ -17,8 +17,8 @@ const Aqua = (() => {
   const days = () => Math.max(0, Math.min(3, S().day - A().paid));
   function pay() { const n = days(), c = n * rate(); if (!all().length || !n) { if (!all().length) A().paid = S().day; return 0; } A().paid = S().day; S().coin += c; Core.save(); return c; }
   function put(key, f) {                                          // 집에서 수족관으로. 자리에 있던 아이는 그 어항으로 돌아온다
-    const s = S(), a = A(), old = a.fish[key]; if (!s.fish.includes(f) || !free(f) || !old && s.fish.length <= 2) return false; const t = Core.tankFor(f), join = old && t.girls && old.sex === 'f' && !Core.girlNo(old); if (old && t.girls && !join && !Core.freeTanks().length) return false;   // 암컷 어항에서 온 아이와 바꾸면 어울려 살 수 있을 때만 그 자리로
-    Core.part(f); a.fish[key] = f; if (old) { s.fish.push(old); if (join) t.girls.push(old.id); else Core.house(old, t.girls ? undefined : t); } else s.vital += 2; Core.save(); return true;
+    const s = S(), a = A(), old = a.fish[key]; if (!s.fish.includes(f) || !free(f) || !old && s.fish.length <= 2) return false; const t = Core.tankFor(f), join = old && t.girls && (old.sex === 'f' ? f.sex === 'f' && !Core.girlNo(old) : t.girls.length === 1), loose = t.girls || t.cup; if (old && loose && !join && !Core.freeTanks().length) return false;   // 큰 어항에서 온 아이와 바꾸면 어울려 살 수 있을 때만 그 자리로
+    Core.part(f); a.fish[key] = f; if (old) { s.fish.push(old); if (join) t.girls.push(old.id); else Core.house(old, loose ? undefined : t); } else s.vital += 2; Core.save(); return true;
   }
   function welcome(key, f) { const s = S(), a = A(); if (a.fish[key] || !free(f) || !Core.matches(f, needOf(key))) return null; a.fish[key] = f; s.kept++; s.vital += 2; const r = Core.record(f); Core.save(); return r; }   // 새 식구를 바로 전시한다
   function home(key) { const s = S(), f = A().fish[key]; if (!f || !Core.freeTanks().length) return false; delete A().fish[key]; f.cared = s.day; s.fish.push(f); Core.house(f); Core.save(); return true; }
@@ -27,7 +27,7 @@ const Aqua = (() => {
   function bring(f, then, stay = []) {
     const key = keyOf(f); if (!key) return; if (home(key)) return then();
     const n = Core.nextTank(), L = fits(needOf(key)).filter(x => !stay.includes(x)), q = sheet('빈 어항이 없어요', [el('div', { class: 'tank' }, View.picture(f, 330, 180)), n && n.rack ? el('p', { class: 'row' }, pict('rack'), '축양장에 어항 둘이 딸려 와요') : null, L.length ? null : el('p', { class: 'muted' }, '집에 있는 아이와 바꾸려면 이 자리에 어울리는 아이가 있어야 해요')], { foot: [
-      L.length ? btn('자리 바꾸기', () => World.pickFish('누구와 바꿀까요', L, x => { if (!put(key, x)) return toast('빈 어항이 하나 있어야 바꿀 수 있어요'); q.close(); then(); }, x => Core.tankFor(x).girls ? '암컷 어항' : Core.breedName(x)), 'sub') : btn('나중에', () => q.close(), 'sub'),
+      L.length ? btn('자리 바꾸기', () => World.pickFish('누구와 바꿀까요', L, x => { if (!put(key, x)) return toast('빈 어항이 하나 있어야 바꿀 수 있어요'); q.close(); then(); }, x => Core.tankFor(x).girls ? '큰 어항' : Core.breedName(x)), 'sub') : btn('나중에', () => q.close(), 'sub'),
       n ? btn(`어항 사기 · ${n.cost.toLocaleString()}코인`, () => { if (!Core.buyNext()) return toast('코인이 부족해요'); Sound.coin(); home(key); q.close(); then(); }) : null] });
   }
   // 어항 방에서 수족관 아이를 만난다

@@ -46,7 +46,7 @@ const Friend = (() => {
       btn('엽서 복사하기', copy, 'wide'), navigator.share ? btn('바로 보내기', share, 'sub wide') : null, area, el('p', { class: 'muted' }, '직접 지은 이름이나 사진은 담기지 않아요.')); }; draw();
   }
   function pickSend() { const L = mine(); if (!L.length) return toast('보낼 수 있는 베타가 아직 없어요'); if (L.length === 1) return send(L[0]); choose('누구를 보낼까요', L, send); }
-  function choose(t, L, fn) { const p = sheet(t, [el('div', { class: 'two' + (L.length > 6 ? ' many' : '') }, L.map(f => fishCard(f, { sub: L.length > 6 ? nameOfFish(f) : Core.breedName(f), onclick: () => { p.close(); fn(f); } })))], { full: L.length > 4 }); }
+  const choose = (t, L, fn) => World.pickFish(t, L, fn);
 
   // ---------- 열기 ----------
   function paste() {
@@ -102,7 +102,7 @@ const Friend = (() => {
   function open() {
     const p = sheet('친구 베타', [], { full: true }), L = pals(), d = D(), to = fn => () => { p.close(); fn(); };
     p.fill(Easy.tiles(Easy.tile('mail', '엽서 보내기', to(pickSend)), Easy.tile('gift', '엽서 열기', to(paste)), L.length ? Easy.tile('star', '놀이 기록', to(board)) : null),
-      L.length ? el('div', { class: 'two' + (L.length > 6 ? ' many' : '') }, L.map(({ p: x, c }) => fishCard(c.f, { sub: from(c), onclick: to(() => visit(x)) }))) : el('div', { class: 'note' }, el('div', { class: 'invhow' }, el('span', { class: 'invpic' }, pict('tank')), el('i', { class: 'invarrow', 'aria-hidden': 'true' }, '→'), pict('mail'), el('i', { class: 'invarrow', 'aria-hidden': 'true' }, '→'), el('span', { class: 'invpic' }, pict('family'))), el('p', { class: 'center' }, '내 베타를 엽서로 보내면 친구 게임에 놀러 가요. 친구의 엽서를 열면 친구 베타가 와요.')),
+      L.length ? Sift.grid(L.map(x => x.c.f), f => { const { p: x, c } = L.find(x => x.c.f === f); return fishCard(f, { sub: from(c), onclick: to(() => visit(x)) }); }, { first: '놀러 온 순' }) : el('div', { class: 'note' }, el('div', { class: 'invhow' }, el('span', { class: 'invpic' }, pict('tank')), el('i', { class: 'invarrow', 'aria-hidden': 'true' }, '→'), pict('mail'), el('i', { class: 'invarrow', 'aria-hidden': 'true' }, '→'), el('span', { class: 'invpic' }, pict('family'))), el('p', { class: 'center' }, '내 베타를 엽서로 보내면 친구 게임에 놀러 가요. 친구의 엽서를 열면 친구 베타가 와요.')),
       el('p', { class: 'center muted' }, `내 별명 : ${Post.nick(d.who)}`));
   }
   return { open, send, paste, receive, visit, mark, codeOf, open1, pals, text, board, beat, rivals, brood, show, D };

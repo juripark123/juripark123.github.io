@@ -228,7 +228,7 @@ const Decorate = (() => {
   let ed = null, cat = 'plant';
   function open(f) {
     const s = S(), st = stage; if (window.place !== 'tank' || !st.glass) { World.stageFull(); Home.enter(); }
-    const T = Core.tankFor ? Core.tankFor(f) : s.tanks[f.id] = s.tanks[f.id] || { items: [] }; if (!T) return toast('먼저 어항에 자리를 마련해 주세요'); const own = s.tankOwn = s.tankOwn || {}; st.items = T.items; st.stageOf = 3; st.goal = null; const zoom = st.zoom; st.zoom = .5;
+    const T = Core.tankFor ? Core.tankFor(f) : s.tanks[f.id] = s.tanks[f.id] || { items: [] }; if (!T || T.cup) return toast('먼저 어항에 자리를 마련해 주세요'); const own = s.tankOwn = s.tankOwn || {}; st.items = T.items; st.stageOf = 3; st.goal = null; const zoom = st.zoom; st.zoom = .5;
     ed = { f, T, sel: null, drag: null, undo: [], scenes: new Set(scenesOf(T).map(x => x.id)), likes: 0, redraw: () => { list.dataset.key = ''; draw(); } };
     const box = $('#stage'), pad = el('div', { class: 'ui deco-pad', tabindex: '0', 'aria-label': '어항. 고른 장식은 화살표로 옮길 수 있어요' }), head = el('div', { class: 'top deco-top' }), tools = el('div', { class: 'deco-tools' }), tabs = el('div', { class: 'deco-tabs', role: 'group', 'aria-label': '장식 종류' }), list = el('div', { class: 'deco-list' }), mood = el('p', { class: 'deco-mood' }), drawer = el('div', { class: 'deco-drawer' }, mood, tabs, list);
     st.box.append(pad); $('#ui').replaceChildren(head, tools, drawer); $('#app').classList.add('decorating');

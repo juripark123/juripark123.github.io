@@ -119,7 +119,7 @@ const Home = (() => {
     function end() { stage.on = {}; stage.flaring = 0; stage.goal = null; stage.other = null; stage.mateC.style.clipPath = ''; done(); }
   }
   // 잠자기. 안 한 돌보기가 있으면 한 번 묻는다
-  async function bed() { const s = S(); if (!Core.cared() && !await ask('그냥 잘까요?', el('span', { class: 'undone' }, el('span', {}, '아직 안 했어요'), [['feed', (s.today.meal || {}).full > 0 ? '먹이 마저 주기' : '먹이 주기', feed], ['water', '물갈이', clean]].map(([ic, t, fn], i) => s.fedClean[i] ? null : el('button', { type: 'button', class: 'chip', onclick: () => { Sound.tap(); sheets.slice().forEach(p => p.close()); if (window.place !== 'tank') { World.stageFull(); enter(); } if (!mode) fn(); } }, pict(ic), t))), '잘래요')) return; pass(Core.sleep()); }
+  async function bed() { const s = S(); if (!Core.cared() && !await ask('그냥 잘까요?', el('span', { class: 'undone' }, el('span', {}, '아직 안 했어요'), [['feed', (s.today.meal || {}).full > 0 ? '먹이 마저 주기' : '먹이 주기', feed], ['water', '물갈이', clean]].map(([ic, t, fn], i) => s.fedClean[i] ? null : el('button', { type: 'button', class: 'chip', onclick: () => { Sound.tap(); sheets.slice().forEach(p => p.close()); if (window.place !== 'tank') { World.stageFull(); enter(); } if (!mode) fn(); } }, pict(ic), t))), '잘래요')) return; if (!await Tanks.tidy()) return; pass(Core.sleep()); }
   // 하루
   function dayOpen() {
     const s = S(); s.tips.day = 1;

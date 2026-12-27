@@ -195,6 +195,7 @@ const Nursery = (() => {
     };
     function light(x = W / 2, y = H / 2) { if (o.lit) return; o.lit = 1; for (const k of o.kids) if (!surprise(k)) SEEN[k.id] = 1; Core.save(); wave = { x, y, r: 4 }; Sound.reveal(2); Sound.buzz(20); draw(); }
     const stars = () => P.filter(q => q.star && !q.on && !gone(q)), left = () => o.kids.filter(k => !ST[k.id]);
+    const look = {};                                              // 한 마리를 정하고 돌아와도 고른 순서와 거른 것이 남는다
     let met = 0; function peek(q) { met = 1; const k = kid(q); q.on = true; SEEN[k.id] = 1; pops.push({ x: q.x, y: q.y, t: 0 }); Core.save(); Sound.reveal(k.novel || (k.muts || []).length ? 5 : Genes.tier(k)); Sound.buzz(12); show(k); draw(); }
     // 이름을 지어 줄 새 변이만 빼고 한 번에 만난다
     const plainStars = () => stars().filter(q => !kid(q).novel);
@@ -229,16 +230,41 @@ const Nursery = (() => {
       const kept = Object.values(ST).includes('keep'), rest = btn(`나머지 모두 분양하기 · ${Core.priceAll(left())}코인`, sellAll, kept ? 'wide' : 'sub wide');
       p.fill(el('div', { class: 'tank' }, c), el('p', {}, !o.lit ? full : wave ? '색이 번져 가요!' : star ? `반짝이는 아이 ${star}마리` : left().length ? '누구와 함께 살까요?' : '모두 자기 자리를 찾았어요'),
         !o.lit ? btn('색 보기', () => light(), 'wide') : star && !wave ? btn('반짝이는 아이 만나기', () => { const q = stars()[0]; q && peek(q); }, 'wide') : null, !wave && o.lit && (s.broods > 1 || met) && plainStars().length > 1 ? btn('한꺼번에 만나기', meetAll, 'sub wide') : null,
-        all && (kept || s.kept) && left().length ? rest : null, all ? Strain.result(o) : null, all && left().length ? Album.wait(left()) : null, all && left().some(k => !k.novel && !(k.muts || []).length && fresh(k)) ? GeneMap.newKey() : null, all ? el('div', { class: 'tiles c3 brood' }, o.kids.map((k, i) => {   // 그림, 닮은 형제 수, 새로운 모습 표시
+        all && (kept || s.kept) && left().length ? rest : null, all ? Strain.result(o) : null, all && left().length ? Album.wait(left()) : null, all && left().some(k => !k.novel && !(k.muts || []).length && fresh(k)) ? GeneMap.newKey() : null, all ? Sift.grid(o.kids.slice(), k => { const i = o.kids.indexOf(k);   // 그림, 닮은 형제 수, 새로운 모습 표시
           const st = ST[k.id], odd = k.novel || (k.muts || []).length, t = Genes.tier(k), what = [Core.breedName(k), Genes.TIERS[t], st ? st === 'keep' ? '간직했어요' : '좋은 집으로 갔어요' : null, o.many[i] > 1 ? `닮은 형제 ${o.many[i]}마리` : null, !st && fresh(k) ? '새로운 모습이에요' : null, !st && Core.helps(k) ? '등불에 보탬이 돼요' : null, odd ? '변이예요' : null, !st && Album.like(k) ? '사진 속 아이와 닮았어요' : null].filter(Boolean).join('. ');
           return el('button', { type: 'button', class: 'tile' + (st ? ' gone' : ''), 'aria-label': what, disabled: !!st, onclick: () => { Sound.tap(); choose(k); } }, el('span', { class: 'face' }, el('div', { class: 'tank' }, View.picture(k, 160, 118)), !st && some && Core.helps(k) ? lampMark() : null, st ? null : Strain.mark(k, o), st ? null : Album.mark(k), st ? el('b', { class: 'badge' }, st === 'keep' ? icon('heart') : icon('check')) : o.many[i] > 1 ? el('b', { class: 'badge' }, `×${o.many[i]}`) : null, !st && (odd || fresh(k)) ? el('b', { class: 'new' }, odd ? pict('dna') : 'NEW') : null), t ? tier(k) : null);
-        })) : null,
+        }, { cls: 'tiles c3 brood', first: '태어난 순', sorts: [['새 모습 먼저', k => !ST[k.id] && (k.novel || (k.muts || []).length || fresh(k)) ? 1 : 0]], keep: look, after: () => BookArt.watch(p.box) }) : null,
         all ? learned() : null, all && left().some(Core.priceNote) ? el('p', { class: 'muted center' }, left().map(Core.priceNote).find(Boolean)) : null, all && !left().length ? btn('치어장 정리하기', finish, 'wide') : null); BookArt.watch(p.box);
       if (all && !s.kept) { const h = p.box.querySelector('.brood .tile'); h && Easy.poke(h); }
       if (all && kept && left().length) p.box.scrollTo({ top: rest.offsetTop - p.box.offsetTop - 12, behavior: 'smooth' });
       if (all && !brought) { brought = 1; const b = rest.isConnected ? rest : p.box.querySelector('.brood'); b && p.box.scrollTo({ top: b.offsetTop - p.box.offsetTop - (rest.isConnected ? 12 : 44), behavior: 'smooth' }); }
     }
     draw(); if (s.broods > 1 && !o.lit) setTimeout(() => { if (p.el.isConnected) light(); }, 900);   // 두 번째 배부터는 색이 저절로 번진다
+  }
+  // 어항 방에 놓이는 치어장. 진짜 떼가 자란 만큼의 모습으로 보인다. n이 없으면 빈 치어장, n.many면 다 자라 고르기를 기다리는 떼
+  const STAGE = ['알', '갓 깬 새끼', '치어', '치어', '어린 베타', '어린 베타'];
+  function tile(n, w, h) {
+    const px = View.style === 'px', d = px ? 1 : Math.min(2, window.devicePixelRatio || 1), grown = n && (n.many || n.step >= Core.GROW), st = n ? Math.min(5, n.step || 0) : 0, open = grown && n.lit, box = el('div', { class: 'tk', style: `aspect-ratio:${w}/${h}` }), r = dice(n ? parseInt(n.kids[0].id.slice(0, 6), 36) | 0 : 7);
+    const lay = (cls, fn, late) => { const c = el('canvas', { class: cls, width: Math.round(w * d), height: Math.round(h * d) }), g = c.getContext('2d'), go = g => { g.imageSmoothingEnabled = !px; fn(g); }; if (late) Scenes.late(c, g => { g.save(); g.scale(d, d); go(g); g.restore(); }); else { g.scale(d, d); go(g); } box.append(c); return c; };
+    lay('', g => { View.water('tank')(g, w, h); g.fillStyle = S().slot === 3 ? 'rgba(18,28,74,.3)' : 'rgba(255,255,255,.12)'; g.fillRect(0, 0, w, h); }); if (!n) return box;
+    if (!grown && st < 2) lay('', g => {                          // 거품집과 알, 매달린 새끼
+      const wide = Math.min(w * .8, 200), top = h * .06; for (let i = 0; i < wide * .7; i++) { const x = w / 2 + (r() - .5) * wide, y = top + r() * h * .2 * (1.1 - Math.abs(x - w / 2) / wide * 1.6), R = 2.6 + r() * 2.4; g.save(); g.translate(x, y); if (!Pics.draw(g, 'bubble', R * 2.15)) bubble(g, 0, 0, R, px); g.restore(); }
+      for (let i = 0, N = Math.round(wide / 7); i < N; i++) { const x = w / 2 + (i / (N - 1) - .5) * wide * .8, y = top + h * (.2 + r() * .09); g.save(); g.translate(x, y); if (st) { g.rotate(-1.4); drawYoung(g, 13, 'larva', i, px); } else if (!Pics.draw(g, 'egg', 7)) { g.fillStyle = '#f6ecd2'; g.beginPath(); g.arc(0, 0, 2.8, 0, 7); g.fill(); } g.restore(); }
+    }, 1);
+    else {                                                        // 헤엄치는 떼. 세 겹이 따로 움직인다
+      const G = growing(n), size = grown ? 34 : Math.min(G[1] * .8, 30), N = Math.max(6, Math.min(26, Math.round(w * h / (size * size * (open ? 2.6 : 2.1))))), kids = open ? n.kids.filter(k => !(n.st || {})[k.id]) : [], pics = kids.map(k => View.snap(k, 46, 35));
+      for (let j = 0; j < 3; j++) { const P = Array.from({ length: Math.ceil(N / 3) }, (_, i) => [w * (.1 + .8 * ((i + r()) / Math.ceil(N / 3))), h * (.14 + .54 * ((j * 1.3 + i * 1.7 + r()) % 3) / 3), r() < .5 ? -1 : 1, r() * BEAT | 0]);
+        const c = lay('shoal', g => { const o = open ? null : young(grown ? 'teen' : G[0], size, d); P.forEach(([x, y, f, b], i) => { if (open && !pics.length) return; g.save(); g.translate(x, y); g.scale(f, 1); if (open) g.drawImage(pics[(i * 3 + j) % pics.length], -23, -17, 46, 35); else g.drawImage(o.beat[b], -o.w * .55, -o.h / 2, o.w, o.h); g.restore(); }); }, !open); c.style.cssText = `animation-duration:${6 + j * 1.6}s;animation-delay:-${j * 2.3}s`; }
+    }
+    return box;
+  }
+  function shelf(w, close) {                                       // 어항 방의 치어장 줄. w는 놓을 수 있는 너비
+    const s = S(), L = [...(s.opened ? [s.opened] : []), ...Core.broodsNow()], free = Math.max(0, Core.pools() - Core.broodsNow().length); if (!L.length && !s.broods) return null;
+    const all = [...L, ...Array(free).fill(null)], cols = all.length > 3 ? 2 : all.length, cw = Math.round((w - 8 * (cols - 1)) / cols), h = Math.round(Math.max(92, Math.min(cw * 1.02, 112))), go = fn => () => { Sound.tap(); close(); fn(); };
+    return el('div', { class: 'cells', style: `grid-template-columns:repeat(${cols},1fr)` }, all.map(n => {
+      const ripe = n && (n === s.opened || n.step >= Core.GROW), name = !n ? '빈 치어장' : ripe ? (cols > 2 ? '다 컸어요!' : '다 자랐어요!') : STAGE[Math.min(5, n.step)] + (n.step && cols < 3 ? ` ${crowdOf(n)}마리` : '');
+      return el('button', { class: 'cell pencell' + (ripe ? ' ripe' : ''), type: 'button', 'aria-label': n ? `치어장. ${name}` : '빈 치어장. 교배하기', onclick: go(!n ? () => Home.breedOpen() : ripe ? reveal : () => open(n)) }, tile(n, cw, h), el('span', { class: 'spot' }, '치어장'), n && !ripe ? el('span', { class: 'penbar', role: 'img', 'aria-label': `자란 만큼 ${n.step} / ${Core.GROW}` }, el('i', { style: `width:${Math.round(n.step / Core.GROW * 100)}%` })) : null, el('span', { class: 'plate' }, name));
+    }));
   }
   // 치어장 줄: 떼마다 한 칸, 빈 치어장, 늘리기. 교배 창과 치어장 창에 같이 나온다. on은 지금 보는 떼
   function strip(p, on) {
@@ -252,5 +278,5 @@ const Nursery = (() => {
         if (!await ask('치어장을 늘릴까요?', `${cost}코인이에요. 새끼 ${all + 1}떼를 함께 키울 수 있어요.`, '늘리기') || !Core.buyPool()) return; Sound.coin(); p.close(); on ? open(on) : Home.breedOpen();
       } }, el('b', {}, '+'), el('small', {}, `${cost}코인`)) : null);
   }
-  return { strip, open, reveal, pic, drawYoung, twin, families, GROWING };
+  return { strip, shelf, open, reveal, pic, drawYoung, twin, families, GROWING };
 })();
