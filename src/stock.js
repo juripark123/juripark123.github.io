@@ -15,13 +15,13 @@ const Stock = (() => {
     { id: 'lamp', say: '첫 등불 켜기', when: s => s.lanterns.filter(Boolean).length, need: 1, day: 19, min: 12 },
     { id: 'pair', say: '새끼 떼 세 번', when: s => s.broods, need: 3, day: 22, min: 14 },
     { id: 'nurse', say: '아픈 베타 돌보기', when: s => size((s.health || {}).book), need: 1, day: 25, min: 8 },
-    { id: 'cards', say: '품종 카드 여섯 장', when: s => size(s.cards), need: 6, day: 28, min: 18 },
+    { id: 'cards', say: '카드 여섯 장', when: s => size(s.cards), need: 6, day: 28, min: 18 },
     { id: 'deep', say: '모험 열네 번', when: s => s.trips, need: 14, day: 31, min: 20 },
     { id: 'lamp2', say: '등불 두 개', when: s => s.lanterns.filter(Boolean).length, need: 2, day: 35, min: 22 },
     { id: 'tanks', say: '어항 여섯 개', when: s => s.cap, need: 6, day: 39, min: 25 },
     { id: 'town', say: '부탁 들어주기 열두 번', when: s => s.questDone, need: 12, day: 43, min: 28 },
     { id: 'lamp3', say: '등불 세 개', when: s => s.lanterns.filter(Boolean).length, need: 3, day: 47, min: 30 },
-    { id: 'master', say: '품종 카드 열두 장', when: s => size(s.cards), need: 12, day: 51, min: 33 },
+    { id: 'master', say: '카드 열두 장', when: s => size(s.cards), need: 12, day: 51, min: 33 },
   ], { name: '잡화점', go: () => World.enter('goods') });
 
   const swatches = () => typeof TANK_FLOORS === 'undefined' ? [] : [['floor', TANK_FLOORS], ['water', TANK_WATERS], ['light', TANK_LIGHTS]].flatMap(([k, L]) => L.map(o => ({ ...o, id: k + ':' + o.id })));

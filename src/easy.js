@@ -11,7 +11,7 @@ const Easy = (() => {
   }
   const tiles = (...L) => { L = L.flat(3).filter(Boolean); return L.length ? el('div', { class: 'tiles' }, L) : null; };
   // 예전 메뉴 줄의 제목 -> 그림과 짧은 이름
-  const SHORT = [['어항 전시회', 'tank', '전시회'], ['수초 사기', 'plant', '수초'], ['포기 나누기', 'cutting', '나누기'], ['푹 쉬는 어항', 'tank', '우리 어항'], ['어항 방', 'tank', '어항'], ['쉬어 가는 손님', 'adopt', '손님'], ['공부하기', 'study', '공부'], ['건강 수첩', 'health', '건강'], ['도감', 'book', '도감'], ['할머니의 일지', 'diary', '일지'], ['안부 편지', 'mail', '편지'], ['친구 베타', 'family', '친구'], ['우리집 베타 초대하기', 'invite', '초대'], ['지난해 이야기', 'star', '지난해'], ['집 꾸미기', 'nook', '방'], ['집 증축', 'home', '증축'], ['내 캐릭터', 'hero', '나'], ['재료와 장식', 'bag', '가방'], ['난이도 조절', 'level', '난이도'], ['설정과 백업', 'gear', '설정'],
+  const SHORT = [['카드 재료', 'card', '카드 재료'], ['어항 전시회', 'tank', '전시회'], ['수초 사기', 'plant', '수초'], ['포기 나누기', 'cutting', '나누기'], ['푹 쉬는 어항', 'tank', '우리 어항'], ['어항 방', 'tank', '어항'], ['쉬어 가는 손님', 'adopt', '손님'], ['공부하기', 'study', '공부'], ['건강 수첩', 'health', '건강'], ['도감', 'book', '도감'], ['안부 편지', 'mail', '편지'], ['친구 베타', 'family', '친구'], ['우리집 베타 초대하기', 'invite', '초대'], ['지난해 이야기', 'star', '지난해'], ['집 꾸미기', 'nook', '방'], ['집 증축', 'home', '증축'], ['내 캐릭터', 'hero', '나'], ['재료와 장식', 'bag', '가방'], ['난이도 조절', 'level', '난이도'], ['설정과 백업', 'gear', '설정'],
     ['베타 쇼', 'show', '베타 쇼'], ['솔이와 겨루기', 'vigor', '솔이'], ['마을 사람들', 'gift', '이웃'], ['마을 가꾸기', 'plant', '가꾸기'], ['분수에 동전 던지기', 'water', '분수'], ['마을 일 돕기', 'care', '돕기'], ['재료 기부하기', 'bag', '기부'],
     ['분양하기', 'adopt', '분양'], ['새 식구 맞이하기', 'gift', '새 식구'], ['상인의 주문', 'note', '주문'], ['돌봄 용품', 'health', '용품'], ['먹이와 영양제', 'feed', '먹이'], ['장식 사기', 'plant', '장식'], ['장식 만들기', 'bag', '만들기'], ['남는 물건 팔기', 'coin', '팔기'], ['어항과 축양장', 'tank', '어항'], ['유전자 검사', 'dna', '검사'], ['모험 기록', 'fry', '모험 기록'], ['이야기하기', 'talk', '이야기'], ['나가기', 'village', '나가기']];
   function menu(title, sub, fn) {                                 // go(제목, 설명, 할 일) 모양의 옛 부름을 그림 단추로 바꾼다
@@ -86,7 +86,7 @@ const Easy = (() => {
   function nearest(need) { const K = Object.entries(need), n = f => K.filter(([k, v]) => Core.matches(f, { [k]: v })).length, f = S().fish.filter(f => !f.family).sort((a, b) => n(b) - n(a))[0]; return { f, n: f ? n(f) : 0, all: K.length }; }
   // 아직 없는 품종 카드: 이런 새끼를 낳으면(특징) 이 카드를 얻는다(그림자)
   function wish(b) {
-    const { f } = nearest(b.need), N = Object.entries(b.need); return el('div', { class: 'note wish', role: 'group', 'aria-label': `귀띔. 아직 없는 품종 카드 ${b.name}. ${Book.needText(b.need)} 새끼를 낳으면 얻어요` }, el('b', {}, `귀띔 : 이런 새끼를 낳으면 '${b.name}' 카드를 얻어요`),
+    const { f } = nearest(b.need), N = Object.entries(b.need); return el('div', { class: 'note wish', role: 'group', 'aria-label': `귀띔. 아직 없는 카드 ${b.name}. ${Book.needText(b.need)} 새끼를 낳으면 얻어요` }, el('b', {}, `귀띔 : 이런 새끼를 낳으면 '${b.name}' 카드를 얻어요`),
       el('div', { class: 'way', style: `grid-template-columns:repeat(${N.length},minmax(0,1fr)) 24px minmax(0,1.35fr)` }, N.map(([k, v]) => { const have = f && Core.matches(f, { [k]: v }); return chip(k, have ? Genes.traits(f)[k] : [].concat(v)[0]); }), icon('right'), el('div', { class: 'tile' }, el('span', { class: 'face' }, BookArt.card(b, null, 112, 84), GeneMap.isNew()), el('small', {}, b.name))));
   }
   function breed(b) {
@@ -102,7 +102,7 @@ const Easy = (() => {
     const s = S(), g = Core.GOALS[i], n = Math.min(g.at(), g.n);
     if (i === 0) { const seen = {}, L = s.stand.filter(Boolean).map(x => Core.byId(x.id)).filter(f => f && !f.family && !seen[Genes.traits(f).tail] && (seen[Genes.traits(f).tail] = 1)); return [el('div', { class: 'traits' }, [0, 1, 2].map(j => slotPic(L[j]))), el('p', { class: 'center' }, springSay(g))]; }
     if (i === 1) return [el('div', { class: 'traits' }, el('div', { class: 'trait' }, n || !wildOnes()[0] ? BookArt.stamp('wild:moss', false, '야생 베타', 84, 62) : el('div', { class: 'tank' }, View.picture(wildOnes()[0], 84, 62))), el('div', { class: 'plus' }, pict('breed')), el('div', { class: 'trait' }, n ? el('div', { class: 'tank none' }, pict('star')) : el('div', { class: 'tank none' }, '?'))), el('p', {}, '야생 베타의 새끼 간직하기')];
-    return [pips(n, g.n, 'star'), el('p', {}, i === 2 ? '도감에 새 도장 찍기' : '새 품종 카드 한 장, 또는 새 도장')];
+    return [pips(n, g.n, 'star'), el('p', {}, i === 2 ? '도감에 새 형질 채우기' : '새 카드 한 장, 또는 새 형질')];
   }
   const GIFT = new Map(), KIDS = 8, TRY = 40;
   function gifts(a, b) {
@@ -127,19 +127,19 @@ const Easy = (() => {
   const calm = () => Core.lampNow() < 0 && S().act >= 2 && S().day > 14;
   function giftRow(m, f) {
     if (Core.lampNow() < 2 && !calm()) return null; const x = gifts(m, f), L = x.L.slice(0, 4), name = k => Core.ALL_STAMPS.find(s => s.key === k)?.name || ''; if (!L.length) return null;
-    return Home.peek(calm() ? 'book' : 'lampoff', '새 모습', L.slice(0, 2).map(k => BookArt.stamp(k, false, name(k), 56, 42)), () => el('div', { class: 'note gifts', role: 'group', 'aria-label': `새 도장이 나올 수 있어요: ${L.map(name).join(', ')}` }, el('b', {}, '도감에 없는 모습이 나올 수 있어요'), pict(calm() ? 'book' : 'lampoff'), L.map(k => el('div', { class: 'trait' }, BookArt.stamp(k, false, name(k), 84, 62), GeneMap.isNew(), el('span', { class: 'nm' }, name(k))))));
+    return Home.peek(calm() ? 'book' : 'lampoff', '새 모습', L.slice(0, 2).map(k => BookArt.stamp(k, false, name(k), 56, 42)), () => el('div', { class: 'note gifts', role: 'group', 'aria-label': `새 형질이 나올 수 있어요: ${L.map(name).join(', ')}` }, el('b', {}, '도감에 없는 모습이 나올 수 있어요'), pict(calm() ? 'book' : 'lampoff'), L.map(k => el('div', { class: 'trait' }, BookArt.stamp(k, false, name(k), 84, 62), GeneMap.isNew(), el('span', { class: 'nm' }, name(k))))));
   }
   // 가을과 겨울 등불의 다음 걸음
   function stampStep() {
     const s = S(), i = Core.lampNow(), name = Core.GOALS[i].name;
     if (s.opened || Core.stage() === 3) return { why: 'fry', name: `${name}. 새끼 만나기`, say: '새끼 만나기', fn: () => Home.breedOpen(i) }; if (!Core.penFree()) return null;
-    if (bestPair()) return s.coin >= Core.fee() || s.helpDay !== s.day ? { why: 'breed', name: `${name}. 새 도장이 나올 짝 교배하기`, say: '교배하기', fn: () => Home.breedOpen(i) } : null;
+    if (bestPair()) return s.coin >= Core.fee() || s.helpDay !== s.day ? { why: 'breed', name: `${name}. 새 형질이 나올 짝 교배하기`, say: '교배하기', fn: () => Home.breedOpen(i) } : null;
     return s.slot < 3 && !s.today.trip ? { find: 1, name: `${name}. 새 베타 찾으러 가기`, say: '모험 가기', fn: () => Trip.start() } : null;
   }
   // 켤 등불이 없는 날: 다 자란 새끼와, 새 도장이 나올 짝
   function broodStep() {
     const s = S(); if (!calm()) return null; if (s.opened || Core.stage() === 3) return { pic: 'fry', name: '새끼 만나기', fn: () => Home.breedOpen() };
-    return Core.penFree() && s.coin >= Core.fee() && bestPair() ? { pic: 'breed', name: '새 도장이 나올 짝 교배하기', fn: () => Home.breedOpen(4) } : null;
+    return Core.penFree() && s.coin >= Core.fee() && bestPair() ? { pic: 'breed', name: '새 형질이 나올 짝 교배하기', fn: () => Home.breedOpen(4) } : null;
   }
   // 등불의 다음 걸음. 기다리는 동안은 null
   const wildOnes = () => S().fish.filter(f => !f.family && Core.helps(f, 'mate'));

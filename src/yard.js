@@ -58,7 +58,7 @@ const Yard = (() => {
   const toss = i => { const d = D(), v = d.b[i]; if (!v || d.c[i]) return -1; const n = worth(v) >> 1; d.b[i] = ''; d.pt += n; return n; };
   const canBuild = () => { const d = S().yard; return !!d && d.pt >= cost(d.n); };
   // 다음 것을 놓는다. 뜰 하나가 끝나면 장식과 코인, 셋이 다 끝난 뒤에는 꽃잎으로 선물을 받는다
-  // 되살린 뜰마다 하나: 일지 쪽지, 없으면 그 뜰의 바탕이 된 모험 장소에 야생 베타가 꼭 온다. 예전에 되살린 뜰도 다음에 열 때 받는다
+  // 되살린 뜰마다 하나: 할머니의 카드 조각, 없으면 그 뜰의 바탕이 된 모험 장소에 야생 베타가 꼭 온다. 예전에 되살린 뜰도 다음에 열 때 받는다
   function hints() {
     const d = D(), out = []; for (let y = d.hint || 0; y < YARDS.length && PLAN.filter(p => p.y <= y).length <= d.n; y++) { d.hint = y + 1; const page = typeof Diary !== 'undefined' && Diary.gain(); if (page) out.push({ page }); else { (d.clue ||= {})[YARDS[y].bg] = 1; out.push({ land: YARDS[y].bg }); } } return out;
   }
@@ -114,7 +114,7 @@ const Yard = (() => {
   }
 
   // ---------- 뜰 보기 ----------
-  const hintView = H => H.map(h => h.page ? el('div', { class: 'note row' }, pict('diary'), el('p', { class: 'grow' }, `낙엽 밑에서 할머니의 일지 한 쪽을 찾았어요 (${Diary.count()}/${Diary.ALL.length})`)) : el('div', { class: 'note row' }, pict('net'), el('p', { class: 'grow' }, `${Land.of(h.land).name}에 ${Land.KIN[h.land] ? '야생' : '화려한'} 베타가 와 있대요. ${Land.open(Land.of(h.land)) ? '다음에 가면' : '길이 열려서 가면'} 꼭 만나요`)));
+  const hintView = H => H.map(h => h.page ? el('div', { class: 'note row' }, pict('piece'), el('p', { class: 'grow' }, `낙엽 밑에서 할머니의 카드 조각을 찾았어요 (${Diary.count()}/${Diary.ALL.length})`)) : el('div', { class: 'note row' }, pict('net'), el('p', { class: 'grow' }, `${Land.of(h.land).name}에 ${Land.KIN[h.land] ? '야생' : '화려한'} 베타가 와 있대요. ${Land.open(Land.of(h.land)) ? '다음에 가면' : '길이 열려서 가면'} 꼭 만나요`)));
   const spotOf = n => { const x = PLAN[Math.min(n, PLAN.length - 1)]; return x.y; }, inYard = (d, yi) => Math.max(0, Math.min(YARDS[yi].set.length, d.n - PLAN.findIndex(p => p.y === yi)));
   let keep = 0; const later = () => { clearTimeout(keep); keep = setTimeout(() => Core.save(), 700); }, now = () => { clearTimeout(keep); Core.save(); };
   function garden(at) {

@@ -122,7 +122,6 @@
 .p-tank{background-image:url(art/ui/wc-tank.webp)}.px .p-tank{background-image:url(art/ui/px-tank.webp)}
 .p-health{background-image:url(art/ui/wc-health.webp)}.px .p-health{background-image:url(art/ui/px-health.webp)}
 .p-mail{background-image:url(art/ui/wc-mail.webp)}.px .p-mail{background-image:url(art/ui/px-mail.webp)}
-.p-diary{background-image:url(art/ui/wc-diary.webp)}.px .p-diary{background-image:url(art/ui/px-diary.webp)}
 .p-invite{background-image:url(art/ui/wc-invite.webp)}.px .p-invite{background-image:url(art/ui/px-invite.webp)}
 .p-nook{background-image:url(art/ui/wc-nook.webp)}.px .p-nook{background-image:url(art/ui/px-nook.webp)}
 .p-hero{background-image:url(art/ui/wc-hero.webp)}.px .p-hero{background-image:url(art/ui/px-hero.webp)}
@@ -233,7 +232,7 @@
 #app{overflow:clip}
 .kids{display:grid;gap:8px}.kids>b{text-align:center}.kids .tank{width:100%}
 .tiles.mid{justify-content:center;grid-template-columns:repeat(auto-fit,96px)}
-.tabs.pics{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:2px 14px 8px}.tabs.pics button{display:grid;justify-items:center;gap:1px;padding:5px 0 4px;border-radius:12px;font-size:13px;line-height:1.2}.px .tabs.pics button{border-radius:0}.tabs.pics .pict,.px .tabs.pics .pict{width:32px;height:32px}
+.tabs.pics{display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));gap:4px;padding:2px 14px 8px}.tabs.pics button{display:grid;justify-items:center;gap:1px;padding:5px 0 4px;border-radius:12px;font-size:13px;line-height:1.2}.px .tabs.pics button{border-radius:0}.tabs.pics .pict,.px .tabs.pics .pict{width:32px;height:32px}
 .count{flex-wrap:nowrap}.count b{font-variant-numeric:tabular-nums}
 .tiles.book .face,.tiles.brood .face{aspect-ratio:auto;padding:0;background:none;box-shadow:none}.tiles.book .face .tank,.tiles.brood .face .tank{width:100%}.tiles.book .nm{white-space:normal;text-align:center}.tiles.brood{gap:12px 9px}.tiles.brood .tank canvas{display:block;width:100%;height:auto;max-width:100%}
 .tile.gone{opacity:1}.tile.gone .tank{opacity:.5}.new{position:absolute;left:-3px;top:-4px;min-width:24px;padding:2px 6px;border-radius:99px;background:var(--coral);color:#fffaf0;font-size:13px;line-height:1.35}.px .new{border-radius:0}.new .pict,.px .new .pict{width:20px;height:20px}

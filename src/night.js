@@ -22,7 +22,7 @@ const Night = (() => {
   }
   function got(l) {
     const L = []; if (l.coin > 0) L.push(['coin', '', '+' + l.coin]); for (const [k, n] of l.mats.slice(0, 4)) L.push([World.pic(k, 40, 'item'), '', '+' + n]);
-    if (l.bits) L.push([Album.bit(40), '사진 조각', '+' + l.bits]); if (l.stamps.length) L.push(['book', '', '+' + l.stamps.length]); if (l.pages > 0) L.push(['diary', '', '+' + l.pages]); if (l.show) L.push(['show', '', null]);
+    if (l.bits) L.push([Album.bit(40), '사진 조각', '+' + l.bits]); if (l.stamps.length) L.push(['book', '', '+' + l.stamps.length]); if (l.pages > 0) L.push(['piece', '', '+' + l.pages]); if (l.show) L.push(['show', '', null]);
     for (const k of l.who.slice(0, 3)) L.push([Easy.face(k, 42), '', el('i', { class: 'h on' }, icon('heart'))]); return L.slice(0, 8);
   }
   // 새 날의 특별한 일. [그림, 짧은 말]

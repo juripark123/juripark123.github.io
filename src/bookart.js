@@ -115,5 +115,5 @@ const BookArt = (() => {
     eye = new IntersectionObserver(L => { for (const x of L) { x.target.near = x.isIntersecting; if (x.isIntersecting && x.target.job && !wait.includes(x.target)) wait.push(x.target); } go(); }, { root: box, rootMargin: '260px 0px' });
     box.querySelectorAll('.art').forEach(e => e.job && eye.observe(e));
   }
-  return { stamp, card, span, critter, watch, sample, sampleOf, want };
+  return { slot, stamp, card, span, critter, watch, sample, sampleOf, want };
 })();

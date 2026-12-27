@@ -3,8 +3,8 @@
 const Ending = (() => {
   const S = () => Core.S, sum = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0), told = () => Object.values(S().bond || {}).reduce((a, b) => a + (b.told || 0), 0), gold = () => sum((S().show || {}).gold);
   const COUNT = { stamps: () => Object.keys(S().stamps).length, cards: () => Object.keys(S().cards).length, broods: () => S().broods, trips: () => Land.trips(), life: () => Object.keys(S().critters).length, quests: () => S().questDone, told, town: () => Town.PLAN.filter(p => Town.has(p.id)).length, shows: () => (S().show || {}).n || 0, gold, sold: () => S().sold, guests: () => S().guests || 0, legend: () => Object.keys((S().diary || {}).made || {}).length };
-  const WORD = { stamps: '새 형질 도장', cards: '품종 카드', broods: '태어난 치어 떼', trips: '다녀온 모험', life: '만난 물속 생물', quests: '들어준 부탁', told: '들은 사연', town: '마을에 세운 것', shows: '나간 쇼', gold: '금 리본', sold: '새집으로 보낸 베타', guests: '돌봐 준 손님', legend: '전설의 베타' };
-  const PIC = { stamps: ['dna', '새 도장'], cards: ['book', '새 카드'], broods: ['fry', '치어 떼'], trips: ['boat', '모험'], life: ['study', '물속 생물'], quests: ['note', '부탁'], told: ['talk', '사연'], town: ['plant', '가꾸기'], shows: ['show', '쇼'], gold: ['star', '금 리본'], sold: ['adopt', '새집으로'], guests: ['gift', '손님'], legend: ['diary', '전설'] };
+  const WORD = { stamps: '새 형질', cards: '새 카드', broods: '태어난 치어 떼', trips: '다녀온 모험', life: '만난 물속 생물', quests: '들어준 부탁', told: '들은 사연', town: '마을에 세운 것', shows: '나간 쇼', gold: '금 리본', sold: '새집으로 보낸 베타', guests: '돌봐 준 손님', legend: '전설의 베타' };
+  const PIC = { stamps: ['dna', '새 형질'], cards: ['card', '새 카드'], broods: ['fry', '치어 떼'], trips: ['boat', '모험'], life: ['study', '물속 생물'], quests: ['note', '부탁'], told: ['talk', '사연'], town: ['plant', '가꾸기'], shows: ['show', '쇼'], gold: ['star', '금 리본'], sold: ['adopt', '새집으로'], guests: ['gift', '손님'], legend: ['piece', '전설'] };
   const LIST = [
     { id: 'breeder', name: '물빛 육종가', rate: n => n.cards + n.stamps * .2 + n.broods * .5 + n.legend * 5, text: '아무도 본 적 없던 빛깔이 당신의 어항에서 태어났어요. 박사님은 공책의 새 장에 당신 이름을 적었어요.', said: '"다음 빈 장도 자네 몫일세!"', who: 'doctor', act: 'joy' },
     { id: 'walker', name: '물길 탐험가', rate: n => n.trips * 2 + n.life + (S().lake ? 5 : 0), text: '논과 숲과 습지에 당신의 발자국이 이어졌어요. 뱃사공은 배의 이름을 새로 지었어요. 당신 베타의 이름으로요.', said: '"물은 다 이어진다. 네가 그걸 보여 줬다."', who: 'boat', act: 'wave' },
@@ -15,7 +15,7 @@ const Ending = (() => {
   const steps = () => { const n = now(), b = S().base || {}; for (const k in n) n[k] = Math.max(0, n[k] - (b[k] || 0)); return n; };
   const best = n => [...LIST].sort((a, b) => b.rate(n) - a.rate(n))[0];
   function body(t) {
-    const l = of(t.id), top = Object.entries(t.n).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6), star = [...S().fish].sort((a, b) => b.love - a.love)[0];
+    const l = of(t.id), top = Object.entries(t.n).filter(([k, v]) => v > 0 && (Core.LIFE || k !== 'life')).sort((a, b) => b[1] - a[1]).slice(0, 6), star = [...S().fish].sort((a, b) => b.love - a.love)[0];
     const low = innerHeight < 640; return [el('div', { class: 'tank pop yearname' }, View.picture(star, 330, low ? 150 : 210, { flare: 1 }), Hero.view({ w: 84, h: 88, tall: 78, style: View.style, look: S().look, act: l.act })), World.portrait(l.who, l.said), el('div', { class: 'tiles c3' }, top.map(([k, v], i) => Easy.loot(PIC[k][0], PIC[k][1], v, i))), Easy.more(l.text)];
   }
   // 해가 넘어가는 날 한 번. 이미 보았으면 바로 지나간다

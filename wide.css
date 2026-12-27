@@ -67,6 +67,6 @@
 .wide .sheet.full>.in:has(>.tank:first-child+*)>.tank:first-child{position:sticky;top:0;z-index:1;height:0;overflow:visible;margin-bottom:-10px;width:min(560px,calc(49vw - 60px));margin-left:calc(-1*min(580px,49vw - 40px))}
 /* 어항 방: 탁자와 축양장을 둘씩 나란히 */
 .wide .sheet.full>.in:has(>.desk~.desk){display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start;align-content:start}.wide .sheet.full>.in:has(>.desk~.desk)>:not(.desk,.rack){grid-column:1/-1}
-/* 일지와 편지도 두 줄로 */
-.wide .sheet[aria-label='할머니의 일지']>.in,.wide .sheet[aria-label='안부 편지']>.in{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}.wide .sheet[aria-label='할머니의 일지']>.in>:not(.saga),.wide .sheet[aria-label='안부 편지']>.in>:first-child{grid-column:1/-1}
+/* 편지도 두 줄로 */
+.wide .sheet[aria-label='안부 편지']>.in{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}.wide .sheet[aria-label='안부 편지']>.in>:first-child{grid-column:1/-1}
 .wide .sheet.full .aqwall .cells{grid-template-columns:repeat(6,1fr)}

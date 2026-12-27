@@ -143,14 +143,8 @@ const Myth = (() => {
   }
 
   // ---------- 도감 ----------
-  // 진짜 품종과 야생 종의 칸이 끝난 뒤에 따로 둔다. 도장 수에는 넣지 않는다
-  function shelf() {
-    const d = (S().myth || {}).met || {}; return [el('h3', { class: 'part' }, '환상의 베타'), el('p', { class: 'muted' }, '물빛이 깊은 날에만 나타나는 신비한 아이들이에요.'), MythGarden.door(), el('div', { class: 'tiles c3 book' }, PART.map(([t, say, ok]) => { const L = IDS.filter(ok), have = L.filter(id => d[id]), id = have.at(-1) || L[0]; return Easy.tile(BookArt.stamp('myth:' + id, !have.length, t), t, () => part(t, say, L), { full: `${t}. ${have.length} / ${L.length}`, badge: have.length === L.length ? '✓' : `${have.length}/${L.length}` }); }))];
-  }
+  // 도감에서는 환상의 카드로 모은다(cards.js). 갈래 셋과 찾아오는 조건은 여기 적는다
   const late = id => /째 해부터/.test(KIND[id].hint), PART = [['모험에서 만나는 아이', '모험하다가 아주 가끔 만나요.', id => !KIND[id].way && !late(id)], ['둘째 해부터 모험에서', '둘째 해가 되면 모험하다가 가끔 만나요.', id => !KIND[id].way && late(id)], ['찾아오는 아이', '귀띔에 적힌 일을 마치면 며칠 안에 집 앞 물가로 찾아와요.', id => KIND[id].way]];
-  function part(t, say, L) {
-    const d = (S().myth || {}).met || {}, q = sheet(t, [el('p', { class: 'muted' }, say), el('div', { class: 'tiles c3 book' }, L.map(id => { const on = d[id], n = Genes.MYTH[id].name; return Easy.tile(BookArt.stamp('myth:' + id, !on, n), on ? n : KIND[id].hint, () => show(id), { full: on ? n : `아직 못 만난 환상의 베타. 귀띔: ${KIND[id].hint}`, dot: (S().myth || {}).call === id }); }))], { full: true, onclose: () => BookArt.watch(sheets.at(-1) ? sheets.at(-1).box : document.body) }); BookArt.watch(q.box);
-  }
-  function show(id) { const on = ((S().myth || {}).met || {})[id], n = Genes.MYTH[id].name, q = sheet(on ? n : '아직 못 만난 아이', [BookArt.stamp('myth:' + id, !on, n, 320, 240), on ? el('p', {}, KIND[id].text) : null, el('p', { class: on ? 'muted' : '' }, on ? `${on}일째에 처음 만났어요 · ${KIND[id].hint}` : KIND[id].way ? `귀띔 : ${KIND[id].hint}` : `귀띔 : ${KIND[id].hint}에서 아주 가끔 만나요`), on ? null : MythWay.gauge(id), on ? el('p', { class: 'muted' }, '모습이 언제나 같고, 새끼는 낳지 않아요.') : null], { onclose: () => BookArt.watch(sheets.at(-1) ? sheets.at(-1).box : document.body) }); BookArt.watch(q.box); }
-  return { KIND, IDS, add, kit: {}, now, sign, rainy, due, start, aura, shelf, show, chance, back: f => KIND[f.myth].back };
+  function show(id) { const on = ((S().myth || {}).met || {})[id], q = sheet('환상의 카드', [Cards.hold(Cards.myth(id, true)), el('p', { class: on ? 'muted center' : 'center' }, on ? `${on}일째에 처음 만났어요 · ${KIND[id].hint}` : KIND[id].way ? `귀띔 : ${KIND[id].hint}` : `귀띔 : ${KIND[id].hint}에서 아주 가끔 만나요`), on ? null : MythWay.gauge(id), on ? el('p', { class: 'muted center' }, '모습이 언제나 같고, 새끼는 낳지 않아요.') : null, on && MythGarden.on() ? btn('환상의 정원 가기', () => MythGarden.open(null, () => BookArt.watch(q.box)), 'sub wide') : null], { onclose: () => BookArt.watch(sheets.at(-1) ? sheets.at(-1).box : document.body) }); BookArt.watch(q.box); }
+  return { KIND, IDS, add, kit: {}, now, sign, rainy, due, start, aura, PART, show, chance, back: f => KIND[f.myth].back };
 })();

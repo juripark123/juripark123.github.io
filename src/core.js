@@ -470,24 +470,25 @@ const Core = (() => {
   const GOALS = [
     { name: '봄 등불', get text() { return `꼬리가 서로 다른 베타 3마리를 진열대에 전시하기 (${this.own} 마리는 우리 집에서 태어난 아이)`; }, get own() { return easy() ? '한' : '두'; }, at: () => { const L = S.stand.filter(Boolean).map(s => byId(s.id)).filter(f => f && !f.family), k = new Set(L.map(f => Genes.traits(f).tail)).size; return Math.min(k, 3 - Math.max(0, (easy() ? 1 : 2) - L.filter(f => f.parents).length)); }, n: 3 },
     { name: '여름 등불', text: '여름이 온 뒤, 야생 유전자를 물려받은 새끼를 간직하기', at: () => S.wildDay > 14 || (S.wildChild && !S.wildDay) ? 1 : 0, n: 1 },
-    { name: '가을 등불', get text() { return `가을이 온 뒤 새 형질 도장 ${this.n}개 찍기 (모두 ${this.all}개를 모아도 켜져요)`; }, all: 66, at() { return stampCount() >= this.all ? this.n : Object.entries(S.stamps).filter(([k, d]) => d > 28 && !k.startsWith('wild')).length; }, get n() { return easy() ? 3 : 5; } },
-    { name: '겨울 등불', get text() { return `겨울이 온 뒤 새 품종 카드 1장 찾기 (새 형질 도장 ${this.n}개도 괜찮아요)`; }, at() { const L = Object.values(S.cards); return L.length >= 18 || L.some(c => c.day > 42) ? this.n : Object.entries(S.stamps).filter(([k, d]) => d > 42 && !k.startsWith('wild')).length; }, get n() { return easy() ? 2 : 4; } }];
+    { name: '가을 등불', get text() { return `가을이 온 뒤 새 형질 ${this.n}개 찾기 (모두 ${this.all}개를 모아도 켜져요)`; }, all: 66, at() { return stampCount() >= this.all ? this.n : Object.entries(S.stamps).filter(([k, d]) => d > 28 && !k.startsWith('wild')).length; }, get n() { return easy() ? 3 : 5; } },
+    { name: '겨울 등불', get text() { return `겨울이 온 뒤 새 카드 1장 찾기 (새 형질 ${this.n}개도 괜찮아요)`; }, at() { const L = Object.values(S.cards); return L.length >= 18 || L.some(c => c.day > 42) ? this.n : Object.entries(S.stamps).filter(([k, d]) => d > 42 && !k.startsWith('wild')).length; }, get n() { return easy() ? 2 : 4; } }];
+  const LIFE = false;                                             // 물속 생물을 화면에 보이는가. 만난 기록(S.critters)은 꺼져 있어도 계속 적는다. true로 바꾸면 도감 탭, 소원, 모험과 결말의 표시가 함께 돌아온다
   const WISHES = [
-    { id: 'stamp', name: '형질 도장 75개 찍기', at: () => stampCount(), n: 75 },
-    { id: 'card', name: '품종 카드 15장 모으기', at: () => Object.keys(S.cards).length, n: 15 },
+    { id: 'stamp', name: '형질 75개 찾기', at: () => stampCount(), n: 75 },
+    { id: 'card', ic: 'card', name: '카드 15장 모으기', at: () => Object.keys(S.cards).length, n: 15 },
     { id: 'rare', name: '희귀 이상인 베타 3마리 진열하기', at: () => S.stand.filter(s => s && byId(s.id) && !byId(s.id).family && Genes.tier(byId(s.id)) >= 3).length, n: 3 },
     { id: 'show', ic: 'show', name: '쇼에서 금 리본 5개 받기', at: () => Object.values((S.show || {}).gold || {}).reduce((a, b) => a + b, 0), n: 5 },
     { id: 'strain', ic: 'breed', name: '내 품종 하나 완성하기', at: () => ((S.strain || {}).done || []).length, n: 1 },
     { id: 'aqua', ic: 'tank', name: '수족관에 베타 12마리 전시하기', at: () => Object.keys((S.aqua || {}).fish || {}).length, n: 12 },
     { id: 'life', ic: 'study', name: '물속 생물 모두 만나기', at: () => Object.keys(S.critters || {}).length, n: 12 },
-    { id: 'card2', after: 'card', ic: 'book', name: '품종 카드 30장 모으기', at: () => Object.keys(S.cards).length, n: 30 },
-    { id: 'stamp2', after: 'stamp', ic: 'dna', name: '형질 도장 100개 찍기', at: () => stampCount(), n: 100 },
+    { id: 'card2', after: 'card', ic: 'card', name: '카드 30장 모으기', at: () => Object.keys(S.cards).length, n: 30 },
+    { id: 'stamp2', after: 'stamp', ic: 'dna', name: '형질 100개 찾기', at: () => stampCount(), n: 100 },
     { id: 'strain3', after: 'strain', ic: 'breed', name: '내 품종 세 가지 완성하기', at: () => ((S.strain || {}).done || []).length, n: 3 },
     { id: 'marsh', from: 3, ic: 'plant', name: '옛 연못 손님 열둘 찍기', at: () => Object.keys((S.marsh || {}).pic || {}).filter(k => !/^x/.test(k)).length, n: 12 },
     { id: 'school', from: 4, ic: 'study', name: '교실에서 어항 열다섯 고치기', at: () => (S.school || {}).n || 0, n: 15 }];
   // 아직 이루지 못한 소원만 고를 수 있다. 하나를 이루면 그 자리에서 다음 소원을 고른다
-  const wishOf = () => WISHES.find(w => w.id === S.wish), wishOn = () => { const w = wishOf(); return w && !S.wishDone.includes(w.id + year()) ? w : null; };
-  const openWishes = () => WISHES.filter(w => w.at() < w.n && !(w.from > year()) && !(w.after && (x => x.at() < x.n)(WISHES.find(x => x.id === w.after))));
+  const wishOf = () => WISHES.find(w => w.id === S.wish && (LIFE || w.id !== 'life')), wishOn = () => { const w = wishOf(); return w && !S.wishDone.includes(w.id + year()) ? w : null; };
+  const openWishes = () => WISHES.filter(w => (LIFE || w.id !== 'life') && w.at() < w.n && !(w.from > year()) && !(w.after && (x => x.at() < x.n)(WISHES.find(x => x.id === w.after))));
   const opens = i => S.day > i * 14;                              // 등불은 제 계절이 와야 켜진다
   // 지금 켤 수 있는 등불(제 계절 것이 먼저, 없으면 못 켠 옛 등불). 없으면 -1
   const lampNow = () => { if (!S || S.act < 2 || S.mode !== 'story') return -1; const L = [0, 1, 2, 3].filter(i => !S.lanterns[i] && opens(i)); return L.includes(season()) ? season() : L.length ? L[0] : -1; };
@@ -508,7 +509,7 @@ const Core = (() => {
   function checkGoals() {
     const lit = [];
     if (S.act >= 2) GOALS.forEach((g, i) => { if (!S.lanterns[i] && opens(i) && g.at() >= g.n) { S.lanterns[i] = S.day; S.invites++; S.vital += 15; lit.push(i); } });
-    const w = WISHES.find(w => w.id === S.wish); let wish = null;
+    const w = wishOf(); let wish = null;
     if (w && !S.wishDone.includes(w.id + year()) && w.at() >= w.n) { S.wishDone.push(w.id + year()); S.invites++; S.coin += 200; S.vital += 10; wish = w; }
     if (lit.length || wish) save(); return { lit, wish };
   }
@@ -690,7 +691,7 @@ const Core = (() => {
   function importCode(c) { const old = S; try { const t = decodeURIComponent(escape(atob(c.trim()))); const r = load(t); if (r) { mine = false; save(); return true; } } catch (e) {} S = old; return false; }
 
   return { get turned() { return turned; }, COMMON, get S() { return S; }, set rnd(r) { R = r; }, set onSave(f) { hook = f; }, get failed() { return failed; }, get rescued() { return rescued; }, oldOne, takeOld, ripen, moveTo, files, clear, revive, get mine() { return mine; }, get file() { return file; }, get SAVE() { return SAVE(); },
-    SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, wishOn, openWishes, ALL_STAMPS, STEPS,
+    SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, LIFE, wishOn, openWishes, ALL_STAMPS, STEPS,
     GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     myths, mythOf, toGarden, folk, kindred, mateOf, withMate, bond, moveIn, split, leaves, CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, bigFit, keepBig, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
     price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };

@@ -8,7 +8,7 @@ const MythWay = (() => {
   const W = {
     leaf: { say: '어항에 물풀 여섯 포기 심기', at: () => Plants.planted(), n: 6, came: '싱싱한 물풀 냄새를 따라왔어요', land: 'forest' },
     melon: { say: '마을 축제 놀이 두 번 하기', at: () => len((S().fair || {}).done), n: 2, came: '축제 소리를 듣고 굴러왔어요', land: 'farm' },
-    ink: { say: '할머니의 일지 여섯 장 모으기', at: () => ((S().diary || {}).pages || []).length, n: 6, came: '일지의 먹 냄새를 따라왔어요', land: 'peat' },
+    ink: { say: '할머니의 카드 조각 여섯 개 모으기', at: () => ((S().diary || {}).pages || []).length, n: 6, came: '옛 카드의 먹 냄새를 따라왔어요', land: 'peat' },
     jade: { say: '어항 장식 열 가지 모으기', at: () => len(S().decor), n: 10, came: '고운 장식을 구경하러 왔어요', land: 'ruins' },
     puff: { from: 2, say: '떠난 베타의 새집 네 곳 구경하기', at: () => len(S().homeStamp), n: 4, came: '멀리 간 아이들의 소식을 싣고 왔어요', land: 'field' },
     lotus: { from: 2, say: '푹 쉬는 어항 세 개 만들기', at: () => Plants.cozies(), n: 3, came: '쉬기 좋은 어항이 있다는 말을 들었어요', land: 'lotus' },

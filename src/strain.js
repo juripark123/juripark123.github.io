@@ -34,15 +34,17 @@ const Strain = (() => {
   // 세대 한 줄: 몇 세대인지와 닮은 새끼 수
   const row = ([g, hit, of]) => el('div', { class: 'row stgen' + (hit === of ? ' all' : ''), role: 'img', 'aria-label': `${g}세대. ${of}마리 가운데 ${hit}마리가 닮았어요` }, el('b', {}, `${g}세대`), el('span', { class: 'grow stfry' }, Array.from({ length: of }, (_, i) => el('i', { class: 'pict p-fry' + (i < hit ? '' : ' no') }))), el('b', {}, `${hit}/${of}`));
   const goal = (n = 0) => el('p', { class: 'muted center' }, slack(n) ? `이제 ${['', '한', '두', '세'][slack(n)]} 마리는 달라도 완성이에요` : `${FROM}세대부터, 한 배가 모두 닮으면 완성이에요`);
-  function open() {
-    const p = sheet('내 품종', [], { full: true, ic: 'breed', onclose: () => Home.ui() });
+  // 완성한 내 품종들. 도감의 내 품종 탭에도 놓인다
+  const shelf = () => { const d = (S().strain || {}).done || []; return d.length ? el('div', { class: 'two' }, d.map(y => el('button', { type: 'button', class: 'fishcard stdone', 'aria-label': `${y.name}. ${y.gen}세대 만에 완성`, onclick: () => { Sound.tap(); show(y); } }, el('div', { class: 'tank' }, View.picture(thaw(y.g), 160, 118, { flare: .8 })), el('b', {}, y.name), el('span', { class: 'muted' }, `${y.gen}세대 · ${y.day - y.from + 1}일`)))) : null; };
+  function open(after) {
+    const p = sheet('내 품종', [], { full: true, ic: 'breed', onclose: () => after ? after() : Home.ui() });
     function draw() {
-      const x = now(), d = D().done, b = x && Core.penFree() ? pair() : null, busy = !!S().opened || Core.stage() === 3;
+      const x = now(), b = x && Core.penFree() ? pair() : null, busy = !!S().opened || Core.stage() === 3;
       p.fill(x ? el('div', { class: 'note stnow' }, el('div', { class: 'row' }, el('b', { class: 'grow stname' }, x.name), el('span', { class: 'muted' }, `${S().day - x.day + 1}일째`)), el('div', { class: 'traits' }, wants(x.need)), x.gens.length ? el('div', { class: 'stgens' }, x.gens.slice(-5).map(row)) : null, goal((x.n || x.gens.length) + 1),
         busy ? btn('새끼 만나기', () => { p.close(); Home.breedOpen(); }, 'wide') : b ? btn(`${b.gen}세대 이어 가기`, () => { p.close(); Home.breedOpen(b); }, 'wide') : el('p', { class: 'center' }, !Core.penFree() ? '치어가 자라는 중이에요' : kin().length ? '지금은 이을 짝이 없어요' : '이 줄기의 아이가 집에 없어요'),
         btn('그만두기', async () => { if (!await ask(`${x.name}, 그만둘까요?`, '베타는 그대로 있고 세대 기록만 지워져요.', '그만두기')) return; D().now = null; Core.save(); draw(); }, 'sub wide')) :
         el('div', { class: 'note stnow' }, el('p', { class: 'center' }, '마음에 드는 모습을 골라 세대를 이어 가요'), el('div', { class: 'row stpath', 'aria-hidden': 'true' }, pict('tank'), icon('right'), pict('fry'), icon('right'), pict('fry'), icon('right'), pict('star')), goal(), btn('시작할 아이 고르기', () => { World.pickFish('누구를 닮은 품종을 만들까요', able(), choose); }, 'wide')),
-        d.length ? el('div', { class: 'two' }, d.map(y => el('button', { type: 'button', class: 'fishcard stdone', 'aria-label': `${y.name}. ${y.gen}세대 만에 완성`, onclick: () => { Sound.tap(); show(y); } }, el('div', { class: 'tank' }, View.picture(thaw(y.g), 160, 118, { flare: .8 })), el('b', {}, y.name), el('span', { class: 'muted' }, `${y.gen}세대 · ${y.day - y.from + 1}일`)))) : null); BookArt.watch(p.box);
+        shelf()); BookArt.watch(p.box);
     }
     function choose(f) {
       const L = looks(f); if (L.length < 2) return toast('뚜렷한 모습이 두 가지는 있어야 해요'); const on = new Set(L.slice(0, 2).map(x => x[0])); let name = '';
@@ -62,7 +64,7 @@ const Strain = (() => {
   const result = o => { if (!o || !o.line) return null; const y = now() || D().done[0]; return el('div', { class: 'note stnow' }, el('b', {}, y ? y.name : '내 품종'), row(o.line)); };
   const mark = (k, o) => { const y = o && o.line && (now() || D().done[0]); return y && (o.like || []).includes(root(k.id)) ? el('span', { class: 'lampy stmark', role: 'img', 'aria-label': `${y.name}의 모습이에요` }, pict('star')) : null; };
   const card = f => { const g = genOf(f), y = D().done.find(y => y.m.includes(root(f.id))); return y ? el('p', { class: 'row' }, pict('star'), el('b', {}, `내 품종 ${y.name}`)) : g >= 0 ? el('p', { class: 'row' }, pict('breed'), `${now().name} · ${g ? g + '세대' : '첫 세대'}`) : null; };
-  const book = () => el('button', { type: 'button', class: 'note row galbumlike', onclick: () => { Sound.tap(); open(); } }, pict('breed'), el('b', { class: 'grow' }, now() ? now().name : '내 품종 만들기'), D().done.length ? el('span', { class: 'row' }, pict('star'), el('b', {}, D().done.length)) : null, icon('right'));
+  const book = after => el('button', { type: 'button', class: 'note row galbumlike', onclick: () => { Sound.tap(); open(after); } }, pict('breed'), el('b', { class: 'grow' }, now() ? now().name : '내 품종 만들기'), D().done.length ? el('span', { class: 'row' }, pict('star'), el('b', {}, D().done.length)) : null, icon('right'));
   const todo = () => { const x = now(); if (!x || S().opened || Core.stage() === 3 || !Core.penFree() || S().coin < Core.fee()) return null; const b = pair(); return b ? { pic: 'breed', name: `${x.name} ${b.gen}세대 이어 가기`, fn: () => Home.breedOpen(b), why: 'star' } : null; };
-  return { looks, start, born, pair, chance, genOf, open, check, line, result, mark, card, book, todo, kin };
+  return { looks, start, born, pair, chance, genOf, open, check, line, result, mark, card, book, shelf, todo, kin };
 })();

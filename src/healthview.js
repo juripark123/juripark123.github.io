@@ -67,10 +67,10 @@ const HealthView = (() => {
   // 난이도 조절. 새 게임을 고를 때는 d를 넘겨서 저장 전에 고른다
   function controls(d, change) {
     const pickRow = (list, now, fn) => el('div', { class: 'row' }, list.map(([k, n]) => el('button', { type: 'button', class: 'choice', style: 'flex:1;text-align:center;min-height:48px;justify-content:center', 'aria-pressed': String(now === k), onclick: () => { Sound.tap(); fn(k); } }, n)));
-    const line = (ic, name, row) => el('div', { class: 'opt', role: 'group', 'aria-label': name }, el('span', {}, pict(ic), name), row), what = d.lantern ? ['5개', '새 도장 4개'] : ['3개', '새 도장 2개'];
+    const line = (ic, name, row) => el('div', { class: 'opt', role: 'group', 'aria-label': name }, el('span', {}, pict(ic), name), row), what = d.lantern ? ['5개', '새 형질 4개'] : ['3개', '새 형질 2개'];
     return [line('health', '병', pickRow([[1, '켜기'], [0, '끄기']], d.ill, v => change('ill', v))), d.ill ? line('cal', '병 횟수', pickRow(Object.entries(Health.RATE).map(([k, r]) => [k, r.name]), d.rate, v => change('rate', v))) : null,
       line('lantern', '등불', pickRow([[0, '느긋하게'], [1, '보통']], d.lantern, v => change('lantern', v))), Core.fryLoss === undefined ? null : line('fry', '치어 탈락', pickRow([[1, '켜기'], [0, '끄기']], d.fry, v => change('fry', v))),
-      Easy.more(`등불: 가을은 새 형질 도장 ${what[0]}, 겨울은 새 품종 카드 1장이나 ${what[1]}예요.`, Core.fryLoss === undefined ? null : '치어 탈락: 켜면 치어용 사료만 먹일 때 끝까지 자라는 치어가 줄어요. 끄면 모두 자라요.', '언제든 다시 바꿀 수 있어요.')];
+      Easy.more(`등불: 가을은 새 형질 ${what[0]}, 겨울은 새 카드 1장이나 ${what[1]}예요.`, Core.fryLoss === undefined ? null : '치어 탈락: 켜면 치어용 사료만 먹일 때 끝까지 자라는 치어가 줄어요. 끄면 모두 자라요.', '언제든 다시 바꿀 수 있어요.')];
   }
   function difficulty() { const p = sheet('난이도 조절', []), draw = () => { const d = Health.diff(); p.fill(controls(d, (k, v) => { const n = Health.set(k, v); if (n) toast('앓던 베타가 다 나았어요'); draw(); Home.ui(); }), rows.map(r => r(d, draw))); }; draw(); }
   return { due, go, button, chip, open, news, book, shop, controls, difficulty, rows };

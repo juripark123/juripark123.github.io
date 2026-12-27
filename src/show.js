@@ -87,15 +87,21 @@ const Contest = (() => {
   // 순위표. 합이 같으면 내 베타가 앞선다
   const table = (f, marks, others) => [{ me: 1, f, marks }, ...others].map(x => ({ ...x, sum: sum(x.marks) })).sort((a, b) => a.sum - b.sum || (b.me || 0) - (a.me || 0));
   const prize = d => d.id === 'grand' ? [150, 90, 60, 40] : COIN.map(c => Math.round(c * [1, 1.5, 2][level(d.id)]));   // 큰 쇼일수록 상이 크다
+  // 쇼에서 1등 한 아이들: { 베타 id: { g: 그때 모습, w: [[날, 부문]] } }. 도감의 액자에 저절로 걸린다. 떠난 뒤에도 모습이 남는다
+  // 예전 저장은 지난 쇼 기록에서 어느 아이였는지 아는 것만 옮긴다
+  const lookOf = id => Core.byId(id) || [...Object.values((S().aqua || {}).fish || {}), ...Object.values(S().homes || {}).map(h => h && h.f), ...S().hall].find(f => f && f.id === id);
+  function won(L, id, day, div, f = lookOf(id)) { if (!f) return; const o = L[id] = L[id] || { w: [] }; o.g = Core.slim(f); if (!o.w.some(x => x[0] === day && x[1] === div)) o.w.push([day, div]); }
+  function champs() { const D = data(); if (!D.champ) { const L = {}; for (const c of D.crown || []) won(L, c.id, (c.year - 1) * YEAR + 52, 'grand'); for (const x of [...D.log].reverse()) if (!x.rank) won(L, x.id, x.day, x.div); D.champ = L; } return D.champ; }
   function finish(d, f, marks, others0, practice) {
     const list = table(f, marks, others0), rank = list.findIndex(x => x.me), out = { list, rank, coin: 0, first: false, star: rank === 0 && list[0].sum <= 3, lead: false };
     if (typeof Stress !== 'undefined') Stress.show(f, practice); if (practice) return out; const s = S(), D = data(), pay = prize(d); out.first = D.best[d.id] == null || rank < D.best[d.id];
+    if (!rank) won(champs(), f.id, s.day, d.id, f);
     D.n++; if (out.first) D.best[d.id] = rank; if (!rank) D.gold[d.id] = (D.gold[d.id] || 0) + 1; D.log.unshift({ day: s.day, div: d.id, id: f.id, name: f.name || Core.breedName(f), rank, star: out.star ? 1 : 0 }); D.log.length = Math.min(30, D.log.length);
     const P = others(s.day, others0.map(x => x.who)); list.forEach((x, i) => { P[x.me ? 'me' : x.who] = POINT[i]; }); D.pts = Object.fromEntries(Object.entries(D.pts || {}).filter(([k]) => yearOf(+k) === yearOf(s.day))); D.pts[s.day] = P;
     if (d.id === 'grand') { if (!rank) (D.crown = D.crown || []).push({ year: yearOf(s.day) + 1, id: f.id, name: f.name || Core.breedName(f) }); out.lead = league()[0].who === 'me'; if (out.lead) s.decor.crown = (s.decor.crown || 0) + 1; }
     out.coin = pay[rank]; s.coin += out.coin; s.vital += 2; s.today.show = 1; Core.save(); return out;
   }
   const ribbons = f => data().log.filter(x => x.id === f.id), crowned = f => (data().crown || []).filter(x => x.id === f.id);
-  return { TRICK, PAIR, GRAND, KIND, WHO, BENCH, bench, nth, kinds, last, yearOf, proud, ready, pep, light, pts, total, betta, league, prize, crowned, DIVS, COIN, RIBBON, LEVEL, MIRROR, ODDS, div, data, isDay, next, today, can, close, needs, hearts, trust, sick, level, swim, flare, care, sum, mirror, hold, LOOK, rivals, table, finish, ribbons };
+  return { TRICK, PAIR, GRAND, KIND, WHO, BENCH, bench, nth, kinds, last, yearOf, proud, ready, pep, light, pts, total, betta, league, prize, crowned, champs, DIVS, COIN, RIBBON, LEVEL, MIRROR, ODDS, div, data, isDay, next, today, can, close, needs, hearts, trust, sick, level, swim, flare, care, sum, mirror, hold, LOOK, rivals, table, finish, ribbons };
 })();
 if (typeof module !== 'undefined') module.exports = Contest;
