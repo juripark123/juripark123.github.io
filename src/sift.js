@@ -2,6 +2,7 @@
 // 지금 있는 베타에게서 볼 수 있는 것만 나오고, 마릿수는 다른 줄에서 고른 것까지 셈한 수다
 const Sift = (() => {
   const rank = f => f.family ? -1 : Genes.tier(f), KIND = [
+    ['교배', f => bred(f) ? 1 : 0, f => bred(f) ? '오늘 교배한 아이' : '교배 안 한 아이'],   // 오늘 교배한 아이가 있는 날에만 나온다
     ['암수', f => f.sex, f => f.sex === 'm' ? '♂ 수컷' : '♀ 암컷'],
     ['꼬리', f => Genes.traits(f).tail, f => Genes.nameOf('tail', Genes.traits(f).tail)],
     ['빛깔', f => { const t = Genes.traits(f); return t.si === 2 ? Core.colorName(f) : t.pig; }, f => { const t = Genes.traits(f); return t.si === 2 ? Core.colorName(f) : Genes.nameOf('pig', t.pig); }],
@@ -16,7 +17,7 @@ const Sift = (() => {
   function make(list, draw, { first = '처음 차례', sorts = [], sort = '', keep = {}, more = [] } = {}) {
     const pick = keep.pick ||= KIND.map(() => null), box = el('div', { class: 'sift' }), S = [...sorts, ...SORTS, ...more].filter(s => new Set(list.map(s[1])).size > 1); let open = -1, by = S.find(s => s[0] === (keep.by ?? sort)) || null; pick.forEach((v, i) => { if (v != null && !list.some(f => KIND[i][1](f) === v)) pick[i] = null; });
     const pass = (f, skip = -1) => KIND.every((k, i) => i === skip || pick[i] == null || k[1](f) === pick[i]), on = () => pick.some(x => x != null);
-    const kinds = i => { const M = new Map(); for (const f of list) { const v = KIND[i][1](f), o = M.get(v) || { v, name: KIND[i][2](f), n: 0 }; if (pass(f, i)) o.n++; M.set(v, o); } return i === 4 ? [...M.values()].sort((a, b) => b.v - a.v) : [...M.values()].sort((a, b) => b.n - a.n); };
+    const kinds = i => { const M = new Map(); for (const f of list) { const v = KIND[i][1](f), o = M.get(v) || { v, name: KIND[i][2](f), n: 0 }; if (pass(f, i)) o.n++; M.set(v, o); } return KIND[i][0] === '등급' ? [...M.values()].sort((a, b) => b.v - a.v) : [...M.values()].sort((a, b) => b.n - a.n); };
     const view = L => { L = L.filter(f => pass(f)); if (!by) return L; const v = new Map(L.map(f => [f, by[1](f)])); return L.map((f, i) => [f, i]).sort(([a, i], [b, j]) => (by[2] ? v.get(a).localeCompare(v.get(b), 'ko') : v.get(b) - v.get(a)) || i - j).map(x => x[0]); };
     const change = () => { keep.by = by ? by[0] : ''; Sound.pop(); show(); draw(); }, toggle = i => { Sound.tap(); open = open === i ? -1 : i; show(); };
     function show() {

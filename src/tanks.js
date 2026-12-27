@@ -48,7 +48,7 @@ const Tanks = (() => {
     const away = f => Aqua.all().includes(f), where = f => away(f) ? '수족관' : among(f) ? '큰 어항' : out(f) ? '빼 둠' : whereIs(Core.tankFor(f));
     const one = (f, i, tag) => el('button', { class: 'cell', type: 'button', 'aria-label': `${nameOfFish(f)}. ${where(f)}`, onclick: () => { if (out(f)) { tidying = true; from = null; return choose(f); } Sound.tap(); away(f) ? Aqua.meet(f, draw) : visit(f); } }, shy(away(f) || among(f) || out(f) ? { n: i, f, items: [] } : Core.tankFor(f), cw, ch), tag ? el('span', { class: 'spot' }, where(f)) : null, plate(f));
     // 정보 보기: 한 줄에 한 마리. 누르면 베타 정보가 열린다. 숨은 값(스트레스 같은 것)은 여기 적지 않는다
-    const state = f => ill(f) ? ['health', '아파요'] : !away(f) && !Core.ready(f) ? ['moon', '교배 쉼'] : Able.resting(f) ? ['moon', '모험 쉼'] : null;
+    const state = f => ill(f) ? ['health', '아파요'] : !away(f) && !Core.ready(f) ? ['breed', '교배함'] : Able.resting(f) ? ['moon', '모험 쉼'] : null;
     // 베타 정보를 닫으면 바뀐 이름이나 떠난 아이가 바로 보이게 다시 그린다. 보던 자리는 그대로
     function look(f) { Home.detail(f); const q = sheets[sheets.length - 1], t = setInterval(() => { if (sheets.includes(q)) return; clearInterval(t); if (!sheets.includes(p)) return; const y = p.box.scrollTop; draw(); p.box.scrollTop = y; }, 200); }
     const facts = f => { const v = Able.of(f), st = state(f); return el('button', { class: 'fact', type: 'button', onclick: () => { Sound.tap(); away(f) ? Aqua.meet(f, draw) : look(f); } }, el('div', { class: 'tank' }, View.picture(f, 96, 71)),

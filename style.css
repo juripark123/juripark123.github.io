@@ -47,6 +47,7 @@ p{margin:0}
 .files{display:grid;gap:10px}.file{display:flex;align-items:center;gap:8px;border-radius:14px;background:var(--paper2);box-shadow:inset 0 0 0 1px #0002;padding:8px 10px;min-height:76px}.file.now{box-shadow:inset 0 0 0 3px var(--teal)}.file .open{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:60px;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.file .no{flex:none;width:24px;text-align:center;color:var(--soft)}.file .art{flex:none;width:84px}.file .art .who{display:none}.file .grow{display:grid;flex:1;min-width:0}.file small{color:var(--soft);font-size:14px}.file .bin{flex:none;min-width:48px;min-height:48px;border:0;background:none;color:var(--soft);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
 .name{position:absolute;left:0;right:0;justify-content:center;top:calc(66px + env(safe-area-inset-top));display:flex;align-items:center;gap:4px;pointer-events:none!important}.name>*{pointer-events:auto}
 .name .chip{white-space:nowrap;max-width:250px;overflow:hidden;flex-direction:column;gap:0;align-items:center;padding:6px 18px;text-align:center}
+.name .chip .heads{margin-left:7px;flex:none}
 .name .chip span{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--soft)}
 .round{width:46px;height:46px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 1px 5px rgba(30,60,60,.22);flex:none}
 .px .round{border-radius:0;box-shadow:0 0 0 2px var(--ink)}
@@ -91,6 +92,7 @@ p{margin:0}
 .fishcard>b{font-size:15px}.fishcard>canvas:not(.pic){align-self:center}
 .tier{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;background:#dcd6c4;color:#4a4a41}
 .px .tier{border-radius:0}
+.bredtag{background:#f6d5d3;color:#8a2f3c;white-space:nowrap}.bredtag small{margin-left:3px;font-size:11px;font-weight:400}.many .bredtag small{display:none}
 .t1{background:#cfe2cf;color:#2d5435}.t2{background:#c9dff0;color:#234f70}.t3{background:#e3cfee;color:#5c2b78}.t4{background:#f6d77f;color:#674300}
 .genes{display:grid;grid-template-columns:auto 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);font-size:14px}
 .genes>*{background:var(--paper);padding:7px 9px}

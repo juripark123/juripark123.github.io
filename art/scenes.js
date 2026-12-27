@@ -537,7 +537,8 @@ function using(ctx, seed, o, f) { const old = [g, R, after, S, ph, se, vit, lan,
 // spots 누를 자리, lamps 코드로 매다는 등, glows 밤에 빛날 곳 [x, y, 반지름, 색], views 창밖이 보이는 유리, panes 밤에 불이 켜질 창, moon 달 자리, extra 겹쳐 그릴 것
 const FLOW = {
   home: { spots: { tank: [.295, .344, .635, .247], calendar: [0, .255, .1, .112], book: [.83, .21, .17, .195], door: [0, .4, .11, .33], desk: [0, .775, .4, .15], breed: [.41, .77, .25, .15], fry: [.68, .8, .32, .12] },
-    lamps: [[.5, .165]], glows: [[.61, .47, 170, '#7fd0d0'], [.2, .8, 90, '#ffb65c']], views: [[.252, .252, .5, .091], [.252, .343, .042, .137]], thru: [[.294, .343, .449, .137]] },
+    lamps: [[.5, .165]], glows: [[.61, .47, 170, '#7fd0d0'], [.2, .8, 90, '#ffb65c']], views: [[.252, .252, .5, .091], [.252, .343, .042, .137]], // glass: 창의 유리 칸과 그 앞의 어항. 그림의 원래 크기(780 x 1688)로 적은 자리다
+    glass: { cols: [[198, 284], [289, 378], [404, 492], [498, 582]], rows: [[426, 549], [554, 680], [684, 812]], tank: [228, 580], water: 632 } },
   adopt: { spots: { who: [.3, .33, .4, .24], counter: [0, .57, 1, .25] }, lamps: [[.5, .125]], glows: [[.07, .53, 60, '#8fe0e0'], [.93, .53, 60, '#8fe0e0']], views: [[.282, .163, .425, .17]] },
   goods: { spots: { who: [.3, .35, .4, .207], counter: [0, .557, 1, .23] }, lamps: [[.5, .115]], glows: [[.085, .42, 70, '#ffb65c'], [.925, .42, 70, '#ffb65c']], views: [[.325, .16, .35, .155]] },
   plants: { spots: { who: [.3, .44, .4, .246], counter: [0, .672, 1, .16] }, lamps: [[.5, .115]], glows: [[.06, .5, 60, '#8fe0e0'], [.94, .5, 60, '#8fe0e0']], views: [[.07, .02, .86, .29]] },
@@ -593,14 +594,14 @@ const RAMP = { 1: ['#24452f', '#5f9446', '#bcd688'], 2: ['#5c3a24', '#c98a3a', '
 const seasoned = new Map();
 function recolor(im, key, name) {
   if (!se) return im; const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
-  const f = FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], areas = f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
+  const f = FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], areas = f.views && f.glass ? [...f.views, ...behindTank(f.glass)] : f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
   const lut = k => { const [a, b, d] = RAMP[k].map(hex); return Array.from({ length: 256 }, (_, i) => { const t = i / 127.5; return [0, 1, 2].map(n => t < 1 ? a[n] + (b[n] - a[n]) * t : b[n] + (d[n] - b[n]) * (t - 1)); }); }, A = lut(se), B = se === 2 ? lut(22) : A, st = (v, a, b) => { v = (v - a) / (b - a); return v < 0 ? 0 : v > 1 ? 1 : v; };
-  try { for (const [ax, ay, aw, ah] of areas) { const X0 = Math.round(ax * w), Y0 = Math.round(ay * h), W1 = Math.round(aw * w), H1 = Math.round(ah * h), m = x.getImageData(X0, Y0, W1, H1), d = m.data;
+  try { for (const [ax, ay, aw, ah, thin = 1] of areas) { const X0 = Math.round(ax * w), Y0 = Math.round(ay * h), W1 = Math.round(aw * w), H1 = Math.round(ah * h), m = x.getImageData(X0, Y0, W1, H1), d = m.data;
     for (let y = 0, i = 0; y < H1; y++) { const v = (y + Y0) / h, path = se === 3 && all && !f.below && (name === 'village' ? v > .725 && v < .8 : v > .4);
       for (let u = 0; u < W1; u++, i += 4) { const r = d[i], G = d[i + 1], b = d[i + 2], M = max(r, G, b), n = min(r, G, b), D = M - n; if (D < 12) continue;
         const hue = 60 * (M === r ? (G - b) / D : M === G ? 2 + (b - r) / D : 4 + (r - G) / D), s = D / M; let k = st(hue, 46, 62) * (1 - st(hue, 140, 165)) * st(s, .1, .26);
         if ((f.pink || !all) && (hue < 8 || hue > 320) && n > 95) k = max(k, st(s, .08, .2)); if (path && hue > 18 && hue < 50) k = max(k, st(r * .3 + G * .59 + b * .11, 120, 175) * .75); if (k <= 0) continue;
-        const L = min(255, r * .3 + G * .59 + b * .11 + (se === 3 ? 42 : 0)) | 0, q = se === 2 ? .5 + .5 * sin((u + X0) / w * 9 + sin(v * 13) * 2) : 0, p = A[L], o = B[L]; k *= se === 1 && hue > 40 && hue < 170 ? .6 : .92;
+        const L = min(255, r * .3 + G * .59 + b * .11 + (se === 3 ? 42 : 0)) | 0, q = se === 2 ? .5 + .5 * sin((u + X0) / w * 9 + sin(v * 13) * 2) : 0, p = A[L], o = B[L]; k *= thin * (se === 1 && hue > 40 && hue < 170 ? .6 : .92);
         for (let z = 0; z < 3; z++) d[i + z] += (p[z] + (o[z] - p[z]) * q - d[i + z]) * k; } }
     x.putImageData(m, X0, Y0); } } catch (e) { return im; }   // 파일을 바로 연 경우처럼 그림을 읽을 수 없으면 색조만 바꾼다
   if (seasoned.size > 2) seasoned.delete(seasoned.keys().next().value); seasoned.set(id, c); return c;
@@ -610,12 +611,25 @@ function overlay(W, o, f) {
   if (!PX) return f(); const c = canvas(W / 1.5, HH / 1.5), x = c.getContext('2d', { willReadFrequently: true }), A = after; x.scale(c.width / W, c.height / HH);
   using(x, 7, { ...o, unit: 1 }, () => { after = A; f(); after = null; }); pixelate(c, 48, true, 1.15); g.save(); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, W, HH); g.restore();
 }
+// 창밖의 저녁과 밤 빛. 유리 칸만 물들이고 창틀은 둔다. 어항은 창 앞에 있으므로 어항 너머의 칸은 옅게, 물속은 더 옅게 비친다
+function behindTank({ cols, rows, tank: [left, rim] }) { return cols.flatMap(([l, r]) => rows.filter(([, b]) => b > rim).map(([t, b]) => { const x = max(l, left + 12), y = max(t, rim + 8); return [x / 780, y / 1688, (r - x) / 780, (b - y) / 1688, .8]; })); }
+function windowLight({ cols, rows, tank: [left, rim], water }, out, W) {
+  const kx = W / 780, ky = HH / 1688, y0 = rows[0][0], y1 = rows.at(-1)[1], night = ph === 3, soft = PX ? 1 : 4;
+  const part = (l, t, r, b, a) => { if (r <= l || b <= t) return; g.globalAlpha = a / soft; for (let i = 0; i < soft; i++) g.fillRect((l + i) * kx, (t + i) * ky, (r - l - i * 2) * kx, (b - t - i * 2) * ky); };
+  g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = lin(0, y0 * ky, 0, y1 * ky, ...out);
+  for (const [l, r] of cols) for (const [t, b] of rows) {
+    part(l, t, r, min(b, rim), 1); part(l, max(t, rim), min(r, left), b, 1);
+    const x = max(l, left + 12); part(x, max(t, rim + 8), r, min(b, water), night ? .8 : .6); part(x, max(t, water), r, b, night ? .6 : .32);
+  }
+  g.restore();
+}
 function flowArt(src, key, name, W, o) {
   const f = FLOW[name], im = recolor(src, key, name), k = max(W / im.width, HH / im.height), ox = (W - im.width * k) / 2, oy = (HH - im.height * k) / 2, put = () => f.fill ? g.drawImage(im, 0, 0, W, HH) : g.drawImage(im, ox, oy, im.width * k, im.height * k);
   put(); const tint = [null, null, '#fff3e4', '#eef2f9'][se]; if (tint) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = tint; g.fillRect(0, 0, W, HH); g.restore(); }
   // 저녁 하늘: 푸른 하늘 위쪽을 노을빛으로 덮는다
   if (ph === 2 && !INSIDE[name] && !f.fill) { const y = HH * (f.below ? .16 : .36); g.save(); g.fillStyle = lin(0, 0, 0, y, 'rgba(240,150,128,.68)', 'rgba(250,178,120,.5)', 'rgba(255,205,140,0)'); g.fillRect(0, 0, W, y); g.restore(); }
-  const out = [null, null, ['#ffc48c', '#f0a58c'], ['#56659f', '#6473a8']][ph]; if (out) for (const [x, y, w, h] of [...f.views || [], ...f.thru || []]) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = lin(0, y * HH, 0, (y + h) * HH, ...out); g.fillRect(x * W, y * HH, w * W, h * HH); g.restore(); }
+  const out = [null, null, ['#ffc48c', '#f0a58c'], ['#56659f', '#6473a8']][ph]; if (out) for (const [x, y, w, h] of f.glass ? [] : f.views || []) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = lin(0, y * HH, 0, (y + h) * HH, ...out); g.fillRect(x * W, y * HH, w * W, h * HH); g.restore(); }
+  if (out && f.glass) windowLight(f.glass, out, W);
   if (f.moon && ph === 3) { const [mx, my] = [f.moon[0] * W, f.moon[1] * HH]; glow(mx, my, 100, '#9fb0ea', .4); lit(() => { const Q = rng(77); g.save(); g.fillStyle = '#fff6d8'; for (let i = 0; i < W / 6; i++) { g.globalAlpha = .25 + Q() * .6; g.beginPath(); g.arc(Q() * W, Q() * HH * (name === 'canal' ? .05 : .2), .5 + Q(), 0, TAU); g.fill(); } g.globalAlpha = .95; g.fillStyle = '#fff3cf'; g.beginPath(); g.arc(mx, my, name === 'canal' ? 12 : 19, 0, TAU); g.fill(); g.restore(); }); }
   // 불 켜진 창: 어둡게 하기 전 그림을 그 자리에 다시 놓고 노란빛을 더한다
   if (nightish()) for (const [x, y, w, h] of f.panes || []) { lit(() => { g.save(); g.beginPath(); g.rect(x * W, y * HH, w * W, h * HH); g.clip(); g.globalAlpha = ph === 3 ? .85 : .5; put(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = ph === 3 ? .62 : .42; g.fillStyle = '#d99a3c'; g.fillRect(x * W, y * HH, w * W, h * HH); g.restore(); }); glow((x + w / 2) * W, (y + h / 2) * HH, max(w * W, h * HH) * 1.7, '#ffb65c', ph === 3 ? .4 : .22); }

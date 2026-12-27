@@ -12,6 +12,9 @@ const Fit = (() => {
     const p = matchMedia('(pointer:coarse)').matches ? plan(outerWidth || innerWidth, outerHeight || innerHeight) : null, key = p ? p.join() : ''; if (key === was) return; was = key;
     meta.content = p ? `width=${p[0]},viewport-fit=cover` : base; const s = document.documentElement; s.classList.toggle('big', !!p); p ? s.style.setProperty('--game', p[1] + 'px') : s.style.removeProperty('--game');
   }
+  // 전체 화면으로 바뀔 때 화면 높이가 주소창만큼 크게 잡혀 아래 메뉴가 잘린 적이 있다(12-27 사용자 화면). 기기 화면보다 크지 않게 막는다
+  function cap() { const a = document.getElementById('app'); if (a) a.style.maxHeight = matchMedia('(pointer:coarse)').matches && screen.width && Math.abs(outerWidth - screen.width) < 2 ? Math.ceil(innerWidth * screen.height / screen.width) + 'px' : ''; }
+  const caps = () => { cap(); setTimeout(cap, 300); setTimeout(cap, 1200); }; caps(); for (const k of ['resize', 'orientationchange']) addEventListener(k, caps); for (const k of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(k, caps);
   now(); addEventListener('resize', now); addEventListener('orientationchange', () => setTimeout(now, 200));
   return { plan, now };
 })();

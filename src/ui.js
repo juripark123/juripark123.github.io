@@ -76,8 +76,11 @@ const lampMark = full => el('span', { class: 'lampy' + (full ? ' full' : ''), ro
 const cardMark = () => el('span', { class: 'lampy cardy', role: 'img', 'aria-label': '새 품종 카드가 나올 수 있어요' }, pict('book'));
 // 몸도 지느러미도 깨끗한 한 색인 아이
 const oneMark = f => !f.family && Genes.oneColor(f) ? el('span', { class: 'tier one' }, '온몸 한 색') : null;
+// 오늘 교배해서 쉬는 아이인가(내일 다시 된다). 친구의 베타는 친구 집 날짜라 보지 않는다
+const bred = f => (f.rest || 0) > Core.S.day && Core.byId(f.id) === f;
+const bredMark = f => bred(f) ? el('span', { class: 'tier bredtag' }, '교배함', el('small', {}, '내일 또')) : null;
 function fishCard(f, { onclick, pressed, sub, stage: st, lamp } = {}) {
   return el(onclick ? 'button' : 'div', { class: 'fishcard', type: onclick ? 'button' : null, 'aria-pressed': pressed == null ? null : String(pressed), onclick: onclick ? () => { Sound.tap(); onclick(f); } : null },
-    el('div', { class: 'tank' }, View.picture(f, 160, 118, { stage: st }), lamp ? lamp === true ? lampMark() : lamp : null), el('b', {}, nameOfFish(f)), sub === nameOfFish(f) ? null : el('span', { class: 'muted' }, sub || `${f.sex === 'm' ? '수컷' : '암컷'} · ${Core.TEMPERS[f.temper] || ''}`), f.family ? el('span', { class: 'tier' }, '우리 가족') : el('div', { class: 'tiers', style: 'display:flex;flex-wrap:wrap;gap:4px' }, tier(f), oneMark(f)));
+    el('div', { class: 'tank' }, View.picture(f, 160, 118, { stage: st }), lamp ? lamp === true ? lampMark() : lamp : null), el('b', {}, nameOfFish(f)), sub === nameOfFish(f) ? null : el('span', { class: 'muted' }, sub || `${f.sex === 'm' ? '수컷' : '암컷'} · ${Core.TEMPERS[f.temper] || ''}`), el('div', { class: 'tiers', style: 'display:flex;flex-wrap:wrap;gap:4px' }, f.family ? el('span', { class: 'tier' }, '우리 가족') : tier(f), oneMark(f), bredMark(f)));
 }
 const meter = (v, n) => el('div', { class: 'meter', role: 'img', 'aria-label': `${v} / ${n}` }, el('i', { style: `width:${Math.min(100, v / n * 100)}%` }));
