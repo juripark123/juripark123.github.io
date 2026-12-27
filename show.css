@@ -47,9 +47,9 @@
 .px .seat .tank{border-radius:0}
 .showbox .meter.thin{height:5px;min-height:0}
 .film{display:flex;gap:8px;justify-content:center}
-.shot{width:84px;height:70px;background:#fffdf6;border-radius:4px;box-shadow:0 1px 4px rgba(40,30,20,.35);padding:4px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
-.shot canvas{width:100%!important;height:46px!important;object-fit:contain;background:#cfe6e4}.shot .pict{width:14px;height:14px}
-.shot.on{animation:shot .25s ease-out}@keyframes shot{from{transform:scale(1.4) rotate(5deg)}}
+.film .shot{width:84px;height:70px;background:#fffdf6;border-radius:4px;box-shadow:0 1px 4px rgba(40,30,20,.35);padding:4px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.film .shot canvas{width:100%!important;height:46px!important;object-fit:contain;background:#cfe6e4}.film .shot .pict{width:14px;height:14px}
+.film .shot.on{animation:shot .25s ease-out}@keyframes shot{from{transform:scale(1.4) rotate(5deg)}}
 .oops{animation:oops .3s}@keyframes oops{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-@media (prefers-reduced-motion:reduce){.seat{transition:none}.shot.on,.oops{animation:none}}
-@media (max-height:620px){.showbox{gap:6px;top:74.5%}.film{gap:6px}.shot{width:70px;height:48px;padding:3px}.shot canvas{height:28px!important}.shot .pict{width:11px;height:11px}.showbox .hold{min-height:40px;padding-block:4px}.lineup{height:88px}.seat .tank canvas{height:44px!important;object-fit:contain}}
+@media (prefers-reduced-motion:reduce){.seat{transition:none}.film .shot.on,.oops{animation:none}}
+@media (max-height:620px){.showbox{gap:6px;top:74.5%}.film{gap:6px}.film .shot{width:70px;height:48px;padding:3px}.film .shot canvas{height:28px!important}.film .shot .pict{width:11px;height:11px}.showbox .hold{min-height:40px;padding-block:4px}.lineup{height:88px}.seat .tank canvas{height:44px!important;object-fit:contain}}

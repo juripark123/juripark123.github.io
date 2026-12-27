@@ -35,7 +35,7 @@ const Post = (() => {
     const u = unseal(text); if (!u) return null;
     try {
       const i = new In(u.b), ver = i.get(4); if (ver !== VER) return { newer: ver > VER }; const kind = i.get(2), uid = i.get(24), fid = i.get(24), who = [i.get(5), i.get(5)], sex = i.get(1) ? 'm' : 'f', temper = TEMPER[i.get(3)], name = i.get(6), gen = i.get(8), seed = i.get(14) / 163, fin = i.get(8) / 255, tint = i.get(8) / 255, g = {}, n = i.get(6);
-      for (let q = 0; q < n; q++) { const k = Genes.KEYS[q], a = [i.get(4), i.get(4)]; if (!k) continue; if (a.some(x => !Genes.LOCI[k].a[x])) return { newer: true }; g[k] = a.map(x => Genes.LOCI[k].a[x][0]); }
+      for (let q = 0; q < n; q++) { const k = Genes.KEYS[q], a = [i.get(4), i.get(4)]; if (!k) continue; if (k === 'finp') a.forEach((x, j) => { if (x === 9) a[j] = 3; }); if (a.some(x => !Genes.LOCI[k].a[x])) return { newer: true }; /* 9는 잠깐 유전자이던 블루림. 테두리로 읽는다. 새 지느러미 무늬를 더할 때는 이 줄도 함께 고친다 */ g[k] = a.map(x => Genes.LOCI[k].a[x][0]); }
       const t0 = i.get(4), ps = i.get(27), pt = { seed: ps, ...getPattern(i) }, wild = [i.get(1), i.get(1)].map(x => x ? 'moss' : 0); let nov = null, both = 0;
       if (t0 > Genes.LOCI.tail.a.length) return { newer: true };
       if (i.get(1)) { both = i.get(1); const p = i.get(4); if (p > Genes.LOCI.pat.a.length) return { newer: true }; nov = { pat: p ? Genes.LOCI.pat.a[p - 1][0] : '', ...getPattern(i) }; for (const k of ['len', 'spread', 'fins']) nov[k] = (i.get(8) + 127.5) / 255; nov.dom = !!i.get(1); nov.word = [i.get(4), i.get(3)]; }

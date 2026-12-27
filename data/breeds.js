@@ -28,7 +28,7 @@ const BREEDS = [
   // 지느러미를 모으는 카드
   { id: 'redfan', name: '붉은 쥘부채', need: { finc: 'red', finp: 'edge', tail: 'delta' }, text: '붉은 지느러미 끝에 테두리를 곱게 둘렀어요.' },
   { id: 'yellowfly', name: '유채꽃 나비', need: { finc: 'yellow', finp: 'fly' }, text: '노란 나비가 유채꽃밭에 앉은 것 같은 지느러미예요.' },
-  { id: 'elephant', name: '아기 코끼리', need: { ear: 'd', dbl: '2' }, text: '큰 귀와 두 갈래 꼬리로 느릿느릿 헤엄쳐요.' },
+  { id: 'elephant', name: '아기 코끼리', need: { ear: 'd', dbl: '2' }, text: '코끼리 귀(엘리펀트 이어)라고도 부르는 덤보의 큰 지느러미와 두 갈래 꼬리로 느릿느릿 헤엄쳐요.' },
   // 새 형질을 모으는 카드
   { id: 'king', name: '논두렁 대장', need: { size: 2, tail: ['plakat', 'hmpk'] }, text: '커다란 몸으로 느긋하게 지나가면 물풀이 길을 비켜요.' },
   { id: 'dumpling', name: '찐만두', need: { len: 'short', tone: 'milk' }, text: '짧고 통통한 우윳빛 몸이 막 쪄 낸 만두 같아요.' },
@@ -54,7 +54,7 @@ const BREEDS = [
   { id: 'goldbar', name: '금빛 비늘', need: { met: 'm', si: 2, pig: 'yellow' }, text: '비늘 한 장 한 장이 금처럼 빛나요.' },
   { id: 'halfplakat', name: '작은 반달', need: { tail: 'hmpk' }, text: '짧은 꼬리를 반달처럼 활짝 펴요.' },
   { id: 'onecolor', name: '한 붓 그림', need: { pat: 'solid', finp: 'solid', finc: 'match', body: 'solid', si: 0, face: ['n', 'mask'] }, text: '머리부터 꼬리 끝까지 다른 색이 하나도 섞이지 않았어요. 보기보다 훨씬 귀해요.' },
-  { id: 'bluerim', name: '블루림', need: { pig: 'clear', si: [0, 1], finp: 'rim' }, text: '하얀 몸, 지느러미 끝에만 푸른 물이 들었어요.' },
+  { id: 'bluerim', name: '블루림', need: { pig: 'clear', si: [0, 1], finc: 'blue', finp: 'edge' }, text: '하얀 몸, 지느러미 끝에만 푸른 물이 들었어요. 흰 몸, 푸른 지느러미, 테두리가 모인 모습에 붙인 이름이에요.' },
   { id: 'blacklace', name: '블랙 레이스', need: { pig: 'black', si: [0, 1], finp: 'clear' }, text: '까만 지느러미의 끝이 레이스처럼 맑게 비쳐요.' },
   { id: 'nativecard', name: '논물의 조상', need: { pat: 'native', tail: ['plakat', 'hmpk', 'round'] }, text: '갈색 몸에 청록 비늘 점, 아가미의 붉은 줄. 야생 베타의 모습이에요.' },
   { id: 'grizzlecard', name: '싸락눈', need: { pat: 'grizzle' }, text: '고운 붓으로 턴 듯 밝은 빛이 온몸에 흩어졌어요.' },

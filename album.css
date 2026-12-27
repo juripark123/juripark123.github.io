@@ -1,6 +1,6 @@
 /* 옛 사진첩, 돌보기 도우미, 자리 고르기 */
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:10px}.shots.one{grid-template-columns:minmax(0,340px);justify-content:center}
-.shot{display:block;padding:7px 7px 20px;background:#fffdf6;box-shadow:0 2px 7px rgba(60,40,20,.32);transform:rotate(-1.4deg)}.shot+.shot{transform:rotate(1.6deg)}.shot canvas{display:block;width:100%}.shot.old{background:#f1e4c8}
+.shots .shot{display:block;padding:7px 7px 20px;background:#fffdf6;box-shadow:0 2px 7px rgba(60,40,20,.32);transform:rotate(-1.4deg)}.shots .shot+.shot{transform:rotate(1.6deg)}.shots .shot canvas{display:block;width:100%}.shots .shot.old{background:#f1e4c8}
 .jig{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:340px;margin:0 auto;padding:8px;background:#f1e4c8;box-shadow:0 2px 7px rgba(60,40,20,.32);touch-action:none}
 .jig button{padding:0;background:none;display:block;border-radius:0}.jig canvas{display:block;width:100%;pointer-events:none}.jig [aria-pressed=true]{outline:4px solid var(--coral);outline-offset:-3px;z-index:1}
 .jig button:not(.ok) canvas{opacity:.72;transform:scale(.9) rotate(-1.5deg)}.jig button.ok{box-shadow:0 0 0 2px var(--teal)}

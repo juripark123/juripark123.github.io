@@ -544,6 +544,12 @@ const Core = (() => {
       const mark = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) x.was ||= 5; Object.values(x).forEach(mark); }; mark(o);
       if (o.wildPop) for (const k of ['si', 'finc']) { const p = o.wildPop[k], b = Genes.RATE6[k]; if (!p) continue; const a = Genes.LOCI[k].a.map((x, i) => x[2] * (p.length === b.length ? clamp(p[i] / b[i][1], .4, 3) : 1)), s = a.reduce((x, y) => x + y, 0); o.wildPop[k] = a.map(x => x / s); }
     }
+    { const L = Genes.LOCI.finp.a, p = o.wildPop && o.wildPop.finp, more = p && p.length === L.length + 1;   // 블루림이 유전자이던 저장. 모든 베타의 유전자는 fill에서 테두리로 옮겼고, 야생의 비율과 추리도 테두리로 옮긴다
+      if (more) { p[L.findIndex(x => x[0] === 'edge')] += p.pop(); }
+      const to = L.findIndex(x => x[0] === 'edge'), redo = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.poss && x.poss.finp && x.poss.finp.some(i => i >= L.length)) x.poss.finp = [...new Set(x.poss.finp.map(i => i >= L.length ? to : i))]; Object.values(x).forEach(redo); }; if (more) redo(o);
+      if (o.stamps && o.stamps['finp:rim']) { o.stamps['finp:edge'] ||= o.stamps['finp:rim']; delete o.stamps['finp:rim']; }
+      if (o.seenGenes && o.seenGenes.finprim) { o.seenGenes.finpedge ||= o.seenGenes.finprim; delete o.seenGenes.finprim; }
+      if (o.guess && o.guess.k === 'finp' && o.guess.id === 'rim') Object.assign(o.guess, { id: 'edge', name: '테두리' }); if (o.order && o.order.k === 'finp' && o.order.id === 'rim') Object.assign(o.order, { id: 'edge', text: '테두리 지느러미' }); }
     if (!(o.law >= 5)) {                                          // 야생형, 그리즐, 블루림, 라운드테일이 생겼다. 그 전부터 있던 베타의 희귀도는 내려가지 않는다
       const mark = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) x.was ||= 6; Object.values(x).forEach(mark); }; mark(o);
     }
