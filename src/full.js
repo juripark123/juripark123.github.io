@@ -17,7 +17,7 @@ const Full = (() => {
   const back = () => can() && want && !armed && !on() ? el('button', { class: 'chip fullbtn', type: 'button', 'aria-label': '전체 화면으로 보기', onclick: () => { Sound.tap(); enter(); } }, pict('full')) : null;
   function show() { const top = d.querySelector('#ui .top:has(.coin)'); if (!top) return; const old = top.querySelector('.fullbtn'), b = back(); if (old) old.remove(); if (b) top.querySelector('.coin').before(b); }
   // 놀이나 모험 가운데에 화면 크기가 바뀌지 않게, 시작 화면과 시간 줄이 보일 때의 누름에만 들어간다
-  d.addEventListener('click', e => { if (armed && want && can() && !on() && !e.target.closest('.full-tile') && $('#veil:not(.off), #ui .intro, #ui .top .coin')) enter(); }, true);
+  d.addEventListener('click', e => { if (armed && !Fit.wide && want && can() && !on() && !e.target.closest('.full-tile') && $('#veil:not(.off), #ui .intro, #ui .top .coin')) enter(); }, true);
   // 들어갈 때 브라우저가 띄우는 안내(4초쯤)는 끌 수 없다. 물을 채우는 동안 들어가면 놀이를 가리지 않는다
   const veil = $('#veil'); if (veil && want && can() && !on()) veil.append(el('div', { class: 'tapfull' }, pict('full'), '톡 누르면 전체 화면'));
   const change = () => { const t = $('#veil .tapfull'); if (t && on()) t.style.visibility = 'hidden'; show(); };

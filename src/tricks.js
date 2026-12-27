@@ -26,7 +26,7 @@ const Tricks = (() => {
 
   // 공연에 나오는 것 하나. update가 해냈으면 1, 아주 잘했으면 2를 돌려준다. n: 지금까지 해낸 수(뒤로 갈수록 고리가 오르내린다)
   function make(id, n, k) {
-    const W = stage.W, H = stage.H, me = stage.me, m = stage.mouth(), top = 122, low = H - 74 * k, far = () => { let x, i = 0; do x = W * (.2 + Math.random() * .6); while (Math.abs(x - m[0]) < W * .3 && ++i < 20); return x; };
+    const W = stage.W, H = stage.H, me = stage.me, m = stage.mouth(), top = 122, low = H - 74 * k, far = () => { let x, i = 0; const B = Fit.wide ? Math.min(W, 620 * k) : W; do x = (W - B) / 2 + B * (.2 + Math.random() * .6); while (Math.abs(x - m[0]) < B * .3 && ++i < 20); return x; };
     if (id === 'spin') {                                          // 구슬 줄: 입 가까이에서 시작해 둥글게 돈다
       const N = 5, R = Math.min(W * .24, (low - top) * .42), cx = Math.max(R + 34 * k, Math.min(W - R - 34 * k, m[0] + (m[0] < W / 2 ? 1 : -1) * R)), cy = Math.max(top + R, Math.min(low - R, m[1])), dir = Math.random() < .5 ? 1 : -1, a0 = Math.atan2(m[1] - cy, m[0] - cx), P = Array.from({ length: N }, (_, i) => { const a = a0 + dir * (i + 1) / N * TAU * .86; return [cx + Math.cos(a) * R, cy + Math.sin(a) * R]; }); let i = 0, t = 0;
       return { id, at: () => P[Math.min(i, N - 1)], update(dt) { t += dt; const o = stage.mouth(); while (i < N && Math.hypot(P[i][0] - o[0], P[i][1] - o[1]) < 42 * k) { Sound.glow ? Sound.glow(i + 2) : Sound.pop(); stage.splash(P[i][0], P[i][1], 5, 'rgba(255,223,122,.9)'); i++; } return i < N ? 0 : t < 1.7 ? 2 : 1; }, draw: g => P.forEach((p, j) => j >= i && pearl(g, p[0], p[1], 11 * k, j === i, false)) };

@@ -65,7 +65,7 @@ const Swim = (() => {
     Sea.end(); World.leave(); World.stageFull(); $('#stage').style.visibility = ''; window.place = 'swim'; stage.items = []; stage.shade = ''; stage.zoom = zoom; stage.rest = null; stage.wander = false; stage.home = null; stage.hungry = 0; stage.foods = []; stage.other = null; stage.goal = null; stage.flaring = 0; stage.air = 0; stage.floor = 0; stage.on = {}; stage.put(f); stage.stageOf = 3; stage.world(kx, ky, paint, roof); Sound.ambient('water');
   }
   function start(T, done) {
-    const f = T.f, s = S(), sk = Core.skills(); open(f, 3.2, 1.55, Land.water(T.land), .44, 130); stage.boost = .95 + .08 * Able.get(f, 'speed'); Sound.land(T.land, 1); stage.me.x = stage.W * .3; stage.me.y = stage.H * .4; stage.cam = [stage.me.x - stage.w / 2, stage.H * .15]; const W = stage.W, H = stage.H, k = stage.w / 390, surf = H * .1; stage.air = sk.jump; stage.floor = sk.dive ? H * .9 : H * .74;
+    const f = T.f, s = S(), sk = Core.skills(); open(f, 3.2, 1.55, Land.water(T.land), .44, 130); stage.boost = .95 + .08 * Able.get(f, 'speed'); Sound.land(T.land, 1); stage.me.x = stage.W * .3; stage.me.y = stage.H * .4; stage.cam = [stage.me.x - stage.w / 2, stage.H * .15]; const W = stage.W, H = stage.H, k = (stage.u || stage.w) / 390, surf = H * .1; stage.air = sk.jump; stage.floor = sk.dive ? H * .9 : H * .74;
     let met = 0, meal = 0, ended = false, deepSaid = false, sayFor = 0, wet = true, found = 0, pops = []; const max = 1 + (Math.random() * 3 | 0), FULL = 7, ALL = 8;
     // 반짝임 여덟: 지나가면 줍는다. 깊은 곳은 잠수할 수 있을 때만 쓴다
     const hides = Array.from({ length: ALL }, (_, i) => ({ x: W * (.07 + .12 * i + Math.random() * .05), y: i % 2 ? sk.dive ? H * (.8 + Math.random() * .08) : H * (.6 + Math.random() * .11) : H * (.2 + Math.random() * .3), deep: sk.dive && i % 2 }));
@@ -105,7 +105,7 @@ const Swim = (() => {
     stage.other = { f: o, x: m.x + side * stage.w * .62, y: m.y, vx: 0, vy: 0, face: -side, near: 1, flare: 0, full: .3, ph: 3, shadow: true, a: .7, t: 0, love: 0, mode: 'come', opp: sex === opp }; Sound.good();
   }
   function other(dt, T, act, say) {
-    const o = stage.other; if (!o) { if (act.childElementCount) act.replaceChildren(); return; } const m = stage.me, k = stage.w / 390, d = Math.hypot(o.x - m.x, o.y - m.y); o.t += dt; let gx = o.x, gy = o.y, v = 260 * k;
+    const o = stage.other; if (!o) { if (act.childElementCount) act.replaceChildren(); return; } const m = stage.me, k = (stage.u || stage.w) / 390, d = Math.hypot(o.x - m.x, o.y - m.y); o.t += dt; let gx = o.x, gy = o.y, v = 260 * k;
     if (o.mode === 'come') { gx = m.x + Math.sign(o.x - m.x || 1) * 130 * k; gy = m.y; if (d < 190 * k || o.t > 1.8) { o.mode = 'near'; o.shadow = false; o.a = 1; o.t = 0; say(`${Core.isWild(o.f) ? '야생' : '집 잃은'} ${o.f.sex === 'm' ? '수컷이' : '암컷이'} 왔어요. ${!o.opp ? `${o.f.sex === 'm' ? '수컷' : '암컷'}끼리는 인사만 해요` : T.jar ? '알은 벌써 담았어요' : '곁에서 함께 헤엄쳐요'}`); } }
     else if (o.mode === 'near') { const a = o.t * .8; gx = m.x + Math.cos(a) * 125 * k; gy = m.y + Math.sin(a) * 70 * k; v = Math.max(190 * k, Math.hypot(m.vx, m.vy) * 1.15); o.flare = m.flare = .5; if (o.opp && !T.jar) { if (d < 175 * k) o.love = Math.min(1, o.love + dt * (.2 + Math.min(.26, Math.hypot(m.vx, m.vy) / 800))); if (o.love >= 1) return ask1(o, T); if (o.t > 20) o.mode = 'go'; } else if (o.t > 2.6) o.mode = 'go'; }
     else if (o.mode === 'go') { gx = o.x + (o.x > m.x ? 400 : -400); gy = o.y - 40; v = 340 * k; o.a = Math.max(0, o.a - dt * 1.1); if (o.a <= 0) { stage.other = null; m.flare = 0; return; } }
@@ -123,7 +123,7 @@ const Swim = (() => {
 const Lurk = (() => {
   let B = null; const px = () => View.style === 'px';
   function start(T, say) {
-    const m = stage.me, k = stage.w / 390, W = stage.W, side = m.x < W / 2 ? 1 : -1, y = Math.max(stage.H * .3, Math.min((stage.floor || stage.H * .8) - 70 * k, m.y)); const at = x => Math.max(50 * k, Math.min(W - 50 * k, x));
+    const m = stage.me, k = (stage.u || stage.w) / 390, W = stage.W, side = m.x < W / 2 ? 1 : -1, y = Math.max(stage.H * .3, Math.min((stage.floor || stage.H * .8) - 70 * k, m.y)); const at = x => Math.max(50 * k, Math.min(W - 50 * k, x));
     B = { T, say, k, side, t: 0, ph: 'warn', x: 0, y, a: 0, seen: 0, hid: 0, grass: [[.36 * side, 20], [-.34 * side, 60], [.05, 95]].map(([d, dy], i) => ({ x: at(m.x + d * stage.w), y: Math.min((stage.floor || stage.H * .8) - 20 * k, y + (dy - 40) * k), s: 3 + i })) }; Sound.no(); say('물풀에 숨어요!');
   }
   const cover = () => { const m = stage.me; return B.grass.find(c => Math.abs(m.x - c.x) < 46 * B.k && m.y > c.y - 70 * B.k); };

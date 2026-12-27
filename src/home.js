@@ -4,9 +4,9 @@ const Home = (() => {
   const S = () => Core.S, cur = () => S().fish[S().cur] || S().fish[0];
   const SHADE = ['rgba(255,226,170,.10)', '', 'rgba(232,120,70,.20)', 'rgba(18,28,74,.42)'];
   function enter() {                                              // 어항 화면으로
-    World.leave(); World.stageFull(); window.place = 'tank'; mode = ''; stage.glass = 1; $('#app').classList.add('tanked'); watching = false; $('#scene').replaceChildren(); $('#stage').style.visibility = '';
+    World.leave(); Wide.roomy(true); World.stageFull(); window.place = 'tank'; mode = ''; stage.glass = 1; $('#app').classList.add('tanked'); watching = false; $('#scene').replaceChildren(); $('#stage').style.visibility = '';
     stage.on = {}; stage.foods = []; stage.other = null; stage.floor = 0; stage.air = 0; stage.home = null; stage.hideMe = 0; stage.flaring = 0; stage.goal = null; stage.hungry = 0; stage.zoom = .72; stage.follow = false; stage.wander = true; stage.cam = [0, 0]; if (stage.me) { stage.me.x = Math.min(stage.w * .8, stage.me.x); stage.me.y = Math.min(stage.h * .7, stage.me.y); }
-    Girls.choose(null); { const m = Couple.of(cur()); if (m && Health.sick(m) && !Health.sick(cur())) S().cur = S().fish.indexOf(m); } show(); Sound.ambient('tank');
+    Girls.choose(null); { const m = Couple.of(cur()); if (m && Health.sick(m) && !Health.sick(cur())) S().cur = S().fish.indexOf(m); } show(); if (Fit.wide && stage.me) { stage.me.x = stage.w * .46; stage.me.y = stage.h * .46; } Sound.ambient('tank');
     if (!stage.wasIn) { stage.wasIn = 1; Decorate.warm(); }
   }
   function show() {
@@ -48,7 +48,7 @@ const Home = (() => {
   function ui() {
     const s = S(), f = cur(), box = $('#ui'); if (window.place !== 'tank') return World.ui();
     if (watching) return box.replaceChildren(camera(), el('button', { class: 'round', style: 'position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));opacity:.75', 'aria-label': '버튼 다시 보기', onclick: () => { watching = false; stage.zoom = Girls.zoom(cur()); ui(); } }, icon('x')));
-    if (mode) return;
+    if (mode) return; if (Fit.wide) tray = true;
     const ill = Health.sick(f), hungry = !s.fedClean[0];
     box.replaceChildren(top(), camera(), Girls.together(f) ? el('button', { type: 'button', class: 'round infobtn', 'aria-label': '한 마리씩 정보 보기', onclick: () => { Sound.tap(); Girls.one('누구를 볼까요', x => detail(x)); } }, pict('note'), el('span', {}, '정보')) : '',
       el('div', { class: 'name' }, s.fish.length > 1 ? el('button', { class: 'round', 'aria-label': '이전 어항', onclick: () => flip(-1) }, icon('left')) : null,
@@ -58,7 +58,7 @@ const Home = (() => {
       tray ? '' : ill ? Easy.need('health', `${nameOfFish(f)} 살펴보기`, () => HealthView.open(f)) : hungry ? Easy.need('feed', '배고파요. 먹이 주기', feed) : '',
       ...(tray ? [el('div', { class: 'tray' }, HealthView.button(), el('button', { class: s.fedClean[0] ? 'done' : '', 'aria-label': s.fedClean[0] ? '먹이 줬어요' : null, onclick: feed }, pict('feed'), '먹이', s.fedClean[0] ? tick() : null), el('button', { class: s.fedClean[1] ? 'done' : '', 'aria-label': s.fedClean[1] ? '깨끗해요' : null, onclick: () => clean() }, pict('water'), '물갈이', s.fedClean[1] ? tick() : null), el('button', { onclick: () => Girls.one('누구에게 보여 줄까요', mirror) }, pict('mirror'), '거울'), s.slot === 3 || ill ? null : el('button', { onclick: () => Girls.one('누구를 부를까요', call) }, pict('talk'), '부르기'), el('button', { onclick: () => World.decorate(f) }, pict('plant'), '꾸미기'), s.mats.almond ? Girls.some(f).filter(f => Core.dull(f) || Stress.level(f) || !Tea.deep(f)).slice(0, 1).map(f => el('button', { onclick: () => { Girls.meet(f); const tired = Core.dull(f) || Stress.level(f); Core.give('almond', -1); f.cared = s.day; const perk = Stress.leaf(f); Tea.brew(f); Core.save(); setTimeout(() => Truth.after('tea'), 3200); if (perk) Idle.next(stage, 'dart'); setTimeout(() => Easy.tell(tired ? 'shine' : 'water', perk ? '기운을 차렸어요' : tired ? '색이 또렷해졌어요' : '물이 홍차빛이 됐어요'), 2600); ui(); } }, World.pic('almond', 28, 'item'), '아몬드잎'))[0] || null : null)] : []),
       tray || ill ? '' : HealthView.chip(f) || '', bar());
-    Easy.oneDot(box); const go = tray ? null : hint(); if (go && go[0]) Easy.hand(...go);
+    Wide.side(box, f); Easy.oneDot(box); const go = tray ? null : hint(); if (go && go[0]) Easy.hand(...go);
   }
   const tick = () => { const i = icon('check'); i.classList.add('check'); return i; };
   function careTray() { tray = !tray; ui(); }
@@ -88,7 +88,7 @@ const Home = (() => {
   function shine() { const e = el('div', { class: 'gleam', 'aria-hidden': 'true' }); stage.box.append(e); setTimeout(() => e.remove(), 900); for (let i = 0; i < 16; i++) stage.splash(stage.w * Math.random(), stage.h * (.2 + Math.random() * .6), 1, 'rgba(255,250,214,.95)'); }
   // 거울: 동그란 거울을 끌면 다가와 비친 제 모습을 보고 플레어링한다. 화면 가운데로 가져오면 거울이 투명해지고 나를 보며 편다. 모습은 성격마다 다르다 (flare.js)
   function mirror() {
-    let want = 0, pose = 0, open = 0, ok = 0, mid = false, v = 0, side = 1, snap = false; mode = 'mirror'; stage.flaring = 0; stage.rest = null; Sound.good(); const f = cur(), k = stage.w / 390, R = 62 * k, low = stage.h * .66, act = Flaunt.show(f), C = () => stage.w / 2; let mx = stage.w * .8, my = stage.h * .42, tx = mx, ty = my;
+    let want = 0, pose = 0, open = 0, ok = 0, mid = false, v = 0, side = 1, snap = false; mode = 'mirror'; stage.flaring = 0; stage.rest = null; Sound.good(); const f = cur(), k = (stage.u || stage.w) / 390, R = 62 * k, low = stage.h * .66, act = Flaunt.show(f), C = () => stage.w / 2; let mx = stage.w * .8, my = stage.h * .42, tx = mx, ty = my;
     const hold = (x, y) => { tx = Math.max(R * .8, Math.min(stage.w - R * .8, x)); ty = Math.max(stage.h * .24, Math.min(low, y)); Easy.hand(null); return true; };
     // 거울 속: 같은 베타를 거울 면에서 뒤집어 놓고 동그란 거울 안쪽만 보여 준다. 가운데에서는 옅어져 사라진다
     const glass = () => { if (v > .98) { stage.other = null; return; } const m = stage.me, o = stage.mouth(), gap = Math.max(0, (mx - o[0]) * side - R * .8 - 26 * k); stage.other = { f, x: mx + side * (Math.abs(o[0] - m.x) - R * .5 + gap * .6), y: m.y + (my - o[1]) * .6, vx: 0, vy: 0, face: -side, near: m.near, flare: m.flare, cover: m.cover, full: 0, fan: m.fan, puff: m.puff, lean: m.lean, roll: -(m.roll || 0), gape: m.gape, sweep: -(m.sweep || 0), ph: m.ph, beat: m.beat, twin: m, a: 1 - v }; stage.mateC.style.clipPath = `ellipse(${R * .8}px ${R}px at ${mx}px ${my}px)`; };
@@ -244,7 +244,7 @@ const Home = (() => {
       tile(Helper.pic(44), '도우미', Helper.open, { full: '돌보기 도우미. 여과기와 연못 꼬마' }), tile('family', '친구', () => Friend.open(), { full: '친구 베타. 엽서로 베타를 주고받아요' }), (t => Invite.fresh() ? Easy.poke(t) : t)(tile('invite', '초대', () => Invite.open(), { full: `우리집 베타 초대하기. ${s.invites ? `초대장 ${s.invites}장` : '초대장이 필요해요'}`, badge: s.invites || null })),
       group('nook', '꾸미기', '꾸미기. 집, 내 캐릭터, 재료와 장식', [s.act >= 2 ? go('집 꾸미기', '벽지, 커튼, 깔개, 방석을 바꿔요', () => Nook.open()) : null, go('내 캐릭터', '머리와 옷을 바꿔요', () => Maker.open()), go('재료와 장식', '모은 것을 보고 장식을 만들어요', () => World.bag())]),
       group('note', '기록', '기록. 건강 수첩, 일지, 편지, 지난 이야기', [go('건강 수첩', '베타에게 생기는 탈과 돌보는 법', HealthView.book), Diary.fresh() ? null : diary, Mail.unread() ? null : mail, tile('lantern', '첫날', () => Opening.again(), { full: '첫날 이야기 다시 보기' }), Truth.row(tile), Album.row(tile), Ending.row(go)]),
-      go('설정과 백업', '그림 스타일, 소리, 난이도, 백업 코드', () => Book.settings()),
+      go('설정과 백업', '그림 스타일, 소리, 난이도, 백업 코드', () => Book.settings()), Fit.wide ? tile('hand', '키보드', () => Keys.help(), { full: '키보드로 하기. 어떤 글쇠로 무엇을 하는지 봐요' }) : null,
       Guest.row(go), Diary.fresh() ? diary : null, Mail.unread() ? mail : null)]);
   }
   const listOpen = () => Tanks.open();

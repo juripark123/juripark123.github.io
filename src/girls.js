@@ -153,7 +153,7 @@ const Couple = (() => {
   function beside() { const o = stage.other, m = stage.me; if (!o || !o.couple) return; const b = room(o); o.up = m.y > stage.H * .48 ? -1 : 1; o.x = clamp(m.x - m.face * 24, b.l, b.r); o.y = clamp(m.y + o.up * b.h * .85, b.t, b.b); o.vx = o.vy = 0; o.k = 'side'; o.until = stage.t + 3; }
   // 몸의 크기와 갈 수 있는 곳
   function room(o) {
-    const s = stage.scaleOf(), e = View.extent(o.f, 3), big = View.bigOf(o.f), w = (e.r - e.l) * s * big, h = (e.up + e.dn) * s * big, half = Math.min(stage.W * .46, w * .5 + 4), top = stage.glass ? Math.max(stage.H * .185, stage.ebb ? stage.ebb + 46 * stage.w / 390 : Math.min(stage.H * .4, 112 + e.up * s * .75)) : stage.H * .2;
+    const s = stage.scaleOf(), e = View.extent(o.f, 3), big = View.bigOf(o.f), w = (e.r - e.l) * s * big, h = (e.up + e.dn) * s * big, half = Math.min(stage.W * .46, w * .5 + 4), top = stage.glass ? Math.max(stage.H * .185, stage.ebb ? stage.ebb + 46 * (stage.u || stage.w) / 390 : Math.min(stage.H * .4, 112 + e.up * s * .75)) : stage.H * .2;
     return { w, h: Math.min(h, stage.H * .3), l: half, r: stage.W - half, t: top, b: Math.max(top + 10, (stage.floor || stage.H * (stage.glass ? .8 : .64)) - e.dn * s * .4) };
   }
   function choose(o) {
@@ -164,7 +164,7 @@ const Couple = (() => {
   function tick(dt) {
     const o = stage.other, m = stage.me; if (!['tank', 'room'].includes(window.place)) { stage.other = null; return; } if (of(stage.f) !== o.f) return;
     if (o.W !== stage.W || o.H !== stage.H) { if (o.W) { o.x *= stage.W / o.W; o.y *= stage.H / o.H; } o.W = stage.W; o.H = stage.H; }   // 어항에서 방으로 가면 물의 크기가 바뀐다
-    const b = room(o), t = stage.t, k = stage.w / 390, hide = Decorate.editing && window.place === 'tank'; o.a = clamp((o.a == null ? 1 : o.a) + (hide ? -dt * 5 : dt * 4), 0, 1); if (stage.calm) return;
+    const b = room(o), t = stage.t, k = (stage.u || stage.w) / 390, hide = Decorate.editing && window.place === 'tank'; o.a = clamp((o.a == null ? 1 : o.a) + (hide ? -dt * 5 : dt * 4), 0, 1); if (stage.calm) return;
     const food = stage.hungry && !o.until0 && stage.foods.length ? stage.foods.filter(f => f.kind !== 'worm' && !(m.dash && m.dash.food === f)).sort((x, y) => Math.hypot(x.x - o.x, x.y - o.y) - Math.hypot(y.x - o.x, y.y - o.y))[0] : null;
     if (t > o.until || stage.goal && !['side', 'tail'].includes(o.k)) stage.goal ? set(o, 'side') : choose(o);
     let gx, gy, face = 0, v = 78 * k, front = false; const dx = b.w * .5, lip = b.w * .4;

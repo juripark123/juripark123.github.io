@@ -68,10 +68,10 @@ const Show = (() => {
     layout(); stage.me.x = stage.w * .5; stage.me.y = stage.h * .5; Sound.ambient(G.place === 3 ? 'festival' : 'show'); Sound.good(); opening();
   }
   function layout() {
-    const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, k = Math.min(1.5, devicePixelRatio || 1), P = px(), d = P ? 1 : k, t = G.t = { x: Math.round(W * .045), y: Math.round(H * .385), w: Math.round(W * .91), h: Math.round(H * .345) }, c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), style: `width:${W}px;height:${H}px` }); G.size = W + 'x' + H;
+    const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, k = Math.min(1.5, devicePixelRatio || 1), P = px(), d = P ? 1 : k, t = G.t = Wide.showtank(W, H) || { x: Math.round(W * .045), y: Math.round(H * .385), w: Math.round(W * .91), h: Math.round(H * .345) }, c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), style: `width:${W}px;height:${H}px` }); G.size = W + 'x' + H;
     Scenes.late(c, g => { g.scale(d, d); venue(g, W, H, G ? G.place : 0, P); bunting(g, W, H, P); });
     box.replaceChildren(c);
-    G.judges = G.bench.map((id, i) => { const jh = Math.round(H * .31), jw = Math.round(jh * .594), im = judgePic(id, i), say = el('span', { class: 'gaze' }), e = el('div', { class: 'judge', style: `left:${Math.round(W * (.18 + i * .32) - jw / 2)}px;top:${Math.round(t.y - jh * .72)}px;width:${jw}px;height:${jh}px` }, im, say); box.append(e); return { e, say, id }; });
+    G.judges = G.bench.map((id, i) => { const jh = Math.round(H * .31), jw = Math.round(jh * .594), im = judgePic(id, i), say = el('span', { class: 'gaze' }), e = el('div', { class: 'judge', style: `left:${Math.round((Fit.wide ? t.x + t.w * (.17 + i * .33) : W * (.18 + i * .32)) - jw / 2)}px;top:${Math.round(t.y - jh * .72)}px;width:${jw}px;height:${jh}px` }, im, say); box.append(e); return { e, say, id }; });
     const b = el('canvas', { width: Math.round(W * d), height: Math.round((H - t.y) * d), style: `width:${W}px;height:${H - t.y}px;top:${t.y}px` }), q = b.getContext('2d'); q.scale(d, d); table(q, W, H - t.y, t, P); box.append(b);
     Object.assign($('#stage').style, { transition: '', inset: 'auto', left: t.x + 'px', top: t.y + 'px', width: t.w + 'px', height: t.h + 'px', pointerEvents: '' }); drape(G.cloth); beside(t);
   }

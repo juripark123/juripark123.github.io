@@ -11,7 +11,7 @@ const Decorate = (() => {
   const by = (T, k) => T.items.find(i => i.k === k), root = (T, i) => { let n = 0; while (i.on && by(T, i.on) && n++ < 20) i = by(T, i.on); return i; }, kids = (T, i) => T.items.filter(x => x.on && x.on === i.k).flatMap(x => [x, ...kids(T, x)]);
   const depth = y => clamp((y - BACK) / (FRONT - BACK), 0, 1), px = () => View.style === 'px';
   // 화면에서의 크기. 뒤에 있으면 작고 앞에 있으면 크다
-  const sizeOf = (T, i, st) => i.s * st.w * (i.n && !info(i.id).base ? .82 + .3 * depth(root(T, i).y) : 1);
+  const sizeOf = (T, i, st) => i.s * (st.u || st.w) * (i.n && !info(i.id).base ? .82 + .3 * depth(root(T, i).y) : 1);
   const used = id => Object.values(S().tanks).reduce((n, t) => n + t.items.filter(i => i.id === id).length, 0), left = id => (S().decor[id] || 0) - used(id);
   const sorted = T => T.items.map((i, n) => { const r = root(T, i); let up = 0, j = i; while (j !== r && up < 20) { j = by(T, j.on); up++; } return [i, (info(r.id).base ? 0 : r.y) + up * .0005 + n * 1e-6]; }).sort((a, b) => a[1] - b[1]).map(x => x[0]);
 
@@ -107,7 +107,7 @@ const Decorate = (() => {
   const LIGHT = { warm: '255,214,140', white: '236,250,255', moon: '120,170,255', rose: '255,150,170' };
   const pics = {}, pic = name => { const k = View.style + '-' + name; if (!pics[k]) { const i = pics[k] = new Image(); i.onload = () => { i.ok = 1; if (window.stage && (stage.glass || window.place === 'room')) stage.backdrop(); if (ed) ed.redraw(); }; i.src = `art/flow/${k}.webp`; } return pics[k].ok ? pics[k] : null; };
   const rooms = {}; function room(g, x, y, w, h) {                  // 유리 너머의 우리 집. 작게 줄였다 늘려 흐릿하게 만든다
-    const P = px(), s = View.style; if (!rooms[s]) { const im = pic('home'); if (!im) { const e = g.createLinearGradient(0, y, 0, y + h); e.addColorStop(0, '#d9c19a'); e.addColorStop(1, '#b8946a'); g.fillStyle = e; g.fillRect(x, y, w, h); return; }
+    const P = px(), s = View.style, far = Wide.beyond(g, x, y, w, h, pic); if (far) return; if (!rooms[s]) { const im = pic('home'); if (!im) { const e = g.createLinearGradient(0, y, 0, y + h); e.addColorStop(0, '#d9c19a'); e.addColorStop(1, '#b8946a'); g.fillStyle = e; g.fillRect(x, y, w, h); return; }
       const c = rooms[s] = document.createElement('canvas'); c.width = P ? 90 : 120; c.height = P ? 180 : 240; const q = c.getContext('2d'), a = document.createElement('canvas'); a.width = c.width * 2; a.height = c.height * 2; const b = a.getContext('2d'); b.imageSmoothingQuality = q.imageSmoothingQuality = 'high'; b.drawImage(im, 196, 130, 262, 524, 0, 0, a.width, a.height); b.fillStyle = 'rgba(255,250,236,.16)'; b.fillRect(0, 0, a.width, a.height); q.drawImage(a, 0, 0, c.width, c.height); if (!P) { b.drawImage(c, 0, 0, a.width / 2.4, a.height / 2.4); q.drawImage(a, 0, 0, a.width / 2.4, a.height / 2.4, 0, 0, c.width, c.height); } }
     const c = rooms[s], k = Math.max(w / c.width, h / c.height), sw = w / k, sh = h / k; g.save(); g.imageSmoothingEnabled = !P; g.imageSmoothingQuality = 'high'; g.drawImage(c, (c.width - sw) / 2, 0, sw, sh, x, y, w, h); g.restore();
   }
@@ -187,7 +187,7 @@ const Decorate = (() => {
   // ---------- 놓기 ----------
   // 지금 자리에서 놓으면 어디에 앉을지
   function settle(T, i, st) {
-    const d = info(i.id), z = i.s * st.w, x = clamp(i.x, .05, .95);
+    const d = info(i.id), z = i.s * (st.u || st.w), x = clamp(i.x, .05, .95);
     if (d.base === 'top') return { x, y: (st.H * .13 + z * tall(i.id)) / st.H, on: 0 };
     if (d.base === 'side') { const r = i.x > .5; return { x: r ? 1 - z * .5 / st.W : z * .5 / st.W, y: clamp(i.y, .24, .74), on: 0, flip: r ? 1 : 0 }; }
     const own = new Set([i, ...kids(T, i)]); let best = null;
@@ -238,7 +238,7 @@ const Decorate = (() => {
     ed = { f, T, sel: null, drag: null, undo: [], scenes: new Set(scenesOf(T).map(x => x.id)), likes: 0, redraw: () => { list.dataset.key = ''; draw(); } };
     const box = $('#stage'), pad = el('div', { class: 'ui deco-pad', tabindex: '0', 'aria-label': '어항. 고른 장식은 화살표로 옮길 수 있어요' }), head = el('div', { class: 'top deco-top' }), tools = el('div', { class: 'deco-tools' }), tabs = el('div', { class: 'deco-tabs', role: 'group', 'aria-label': '장식 종류' }), list = el('div', { class: 'deco-list' }), mood = el('p', { class: 'deco-mood' }), drawer = el('div', { class: 'deco-drawer' }, mood, tabs, list);
     st.box.append(pad); $('#ui').replaceChildren(head, tools, drawer); $('#app').classList.add('decorating');
-    let lift = 0; const setLift = () => { const up = ed.sel && info(ed.sel.id).base ? 0 : Math.max(0, drawer.offsetHeight - ($('#app').clientHeight - st.h)); if (up === lift) return; lift = up; box.style.transition = st.calm ? '' : 'transform .32s cubic-bezier(.3,.8,.3,1)'; box.style.transform = `translateY(${-lift}px)`; }; const view = () => st.h - lift;
+    let lift = 0; const setLift = () => { const up = Fit.wide ? 0 : ed.sel && info(ed.sel.id).base ? 0 : Math.max(0, drawer.offsetHeight - ($('#app').clientHeight - st.h)); if (up === lift) return; lift = up; box.style.transition = st.calm ? '' : 'transform .32s cubic-bezier(.3,.8,.3,1)'; box.style.transform = `translateY(${-lift}px)`; }; const view = () => st.h - lift;
     const rest = () => { st.rest = [.5, (lift + view() * .44) / st.H]; };
     const snap = () => { ed.undo.push(JSON.stringify([T.items, T.floor || '', T.water || '', T.light || ''])); if (ed.undo.length > 30) ed.undo.shift(); };
     const undo = () => { const u = ed.undo.pop(); if (!u) return; const [i, fl, w, li] = JSON.parse(u); T.light = li; T.items.splice(0, T.items.length, ...i); T.floor = fl; T.water = w; ed.sel = null; moves.clear(); st.backdrop(); changed(1); };
@@ -275,7 +275,7 @@ const Decorate = (() => {
     function move(e) {
       const D = ed.drag; if (!D) return; const [x, y] = at(e); if (!D.go) { if (Math.hypot(x - D.x0, y - D.y0) < 6) return; D.go = 1; snap(); D.i.on = 0; D.i.n = 1; D.i.k ||= next(T); draw(); }
       const i = D.i, nx = clamp((x + D.dx) / st.W, .02, .98), ny = clamp((y + D.dy) / st.H, .06, FRONT), ks = kids(T, i); for (const c of ks) { c.x += nx - i.x; c.y += ny - i.y; } i.x = nx; i.y = ny;
-      D.out = e.clientY > drawer.getBoundingClientRect().top + 26; drawer.classList.toggle('drop', !!D.out); dirty = true;
+      D.out = Fit.wide ? e.clientX > drawer.getBoundingClientRect().left + 26 : e.clientY > drawer.getBoundingClientRect().top + 26; drawer.classList.toggle('drop', !!D.out); dirty = true;
     }
     function end() {
       const D = ed && ed.drag; if (!D) return; ed.drag = null; drawer.classList.remove('drop'); if (!D.go) return draw(); if (D.out) { away(D.i); Sound.close(); return changed(); } drop(T, D.i, st); if (D.fresh) visit(D.i); changed();
@@ -293,7 +293,7 @@ const Decorate = (() => {
     function draw() {
       if (!ed) return; const i = ed.sel, go = ed.drag && ed.drag.go, n = T.items.length ? Core.stars(f) : 0, done = Object.keys(s.tankScenes || {}).length;
       head.replaceChildren(el('button', { class: 'chip', disabled: !ed.undo.length, 'aria-label': '되돌리기', onclick: () => { Sound.tap(); undo(); } }, pict('restart')), el('button', { class: 'chip', 'aria-label': '알아서 꾸미기', onclick: () => { Sound.tap(); auto(); } }, pict('shine')), el('button', { class: 'chip', 'aria-label': `풍경 ${done}/${TANK_SCENES.length}`, onclick: () => { Sound.tap(); book(); } }, pict('book'), `${done}/${TANK_SCENES.length}`), el('button', { class: 'chip deco-done', onclick: () => { Sound.tap(); finish(); } }, '다 했어요'));
-      mood.replaceChildren(el('span', { class: 'deco-stars', role: 'img', 'aria-label': `어울림 별 ${n}개` }, [1, 2, 3].map(k => el('i', { class: k <= n ? 'on' : '' }))), el('span', {}, go ? '서랍으로 내리면 넣어 둬요' : i ? el('span', { class: 'deco-use' }, useMark(info(i.id)), info(i.id).name) : advice(f, T, n)));
+      mood.replaceChildren(el('span', { class: 'deco-stars', role: 'img', 'aria-label': `어울림 별 ${n}개` }, [1, 2, 3].map(k => el('i', { class: k <= n ? 'on' : '' }))), el('span', {}, go ? Fit.wide ? '서랍으로 옮기면 넣어 둬요' : '서랍으로 내리면 넣어 둬요' : i ? el('span', { class: 'deco-use' }, useMark(info(i.id)), info(i.id).name) : advice(f, T, n)));
       tools.replaceChildren(...(i && !go ? [tool('뒤로', x => shift(x, -.034)), tool('앞으로', x => shift(x, .034)), tool('작게', x => resize(x.s / 1.15)), tool('크게', x => resize(x.s * 1.15)), info(i.id).base === 'side' ? null : tool('뒤집기', x => { x.flip = x.flip ? 0 : 1; }), tool('넣기', away)].filter(Boolean) : []));
       if (i && !go) requestAnimationFrame(() => { if (!ed || ed.sel !== i) return; setLift(); const z = sizeOf(T, i, st), W = tools.offsetWidth, y = i.y * st.H - z * tall(i.id) - lift - 58; Object.assign(tools.style, { left: clamp(i.x * st.W - W / 2, 8, st.w - W - 8) + 'px', top: clamp(y, 62, view() - 130) + 'px' }); }); else setLift();
       if (tabs.dataset.key !== cat + View.style) tabs.dataset.key = cat + View.style, tabs.replaceChildren(...CATS.map(([k, t]) => el('button', { 'aria-label': t, title: t, 'aria-pressed': String(cat === k), onclick: () => { Sound.tap(); cat = k; list.scrollLeft = 0; draw(); look(); } }, k === 'water' ? el('i', { class: 'postermark' }) : k === 'light' ? pict('lantern') : k === 'floor' ? el('i', { class: 'grit' }) : Easy.decor({ plant: 'fern', stone: 'pebble', wood: 'drift', home: 'pot', deco: 'shellbed' }[k], 34))));
@@ -308,7 +308,7 @@ const Decorate = (() => {
     // 톡 누르면 알맞은 자리에, 위로 끌면 손가락을 따라간다
     function grab(b, id) {
       let p = null, live = false; b.onpointerdown = e => { p = [e.clientX, e.clientY]; live = false; };
-      b.onpointermove = e => { if (!p) return; if (!live) { const dx = e.clientX - p[0], dy = e.clientY - p[1]; if (dy > -10 || Math.abs(dx) > Math.abs(dy) * 1.2) return; const [x, y] = at(e), z = info(id).size * st.w, i = place(id, [x, y + z * .4]); if (!i) { p = null; return; } live = true; try { b.setPointerCapture(e.pointerId); } catch (q) {} start(i, x, y, 1); Sound.plop(); } move(e); };
+      b.onpointermove = e => { if (!p) return; if (!live) { const dx = e.clientX - p[0], dy = e.clientY - p[1]; if (Fit.wide ? Math.hypot(dx, dy) < 8 : dy > -10 || Math.abs(dx) > Math.abs(dy) * 1.2) return; const [x, y] = at(e), z = info(id).size * (st.u || st.w), i = place(id, [x, y + z * .4]); if (!i) { p = null; return; } live = true; try { b.setPointerCapture(e.pointerId); } catch (q) {} start(i, x, y, 1); Sound.plop(); } move(e); };
       const up = e => { if (live) { live = false; p = null; b.skip = e.type === 'pointerup'; setTimeout(() => b.skip = false, 60); end(); } p = null; }; b.onpointerup = up; b.onpointercancel = up; b.onclick = () => { if (!b.skip) put(id); };
     }
     async function get(d) {

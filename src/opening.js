@@ -45,7 +45,7 @@ const Opening = (() => {
 
   // 물을 문지르면 빛이 번진다. 돌려주는 함수가 0~1로 얼마나 빛났는지 알려 준다
   function sparks(power) {
-    let L = [], full = 0, was = null; const k = () => stage.w / 390;
+    let L = [], full = 0, was = null; const k = () => (stage.u || stage.w) / 390;
     const add = (x, y, n = 3) => { for (let i = 0; i < n && L.length < 110; i++) { const a = Math.random() * 6.28, v = 10 + Math.random() * 46; L.push({ x: x + (Math.random() - .5) * 26 * k(), y: y + (Math.random() - .5) * 26 * k(), vx: Math.cos(a) * v, vy: Math.sin(a) * v - 12, r: 2 + Math.random() * 4, t: 1, s: .35 + Math.random() * .5 }); } };
     stage.on.tick = dt => { const g = stage.goal; if (g) { if (was) { const d = Math.hypot(g[0] - was[0], g[1] - was[1]); if (d > 5 * k()) { full = Math.min(1, full + d / (900 * k())); if (power) add(g[0], g[1], 2); else if (Math.random() < .3) stage.splash(g[0], g[1], 1, 'rgba(170,190,215,.35)'); was = [...g]; } } else was = [...g]; } else was = null; const o = stage.other; if (o && o.wander) { const t = stage.t, x = stage.W * (.62 + .22 * Math.sin(t * .42)), y = stage.H * (.68 + .1 * Math.sin(t * .7)); o.vx += ((x - o.x) * 1.4 - o.vx) * dt * 2; o.vy += ((y - o.y) * 1.4 - o.vy) * dt * 2; o.x += o.vx * dt; o.y += o.vy * dt; if (Math.abs(o.vx) > 9) o.face = Math.sign(o.vx); } };
     stage.on.draw = (g, dt) => {
@@ -140,7 +140,7 @@ const Opening = (() => {
     const me = ++run, live = () => me === run; clear(); skip(title); Sound.ambient('tank'); water(0, ['rgba(16,78,112,.34)', 'rgba(8,44,84,.56)']); const f = S().fish[0]; stage.zoom = .74; stage.put(f); stay(); stage.me.y = stage.H * .52; stage.wander = true; stage.home = [stage.W / 2, stage.H * .5];
     const sp = sparks(0); let given = 0, lit = 0; say(`${josa(f.name || Core.breedName(f), '이', '가')} 배고픈가 봐요`, 'low'); const h = hand(50, 24, 'tap'); let ring = 0; const draw = stage.on.draw, tick = stage.on.tick;
     stage.on.tick = dt => { tick(dt); if (lit) ring += dt; };
-    stage.on.under = g => { if (!lit) return; const m = stage.me, a = Math.max(0, 1 - ring / 3.2), k = stage.w / 390; g.save(); g.globalCompositeOperation = 'lighter'; halo(g, m.x, m.y, (170 + 260 * Math.min(1, ring)) * k, '90,235,220', .5 * a); g.strokeStyle = `rgba(225,255,248,${.8 * a})`; g.lineWidth = (px() ? 5 : 2.5) * k; for (let i = 0; i < 3; i++) { const r = (ring * 150 - i * 46) * k; if (r > 8) { g.beginPath(); g.arc(m.x, m.y, r, 0, 7); g.stroke(); } } g.restore(); };
+    stage.on.under = g => { if (!lit) return; const m = stage.me, a = Math.max(0, 1 - ring / 3.2), k = (stage.u || stage.w) / 390; g.save(); g.globalCompositeOperation = 'lighter'; halo(g, m.x, m.y, (170 + 260 * Math.min(1, ring)) * k, '90,235,220', .5 * a); g.strokeStyle = `rgba(225,255,248,${.8 * a})`; g.lineWidth = (px() ? 5 : 2.5) * k; for (let i = 0; i < 3; i++) { const r = (ring * 150 - i * 46) * k; if (r > 8) { g.beginPath(); g.arc(m.x, m.y, r, 0, 7); g.stroke(); } } g.restore(); };
     stage.on.tap = (x, y) => { if (lit) return true; h.remove(); given++; stage.hungry = 1; Sound.plop(); const top = Math.max(stage.H * .14, Math.min(stage.H * .5, y)); for (let i = 0; i < 3; i++) stage.drop('pellet', Math.max(40, Math.min(stage.W - 40, x + (i - 1) * 22)), top + i * 5); return true; };
     stage.on.eat = async () => { if (lit) return; lit = 1; sp.power = 1; sp.burst(stage.me.x, stage.me.y); Sound.glow(); Sound.buzz([20, 60, 40]); skipless(); say('방금, 물이\n빛난 것 같아요', 'low'); await wait(2600, live); stage.on.tap = null; next('다음', title); };
   }

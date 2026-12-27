@@ -46,7 +46,7 @@ const Tower = (() => {
       cur = { ...c, kind: rest ? 5 : 1 + i % 4, w, h: jh * (rest ? 1.12 : w < 110 * k ? .92 : 1), tint: tint(i % 3), ph: Math.random() * 6, leaf: Math.random() - .5, happy: 0, t: -9 }; ph = Math.random() < .5 ? -Math.PI / 2 : Math.PI / 2; setTimeout(() => { if (!done) c.open(); }, 260);
     }
     // 빠르기: 조금씩 오르되, 열 층마다 넓은 어항이 와서 한숨 돌린다. 열다섯 층부터는 가끔 멈칫하거나 서두른다
-    const speed = () => (1.7 + Math.min(2.6, n() * .034)) * (n() > 14 && Math.sin(n() * 5.3) > .45 ? 1.22 : 1), curX = () => W / 2 + Math.sin(ph) * (W / 2 - Math.min(cur.w * .42, 60 * k));
+    const speed = () => (1.7 + Math.min(2.6, n() * .034)) * (n() > 14 && Math.sin(n() * 5.3) > .45 ? 1.22 : 1), curX = () => W / 2 + Math.sin(ph) * ((Fit.wide ? Math.min(W, 460 * k) : W) / 2 - Math.min(cur.w * .42, 60 * k));
     const bar = () => mode === 'r' ? (run % KEEP) / KEEP : left / SPAN;
     function drop() { begun = true; if (!cur || fall || over || done) return true; if (held > stage.t) return true; fall = { ...cur, x: curX(), y: 104 * k + cur.h, vy: 260 * k, rot: 0 }; cur = null; Sound.dash(); return true; }
     function settle(dx) {
@@ -73,7 +73,7 @@ const Tower = (() => {
         if (dark && !has(skies[2])) for (const [a, b, c] of stars) { g.globalAlpha = dark * (.45 + .55 * Math.abs(Math.sin(stage.t * (.6 + c) + c * 9))); g.fillStyle = '#fff6d8'; const r = (P ? 2.4 : 1 + c * 1.6); g.fillRect(a * W, (b * H + cam * .05) % H, r, r); } g.globalAlpha = 1;
         if (up > .85 && !has(skies[3])) { const y = H * .3 + (1.25 - up) * -H * .5, r = 54 * k, art = Pics.fit(g, 'moon', W * .76, y, r * 2.1, r * 2.1); if (!art) { g.fillStyle = '#fdf0c4'; g.beginPath(); g.arc(W * .76, y, r, 0, TAU); g.fill(); } g.fillStyle = 'rgba(222,200,150,.5)'; if (!art) for (const [a, b, c] of [[-.3, -.2, .2], [.25, .3, .26], [.1, -.45, .13]]) { g.beginPath(); g.arc(W * .76 + a * r, y + b * r, c * r, 0, TAU); g.fill(); } }
         if (skies.some(has)) { const at = clamp((up - .02) / .3, 0, 3), i = Math.min(3, at | 0), put = (m, a, n) => { if (!has(m) || a <= 0) return; const z = Math.max(W / m.naturalWidth, H * 1.2 / m.naturalHeight), w = m.naturalWidth * z, h = m.naturalHeight * z, go = clamp((at - n + 1) / 2, 0, 1); g.globalAlpha = a; g.imageSmoothingEnabled = !P; g.drawImage(m, (W - w) / 2, -(h - H) * (1 - go), w, h); g.globalAlpha = 1; }; put(skies[i], 1, i); if (i < 3) put(skies[i + 1], clamp((at - i - .55) / .45, 0, 1), i + 1); }
-        if (ground0) { const lh = land.naturalHeight * W / land.naturalWidth, y = H - lh + cam * .8 + lh * .27; if (y < H) { g.imageSmoothingEnabled = !P; g.drawImage(ground0, 0, y, W, lh * .73); } }
+        if (ground0) { if (Fit.wide) { Wide.tile(g, ground0, land, W, H, cam, P); } else { const lh = land.naturalHeight * W / land.naturalWidth, y = H - lh + cam * .8 + lh * .27; if (y < H) { g.imageSmoothingEnabled = !P; g.drawImage(ground0, 0, y, W, lh * .73); } } }
         for (const c of clouds) { const y = H * .5 - c.y * k + cam * .55, x = ((c.x + stage.t * c.v) % 1.4 - .2) * W; if (y < -60 || y > H + 60) continue; g.save(); g.globalAlpha = .92 - dark * .5; const art = Pics.fit(g, 'cloud', x, y, 104 * c.z * k, 65 * c.z * k); g.restore(); if (art) continue; g.fillStyle = `rgba(255,253,246,${.72 - dark * .5})`; for (const [a, b, r] of [[-30, 4, 16], [-10, -6, 23], [16, -2, 19], [36, 6, 13]]) { g.beginPath(); g.arc(x + a * c.z * k, y + b * c.z * k, r * c.z * k, 0, TAU); g.fill(); } }
       },
       draw: (g, dt) => {

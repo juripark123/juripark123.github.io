@@ -145,7 +145,7 @@ const Myth = (() => {
   // ---------- 어항에 어리는 빛 ----------
   function aura(f) {
     if (!f || !KIND[f.myth]) return null; const P = Array.from({ length: 12 }, () => ({ a: R() * TAU, r: .4 + R() * .6, z: R() * 9, y: R() }));
-    return (g, dt) => { const m = stage.me, w = stage.w * .36, h = stage.w * .25, px = View.style === 'px', k = stage.w / 390, t = stage.t; g.save(); g.fillStyle = g.strokeStyle = '#ffffff';
+    return (g, dt) => { const m = stage.me, w = stage.w * .36, h = stage.w * .25, px = View.style === 'px', k = (stage.u || stage.w) / 390, t = stage.t; g.save(); g.fillStyle = g.strokeStyle = '#ffffff';
       const K = KIND[f.myth]; if (K.mote) { for (const p of P) { p.y += dt * .13 * K.fall; if (p.y > 1 || p.y < 0) { p.y = p.y < 0 ? 1 : 0; p.a = R() * TAU; } K.mote(g, m.x + Math.cos(p.a) * w * p.r * 1.2 + Math.sin(t * 1.2 + p.z) * 6, m.y + (p.y * 2 - 1) * h, (1.7 + p.z * .2) * k, .85 * Math.sin(p.y * Math.PI), px, p.z, t); } g.restore(); return; }
       for (const p of P) { if (f.myth === 'ice') { p.y += dt * .12; if (p.y > 1) { p.y = 0; p.a = R() * TAU; } g.globalAlpha = .85 * Math.sin(p.y * Math.PI); flake(g, m.x + Math.cos(p.a) * w * p.r * 1.2 + Math.sin(t + p.z) * 5, m.y + (p.y * 2 - .9) * h, (2.6 + p.z * .22) * k, p.z + t * .4, px); }
         else if (f.myth === 'drop') { p.y -= dt * .16; if (p.y < 0) { p.y = 1; p.a = R() * TAU; } drip(g, m.x + Math.cos(p.a) * w * p.r * 1.2 + Math.sin(t * 1.6 + p.z) * 5, m.y + (p.y * 2 - 1) * h, (1.8 + p.z * .28) * k, .8 * Math.sin(p.y * Math.PI), px); }

@@ -56,7 +56,7 @@ const Across = (() => {
 
   // 마을 지도의 표지. 다른 이름표와 겹치지 않는 아래쪽 빈 풀밭에 선다
   function sign(lay, scene, signs) {
-    if (!on()) return; const tall = scene.art === 'village-map', x = (tall ? Plants.on() ? .4 : .24 : .5) * scene.W, tray = $('#ui .tray'), y = Math.min(scene.map.y + (tall ? Plants.on() ? .862 : .845 : .885) * scene.map.h, tray ? tray.offsetTop - 28 : 1e4), dot = !has('bridge') ? can(PLAN[0]) : !!todo() || PLAN.some(p => !has(p.id) && can(p)), b = el('button', { class: 'spot', 'aria-label': '물 건너 동네', style: `left:${x - 44}px;top:${y - 22}px;width:88px;height:44px;align-items:center`, onclick: () => { Sound.tap(); open(); } }, el('span', {}, '물 건너', dot ? el('i', { class: 'dot' }) : null)); lay.append(b); signs.push([x - 44, x + 44, y - 22, y + 22]);
+    if (!on()) return; const tall = scene.art === 'village-map', A = scene.map.across, x = (A ? A[0] : tall ? Plants.on() ? .4 : .24 : .5) * scene.W, tray = $('#ui .tray'), y = Math.min(scene.map.y + (A ? A[1] : tall ? Plants.on() ? .862 : .845 : .885) * scene.map.h, tray ? tray.offsetTop - 28 : 1e4), dot = !has('bridge') ? can(PLAN[0]) : !!todo() || PLAN.some(p => !has(p.id) && can(p)), b = el('button', { class: 'spot', 'aria-label': '물 건너 동네', style: `left:${x - 44}px;top:${y - 22}px;width:88px;height:44px;align-items:center`, onclick: () => { Sound.tap(); open(); } }, el('span', {}, '물 건너', dot ? el('i', { class: 'dot' }) : null)); lay.append(b); signs.push([x - 44, x + 44, y - 22, y + 22]);
   }
   // "오늘" 줄에 한 가지만
   function todo() { if (!has('bridge')) return null; return Gather.todo() || Lily.todo() || (has('gazebo') && Pal.waiting() ? { pic: 'gift', name: '정자에 소포가 왔어요', fn: gazebo, why: 'tea' } : null) || Aqua.todo(); }

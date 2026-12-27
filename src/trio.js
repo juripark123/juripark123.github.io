@@ -17,7 +17,7 @@ const Trio = (() => {
   }
 
   // 다람쥐나 오리가 그려진 돌이라 물속이 아니라 땅 위에 쌓는다. 판마다 숲길, 논길, 연못이 돌아간다
-  const yard = n => (g, W, H) => { const id = ['forest', 'field1', 'lotus'][n % 3], h = Math.max(H, W * 844 / 390), w = h * 390 / 844; g.save(); g.translate((W - w) / 2, (H - h) * .8); Scenes.paint(g, id, w, h, World.look()); g.restore(); g.fillStyle = 'rgba(24,44,38,.3)'; g.fillRect(0, 0, W, H); };
+  const yard = n => (g, W, H) => { const id = ['forest', 'field1', 'lotus'][n % 3], h = Math.max(H, W * 844 / 390), w = h * 390 / 844; if (Fit.wide) return Wide.yard(g, id, W, H); g.save(); g.translate((W - w) / 2, (H - h) * .8); Scenes.paint(g, id, w, h, World.look()); g.restore(); g.fillStyle = 'rgba(24,44,38,.3)'; g.fillRect(0, 0, W, H); };
   function play() {
     const me = Home.cur(), r0 = Play.record('trio') || {}; Home.arena(me, .3); stage.hideMe = 1; Sound.ambient('play'); stage.world(stage.kx, stage.ky, yard(Play.round('trio'))); const today0 = Core.S.today['n-trio'] || 0; const mode = Play.mode(), was0 = Play.best('trio', mode), salt = 1 + Math.random() * 900 | 0; let left = SPAN, begun = false, pts = 0, boards = 0, lv = mode === 'r' || !r0.lv ? r0.lv || 1 : 2, cleared = 0, L, tray, hist, over = false, win = 0, lose = 0, tools, calls = 0, chain = 0, last = -9, s, X, Y, hint = 0, picks = 0, map; const W = stage.W, H = stage.H, k = Math.min(W / 390, H / 600);
     const cell = Math.min((W - 20 * k) / CAP, 50 * k), trayY = H - 40 * k - cell / 2, bandY = 92 * k, clean = () => { stage.on = {}; stage.hideMe = 0; };

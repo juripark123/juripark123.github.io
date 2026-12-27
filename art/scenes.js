@@ -572,6 +572,9 @@ const ICED2 = { farm: ['farm', 0], reed: ['farm', 1], maple: ['farm', 2], field1
 // 한 파일에 나란히 있는 풍경 [파일, 칸]. 게임 링크의 파일 수를 아끼려고 두 장에 셋씩 담았다
 const SIDE = { farm: ['farm', 0], reed: ['farm', 1], maple: ['farm', 2], peat: ['peat', 0], spring: ['peat', 1], warm: ['peat', 2] };
 const sideTile = (i, name) => { const c = document.createElement('canvas'); c.width = 780; c.height = 1688; c.getContext('2d').drawImage(i, SIDE[name][1] * 780, 0, 780, 1688, 0, 0, 780, 1688); return c; };
+// PC의 넓은 그림은 세로로 쌓아 담았다 [파일, 칸]. 한 칸 1376 x 768
+const WTILE = Object.fromEntries(Object.entries({ shops: ['goods', 'plants', 'adopt', 'lab'], fields: ['field1', 'field2', 'field3', 'field4', 'field5'], a: ['wash', 'lotus', 'mill', 'farm'], b: ['forest', 'ruins', 'nipa', 'falls'], c: ['reed', 'maple', 'lake', 'peat'], d: ['marsh', 'spring', 'warm'], ice: ICED.map(n => n + '-ice'), ice2: Object.keys(ICED2).map(n => n + '-ice') }).flatMap(([f, L]) => L.map((n, i) => [n, [f, i]])));
+const wideCut = name => name.startsWith('wide-') && WTILE[name.slice(5)], wideTile = (i, t) => { const c = document.createElement('canvas'); c.width = 1376; c.height = 768; c.getContext('2d').drawImage(i, 0, t[1] * 768, 1376, 768, 0, 0, 1376, 768); return c; };
 const iceTile = (i, name) => { const c = document.createElement('canvas'); c.width = 780; c.height = 1688; c.getContext('2d').drawImage(i, (ICED2[name.slice(0, -4)] ? ICED2[name.slice(0, -4)][1] : ICED.indexOf(name.slice(0, -4))) * 780, 0, 780, 1688, 0, 0, 780, 1688); return c; };
 // 그림이 오는 중이면 코드 그림을 대신 보이지 않고 비워 두었다가, 도착하면 부드럽게 나타낸다. 끝내 못 받은 그림(BAD)만 코드 그림이 나온다
 const BAD = {}, LATE = new Set();
@@ -590,14 +593,14 @@ const FIXED = { 'px-village': 'px-village-day' };   // 노란 낮 하늘을 푸�
 let CODE;
 function fit(name, art) { CODE ||= JSON.parse(JSON.stringify([SPOTS, GROUND])); Object.assign(SPOTS[name], CODE[0][name], art && FLOW[name].spots); if (GROUND[name]) GROUND[name] = art && FLOW[name].ground || CODE[1][name]; }
 // 그림 한 장 읽기. 이미 읽는 중이면 그것을 기다리고, 실패했으면 다음에 다시 시도한다
-const fetchArt = (style, name) => { const key = style + '-' + name; return WAIT[key] ||= new Promise(ok => { const i = new Image(); const ice = name.endsWith('-ice'); i.onload = () => { IMG[key] = ice ? iceTile(i, name) : SIDE[name] ? sideTile(i, name) : i; delete BAD[key]; ok(true); arrive(); if (api.onart) api.onart(name, style); }; i.onerror = () => { delete WAIT[key]; const again = BAD[key]; BAD[key] = 1; ok(false); arrive(); if (!again && api.onart) api.onart(name, style); }; i.src = `${BASE}flow/${ice ? style + '-' + (ICED2[name.slice(0, -4)] || ['lands'])[0] + '-ice' : SIDE[name] ? style + '-' + SIDE[name][0] : FIXED[key] || key}.webp`; }); };
+const fetchArt = (style, name) => { const key = style + '-' + name; return WAIT[key] ||= new Promise(ok => { const i = new Image(); const ice = name.endsWith('-ice'), cut = wideCut(name); i.onload = () => { IMG[key] = cut ? wideTile(i, cut) : ice ? iceTile(i, name) : SIDE[name] ? sideTile(i, name) : i; delete BAD[key]; ok(true); arrive(); if (api.onart) api.onart(name, style); }; i.onerror = () => { delete WAIT[key]; const again = BAD[key]; BAD[key] = 1; ok(false); arrive(); if (!again && api.onart) api.onart(name, style); }; i.src = `${BASE}flow/${cut ? style + '-wide-' + cut[0] : ice ? style + '-' + (ICED2[name.slice(0, -4)] || ['lands'])[0] + '-ice' : SIDE[name] ? style + '-' + SIDE[name][0] : FIXED[key] || key}.webp`; }); };
 // load(스타일, 지금 장면)은 그 한 장이 준비되면 끝나고, 나머지는 집과 마을부터 뒤에서 읽는다. 장면을 안 적으면 집이다. 값 없이 부르면 모두 기다린다
 let turn = 0;
 async function load(style, now = 'home') {
   const mine = ++turn;
   const names = Object.keys(FLOW).sort((a, b) => (b === 'home') - (a === 'home') || b.startsWith('village') - a.startsWith('village'));
   if (!style) { await Promise.all(names.flatMap(n => [fetchArt('wc', n), fetchArt('px', n)])); for (const n of names) fit(n, IMG['wc-' + n] && IMG['px-' + n]); return; }
-  if (!FLOW[now]) now = 'home'; await fetchArt(style, now); fit(now, IMG[style + '-' + now]);
+  if (!FLOW[now]) now = 'home'; await Promise.all([fetchArt(style, now), Fit.wide && FLOW['wide-' + now] && fetchArt(style, 'wide-' + now)]); fit(now, IMG[style + '-' + now]);
   (async () => { for (const n of names) { if (turn !== mine) return; if (!FLOW[n].when || FLOW[n].when()) await fetchArt(style, n); } })();   // 그사이 스타일이 바뀌면 그만 읽는다
 }
 
@@ -658,6 +661,9 @@ function flowArt(src, key, name, W, o) {
   if (f.extra) overlay(W, o, f.extra);
 }
 const all1 = name => !INSIDE[name];
+// PC의 넓은 그림(wide.js). vw는 높이를 844로 볼 때의 너비라서 등불 빛이 옆으로 퍼지지 않는다. 달과 등불은 가운데 세로 그림의 자리를 옮겨 적는다
+for (const [n, o] of Object.entries({ home: {}, goods: {}, plants: {}, adopt: {}, lab: {}, village: { fill: 1 }, ...Object.fromEntries(Object.keys(WTILE).filter(k => FLOW[k] && !INSIDE[k]).map(k => [k, 0])) })) { const k = 'wide-' + n, a = FLOW[n], X = x => (511 + 354 * x) / 1376, t = o || Object.fromEntries(['always', 'own', 'pink'].filter(q => a[q]).map(q => [q, a[q]])); if (!o) { if (a.moon) t.moon = [X(a.moon[0]), a.moon[1]]; if (a.glows) t.glows = a.glows.map(([x, ...r]) => [X(x), ...r]); if (a.bloom) t.bloom = [[0, .05, .55, .6]]; } FLOW[k] = { spots: {}, vw: HH * 1376 / 768, when: () => Fit.wide && (!a.when || n === 'village' || a.when()), ...t }; if (INSIDE[n]) INSIDE[k] = 1; DRAW[k] = () => {}; }
+FLOW['wide-village'].glows = [[.145, .24, 34], [.46, .22, 46], [.822, .3, 32], [.235, .54, 40], [.5, .58, 46], [.755, .56, 34], [.34, .81, 40, '#8fe0e0'], [.675, .87, 30]];
 // 마을 그림에 활기, 계절 등불, 눈을 더한다. 좌표는 그림을 1000 x 844로 본 것
 function villageExtra() {
   const X = v => v / 1000 * VW, base = 652;
@@ -673,7 +679,7 @@ function villageExtra() {
 function paint(ctx, name, w, h, o = {}) {
   const same = name.slice(0, -1); if (name.endsWith('2') && FLOW[same]) { ctx.save(); ctx.translate(w, 0); ctx.scale(-1, 1); paint(ctx, same, w, h, o); return ctx.restore(); }
   if (FLOW[name]?.always) o = { ...o, phase: 1 };
-  const px = o.style === 'px', W = name === 'village' ? VW : HW, st = px ? 'px' : 'wc', art = o.season === 3 && iced(name) && !BAD[`${st}-${name}-ice`] ? name + '-ice' : name, key = st + '-' + art, im = IMG[key]; if (!im && !BAD[key]) { fetchArt(st, art); api.miss++; fit(name, true); ctx.save(); ctx.fillStyle = INSIDE[name] ? '#e9dcc4' : px ? '#cfe0cf' : '#e9ecd9'; ctx.fillRect(0, 0, w, h); ctx.restore(); return; } fit(name, im);
+  const px = o.style === 'px', W = FLOW[name]?.vw || (name === 'village' ? VW : HW), st = px ? 'px' : 'wc', art = o.season === 3 && iced(name.replace('wide-', '')) && !BAD[`${st}-${name}-ice`] ? name + '-ice' : name, key = st + '-' + art, im = IMG[key]; if (!im && !BAD[key]) { fetchArt(st, art); api.miss++; fit(name, true); ctx.save(); ctx.fillStyle = INSIDE[name] ? '#e9dcc4' : px ? '#cfe0cf' : '#e9ecd9'; ctx.fillRect(0, 0, w, h); ctx.restore(); return; } fit(name, im);
   const all = c => using(c, hash(name), o, () => { after = [];
     if (im) flowArt(im, key, name, W, o); else DRAW[name]();
     grade(W, HH, INSIDE[name]); if (!px && !im) paper(W, HH); });
@@ -703,6 +709,7 @@ const SPOTS = {
   plants: { who: [.3, .33, .4, .26], counter: [.02, .585, .96, .255] }, adopt: { who: [.36, .33, .28, .26], counter: [.02, .585, .96, .255] }, goods: { who: [.34, .33, .32, .26], counter: [.02, .585, .96, .255] }, lab: { who: [.36, .37, .28, .22], counter: [.02, .585, .96, .255] },
   field1: { who: [.31, .6, .3, .26], left: [.1, .42, .25, .15], right: [.6, .42, .25, .15] }, field2: { who: [.3, .72, .3, .2], left: [.02, .58, .28, .16], right: [.62, .58, .34, .16] }, field3: { who: [.3, .8, .3, .16], left: [.12, .74, .22, .12], right: [.42, .56, .4, .2] }, field4: { who: [.36, .74, .3, .2], left: [.05, .58, .25, .14], right: [.62, .48, .32, .16] }, field5: { who: [.27, .66, .3, .24], left: [.05, .44, .34, .2], right: [.68, .44, .3, .18] },
   canal: { mural: [.17, .34, .66, .34], water: [.14, .22, .72, .68] }, forest: {}, marsh: {}, lake: {}, lotus: {}, nipa: {}, falls: {}, ruins: {}, wash: {}, mill: {}, farm: {}, peat: {}, reed: {}, maple: {}, spring: {}, warm: {}, 'village-map': {}, 'village-square': {} };
+for (const k in FLOW) SPOTS[k] ||= {};
 
 // 사람 발밑이 놓일 높이. 그림이 바뀌면 함께 바뀐다
 const GROUND = { village: .764 };

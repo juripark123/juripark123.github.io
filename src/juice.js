@@ -1,7 +1,7 @@
 // 손맛. 놀이마다 함께 쓰는 반짝임, 퍼지는 고리, 튀어나오는 글자, 화면 떨림, 아주 짧은 멈춤, 끝나는 순간
 // 좌표는 stage의 세상 좌표. 움직임을 줄이도록 해 둔 폰에서는 떨림과 멈춤이 없고, 느린 폰에서는 알갱이를 덜 뿌린다
 const Juice = (() => {
-  const TAU = Math.PI * 2, px = () => View.style === 'px', k = () => stage.w / 390, GOLD = ['#ffe48a', '#ffd23e', '#fff6cf'], FEST = ['#ffd23e', '#ff9d7a', '#8fe0d4', '#c9b1f2', '#fff6cf'], MOST = 150;
+  const TAU = Math.PI * 2, px = () => View.style === 'px', k = () => (stage.u || stage.w) / 390, GOLD = ['#ffe48a', '#ffd23e', '#fff6cf'], FEST = ['#ffd23e', '#ff9d7a', '#8fe0d4', '#c9b1f2', '#fff6cf'], MOST = 150;
   let bits = [], rings = [], words = [], quake = 0, still = 0, moved = false, font = '', fontOf = '';
   const clear = () => { bits = []; rings = []; words = []; quake = still = 0; calmDown(); }, calmDown = () => { if (moved) { stage.box.style.transform = ''; moved = false; } };
   // 별과 꽃가루. kind: star 네모별, dot 물방울 점, leaf 팔랑이는 꽃잎

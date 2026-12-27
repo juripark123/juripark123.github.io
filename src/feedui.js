@@ -6,7 +6,7 @@ const FeedUI = (() => {
   // ---------- 물속 ----------
   // 이 먹이는 여기서 움직인다. true면 stage의 원래 움직임을 건너뛴다
   function move(st, f, dt) {
-    if (!mine[f.kind]) return false; const k = st.w / 390, t = st.t, a = t - f.t, lo = st.floor || st.H * .9, hi = st.H * (st.ky > 1 ? .1 : .17);
+    if (!mine[f.kind]) return false; const k = (st.u || st.w) / 390, t = st.t, a = t - f.t, lo = st.floor || st.H * .9, hi = st.H * (st.ky > 1 ? .1 : .17);
     if (f.kind === 'naup') { f.vx += Math.sin(t * 3.1 + f.ph * 7) * 60 * k * dt; f.vy += ((Math.sin(t * 7 + f.ph * 5) > .2 ? -16 : 20) * k - f.vy) * dt * 4; f.vx *= Math.exp(-1.6 * dt); }
     if (f.kind === 'worm') { f.vx = 0; f.vy = f.y < lo - 3 ? 170 * k : 0; if (f.hp == null) f.hp = 3; }
     if (f.kind === 'blood') { f.vx = Math.sin(t * 1.7 + f.ph) * 16 * k; f.vy = 24 * k; }
@@ -17,7 +17,7 @@ const FeedUI = (() => {
   }
   // 한 번에 사라지지 않는 먹이. true면 아직 남았다
   function nibble(st, f) {
-    const k = st.w / 390;
+    const k = (st.u || st.w) / 390;
     if (f.kind === 'naup') { for (const x of st.foods) if (x !== f && x.kind === 'naup' && !x.gone && Math.hypot(x.x - f.x, x.y - f.y) < 26 * k) { x.gone = 1; st.on.eat && st.on.eat(x, 0); } return false; }
     if (f.kind !== 'worm') return false;
     slurp = { t0: st.t, ph: f.ph }; if (f.hp == null) f.hp = 3; if (--f.hp <= 0) return false;
@@ -43,7 +43,7 @@ const FeedUI = (() => {
   }
   // 후루룩: 입가에 남은 실지렁이가 짧아진다
   function trail(st, g) {
-    if (!slurp) return; const p = (st.t - slurp.t0) / .75; if (p >= 1 || p < 0) { slurp = null; return; } const k = st.w / 390, o = st.mouth(), px = View.style === 'px', L = 20 * (1 - p) * k;
+    if (!slurp) return; const p = (st.t - slurp.t0) / .75; if (p >= 1 || p < 0) { slurp = null; return; } const k = (st.u || st.w) / 390, o = st.mouth(), px = View.style === 'px', L = 20 * (1 - p) * k;
     g.save(); g.translate(o[0], o[1]); g.lineCap = 'round'; for (let i = 0; i < 2; i++) twice(g, px ? '#3b2418' : 'rgba(90,45,35,.7)', 3.4 * k, '#c8564c', 2 * k, () => curve(g, 5, q => (i ? 1 : -1) * q * 4 * k + Math.sin(st.t * 15 + q * 4 + i) * 3 * q * k, q => q * L)); g.restore();
   }
 
@@ -83,7 +83,7 @@ const FeedUI = (() => {
       return true;
     }
     const shake = (x, y) => { if (stage.t - shook > .16) { shook = stage.t; drop(x, y); } };
-    stage.on = { tap: drop, down: (x, y) => { shook = stage.t; return drop(x, y); }, drag: shake, tick: dt => { if (!over && !stage.foods.length && full < Feed.FULL && stage.t - shook > 2.2) { shook = stage.t; if (!document.querySelector('#ui .hand')) Easy.hand([.5, .13], 'tap'); } if (!over && stage.hungry) Play.pull(dt, 54 * stage.w / 390, 260 * stage.w / 390); }, draw: g => trail(stage, g), eat: x => {
+    stage.on = { tap: drop, down: (x, y) => { shook = stage.t; return drop(x, y); }, drag: shake, tick: dt => { if (!over && !stage.foods.length && full < Feed.FULL && stage.t - shook > 2.2) { shook = stage.t; if (!document.querySelector('#ui .hand')) Easy.hand([.5, .13], 'tap'); } if (!over && stage.hungry) Play.pull(dt, 54 * (stage.u || stage.w) / 390, 260 * (stage.u || stage.w) / 390); }, draw: g => trail(stage, g), eat: x => {
       if (over) return; const d = byKind(x.kind); eaten[d.id] = (eaten[d.id] || 0) + d.fill; full = M.full = full + d.fill;
       if (d.id === Feed.favorite(f) && !saidFav) { saidFav = true; stage.flaring = 1; setTimeout(() => stage.flaring = 0, 1500); for (let i = 0; i < 10; i++) stage.splash(stage.me.x, stage.me.y - 20, 1, 'rgba(226,110,110,.85)'); Sound.love(); Easy.hearts(6); }
       G.set(full / Feed.FULL);

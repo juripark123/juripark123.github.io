@@ -15,6 +15,8 @@ const Fit = (() => {
   // 전체 화면으로 바뀔 때 화면 높이가 주소창만큼 크게 잡혀 아래 메뉴가 잘린 적이 있다(12-27 사용자 화면). 기기 화면보다 크지 않게 막는다
   function cap() { const a = document.getElementById('app'); if (a) a.style.maxHeight = matchMedia('(pointer:coarse)').matches && screen.width && Math.abs(outerWidth - screen.width) < 2 ? Math.ceil(innerWidth * screen.height / screen.width) + 'px' : ''; }
   const caps = () => { cap(); setTimeout(cap, 300); setTimeout(cap, 1200); }; caps(); for (const k of ['resize', 'orientationchange']) addEventListener(k, caps); for (const k of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(k, caps);
+  // PC: 마우스가 있고 옆으로 넓은 창이면 가로 화면(wide.js, wide.css). 창을 줄이면 폰 모양으로 돌아온다
+  let wide = false; const pc = () => { wide = matchMedia('(pointer:fine)').matches && innerWidth >= 960 && innerWidth >= innerHeight * 1.25; document.documentElement.classList.toggle('wide', wide); }; pc(); addEventListener('resize', pc);
   now(); addEventListener('resize', now); addEventListener('orientationchange', () => setTimeout(now, 200));
-  return { plan, now };
+  return { plan, now, get wide() { return wide; } };
 })();

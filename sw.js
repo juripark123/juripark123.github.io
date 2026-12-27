@@ -33,7 +33,8 @@ async function open() {
 }
 async function fill() {                                            // 와이파이일 때 남은 그림과 글꼴을 뒤에서 천천히 받아 둔다
   const m = await now(); if (!m) return; const c = await store();
-  for (const [p, h] of Object.entries(m.files)) { if (map !== m) return; if (!await c.match(key(h))) { try { await pull(p, h); } catch (e) { return; } await new Promise(r => setTimeout(r, 60)); } }
+  for (const [p, h] of Object.entries(m.files)) { if (map !== m) return; if (/-wide-/.test(p)) continue;   // PC 넓은 창 그림(17MB)은 폰이 미리 받지 않게, 쓸 때만 받는다
+    if (!await c.match(key(h))) { try { await pull(p, h); } catch (e) { return; } await new Promise(r => setTimeout(r, 60)); } }
 }
 self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', e => e.waitUntil((async () => { await self.clients.claim(); if (!await now()) { const n = await latest(15000); if (n) await take(n).catch(() => {}); } })()));

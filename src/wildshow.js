@@ -29,7 +29,7 @@ const WildShow = (() => {
     return { eye: at(500 + nose * .74, -8), back: at(455, -e.up * .62), tail: at(e.l + (500 - e.l) * .3, 0), scale: at(530, 12), under: at(440, e.dn * .55) };
   }
   function check(k) {
-    const g = k.G, T = [3.6, 3, 2.5][g.lv], Q = Object.keys(PART).sort(() => Math.random() - .5), film = Q.map(() => el('i')), bar = el('i', { style: 'width:100%' }), J = g.judges[2], m = stage.me, z = stage.w / 390, got = []; let n = -1, left = 0, rest = .8, slip = 0, pop = [], to = null, over = 0;
+    const g = k.G, T = [3.6, 3, 2.5][g.lv], Q = Object.keys(PART).sort(() => Math.random() - .5), film = Q.map(() => el('i')), bar = el('i', { style: 'width:100%' }), J = g.judges[2], m = stage.me, z = (stage.u || stage.w) / 390, got = []; let n = -1, left = 0, rest = .8, slip = 0, pop = [], to = null, over = 0;
     g.step = 2; g.msg = el('p', {}, el('b', {}, '보고 싶은 곳을 콕 짚어 줘요')); k.hud('건강', g.msg, el('div', { class: 'wcheck', role: 'img', 'aria-label': '다섯 곳' }, film), el('div', { class: 'meter' }, bar)); stage.goal = null; stage.wander = false; stage.rest = null; stage.flaring = 0; g.spots = () => spots(stage); g.asked = () => rest > 0 || over ? null : Q[n];
     const speak = t => { J.e.classList.toggle('up', !!t); J.say.className = 'gaze' + (t ? ' talk' : ''); J.say.textContent = t; };
     const go = () => { const b = stage.limits(1); to = [m.x > stage.w / 2 ? b.l + stage.w * .06 : b.r - stage.w * .06, stage.h * (.4 + Math.random() * .22)]; }; go();

@@ -6,7 +6,7 @@ const NestGame = (() => {
   const can = n => n ? fits(n) : !!brood();
   function play(which) {
     const n = which && fits(which) ? which : brood(), f = dadOf(n); if (!n) return; Home.arena(f, .42);
-    const W = stage.W, H = stage.H, k = W / 390, px = View.style === 'px', top = 96, NW = W * .36, low = top + 50 * k, eggs = [], foam = []; let safe = 0, born = 0, wait = .8, over = false, left = 26, glow = 0;
+    const W = stage.W, H = stage.H, k = Fit.wide ? Math.min(W / 390, H / 640) : W / 390, px = View.style === 'px', top = 96, NW = Fit.wide ? 170 * k : W * .36, low = top + 50 * k, eggs = [], foam = []; let safe = 0, born = 0, wait = .8, over = false, left = 26, glow = 0;
     for (let i = 0; i < 150; i++) { const a = Math.random() * Math.PI, q = Math.sqrt(Math.random()); foam.push([W / 2 + Math.cos(a) * q * NW, top + Math.sin(a) * q * 34 * k, (4.5 + Math.random() * 4.5) * k]); }
     const slots = foam.filter(p => p[1] > top + 6).slice(0, ALL);
     const quit = () => { if (over) return; over = true; stage.on = {}; stage.goal = null; Home.enter(); Nursery.open(n); };

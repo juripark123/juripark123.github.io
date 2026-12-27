@@ -92,7 +92,7 @@ const Idle = (() => {
     cave: {
       begin(st, m, a, d) { const b = st.limits(); a.y = clamp(d.top + d.high * .5, b.t, b.b); a.x = clamp(d.x, b.l, b.r); a.f = d.x > st.W / 2 ? -1 : 1; a.out = clamp(d.x + a.f * d.size * .34, b.l, b.r); },
       step(st, m, a) {
-        C.y = a.y; C.stop = 6; a.behind = reach2(m, a.x, a.y) < 130 * st.w / 390 || a.n ? 1 : 0; if (!a.n) { C.x = a.x; C.pull = .7; if (glide(a, m)) next2(a); return; } const e = a.t - a.at; a.pace = .65;
+        C.y = a.y; C.stop = 6; a.behind = reach2(m, a.x, a.y) < 130 * (st.u || st.w) / 390 || a.n ? 1 : 0; if (!a.n) { C.x = a.x; C.pull = .7; if (glide(a, m)) next2(a); return; } const e = a.t - a.at; a.pace = .65;
         if (a.n === 1) { C.x = a.x; C.pull = .25; C.face = a.f; if (e > 1.6) next2(a); return; }
         if (a.n === 2) { C.x = a.out; C.pull = .3; C.face = a.f; a.glance = 1.1 * ease((e - .8) / .5) * (1 - ease((e - 2.6) / .3)); a.gape = .45 * bump(e, 1.6, 1.95); if (e > 3) { next2(a); a.w = rand(.3, .9); } return; }
         if (a.n === 3) { C.x = a.x; C.pull = .5; C.face = a.f; if (e > 1.1 + a.w) next2(a); return; }                 // 다시 쏙
@@ -111,7 +111,7 @@ const Idle = (() => {
     peck: {
       begin(st, m, a, d) { a.px = d.x; a.f = side(st, d.x); a.py = d.top + d.high * .25; a.times = 3 + (Math.random() * 2 | 0); },
       step(st, m, a, d) {
-        const b = st.limits(), s = st.w / 390, go = a.go ? a.t - a.go : 0, i = Math.floor(go / 1), q = go % 1; aimMouth(st, a.px + (a.go ? ((i % 3) - 1) * d.size * .16 : 0), a.py, .5, a.f); C.x = clamp(C.x, b.l, b.r); C.y = clamp(C.y, b.t, b.b); C.pull = .55; C.stop = 6;
+        const b = st.limits(), s = (st.u || st.w) / 390, go = a.go ? a.t - a.go : 0, i = Math.floor(go / 1), q = go % 1; aimMouth(st, a.px + (a.go ? ((i % 3) - 1) * d.size * .16 : 0), a.py, .5, a.f); C.x = clamp(C.x, b.l, b.r); C.y = clamp(C.y, b.t, b.b); C.pull = .55; C.stop = 6;
         if (!a.go) { a.lean = .5 * ease(1 - reach(m) / (100 * s)); if (reach(m) < 16 * s || a.t > 8) a.go = a.t; return; }
         a.lean = .42 + .16 * bump(q, .05, .4); a.gape = Math.max(bump(q, .1, .32), .7 * bump(q, .36, .55)); C.y -= 6 * bump(q, .5, 1); if (q > .24 && a.hit === i) { a.hit++; const p = lips(st, m); st.splash(p[0], p[1], 3, View.style === 'px' ? 'rgba(196,164,112,.9)' : 'rgba(170,140,95,.5)'); if (i === a.times - 1) Decorate.touch(st, d.it, a.f * .5); } return i >= a.times;
       },
@@ -120,23 +120,23 @@ const Idle = (() => {
     push: {
       begin(st, m, a, d) { const [ox, oy] = d.nose || [.4, .5]; a.f = side(st, d.x); a.px = d.x - a.f * ox * d.size; a.py = d.top + d.high * oy; a.times = 2 + (Math.random() * 2 | 0); },
       step(st, m, a, d) {
-        const b = st.limits(), s = st.w / 390, T = 1.9, go = a.go ? a.t - a.go : 0, i = Math.floor(go / T), q = go % T, back = 34 * s; aimMouth(st, a.px, a.py, 0, a.f); C.y = clamp(C.y, b.t, b.b); const near = clamp(C.x, b.l, b.r); C.x = clamp(near - a.f * back, b.l - back, b.r + back); C.stop = 4; C.pull = .6;
+        const b = st.limits(), s = (st.u || st.w) / 390, T = 1.9, go = a.go ? a.t - a.go : 0, i = Math.floor(go / T), q = go % T, back = 34 * s; aimMouth(st, a.px, a.py, 0, a.f); C.y = clamp(C.y, b.t, b.b); const near = clamp(C.x, b.l, b.r); C.x = clamp(near - a.f * back, b.l - back, b.r + back); C.stop = 4; C.pull = .6;
         if (!a.go) { if (reach(m) < 16 * s || a.t > 8) a.go = a.t; return; }
         if (i >= a.times) return true; if (q > .35 && q < .8) { C.x = near + a.f * 6 * s; C.pull = 1; m.vx += a.f * 520 * s * .033 * (q < .6 ? 1 : 0); a.gape = .3; } if (q > .62 && a.hit === i) { a.hit++; m.vx *= -.35; Decorate.touch(st, d.it, a.f); const p = lips(st, m); st.splash(p[0], p[1], 5); }
         a.fan = .55 * bump(q, .8, 1.8); a.lean = -.1 * bump(q, .8, 1.6); a.pace = 1.25; if (i === a.times - 1) a.glance = .9 * bump(q, .8, 1.9);
       },
     },
     mirror: {
-      begin(st, m, a, d) { a.f = side(st, d.x); a.px = d.x - a.f * (d.size * .4 + 14 * st.w / 390); a.py = d.top + d.high * .4; },
+      begin(st, m, a, d) { a.f = side(st, d.x); a.px = d.x - a.f * (d.size * .4 + 14 * (st.u || st.w) / 390); a.py = d.top + d.high * .4; },
       step(st, m, a, d) {
-        const b = st.limits(), s = st.w / 390; aimMouth(st, a.px, a.py, .1, a.f); C.x = clamp(C.x, b.l, b.r); C.y = clamp(C.y, b.t, b.b); C.pull = .6; C.stop = 6; if (!a.go) { if (reach(m) < 18 * s || a.t > 8) a.go = a.t; return; }
+        const b = st.limits(), s = (st.u || st.w) / 390; aimMouth(st, a.px, a.py, .1, a.f); C.x = clamp(C.x, b.l, b.r); C.y = clamp(C.y, b.t, b.b); C.pull = .6; C.stop = 6; if (!a.go) { if (reach(m) < 18 * s || a.t > 8) a.go = a.t; return; }
         const e = a.t - a.go; a.lean = .12 * bump(e, 0, 1.2); a.fan = ease((e - 1) / .5) * (1 - ease((e - 3.8) / .6)); a.puff = a.fan; a.pace = 1.2; a.roll = .04 * Math.sin(e * 6) * a.fan; if (e > .8 && a.hit < 1) { a.hit = 1; Decorate.touch(st, d.it, 0, 'glint'); } if (e > 2.4 && a.hit < 2) { a.hit = 2; Decorate.touch(st, d.it, 0, 'glint'); } return e > 5;
       },
     },
     glow: {
-      begin(st, m, a, d) { a.f = side(st, d.x); a.px = d.x - a.f * (d.size * .34 + 12 * st.w / 390); a.py = d.top + d.high * .45 + (d.up ? d.size * .3 : 0); },
+      begin(st, m, a, d) { a.f = side(st, d.x); a.px = d.x - a.f * (d.size * .34 + 12 * (st.u || st.w) / 390); a.py = d.top + d.high * .45 + (d.up ? d.size * .3 : 0); },
       step(st, m, a, d) {
-        const b = st.limits(), s = st.w / 390, tip = d.up ? -.3 : 0; aimMouth(st, a.px, a.py, tip, a.f); C.x = clamp(C.x, b.l, b.r); C.y = clamp(C.y + Math.sin(a.t * 1.2) * 4, b.t, b.b); C.pull = .5; C.stop = 6; if (!a.go) { if (reach(m) < 18 * s || a.t > 8) a.go = a.t; return; }
+        const b = st.limits(), s = (st.u || st.w) / 390, tip = d.up ? -.3 : 0; aimMouth(st, a.px, a.py, tip, a.f); C.x = clamp(C.x, b.l, b.r); C.y = clamp(C.y + Math.sin(a.t * 1.2) * 4, b.t, b.b); C.pull = .5; C.stop = 6; if (!a.go) { if (reach(m) < 18 * s || a.t > 8) a.go = a.t; return; }
         const e = a.t - a.go; a.lean = tip; a.pace = .7; a.glance = .9 * bump(e, 3.4, 5.4); a.gape = .3 * bump(e, 1.4, 1.8); if (!a.hit) { a.hit = 1; Decorate.touch(st, d.it, 0, 'glow'); } return e > 6;
       },
     },
@@ -144,7 +144,7 @@ const Idle = (() => {
     shade: {
       begin(st, m, a, d) { a.f = side(st, d.x); a.px = d.x; a.py = d.y + 4; if (st.f.sex === 'm' && st.stageOf >= 3) a.nest = nestOf(st, d.x / st.W); },
       step(st, m, a, d) {
-        const b = st.limits(), s = st.w / 390; aimMouth(st, a.px, a.nest ? surface(st) + 5 : a.py, -.45, a.f); C.x = clamp(C.x, b.l, b.r); C.y = Math.max(C.y, b.t); C.pull = .6; C.stop = 5; if (!a.go) { a.lean = -.45 * ease(1 - reach(m) / 90); if (reach(m) < 16 * s || a.t > 9) a.go = a.t; return; }
+        const b = st.limits(), s = (st.u || st.w) / 390; aimMouth(st, a.px, a.nest ? surface(st) + 5 : a.py, -.45, a.f); C.x = clamp(C.x, b.l, b.r); C.y = Math.max(C.y, b.t); C.pull = .6; C.stop = 5; if (!a.go) { a.lean = -.45 * ease(1 - reach(m) / 90); if (reach(m) < 16 * s || a.t > 9) a.go = a.t; return; }
         const e = a.t - a.go, i = Math.floor(e / 1.1), q = e % 1.1; a.lean = -.38 - .1 * bump(q, .1, .6); C.y += 6 * bump(q, .6, 1.1); a.gape = .6 * bump(q, .15, .5); if (q > .35 && a.hit === i) { a.hit++; if (a.nest) blow(a.nest, 2); else { const p = lips(st, m); ring(st, p[0]); } } return i >= 4;
       },
     },
@@ -153,13 +153,13 @@ const Idle = (() => {
   function pass(st, m, a, d, y) { const b = st.limits(); a.y = clamp(y, b.t, b.b); a.e = ends(st, d.x); a.s = Math.abs(m.x - a.e[0]) < Math.abs(m.x - a.e[1]) ? 0 : 1; }
   // 한쪽 끝에 서서, 뒤로 지나가고, 돌아서 앞으로 나온다. 풀 사이에서는 가운데에서 잠깐 멈춰 내다본다
   function lap(st, m, a) {
-    const s = st.w / 390, to = (a.s + a.n) % 2; C.x = a.e[to]; C.pull = .6; C.stop = 8; C.y = a.y + (a.n % 2 ? -10 : 12) * s;
+    const s = (st.u || st.w) / 390, to = (a.s + a.n) % 2; C.x = a.e[to]; C.pull = .6; C.stop = 8; C.y = a.y + (a.n % 2 ? -10 : 12) * s;
     if (a.mid != null && a.n === 1) { const e = a.t - a.at; if (!a.look && Math.abs(m.x - clamp(a.mid, a.e[0] + 20, a.e[1] - 20)) < 24 * s) a.look = a.t; if (a.look && a.t - a.look < 2.4) { const q = a.t - a.look; C.x = m.x; C.pull = .1; C.face = m.face; m.vx *= .93; a.glance = 1 * bump(q, .3, 2.3); a.pace = .7; a.at = a.t - Math.min(e, 2); } }
     a.behind = a.n % 2; if (a.thru) { a.deep = a.behind ? a.dp : a.dp + .15; a.in = a.behind; } if (Math.abs(m.x - C.x) < 24 * s && !(a.look && a.t - a.look < 2.4) || a.t - a.at > 6) { if (a.n >= a.laps) return true; next2(a); }
   }
   // 항아리: 입구 앞에서 머리를 돌려 안으로 들어가고, 안에서 돌아 머리만 내밀었다가 나온다. clip은 몸이 항아리 뒤로 삐져나오지 않게 자르는 자리
   function den(st, m, a) {
-    const k = st.w / 390, D = a.D, [mx, my] = a.M, e = a.t - a.at, n = snout(st) * a.dp, hid = a.S[0]; C.y = my + 4 * k; C.stop = 4; a.pace = .8; a.deep = a.dp; a.clip = [hid - D * n * .55, D];
+    const k = (st.u || st.w) / 390, D = a.D, [mx, my] = a.M, e = a.t - a.at, n = snout(st) * a.dp, hid = a.S[0]; C.y = my + 4 * k; C.stop = 4; a.pace = .8; a.deep = a.dp; a.clip = [hid - D * n * .55, D];
     if (a.n === 0) { const b = st.limits(), X = clamp(mx + D * n * 1.15, b.l, b.r); a.loose = 1; C.x = X; C.pull = .7; C.face = Math.abs(m.x - X) < 50 * k ? -D : 0; if (a.t < .1) a.at = a.t; a.clip = null; if (reach(m) < 22 * k && m.near < a.dp + .1 && m.face === -D && e > .8 || e > 4) next2(a); return; }
     a.in = 1; a.loose = 1;
     if (a.n === 1) { C.x = hid; C.face = -D; C.pull = .5; if ((m.x - hid) * D < 8 * k || e > 3) next2(a); return; }
@@ -169,7 +169,7 @@ const Idle = (() => {
   }
   // 찻잔, 나룻배, 둥지, 그루터기: 위에서 내려와 폭 앉아 나를 본다
   function bowl(st, m, a, dt) {
-    const k = st.w / 390, I = a.I, [x, y] = a.M, e = a.t - a.at, up = y - 150 * k * a.dp; a.deep = a.dp; a.loose = 1; C.x = x; C.stop = 4;
+    const k = (st.u || st.w) / 390, I = a.I, [x, y] = a.M, e = a.t - a.at, up = y - 150 * k * a.dp; a.deep = a.dp; a.loose = 1; C.x = x; C.stop = 4;
     if (a.n === 0) { C.y = up; C.pull = .7; if (a.t < .1) a.at = a.t; if (reach(m) < 20 * k && m.near < a.dp + .12 || e > 6) next2(a); return; }
     C.front = !I.side; if (I.side) C.face = a.D; C.pull = .35; a.pace = .75; const sink = v => { const q = 1 - Math.exp(-dt * v); m.x += (C.x - m.x) * q; m.y += (C.y - m.y) * q; m.vx *= 1 - q; m.vy *= 1 - q; };   // 앞을 본 채로 스르르 내려앉는다
     if (a.n === 1) { C.y = y; if (e > .5) sink(1.9); a.in = e > .25 ? 1 : 0; if (Math.abs(m.y - y) < 6 * k && e > .8 || e > 4) next2(a); return; }
@@ -203,7 +203,7 @@ const Idle = (() => {
       begin(st, m, a) { const b = st.limits(); a.x = free(st, m, rand(-.5, .5) * st.w); a.f = a.x > m.x ? 1 : -1; if (a.f > 0 ? a.x > b.r - 20 : a.x < b.l + 20) a.f *= -1; a.n = 2 + (Math.random() * 3 | 0); a.go = 0; a.hit = 0; },
       step(st, m, a) {
         const b = st.limits(), low = st.floor || st.H * (wild(st) ? .93 : .83); a.lean = .5; aimMouth(st, a.x + a.f * snout(st) * .88, low, .5, a.f); C.y = Math.min(C.y, b.b); C.pull = .55; C.stop = 8;
-        if (!a.go) { a.lean = .5 * ease(1 - reach(m) / (90 * st.w / 390)); if (reach(m) < 20 || a.t > 8) a.go = a.t; return; }
+        if (!a.go) { a.lean = .5 * ease(1 - reach(m) / (90 * (st.u || st.w) / 390)); if (reach(m) < 20 || a.t > 8) a.go = a.t; return; }
         const e = a.t - a.go, i = Math.floor(e / 1.05), q = e % 1.05; a.gape = Math.max(bump(q, .1, .32), .7 * bump(q, .36, .55)); a.lean = .42 + .16 * bump(q, .05, .4); C.y -= 5 * bump(q, .5, 1);
         if (q > .24 && a.hit === i) { a.hit++; const p = lips(st, m); st.splash(p[0], p[1], 3, View.style === 'px' ? 'rgba(196,164,112,.9)' : 'rgba(170,140,95,.5)'); a.x = free(st, m, m.x === a.x ? 0 : a.f * 9); }
         return i >= a.n;
@@ -222,15 +222,15 @@ const Idle = (() => {
       },
     },
     bubble: {
-      begin(st, m, a) { const b = st.limits(); a.b = null; a.x = free(st, m, m.face * rand(60, 130)); a.b = { x: clamp(a.x + m.face * snout(st), 30, st.W - 30), y: Math.min(m.y + st.h * .16, b.b), vx: 0, vy: -24, r: 6.5 * st.w / 390, life: 1, k: .02, up: 1 }; st.bits.push(a.b); a.f = Math.sign(a.b.x - m.x) || 1; },
+      begin(st, m, a) { const b = st.limits(); a.b = null; a.x = free(st, m, m.face * rand(60, 130)); a.b = { x: clamp(a.x + m.face * snout(st), 30, st.W - 30), y: Math.min(m.y + st.h * .16, b.b), vx: 0, vy: -24, r: 6.5 * (st.u || st.w) / 390, life: 1, k: .02, up: 1 }; st.bits.push(a.b); a.f = Math.sign(a.b.x - m.x) || 1; },
       step(st, m, a) {
         if (a.pop) { C.x = m.x; C.y = m.y; a.fan = .5 * (1 - ease((a.t - a.pop) / .8)); a.lean = -.12; return a.t - a.pop > .9; }
-        const b = a.b, box = st.limits(); if (b.y < box.t + 12 || a.t > 8) { b.k = 1; return true; } aimMouth(st, b.x, b.y - 8, 0, a.f); C.x = clamp(C.x, box.l, box.r); C.pull = .85; C.stop = 5; const p = lips(st, m), d = Math.hypot(p[0] - b.x, p[1] - b.y); a.gape = d < 46 * st.w / 390 ? .75 : 0; a.lean = clamp((b.y - m.y) / 220, -.3, .3);
-        if (d < 20 * st.w / 390) { b.life = 0; a.pop = a.t; st.splash(b.x, b.y, 7); m.vx -= a.f * 40; }
+        const b = a.b, box = st.limits(); if (b.y < box.t + 12 || a.t > 8) { b.k = 1; return true; } aimMouth(st, b.x, b.y - 8, 0, a.f); C.x = clamp(C.x, box.l, box.r); C.pull = .85; C.stop = 5; const p = lips(st, m), d = Math.hypot(p[0] - b.x, p[1] - b.y); a.gape = d < 46 * (st.u || st.w) / 390 ? .75 : 0; a.lean = clamp((b.y - m.y) / 220, -.3, .3);
+        if (d < 20 * (st.u || st.w) / 390) { b.life = 0; a.pop = a.t; st.splash(b.x, b.y, 7); m.vx -= a.f * 40; }
       },
     },
     dart: { begin(st, m, a) { a.i = -1; a.n = 2 + (Math.random() * 2 | 0); a.d = m.x < st.W / 2 ? 1 : -1; }, step(st, m, a) { const i = Math.floor(a.t / 1.5), b = st.limits(); if (i !== a.i) { a.i = i; if (i >= a.n) return true; a.d = i ? -a.d : a.d; a.x = clamp(m.x + a.d * st.w * .6, b.l, b.r); a.y = clamp(m.y + rand(-.14, .14) * st.h, b.t + 20, b.b - 20); } C.x = a.x; C.y = a.y; C.pull = 1; C.stop = 30; a.pace = 1.4; a.fan = .3 * bump(a.t % 1.5, 1, 1.5); } },
-    parade: { begin(st, m, a) { a.x = m.x; a.y = m.y; a.f = m.face; }, step(st, m, a) { const p = Flaunt.at(st.f, a.t, a.p = a.p || {}), k = st.w / 390; C.x = a.x + p.dx * k; C.y = a.y + p.dy * k; C.pull = .3; C.stop = 6; C.face = a.f; C.front = p.front && !p.done; a.fan = p.fins; a.puff = p.gill; a.lean = p.lean; a.roll = p.roll; a.turn = p.turn; a.glance = p.glance; a.sweep = p.sweep; a.tail = p.tail; a.gape = p.gape; a.pace = p.pace; return p.done; } },
+    parade: { begin(st, m, a) { a.x = m.x; a.y = m.y; a.f = m.face; }, step(st, m, a) { const p = Flaunt.at(st.f, a.t, a.p = a.p || {}), k = (st.u || st.w) / 390; C.x = a.x + p.dx * k; C.y = a.y + p.dy * k; C.pull = .3; C.stop = 6; C.face = a.f; C.front = p.front && !p.done; a.fan = p.fins; a.puff = p.gill; a.lean = p.lean; a.roll = p.roll; a.turn = p.turn; a.glance = p.glance; a.sweep = p.sweep; a.tail = p.tail; a.gape = p.gape; a.pace = p.pace; return p.done; } },
     hide: {
       begin(st, m, a) { const b = st.limits(), it = spots(st, ['hide', 'weed']); a.x = it ? clamp(it.x, b.l, b.r) : m.x < st.W / 2 ? free(st, m, -st.w * .4) : free(st, m, st.w * .4); a.y = b.b - st.h * .05; a.go = 0; },
       step(st, m, a) { C.x = a.x; C.y = a.y; C.pull = .7; if (!a.go) { if (reach(m) < 30 || a.t > 6) a.go = a.t; return; } const e = a.t - a.go; a.pace = .6; C.pull = .25; C.stop = 6; if (e < 2.5) { C.face = a.x < st.W / 2 ? -1 : 1; } else { C.front = e < 5; C.y = a.y - st.h * .045; } return e > 5.6; },
@@ -249,7 +249,7 @@ const Idle = (() => {
     nap: { begin(st, m, a) { const b = st.limits(); a.x = free(st, m, m.face * 30); a.y = clamp(m.y + st.h * .16, ground(st) - st.h * (wild(st) ? .2 : .34), ground(st) - st.h * .16); const d = madeBed(st); if (d) [a.x, a.y] = d; a.end = rand(12, 18); a.go = 0; }, step(st, m, a, dt) { C.x = a.x; C.y = a.y; C.pull = .6; C.stop = 5; if (!a.go) { if (reach(m) < 10 && Math.hypot(m.vx, m.vy) < 45 || a.t > 16) a.go = a.t; return; } a.sleep = 1; doze(m, a, a.t - a.go, dt); return a.t - a.go > a.end; } },
     play: { begin(st, m, a) { a.deep = a.in = a.loose = 0; a.clip = null; const d = a.toy = pickToy(st, m); a.go = a.n = a.at = a.hit = 0; a.end = rand(7, 11); if (!d) return; m.toy = d.it; TOYS[d.use].begin(st, m, a, d); }, step(st, m, a, dt) { a.behind = a.in = 0; return !a.toy || !st.items.includes(a.toy.it) || a.t > 34 || TOYS[a.toy.use].step(st, m, a, a.toy, dt); } },
     snug: {
-      begin(st, m, a) { const b = st.limits(), L = dear(st), d = L[Math.random() * L.length | 0]; a.end = rand(8, 13); a.go = 0; if (!d) { a.x = m.x; a.y = m.y; return; } const g = d.size * .3 + 34 * st.w / 390, l = clamp(d.x - g, b.l, b.r), r = clamp(d.x + g, b.l, b.r), q = Math.abs(d.x - l) > Math.abs(d.x - r) + 12 ? -1 : Math.abs(d.x - r) > Math.abs(d.x - l) + 12 ? 1 : m.x < d.x ? -1 : 1; a.x = q < 0 ? l : r; a.f = -q; a.y = clamp(d.y, b.t, b.b); },
+      begin(st, m, a) { const b = st.limits(), L = dear(st), d = L[Math.random() * L.length | 0]; a.end = rand(8, 13); a.go = 0; if (!d) { a.x = m.x; a.y = m.y; return; } const g = d.size * .3 + 34 * (st.u || st.w) / 390, l = clamp(d.x - g, b.l, b.r), r = clamp(d.x + g, b.l, b.r), q = Math.abs(d.x - l) > Math.abs(d.x - r) + 12 ? -1 : Math.abs(d.x - r) > Math.abs(d.x - l) + 12 ? 1 : m.x < d.x ? -1 : 1; a.x = q < 0 ? l : r; a.f = -q; a.y = clamp(d.y, b.t, b.b); },
       step(st, m, a, dt) { C.x = a.x; C.y = a.y; C.pull = .5; C.stop = 5; if (!a.go) { if (reach(m) < 12 || a.t > 12) a.go = a.t; return; } const e = a.t - a.go; if (a.f) m.face = a.f; doze(m, a, e, dt); a.gape *= .5; a.glance = .8 * bump(e, 2, 4.4); return e > a.end; },
     },
     rub: {
@@ -308,7 +308,7 @@ const Idle = (() => {
     C.pull *= 1 - .45 * slow; a.pace *= 1 - .4 * slow; if (tip) { a.roll += tip * (.1 + .09 * Math.sin(st.t * 1.1)); C.y += Math.sin(st.t * .9) * 9 * tip; } return arrive(st, m, dt);
   }
   // 닿을 곳이 가까우면 속도를 줄여 지나치지 않게 한다
-  function arrive(st, m, dt) { const d = reach(m), R = 80 * st.w / 390; if (C.pull < .82 && d < R) { const q = 1 - Math.min(1, dt * 3 * (1 - d / R)); m.vx *= q; m.vy *= q; } return C; }
+  function arrive(st, m, dt) { const d = reach(m), R = 80 * (st.u || st.w) / 390; if (C.pull < .82 && d < R) { const q = 1 - Math.min(1, dt * 3 * (1 - d / R)); m.vx *= q; m.vy *= q; } return C; }
 
   // 다음에 할 일을 정해 준다. 이름을 불렀을 때 next(stage, 'peek')처럼 쓴다
   // 놓은 장식 하나에서 놀게 한다. 방금 놓았거나 톡 눌렀을 때. 못 하면 false
@@ -317,7 +317,7 @@ const Idle = (() => {
 
   // 먹이를 향해 빠르게 갈 때 뻐끔뻐끔, 덥석 물 때 크게, 먹고 나서 오물오물
   function chase(st, m) {
-    const k = st.w / 390, t = st.t; if (m.dash) { const e = t - m.dash.t0; return e < .13 ? .25 : 1; }
+    const k = (st.u || st.w) / 390, t = st.t; if (m.dash) { const e = t - m.dash.t0; return e < .13 ? .25 : 1; }
     const e = t - (m.ate == null ? -9 : m.ate); if (e < .75) return e < .1 ? 0 : .45 * Math.max(0, Math.sin((e - .1) * TAU * 3.1));
     const v = Math.hypot(m.vx, m.vy); if (!st.foods.length || v < 45 * k || !(st.goal || st.hungry)) return 0;
     const o = st.mouth(); let near = 1e9; for (const f of st.foods) { const dx = f.x - o[0], dy = f.y - o[1], d = Math.hypot(dx, dy); if (d < near && dx * m.vx + dy * m.vy > .35 * d * v) near = d; }
@@ -338,7 +338,7 @@ const Idle = (() => {
 
   // 거품집, 물결, 잎, 잠방울. 먹이와 같은 층에 그린다
   function draw(st, g, px) {
-    const m = st.me, k = st.w / 390, y = surface(st), t = st.t, ink = px ? 'rgba(40,74,92,.75)' : 'rgba(70,120,125,.6)';
+    const m = st.me, k = (st.u || st.w) / 390, y = surface(st), t = st.t, ink = px ? 'rgba(40,74,92,.75)' : 'rgba(70,120,125,.6)';
     const n = !wild(st) && nests.get(st.f.id); if (n && n.list.length) {
       const x = clamp(n.x * st.W, 30, st.W - 30); g.lineWidth = .9; g.strokeStyle = ink;
       for (const [dx, dy, r] of n.list) { const X = x + dx * k, Y = y + dy * k + Math.sin(t * 1.2 + dx * .1) * 1.2, R = r * k; if (px) { const q = Math.max(1, Math.round(R / 2.4)) * 2.4; g.fillStyle = '#5b93a8'; g.fillRect(X - q, Y - q, q * 2, q * 2); g.fillStyle = '#d9f3f6'; g.fillRect(X - q, Y - q, q * 2 - 2.4, q * 2 - 2.4); } else { g.beginPath(); g.arc(X, Y, R, 0, 7); g.fillStyle = 'rgba(246,252,252,.8)'; g.fill(); g.stroke(); } }

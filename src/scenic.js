@@ -64,7 +64,7 @@ const Scenic = (() => {
     }
   }
   // 배경 그림이 늦게 오면 놀이는 그대로 두고 배경만 다시 칠한다
-  function refresh() { if (!live) return false; const { sc } = live.C, g = sc.c.getContext('2d'); g.save(); g.imageSmoothingEnabled = !px(); Scenes.paint(g, sc.name, sc.w, sc.h, World.look()); g.restore(); return true; }
+  function refresh() { if (!live) return false; const { sc } = live.C, g = sc.c.getContext('2d'); g.save(); g.imageSmoothingEnabled = !px(); if (sc.wide) Wide.paint(g, sc.wide, sc.name, World.look(), sc.d); else Scenes.paint(g, sc.name, sc.w, sc.h, World.look()); g.restore(); return true; }
   const ink = () => px() ? '#22303f' : 'rgba(58,44,30,.8)', pen = (g, w) => { g.strokeStyle = ink(); g.lineWidth = px() ? 3 : w || 1.8; g.lineJoin = g.lineCap = 'round'; };
   const oval = (g, x, y, a, b, r = 0) => { g.beginPath(); g.ellipse(x, y, a, b, r, 0, TAU); g.fill(); };
   const glow = (g, x, y, r, c) => { const s = g.createRadialGradient(x, y, 1, x, y, r); s.addColorStop(0, c); s.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2); };
@@ -84,7 +84,7 @@ const Scenic = (() => {
     for (let i = 0; i < 26; i++) { const x = (i * 149.3) % (W + 60) - 30, y = y0 + (((i * 83.7 + go) % (H - y0 + 40)) + H - y0 + 40) % (H - y0 + 40) - 20, w = (14 + i % 4 * 9) * k, s = Math.sin(C.t * 1.3 + i) * 4 * k; if (y < y0 + 6) continue; g.moveTo(x - w, y + s); g.quadraticCurveTo(x, y - 6 * k + s, x + w, y + s); } g.stroke();
   }
   // 배경 그림의 위쪽 띠를 다시 덮는다(물 위로 먼 산이 보이게)
-  const sky = (g, C, part) => { const { sc, W } = C, y1 = sc.y + sc.h * part, d = sc.c.width / sc.w; if (y1 <= 0) return 0; g.drawImage(sc.c, -sc.x * d, Math.max(0, -sc.y * d), W * d, (y1 - Math.max(0, sc.y)) * d, 0, Math.max(0, sc.y), W, y1 - Math.max(0, sc.y)); return y1; };
+  const sky = (g, C, part) => { const { sc, W } = C, y1 = sc.y + sc.h * part, v = sc.wide, d = sc.c.width / (v ? v.aw : sc.w); if (y1 <= 0) return 0; if (v) { const t = Math.max(0, v.T); g.drawImage(sc.c, -v.L * d, Math.max(0, -v.T * d), W * d, (y1 - t) * d, 0, t, W, y1 - t); return y1; } g.drawImage(sc.c, -sc.x * d, Math.max(0, -sc.y * d), W * d, (y1 - Math.max(0, sc.y)) * d, 0, Math.max(0, sc.y), W, y1 - Math.max(0, sc.y)); return y1; };
 
   // ---------- 초록 논: 참새 쫓기 ----------
   function sparrows(C) {

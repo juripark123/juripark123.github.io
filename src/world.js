@@ -6,12 +6,17 @@ const World = (() => {
   const look = () => ({ phase: S().slot, season: Core.season(), vitality: Core.vitality(), lanterns: S().lanterns.filter(Boolean).length, style: View.style, rain: Weather.rain() });
   // 배경을 화면에 맞춰 잘라 그린다. 마을은 mapdrop이 그린다
   function backdrop(name) {
-    const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, px = View.style === 'px', w = Math.max(W, H * 390 / 844), h = w * 844 / 390, x = (W - w) / 2, y = (H - h) * (W > H * .72 && /^(goods|adopt|lab|tea|plants)/.test(name) ? .34 : .5);   // 넓적한 화면에서는 가게 사람의 얼굴이 보이게 위쪽을 남긴다
+    Wide.roomy(Wide.has(name)); const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, px = View.style === 'px', big = Wide.frame(name, W, H); if (big) return broad(box, name, big, W, H); const w = Math.max(W, H * 390 / 844), h = w * 844 / 390, x = (W - w) / 2, y = (H - h) * (W > H * .72 && /^(goods|adopt|lab|tea|plants)/.test(name) ? .34 : .5);   // 넓적한 화면에서는 가게 사람의 얼굴이 보이게 위쪽을 남긴다
     const d = px ? 1 : Math.min(2, devicePixelRatio || 1), c = el('canvas', { width: Math.round(w * d), height: Math.round(h * d), style: `width:${w}px;height:${h}px;left:${x}px;top:${y}px` }), g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = !px;
     Scenes.paint(g, name, w, h, look()); if (name === 'home') Nook.draw(g, w, h); scene = { name, art: name.replace(/2$/, ''), c, x, y, w, h, W, H }; box.replaceChildren(c); return scene;
   }
+  // PC의 넓은 창: 양옆을 이어 그린 그림까지 한 장에 그린다(wide.js)
+  function broad(box, name, f, W, H) {
+    const d = View.style === 'px' ? 1 : Math.min(2, devicePixelRatio || 1), c = el('canvas', { width: Math.round(f.aw * d), height: Math.round(f.ah * d), style: `width:${f.aw}px;height:${f.ah}px;left:${f.L}px;top:${f.T}px` }), g = c.getContext('2d'); g.imageSmoothingEnabled = d > 1 || View.style !== 'px';
+    Wide.paint(g, f, name, look(), d, name === 'home' ? Nook.draw : null); scene = { name, art: name.replace(/2$/, ''), c, x: f.x, y: f.y, w: f.w, h: f.h, W, H, wide: f, d }; box.replaceChildren(c); return scene;
+  }
   // 방 안의 것을 바꾸면 사람과 베타는 그대로 두고 배경만 다시 그린다
-  function redress() { if (!scene || scene.name !== 'home') return; const g = scene.c.getContext('2d'); Scenes.paint(g, 'home', scene.w, scene.h, look()); Nook.draw(g, scene.w, scene.h); const a = $('#scene .air'); if (a) a.remove(); Nook.air(); if (reseat) reseat(); }
+  function redress() { if (!scene || scene.name !== 'home') return; const g = scene.c.getContext('2d'); if (scene.wide) Wide.paint(g, scene.wide, 'home', look(), scene.d, Nook.draw); else { Scenes.paint(g, 'home', scene.w, scene.h, look()); Nook.draw(g, scene.w, scene.h); } const a = $('#scene .air'); if (a) a.remove(); Nook.air(); if (reseat) reseat(); }
   const spot = n => { const [x, y, w, h] = Scenes.SPOTS[scene.name][n]; return { x: scene.x + x * scene.w, y: scene.y + y * scene.h, w: w * scene.w, h: h * scene.h }; };
   const dark = () => ['', '', 'brightness(.92) sepia(.15)', 'brightness(.62) saturate(.85)'][S().slot];
 
@@ -57,7 +62,7 @@ const World = (() => {
   function label(r, text, fn, dot, low, k) { const l = Math.max(8, r.x), b = Math.min(r.y + r.h, scene.H - 88), edge = r.x < 24 ? 'flex-start' : r.x + r.w > scene.W - 24 ? 'flex-end' : 'center'; r = { x: l, y: r.y, w: Math.min(r.x + r.w, scene.W - 8) - l, h: Math.max(30, b - r.y) }; return el('button', { class: 'spot', style: `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;align-items:${low < 0 ? 'flex-start' : low ? 'flex-end' : 'center'};justify-content:${edge}`, 'aria-label': text, onclick: () => { Sound.tap(); k && Easy.learned('r' + k); fn(); } }, k ? Easy.sign(k, text, dot, 'r' + k) : el('span', {}, text, dot ? el('i', { class: 'dot' }) : null)); }
   function ui(repaint) {
     const box = $('#ui'), s = S(), p = window.place; if (p === 'tank') return Home.ui(); if (p === 'room' && stage.f !== Home.cur()) return room(); if (repaint) { if (p === 'room') return room(); if (p === 'village') return village(walk && walk.at); if (p === 'shop') return enter(inside); }
-    if (p === 'room') box.replaceChildren(...[Home.top(), (b => { const q = b.querySelector('span'); if (Couple.of(Home.cur())) { q.classList.add('coupleroom'); q.firstChild.replaceWith(...Couple.plates(Home.cur())); } else q.prepend(sexMark(Home.cur())); return b; })(label(spot('tank'), Girls.together(Home.cur()) ? '암컷 어항' : Couple.names(Home.cur()), () => { stageFull(); Home.enter(); }, !Core.cared(), true)), s.cap > 1 ? Tanks.shelf({ x: scene.x + .336 * scene.w, y: scene.y + .618 * scene.h, w: .515 * scene.w, h: .074 * scene.h, top: scene.y + .569 * scene.h + 22, end: scene.H - 120 }) : null, label(spot('breed'), '교배', Home.breedOpen, 0, true, 'breed'), label(spot('fry'), '치어장', Home.breedOpen, s.opened || Core.stage() === 3, true, 'fry'), label(spot('book'), '도감', () => Book.open(), s.newStamp, true, 'book'), label(spot('desk'), '공부', () => Book.study(), 0, true, 'desk'), label(spot('calendar'), '달력', Home.dayOpen, 0, 0, 'calendar'), label((r => ({ ...r, y: Math.max(r.y, 160) }))(spot('door')), '마을로', () => village(), 0, -1, 'door'), s.act >= 2 ? el('button', { class: 'spot', 'aria-label': '집 꾸미기', style: `left:${scene.x + .112 * scene.w}px;top:${scene.y + .54 * scene.h}px;width:${.15 * scene.w}px;height:${.19 * scene.h}px`, onclick: () => { Sound.tap(); Nook.open(); } }) : null, Daily.strip(), Home.bar()].filter(Boolean));
+    if (p === 'room') box.replaceChildren(...[Home.top(), (b => { const q = b.querySelector('span'); if (Couple.of(Home.cur())) { q.classList.add('coupleroom'); q.firstChild.replaceWith(...Couple.plates(Home.cur())); } else q.prepend(sexMark(Home.cur())); return b; })(label(spot('tank'), Girls.together(Home.cur()) ? '암컷 어항' : Couple.names(Home.cur()), () => { stageFull(); Home.enter(); }, !Core.cared(), true)), Wide.shelves(scene, x => { S().cur = S().fish.indexOf(x); room(); }), s.cap > 1 && !scene.wide ? Tanks.shelf({ x: scene.x + .336 * scene.w, y: scene.y + .618 * scene.h, w: .515 * scene.w, h: .074 * scene.h, top: scene.y + .569 * scene.h + 22, end: scene.H - 120 }) : null, label(spot('breed'), '교배', Home.breedOpen, 0, true, 'breed'), label(spot('fry'), '치어장', Home.breedOpen, s.opened || Core.stage() === 3, true, 'fry'), label(spot('book'), '도감', () => Book.open(), s.newStamp, true, 'book'), label(spot('desk'), '공부', () => Book.study(), 0, true, 'desk'), label(spot('calendar'), '달력', Home.dayOpen, 0, 0, 'calendar'), label((r => ({ ...r, y: Math.max(r.y, 160) }))(spot('door')), '마을로', () => village(), 0, -1, 'door'), s.act >= 2 ? el('button', { class: 'spot', 'aria-label': '집 꾸미기', style: `left:${scene.x + .112 * scene.w}px;top:${scene.y + .54 * scene.h}px;width:${.15 * scene.w}px;height:${.19 * scene.h}px`, onclick: () => { Sound.tap(); Nook.open(); } }) : null, Daily.strip(), Home.bar()].filter(Boolean));
     if (p === 'room') { const st = box.querySelector('.today'), end = box.querySelector('.bar').offsetTop - 8; const head = st.childElementCount ? st.offsetTop + st.offsetHeight + 4 : box.querySelector('.top').offsetHeight + 8; for (const b of box.querySelectorAll('.spot')) { const y0 = b.offsetTop, y1 = Math.min(end, y0 + b.offsetHeight), y = Math.max(head, Math.min(y0, end - 44)); if (y !== y0 || y1 < y0 + b.offsetHeight) { b.style.top = y + 'px'; b.style.height = Math.max(44, y1 - y) + 'px'; } } const t = box.querySelector('.spot'), todo = box.querySelector('.today .todo:not(.bed)'), to = s.day > 3 ? null : !Core.cared() ? t : s.broods === 0 || (s.opened || Core.stage() === 3) && s.broods < 3 ? box.querySelector(`.spot[aria-label="${s.broods ? '치어장' : '교배'}"]`).firstChild : s.day < 3 && !s.today.trip || s.day === 1 && todo && s.slot < 3 ? todo : s.day === 1 && s.slot > 1 || s.slot > 2 ? box.querySelector('.todo.bed') || box.querySelector('.clock') : null; if (to) Easy.hand(to); }   // 아래 줄, 위 줄에 가리지 않게
     const lamp = p === 'village' ? Easy.lampBtn() : null; if (p === 'village') box.replaceChildren(...[Home.top(), el('div', { class: 'tray' + (scene && scene.name === 'village' && !scene.sky && Daily.list().length > (s.slot > 2 ? 2 : 4) ? ' tight' : ''), style: 'bottom:calc(84px + env(safe-area-inset-bottom));justify-content:flex-end;align-items:center' }, scene && scene.sky ? null : Daily.strip(lamp), lamp, el('button', { onclick: questList }, pict('note'), el('b', {}, s.quests.length), el('small', { class: 'tag2' }, '부탁'))), scene && scene.sky ? Daily.strip(lamp) : null, Home.bar()].filter(Boolean));
     if (p === 'shop') shopUi();
@@ -65,10 +70,10 @@ const World = (() => {
   const paint = ui; ui = r => { paint(r); if (['room', 'village'].includes(window.place)) { Easy.oneDot($('#app')); } else if (window.place === 'shop') $('#ui').querySelectorAll('.bar .dot').forEach(d => d.remove()); };
   // 배경 그림이 뒤늦게 도착하면 지금 보이는 장면만 다시 그린다
   function arrived(name, style) {
-    if (!scene || (scene.art || scene.name) !== name.replace(/-ice$/, '').replace(/2$/, '') || style !== View.style || !scene.c.isConnected) return;
+    if (!scene || ![name, name.replace(/^wide-/, '')].some(n => (scene.art || scene.name) === n.replace(/-ice$/, '').replace(/2$/, '')) || style !== View.style || !scene.c.isConnected) return;
     if (window.place === 'trip') Trip.redraw(); else if (window.place === 'village') village(walk && walk.at); else if (['room', 'shop'].includes(window.place)) ui(true); Scenes.soft($('#scene'));
   }
-  function leave() { walk = null; inside = null; $('#front')?.remove(); $('#scene').replaceChildren(); $('#stage').style.transition = ''; }
+  function leave() { Wide.roomy(false); walk = null; inside = null; $('#front')?.remove(); $('#scene').replaceChildren(); $('#stage').style.transition = ''; }
 
   // ---------- 마을 ----------
   const DOORS = { home: '우리 집', stand: '진열대', adopt: '분양소', goods: '잡화점', plaza: '광장', lab: '연구실', empty: '빈 가게', gate: '마을 어귀', plants: '수초 가게' };
@@ -85,27 +90,28 @@ const World = (() => {
       go: { home: [.25, .39], adopt: [.42, .63], goods: [.25, .4], plaza: [.42, .55], lab: [.66, .78], stand: [.28, .37], empty: [.62, .77], gate: [.64, .8], plants: [.4, .5] },
       folk: { guest1: [.51, .665, .47, .55], guest2: [.33, .575, .27, .39], guest3: [.68, .6, .63, .76], guest4: [.58, .318, .53, .62], boat: [.785, .89], peddler: [.64, .55] },
       town: { cart: [.41, .645], post: [.235, .335], tea: [.88, .62], fount: [.6, .665], statue: [.62, .35] } } };
+  MAPS['wide-village'] = Wide.VILLAGE;
   const PATH = .752, TOWN = { .652: 'cart', .1235: 'post', .8665: 'tea', .6: 'fount', .822: 'statue' };
   function mapdrop(top, foot) {
-    const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, d = Math.min(2, devicePixelRatio || 1), id = Scenes.FLOW['village-map'].when() ? 'village-map' : 'village-square', M = MAPS[id];
+    const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, d = Math.min(2, devicePixelRatio || 1), id = Fit.wide ? 'wide-village' : Scenes.FLOW['village-map'].when() ? 'village-map' : 'village-square', M = MAPS[id];
     // 지붕이 위 단추에 닿지 않고 어귀가 아래 단추에 가리지 않게. 모자라거나 남으면 세로로 조금만 줄이고 늘린다
-    foot -= 14; const full = W * M.asp, room = foot - top - 24, k = Math.max(.84, Math.min(1.12, room / ((M.foot - M.top) * full))), h = Math.round(full * k), y = Math.round(top + 24 - M.top * h + Math.max(0, room - (M.foot - M.top) * h) / 2);
+    if (Fit.wide) top -= 30; foot -= Fit.wide ? 0 : 14; const full = W * M.asp, room = foot - top - 24, k = Math.max(Fit.wide ? .76 : .84, Math.min(1.12, room / ((M.foot - M.top) * full))), h = Math.round(full * k), y = Math.round(top + 24 - M.top * h + Math.max(0, room - (M.foot - M.top) * h) / 2);
     const all = el('canvas', { width: Math.round(W * d), height: Math.round(h * d) }), a = all.getContext('2d'); a.imageSmoothingQuality = 'high'; Scenes.paint(a, id, all.width, all.height, look());
     const c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), style: `width:${W}px;height:${H}px;left:0;top:0` }), g = c.getContext('2d'); g.scale(d, d);
     if (y > 0) g.drawImage(all, 0, 0, all.width, 4, 0, 0, W, y + 1);                                     // 위쪽 빈 하늘
     g.drawImage(all, 0, y, W, h); const end = y + h; if (end < H) { g.save(); g.translate(0, end * 2 - 1); g.scale(1, -1); g.drawImage(all, 0, y, W, h); g.restore(); }   // 아래는 풀밭을 거울처럼 잇는다
-    scene = { name: 'village', art: id, c, x: 0, y: 0, w: W, h: H, W, H, map: { ...M, y, h } }; Plants.build(g, scene, dark(), Core.season() === 3); bloom(g); box.replaceChildren(c); all.width = 0; return scene;
+    scene = { name: 'village', art: id, c, x: 0, y: 0, w: W, h: H, W, H, u: W * (M.unit || 1), map: { ...M, y, h } }; Plants.build(g, scene, dark(), Core.season() === 3); bloom(g); box.replaceChildren(c); all.width = 0; return scene;
   }
   // 사람과 소품은 아직 긴 마을 그림의 가로 자리(0~1)로 말한다. 그것을 지도 위의 자리로 바꾼다. s와 h는 작은 사람에게 맞춘 옛 그림의 크기
   function onMap(x, y) {
-    const { map: M, W } = scene, h = 250 * W / 390, s = h * 2.4, P = Scenes.SPOTS.village, mid = k => P[k][0] + P[k][2] / 2, own = M.town[TOWN[x]], k = Object.keys(DOORS).reduce((a, b) => Math.abs(mid(b) - x) < Math.abs(mid(a) - x) ? b : a), p = own || M.at[k].slice(4);
+    const { map: M, W, u } = scene, h = 250 * u / 390, s = h * 2.4, P = Scenes.SPOTS.village, mid = k => P[k][0] + P[k][2] / 2, own = M.town[TOWN[x]], k = Object.keys(DOORS).reduce((a, b) => Math.abs(mid(b) - x) < Math.abs(mid(a) - x) ? b : a), p = own || M.at[k].slice(4);
     const X = p[0] * W, foot = Math.round(M.y + p[1] * M.h); return { x: X + (own ? 0 : (x - mid(k)) * s), y: foot + (y - PATH) * h, s, h, foot, lo: M.go[k][0] * W, hi: M.go[k][1] * W };
   }
   // 가게를 누를 자리
   const plot = k => { const { map: M, W } = scene, [x, y, w, h, , f] = M.at[k]; return { x: x * W, y: M.y + y * M.h, w: w * W, foot: M.y + Math.max(y + h, Math.min(f, y + h + .03)) * M.h }; };
   // 광장을 둘러싼 계절 등불 넷. 켠 것은 불빛이 돈다
   const lampPic = {}; function lamps(g, lit) {
-    const { map: M, W } = scene, n = W * .062; M.lamps.forEach(([x, y], i) => { const key = `${View.style}-${lit[i] ? 'lantern' : 'lampoff'}`, im = lampPic[key] ||= Object.assign(new Image(), { src: `art/ui/${key}.webp` }); if (!im.naturalWidth) return; const X = x * W, Y = M.y + y * M.h;
+    const { map: M, W, u } = scene, n = u * .062; M.lamps.forEach(([x, y], i) => { const key = `${View.style}-${lit[i] ? 'lantern' : 'lampoff'}`, im = lampPic[key] ||= Object.assign(new Image(), { src: `art/ui/${key}.webp` }); if (!im.naturalWidth) return; const X = x * W, Y = M.y + y * M.h;
       if (lit[i]) { const r = n * 1.5, q = g.createRadialGradient(X, Y - n * .5, 0, X, Y - n * .5, r); q.addColorStop(0, 'rgba(255,214,120,.6)'); q.addColorStop(1, 'rgba(255,214,120,0)'); g.fillStyle = q; g.fillRect(X - r, Y - n * .5 - r, r * 2, r * 2); } g.drawImage(im, X - n / 2, Y - n, n, n * im.naturalHeight / im.naturalWidth); });
   }
   // 활기가 오르면 지도에 하나씩 늘어나는 장식. [그림, x, 발밑 y, 너비, 나타나는 활기 단계]. 자리는 그림에 대한 비율. bunting은 위쪽 끝이 y다
@@ -116,6 +122,7 @@ const World = (() => {
     'village-square': [['pot', .275, .295, .045, 2], ['pot', .49, .302, .045, 2], ['pot', .255, .578, .045, 2], ['flowers', .4, .318, .07, 2], ['flowers', .68, .335, .06, 2], ['flowers', .13, .645, .07, 2],
       ['barrel', .84, .35, .05, 3], ['barrel', .76, .585, .05, 3], ['flowers', .565, .85, .07, 3], ['flowers', .44, .765, .06, 3], ['flowers', .35, .52, .06, 3],
       ['bunting', .235, .46, .16, 4], ['bunting', .54, .2, .2, 4], ['bench', .43, .7, .085, 4], ['koi', .37, .335, .06, 5], ['koi', .66, .8, .06, 5], ['boat', .87, .665, .11, 5], ['arch', .61, .73, .1, 5]] };
+  BLOOM_AT['wide-village'] = Wide.BLOOMS;
   // 배경 그림판에 한 번만 그려 둔다. 밤에는 dark()로 함께 어두워진다
   const BLOOM = {"wc":{"pot":[0,0,91,100],"flowers":[93,0,100,68],"bunting":[195,0,200,133],"koi":[397,0,90,130],"barrel":[489,0,91,100],"bench":[582,0,100,94],"boat":[684,0,130,80],"arch":[816,0,110,130]},"px":{"pot":[0,0,23,25],"flowers":[25,0,25,17],"bunting":[52,0,50,33],"koi":[104,0,22,32],"barrel":[128,0,23,25],"bench":[153,0,25,23],"boat":[180,0,32,20],"arch":[214,0,27,32]}}, bloomPic = {}; function bloom(g) {
     const { art, map: M, W } = scene, v = Core.vitality(), st = View.style; if (v < 2) return;
@@ -126,7 +133,7 @@ const World = (() => {
     g.restore();
   }
   function village(at) {
-    leave(); stageFull(); $('#stage').style.visibility = 'hidden'; window.place = 'village'; Sound.ambient('village'); stage.other = null; ui(); const head = $('#ui .top'), bar = $('#ui .bar'); mapdrop((head ? head.offsetTop + head.offsetHeight : 56) + 4, (bar ? bar.offsetTop : innerHeight - 78) - 46);
+    leave(); Wide.roomy(true); stageFull(); $('#stage').style.visibility = 'hidden'; window.place = 'village'; Sound.ambient('village'); stage.other = null; ui(); const head = $('#ui .top'), bar = $('#ui .bar'); mapdrop((head ? head.offsetTop + head.offsetHeight : 56) + 4, (bar ? bar.offsetTop : innerHeight - 78) - 46);
     const signs = [], low = (head ? head.offsetTop + head.offsetHeight : 56) + 4, s = S(), P = Scenes.SPOTS.village, mid = k => onMap(P[k][0] + P[k][2] / 2, .5), fine = View.style === 'px' || Games.slow ? 1 : Math.min(2, devicePixelRatio || 1), act = el('canvas', { width: Math.round(scene.W * fine), height: Math.round(scene.H * fine), style: `width:${scene.W}px;height:${scene.H}px;filter:${dark()}` }), lay = el('div', { class: 'walk' }), size = m => m.h * .135;
     at = DOORS[at] ? at : 'home'; const spot = mid(at), me = heroBox(size(spot)); $('#scene').append(act, me.c, lay); const W = walk = { at, hero: me.hero, face: 1 }, g = act.getContext('2d'); g.scale(fine, fine);
     const folk = [['guest1', 'plaza', -.1], ['guest2', 'goods', .3], ['guest3', 'empty', -.2], ['guest4', 'adopt', .32]].slice(0, Math.min(4, Core.vitality() + s.lanterns.filter(Boolean).length)).map(([id, k, o], i) => ({ id, k, o, t: i * 2, dir: 1, step: 0 }));
@@ -144,7 +151,7 @@ const World = (() => {
     let T = 0; Games.run(act, dt => {
       if (walk !== W || sheets.some(q => q.el.classList.contains('full'))) return; g.clearRect(0, 0, scene.W, scene.H); g.imageSmoothingEnabled = View.style !== 'px';
       show.forEach((c, i) => { if (c) { const [x, y, w] = scene.map.jars[i]; jar(g, c, Math.round(x * scene.W), Math.round(scene.map.y + y * scene.map.h), w * scene.W); } });
-      T += dt; lamps(g, s.lanterns); { const q = i => [scene.map.lamps[i][0] * scene.W, scene.map.y + scene.map.lamps[i][1] * scene.map.h - scene.W * .062]; const a = q(0), b = q(3); Parade.string(g, a, b, Math.min(scene.W * .036, (b[0] - a[0]) * .115), T); } Town.draw(g, onMap, scene.W, scene.H, dt, T);
+      T += dt; lamps(g, s.lanterns); { const q = i => [scene.map.lamps[i][0] * scene.W, scene.map.y + scene.map.lamps[i][1] * scene.map.h - scene.u * .062]; const a = q(0), b = q(3); Parade.string(g, a, b, Math.min(scene.u * .036, (b[0] - a[0]) * .115), T); } Town.draw(g, onMap, scene.W, scene.H, dt, T);
       for (const f of folk) { if (!f.still && !f.stop) { f.t -= dt; if (f.t < 0) { f.t = 2 + Math.random() * 5; f.go = Math.random() < .55 ? Math.max(f.m.lo, Math.min(f.m.hi, f.home + (Math.random() - .5) * 60)) : null; } if (f.go != null) { const d = f.go - f.x; if (Math.abs(d) < 2) { f.go = null; f.step = 0; } else { f.dir = Math.sign(d); f.x += f.dir * 18 * dt; f.step += dt * 6; } } } f.b.style.left = f.x - 18 + 'px'; put(g, f.id, f.x, f.m.foot + 2, f.tall, f.step, f.dir); }
       const x = Math.max(spot.lo + 16, spot.x - P[at][2] * spot.s * .2); if (!me.draw(dt, x, spot.foot + 5, { speed: 0, face: 1 })) put(g, 'hero', x, spot.foot + 5, size(spot), 0, 1);
       Weather.draw(g, scene.W, scene.H, dt);

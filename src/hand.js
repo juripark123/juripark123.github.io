@@ -10,7 +10,7 @@ const Hand = (() => {
     const m = st.me, b = trust(st.f); if (b >= .95) { m.hand = null; return null; }
     const [x, y] = st.toWorld(st.goal), h = m.hand && st.t - m.hand.seen < .4 ? m.hand : (m.hand = { t: 0, off: Math.max(0, m.hand ? m.hand.off - (st.t - m.hand.seen) : 0), x, y, v: 0 });   // 손을 뗐다 바로 대도 돌아간 마음은 남는다
     h.v += (Math.hypot(x - h.x, y - h.y) / Math.max(dt, .004) - h.v) * Math.min(1, dt * 12); h.x = x; h.y = y; h.seen = st.t;
-    const o = st.mouth(), dx = x - o[0], dy = y - o[1], L = Math.hypot(dx, dy) || 1, side = x - m.x, dir = Math.abs(side) > 34 * st.w / 390 ? Math.sign(side) : m.face, k = st.w / 390;   // 거리는 입 끝에서 잰다
+    const o = st.mouth(), dx = x - o[0], dy = y - o[1], L = Math.hypot(dx, dy) || 1, side = x - m.x, dir = Math.abs(side) > 34 * (st.u || st.w) / 390 ? Math.sign(side) : m.face, k = (st.u || st.w) / 390;   // 거리는 입 끝에서 잰다
     if (h.off > 0) { h.off -= dt; h.t = 0; return { goal: null }; }
     if (b < .5 && h.t > .15 && L < 105 * k && h.v > 420 * k) {   // 가까이에서 손을 휙 움직이면 놀라 물러난다
       m.vx -= dir * (170 - 200 * b) * k; m.vy -= Math.sign(dy) * 30 * k; h.off = 1.4 - b; h.v = 0; return { goal: null }; }

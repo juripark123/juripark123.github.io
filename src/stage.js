@@ -38,9 +38,9 @@ class Stage {
   }
   // 세상의 크기를 화면의 몇 배로 할지
   // roof: 물 위로 더 그려 두는 높이. head: 그중 카메라가 올라가도 되는 만큼(화면 위쪽 표시에 먹이가 가려지지 않게)
-  world(kx, ky, paint, roof = 0) { this.roof = roof; this.head = 0; this.fly = 0; this.brisk = 0; this.kx = kx; this.ky = ky; this.paint = paint || null; this.resize(); }
+  world(kx, ky, paint, roof = 0) { this.roof = roof; this.head = 0; this.fly = 0; this.brisk = 0; this.kx = kx > 1 ? Wide.span(kx) : kx; this.ky = ky; this.paint = paint || null; this.resize(); }
   resize() {
-    if (this.fx) this.box.style.transform = ''; const r = this.box.getBoundingClientRect(); this.w = r.width || 390; this.h = r.height || 700; this.W = this.w * this.kx; this.H = this.h * this.ky; this.backdrop();
+    if (this.fx) this.box.style.transform = ''; const r = this.box.getBoundingClientRect(); this.w = r.width || 390; this.h = r.height || 700; this.u = Wide.unit(this.w, this.h); this.W = this.w * this.kx; this.H = this.h * this.ky; this.backdrop();
     if (this.me) { this.me.x = Math.min(this.W * .95, Math.max(this.W * .05, this.me.x)); this.me.y = Math.min(this.H * .92, Math.max(this.H * .1, this.me.y)); }
   }
   backdrop() {                                                    // 배경은 바뀔 때 한 번만 그린다
@@ -58,9 +58,9 @@ class Stage {
     const old = this.me; this.f = f; this.stageOf = stage;
     this.me = { x: old ? old.x : this.W * .5, y: old ? old.y : this.H * .45, vx: 0, vy: 0, face: 1, near: 1, look: -9, flare: 0, full: 0, combo: 0, ph: Math.random() * 9, dash: null, hop: 0 };
   }
-  scaleOf() { const e = View.extent(this.f, this.stageOf); return this.w * this.zoom / Math.max(560, Math.min(760, e.r - e.l)); }
+  scaleOf() { const e = View.extent(this.f, this.stageOf); return this.u * this.zoom / Math.max(560, Math.min(760, e.r - e.l)); }
   // 몸 가운데가 갈 수 있는 곳. 입이 벽에 닿는 데까지 간다. 먹이도 입이 닿는 곳 안에만 있다
-  limits(raw) { const n = Idle.snout(this) * (this.me.act && this.me.act.loose ? Math.min(1, this.me.near) : 1), far = Math.min(this.W * .4, n + 6), m = far + (Math.min(far, Math.max(30, this.W / 2 - n - 6)) - far) * (this.loose || 0); return { l: m, r: this.W - m, t: this.air ? -40 : this.H * (this.ky > 1 ? .06 : this.glass ? .185 : .1), b: this.floor || this.H * (this.ky > 1 ? .95 : .9), ...this.fit(raw), ...(this.ebb ? { t: Math.max(this.H * .185, this.ebb + 46 * this.w / 390) } : null) }; }   // ebb: 물갈이로 내려간 물높이 (rinse.js)
+  limits(raw) { const n = Idle.snout(this) * (this.me.act && this.me.act.loose ? Math.min(1, this.me.near) : 1), far = Math.min(this.W * .4, n + 6), m = far + (Math.min(far, Math.max(30, this.W / 2 - n - 6)) - far) * (this.loose || 0); return { l: m, r: this.W - m, t: this.air ? -40 : this.H * (this.ky > 1 ? .06 : this.glass ? .185 : .1), b: this.floor || this.H * (this.ky > 1 ? .95 : .9), ...this.fit(raw), ...(this.ebb ? { t: Math.max(this.H * .185, this.ebb + 46 * (this.u || this.w) / 390) } : null) }; }   // ebb: 물갈이로 내려간 물높이 (rinse.js)
   // raw: 몸이 실제로 막히는 곳. 아니면 쉬엄쉬엄 노닐 때의 자리
   fit(raw) {
     if (this.ky > 1 || this.air || this.floor || !this.f) return null; const p = window.place, e = View.extent(this.f, this.stageOf), s = this.scaleOf(), up = e.up * s, dn = e.dn * s;
@@ -78,7 +78,7 @@ class Stage {
     else if (!Decorate.editing) this.rush(x, y);
   }
   // 빈 물을 톡: 그쪽으로 확 튀어 나간다
-  rush(x, y) { let eager; [x, y, eager] = Hand.tap(this, x, y); const m = this.me, o = this.mouth(), dx = x - o[0], dy = y - o[1], L = Math.hypot(dx, dy) || 1, v = RIDE[Genes.traits(this.f).tail][1] * 1.35 * this.w / 390 * (this.soft ? .5 : 1) * eager; m.rush = { x, y, t: this.t, ux: dx / L, uy: dy / L, v }; if (Math.abs(dx) > 20) m.face = Math.sign(dx); Sound.dash(); }
+  rush(x, y) { let eager; [x, y, eager] = Hand.tap(this, x, y); const m = this.me, o = this.mouth(), dx = x - o[0], dy = y - o[1], L = Math.hypot(dx, dy) || 1, v = RIDE[Genes.traits(this.f).tail][1] * 1.35 * (this.u || this.w) / 390 * (this.soft ? .5 : 1) * eager; m.rush = { x, y, t: this.t, ux: dx / L, uy: dy / L, v }; if (Math.abs(dx) > 20) m.face = Math.sign(dx); Sound.dash(); }
   lunge(food) { if (this.me.dash) return; this.me.dash = { food, t0: this.t, hit: 0 }; Sound.dash(); }
   drop(kind, x, y) { this.foods.push({ kind, x, y, vx: 0, vy: 0, t: this.t, ph: Math.random() * 9, base: y }); }
   splash(x, y, n = 8, col) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 20 + Math.random() * 90; this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, r: 1.5 + Math.random() * 4, life: 1, k: .9 + Math.random(), col }); } }
@@ -92,7 +92,7 @@ class Stage {
     this.goal = h.goal; if (h.goal) this.soft = h.soft; this.move(dt); this.goal = g; this.soft = s;
   }
   move(dt) {
-    const m = this.me, t = this.t; m.aim = 0; this.loose = this.goal || m.dash || (this.hungry && this.foods.length) ? 1 : Math.max(0, (this.loose || 0) - dt * .8); const F = FEEL[Genes.traits(this.f).tail], s = this.scaleOf(), r = this.fish.r, k = this.w / 390 * (this.stageOf < 3 ? .7 : 1);
+    const m = this.me, t = this.t; m.aim = 0; this.loose = this.goal || m.dash || (this.hungry && this.foods.length) ? 1 : Math.max(0, (this.loose || 0) - dt * .8); const F = FEEL[Genes.traits(this.f).tail], s = this.scaleOf(), r = this.fish.r, k = (this.u || this.w) / 390 * (this.stageOf < 3 ? .7 : 1);
     const yaw = r ? r.yaw(MID, t) : 0, box = this.limits(1), head = Math.cos(yaw); let gx, gy, pull = 1, act = null, lively = { calm: .7, curious: 1.2, shy: .75, brave: 1.1, glut: 1 }[this.f.temper] || 1;
     if (this.goal || m.dash || m.rush || Decorate.editing && !m.demo) Idle.stop(m); if (r) r.quick = (this.goal || m.rush) && !this.soft || m.dash || this.brisk ? 2.7 : 1;
     if (m.rush && (this.fly || this.goal || m.dash || t - m.rush.t > .42)) m.rush = null;
@@ -140,7 +140,7 @@ class Stage {
   }
   foodMove(f, dt, lip) {
     if (FeedUI.move(this, f, dt)) return;
-    const k = this.w / 390, a = this.t - f.t, o = lip || this.mouth(), d = Math.hypot(f.x - o[0], f.y - o[1]);
+    const k = (this.u || this.w) / 390, a = this.t - f.t, o = lip || this.mouth(), d = Math.hypot(f.x - o[0], f.y - o[1]);
     if (f.kind === 'pellet') { f.vy = a < .8 ? 0 : 20 * k; f.x += Math.sin(this.t * 2 + f.ph) * 6 * dt; }
     if (f.kind === 'flea') { if (Math.random() < dt * 1.7) { f.vx = (Math.random() - .5) * 150 * k; f.vy = -70 * k * Math.random() - 20; } f.vx *= Math.exp(-3 * dt); f.vy += (18 * k - f.vy) * dt * 2; }
     if (f.kind === 'larva') { f.vy = 15 * k; f.vx = Math.sin(this.t * 6 + f.ph) * 26 * k; }
@@ -168,7 +168,7 @@ class Stage {
       view.size(this.w, this.h, d); const r = view.ready(), head = Math.cos(r.yaw(MID, t)), v = Math.hypot(q.vx, q.vy), e = View.extent(f, stage), mid = (500 - (e.l + e.r) / 2) * s;
       const dash = q.dash && t - q.dash.t0 > .13 ? 1 : 0, coil = q.dash && !dash ? 1 : 0; q.sq = (q.sq || 0) + ((dash ? 1 : coil ? -.6 : 0) - (q.sq || 0)) * Math.min(1, dt * 14);
       q.beat = (q.beat || 0) + (this.calm ? 0 : dt * (1 + Math.min(1, v / 260) * .5) * (q.pace == null ? 1 : q.pace));   // 지느러미 박자는 쌓아 간다. 속도가 바뀌어도 튀지 않는다
-      const pitch = Math.max(-.6, Math.min(.6, Math.max(-.5, Math.min(.5, q.vy / 330)) + (q.lean || 0))), flow = q.twin ? q.twin.sway && Sway.of(q.twin.sway, q.ph, 1) : Sway.of(Sway.step(q, t, dt, this.w / 390, r.yaw(MID, t), Genes.traits(f).tail, this.calm, pitch, x => r.yaw(x, t)), q.ph);   // 물에 끌리는 결 (sway.js)
+      const pitch = Math.max(-.6, Math.min(.6, Math.max(-.5, Math.min(.5, q.vy / 330)) + (q.lean || 0))), flow = q.twin ? q.twin.sway && Sway.of(q.twin.sway, q.ph, 1) : Sway.of(Sway.step(q, t, dt, (this.u || this.w) / 390, r.yaw(MID, t), Genes.traits(f).tail, this.calm, pitch, x => r.yaw(x, t)), q.ph);   // 물에 끌리는 결 (sway.js)
       if (flow && q.sweep) flow.whip = Math.max(-1.3, Math.min(1.3, flow.whip + q.sweep));   // 플레어링하며 꼬리를 휘두른다 (flare.js)
       view.draw(f, { d, flow: q.hug ? Vow.flow(flow, q.hug) : flow, scale: s, x: q.x - this.cam[0] + mid * head * .55, y: q.y - this.cam[1], near: q.near, stage, now: t, time: q.beat + q.ph, tilt: pitch * head + (q.roll || 0), gape: q.gape || 0, flare: Math.max(q.flare, q.full * .3, q.fan || 0, .07 + .05 * Math.sin(q.beat * .9)), gill: Math.max(q.flare * (q.cover == null ? 1 : q.cover), q.puff || 0), len: 1 + q.sq * .14, spread: 1 - q.sq * .3, fins: 1 - q.sq * .28, ...Strike.live(q, flow, head, pitch) });
     };
@@ -181,7 +181,7 @@ class Stage {
     // 먹이, 거품, 물방울
     const c = this.fx, fd = px ? 1 / 2.4 : Math.min(2, devicePixelRatio || 1), cw = Math.round(this.w * fd), ch = Math.round(this.h * fd); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
     const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.setTransform(fd, 0, 0, fd, -this.cam[0] * fd, -this.cam[1] * fd);
-    this.on.under && this.on.under(g); Tea.draw(this, g, dt); Idle.draw(this, g, px); this.foods.forEach(f => drawFood(g, f, t, this.w / 390, px));
+    this.on.under && this.on.under(g); Tea.draw(this, g, dt); Idle.draw(this, g, px); this.foods.forEach(f => drawFood(g, f, t, (this.u || this.w) / 390, px));
     if (!this.calm && !this.on.dry && Math.random() < dt * .9) this.bits.push({ x: this.cam[0] + Math.random() * this.w, y: this.cam[1] + this.h * (.7 + Math.random() * .3), vx: 0, vy: -26 - Math.random() * 22, r: 1.5 + Math.random() * 3.5, life: 1, k: .13, up: 1 });
     g.lineWidth = 1.2;
     for (const b of this.bits) { if (this.ebb && b.up && b.y < this.ebb) b.life = 0; b.life -= dt * b.k; b.x += (b.vx + (b.up ? Math.sin(t * 2 + b.r * 9) * 8 : 0)) * dt; b.y += b.vy * dt; if (!b.up) { b.vx *= .96; b.vy = b.vy * .96 - 30 * dt; } if (b.life <= 0) continue; g.globalAlpha = Math.min(1, b.life * 1.6) * .75; bubble(g, b.x, b.y, b.r, px, b.col); }

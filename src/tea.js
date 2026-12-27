@@ -35,7 +35,7 @@ const Tea = (() => {
   function draw(st, g, dt) {
     if (window.place !== 'tank' || !st.glass) { if (now) stop(); return; } const T = st.f && of(st.f), s = T && T.items === st.items ? power(T) : 0; if (now && (now.T !== T || !now.c.isConnected)) stop(); if (!s || st.ebb && !now) return;
     if (now) { now.t += dt; if (now.t >= GROW) stop(); else wash(); }
-    const P = px(), k = st.w / 390, z = 62 * k, wy = Decorate.TANK.top * st.H, t = st.calm ? 0 : st.t, a = age(T), X = T.tea.x * st.W; g.save();
+    const P = px(), k = (st.u || st.w) / 390, z = 62 * k, wy = Decorate.TANK.top * st.H, t = st.calm ? 0 : st.t, a = age(T), X = T.tea.x * st.W; g.save();
     if (!a) {                                                     // 물에 떠서 까딱까딱. 위쪽 이름표에 가리지 않는 높이에 둔다
       const q = now ? Math.min(1, now.t / .38) : 1, y = Math.max(wy + 21 * k, 128) - (1 - q * q) * 120 * k + Math.sin(t * 1.5) * 1.6 * k; if (now && q >= 1 && !now.hit) { now.hit = 1; Sound.splash(); for (let i = 0; i < 6; i++) st.bits.push({ x: X + (Math.random() - .5) * z, y: wy + 8 * k, vx: (Math.random() - .5) * 60, vy: 30 + Math.random() * 40, r: 1.5 + Math.random() * 2.5, life: .8, k: .9 }); }
       if (now && now.hit) { const r = (now.t - .38) / 1.2; if (r < 1) { g.strokeStyle = `rgba(255,255,255,${(.8 * (1 - r)).toFixed(2)})`; g.lineWidth = P ? 2.4 : 1.6; g.beginPath(); g.ellipse(X, wy + 5 * k, z * (.5 + r * 1.1), 5 * k * (.6 + r), 0, 0, 7); g.stroke(); } }
