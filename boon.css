@@ -1,0 +1,15 @@
+/* 이웃마다 하나뿐인 특별한 보답 (boon.js, boonplay.js) */
+.boonrow{display:flex;align-items:center;gap:10px}.boonrow .grow{min-width:0;display:grid;gap:3px}.boonrow b{word-break:keep-all}.boonrow small{font-size:14px;color:var(--soft);word-break:keep-all}.boonrow .btn{flex:none;width:auto;margin:0;padding:0 15px;min-height:44px}
+.boonrow .wait{flex:none;max-width:88px;font-size:14px;color:var(--soft);text-align:center;word-break:keep-all}.boonrow.yet canvas{filter:grayscale(1);opacity:.45}.boonrow.yet>.pict{opacity:.5}.boonrow .meter{display:block;height:8px}.boonrow small.row{gap:4px}
+.boonplay .nmgoal{gap:9px;min-height:42px}.boonplay .nmgoal .trait{width:auto}.boonplay .nmgoal.tight{padding:3px 12px}.boonplay .nmgoal.tight .trait canvas{width:52px;height:38px}.boonplay .nmgoal .pips,.boonplay .nmgoal .pips *{opacity:1}
+.boonplay .nmtip{bottom:calc(16px + env(safe-area-inset-bottom))}.boonplay:has(.boonfoot:not(:empty)) .nmtip{bottom:auto;top:62px}
+.boonfoot{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(94%,520px);display:grid;gap:9px}
+.boonpaint{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:9px;border-radius:18px;background:var(--paper)}.px .boonpaint{border-radius:0;box-shadow:0 0 0 2px var(--ink)}
+.boonpaint button{height:44px;border:2px solid rgba(80,54,34,.55);border-radius:13px;background:var(--c)}.boonpaint button[aria-pressed=true]{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--coral)}.px .boonpaint button{border-radius:0}
+.boonknob{display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:18px;background:var(--paper)}.px .boonknob{border-radius:0;box-shadow:0 0 0 2px var(--ink)}
+.boonjar{display:grid;justify-items:center;gap:7px}.boonjar .meter{width:min(240px,80%)}
+.boonsee{display:grid;justify-items:center;gap:9px}.boonsee p{margin:2px 0;text-align:center}
+.boonart{display:grid;justify-items:center}.boonarts{display:flex;gap:8px;overflow-x:auto;padding:5px}.boonarts button{flex:none;padding:4px;border:0;border-radius:10px;background:none;min-height:44px}.boonarts button[aria-pressed=true]{box-shadow:0 0 0 3px var(--coral)}
+.boonplay .nmgoal:empty{display:none}.boonplay .nmgoal .pips{display:flex;flex-wrap:nowrap;gap:5px;place-items:initial}.boonplay .nmgoal .pip{flex:none;width:17px;height:11px}
+/* 세로 그림이 많이 잘리지 않게 넓은 화면에서는 창을 좁게 둔다 */
+.wide .sheet.full.boonplay{width:min(580px,95vw)}

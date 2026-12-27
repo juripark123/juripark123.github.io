@@ -19,7 +19,7 @@ const Plants = (() => {
   // 가게는 첫 선반과 함께 아침에 문을 연다. 그 전에는 동생이 잡화점에 있고, 푹 쉬는 어항은 잡화점의 기본 수초로 만든다
   const on = () => !!S() && !!Stock.box().open[FIRST], opened = () => on() && Stock.box().open[FIRST] === S().day;
   const list = () => DECOR.filter(d => d.cat === 'plant' && d.price && Stock.open(d));
-  function buy(id) { const d = Core.decorOf(id), s = S(); if (!(d.price > 0) || !Stock.open(d) || s.coin < d.price) return false; s.coin -= d.price; s.decor[id] = (s.decor[id] || 0) + 1; Core.save(); return true; }
+  function buy(id) { const d = Core.decorOf(id), s = S(); if (!(d.price > 0) || !Stock.open(d) || s.coin < d.price) return false; s.coin -= d.price; if (typeof Boon !== 'undefined') Boon.spend(d.price); s.decor[id] = (s.decor[id] || 0) + 1; Core.save(); return true; }
 
   // ---------- 포기 나누기 ----------
   const wait = () => Math.max(0, P().split ? P().split + EVERY - S().day : 0), kinds = () => DECOR.filter(d => d.cat === 'plant' && tanks().some(t => t.items.some(i => i.id === d.id))), ready = () => on() && !wait() && kinds().length > 0;

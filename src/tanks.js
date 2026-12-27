@@ -4,7 +4,7 @@ const Tanks = (() => {
   const S = () => Core.S, wood = n => `background-image:url(img/tanks/${View.style}-${n}.webp)`, ill = f => typeof Health !== 'undefined' && Health.sick && Health.sick(f);
   const pal = f => f && Core.withMate(f), single = () => Core.tankList().filter(t => t.fish).map(t => S().fish.find(f => f.id === t.fish)).filter(Boolean), among = f => !!f && !!(Core.tankFor(f) || {}).girls, out = f => !!f && !!(Core.tankFor(f) || {}).cup;
   const homes = () => { const G = Girls.list(), c = Home.cur(); return [...single().map(f => c && pal(f) === c ? c : f), ...(G.length ? [G.includes(c) ? c : G[0]] : [])]; };   // 어항이 놓인 차례대로
-  const whereIs = t => t.girls ? '큰 어항' : t.rack ? `축양장 ${t.rack}` : '탁자';
+  const whereIs = t => Annex.where(t) ? Annex.where(t) : t.girls ? '큰 어항' : t.rack ? `축양장 ${t.rack}` : '탁자';
 
   // 작은 어항 그림: 물과 뒤 장식, 베타, 앞 장식을 겹친다. 베타만 살랑살랑 움직인다
   function tile(t, w, h, still) {
@@ -49,7 +49,7 @@ const Tanks = (() => {
       const L = S().fish.filter(f => !among(f)), q = sheet('빈 어항', [el('p', {}, '새 식구를 기다리는 어항이에요.'), t.items.length ? el('p', { class: 'muted' }, `장식 ${t.items.length}개가 놓여 있어요. 다음에 오는 아이가 그대로 써요.`) : null, el('div', { class: 'two' }, btn('베타 옮겨 오기', () => { q.close(); World.pickFish('누구를 옮길까요', L, f => { Core.move(f, t); Sound.plop(); born = t.n; draw(); }); }, 'sub'), t.items.length ? btn('장식 거두기', () => { t.items.length = 0; Core.save(); Sound.pop(); q.close(); draw(); }, 'sub') : null)]);
     }
     const plate = (f, all) => all && pal(f) ? el('span', { class: 'plate coupleplate' }, Couple.both(f).some(ill) ? el('i', { class: 'sick', role: 'img', 'aria-label': '아파요' }) : null, Couple.plates(f)) : el('span', { class: 'plate' }, ill(f) ? el('i', { class: 'sick', role: 'img', 'aria-label': '아파요' }) : null, sexMark(f), el('span', { class: 'cutname' }, nameOfFish(f)));
-    const cell = t => { const f = t.fish && Core.byId(t.fish); return el('button', { class: 'cell' + (f && from === f ? ' on' : '') + (from && from !== f ? ' target' : '') + (born === t.n ? ' pop' : ''), type: 'button', 'aria-label': f ? `${Couple.names(f)}의 어항` : '빈 어항', onclick: () => tap(t) }, shy(t, cw, ch), f ? plate(f, 1) : el('span', { class: 'plate' }, '빈 어항')); };
+    const cell = t => { const f = t.fish && Core.byId(t.fish); return el('button', { class: 'cell' + (f && from === f ? ' on' : '') + (from && from !== f ? ' target' : '') + (born === t.n ? ' pop' : ''), type: 'button', 'aria-label': f ? `${Couple.names(f)}의 어항` : '빈 어항', onclick: () => tap(t) }, shy(t, cw, ch), Annex.where(t) ? el('span', { class: 'spot' }, Annex.where(t)) : null, f ? plate(f, 1) : el('span', { class: 'plate' }, '빈 어항')); };
     // 수족관, 큰 어항, 통에 있는 아이도 한 칸으로 보여 준다
     const away = f => Aqua.all().includes(f), where = f => away(f) ? '수족관' : among(f) ? '큰 어항' : out(f) ? '빼 둠' : whereIs(Core.tankFor(f));
     const one = (f, i, tag) => el('button', { class: 'cell', type: 'button', 'aria-label': `${nameOfFish(f)}. ${where(f)}`, onclick: () => { if (out(f)) { tidying = true; from = null; return choose(f); } Sound.tap(); away(f) ? Aqua.meet(f, draw) : visit(f); } }, shy(away(f) || among(f) || out(f) ? { n: i, f, items: [] } : pal(f) ? { ...Core.tankFor(f), f } : Core.tankFor(f), cw, ch), tag ? el('span', { class: 'spot' }, where(f)) : null, plate(f));
@@ -192,7 +192,7 @@ const Tanks = (() => {
   }
   // 집: 탁자 밑 선반에 다른 어항이 보인다. r은 탁자 다리 사이의 자리
   function shelf(r) {
-    const me = Home.cur(), L = homes(), i = L.indexOf(me), rest = [...L.slice(i + 1), ...L.slice(0, i)], none = Core.freeTanks(), all = [...rest.filter(f => !among(f) && !out(f)).map(Core.tankFor), ...none], fit = Math.max(2, Math.floor((r.w + 5) / 47)), show = all.slice(0, fit - 1), left = all.length - show.length, full = Math.round(r.h), y = Math.max(r.top, Math.min(r.y, r.end - full)), h = Math.min(full, Math.round(r.end - y)), w = Math.min(Math.round(full * .92), Math.floor((r.w + 5) / fit) - 5);
+    const me = Home.cur(), L = homes(), i = L.indexOf(me), rest = [...L.slice(i + 1), ...L.slice(0, i)], none = Core.freeTanks(), all = [...rest.filter(f => !among(f) && !out(f) && !Annex.holds(f)).map(Core.tankFor), ...none.filter(t => !Annex.where(t))], fit = Math.max(2, Math.floor((r.w + 5) / 47)), show = all.slice(0, fit - 1), left = all.length - show.length, full = Math.round(r.h), y = Math.max(r.top, Math.min(r.y, r.end - full)), h = Math.min(full, Math.round(r.end - y)), w = Math.min(Math.round(full * .92), Math.floor((r.w + 5) / fit) - 5);
     if (h < 44) return null;                                      // 낮은 화면에서는 단추에 가리지 않게 올리거나 낮추고, 그럴 자리도 없으면 위쪽 어항 단추에 맡긴다
     return el('div', { class: 'under', style: `left:${r.x}px;top:${y}px;width:${r.w}px;height:${h}px` }, show.map(t => { const f = t.fish && Core.byId(t.fish); return el('button', { type: 'button', style: `width:${w}px`, 'aria-label': f ? `${Couple.names(f)}의 어항 앞으로` : '빈 어항 보기', onclick: () => { Sound.tap(); if (!f) return open(); S().cur = S().fish.indexOf(f); World.room(); } }, tile(t, w, h - 4), f ? pal(f) ? el('span', { class: 'who coupleshelf' }, Couple.plates(f)) : nameTag(f) : null); }), el('button', { type: 'button', class: 'more', style: `width:${w}px${left ? '' : ';font-size:24px'}`, 'aria-label': '어항 방 보기', onclick: () => { Sound.tap(); open(); } }, left ? `+${left}` : '+'), el('i', { class: 'board', style: wood('shelf') }));
   }

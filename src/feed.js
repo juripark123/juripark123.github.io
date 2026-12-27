@@ -21,7 +21,7 @@ const Feed = (() => {
   const kitOf = k => !!(S().health && S().health[k]), pack = id => { const x = item(id); return x.pack + (kitOf('keepjar') && !kit(id) ? 2 : 0) + (kitOf('hatch') && id === 'brine' ? 3 : 0); };
   function buy(id, k = 1) {
     const x = item(id); if (!x || !x.price) return ''; if (count(id) >= CAP) return '더 둘 자리가 없어요'; if (S().coin < cost(id, k)) return '코인이 부족해요';
-    S().coin -= cost(id, k); add(id, pack(id) * k); Core.save(); return 'ok';
+    S().coin -= cost(id, k); if (typeof Boon !== 'undefined') Boon.spend(cost(id, k)); add(id, pack(id) * k); Core.save(); return 'ok';
   }
   // 꼭 필요한 것이 떨어졌는데 코인도 모자랄 때 이웃이 나눠 준다
   function help(id) { if (have(id) || S().coin >= cost(id)) return 0; const k = id === 'med' ? 1 : 3; add(id, k); Core.save(); return k; }

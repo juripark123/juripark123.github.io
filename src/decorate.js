@@ -321,7 +321,7 @@ const Decorate = (() => {
       const up = e => { if (live) { live = false; p = null; b.skip = e.type === 'pointerup'; setTimeout(() => b.skip = false, 60); end(); } p = null; }; b.onpointerup = up; b.onpointercancel = up; b.onclick = () => { if (!b.skip) put(id); };
     }
     async function get(d) {
-      if (d.price) { if (s.coin < d.price) { Sound.no(); return toast(`${d.price - s.coin}코인이 더 필요해요`); } if (!await ask(`${d.name} 사기`, `${d.text} ${d.shop ? '수초 가게에서' : '잡화점에서'} 바로 가져다줘요. ${d.price}코인이에요.`, '살래요')) return; s.coin -= d.price; Sound.coin(); }
+      if (d.price) { if (s.coin < d.price) { Sound.no(); return toast(`${d.price - s.coin}코인이 더 필요해요`); } if (!await ask(`${d.name} 사기`, `${d.text} ${d.shop ? '수초 가게에서' : '잡화점에서'} 바로 가져다줘요. ${d.price}코인이에요.`, '살래요')) return; s.coin -= d.price; Boon.spend(d.price); Sound.coin(); }
       else { const no = Object.entries(d.craft).filter(([k, n]) => (s.mats[k] || 0) < n); if (no.length) { Sound.no(); return toast(`${no.map(([k, n]) => `${ITEMS.find(i => i.id === k).name} ${n - (s.mats[k] || 0)}개`).join(', ')}가 더 필요해요`); } if (!await ask(`${d.name} 만들기`, `${Object.entries(d.craft).map(([k, n]) => `${ITEMS.find(i => i.id === k).name} ${n}개`).join(', ')}를 써요.`, '만들래요')) return; for (const [k, n] of Object.entries(d.craft)) Core.give(k, -n); s.vital += 2; Sound.good(); }
       if (!ed) return; s.decor[d.id] = (s.decor[d.id] || 0) + 1; put(d.id);
     }

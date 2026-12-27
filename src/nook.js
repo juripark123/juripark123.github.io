@@ -18,6 +18,7 @@ const Nook = (() => {
   let over = null; const on = () => over || (S().nook || {}).on || {}, themeOf = id => THEME.find(t => t.id === id), owns = t => PART.some(p => N().own[t.id + ':' + p.id]), here = () => THEME.filter(t => S().day >= t.from || N().old && FIRST.includes(t.id) || owns(t));
   // 한 테마로 다 채웠는가. 방석과 탁자보가 없던 때 이미 완성한 방은 다섯 가지로도 완성이다
   const setOf = o => { const a = o.wall; return a && PART.every(p => o[p.id] === a || p.late && ((S().nook || {}).full || {})[a]) ? a : ''; }, whole = () => setOf(on());
+  const fullOf = (R, o) => o.wall && R.parts.every(p => o[p.id] === o.wall) ? o.wall : '';   // 증축한 방(annex.js)이 한 테마로 다 찼는가
   // 새로 들어온 테마를 사흘 동안 오늘 줄에 알린다. 꾸미기를 열어 보면 사라진다
   function todo() { const s = S(), n = N(); if (s.act < 2 || s.day < 5) return null; const t = here().find(t => !n.seen[t.id] && s.day - (n.told[t.id] = n.told[t.id] || s.day) < 3); return t ? { name: `집 꾸미기. 새로 들어온 ${t.name} 테마`, fn: () => open(t.id) } : Party.todo(); }
   const line = () => px() ? '#2c2320' : 'rgba(84,58,36,.85)';
@@ -37,12 +38,12 @@ const Nook = (() => {
     cherry(g) { for (let i = 0; i < 5; i++) { const a = i * TAU / 5; g.beginPath(); g.arc(Math.cos(a) * 5, Math.sin(a) * 5, 3.6, 0, TAU); g.fill(); } }, xmas(g) { g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 0); g.lineTo(0, 9); g.lineTo(-6, 0); g.closePath(); g.fill(); },
     moon(g) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? 3.4 : 8; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); }, hanok(g) { g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 7, 0, TAU); g.moveTo(-7, 0); g.lineTo(7, 0); g.moveTo(0, -7); g.lineTo(0, 7); g.stroke(); } };
   MOTIF.lotus = MOTIF.cherry;
-  function wall(g, t) {
-    const c = g.canvas, W = c.width, H = c.height, p = px(), k = W / 780, poly = (m, L) => { m.beginPath(); for (let i = 0; i < L.length; i += 2) m.lineTo(L[i], L[i + 1]); m.closePath(); m.fill(); }, y0 = Math.floor(200 * k), y1 = Math.min(H, Math.ceil(1220 * k));
-    const mc = document.createElement('canvas'); mc.width = W; mc.height = H; const m = mc.getContext('2d', { willReadFrequently: true }); m.scale(k, k); WALLS.forEach(L => poly(m, L)); m.globalCompositeOperation = 'destination-out'; HOLES.forEach(L => poly(m, L)); m.globalAlpha = .5; m.fillRect(...GLASS); m.globalAlpha = 1;
+  function wall(g, t, at = { walls: WALLS, holes: HOLES, glass: GLASS, y0: 200, y1: 1220 }) {
+    const c = g.canvas, W = c.width, H = c.height, p = px(), k = W / 780, poly = (m, L) => { m.beginPath(); for (let i = 0; i < L.length; i += 2) m.lineTo(L[i], L[i + 1]); m.closePath(); m.fill(); }, y0 = Math.floor(at.y0 * k), y1 = Math.min(H, Math.ceil(at.y1 * k));
+    const mc = document.createElement('canvas'); mc.width = W; mc.height = H; const m = mc.getContext('2d', { willReadFrequently: true }); m.scale(k, k); if (at.mask) m.drawImage(...at.mask, 0, 0, 780, 1688); else at.walls.forEach(L => poly(m, L)); m.globalCompositeOperation = 'destination-out'; (at.holes || []).forEach(L => poly(m, L)); m.globalAlpha = .5; if (at.glass) m.fillRect(...at.glass); m.globalAlpha = 1;
     const M = m.getImageData(0, y0, W, y1 - y0).data, im = g.getImageData(0, y0, W, y1 - y0), d = im.data, R = t.wall.map((v, i) => v / CREAM[View.style][i]);
     for (let i = 0; i < d.length; i += 4) { const a = p ? (M[i + 3] > 190 ? 1 : M[i + 3] > 70 ? .5 : 0) : M[i + 3] / 255; if (!a) continue; for (let j = 0; j < 3; j++) d[i + j] *= 1 + (R[j] - 1) * a; } g.putImageData(im, 0, y0);
-    const q = document.createElement('canvas'), z = p ? .5 : k; q.width = Math.round(780 * z); q.height = Math.round(H / k * z); const n = q.getContext('2d'); n.scale(z, z); n.fillStyle = n.strokeStyle = '#fff'; for (let y = 230, r = 0; y < 1200; y += 34, r++) for (let x = r % 2 * 22; x < 790; x += 44) { n.save(); n.translate(x, y); (MOTIF[t.id] || MOTIF.moon)(n); n.restore(); }
+    const q = document.createElement('canvas'), z = p ? .5 : k; q.width = Math.round(780 * z); q.height = Math.round(H / k * z); const n = q.getContext('2d'); n.scale(z, z); n.fillStyle = n.strokeStyle = '#fff'; for (let y = at.y0 + 30, r = 0; y < at.y1 - 20; y += 34, r++) for (let x = r % 2 * 22; x < 790; x += 44) { n.save(); n.translate(x, y); (MOTIF[t.id] || MOTIF.moon)(n); n.restore(); }
     if (p) { const e = n.getImageData(0, 0, q.width, q.height); for (let i = 3; i < e.data.length; i += 4) e.data[i] = e.data[i] > 100 ? 255 : 0; n.putImageData(e, 0, 0); }
     m.globalCompositeOperation = 'source-in'; m.imageSmoothingEnabled = !p; m.drawImage(q, 0, 0, 780, H / k); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = t.id === 'hanok' ? .3 : p ? .18 : .24; g.drawImage(mc, 0, 0); g.restore();
   }
@@ -55,7 +56,7 @@ const Nook = (() => {
   const spotOf = (id, st = View.style) => PLACE[st][id] || PLACE2[st][id] || PLACE3[st][id];
   const sheets = {}; function art(two = '') {
     const st = View.style, key = st + two; if (sheets[key]) return sheets[key]; const i = sheets[key] = new Image();
-    i.onload = () => { i.ok = 1; Scenes.arrive(); World.arrived('home', st); }; i.onerror = () => setTimeout(() => delete sheets[key], 9000); i.src = `art/flow/${st}-nook${two}.webp`; return i;
+    i.onload = () => { i.ok = 1; Scenes.arrive(); for (const k of ['home', 'myroom', 'kitchen']) World.arrived(k, st); }; i.onerror = () => setTimeout(() => delete sheets[key], 9000); i.src = `art/flow/${st}-nook${two}.webp`; return i;
   }
   // 그림 하나를 왼쪽 위 x, y에 w, h 크기로. flip이면 좌우를 뒤집는다. 아직 오지 않았으면 비워 두고, 오면 다시 그린다
   function pic(g, id, x, y, w, h, flip) {
@@ -82,48 +83,49 @@ const Nook = (() => {
   }
   // 한 테마를 모두 건 방에는 꽃잎, 눈, 별, 불빛이 떠다닌다
   function air() {
-    N(); const id = setOf({ ...on(), ...trial }); if (!id || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, c = el('canvas', { class: 'air', width: W, height: H, style: `width:${W}px;height:${H}px;left:0;top:0;pointer-events:none` }), g = c.getContext('2d'), P = Array.from({ length: 16 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, v: 9 + Math.random() * 14, p: i })); box.append(c); let t = 0;
+    N(); const R = Annex.now(), o = { ...(R ? R.on : on()), ...trial }, id = R ? fullOf(R, o) : setOf(o); if (!id || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, c = el('canvas', { class: 'air', width: W, height: H, style: `width:${W}px;height:${H}px;left:0;top:0;pointer-events:none` }), g = c.getContext('2d'), P = Array.from({ length: 16 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, v: 9 + Math.random() * 14, p: i })); box.append(c); let t = 0;
     Games.run(c, dt => { if (sheets.length) return; t += dt; g.clearRect(0, 0, W, H); for (const p of P) { const fall = ['cherry', 'xmas', 'maple', 'berry', 'lotus'].includes(id); p.y += dt * p.v * (fall ? 1 : -.35); if (p.y > H) p.y = -5; if (p.y < 0) p.y = H; const x = p.x + Math.sin(t * .8 + p.p) * 16, r = 2 + p.p % 3; g.globalAlpha = fall ? .8 : .35 + .5 * Math.abs(Math.sin(t + p.p)); g.fillStyle = { cherry: '#f6b9c6', xmas: '#ffffff', moon: '#fff0ae', hanok: '#ffc873', sea: '#e6fbff', berry: '#f7b7c4', maple: '#e8682c', lotus: '#f8bccb' }[id]; if (px()) g.fillRect(Math.round(x), Math.round(p.y), r + 1, r + 1); else { g.beginPath(); /cherry|berry|maple|lotus/.test(id) ? g.ellipse(x, p.y, r + 1, r * .6, t + p.p, 0, TAU) : g.arc(x, p.y, r * .8, 0, TAU); g.fill(); } } });
   }
 
   const CUT = { wall: [0, 150, 120, 76], curtain: [58, 180, 120, 110], top: [60, 150, 140, 50], hang: [96, 100, 110, 78], rug: [172, 606, 180, 46], seat: [-4, -3, 76, 64], table: [81, 494, 112, 46] };
+  const HOME = PART;
   // ---------- 고르기: 아래 작은 줄에서 고르면 방이 보이는 채로 바로 바뀐다. 안 산 것도 먼저 걸쳐 보고 산다 ----------
   let trial = null;                                               // 사기 전에 걸쳐 본 것 { 자리: 테마 }. 창을 닫으면 사라진다
   const SPAN = { wall: [150, 470], curtain: [150, 300], top: [130, 240], hang: [90, 200], rug: [560, 660], seat: [440, 640], table: [360, 560] };   // 자리마다 꼭 보여야 하는 높이(방 그림의 세로를 844로 본 자리)
   function thumb(t, p) {
-    const W = 152, H = 116, bg = p.id === 'wall' ? `rgb(${t.wall})` : '#f0e2c4', [x, y, w, h] = CUT[p.id], k = Math.min(W / w, H / h) * .94, c = el('canvas', { width: W, height: H });
+    if (p.own) return Annex.thumb(t, p, el('canvas', { width: 152, height: 116 })); const W = 152, H = 116, bg = p.id === 'wall' ? `rgb(${t.wall})` : '#f0e2c4', [x, y, w, h] = CUT[p.id], k = Math.min(W / w, H / h) * .94, c = el('canvas', { width: W, height: H });
     const back = g => { g.fillStyle = bg; g.fillRect(0, 0, W, H); }; if (p.id === 'wall') { const g = c.getContext('2d'); back(g); g.fillStyle = g.strokeStyle = 'rgba(255,255,255,.5)'; for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) { g.save(); g.translate(i * 38 + r % 2 * 19, 14 + r * 30); g.scale(1.25, 1.25); (MOTIF[t.id] || MOTIF.moon)(g); g.restore(); } return c; }
     return Scenes.late(c, g => { back(g); g.translate(W / 2 - (x + w / 2) * k, H / 2 - (y + h / 2) * k); g.scale(k, k); if (p.id === 'curtain') ink(g); ART[p.id](g, t); });
   }
   function open(id) {
     if (window.place !== 'room') { World.stageFull(); World.room(); }
-    const s = S(), n = N(), app = $('#app'), key = (t, p) => t.id + ':' + p.id, wear = () => ({ ...n.on, ...trial }); const T = here(); T.forEach(t => { n.seen[t.id] = 1; }); id = [id, n.on.wall, n.old && Core.season() === 3 ? 'xmas' : ''].find(x => x && T.some(t => t.id === x)) || T[0].id; trial = null; let at = null;
+    const s = S(), n = N(), app = $('#app'), key = (t, p) => t.id + ':' + p.id, R = Annex.now(), PART = R ? R.parts : HOME, GIFT = R ? R.gift : 300, mine = R ? R.on : n.on, full = R ? R.full : n.full, wear = () => ({ ...mine, ...trial }); const T = here(); T.forEach(t => { n.seen[t.id] = 1; }); id = [id, mine.wall, n.old && Core.season() === 3 ? 'xmas' : ''].find(x => x && T.some(t => t.id === x)) || T[0].id; trial = null; let at = null;
     const tabs = el('div', { class: 'nooktabs', role: 'group', 'aria-label': '테마' }), row = el('div', { class: 'nookrow' }), bar = el('div', { class: 'nookbuy' });
-    const p = sheet('집 꾸미기', [Party.bar(() => p.close()), bar, row], { tabs, onclose: () => { trial = null; app.classList.remove('nooking'); slide(0); World.room(); } }); p.el.classList.add('nook'); const shade = p.el.previousElementSibling; if (shade && shade.classList.contains('shade')) shade.classList.add('clear'); app.classList.add('nooking');
+    const p = sheet(R ? `${R.name} 꾸미기` : '집 꾸미기', [R ? null : Party.bar(() => p.close()), bar, row], { tabs, onclose: () => { trial = null; app.classList.remove('nooking'); slide(0); World.room(); } }); p.el.classList.add('nook'); const shade = p.el.previousElementSibling; if (shade && shade.classList.contains('shade')) shade.classList.add('clear'); app.classList.add('nooking');
     function slide(y) { for (const q of ['#scene', '#stage', '#front']) if ($(q)) $(q).style.translate = y ? `0 ${y}px` : ''; }
     // 고른 자리가 창 위로 보이게 방을 위아래로 옮긴다
-    function look(q) { const c = World.scene, H = p.el.offsetTop, [a, b] = SPAN[q.id].map(v => c.y + v / 844 * c.h), low = H - (c.y + c.h), up = -c.y; let y = b > H - 8 ? H - 8 - b : 0; if (a + y < 8) y = b - a > H - 16 ? 8 - a : Math.max(y, 8 - a); slide(Math.round(Math.max(low, Math.min(up, y)))); }
+    function look(q) { const c = World.scene, H = p.el.offsetTop, [a, b] = (R ? R.spans : SPAN)[q.id].map(v => c.y + v / 844 * c.h), low = H - (c.y + c.h), up = -c.y; let y = b > H - 8 ? H - 8 - b : 0; if (a + y < 8) y = b - a > H - 16 ? 8 - a : Math.max(y, 8 - a); slide(Math.round(Math.max(low, Math.min(up, y)))); }
     const repaint = () => { World.redress(); };
     function tap(t, q) {
-      const k = key(t, q); at = q; if (t.gift && !n.own[k]) return toast('집들이에 온 이웃이 선물로 가져와요'); Sound.pop();
-      if (n.own[k]) { const was = trial && trial[q.id]; if (was) delete trial[q.id]; n.on[q.id] = n.on[q.id] === t.id && !was ? '' : t.id; Core.save(); done(t); }
+      const k = key(t, q); at = q; if (t.gift && !n.own[k] && !q.own) return toast('집들이에 온 이웃이 선물로 가져와요'); Sound.pop();
+      if (n.own[k]) { const was = trial && trial[q.id]; if (was) delete trial[q.id]; mine[q.id] = mine[q.id] === t.id && !was ? '' : t.id; Core.save(); done(t); }
       else { trial = trial || {}; if (trial[q.id] === t.id) delete trial[q.id]; else trial[q.id] = t.id; }
       repaint(); draw(); look(q);
     }
     function buy(L, cost) {
-      if (s.coin < cost) return toast(`코인이 ${cost - s.coin}개 더 있으면 살 수 있어요`); s.coin -= cost; for (const [t, q] of L) { n.own[key(t, q)] = s.day; n.on[q.id] = t.id; delete trial[q.id]; } Sound.coin(); L.forEach(x => done(x[0])); Core.save(); repaint(); draw();
+      if (s.coin < cost) return toast(`코인이 ${cost - s.coin}개 더 있으면 살 수 있어요`); s.coin -= cost; for (const [t, q] of L) { n.own[key(t, q)] = s.day; mine[q.id] = t.id; delete trial[q.id]; } Sound.coin(); L.forEach(x => done(x[0])); Core.save(); repaint(); draw();
     }
-    function done(t) { if (whole() === t.id && !n.full[t.id]) { n.full[t.id] = 1; s.coin += GIFT; Sound.big(); toast(`${t.name} 방이 완성됐어요! 할머니가 ${GIFT}코인을 주셨어요`, 4200); } }
+    function done(t) { if ((R ? fullOf(R, mine) : whole()) === t.id && !full[t.id]) { full[t.id] = 1; s.coin += GIFT; Sound.big(); toast(`${t.name} ${R ? R.name : '방'}이 완성됐어요! 할머니가 ${GIFT}코인을 주셨어요`, 4200); } }
     function draw() {
       const t = themeOf(id), on = wear(), have = PART.filter(q => n.own[key(t, q)]).length, try1 = PART.filter(q => trial && trial[q.id]).map(q => [themeOf(trial[q.id]), q]), cost = try1.reduce((a, x) => a + x[1].cost, 0);
       tabs.replaceChildren(...T.map(x => el('button', { type: 'button', 'aria-pressed': String(x.id === id), onclick: () => { id = x.id; Sound.page(); draw(); row.scrollLeft = 0; } }, el('i', { style: `background:rgb(${x.wall});border-color:${x.cloth}` }), x.name)));
       { const b = tabs.querySelector('[aria-pressed=true]'); if (b) tabs.scrollLeft = b.offsetLeft - tabs.offsetLeft - 60; }
-      bar.replaceChildren(...[el('span', { class: 'chip coin' }, el('i', {}), s.coin.toLocaleString()), try1.length ? btn(won(`${try1.length > 1 ? try1.length + '가지' : try1[0][0].name + ' ' + try1[0][1].name} 사기 · ${cost}코인`), () => buy(try1, cost)) : el('span', { class: 'set', role: 'img', 'aria-label': `${t.name} ${PART.length}가지 가운데 ${have}가지. 모두 모으면 ${GIFT}코인을 받아요` }, Easy.pips(have, PART.length), n.full[id] ? null : el('small', {}, '다 모으면'), n.full[id] ? pict('star') : el('b', { class: 'won' }, el('i', {}), '+' + GIFT))]);
-      row.replaceChildren(...PART.map(q => { const own = n.own[key(t, q)], use = on[q.id] === t.id; return el('button', { type: 'button', class: 'nookitem' + (own ? ' own' : ''), 'aria-pressed': String(use), 'aria-label': `${q.name}. ${own ? use ? '걸어 두었어요' : '가지고 있어요' : t.gift ? '집들이 선물로 받아요' : `${q.cost}코인. ${use ? '걸쳐 보는 중' : '눌러서 걸쳐 보기'}`}`, onclick: () => tap(t, q) }, thumb(t, q), el('b', {}, q.name.replace(' 장식', '').replace('의자 ', '')), own ? el('small', {}, use ? icon('check') : '') : el('small', {}, t.gift ? '집들이 선물' : won(`${q.cost}코인`))); }));
+      bar.replaceChildren(...[el('span', { class: 'chip coin' }, el('i', {}), s.coin.toLocaleString()), try1.length ? btn(won(`${try1.length > 1 ? try1.length + '가지' : try1[0][0].name + ' ' + try1[0][1].name} 사기 · ${cost}코인`), () => buy(try1, cost)) : el('span', { class: 'set', role: 'img', 'aria-label': `${t.name} ${PART.length}가지 가운데 ${have}가지. 모두 모으면 ${GIFT}코인을 받아요` }, Easy.pips(have, PART.length), full[id] ? null : el('small', {}, R ? '다 꾸미면' : '다 모으면'), full[id] ? pict('star') : el('b', { class: 'won' }, el('i', {}), '+' + GIFT))]);
+      row.replaceChildren(...PART.map(q => { const own = n.own[key(t, q)], use = on[q.id] === t.id; return el('button', { type: 'button', class: 'nookitem' + (own ? ' own' : ''), 'aria-pressed': String(use), 'aria-label': `${q.name}. ${own ? use ? '걸어 두었어요' : '가지고 있어요' : t.gift && !q.own ? '집들이 선물로 받아요' : `${q.cost}코인. ${use ? '걸쳐 보는 중' : '눌러서 걸쳐 보기'}`}`, onclick: () => tap(t, q) }, thumb(t, q), el('b', {}, q.name.replace(' 장식', '').replace('의자 ', '')), own ? el('small', {}, use ? icon('check') : '') : el('small', {}, t.gift && !q.own ? '집들이 선물' : won(`${q.cost}코인`))); }));
     }
     draw();
   }
   // 다른 차림으로 방을 그린다(집들이 사진)
   function as(look, fn) { const was = trial; over = look; trial = null; try { fn(); } finally { over = null; trial = was; } }
-  return { THEME, PART, thumb, as, draw, air, open, whole, todo, stool, here };
+  return { ART, pic, get trying() { return trial; }, THEME, PART, thumb, as, draw, air, open, whole, todo, stool, here };
 })();

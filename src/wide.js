@@ -5,7 +5,7 @@ const Wide = (() => {
   // 넓은 그림의 크기 w x h, 그 안에서 원래 세로 그림이 놓인 자리: 왼쪽 x, 너비 cw, 세로 그림의 몇 부분부터(sy) 몇 부분만큼(sh) 보이나
   const LAND = { over: 1.025, w: 1376, h: 768, x: 511, cw: 354, sy: 0, sh: 1 };
   const ART = { home: { w: 1376, h: 768, x: 415, cw: 546, sy: .25, sh: .65 }, goods: { w: 1376, h: 768, x: 434, cw: 507, sy: .13, sh: .7 } };
-  ART.adopt = ART.goods; ART.lab = { ...ART.goods, sy: .17 }; ART.plants = { ...ART.goods, sy: .2 }; for (const n of ['field1', 'field2', 'field3', 'field4', 'field5', 'wash', 'lotus', 'mill', 'farm', 'forest', 'ruins', 'nipa', 'falls', 'reed', 'maple', 'lake', 'peat', 'marsh', 'spring', 'warm']) ART[n] = LAND;
+  ART.myroom = ART.kitchen = { over: 1.32, w: 1376, h: 768, x: 537.6, cw: 355, sy: 0, sh: 1 }; ART.adopt = ART.goods; ART.lab = { ...ART.goods, sy: .17 }; ART.plants = { ...ART.goods, sy: .2 }; for (const n of ['field1', 'field2', 'field3', 'field4', 'field5', 'wash', 'lotus', 'mill', 'farm', 'forest', 'ruins', 'nipa', 'falls', 'reed', 'maple', 'lake', 'peat', 'marsh', 'spring', 'warm']) ART[n] = LAND;
   const base = n => ART[n] ? n : n.replace(/2$/, ''), has = n => Fit.wide && !!ART[base(n)];
   const roomy = () => root.classList.toggle('roomy', Fit.wide);   // 넓은 창에서는 모든 화면이 좌우 끝까지 쓴다
   // 어느 장면을 어디에 얼마나 크게 놓을지. 창을 빈틈없이 덮고 남는 쪽을 자른다
@@ -61,7 +61,7 @@ const Wide = (() => {
   // 집: 오른쪽 벽 선반 세 칸에 다른 어항이 산다. 자리는 넓은 그림의 원래 크기로 적었다
   const SHELF = [[1054, 1330, 142, 220], [1054, 1330, 236, 310], [1054, 1330, 330, 406]];
   function shelves(sc, go) {
-    const f = sc.wide; if (!f) return null; const me = Home.cur(), L = Tanks.homes().filter(x => x !== me), s = f.aw / 1376, box = el('div', { class: 'wshelf' }); let n = 0; const T = f.T + 142 * s, up = Math.max(0, 66 - T);   // 낮은 창에서는 그림 위쪽이 잘려 맨 위 칸이 어항 수와 코인 표시 밑으로 들어간다. 가린 만큼 어항을 줄여 선반에 붙여 놓는다
+    const f = sc.wide; if (!f) return null; const me = Home.cur(), L = Tanks.homes().filter(x => x !== me && !Annex.holds(x)), s = f.aw / 1376, box = el('div', { class: 'wshelf' }); let n = 0; const T = f.T + 142 * s, up = Math.max(0, 66 - T);   // 낮은 창에서는 그림 위쪽이 잘려 맨 위 칸이 어항 수와 코인 표시 밑으로 들어간다. 가린 만큼 어항을 줄여 선반에 붙여 놓는다
     for (const [x0, x1, y0, y1] of SHELF) { const cut = y0 === 142 ? up : 0, h = (y1 - y0) * s - cut, w = h * 1.12, gap = 6 * s, fit = Math.floor((x1 - x0) * s / (w + gap)); for (let i = 0; i < fit; i++) { const x = L[n++]; if (!x) break; const left = f.L + x0 * s + ((x1 - x0) * s - fit * (w + gap) + gap) / 2 + i * (w + gap); if (left + w > sc.W - 6) continue; box.append(el('button', { type: 'button', style: `left:${left}px;top:${f.T + y0 * s + cut}px;width:${w}px;height:${h}px`, 'aria-label': `${nameOfFish(x)}의 어항 앞으로`, onclick: () => { Sound.tap(); go(x); } }, Tanks.tile(Core.tankFor(x), Math.round(w), Math.round(h)), nameTag(x))); } }
     return box;
   }

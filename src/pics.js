@@ -4,7 +4,7 @@ const Pics = (() => {
   const came = [];                                                // 두 모음 가운데 하나가 도착했을 때 부를 것
   const sheets = {}, small = new Map(), SAME = { bloodworm: 'mosq' };   // 물가의 장구벌레는 먹이의 장구벌레와 같은 그림
   function sheet(st, more) {
-    if (!more && !sheets[st + 1]) sheet(st, 1); const file = st + ({ 6: '-spots', 7: '-fishbag', 8: '-school-things' }[more] || ['-things', '-more', '-place', '-sea', '-play'][more || 0]); if (more) st += more;
+    if (!more && !sheets[st + 1]) sheet(st, 1); const file = st + ({ 6: '-spots', 7: '-fishbag', 8: '-school-things', 21: '-boon' }[more] || ['-things', '-more', '-place', '-sea', '-play'][more || 0]); if (more) st += more;
     if (sheets[st]) return sheets[st]; const i = sheets[st] = new Image();
     i.onload = () => { i.ok = 1; came.forEach(f => f()); Scenes.arrive(); }; i.onerror = () => { i.bad = 1; Scenes.arrive(); setTimeout(() => { delete sheets[st]; }, 20000); };
     i.src = `art/flow/${file}.webp`; return i;

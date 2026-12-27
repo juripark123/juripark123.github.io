@@ -364,6 +364,7 @@ const Core = (() => {
     if (cups().length) putBack();                                 // 자지 않고 밤을 넘겨도 빈 어항이 있으면 들어간다
     if (typeof Night !== 'undefined') Night.dusk();
     const before = season(), kept = [S.fedClean[1], S.fedClean[0] && S.fedClean[1]]; S.slot = 0; S.day++; out.days++; S.today = {}; S.fedClean = [0, 0];
+    if (typeof Annex !== 'undefined') Annex.morning(out);
     S.stand.forEach((s, i) => { if (s && s.sell) { const f = byId(s.id); if (!f || f.myth || !S.fish.includes(f) || S.fish.length <= 2) return; const c = Math.round(price(f) * 1.2 * (1 + .1 * stars(f))); S.coin += c; S.sold++; sent(f); out.sold.push({ name: f.name || breedName(f), coin: c }); if (typeof Mail !== 'undefined') Mail.sent(f); part(f); S.stand[i] = null; S.vital += 2; } });
     for (const t of tankList()) if (t.mate) for (const f of folk(t).map(here)) if (f) love(f, 1);   // 함께 사는 짝도 날마다 조금씩 더 친해진다
     if (girlTank() && ['good', 'solo'].includes(girlMood())) for (const id of girlTank().girls) { const f = S.fish.find(f => f.id === id); if (f) love(f, 1); }   // 사이좋은 어항에서는 날마다 조금씩 더 친해진다

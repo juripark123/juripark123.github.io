@@ -529,7 +529,7 @@ function pixelate(c, n, cut, sat = 1.3) {
 
 // ---------- 밖에서 쓰는 함수 ----------
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, Math.round(w)); c.height = max(1, Math.round(h)); return c; };
-const DRAW = { home, village, adopt, goods, lab, plants: () => goods(), canal, field1: () => field(1), field2: () => field(2), field3: () => field(3), field4: () => field(4), field5: () => field(5), lotus: () => field(3), nipa: () => field(5), falls: () => field(2), ruins: () => field(4), wash: () => field(1), mill: () => field(2), farm: () => field(3), peat: () => field(4), reed: () => field(4), maple: () => field(3), spring: () => field(1), warm: () => field(2), forest: () => field(2), marsh: () => field(4), lake: () => field(3), 'village-map': village, 'village-square': village }, INSIDE = { home: 1, adopt: 1, goods: 1, lab: 1, plants: 1 };
+const DRAW = { home, myroom: home, kitchen: home, village, adopt, goods, lab, plants: () => goods(), canal, field1: () => field(1), field2: () => field(2), field3: () => field(3), field4: () => field(4), field5: () => field(5), lotus: () => field(3), nipa: () => field(5), falls: () => field(2), ruins: () => field(4), wash: () => field(1), mill: () => field(2), farm: () => field(3), peat: () => field(4), reed: () => field(4), maple: () => field(3), spring: () => field(1), warm: () => field(2), forest: () => field(2), marsh: () => field(4), lake: () => field(3), 'village-map': village, 'village-square': village }, INSIDE = { home: 1, myroom: 1, kitchen: 1, adopt: 1, goods: 1, lab: 1, plants: 1 };
 // 그리는 동안만 공통 값을 바꾸고 끝나면 되돌린다
 function using(ctx, seed, o, f) { const old = [g, R, after, S, ph, se, vit, lan, PX, UNIT, wet]; wet = !!o.rain; g = ctx; R = rng(seed); after = null; ph = o.phase ?? 1; se = o.season ?? 0; vit = o.vitality ?? 1; lan = o.lanterns ?? 0; S = SEASON[se] || SEASON[se = 0]; PX = o.style === 'px'; UNIT = o.unit || 1; g.save(); try { f(); } finally { g.restore(); [g, R, after, S, ph, se, vit, lan, PX, UNIT, wet] = old; } }
 
@@ -543,6 +543,8 @@ const FLOW = {
   goods: { spots: { who: [.3, .35, .4, .207], counter: [0, .557, 1, .23] }, lamps: [[.5, .115]], glows: [[.085, .42, 70, '#ffb65c'], [.925, .42, 70, '#ffb65c']], views: [[.325, .16, .35, .155]], bloom: [[.5, .16, .675, .225], [.325, .195, .425, .262], [.325, .29, .425, .315], [.58, .28, .675, .315]] },
   plants: { spots: { who: [.3, .44, .4, .246], counter: [0, .672, 1, .16] }, lamps: [[.5, .115]], glows: [[.06, .5, 60, '#8fe0e0'], [.94, .5, 60, '#8fe0e0']], views: [[.07, .02, .86, .29]] },
   lab: { spots: { who: [.32, .37, .36, .247], counter: [0, .617, 1, .24] }, lamps: [[.5, .15]] },
+  myroom: { spots: {}, views: [[.18, .253, .228, .227]], when: () => typeof Core !== 'undefined' && Core.S && Core.S.annex && !!Core.S.annex.myroom },
+  kitchen: { spots: {}, views: [[.177, .253, .275, .227]], when: () => typeof Core !== 'undefined' && Core.S && Core.S.annex && !!Core.S.annex.kitchen, glows: [[.87, .608, 90, '#ff9a4c']] },
   village: { ground: .752, spots: { home: [.025, .36, .135, .37], stand: [.16, .535, .083, .195], adopt: [.243, .325, .157, .405], goods: [.413, .365, .148, .37], plaza: [.563, .27, .127, .46], lab: [.693, .28, .13, .45], empty: [.825, .415, .105, .315], gate: [.932, .465, .068, .265] },
     glows: [[.0185, .503, 60], [.404, .503, 60], [.682, .525, 34], [.9615, .525, 60]], moon: [.62, .14], extra: villageExtra,
     panes: [[.0835, .438, .016, .05], [.051, .584, .0145, .054], [.1155, .584, .0145, .054], [.2685, .574, .055, .086], [.43, .565, .034, .1], [.475, .58, .0225, .08], [.507, .565, .038, .1], [.726, .422, .014, .037], [.7855, .418, .012, .036], [.784, .51, .017, .042], [.781, .617, .016, .047]] },
@@ -610,7 +612,7 @@ const seasoned = new Map();
 function recolor(im, key, name, own) {
   if (!se || key.endsWith('-ice') || (FLOW[name] || {}).own === se) return im; const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
   const f = own || FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], bloom = f.bloom || [], areas = f.views && f.glass ? [...f.views, ...behindTank(f.glass)] : f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
-  const snow = se === 3 && name === 'home';   // 겨울 창밖: 옅은 나뭇잎까지 희게, 지붕과 벽에도 눈빛
+  const snow = se === 3 && /^(home|myroom|kitchen)$/.test(name);   // 겨울 창밖: 옅은 나뭇잎까지 희게, 지붕과 벽에도 눈빛
   const lut = k => { const [a, b, d] = RAMP[k].map(hex); return Array.from({ length: 256 }, (_, i) => { const t = i / 127.5; return [0, 1, 2].map(n => t < 1 ? a[n] + (b[n] - a[n]) * t : b[n] + (d[n] - b[n]) * (t - 1)); }); }, A = lut(se), B = se === 2 ? lut(22) : A, st = (v, a, b) => { v = (v - a) / (b - a); return v < 0 ? 0 : v > 1 ? 1 : v; };
   try { for (const [ax, ay, aw, ah, thin = 1] of areas) { const X0 = Math.round(ax * w), Y0 = Math.round(ay * h), W1 = Math.round(aw * w), H1 = Math.round(ah * h), m = x.getImageData(X0, Y0, W1, H1), d = m.data;
     for (let y = 0, i = 0; y < H1; y++) { const v = (y + Y0) / h, path = se === 3 && all && !f.below && (name === 'village' ? v > .725 && v < .8 : v > .4);
@@ -662,7 +664,7 @@ function flowArt(src, key, name, W, o) {
 }
 const all1 = name => !INSIDE[name];
 // PC의 넓은 그림(wide.js). vw는 높이를 844로 볼 때의 너비라서 등불 빛이 옆으로 퍼지지 않는다. 달과 등불은 가운데 세로 그림의 자리를 옮겨 적는다
-for (const [n, o] of Object.entries({ home: {}, goods: {}, plants: {}, adopt: {}, lab: {}, village: { fill: 1 }, ...Object.fromEntries(Object.keys(WTILE).filter(k => FLOW[k] && !INSIDE[k]).map(k => [k, 0])) })) { const k = 'wide-' + n, a = FLOW[n], X = x => (511 + 354 * x) / 1376, t = o || Object.fromEntries(['always', 'own', 'pink'].filter(q => a[q]).map(q => [q, a[q]])); if (!o) { if (a.moon) t.moon = [X(a.moon[0]), a.moon[1]]; if (a.glows) t.glows = a.glows.map(([x, ...r]) => [X(x), ...r]); if (a.bloom) t.bloom = [[0, .05, .55, .6]]; } FLOW[k] = { spots: {}, vw: HH * 1376 / 768, when: () => Fit.wide && (!a.when || n === 'village' || a.when()), ...t }; if (INSIDE[n]) INSIDE[k] = 1; DRAW[k] = () => {}; }
+for (const [n, o] of Object.entries({ home: {}, myroom: {}, kitchen: {}, goods: {}, plants: {}, adopt: {}, lab: {}, village: { fill: 1 }, ...Object.fromEntries(Object.keys(WTILE).filter(k => FLOW[k] && !INSIDE[k]).map(k => [k, 0])) })) { const k = 'wide-' + n, a = FLOW[n], X = x => (511 + 354 * x) / 1376, t = o || Object.fromEntries(['always', 'own', 'pink'].filter(q => a[q]).map(q => [q, a[q]])); if (!o) { if (a.moon) t.moon = [X(a.moon[0]), a.moon[1]]; if (a.glows) t.glows = a.glows.map(([x, ...r]) => [X(x), ...r]); if (a.bloom) t.bloom = [[0, .05, .55, .6]]; } FLOW[k] = { spots: {}, vw: HH * 1376 / 768, when: () => Fit.wide && (!a.when || n === 'village' || a.when()), ...t }; if (INSIDE[n]) INSIDE[k] = 1; DRAW[k] = () => {}; }
 FLOW['wide-village'].glows = [[.145, .24, 34], [.46, .22, 46], [.822, .3, 32], [.235, .54, 40], [.5, .58, 46], [.755, .56, 34], [.34, .81, 40, '#8fe0e0'], [.675, .87, 30]];
 // 마을 그림에 활기, 계절 등불, 눈을 더한다. 좌표는 그림을 1000 x 844로 본 것
 function villageExtra() {
@@ -704,7 +706,7 @@ function person(ctx, id, size, o = {}) {
 
 // 누를 자리 [왼쪽, 위, 너비, 높이], 화면에 대한 비율. 두 스타일이 같다
 const SPOTS = {
-  home: { tank: [.215, .31, .723, .259], breed: [.415, .765, .272, .15], fry: [.718, .775, .262, .14], book: [.805, .092, .185, .197], desk: [.01, .725, .4, .185], calendar: [.03, .147, .17, .113], door: [0, .4, .175, .315] },
+  home: { tank: [.215, .31, .723, .259], breed: [.415, .765, .272, .15], fry: [.718, .775, .262, .14], book: [.805, .092, .185, .197], desk: [.01, .725, .4, .185], calendar: [.03, .147, .17, .113], door: [0, .4, .175, .315] }, myroom: { tank: [.195, .417, .43, .165] }, kitchen: { tank: [.195, .383, .43, .165] },
   village: { home: [.0345, .43, .124, .312], stand: [.161, .588, .08, .154], adopt: [.2615, .41, .1345, .332], goods: [.4245, .455, .1245, .287], plaza: [.565, .56, .14, .205], lab: [.7255, .405, .1145, .337], empty: [.85, .475, .074, .267], gate: [.932, .53, .066, .24], plants: [1.3, .5, 0, .2] },
   plants: { who: [.3, .33, .4, .26], counter: [.02, .585, .96, .255] }, adopt: { who: [.36, .33, .28, .26], counter: [.02, .585, .96, .255] }, goods: { who: [.34, .33, .32, .26], counter: [.02, .585, .96, .255] }, lab: { who: [.36, .37, .28, .22], counter: [.02, .585, .96, .255] },
   field1: { who: [.31, .6, .3, .26], left: [.1, .42, .25, .15], right: [.6, .42, .25, .15] }, field2: { who: [.3, .72, .3, .2], left: [.02, .58, .28, .16], right: [.62, .58, .34, .16] }, field3: { who: [.3, .8, .3, .16], left: [.12, .74, .22, .12], right: [.42, .56, .4, .2] }, field4: { who: [.36, .74, .3, .2], left: [.05, .58, .25, .14], right: [.62, .48, .32, .16] }, field5: { who: [.27, .66, .3, .24], left: [.05, .44, .34, .2], right: [.68, .44, .3, .18] },

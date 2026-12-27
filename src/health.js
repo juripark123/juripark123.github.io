@@ -99,7 +99,7 @@ const Health = (() => {
     const i = f.ill, k = of(i.id); if (k.care.includes(c)) { if (!i.done.includes(c)) { i.done.push(c); if (c === 'med' && typeof Feed !== 'undefined') Feed.take('med'); } const go = k.care.every(x => i.done.includes(x)); if (go) { i.phase = 'care'; i.tended = 1; } Core.save(); return { ok: 1, go }; }
     return { ok: 0, why: k.also.includes(c) ? '해도 괜찮지만, 먼저 할 일이 따로 있어요.' : c === 'med' ? '약은 꼭 필요할 때만 써요. 이번에는 다른 돌봄이 맞아요.' : c === 'fast' ? '잘 먹는 것도 힘이 돼요. 이번에는 굶길 까닭이 없어요.' : '나쁜 일은 아니지만 이번 까닭과는 맞지 않아요.' };
   }
-  function buy(k) { const s = S(), h = H(), g = GOODS[k]; if (h[k] && !g.uses || s.coin < g.price) return false; s.coin -= g.price; if (g.uses) Core.give(k, g.uses); else h[k] = 1; if (typeof Stock !== 'undefined') Stock.saw([k]);
+  function buy(k) { const s = S(), h = H(), g = GOODS[k]; if (h[k] && !g.uses || s.coin < g.price) return false; s.coin -= g.price; if (typeof Boon !== 'undefined') Boon.spend(g.price); if (g.uses) Core.give(k, g.uses); else h[k] = 1; if (typeof Stock !== 'undefined') Stock.saw([k]);
     const i = k === 'loupe' && (patient() || {}).ill; if (i && i.phase === 'look' && i.pick.length > 2) { const no = i.pick.filter(x => x !== i.id), one = no[Math.floor(R() * no.length)]; i.pick = i.pick.filter(x => x === i.id || x === one); }   // 이미 앓는 아이에게도 바로 쓴다
     Core.save(); return true; }
 
