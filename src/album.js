@@ -113,10 +113,11 @@ const Album = (() => {
     Sound.big(); sheet('마지막 장', [last(), World.portrait('granny', '"빈 장은 네 것이었구나. 이제 이 집은 네 집이란다."'), el('div', { class: 'tiles c2 mid' }, Easy.loot('coin', null, '+500'), Easy.loot('invite', '초대장', '+1', 1))], { full: true, onclose: () => then() });
   }
   const last = () => el('div', { class: 'shots one' }, frame(['guest4', 'boat', 'hero', 'granny', 'doctor'], A().last, 0, 330, 250, '모두 함께 찍은 사진'));
-  function book() {
+  const book = () => Book.open('photo', 'old');
+  // 도감의 사진첩에 들어가는 옛 사진. shut: 도감 창을 닫는다
+  function pages(shut) {
     const a = A(), n = at(), wait = ready() ? null : page() && `${Core.SEASONS[n]}에 다음 장이 열려요`;
-    const p = sheet('옛 사진첩', [a.last ? last() : null, !page() ? null : wait ? el('p', { class: 'center muted' }, wait) : a.day ? el('div', { class: 'shots one' }, frame([page().who], a.f, 1, 260, 180)) : el('div', { class: 'note bits', 'aria-label': `사진 조각 ${a.got} / ${SIZE}` }, el('div', { class: 'jig small' }, Array.from({ length: SIZE }, (_, i) => el('i', { class: i < a.got ? 'on' : '' }))), el('p', {}, a.got < SIZE ? '모험과 마을에서 조각을 찾아요' : '조각을 다 모았어요')), a.done.map((_, i) => pair(i)).reverse()],
-      { full: true, foot: canFind() || !ready() ? null : [btn(a.day ? '닮은 아이 찾기' : '사진 맞추기', () => { p.close(); a.day ? want() : puzzle(); }, 'wide')] });
+    return [a.last ? last() : null, !page() ? null : wait ? el('p', { class: 'center muted' }, wait) : a.day ? el('div', { class: 'shots one' }, frame([page().who], a.f, 1, 260, 180)) : el('div', { class: 'note bits', 'aria-label': `사진 조각 ${a.got} / ${SIZE}` }, el('div', { class: 'jig small' }, Array.from({ length: SIZE }, (_, i) => el('i', { class: i < a.got ? 'on' : '' }))), el('p', {}, a.got < SIZE ? '모험과 마을에서 조각을 찾아요' : '조각을 다 모았어요')), canFind() || !ready() ? null : btn(a.day ? '닮은 아이 찾기' : '사진 맞추기', () => { shut(); a.day ? want() : puzzle(); }, 'wide'), a.done.map((_, i) => pair(i)).reverse()];
   }
   // "오늘" 줄. 지금 할 수 있는 것이 있을 때만 보인다
   function todo() {
@@ -129,5 +130,5 @@ const Album = (() => {
   const row = go => A() ? go(bit(44), '사진첩', book, { full: `옛 사진첩 ${at()} / ${PAGES.length}`, badge: `${at()}/${PAGES.length}` }) : null;
   // 마을에 떨어진 조각 그림
   function bit(n = 34) { const c = el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px` }), g = c.getContext('2d'); g.scale(n / 17, n / 17); g.translate(17, 17); g.rotate(-.22); g.fillStyle = '#fffaf0'; g.strokeStyle = '#6b4f2c'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-12, -10); g.lineTo(11, -10); g.lineTo(8, -3); g.lineTo(12, 3); g.lineTo(7, 11); g.lineTo(-12, 11); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#c9a26c'; g.beginPath(); g.moveTo(-9, -7); g.lineTo(7, -7); g.lineTo(5, -2); g.lineTo(8, 3); g.lineTo(5, 7); g.lineTo(-9, 7); g.fill(); g.fillStyle = '#7d5a30'; g.beginPath(); g.ellipse(-3, 0, 4.2, 2.3, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(0, 0); g.lineTo(6, -4); g.lineTo(6, 4); g.fill(); return c; }
-  return { PAGES, SIZE, begin, piece, canFind, fits, needNow, choose, model, solve, show, seeking, like, hope, wait, mark, reveal, todo, row, book, gift, puzzle, want, finale, bit, ready, at };
+  return { PAGES, SIZE, begin, piece, canFind, fits, needNow, choose, model, solve, show, seeking, like, hope, wait, mark, reveal, todo, row, book, pages, gift, puzzle, want, finale, bit, ready, at };
 })();

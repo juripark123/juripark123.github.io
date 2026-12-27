@@ -12,6 +12,8 @@ const Diary = (() => {
   const legendOf = f => f && f.parents && !f.family ? LEGEND.find(l => l.need.every(n => n(f))) : null, open3 = () => S().act >= 3;
   // 쪽지를 찾는다. p는 찾을 확률. 찾으면 쪽지를 보여 줄 말이 돌아온다
   function find(p, where) { if (!open3() || Math.random() > p) return ''; const d = D(), L = ALL.filter(x => !d.pages.includes(x)); if (!L.length) return ''; d.pages.push(L[Math.random() * Math.min(3, L.length) | 0]); d.fresh = 1; Core.save(); toast(`${where} 할머니의 일지 한 쪽을 찾았어요 (${d.pages.length}/${ALL.length})`, 4200); return 1; }
+  // 꼭 한 장 받는다. 아직 일지가 열리지 않았거나 다 모았으면 빈 글자
+  function gain() { if (!open3()) return ''; const d = D(), L = ALL.filter(x => !d.pages.includes(x)); if (!L.length) return ''; const x = L[Math.random() * Math.min(3, L.length) | 0]; d.pages.push(x); d.fresh = 1; return x; }
   // 새로 어항에 들어온 아이가 전설인지 본다
   function check() {
     if (!S() || S().act < 3 || sheets.length) return; const d = D(), f = S().fish.find(f => { const l = legendOf(f); return l && !d.made[l.id]; }); if (!f) return; const l = legendOf(f); d.made[l.id] = { day: S().day, f: f.id }; S().coin += l.prize; S().vital += 10; const n = Object.keys(d.made).length; let deco = ''; if (n === LEGEND.length) { S().decor.crown = (S().decor.crown || 0) + 1; S().invites++; deco = ' 전설을 모두 만난 기념으로 축제 왕관과 초대장도 받았어요.'; } Core.save(); Sound.big();
@@ -20,7 +22,7 @@ const Diary = (() => {
   function open() {
     const d = D(); d.fresh = 0; Core.save(); const p = sheet('할머니의 일지', [el('div', { class: 'row', role: 'img', 'aria-label': `쪽지 ${d.pages.length} / ${ALL.length}` }, pict('diary'), el('div', { class: 'grow' }, meter(d.pages.length, ALL.length)), el('b', {}, `${d.pages.length}/${ALL.length}`)),
       LEGEND.map(l => { const m = d.made[l.id], f = m && Core.byId(m.f), all = l.page.every((_, i) => d.pages.includes(l.id + i)); return el('div', { class: 'note saga' }, el('div', { class: 'tank' }, f ? View.picture(f, 320, 190) : BookArt.card({ id: 'legend:' + l.id, name: l.name, need: Object.fromEntries(l.look) }, null, 300, 180)), el('b', {}, m || d.pages.some(x => x.startsWith(l.id)) ? l.name : '???', m ? ' ♥' : ''),
-        el('div', { class: 'clues' }, l.page.map((t, i) => d.pages.includes(l.id + i) ? el('button', { class: 'trait', type: 'button', 'aria-label': `${l.key[i]}. ${t}`, onclick: () => { Sound.tap(); toast(`"${t}"`, 5200); } }, Easy.trait(...l.look[i]), el('span', { class: 'nm' }, l.key[i])) : el('div', { class: 'trait lost', 'aria-label': '아직 찾지 못한 쪽지' }, el('span', { class: 'q' }, '?')))), all && !m ? el('p', { class: 'muted' }, '세 가지를 모두 지닌 아이를 낳아 보세요') : null); }), el('p', { class: 'muted' }, '쪽지는 모험, 찻집, 분수에 숨어 있어요.')], { full: true, onclose: () => Home.ui() }); BookArt.watch && BookArt.watch(p.box);
+        el('div', { class: 'clues' }, l.page.map((t, i) => d.pages.includes(l.id + i) ? el('button', { class: 'trait', type: 'button', 'aria-label': `${l.key[i]}. ${t}`, onclick: () => { Sound.tap(); toast(`"${t}"`, 5200); } }, Easy.trait(...l.look[i]), el('span', { class: 'nm' }, l.key[i])) : el('div', { class: 'trait lost', 'aria-label': '아직 찾지 못한 쪽지' }, el('span', { class: 'q' }, '?')))), all && !m ? el('p', { class: 'muted' }, '세 가지를 모두 지닌 아이를 낳아 보세요') : null); }), el('p', { class: 'muted' }, '쪽지는 모험, 찻집, 분수, 할머니의 뜰에 숨어 있어요.')], { full: true, onclose: () => Home.ui() }); BookArt.watch && BookArt.watch(p.box);
   }
   // 전설 베타 둘레의 빛: 달빛 알갱이, 꽃잎, 별
   function aura(f) {
@@ -32,5 +34,5 @@ const Diary = (() => {
   }
   const card = f => { const l = legendOf(f); return l && S().diary && D().made[l.id] ? el('p', {}, el('b', {}, `전설의 ${l.name}`)) : null; };
   const fresh = () => open3() && !!D().fresh, count = () => D().pages.length;
-  return { LEGEND, ALL, legendOf, find, check, open, aura, card, fresh, count, open3 };
+  return { LEGEND, ALL, legendOf, find, gain, check, open, aura, card, fresh, count, open3 };
 })();

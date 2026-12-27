@@ -155,7 +155,7 @@ const Show = (() => {
   // ---------- 1-2. 등불: 어두운 어항에서 헤엄치는 베타를 등불로 따라 비춘다 ----------
   const GLOW = 11;
   function lantern() {
-    const g = G, bar = el('i', { style: 'width:0' }), clock = el('i', { style: 'width:100%' }); g.step = 0; g.msg = el('p', {}, el('b', {}, '등불로 베타를 따라 비춰요')); hud('색', g.msg, el('div', { class: 'row', style: 'flex-wrap:nowrap' }, pict('lantern'), el('div', { class: 'meter grow' }, bar)), el('div', { class: 'meter thin' }, clock)); drape(cloths(g.f).find(x => !x.mark).col);
+    const g = G, bar = el('i', { style: 'width:0' }), clock = el('i', { style: 'width:100%' }); g.step = 0; g.msg = el('p', {}, el('b', {}, '불빛으로 베타를 따라 비춰요')); hud('색', g.msg, el('div', { class: 'row', style: 'flex-wrap:nowrap' }, pict('lantern'), el('div', { class: 'meter grow' }, bar)), el('div', { class: 'meter thin' }, clock)); drape(cloths(g.f).find(x => !x.mark).col);
     const k = stage.w / 350, R = stage.w * [.2, .175, .155][g.lv], fast = [105, 145, 190][g.lv] * k, m = stage.me; let L = null, left = GLOW, on = 0, all = 0, to = null, turn = 0, dark = 0, over = 0, was = false; stage.goal = null; stage.wander = false; stage.rest = null;
     const next = () => { const b = stage.limits(1), x = m.x > stage.w / 2 ? b.l + Math.random() * stage.w * .15 : b.r - Math.random() * stage.w * .15; to = { x, y: b.t + Math.random() * (b.b - b.t), v: fast * (.75 + Math.random() * .6) }; turn = .25 + Math.random() * .4; }; next(); Play.hand('drag'); g.lamp = () => [m.x, m.y];
     const end = async () => { over = 1; stage.on = { idle: false, draw: q => shade(q, dark = Math.max(0, dark - .05)) }; g.marks.color = Contest.light(on / all); g.lit = on / all; if (await verdict(0, 'color')) { stage.on = {}; posture(); } };
@@ -234,7 +234,7 @@ const Show = (() => {
   function glass(g, dir, a) { const w = stage.w, h = stage.h, x = dir > 0 ? w + 34 - 62 * a : -34 + 62 * a, r = h * .23, P = px(); g.save(); g.translate(x, h * .5); g.beginPath(); g.ellipse(0, 0, r * .42, r, 0, 0, TAU); const l = g.createLinearGradient(-r * .4, -r, r * .4, r); l.addColorStop(0, '#f6fdff'); l.addColorStop(.5, '#bcdde4'); l.addColorStop(1, '#e8f7f8'); g.fillStyle = P ? '#cfeaf0' : l; g.fill(); Flaunt.frame(g, 0, 0, r * .42, r); g.restore(); }
 
   // ---------- 결과 ----------
-  const NEXT2 = { color: '등불을 베타의 몸 가운데에 맞춰요', swim: '심사위원이 고개를 들면 손가락을 멈춰요', flare: '지느러미가 다 펴질 때까지 기다렸다 찍어요' };
+  const NEXT2 = { color: '불빛을 베타의 몸 가운데에 맞춰요', swim: '심사위원이 고개를 들면 손가락을 멈춰요', flare: '지느러미가 다 펴질 때까지 기다렸다 찍어요' };
   const NEXT = { color: '베타와 가장 달라 보이는 천을 걸어요', swim: '시간 안에 고리를 더 많이 지나가요', flare: '심사위원이 고개를 드는 동안만 꾹 눌러요' };
   function result() {
     const g = G, low = ['color', 'swim', 'flare'].sort((a, b) => g.marks[b] - g.marks[a])[0], r = Contest.finish(g.d, g.f, g.marks, g.others, g.practice), who = x => x.me ? nameOfFish(g.f) : nameOfFish(x.f), talk = KEY.map((k, i) => [judgeName(g.bench[i]), k, line(g.bench[i], g.marks[k])]); g.result = r; if (typeof Friend !== 'undefined') Friend.mark(g.f, g.marks); if (r.rank < 3) Sound.big(); else Sound.good();

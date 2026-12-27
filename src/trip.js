@@ -6,7 +6,7 @@ const Trip = (() => {
   const get = (id, n = 1) => { T.got[id] = (T.got[id] || 0) + n; };
   function meet(where) { const L = FIELD.critters.filter(c => c.where === where && !S().critters[c.id]), c = L.length ? pick(L) : null; if (!c || Math.random() < .25) return null; S().critters[c.id] = S().day; T.life.push(c); return c; }
   function start() {
-    const s = S(); Land.choose(land => { const take = f => { const fresh = land === 'lake' && !s.lake; if (fresh && !f) return toast('호수의 길은 베타가 찾아 줘요', 3000); if (fresh && !Land.gate(f)) return; Scenes.load(View.style, Scenic.LIST[land].art).catch(() => {}); Sea.load(); T = { land, f, n: 0, max: 3, cost: 1, got: {}, water: 0, life: [], wild: null, jar: 0, plan: null, seenWild: 0, girl: 0 }; Sound.go(); fresh ? Land.opened(path) : path(); }; who(land, take); });
+    const s = S(); Land.choose(land => { const take = f => { const fresh = land === 'lake' && !s.lake; if (fresh && !f) return toast('호수의 길은 베타가 찾아 줘요', 3000); if (fresh && !Land.gate(f)) return; Scenes.load(View.style, Scenic.LIST[land].art).catch(() => {}); Sea.load(); T = { land, f, n: 0, max: 3, cost: 1, got: {}, water: 0, life: [], wild: null, jar: 0, plan: null, seenWild: 0, girl: 0, sure: Yard.clue(land) ? 1 : 0 }; Sound.go(); fresh ? Land.opened(path) : path(); }; who(land, take); });
   }
   // 누구와 갈까. 이곳에서 잘하는 아이가 앞에 오고, 쉬는 아이와 아픈 아이는 까닭과 함께 뒤에 온다. 모두 쉬는 날에는 혼자 걸을 수 있다
   function who(land, take) {
@@ -46,7 +46,7 @@ const Trip = (() => {
   }
   // 집으로: 가방을 풀어 본다
   function home() {
-    const s = S(), t = T; T = null; s.today.trip = 1; Walk.leave(); if (t.f) Able.went(t.f); const land = Land.of(t.land), ace = t.f && t.n && Able.get(t.f, land.like) >= 4 ? land.item[Math.random() * land.item.length | 0] : null; if (ace) t.got[ace] = (t.got[ace] || 0) + 2; for (const [k, n] of Object.entries(t.got)) Core.give(k, n); s.coin += 30; s.vital += 2; if (t.girl) s.noMate = 0; else if (t.water) s.noMate++; let r = null; if (t.wild) { r = Core.keep(t.wild); if (typeof r === 'string') r = Core.keep(t.wild, 1); } World.leave(); World.room(); Sound.big(); Diary.find(.25, '모험 가방 속에서');
+    const s = S(), t = T; T = null; s.today.trip = 1; if (t.sure === 2) Yard.met(t.land); Walk.leave(); if (t.f) Able.went(t.f); const land = Land.of(t.land), ace = t.f && t.n && Able.get(t.f, land.like) >= 4 ? land.item[Math.random() * land.item.length | 0] : null; if (ace) t.got[ace] = (t.got[ace] || 0) + 2; for (const [k, n] of Object.entries(t.got)) Core.give(k, n); s.coin += 30; s.vital += 2; if (t.girl) s.noMate = 0; else if (t.water) s.noMate++; let r = null; if (t.wild) { r = Core.keep(t.wild); if (typeof r === 'string') r = Core.keep(t.wild, 1); } World.leave(); World.room(); Sound.big(); Diary.find(.25, '모험 가방 속에서');
     const bits = Album.piece('trip'), word = Land.back(t.land), food = Feed.fromTrip(), p = sheet('집에 돌아왔어요', [
       t.wild ? el('div', { class: 'note found' }, el('div', { class: 'tank' }, View.picture(t.wild, 132, 98)), el('div', {}, el('b', {}, nameOfFish(t.wild)), nameOfFish(t.wild) === Core.breedName(t.wild) ? null : el('span', { class: 'muted' }, Core.breedName(t.wild)), tier(t.wild))) : null,
       ace ? el('div', { class: 'note row', style: 'flex-wrap:nowrap' }, (c => { c.style.cssText = 'width:60px;height:45px;flex:none'; return c; })(View.picture(t.f, 60, 45)), el('b', { class: 'grow' }, `${nameOfFish(t.f)} 덕분에 더 찾았어요`), World.pic(ace, 40, 'item'), '+2') : null,

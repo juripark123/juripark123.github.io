@@ -61,13 +61,20 @@ const Keep = (() => {
   const power = (f, w) => list(w).filter(x => hue(x.k)).reduce((n, x) => n + Math.max(...PARTS[x.k].map(k => See.share(f, k, x.v))), 0), best = (L, f, w) => L.filter(x => match(x, w)).every(x => power(f, w) >= power(x, w) - .12);
   // 카드 아래의 까닭: 묻는 자리의 빛깔 점과 꼬리 이름. ring이면 맞는 것에 테두리
   const why = (f, w, ring) => el('span', { class: 'whys' }, list(w).flatMap(x => hue(x.k) ? PARTS[x.k].map(k => See.dots(f, k, ring && x.v)) : SHAPE[x.k] && SHAPE[x.k].of ? (h => { if (ring && part(f, x)) h.querySelectorAll('.hue').forEach(d => d.classList.add('hit')); return [h]; })(See.dots(f, SHAPE[x.k].of)) : [el('span', { class: 'tailis' + (ring && part(f, x) ? ' hit' : '') }, SHAPE[x.k] ? SHAPE[x.k].names[val(f, x.k)] || '' : Genes.seen(x.k, Genes.traits(f)[x.k]))]));
+  // 새 얼굴: 진열대에 새로 온 베타는 가게를 FACE번 여는 동안 구경값 덤을 준다. 그 뒤에는 보통 값이고, 나온 지 REST일이 지나면 다시 새 얼굴이다
+  const FACE = 3, REST = 7, extra = () => 3, seenAt = f => ((S().shop || {}).faces || {})[f.id], again7 = f => { const x = seenAt(f); return x ? Math.max(0, REST - (S().day - x[1])) : 0; };
+  const fresh = f => { const x = seenAt(f); return S().act < 2 ? 0 : !x || !again7(f) ? FACE : Math.max(0, FACE - x[0]); };   // 남은 횟수
+  function greet() {   // 문을 열 때 한 번. 새 얼굴의 수를 돌려준다
+    const L = shown(), old = D().faces || {}, n = L.filter(fresh).length, on = new Map(L.map(f => [f.id, [Math.min(FACE, FACE - fresh(f) + 1), S().day]])), F = {};
+    for (const f of S().fish) { const x = on.get(f.id) || old[f.id]; if (x) F[f.id] = x; } D().faces = F; return n;
+  }
   const line = (id, t) => World.portrait(id, t);
   async function open() {
     const s = S(), d = D(); if (!can()) return toast('오늘은 이미 손님을 맞았어요. 내일 또 와요'); if (!shown().length) return toast('진열대에 베타를 한 마리 놓으면 손님이 찾아와요', 3400);
-    s.today.shop = 1; d.open++; const crew = [...WHO].sort(() => Math.random() - .5).slice(0, 2).concat(DEALER), sure = Math.random() * 3 | 0; let coin = 0, ok = 0, sold = [], old = level(), had = false; Core.save();
+    s.today.shop = 1; d.open++; const crew = [...WHO].sort(() => Math.random() - .5).slice(0, 2).concat(DEALER), sure = Math.random() * 3 | 0; let coin = 0, ok = 0, sold = [], old = level(), had = false; const news = greet(), plus = news * extra(); s.coin += plus; coin += plus; Core.save();
     for (let i = 0; i < crew.length; i++) { const L = shown(); if (!L.length) break; const w = ask(L, i >= sure && !had); had = had || L.some(f => match(f, w)); const r = await serve(crew[i], w, i); if (!r) break; coin += r.coin; ok += r.ok; if (r.sold) sold.push(r.sold); }
     Core.save(); const now = level(); if (now > old) { s.vital += 8; coin += now * 60; s.coin += now * 60; Core.save(); Sound.big(); }
-    if (window.stage && !document.hidden) Sound.coin(); const p = sheet(now > old ? `${josa(RANK[now], '이', '가')} 됐어요` : '오늘 장사 끝', [now > old ? World.picScene('village', Math.max(0, Scenes.SPOTS.village.stand[0] - .16)) : null, el('div', { class: 'row haul', role: 'img', 'aria-label': `손님 ${crew.length}명 가운데 ${ok}명이 웃으며 돌아갔어요. ${coin}코인` }, crew.map((_, i) => el('i', { class: 'h' + (i < ok ? ' on' : '') }, icon('heart'))), el('b', {}, `${coin}코인`)), sold.length ? el('p', {}, `${sold.join(', ')}, 좋은 집으로 갔어요. 며칠 뒤 편지가 올 거예요.`) : null, now > old ? el('div', { class: 'note' }, ['', '이제 손님들이 구경값을 더 내요.', '이제 잡화점 동생이 아침마다 가게를 봐 줘요. 진열대에 베타가 있으면 구경값을 모아 둬요.', '이제 손님들이 흥정할 때 훨씬 너그러워져요.'][now]) : STEP[now + 1] ? el('div', { class: 'row' }, pict('star'), el('div', { class: 'grow' }, meter(d.ok, STEP[now + 1])), el('b', {}, `${d.ok}/${STEP[now + 1]}`)) : null], { foot: [btn('가게 닫기', () => p.close(), 'wide')], onclose: () => Home.spend(1) });
+    if (window.stage && !document.hidden) Sound.coin(); const p = sheet(now > old ? `${josa(RANK[now], '이', '가')} 됐어요` : '오늘 장사 끝', [now > old ? World.picScene('village', Math.max(0, Scenes.SPOTS.village.stand[0] - .16)) : null, el('div', { class: 'row haul', role: 'img', 'aria-label': `손님 ${crew.length}명 가운데 ${ok}명이 웃으며 돌아갔어요. ${coin}코인` }, crew.map((_, i) => el('i', { class: 'h' + (i < ok ? ' on' : '') }, icon('heart'))), el('b', {}, `${coin}코인`)), news ? el('p', { class: 'row faceplus' }, el('span', { class: 'newface' }, '새 얼굴'), `${news}마리 덤 +${plus}코인`) : null, sold.length ? el('p', {}, `${sold.join(', ')}, 좋은 집으로 갔어요. 며칠 뒤 편지가 올 거예요.`) : null, now > old ? el('div', { class: 'note' }, ['', '이제 손님들이 구경값을 더 내요.', '이제 잡화점 동생이 아침마다 가게를 봐 줘요. 진열대에 베타가 있으면 구경값을 모아 둬요.', '이제 손님들이 흥정할 때 훨씬 너그러워져요.'][now]) : STEP[now + 1] ? el('div', { class: 'row' }, pict('star'), el('div', { class: 'grow' }, meter(d.ok, STEP[now + 1])), el('b', {}, `${d.ok}/${STEP[now + 1]}`)) : null], { foot: [btn('가게 닫기', () => p.close(), 'wide')], onclose: () => Home.spend(1) });
   }
   // 여러 빛깔인 몸이나 지느러미의 그림. 묻지 않는 자리는 회색
   function mixed(k, w, h) {
@@ -117,9 +124,14 @@ const Keep = (() => {
     const d = D(), i = el('input', { type: 'text', maxlength: 10, value: d.name, placeholder: '예: 물방울 가게', 'aria-label': '가게 이름' }), p = sheet('가게 이름 짓기', [el('p', {}, '마을 그림의 이름표에도 이 이름이 걸려요.'), i, el('div', { class: 'choices' }, ['물방울 가게', '하늘 지느러미', '연잎 상점', '달빛 어항'].map(n => btn(n, () => { i.value = n; Sound.tap(); }, 'sub')))], { foot: [btn('이 이름으로', () => { d.name = i.value.trim().slice(0, 10); Core.save(); Sound.good(); p.close(); after && after(); }, 'wide')] });
   }
   // 잡화점 동생이 아침마다 받아 두는 구경값. 진열대에 베타가 있을 때만
+  // 새 얼굴이 있으면 받을 덤, 없는데 바꿔 놓을 아이가 있으면 작은 알림
+  function faceRow() {
+    const L = shown(), n = L.filter(fresh).length, sign = el('span', { class: 'newface' }, '새 얼굴'); if (!can() || !L.length) return null; if (n) return el('p', { class: 'row faceplus' }, sign, `구경값 덤 +${n * extra()}코인`);
+    return S().fish.some(f => !L.includes(f) && fresh(f)) ? el('p', { class: 'row faceplus muted' }, sign, `새로 놓으면 덤 +${extra()}코인`) : null;
+  }
   function morning() { if (!S().shop || level() < 2) return; const n = shown().length; if (n) { const c = 4 + n * 4; S().coin += c; D().help = c; } else D().help = 0; }
   function card(close, redraw) {
-    if (S().act < 2) return null; const d = D(), n = level(); return el('div', { class: 'note keep' }, el('div', { class: 'row' }, el('b', { class: 'grow' }, d.name || '이름 없는 가게'), btn('', () => rename(redraw), 'sub mini pen', 'pen')), el('div', { class: 'row', role: 'img', 'aria-label': `${RANK[n]}. 만족한 손님 ${d.ok}명` }, pict('star'), STEP[n + 1] ? el('div', { class: 'grow' }, meter(d.ok, STEP[n + 1])) : null, el('b', {}, STEP[n + 1] ? `${d.ok}/${STEP[n + 1]}` : RANK[n])), d.help ? el('p', { class: 'muted' }, `아침 구경값 +${d.help}코인`) : null, can() && !shown().length ? el('p', { class: 'row' }, pict('tank'), '한 마리 놓으면 손님이 와요') : !can() ? el('p', { class: 'row muted' }, icon('check'), '오늘은 마쳤어요') : btn('손님 맞이하기', () => { if (!shown().length) return toast('진열대에 베타를 한 마리 놓으면 손님이 찾아와요', 3400); close(); open(); }, 'wide'));
+    if (S().act < 2) return null; const d = D(), n = level(); return el('div', { class: 'note keep' }, el('div', { class: 'row' }, el('b', { class: 'grow' }, d.name || '이름 없는 가게'), btn('', () => rename(redraw), 'sub mini pen', 'pen')), el('div', { class: 'row', role: 'img', 'aria-label': `${RANK[n]}. 만족한 손님 ${d.ok}명` }, pict('star'), STEP[n + 1] ? el('div', { class: 'grow' }, meter(d.ok, STEP[n + 1])) : null, el('b', {}, STEP[n + 1] ? `${d.ok}/${STEP[n + 1]}` : RANK[n])), d.help ? el('p', { class: 'muted' }, `아침 구경값 +${d.help}코인`) : null, faceRow(), can() && !shown().length ? el('p', { class: 'row' }, pict('tank'), '한 마리 놓으면 손님이 와요') : !can() ? el('p', { class: 'row muted' }, icon('check'), '오늘은 마쳤어요') : btn('손님 맞이하기', () => { if (!shown().length) return toast('진열대에 베타를 한 마리 놓으면 손님이 찾아와요', 3400); close(); open(); }, 'wide'));
   }
-  return { open, card, morning, name, level, can, wish, match, hits, best, plain, shown, word, ask, why, asked };
+  return { open, card, morning, name, level, can, wish, match, hits, best, plain, shown, word, ask, why, asked, fresh, greet, again7 };
 })();

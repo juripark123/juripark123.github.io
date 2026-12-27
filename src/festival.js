@@ -6,7 +6,7 @@ const Festival = (() => {
     const s = S(), n = s.lanterns.filter(Boolean).length, star = [...s.fish].sort((a, b) => b.love - a.love)[0]; Sound.ambient('festival'); Sound.big();
     if (s.mode === 'free') return page('한 해가 지났어요', [World.picScene(), el('p', {}, '마을에 물길이 이어졌어요. 이제 집 어항에서 물가까지 헤엄쳐 갈 수 있어요.')], '좋아요').then(open);
     await page('등불 축제', [World.panorama(), Easy.pips(n, 4, 'lantern'), el('p', { class: 'center' }, ['작은 초가 하나둘 모였어요', '등불 하나가 따뜻하게 비쳐요', '등불 둘이 물 위에 비쳐요', '물속에서 빛이 깜박여요', '마을의 물이 밤새 빛나요'][n])], '광장으로');
-    const march = Parade.march(); if (march) await page('우리 집 등불 행렬', [march], '함께 걷기');
+    const march = Parade.march(); if (march) await page('우리 집 초롱 행렬', [march], '함께 걷기');
     await page('오늘의 주인공', [el('div', { class: 'tank' }, View.picture(star, 330, innerHeight < 640 ? 170 : 240, { flare: 1 })), World.portrait('granny', n === 4 ? '"물빛이 돌아왔구나. 네가 해냈어!"' : n ? '"남은 등불은 천천히 켜렴. 물은 기다려 준단다."' : '"괜찮다, 얘야. 등불은 언제든 켤 수 있어."')], '수로를 보러 가기'); await open();
   }
   async function open() {

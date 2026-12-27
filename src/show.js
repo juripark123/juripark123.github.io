@@ -28,7 +28,7 @@ const Contest = (() => {
   const proud = f => data().log.some(x => x.id === f.id && x.div !== 'grand' && x.rank < 2 && yearOf(x.day) === yearOf(S().day));
   // 심사마다 놀이가 두 가지이고 쇼가 열릴 때마다 돌아가며 바뀐다. 처음 나가는 쇼는 늘 [0, 0, 0]
   // 색: 천 고르기 / 등불 비추기. 몸가짐: 고리 지나기 / 볼 때 멈추기. 지느러미: 거울 / 사진 찍기
-  const KINDS = [[0, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 0]], KIND = [['천', '등불'], ['고리', '멈추기'], ['거울', '사진']];
+  const KINDS = [[0, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 0]], KIND = [['천', '불빛'], ['고리', '멈추기'], ['거울', '사진']];
   const nth = day => { day += next(day); return Math.floor((day - 1) / 14) * 2 + DAYS.indexOf(inSeason(day)); };   // 몇 번째 쇼인가(0부터)
   const kinds = day => data().n ? KINDS[nth(day) % 4] : KINDS[0];
   // 심사위원 [색, 몸가짐, 지느러미]. 동네 쇼는 마을 사람들이고, 단계가 오를수록 다른 고장에서 온 사람들이 앉는다. 쇼마다 자리가 조금 바뀐다

@@ -32,3 +32,7 @@
 .pondbox{position:relative}.pondbox .who{left:9px;top:9px}
 .tubs .nm{justify-self:center;padding:1px 10px;border-radius:99px;background:var(--paper)}.px .tubs .nm{border-radius:0}
 .lilybook{display:grid;gap:9px}.lilybook .face{background:var(--paper)}
+.aqmine{display:grid;gap:9px}.aqmine .row>.pict{width:30px;height:30px}.aqmine p{margin:0}
+.aqrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.aqrow .tank{min-width:0}.aqrow canvas{width:100%;height:auto}.aqrow .who{display:none}
+.aqtopic small{font-size:13px;opacity:.75}.aqtopic .who{display:none}.aqname{display:grid;gap:5px}.aqname input{width:100%}
+.fishcard.aqon{box-shadow:0 0 0 3px var(--coral)}

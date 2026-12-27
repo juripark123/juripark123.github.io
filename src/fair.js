@@ -6,7 +6,7 @@ const Fair = (() => {
     { name: '꽃배 축제', text: '꽃잎배가 물길을 따라 내려와요', good: ['petal', 'boat'], bad: 'net', prize: 'lily', water: ['#86b1b6', '#4a7f8c'] },
     { name: '여름 물놀이', text: '차가운 물에 과일을 동동 띄웠어요', good: ['melon', 'ball'], bad: 'net', prize: 'boat', water: ['#63aabf', '#2d6d8d'] },
     { name: '단풍 축제', text: '단풍과 밤이 물길을 덮었어요', good: ['maple', 'nut'], bad: 'net', prize: 'maple', water: ['#8d9c9c', '#50707a'] },
-    { name: '겨울 등불제', text: '작은 물등불이 소원을 싣고 떠가요', good: ['lamp', 'snow'], bad: 'net', prize: 'lantern', water: ['#6f86ad', '#2c4672'] }];
+    { name: '눈꽃 축제', text: '작은 초롱이 소원을 싣고 떠가요', good: ['lamp', 'snow'], bad: 'net', prize: 'lantern', water: ['#6f86ad', '#2c4672'] }];
   const inS = d => (d - 1) % 14 + 1, on = () => S().act >= 2 && inS(S().day) >= DAY && inS(S().day) < DAY + LONG, now = () => LIST[Core.season()], key = () => Core.year() + '-' + Core.season(), best = () => ((S().fair || {}).done || {})[key()] || 0, due = () => on() && !best(), left = () => DAY + LONG - inS(S().day);
   const ART = {
     petal(g) { for (let i = 0; i < 5; i++) { const a = i * TAU / 5; g.beginPath(); g.ellipse(Math.cos(a) * 9, Math.sin(a) * 9, 9, 6.5, a, 0, TAU); g.fillStyle = '#f6b9c6'; g.fill(); g.stroke(); } g.beginPath(); g.arc(0, 0, 4.5, 0, TAU); g.fillStyle = '#f4d774'; g.fill(); g.stroke(); },

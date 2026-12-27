@@ -1,6 +1,6 @@
 // 할머니의 뜰. 바구니에서 꺼낸 것을 같은 것끼리 합쳐 키우고, 이웃이 찾는 것을 건네 꽃잎을 받아, 낙엽에 묻힌 뜰 셋을 하나씩 되살린다
 // 첫날부터 언제든 이어서 한다. 하루의 칸도, 횟수 제한도 없고 판이 끝나지도 않는다
-// S.yard = { b: [칸마다 '' 또는 'g3'(갈래 g, 3단계) 또는 'j1'(무지개 방울)], c: [칸마다 덮인 낙엽 수], q: [부탁 { who, need, pay }], pt: 꽃잎, n: 되살린 것, m: 방울까지 합친 수, done: 들어준 부탁, top: { 갈래: 만들어 본 단계 }, gift: 다 되살린 뒤 받은 선물 }
+// S.yard = { b: [칸마다 '' 또는 'g3'(갈래 g, 3단계) 또는 'j1'(무지개 방울)], c: [칸마다 덮인 낙엽 수], q: [부탁 { who, need, pay }], pt: 꽃잎, n: 되살린 것, m: 방울까지 합친 수, done: 들어준 부탁, top: { 갈래: 만들어 본 단계 }, gift: 다 되살린 뒤 받은 선물, hint: 쪽지나 단서를 받은 뜰 수, clue: { 모험 장소: 1 } 야생 베타가 와 있는 곳 }
 const Yard = (() => {
   const S = () => Core.S, COLS = 6, ROWS = 7, N = COLS * ROWS, MAX = 8, FULL = 14, px = () => View.style === 'px', rnd = n => Math.random() * n | 0, pick = L => L[rnd(L.length)];
   // 갈래마다 여덟 단계. 앞의 i, d는 그림이 있는 곳(재료와 소품 모음, 어항 장식)
@@ -9,7 +9,7 @@ const Yard = (() => {
     t: { name: '돌', tint: '#c3dfe6', from: 0, art: ['d:pebble', 'i:shell', 'd:shellbed', 'i:marble', 'd:glass', 'i:pearl', 'd:cairn', 'd:seiryu'] },
     w: { name: '나무', tint: '#ecd2ab', from: 2, art: ['i:straw', 'i:wood', 'd:nest', 'd:drift', 'd:stump', 'd:bridge', 'd:house', 'd:pavilion'] },
     l: { name: '불빛', tint: '#f7e3a0', from: 6, art: ['i:firefly', 'i:lamp', 'i:paper', 'd:shroom', 'd:lantern', 'i:glow', 'd:stars', 'i:moon'] } };
-  const NAME = { grass: '잔디', fern: '고사리', anubias: '넓은잎 풀', redleaf: '붉은 풀', firefly: '반딧불', lamp: '등불', paper: '종이등', glow: '반딧불 풀숲', moon: '보름달', pearl: '진주', lantern: '돌등', pavilion: '정자', shroom: '푸른 버섯', boat: '나룻배', bonsai: '큰 나무', lily: '연꽃', bench: '평상', tank: '베타 자리', cart: '꽃수레', fount: '분수', plinth: '돌받침', bunting: '깃발 줄', tea: '찻상', maple: '단풍나무', bell: '풍경', bush: '풀숲' };
+  const NAME = { grass: '잔디', fern: '고사리', anubias: '넓은잎 풀', redleaf: '붉은 풀', firefly: '반딧불', lamp: '호롱', paper: '종이등', glow: '반딧불 풀숲', moon: '보름달', pearl: '진주', lantern: '돌등', pavilion: '정자', shroom: '푸른 버섯', boat: '나룻배', bonsai: '큰 나무', lily: '연꽃', bench: '평상', tank: '베타 자리', cart: '꽃수레', fount: '분수', plinth: '돌받침', bunting: '깃발 줄', tea: '찻상', maple: '단풍나무', bell: '풍경', bush: '풀숲' };
   // 뜰 셋. 그림은 art/flow/{wc,px}-yard-이름(되살린 뜰)과 이름0(묵은 뜰) 한 쌍이고 구도가 같다. set은 [무엇, 그림(752x1340)에서 차지하는 자리 왼쪽, 위, 오른쪽, 아래]. 자리의 모양은 yard-map.png에 있다(합치기/뜰그림/yards.py)
   // bg는 닮은 모험 장소, tank는 베타가 헤엄치는 곳 [가운데 x, y, 헤엄치는 폭, 이름표 y], lit은 불빛 [몇 번째 것, x, y, 크기]
   const YARDS = [
@@ -58,11 +58,16 @@ const Yard = (() => {
   const toss = i => { const d = D(), v = d.b[i]; if (!v || d.c[i]) return -1; const n = worth(v) >> 1; d.b[i] = ''; d.pt += n; return n; };
   const canBuild = () => { const d = S().yard; return !!d && d.pt >= cost(d.n); };
   // 다음 것을 놓는다. 뜰 하나가 끝나면 장식과 코인, 셋이 다 끝난 뒤에는 꽃잎으로 선물을 받는다
+  // 되살린 뜰마다 하나: 일지 쪽지, 없으면 그 뜰의 바탕이 된 모험 장소에 야생 베타가 꼭 온다. 예전에 되살린 뜰도 다음에 열 때 받는다
+  function hints() {
+    const d = D(), out = []; for (let y = d.hint || 0; y < YARDS.length && PLAN.filter(p => p.y <= y).length <= d.n; y++) { d.hint = y + 1; const page = typeof Diary !== 'undefined' && Diary.gain(); if (page) out.push({ page }); else { (d.clue ||= {})[YARDS[y].bg] = 1; out.push({ land: YARDS[y].bg }); } } return out;
+  }
+  const clue = id => !!((S().yard || {}).clue || {})[id], met = id => { if (clue(id)) delete S().yard.clue[id]; };
   const AFTER = ['glowbox', 'chime', 'starbit', 'ring', 'minifount', 'toyball', 'pearl'];
   function build() {
     const s = S(), d = D(); if (!canBuild()) return null; d.pt -= cost(d.n); const x = PLAN[d.n];
     if (!x) { const id = AFTER[d.gift++ % AFTER.length]; s.decor[id] = (s.decor[id] || 0) + 1; return { gift: id }; }
-    d.n++; s.vital = (s.vital || 0) + 1; const line = Object.keys(LINE).find(k => LINE[k].from === d.n), last = PLAN[d.n] ? PLAN[d.n].y !== x.y : true; if (!last) return { x, line }; const y = YARDS[x.y]; s.decor[y.gift] = (s.decor[y.gift] || 0) + 1; s.coin += 100; return { x, done: y };
+    d.n++; s.vital = (s.vital || 0) + 1; const line = Object.keys(LINE).find(k => LINE[k].from === d.n), last = PLAN[d.n] ? PLAN[d.n].y !== x.y : true; if (!last) return { x, line }; const y = YARDS[x.y]; s.decor[y.gift] = (s.decor[y.gift] || 0) + 1; s.coin += 100; return { x, done: y, hint: hints() };
   }
 
   // ---------- 그림 ----------
@@ -109,6 +114,7 @@ const Yard = (() => {
   }
 
   // ---------- 뜰 보기 ----------
+  const hintView = H => H.map(h => h.page ? el('div', { class: 'note row' }, pict('diary'), el('p', { class: 'grow' }, `낙엽 밑에서 할머니의 일지 한 쪽을 찾았어요 (${Diary.count()}/${Diary.ALL.length})`)) : el('div', { class: 'note row' }, pict('net'), el('p', { class: 'grow' }, `${Land.of(h.land).name}에 야생 베타가 와 있대요. ${Land.open(Land.of(h.land)) ? '다음에 가면' : '길이 열려서 가면'} 꼭 만나요`)));
   const spotOf = n => { const x = PLAN[Math.min(n, PLAN.length - 1)]; return x.y; }, inYard = (d, yi) => Math.max(0, Math.min(YARDS[yi].set.length, d.n - PLAN.findIndex(p => p.y === yi)));
   let keep = 0; const later = () => { clearTimeout(keep); keep = setTimeout(() => Core.save(), 700); }, now = () => { clearTimeout(keep); Core.save(); };
   function garden(at) {
@@ -124,9 +130,9 @@ const Yard = (() => {
       if (busy) return; const r = build(); if (!r) return; busy = true; now(); setTimeout(() => busy = false, 700);
       if (r.gift) { Sound.big(); sheet('뜰의 선물', [el('div', { class: 'pbig pop' }, World.pic(r.gift, 200)), el('p', { style: 'text-align:center' }, `${josa(Core.decorOf(r.gift).name, '을', '를')} 받았어요`)], { tap: 1 }); return show(); }
       yi = r.x.y; pop = 0; Sound.big(); Sound.buzz(30); show(); if (r.line) setTimeout(() => { const L = LINE[r.line]; sheet(`바구니에 ${L.name}도 담겨요`, [el('div', { class: 'yline big' }, L.art.slice(0, 3).map(a => small(a, 66)))], { tap: 1 }); }, 1300);
-      if (r.done) setTimeout(() => { Sound.win(3); const q = sheet(`${r.done.name}을 되살렸어요`, [el('div', { class: 'pbig pop' }, World.pic(r.done.gift, 170)), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, '+100'), Easy.loot(Easy.decor(r.done.gift, 58), Core.decorOf(r.done.gift).name, '+1', 1)), el('p', { style: 'text-align:center' }, PLAN[d.n] ? `다음은 ${YARDS[PLAN[d.n].y].name}이에요` : '이제 꽃잎을 모으면 선물이 와요')], { foot: [btn('좋아요', () => q.close())], onclose: () => { if (PLAN[d.n]) yi = PLAN[d.n].y; show(); } }); }, 1700);
+      if (r.done) setTimeout(() => { Sound.win(3); const q = sheet(`${r.done.name}을 되살렸어요`, [el('div', { class: 'pbig pop' }, World.pic(r.done.gift, 170)), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, '+100'), Easy.loot(Easy.decor(r.done.gift, 58), Core.decorOf(r.done.gift).name, '+1', 1)), hintView(r.hint), el('p', { style: 'text-align:center' }, PLAN[d.n] ? `다음은 ${YARDS[PLAN[d.n].y].name}이에요` : '이제 꽃잎을 모으면 선물이 와요')], { foot: [btn('좋아요', () => q.close())], onclose: () => { if (PLAN[d.n]) yi = PLAN[d.n].y; show(); } }); }, 1700);
     }
-    show(); return p;
+    show(); const late = hints(); if (late.length) { now(); setTimeout(() => sheet('뜰에서 찾은 것', hintView(late), { tap: 1 }), 700); } return p;
   }
 
   // ---------- 합치는 판 ----------
@@ -203,5 +209,5 @@ const Yard = (() => {
   }
   // 오늘 줄: 아직 모르는 사람에게 한 번, 그 뒤에는 놓을 수 있을 때만
   function todo() { const s = S(), d = s.yard; if (!d) return s.day > 1 && s.day - (s.tips.yard = s.tips.yard || s.day) < 3 ? { name: '할머니의 뜰 구경하기', fn: open2 } : null; return canBuild() && d.n < PLAN.length ? { name: '할머니의 뜰 꾸미기', fn: open2 } : null; }
-  return { LINE, YARDS, PLAN, FOLK, AFTER, MAX, N, COLS, FULL, cost, fresh, D, order, draw, fits, move, bubble, ready, give, toss, build, canBuild, free, nameOf, garden, board, open: open2, card, todo, scene };
+  return { LINE, YARDS, PLAN, FOLK, AFTER, MAX, N, COLS, FULL, cost, fresh, D, order, draw, fits, move, bubble, ready, give, toss, build, canBuild, free, nameOf, garden, board, open: open2, card, todo, scene, hints, clue, met };
 })();

@@ -32,7 +32,7 @@ const Parade = (() => {
   function hang(f, done) {
     const s = S(), p = hue(f); if (!on() || s.today.paper || hung()[p]) return; (s.parade = s.parade || {})[p] = { f: f.id, name: nameOfFish(f), day: s.day }; s.today.paper = 1; const all = full(), coin = all ? 200 : 20; s.coin += coin; s.vital += 3; if (all) s.invites++; Core.love(f, 1); Core.save(); Sound.lantern();
     const c = el('canvas', { width: 700, height: 420, style: 'width:100%;display:block;border-radius:var(--r)' }); Games.run(c, (dt, t) => night(c.getContext('2d'), 700, 420, t, [[p, s.parade[p]]]));
-    sheet(`${nameOfFish(f)} 등불`, [c, el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${coin}`), all ? Easy.loot('invite', '초대장', '+1', 1) : null, Easy.loot('lantern', '등불 줄', `${count()}/${pigs().length}`, 2))], { tap: 1, onclose: () => { done && done(); Home.ui(); } });
+    sheet(`${nameOfFish(f)} 초롱`, [c, el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${coin}`), all ? Easy.loot('invite', '초대장', '+1', 1) : null, Easy.loot('lantern', '초롱 줄', `${count()}/${pigs().length}`, 2))], { tap: 1, onclose: () => { done && done(); Home.ui(); } });
   }
   // 밤 물 위를 흘러가는 등불들
   function night(g, W, H, t, L) {
@@ -44,24 +44,24 @@ const Parade = (() => {
   }
   const order = () => Object.entries(hung()).filter(([p]) => pigs().includes(p)).sort((a, b) => a[1].day - b[1].day);
   // 축제 밤의 행렬. 건 등불이 없으면 지나간다
-  function march() { const L = order(); if (!L.length) return null; const c = el('canvas', { width: 700, height: 640, style: 'width:100%;display:block;border-radius:var(--r)', role: 'img', 'aria-label': `우리 집 등불 ${L.length}개가 물 위를 흘러가요. ${L.map(([, r]) => r.name).join(', ')}` }); Games.run(c, (dt, t) => night(c.getContext('2d'), 700, 640, t, L)); return c; }
-  function choose(p, done) { const L = fits(p); if (L.length === 1) return hang(L[0], done); World.pickFish('누구의 등불을 걸까요', L, f => hang(f, done), f => Genes.nameOf('pig', hue(f)) + ' 등불'); }
+  function march() { const L = order(); if (!L.length) return null; const c = el('canvas', { width: 700, height: 640, style: 'width:100%;display:block;border-radius:var(--r)', role: 'img', 'aria-label': `우리 집 초롱 ${L.length}개가 물 위를 흘러가요. ${L.map(([, r]) => r.name).join(', ')}` }); Games.run(c, (dt, t) => night(c.getContext('2d'), 700, 640, t, L)); return c; }
+  function choose(p, done) { const L = fits(p); if (L.length === 1) return hang(L[0], done); World.pickFish('누구의 초롱을 걸까요', L, f => hang(f, done), f => Genes.nameOf('pig', hue(f)) + ' 초롱'); }
   function open() {
-    const s = S(), p = sheet('축제 등불 줄', [], { ic: 'lantern' }), again = () => { if (p.el.isConnected) draw(); };
-    const tap = k => { if (hung()[k]) return toast(`${hung()[k].name}의 등불`); if (s.today.paper) return toast('내일 또 하나 걸 수 있어요'); if (fits(k).length) return choose(k, again); toast(`${Genes.nameOf('pig', k)} 베타가 오면 걸 수 있어요`); };
+    const s = S(), p = sheet('빛깔 초롱 줄', [], { ic: 'lantern' }), again = () => { if (p.el.isConnected) draw(); };
+    const tap = k => { if (hung()[k]) return toast(`${hung()[k].name}의 초롱`); if (s.today.paper) return toast('내일 또 하나 걸 수 있어요'); if (fits(k).length) return choose(k, again); toast(`${Genes.nameOf('pig', k)} 베타가 오면 걸 수 있어요`); };
     function draw() {
-      const b = pair(), next = full() ? el('p', { class: 'center' }, '모두 걸었어요. 축제 밤에 만나요') : s.today.paper ? el('p', { class: 'muted center' }, '내일 또 하나 걸 수 있어요') : fits().length ? btn('오늘의 등불 걸기', () => choose(null, again), 'wide') : b ? null : el('p', { class: 'muted center' }, '새 빛깔의 베타를 만나면 걸 수 있어요');
+      const b = pair(), next = full() ? el('p', { class: 'center' }, '모두 걸었어요. 축제 밤에 만나요') : s.today.paper ? el('p', { class: 'muted center' }, '내일 또 하나 걸 수 있어요') : fits().length ? btn('오늘의 초롱 걸기', () => choose(null, again), 'wide') : b ? null : el('p', { class: 'muted center' }, '새 빛깔의 베타를 만나면 걸 수 있어요');
       p.fill(el('div', { class: 'row', role: 'img', 'aria-label': `등불 축제까지 ${left()}일. ${count()} / ${pigs().length}` }, pict('cal'), el('b', { class: 'grow' }, `새해 첫 아침 축제까지 ${left()}일`), el('b', {}, `${count()}/${pigs().length}`)),
-        el('div', { class: 'tiles' }, pigs().map(k => el('button', { type: 'button', class: 'tile', 'aria-label': `${Genes.nameOf('pig', k)} 등불. ${hung()[k] ? hung()[k].name : '비어 있어요'}`, onclick: () => { Sound.tap(); tap(k); } }, el('span', { class: 'face' }, thumb(k, hung()[k]), !hung()[k] && !s.today.paper && fits(k).length ? el('i', { class: 'dot' }) : null), el('span', { class: 'nm', style: 'max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, hung()[k] ? hung()[k].name : Genes.nameOf('pig', k))))), next,
+        el('div', { class: 'tiles' }, pigs().map(k => el('button', { type: 'button', class: 'tile', 'aria-label': `${Genes.nameOf('pig', k)} 초롱. ${hung()[k] ? hung()[k].name : '비어 있어요'}`, onclick: () => { Sound.tap(); tap(k); } }, el('span', { class: 'face' }, thumb(k, hung()[k]), !hung()[k] && !s.today.paper && fits(k).length ? el('i', { class: 'dot' }) : null), el('span', { class: 'nm', style: 'max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, hung()[k] ? hung()[k].name : Genes.nameOf('pig', k))))), next,
         !full() && b ? btn(`${Genes.nameOf('pig', b.pig)} 빛깔이 나올 짝 보기`, () => { p.close(); Home.breedOpen(b); }, 'sub wide') : null);
     }
     draw();
   }
   // "오늘" 줄에 띄울 한 걸음: 걸 등불, 없으면 모자란 빛깔의 짝
-  function step() { if (!on()) return null; if (ready()) return { pic: 'lantern', name: '축제 등불 걸기', fn: open, why: 'star' }; return null; }
-  function kin() { if (!on() || full()) return null; const b = pair(); return b ? { pic: 'breed', name: `축제 등불. ${Genes.nameOf('pig', b.pig)} 빛깔이 나올 짝 교배하기`, fn: () => Home.breedOpen(b), why: 'lantern' } : null; }
-  const row = make => on() ? make('축제 등불 줄', `축제까지 ${left()}일. ${count()} / ${pigs().length}`, open) : null;
-  const card = () => on() ? el('div', { class: 'note goalbox' }, el('b', { class: 'row', style: 'justify-content:center' }, pict('lantern'), '축제 등불 줄'), el('p', { class: 'center' }, '베타의 빛깔마다 등불 하나씩')) : null;
+  function step() { if (!on()) return null; if (ready()) return { pic: 'lantern', name: '빛깔 초롱 걸기', fn: open, why: 'star' }; return null; }
+  function kin() { if (!on() || full()) return null; const b = pair(); return b ? { pic: 'breed', name: `빛깔 초롱. ${Genes.nameOf('pig', b.pig)} 빛깔이 나올 짝 교배하기`, fn: () => Home.breedOpen(b), why: 'lantern' } : null; }
+  const row = make => on() ? make('빛깔 초롱 줄', `축제까지 ${left()}일. ${count()} / ${pigs().length}`, open) : null;
+  const card = () => on() ? el('div', { class: 'note goalbox' }, el('b', { class: 'row', style: 'justify-content:center' }, pict('lantern'), '빛깔 초롱 줄'), el('p', { class: 'center' }, '베타의 빛깔마다 초롱 하나씩')) : null;
   // 마을 광장 위에 걸린 작은 등불 줄. a와 b는 줄의 두 끝
   function string(g, a, b, n, t) {
     if (!S().parade || S().act !== 3) return; const L = order(), all = pigs().length; if (!L.length) return; const at = u => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + Math.sin(u * Math.PI) * n * 1.1]; g.save(); g.strokeStyle = View.style === 'px' ? '#22303f' : 'rgba(74,52,34,.75)'; g.lineWidth = 1.4; g.beginPath(); for (let i = 0; i <= 20; i++) g.lineTo(...at(i / 20)); g.stroke();

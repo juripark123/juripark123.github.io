@@ -167,7 +167,7 @@ const Easy = (() => {
   // 등불을 다 켠 뒤의 다음 목표: 첫해에는 축제 등불 줄, 그다음 해부터는 올해의 소원
   function nextGoal() {
     const s = S(); if (s.mode !== 'story' || !s.lanterns.every(Boolean)) return null; const w = Core.wishOn(), go = (ic, name, sub, n, all, fn) => el('button', { type: 'button', class: 'note goalnext', onclick: () => { Sound.tap(); sheets.slice().forEach(p => p.close()); fn(); } }, el('span', { class: 'row' }, pict(ic), el('span', { class: 'grow' }, el('small', {}, sub), el('b', {}, name)), all ? el('b', {}, `${n}/${all}`) : null, icon('right')), all ? meter(n, all) : null);
-    if (Parade.on()) return go('lantern', '축제 등불 줄 걸기', `다음 목표 · 새해 축제까지 ${Parade.left()}일`, Parade.count(), Parade.all(), Parade.open);
+    if (Parade.on()) return go('lantern', '빛깔 초롱 걸기', `다음 목표 · 새해 축제까지 ${Parade.left()}일`, Parade.count(), Parade.all(), Parade.open);
     return s.act < 4 ? null : w ? go(w.ic || 'star', w.name, '올해의 소원', w.at(), w.n, WISHGO[w.id] || (() => Book.open())) : Core.openWishes().length ? go('star', '새 소원 고르기', '다음 목표', 0, 0, Festival.wish) : null;
   }
   const WISHGO = { rare: () => World.toStand(), show: () => Show.open(), strain: () => Home.breedOpen(), strain3: () => Home.breedOpen(), aqua: () => Across.open(), life: () => Trip.start(), marsh: () => Marsh.open() };
