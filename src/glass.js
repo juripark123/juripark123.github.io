@@ -73,7 +73,7 @@ const Glass = (() => {
   const HEAT = '255,150,50', need = m => m >= 5 ? 3 : m >= 3 ? 2 : 1;
   function blow(i, f) {
     const cols = colors(f), lv = ORDER.indexOf(i) / (COUNT - 1), GOAL = [54, 80, 108].map(v => v + (Math.random() - .5) * 12), SWAY = [0, 5 + lv * 5, 8 + lv * 8], BEST = 4.6 - lv * 1.6, GOOD = 11 - lv * 4, OVER = 26;
-    const b = BoonPlay.board(LIST[i][0], null, { bg: 'glass-room', tip: '꾹 눌러 유리를 불어요. 점선에 닿으면 손을 떼요', color: '#6b4c39', ic: 'glass', sound: 'shop', at: 1 }), g = b.g; b.p.el.classList.add('glplay');
+    const b = BoonPlay.board(LIST[i][0], null, { bg: 'glass-room', tip: '꾹 눌러 불다가 점선에 닿으면 떼요', color: '#6b4c39', ic: 'glass', sound: 'shop', at: 1 }), g = b.g; b.p.el.classList.add('glplay');
     let r = 24, to = 24, step = 0, sum = 0, hold = 0, held = 0, rest = .7, t = 0, wob = 0, flash = 0, morph = 0, mood = '', tick = 0;
     const coin = el('b', {}, ''), row = el('div', { class: 'row' }), show = () => { const st = need(sum); row.replaceChildren(Easy.pips(st, 3, 'star')); coin.textContent = `+${pay(i, st)}`; }; b.top.append(row, pict('coin'), coin); show();
     const ring = () => GOAL[step] + Math.sin(t * (1.8 + step * .5 + lv)) * SWAY[step], mid = () => [b.W / 2, Math.max(150 * b.k + 40, b.H * .4)];

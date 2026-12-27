@@ -449,3 +449,7 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .pairing{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)}.pairing>.pict{width:32px;height:32px;position:relative;z-index:2}
 /* 탁자 밑 어항 이름: 세 자리 번호까지 들어가고, 더 길면 말줄임 */
 .under .who.who{padding:0 1px;font-size:10px;letter-spacing:-.7px}.under .who.who .sx{font-size:9px}.under .who.who>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 가게 단추: 한 줄에 다섯. 낮은 화면에서는 더 납작하게 해서 가게 사람의 얼굴을 가리지 않는다 */
+.tray.shop.shop{left:8px;right:8px;gap:6px}
+.tray.shop>button{flex:0 0 calc((100% - 24px)/5);min-width:0;padding:7px 1px;font-size:13px;letter-spacing:-.4px;white-space:nowrap}
+@media(max-height:620px){.tray.shop.shop{gap:5px 6px}.tray.shop>button{padding:4px 1px;gap:0;min-height:44px}.tray.shop .pict,.px .tray.shop .pict{width:28px;height:28px}}
