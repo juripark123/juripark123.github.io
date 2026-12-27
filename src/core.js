@@ -233,7 +233,7 @@ const Core = (() => {
   const DESK = 6, RACK = 6, DESK_COST = [50, 120, 220, 350], RACK_COST = [500, 1200, 1600], WITH = 2, CELL_COST = [120, 200, 350], cellCost = n => CELL_COST[Math.min(n, CELL_COST.length) - 1];   // 축양장 수에는 끝이 없다. 넷째부터는 rackCost가 값을 정한다
   const tankList = () => Object.values(S.tanks).filter(t => !t.girls && !t.cup).sort((a, b) => a.rack - b.rack || a.slot - b.slot), inRack = n => tankList().filter(t => t.rack === n);
   const girlTank = () => S.tanks.girls || null, tankFor = f => tankList().find(t => t.fish === f.id) || (girlTank() && girlTank().girls.includes(f.id) ? girlTank() : S.tanks['c_' + f.id]), freeTanks = () => tankList().filter(t => !t.fish);
-  const tankCost = n => n > S.racks || inRack(n).length >= (n ? RACK : DESK) ? 0 : n ? cellCost(n) : DESK_COST[Math.max(0, inRack(0).length - 2 - (S.first && S.first.desk ? 1 : 0))];   // 0이면 자리가 없다
+  const tankCost = n => n > S.racks || inRack(n).length >= (n ? RACK : DESK) ? 0 : n ? cellCost(n) : DESK_COST[Math.max(0, inRack(0).length - 2 - (S.first && S.first.desk ? 1 : 0) - (S.gift === 2 ? 1 : 0))];   // 0이면 자리가 없다. 선물로 받은 어항은 다음 값을 올리지 않는다
   const rackCost = () => RACK_COST[S.racks] || Math.min(3000, 1900 + 300 * Math.max(0, S.racks - RACK_COST.length));
   function addTank(n) {                                           // 자리를 정하지 않으면 빈 곳에, 없으면 축양장을 더해서 놓는다
     if (n == null) { n = 0; while (n <= S.racks && inRack(n).length >= (n ? RACK : DESK)) n++; if (n > S.racks) S.racks = n; }
@@ -513,11 +513,13 @@ const Core = (() => {
     const L = (typeof BREEDS === 'undefined' ? [] : BREEDS).filter(b => !S.cards[b.id]), own = L.filter(b => makeable({ need: { fish: b.need } })); return L.length ? { card: pick(own.length ? own : L) } : {};
   }
   // 할머니가 보내 준 세 번째 꼬리. 봄 등불을 운에만 맡기지 않게 한다
+  // S.giftDay: 맡기러 오는 날. 새 게임은 닷새째(셋째 날의 초대장과 이레째의 쇼 사이)이고, 이 값이 없는 예전 기록은 언제든 받는다. 이때는 어항도 늘 함께 준다
+  const giftDue = () => !S.gift && S.day >= (S.giftDay || 0);
   function gift() {
-    if (S.gift) return null; let tank = 0; if (!freeTanks().length) { const o = nextTank(); if (!o || o.rack) return '빈 어항이 없어요'; addTank(o.n); tank = 1; }   // 자리가 없으면 할머니가 어항도 함께 준다
+    if (!giftDue()) return null; let tank = 0; if (S.giftDay || !freeTanks().length) { const o = nextTank(); if (o && !o.rack) { addTank(o.n); tank = 1; } else if (!freeTanks().length) return '빈 어항이 없어요'; }   // 새끼가 쓸 빈 어항을 빼앗지 않는다
     const n = S.fish.filter(f => !f.family && f.sex === 'm').length * 2 > S.fish.filter(f => !f.family).length ? 'f' : 'm', any = typeof Starter !== 'undefined', f = any ? Starter.gift(n, S.fish.filter(f => !f.family), R) : Genes.random(R, n);
     if (!any) f.g = { ...Object.fromEntries(Genes.KEYS.map(k => [k, [COMMON[k], COMMON[k]]])), tail: ['delta', 'half'], pig: ['orange', 'clear'], finc: ['match', 'yellow'], pat: ['solid', 'marble'] };
-    dress(f, any ? {} : { temper: 'brave' }); S.gift = 1; return { f, got: keep(f), tank };
+    dress(f, any ? {} : { temper: 'brave' }); S.gift = S.giftDay && tank ? 2 : 1; return { f, got: keep(f), tank };
   }
   // 생일 선물: 베타가 그 주민 곁으로 간다
   function present(f, who) { if (!f || f.family || S.fish.length <= 2 || (S.homes || {})[who]) return 0; S.homes = { ...(S.homes || {}), [who]: { f: { ...slim(f), temper: f.temper }, day: S.day } }; S.friend[who] = (S.friend[who] || 0) + 3; part(f); save(); return 1; }
@@ -542,7 +544,8 @@ const Core = (() => {
     begin([m, f]); return S;
   }
   // 새 게임의 첫 두 마리를 넣는다(starter.js에서 고른 쌍). 앞서 넣은 두 마리의 도장과 카드는 지운다
-  function begin(pair) { Object.assign(S, { fish: pair, tanks: {}, racks: 0, cap: 2, stamps: {}, cards: {}, seenGenes: {}, decor: { fern: 1, pebble: 1 } }); settle(); for (const x of S.fish) record(x); S.coin = 60; S.dawn = null; today(); }
+  // 새 게임은 두 마리와 빈 어항 하나로 시작한다. 빈 어항은 첫 새끼의 자리다
+  function begin(pair) { Object.assign(S, { fish: pair, tanks: {}, racks: 0, cap: 2, stamps: {}, cards: {}, seenGenes: {}, decor: { fern: 1, pebble: 1 } }); settle(); addTank(); S.giftDay = 5; for (const x of S.fish) record(x); S.coin = 60; S.dawn = null; today(); }
   let store = typeof localStorage === 'undefined' ? null : localStorage, hook = null, failed = false, rescued = '';
   // 따로 보관하는 기록 둘(사진 그림은 빼고 번호만 둔다). DAY: 날이 바뀔 때마다 하나, 지금 기록을 읽을 수 없을 때 쓴다. OLD: 다른 기록이 덮어쓰기 바로 전의 것
   const thin = o => JSON.stringify({ ...o, photos: (o.photos || []).filter(x => x.id && !x.src) }), put = (k, v) => { try { store && store.setItem(k, v); return true; } catch (e) { return false; } }, got = k => { try { return store && store.getItem(k); } catch (e) { return null; } }, drop = k => { try { store && store.removeItem(k); } catch (e) {} };
@@ -629,7 +632,7 @@ const Core = (() => {
       rescued = ''; j = got(SAVE()); const r = j && load(j); if (r) { mine = true; return r; } const d = got(DAY()); if (!d) { if (j) put(BAD(), j); return null; }
       if (j) put(BAD(), j); const q = load(d); if (q) { rescued = 'day'; mine = true; save(); } return q;
     }
-    try { const o = JSON.parse(j); if (o.v !== 1 || !Array.isArray(o.fish) || !o.fish.length) return null; grow(o); const base = fresh(); S = Object.assign(base, { tanks: {}, racks: 0 }, o); settle(); if (S.act < 3) S.act = 3; late = false; try { today(); } catch (e) { late = true; } return S; } catch (e) { S = null; return null; }
+    try { const o = JSON.parse(j); if (o.v !== 1 || !Array.isArray(o.fish) || !o.fish.length) return null; grow(o); const base = fresh(); S = Object.assign(base, { tanks: {}, racks: 0, giftDay: 0 }, o); settle(); if (S.act < 3) S.act = 3; late = false; try { today(); } catch (e) { late = true; } return S; } catch (e) { S = null; return null; }
   }
   function importText(t) { const old = S; if (load(t)) { mine = false; save(); return true; } S = old; return false; }
   const exportCode = () => btoa(unescape(encodeURIComponent(thin(S))));
@@ -639,6 +642,6 @@ const Core = (() => {
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, wishOn, openWishes, ALL_STAMPS, STEPS,
     GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
-    price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
+    price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

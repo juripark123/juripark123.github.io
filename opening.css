@@ -15,6 +15,9 @@
 .oplamps .pict,.px .oplamps .pict,.oplamp .pict,.px .oplamp .pict{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s}
 .oplamps .p-lantern,.oplamp .p-lantern{opacity:0;filter:drop-shadow(0 0 12px #ffb648)}
 .oplamps .on .p-lantern,.oplamp.on .p-lantern{opacity:1}
+/* 꺼진 등 그림이 더 뚱뚱해서, 켜진 등의 몸통에 크기와 자리를 맞춘다. 다 켜지면 꺼진 등은 뒤에 남지 않는다 */
+.oplamps .p-lampoff,.oplamp .p-lampoff{transform:scale(.84);transform-origin:50% 2%}.px .oplamps .p-lampoff,.px .oplamp .p-lampoff{transform:scale(.82)}
+.oplamps .on .p-lampoff,.oplamp.on .p-lampoff{opacity:0;transition:opacity .3s .4s}
 .oplamp{position:absolute;left:50%;width:84px;height:84px;margin:-42px;background:none;padding:0}
 .oplamp::before{content:'';position:absolute;left:50%;bottom:92%;width:3px;height:60vh;margin-left:-1.5px;background:#3b2a1c}
 .opgranny{position:absolute;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));padding:8px 14px 0 8px;border-radius:var(--r);background:var(--paper);box-shadow:0 4px 16px rgba(10,20,40,.35);font-size:18px;line-height:1.45;overflow:hidden;animation:opin .5s both}
@@ -23,7 +26,8 @@
 .px .opgranny{box-shadow:0 0 0 3px var(--ink);font-size:16px}
 .high .opgranny{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
 .opfolk{position:absolute;left:0;right:0;bottom:calc(200px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:flex-end;gap:4px}
-.opher{width:auto;animation:opin .6s both}
+.opher{width:auto;transform:scaleX(-1);animation:opher .6s both}   /* 그림은 오른쪽을 본다. 왼쪽에 선 손주를 보게 뒤집는다 */
+@keyframes opher{from{opacity:0}}
 .openv{position:absolute;left:50%;top:56%;width:min(82vw,340px,46vh);aspect-ratio:340/200;transform:translate(-50%,-40%) rotate(-2deg);background:none;padding:0;color:#4a382c;overflow:visible}
 .openv>*{position:absolute;display:block}
 .opback{inset:0;background:#c9a873;border-radius:4px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
@@ -51,7 +55,7 @@
 .opdiff{justify-self:center;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;background:none;color:#fff;font-size:15px}.opdiff .pict,.px .opdiff .pict{width:24px;height:24px}
 @keyframes opin{from{opacity:0;transform:translateY(8px)}}
 @keyframes opwave{50%{transform:skewX(1.6deg) scaleX(1.02)}}
-@media(max-height:700px){.opsay{font-size:21px;top:22%}.opsay.low{bottom:calc(92px + env(safe-area-inset-bottom))}.opgranny{font-size:16px}.opening h1{font-size:36px;top:22%}.oplamps span{width:44px;height:44px}.opfolk{bottom:calc(196px + env(safe-area-inset-bottom))}.opend{gap:6px}.opend .opgranny{font-size:14px;padding-top:2px}.opend .opgranny canvas{width:63px!important;height:70px!important}}
+@media(max-height:700px){.opsay{font-size:21px;top:22%}.opsay.low{bottom:calc(92px + env(safe-area-inset-bottom))}.opgranny{font-size:16px}.opening h1{font-size:36px;top:22%}.oplamps{top:calc(70px + env(safe-area-inset-top))}.oplamps span{width:44px;height:44px}.opfolk{bottom:calc(196px + env(safe-area-inset-bottom))}.opend{gap:6px}.opend .opgranny{font-size:14px;padding-top:2px}.opend .opgranny canvas{width:63px!important;height:70px!important}}
 @media(prefers-reduced-motion:reduce){.opening *,.inwater .me canvas,.oplayer{animation:none!important;transition:none!important}}
 .opgranny.word{padding:12px 16px;text-align:center}.opgranny.word p{padding:0}
 #app:has(.opening.high) .shade{background:none}

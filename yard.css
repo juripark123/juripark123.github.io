@@ -41,3 +41,4 @@
 @media(max-height:620px){.yorder{min-height:62px}.yneed>span{flex-basis:34px}.yinfo{height:36px}.ydock{height:52px}.yplay>header{padding-top:6px}}
 @media(prefers-reduced-motion:reduce){.ygo,.yview2.ok,.ypet.ok,.nudge>canvas,.yfresh,.yspark i{animation-duration:.01s;animation-iteration-count:1}}
 .yhand{position:absolute;left:0;top:0;z-index:12;width:44px;height:44px;pointer-events:none;animation:none!important}
+.ynext>canvas.yspot{width:64px;height:64px;border-radius:14px;box-shadow:0 0 0 2px var(--line)}.px .ynext>canvas.yspot{border-radius:0}
