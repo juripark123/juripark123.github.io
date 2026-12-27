@@ -34,6 +34,7 @@ const Daily = (() => {
     if (Contest.isDay(s.day) && !s.today.show) once(pict('show'), '오늘은 베타 쇼', () => Show.open(), 1);
     const breeder = BreederView.todo(); if (breeder) once(breeder.pic, breeder.name, breeder.fn, 1, 'show');
     const bow = Debut.todo(); if (bow) once(bow.pic, bow.name, bow.fn, 1, bow.why);
+    const duo = Couple.todo(); if (duo) once(pict('breed'), duo.name, duo.fn, 0, window.icon('heart'));
     const pal = Invite.todo(); if (pal) once(pict(pal.pic), pal.name, pal.fn, 0, window.icon('camera'));
     if (Fair.due()) once(pict('lantern'), '마을 축제', () => Fair.play(), 1);
     const tb = Town.canBuild(); const seen = s.canTown = s.canTown || {}; if (tb && s.day - (seen[tb.id] = seen[tb.id] || s.day) < 2) { const c = Town.thumb(tb.id); c.style.cssText = 'width:42px;height:42px'; add(c, `${josa(tb.name, '을', '를')} 세울 수 있어요`, Town.open, 1, 'plaza'); }   // 처음 세울 수 있게 된 이틀만 알린다

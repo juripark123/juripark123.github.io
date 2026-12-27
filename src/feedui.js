@@ -87,7 +87,7 @@ const FeedUI = (() => {
       if (over) return; const d = byKind(x.kind); eaten[d.id] = (eaten[d.id] || 0) + d.fill; full = M.full = full + d.fill;
       if (d.id === Feed.favorite(f) && !saidFav) { saidFav = true; stage.flaring = 1; setTimeout(() => stage.flaring = 0, 1500); for (let i = 0; i < 10; i++) stage.splash(stage.me.x, stage.me.y - 20, 1, 'rgba(226,110,110,.85)'); Sound.love(); Easy.hearts(6); }
       G.set(full / Feed.FULL);
-      if (full >= Feed.FULL - .01) { over = true; stage.hungry = 0; const left = stage.foods.length; const r = Feed.meal(list, eaten, B.supp, left).find(x => x.f === f) || {}; delete day.meal; last = () => after(r); Easy.hearts(3); stage.me.look = stage.t; setTimeout(() => { if (stage.on.tap !== drop) return; stage.foods = []; const L = list.filter(x => x !== f), go = () => { if (stage.on.tap === drop) end(() => after(r)); }; L.length ? crowd(L, B.last, go) : go(); }, 650); }
+      if (full >= Feed.FULL - .01) { over = true; stage.hungry = 0; const left = stage.foods.length; const r = Feed.meal(list, eaten, B.supp, left).find(x => x.f === f) || {}; delete day.meal; last = () => after(r); Easy.hearts(3); stage.me.look = stage.t; setTimeout(() => { if (stage.on.tap !== drop) return; stage.foods = []; const L = list.filter(x => x !== f && x !== Couple.of(f)), go = () => { if (stage.on.tap === drop) end(() => after(r)); }; L.length ? crowd(L, B.last, go) : go(); }, 650); }
     } };
   }
   // 다른 어항 아이들도 저마다의 어항에서 한꺼번에 받아먹는다. 누르면 바로 넘어간다

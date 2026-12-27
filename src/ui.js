@@ -61,11 +61,12 @@ const Swimmers = (() => {
   function put(st, k, f, q, stage) {
     let t = T[k]; if (!f || !f.sex) { if (t) t.e.style.display = 'none'; return; }
     if (!t || t.f !== f || t.name !== f.name || !t.e.isConnected) { if (t) t.e.remove(); t = T[k] = { f, name: f.name, e: nameTag(f) }; t.e.classList.add('live'); st.box.append(t.e); }
+    t.e.classList.toggle('chosen', k === 'me' && !!st.other && !!st.other.couple);
     const x = q.x - st.cam[0], y = q.y - st.cam[1] + View.extent(f, stage).dn * st.scaleOf() + 6; t.e.style.display = ''; t.e.style.transform = `translate(${Math.max(34, Math.min(st.w - 34, x)).toFixed(1)}px,${Math.max(8, Math.min(st.h - 28, y)).toFixed(1)}px) translateX(-50%)`;
   }
   function show(st) {
-    if (n++ % 12 === 0) off = !!(st.f && st.f.myth && !Core.S.fish.includes(st.f)) || !!st.glass || ['room', 'shop'].includes(window.place) || !!document.querySelector('.intro') || !!document.querySelector('#ui .name') && !(Girls.list().length > 1 && Girls.list().includes(st.f));
-    const o = st.other; put(st, 'me', off || st.hideMe || st.me && st.me.strike ? null : st.f, st.me, st.stageOf); put(st, 'other', o && !st.glass && !o.shadow && (o.a == null || o.a > .5) ? o.f : null, o, 3);
+    if (n++ % 12 === 0) off = st.other && st.other.couple && window.place === 'tank' ? Decorate.editing : !!(st.f && st.f.myth && !Core.S.fish.includes(st.f)) || !!st.glass || ['room', 'shop'].includes(window.place) || !!document.querySelector('.intro') || !!document.querySelector('#ui .name') && !(Girls.list().length > 1 && Girls.list().includes(st.f));
+    const o = st.other; put(st, 'me', off || st.hideMe || st.me && st.me.strike ? null : st.f, st.me, st.stageOf); put(st, 'other', o && (o.couple ? !off : !st.glass) && !o.shadow && (o.a == null || o.a > .5) ? o.f : null, o, 3);
   }
   return { show };
 })();
@@ -81,6 +82,6 @@ const bred = f => (f.rest || 0) > Core.S.day && Core.byId(f.id) === f;
 const bredMark = f => bred(f) ? el('span', { class: 'tier bredtag' }, '교배함', el('small', {}, '내일 또')) : null;
 function fishCard(f, { onclick, pressed, sub, stage: st, lamp } = {}) {
   return el(onclick ? 'button' : 'div', { class: 'fishcard', type: onclick ? 'button' : null, 'aria-pressed': pressed == null ? null : String(pressed), onclick: onclick ? () => { Sound.tap(); onclick(f); } : null },
-    el('div', { class: 'tank' }, View.picture(f, 160, 118, { stage: st }), lamp ? lamp === true ? lampMark() : lamp : null), el('b', {}, nameOfFish(f)), sub === nameOfFish(f) ? null : el('span', { class: 'muted' }, sub || `${f.sex === 'm' ? '수컷' : '암컷'} · ${Core.TEMPERS[f.temper] || ''}`), el('div', { class: 'tiers', style: 'display:flex;flex-wrap:wrap;gap:4px' }, f.family ? el('span', { class: 'tier' }, '우리 가족') : tier(f), oneMark(f), bredMark(f)));
+    el('div', { class: 'tank' }, View.picture(f, 160, 118, { stage: st }), lamp ? lamp === true ? lampMark() : lamp : null), el('b', {}, nameOfFish(f)), sub === nameOfFish(f) ? null : el('span', { class: 'muted' }, sub || `${f.sex === 'm' ? '수컷' : '암컷'} · ${Core.TEMPERS[f.temper] || ''}`), el('div', { class: 'tiers', style: 'display:flex;flex-wrap:wrap;gap:4px' }, f.family ? el('span', { class: 'tier' }, '우리 가족') : tier(f), oneMark(f), Couple.tag(f), bredMark(f)));
 }
 const meter = (v, n) => el('div', { class: 'meter', role: 'img', 'aria-label': `${v} / ${n}` }, el('i', { style: `width:${Math.min(100, v / n * 100)}%` }));

@@ -66,3 +66,12 @@
 .factline{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap}.fact .nm{display:flex;align-items:center;gap:3px;font-size:16px;min-width:0;overflow:hidden}.fact .at{margin-left:auto;color:var(--soft);font-size:13px}
 .fact .love{gap:0}.fact .love i,.fact .love .icon{width:16px;height:16px}.fact .state{display:flex;align-items:center;gap:3px;margin-left:auto;font-size:13px;font-weight:700}.fact .state .pict{width:18px;height:18px}
 .factline.sub{color:var(--soft);font-size:13px}.fact .kind{overflow:hidden;text-overflow:ellipsis;min-width:0}.power{display:flex;gap:6px;margin-left:auto;flex:none}.power b{margin-left:2px;color:var(--ink)}
+/* 야생 한 쌍 (couple.js) */
+.cpl{display:inline-flex;align-items:center;gap:2px;min-width:0;max-width:100%}.cell .plate.coupleplate{display:grid;justify-items:center;justify-content:stretch!important;gap:0;line-height:17px;font-size:12px;padding:1px 4px}.cell .coupleplate .sick{position:absolute;left:4px;top:4px}
+.spot span.coupleroom{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;max-width:196px;border-radius:14px}.px .spot span.coupleroom{border-radius:0}.spot .coupleroom .cpl,.spot .coupleroom .cutname{padding:0;background:none;box-shadow:none;border-radius:0}
+.under .coupleshelf{display:grid;justify-items:center;border-radius:8px}.under .coupleshelf .cpl{gap:0}.under .coupleshelf .cutname{overflow:hidden;white-space:nowrap}
+.who.live.chosen{box-shadow:0 0 0 1.5px var(--teal)}
+.name .chip>.icon{width:17px;height:17px;margin-right:5px;color:var(--coral);flex:none}
+.coupletile .tk{border-radius:14px}.px .coupletile .tk{border-radius:0}.couplenames{justify-content:center;gap:5px}.couplenames .icon{width:18px;height:18px;color:var(--coral);margin:0 4px}
+.coupleline{flex-wrap:nowrap}.coupleline .tank{flex:none;width:72px;border-radius:10px;overflow:hidden}.px .coupleline .tank{border-radius:0}.coupleline .tank .who{display:none}.coupleline .grow{display:grid;text-align:left}.coupleline .sx{margin-right:3px}
+.coupletag{display:inline-flex;align-items:center;gap:3px}.coupletag .icon{width:12px;height:12px;color:var(--coral)}

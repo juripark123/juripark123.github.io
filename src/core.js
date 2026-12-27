@@ -181,7 +181,7 @@ const Core = (() => {
     if (S.broods > 0) { if (S.coin >= fee()) S.coin -= fee(); else S.helpDay = S.day; }
     let kids = brood(a, b, 8 + (S.broods && typeof Foam !== 'undefined' ? Foam.eggs(a.sex === 'm' ? a : b) : 0));   // 미리 지은 거품집이 있으면 고를 새끼가 늘어난다
     if (S.broods === 1) kids.forEach((c, i) => { c.sex = i % 2 ? 'f' : 'm'; });   // 첫 배는 암수만 고르게. 형질은 정해 두지 않는다
-    settleIn({ kids, step: S.broods === 1 ? GROW : 0, a: a.id, b: b.id, crowd: crowd() }); a.rest = b.rest = S.day + 1; if (typeof Stress !== 'undefined') Stress.pair(a, b); save(); return '';
+    settleIn({ kids, step: S.broods === 1 ? GROW : 0, a: a.id, b: b.id, crowd: crowd() }); a.rest = b.rest = S.day + 1; if (typeof Stress !== 'undefined') Stress.pair(a, b); bond(a, b); save(); return '';
   }
   const STAGE = ['알', '치어', '어린 베타', '다 큰 베타'], stage = () => S.nursery ? (S.nursery.step < 1 ? 0 : S.nursery.step < 3 ? 1 : S.nursery.step < GROW ? 2 : 3) : -1;
   // 치어 떼. 고를 수 있는 새끼(kids)는 8마리 그대로이고 crowd는 떼의 수다
@@ -233,7 +233,7 @@ const Core = (() => {
   // S.tanks = { t1: { n, rack: 0 탁자 / 1부터 축양장, slot, fish: 베타 id 또는 '', items, floor, water } }. 베타가 떠나도 어항과 장식은 남는다. S.cap은 어항 수
   const DESK = 6, RACK = 6, DESK_COST = [50, 120, 220, 350], RACK_COST = [500, 1200, 1600], WITH = 2, CELL_COST = [120, 200, 350], cellCost = n => CELL_COST[Math.min(n, CELL_COST.length) - 1];   // 축양장 수에는 끝이 없다. 넷째부터는 rackCost가 값을 정한다
   const tankList = () => Object.values(S.tanks).filter(t => !t.girls && !t.cup).sort((a, b) => a.rack - b.rack || a.slot - b.slot), inRack = n => tankList().filter(t => t.rack === n);
-  const girlTank = () => S.tanks.girls || null, tankFor = f => tankList().find(t => t.fish === f.id) || (girlTank() && girlTank().girls.includes(f.id) ? girlTank() : S.tanks['c_' + f.id]), freeTanks = () => tankList().filter(t => !t.fish);
+  const girlTank = () => S.tanks.girls || null, tankFor = f => tankList().find(t => t.fish === f.id || t.mate === f.id) || (girlTank() && girlTank().girls.includes(f.id) ? girlTank() : cups().find(t => t.fish === f.id || t.mate === f.id)), freeTanks = () => tankList().filter(t => !t.fish);
   const tankCost = n => n > S.racks || inRack(n).length >= (n ? RACK : DESK) ? 0 : n ? cellCost(n) : DESK_COST[Math.max(0, inRack(0).length - 2 - (S.first && S.first.desk ? 1 : 0) - (S.gift === 2 ? 1 : 0))];   // 0이면 자리가 없다. 선물로 받은 어항은 다음 값을 올리지 않는다
   const rackCost = () => RACK_COST[S.racks] || Math.min(3000, 1900 + 300 * Math.max(0, S.racks - RACK_COST.length));
   function addTank(n) {                                           // 자리를 정하지 않으면 빈 곳에, 없으면 축양장을 더해서 놓는다
@@ -246,34 +246,53 @@ const Core = (() => {
   // 지금 가장 싸게 어항을 하나 더 놓는 법. rack이 1이면 축양장까지 함께 산다
   function nextTank() { const L = []; for (let n = 0; n <= S.racks; n++) if (tankCost(n)) L.push({ n, cost: tankCost(n), rack: 0 }); if (!L.length && rackCost()) L.push({ n: S.racks + 1, cost: rackCost(), rack: 1 }); return L.sort((a, b) => a.cost - b.cost)[0] || null; }
   function buyNext() { const o = nextTank(); if (!o || S.coin < o.cost) return null; S.coin -= o.cost; if (o.rack) S.racks++; const t = addTank(o.n); if (o.rack) for (let i = 1; i < WITH; i++) addTank(o.n); save(); return t; }
-  function house(f, t = tankFor(f) || freeTanks()[0]) { if (!t || t.fish && t.fish !== f.id) return null; if (!t.girls) t.fish = f.id; return t; }
+  // ---------- 야생 한 쌍 (girls.js의 Couple) ----------
+  // 같은 야생 종의 암수가 교배하면 짝이 된다. 짝은 서로의 id를 mate에 적는다. 한쪽이 떠나거나 새 짝을 만나면 저절로 풀린다
+  // 함께 사는 어항은 { fish: 한 아이, mate: 다른 아이 }. mate만 있고 fish가 빈 어항은 없다. 정리할 때는 둘이 한 묶음으로 움직인다
+  const folk = t => !t ? [] : t.girls ? [...t.girls] : [t.fish, t.mate].filter(Boolean), sit = (t, L) => { t.fish = L[0] || ''; if (L[1]) t.mate = L[1]; else delete t.mate; };
+  const kindred = (a, b) => !!a && !!b && a !== b && a.sex !== b.sex && !!Genes.species(a) && Genes.species(a) === Genes.species(b), here = id => S.fish.find(f => f.id === id) || null;
+  const mateOf = f => { const m = f && f.mate && S.fish.includes(f) ? here(f.mate) : null; return m && m.mate === f.id && kindred(f, m) ? m : null; };
+  const withMate = f => { const t = f && S.fish.includes(f) ? tankFor(f) : null; return t && t.mate ? here(t.mate === f.id ? t.fish : t.mate) : null; };
+  function bond(a, b) { if (!S.fish.includes(a) || !S.fish.includes(b) || !kindred(a, b) || mateOf(a) === b || withMate(a) || withMate(b)) return false; a.mate = b.id; b.mate = a.id; delete a.alone; delete b.alone; return true; }
+  // 짝의 어항으로 합친다. 장식이 많은 어항이 둘의 집이 되고, 다른 어항은 장식째 빈다
+  function moveIn(f) {
+    const m = mateOf(f); if (!m || withMate(f)) return false; const own = x => { const t = tankFor(x); return t && !t.girls && !t.cup ? t : null; }, a = own(f), b = own(m), to = a && b ? a.items.length > b.items.length || a.items.length === b.items.length && f.sex === 'm' ? a : b : a || b || freeTanks()[0]; if (!to) return false;
+    quit(f); quit(m); sit(to, f.sex === 'm' ? [f.id, m.id] : [m.id, f.id]); delete f.alone; delete m.alone; save(); return true;
+  }
+  // 따로 살기. 빈 어항으로 가고, 없으면 통에 잠시 둔다. 짝인 것은 그대로라 언제든 다시 합칠 수 있다
+  function split(f) { const m = withMate(f), to = freeTanks()[0]; if (!m || !to && cups().length >= CUPS) return ''; quit(f); if (to) sit(to, [f.id]); else cupIn(f); f.alone = m.alone = 1; save(); return to ? 'tank' : 'cup'; }
+  // 예전 저장: 이미 함께 새끼를 낳은 같은 야생 종은 짝으로 본다
+  function oldPairs() { if (S.couples) return; S.couples = 1; for (const k of [...S.fish, ...broodsNow().flatMap(n => n.kids || []), ...((S.opened || {}).kids || [])]) if (k.parents) { const [a, b] = k.parents.map(here); if (a && b && !mateOf(a) && !mateOf(b)) bond(a, b); } }
+  function house(f, t = tankFor(f) || freeTanks()[0]) { if (t && t.mate === f.id) return t; if (!t || t.fish && t.fish !== f.id) return null; if (!t.girls) t.fish = f.id; return t; }
   // ---------- 잠시 빼두기: 어항을 정리하는 동안 작은 통에 둔다 ----------
   // S.tanks['c_' + 베타 id] = { cup: 1, fish, from: 있던 어항 번호, items: [] }. 베타는 늘 S.fish에 있으므로 껐다 켜도 사라지지 않는다. 자기 전에 모두 어항에 넣는다(tanks.js의 tidy)
   const CUPS = 6, cups = () => Object.values(S.tanks).filter(t => t.cup);
-  function cupIn(f, from = 0) { if (cups().length >= CUPS) return null; return S.tanks['c_' + f.id] = { n: 0, rack: -1, slot: 0, cup: 1, fish: f.id, from, items: [] }; }
-  function quit(f) { const t = tankFor(f); if (!t) return; if (t.girls) t.girls = t.girls.filter(id => id !== f.id); else if (t.cup) delete S.tanks['c_' + f.id]; else t.fish = ''; }   // 살던 자리를 비운다
+  function cupIn(f, from = 0, mate) { if (cups().length >= CUPS) return null; return S.tanks['c_' + f.id] = { n: 0, rack: -1, slot: 0, cup: 1, fish: f.id, ...(mate ? { mate } : {}), from, items: [] }; }
+  function dropCup(c) { for (const k of Object.keys(S.tanks)) if (S.tanks[k] === c) delete S.tanks[k]; }
+  function quit(f) { const t = tankFor(f); if (!t) return; if (t.girls) t.girls = t.girls.filter(id => id !== f.id); else { const L = folk(t).filter(id => id !== f.id); if (t.cup) { dropCup(t); if (L.length) S.tanks['c_' + L[0]] = t; } sit(t, L); } }   // 살던 자리를 비운다
   function takeOut(f) {
-    const t = tankFor(f), me = S.fish[S.cur]; if (!t || t.cup || cups().length >= CUPS) return false; quit(f); cupIn(f, t.n);
+    const t = tankFor(f), me = S.fish[S.cur]; if (!t || t.cup || cups().length >= CUPS) return false; const m = withMate(f); quit(f); if (m) quit(m); cupIn(f, t.n, m && m.id);
     if (me === f) { const i = S.fish.findIndex(x => !(tankFor(x) || { cup: 1 }).cup); if (i >= 0) S.cur = i; } save(); return true;
   }
-  function putBack() { for (const c of cups()) { const L = freeTanks(), t = L.find(t => t.n === c.from) || L[0]; if (!t) break; delete S.tanks['c_' + c.fish]; t.fish = c.fish; } save(); return cups().length; }   // 있던 어항이 비어 있으면 거기로. 못 넣은 수를 돌려준다
+  function putBack() { for (const c of cups()) { const L = freeTanks(), t = L.find(t => t.n === c.from) || L[0]; if (!t) break; dropCup(c); sit(t, folk(c)); } save(); return cups().length; }   // 있던 어항이 비어 있으면 거기로. 못 넣은 수를 돌려준다
   // 베타를 어항 t로 옮긴다. 누가 살고 있으면 자리를 바꾼다. 안 되면 까닭을 돌려준다
   function move(f, t) {
     const a = tankFor(f), at = id => S.fish.find(x => x.id === id); if (!a || a === t) return 'same';
+    const two = a.mate ? folk(a) : [f.id]; if (t.girls && two[1]) return 'pair'; if (!two[1] && t.fish && !t.girls && !t.mate && mateOf(f) && mateOf(f).id === t.fish) { quit(f); sit(t, [t.fish, f.id]); delete f.alone; delete at(t.fish).alone; save(); return ''; }   // 짝의 어항을 고르면 함께 산다
     if (t.girls) {
       if (f.sex === 'f') return !t.girls.length ? 'few' : bigSolo() ? 'solo' : girlNo(f) || (t.girls.length >= GIRLS.max ? 'full' : girlsIn([f]) ? '' : 'few');
       if (t.girls.length && !bigSolo()) return 'girls'; const old = bigSolo(); quit(f); t.girls = [f.id]; if (old) { if (a.cup) cupIn(old); else a.fish = old.id; } save(); return '';
     }
-    const old = t.fish && at(t.fish); if (old && a.girls && !(old.sex === 'm' && bigSolo())) return 'girls';
-    quit(f); t.fish = f.id; if (old) { if (a.girls) a.girls = [old.id]; else if (a.cup) cupIn(old, t.n); else a.fish = old.id; } save(); return '';
+    const old = t.fish && at(t.fish), was = folk(t); if (old && a.girls && t.mate) return 'pair'; if (old && a.girls && !(old.sex === 'm' && bigSolo())) return 'girls';
+    for (const id of two) quit(at(id)); sit(t, two); if (old) { if (a.girls) a.girls = [old.id]; else if (a.cup) cupIn(old, t.n, was[1]); else sit(a, was); } save(); return '';
   }
-  function arrange(L) { tankList().forEach((t, i) => t.fish = L[i] ? L[i].id : ''); save(); }                  // 어항에 사는 아이들을 이 차례로 다시 앉힌다. 장식은 어항에 남는다
+  function arrange(L) { const M = tankList().filter(t => t.mate).map(folk); tankList().forEach((t, i) => sit(t, L[i] ? M.find(m => m.includes(L[i].id)) || [L[i].id] : [])); save(); }                  // 어항에 사는 아이들을 이 차례로 다시 앉힌다. 장식은 어항에 남는다
   // ---------- 큰 어항: 암컷 여럿이 함께, 또는 수컷 한 마리가 넓게 (girls.js). 저장 이름은 예전 그대로 girls다 ----------
   const bigSolo = () => { const t = girlTank(), f = t && t.girls.length && S.fish.find(f => f.id === t.girls[0]); return f && f.sex === 'm' ? f : null; };
   const GIRLS = { min: 4, max: 6, cost: 600, hide: 3, meet: 2 };
   const girlHide = () => girlTank() ? girlTank().items.filter(i => { const d = decorOf(i.id); return d.cat === 'plant' || d.size >= .3; }).length : 0;   // 숨을 만한 장식의 수
   // 함께 살 수 없는 까닭. 살 수 있으면 ''
-  const girlNo = f => ill(f) ? 'sick' : f.temper === 'brave' ? 'brave' : f.temper === 'shy' && girlHide() < GIRLS.hide ? 'shy' : '';
+  const girlNo = f => withMate(f) ? 'pair' : ill(f) ? 'sick' : f.temper === 'brave' ? 'brave' : f.temper === 'shy' && girlHide() < GIRLS.hide ? 'shy' : '';
   function girlMood() { const t = girlTank(), L = t ? t.girls.map(id => S.fish.find(f => f.id === id)).filter(Boolean) : []; return bigSolo() ? 'solo' : L.length < GIRLS.min ? 'few' : L.some(f => f.temper === 'shy') && girlHide() < GIRLS.hide ? 'hide' : S.day - t.day < GIRLS.meet ? 'meet' : 'good'; }
   function buyGirls() {
     if (girlTank() || S.coin < GIRLS.cost) return false; S.coin -= GIRLS.cost; const id = decorOf('fern').mood.length ? 'fern' : 'pebble'; S.decor[id] = (S.decor[id] || 0) + 2;   // 수초 두 포기가 심겨 온다
@@ -288,15 +307,16 @@ const Core = (() => {
     const t = girlTank(); if (!t || freeTanks().length + CUPS - cups().length < t.girls.length) return false;
     for (const id of [...t.girls]) { const f = S.fish.find(f => f.id === id), to = freeTanks()[0]; quit(f); if (to) to.fish = id; else cupIn(f); } save(); return true;
   }
-  function swapTanks(a, b) { [a.fish, b.fish] = [b.fish, a.fish]; save(); }
+  function swapTanks(a, b) { const x = folk(a); sit(a, folk(b)); sit(b, x); save(); }
   function settle() {                                             // 예전 저장을 옮기고, 집 없는 베타가 없게 한다
     const old = S.tanks, L = Object.values(old);
     if (!L.length || L.some(t => t.fish == null)) { S.tanks = {}; S.racks = 0; const n = Math.max(2, S.fish.length, Math.min(DESK + RACK * RACK_COST.length, S.fish.length + Math.max(0, (S.cap || 0) - 6))); for (let i = 0; i < n; i++) { const t = addTank(), f = S.fish[i]; if (f) Object.assign(t, old[f.id] || {}, { fish: f.id }); } }   // 예전에 돈 주고 늘린 칸도 어항으로 돌려준다
+    for (const t of [...tankList(), ...cups()]) if (t.mate) { const a = here(t.fish), b = here(t.mate); if (!a || !b || a === b || a.sex === b.sex || tankFor(b) !== t) sit(t, a ? [a.id] : b && tankFor(b) === t ? [b.id] : []); }
     for (const t of tankList()) if (t.fish && (!S.fish.some(f => f.id === t.fish) || tankFor({ id: t.fish }) !== t)) t.fish = '';
-    if (girlTank()) girlTank().girls = girlTank().girls.filter((id, i, a) => a.indexOf(id) === i && S.fish.some(f => f.id === id) && !tankList().some(t => t.fish === id));
+    if (girlTank()) girlTank().girls = girlTank().girls.filter((id, i, a) => a.indexOf(id) === i && S.fish.some(f => f.id === id) && !tankList().some(t => t.fish === id || t.mate === id));
     for (const c of cups()) if (!S.fish.some(f => f.id === c.fish) || tankFor({ id: c.fish }) !== c) for (const k of Object.keys(S.tanks)) if (S.tanks[k] === c) delete S.tanks[k];
     for (const f of S.fish) if (!tankFor(f)) house(f, freeTanks()[0] || addTank());
-    S.cap = tankList().length;
+    S.cap = tankList().length; oldPairs();
   }
 
   // ---------- 분양과 진열 ----------
@@ -304,7 +324,7 @@ const Core = (() => {
   const LOW = [10, 25, 35, 45, 60], glut = t => { const q = (S.glut || {})[t]; return q ? Math.max(0, q[0] - 2 * (S.day - q[1])) : 0; }, sent = f => { const t = Genes.tier(f); if (t > 1) (S.glut = S.glut || {})[t] = [glut(t) + 1, S.day]; };
   const priceAt = (f, n) => { const t = Genes.tier(f); return Math.round((LOW[t] + (PRICE[t] - LOW[t]) * .7 ** n) * (1 + Math.floor(f.fd ? f.fd.glow : 0) / 100)); }, price = f => priceAt(f, glut(Genes.tier(f)));
   const priceAll = L => { const n = {}; return L.reduce((a, f) => { const t = Genes.tier(f); n[t] = n[t] ?? glut(t); return a + priceAt(f, t > 1 ? n[t]++ : 0); }, 0); };   // 차례로 모두 보냈을 때 받는 값
-  const priceNote = f => Genes.tier(f) > 1 && glut(Genes.tier(f)) ? '요즘 귀한 아이를 많이 보내 값이 내렸어요. 며칠 쉬면 다시 올라요.' : '';      // 윤기만큼 많아야 20% 더
+  const priceNote = f => (leaves(f).trim() + ' ' + worth(f)).trim(), worth = f => Genes.tier(f) > 1 && glut(Genes.tier(f)) ? '요즘 귀한 아이를 많이 보내 값이 내렸어요. 며칠 쉬면 다시 올라요.' : '', leaves = f => { const m = withMate(f); return m ? ` 함께 살던 짝 ${m.name || breedName(m)}만 남아요.` : ''; };      // 윤기만큼 많아야 20% 더
   function part(f) {                                              // 떠나보내도 가계도와 사진은 남는다
     S.past[f.id] = { ...slim(f), poss: f.poss, left: S.day }; S.fish = S.fish.filter(x => x !== f); S.hall = S.hall.filter(x => x); S.stand = S.stand.map(s => s && s.id === f.id ? null : s);
     quit(f); if (S.cur >= S.fish.length) S.cur = 0;
@@ -340,6 +360,7 @@ const Core = (() => {
     if (typeof Night !== 'undefined') Night.dusk();
     const before = season(), kept = [S.fedClean[1], S.fedClean[0] && S.fedClean[1]]; S.slot = 0; S.day++; out.days++; S.today = {}; S.fedClean = [0, 0];
     S.stand.forEach((s, i) => { if (s && s.sell) { const f = byId(s.id); if (!f || f.myth || !S.fish.includes(f) || S.fish.length <= 2) return; const c = Math.round(price(f) * 1.2 * (1 + .1 * stars(f))); S.coin += c; S.sold++; sent(f); out.sold.push({ name: f.name || breedName(f), coin: c }); if (typeof Mail !== 'undefined') Mail.sent(f); part(f); S.stand[i] = null; S.vital += 2; } });
+    for (const t of tankList()) if (t.mate) for (const f of folk(t).map(here)) if (f) love(f, 1);   // 함께 사는 짝도 날마다 조금씩 더 친해진다
     if (girlTank() && ['good', 'solo'].includes(girlMood())) for (const id of girlTank().girls) { const f = S.fish.find(f => f.id === id); if (f) love(f, 1); }   // 사이좋은 어항에서는 날마다 조금씩 더 친해진다
     if (season() !== before) driftWild();
     if (S.day === YEAR + 1) { out.news.push('festival'); if (S.act < 4) S.act = 4; }
@@ -640,7 +661,7 @@ const Core = (() => {
       rescued = ''; j = got(SAVE()); const r = j && load(j); if (r) { mine = true; return r; } const d = got(DAY()); if (!d) { if (j) put(BAD(), j); return null; }
       if (j) put(BAD(), j); const q = load(d); if (q) { rescued = 'day'; mine = true; save(); } return q;
     }
-    try { const o = JSON.parse(j); if (o.v !== 1 || !Array.isArray(o.fish) || !o.fish.length) return null; grow(o); const base = fresh(); S = Object.assign(base, { tanks: {}, racks: 0, giftDay: 0 }, o); for (const f of S.fish) if (f.myth) Genes.fixMyth(f); settle(); if (S.act < 3) S.act = 3; late = false; try { today(); } catch (e) { late = true; } return S; } catch (e) { S = null; return null; }
+    try { const o = JSON.parse(j); if (o.v !== 1 || !Array.isArray(o.fish) || !o.fish.length) return null; grow(o); const base = fresh(); S = Object.assign(base, { tanks: {}, racks: 0, giftDay: 0, couples: 0 }, o); for (const f of S.fish) if (f.myth) Genes.fixMyth(f); settle(); if (S.act < 3) S.act = 3; late = false; try { today(); } catch (e) { late = true; } return S; } catch (e) { S = null; return null; }
   }
   function importText(t) { const old = S; if (load(t)) { mine = false; save(); return true; } S = old; return false; }
   const exportCode = () => btoa(unescape(encodeURIComponent(thin(S))));
@@ -649,7 +670,7 @@ const Core = (() => {
   return { get turned() { return turned; }, COMMON, get S() { return S; }, set rnd(r) { R = r; }, set onSave(f) { hook = f; }, get failed() { return failed; }, get rescued() { return rescued; }, oldOne, takeOld, ripen, moveTo, files, clear, revive, get mine() { return mine; }, get file() { return file; }, get SAVE() { return SAVE(); },
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, wishOn, openWishes, ALL_STAMPS, STEPS,
     GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
-    CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
+    folk, kindred, mateOf, withMate, bond, moveIn, split, leaves, CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
     price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

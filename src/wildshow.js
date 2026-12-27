@@ -7,7 +7,7 @@ const WildShow = (() => {
 
   // ---------- 짝 ----------
   // 같은 종의 다른 성별 가운데 함께 나갈 수 있는 아이들
-  const mates = (f, d, practice) => S().fish.filter(x => x !== f && x.sex !== f.sex && Genes.species(x) === Genes.species(f) && Contest.can(x, d) && (practice || Contest.close(x, d))).sort((a, b) => b.love - a.love);
+  const mates = (f, d, practice) => S().fish.filter(x => x !== f && x.sex !== f.sex && Genes.species(x) === Genes.species(f) && Contest.can(x, d) && (practice || Contest.close(x, d))).sort((a, b) => (Core.mateOf(f) === b) - (Core.mateOf(f) === a) || b.love - a.love);
   function ask(f, L, go) {
     const m = L[0], tile = (name, more, fn, ...F) => el('button', { type: 'button', class: 'fishcard wpair', 'aria-label': name, onclick: () => { Sound.tap(); p.close(); fn(); } }, el('div', { class: 'tank' }, F.map(x => View.picture(x, F.length > 1 ? 110 : 150, F.length > 1 ? 82 : 112, { flare: .5 }))), el('b', {}, name), el('small', {}, more)), p = sheet('누가 나갈까요', [el('div', { class: 'two' }, tile('혼자', nameOfFish(f), () => go(null), f), tile('짝과 함께', `짝 점수 +${Contest.PAIR}`, () => go(m), f, m)), el('p', { class: 'center muted' }, `${nameOfFish(f)} · ${nameOfFish(m)}`)]);
   }

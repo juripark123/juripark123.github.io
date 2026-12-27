@@ -84,7 +84,7 @@ class Stage {
   splash(x, y, n = 8, col) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 20 + Math.random() * 90; this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, r: 1.5 + Math.random() * 4, life: 1, k: .9 + Math.random(), col }); } }
   frame(ms) {
     const gap = ms - this.last; if (gap < 10) return; const all = Math.min(.12, gap / 1000 || 0), n = Math.ceil(all / .034) || 1, dt = all / n * Juice.rate(all); this.last = ms; if (this.paused || !this.me || !View.art || document.hidden) return Pace.rest(); const seen = this.box.style.visibility !== 'hidden' && !Games.busy; seen ? Pace.tick(gap) : Pace.rest();   // 1초에 120번 도는 폰에서는 한 번씩 걸러 그려 배터리를 아낀다
-    for (let i = 0; i < n && !this.paused; i++) { this.t += dt; this.follows(dt); this.on.tick && this.on.tick(dt); } if (seen) { this.owed = (this.owed || 0) + all; if (!sheets.length || (this.odd = !this.odd)) { this.show(this.owed); this.owed = 0; } }   // 폰이 느려 장수가 적어도 물고기는 제 속도로 간다
+    for (let i = 0; i < n && !this.paused; i++) { this.t += dt; this.follows(dt); this.on.tick && this.on.tick(dt); if (this.other && this.other.couple) Couple.tick(dt); } if (seen) { this.owed = (this.owed || 0) + all; if (!sheets.length || (this.odd = !this.odd)) { this.show(this.owed); this.owed = 0; } }   // 폰이 느려 장수가 적어도 물고기는 제 속도로 간다
   }
   // 손을 따라가되, 집 어항에서는 친한 만큼만 (hand.js)
   follows(dt) {

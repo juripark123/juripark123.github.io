@@ -6,21 +6,27 @@
 //   h.update(dt, { speed, face })             speed는 키의 몇 배를 1초에 가는지, face는 1(오른쪽) 또는 -1
 //   h.draw(ctx, x, y, 키)                     원점은 발밑. 못 그리면 false (그때는 예전 그림을 쓴다)
 //   Hero.view({ w, h, act })                  혼자 움직이는 작은 캔버스
-// look = { cut: 'bob'|'short'|'curl'|'tail'|'braid'|'long'|'none', hat, hair, skin, ribbon, vest, shirt, scarf, pants, boots, pack: '#색', off: ['hat','pack'] }  나중에 꾸미기 화면이 이 값만 바꾸면 된다
+// look = { who: 'boy'(없으면 여자), cut: 'bob'|'short'|'curl'|'tail'|'braid'|'long'|'part'|'block'|'crew'|'none', hat, hair, skin, ribbon, vest, shirt, scarf, pants, boots, pack: '#색', off: ['hat','pack'] }  나중에 꾸미기 화면이 이 값만 바꾸면 된다
 const Hero = (() => {
   // 부품: [그림에서 x, y, 너비, 높이, 몸에서의 x, y]. art/hero/parts.py가 만든 표
   // 머리는 민머리(bare) 하나에 머리 모양(bob, short, …)을 가발처럼 씌운다. 새 머리는 합치기/코드그림바꾸기/heads.py의 CUTS와 maker.js의 CUTS에 한 줄씩 더하면 모든 동작에 나온다
   const ART = { hat: [0, 505, 262, 133, 146, 71],
     brim: [0, 640, 262, 95, 146, 122],
     bare: [0, 960, 128, 152, 216, 96],
-    e0: [0, 1116, 28, 24, 264, 172],
-    e1: [32, 1116, 20, 24, 316, 172],
-    bob: [304, 960, 160, 148, 196, 96],
-    short: [468, 960, 156, 112, 200, 88],
-    curl: [132, 960, 168, 152, 196, 84],
+    e0: [600, 1116, 28, 24, 264, 172],
+    e1: [0, 1232, 20, 24, 316, 172],
+    bareB: [132, 960, 128, 152, 216, 96],
+    b0: [24, 1232, 28, 24, 264, 172],
+    b1: [56, 1232, 20, 24, 316, 172],
+    bob: [436, 960, 160, 148, 196, 96],
+    short: [0, 1116, 156, 112, 200, 88],
+    curl: [264, 960, 168, 152, 196, 84],
     tail: [344, 752, 172, 184, 184, 96],
     braid: [180, 752, 160, 200, 196, 96],
     long: [0, 752, 176, 204, 180, 96],
+    part: [312, 1116, 148, 108, 204, 88],
+    block: [160, 1116, 148, 112, 204, 88],
+    crew: [464, 1116, 132, 96, 212, 96],
     eye0: [532, 640, 30, 28, 263, 171],
     eye1: [564, 640, 25, 28, 314, 171],
     shut: [0, 737, 74, 15, 264, 181],
@@ -41,9 +47,9 @@ const Hero = (() => {
   // 앉기, 집에서 하는 일, 뜰채질, 만세, 손 흔들기의 몸: 물건을 든 손, 소매, 옷까지 한 장으로 그린 Flow 그림(art/hero/{wc,px}-poses.webp). 머리만 부품을 얹는다. -zone은 색을 바꿀 자리(빨강 값 = 번호 x 20)
   // [그림에서 x, y, 너비, 높이, 턱 끝에서 왼쪽 끝까지, 땅에서 위쪽 끝까지, 땅에서 턱 끝까지, 놓는 너비, 높이]. 합치기/코드그림바꾸기/poses.py가 만든 표
   const BODY = {"wc":{"size":[1220,1744],"joy":[0,0,410,620,-226.1,-618.8,-464.4,410.0,620.0],"lift":[413,0,331,565,-127.0,-563.5,-465.1,331.0,565.0],"wipe":[747,0,331,529,-125.0,-528.0,-472.0,331.0,529.0],"wave":[0,623,285,508,-126.4,-506.8,-465.1,285.0,508.0],"hello":[288,623,280,472,-119.6,-470.6,-440.1,280.0,472.0],"sip":[571,623,273,464,-113.8,-462.8,-424.4,273.0,464.0],"tea":[847,623,266,448,-128.7,-447.2,-440.1,266.0,448.0],"sit":[0,1134,272,444,-119.6,-442.6,-434.2,272.0,444.0],"dip":[275,1134,378,440,-175.5,-438.2,-410.0,378.0,440.0],"read":[656,1134,281,427,-134.6,-425.8,-403.0,281.0,427.0],"note":[940,1134,268,418,-128.7,-416.6,-394.6,268.0,418.0],"dipS":[0,1581,133,163,-128.0,-424.1,-410.0,133.0,163.0],"waveS":[136,1581,135,157,-88.8,-456.9,-465.1,135.0,157.0],"joyS":[274,1581,122,157,-72.4,-456.2,-464.4,122.0,157.0],"liftS":[399,1581,137,157,-88.1,-456.9,-465.1,137.0,157.0],"wipeS":[539,1581,138,154,-91.5,-464.4,-472.0,138.0,154.0],"sipF":[680,1581,126,136,-24.7,-462.2,-424.4,126.0,136.0]},"px":{"size":[306,506],"joy":[0,0,103,155,-226.1,-618.8,-464.4,412.0,620.0],"lift":[106,0,83,141,-127.0,-563.5,-465.1,332.0,564.0],"wipe":[192,0,83,132,-125.0,-528.0,-472.0,332.0,528.0],"wave":[0,158,71,127,-126.4,-506.8,-465.1,284.0,508.0],"hello":[74,158,70,118,-119.6,-470.6,-440.1,280.0,472.0],"sip":[147,158,68,116,-113.8,-462.8,-424.4,272.0,464.0],"tea":[218,158,66,112,-128.7,-447.2,-440.1,264.0,448.0],"sit":[0,288,68,111,-119.6,-442.6,-434.2,272.0,444.0],"dip":[71,288,94,110,-175.5,-438.2,-410.0,376.0,440.0],"read":[168,288,70,107,-134.6,-425.8,-403.0,280.0,428.0],"note":[0,402,67,104,-128.7,-416.6,-394.6,268.0,416.0],"dipS":[70,402,33,41,-128.0,-424.1,-410.0,132.0,164.0],"waveS":[106,402,34,39,-88.8,-456.9,-465.1,136.0,156.0],"joyS":[143,402,31,39,-72.4,-456.2,-464.4,124.0,156.0],"liftS":[177,402,34,39,-88.1,-456.9,-465.1,136.0,156.0],"wipeS":[214,402,34,38,-91.5,-464.4,-472.0,136.0,152.0],"sipF":[251,402,32,34,-24.7,-462.2,-424.4,128.0,136.0]}};
-  const WIGS = ['bob', 'short', 'curl', 'tail', 'braid', 'long'], wig = look => look.cut === 'none' ? null : WIGS.includes(look.cut) ? look.cut : 'bob';
-  const SWAY = { bob: 1.6, short: .6, curl: 1, tail: 2.6, braid: 2.6, long: 2.6 };
-  const TW = 640, TH = 1140, TALL = 632, GROUND = 706, CX = 275, D = Math.PI / 180, TAU = Math.PI * 2;
+  const WIGS = ["bob", "short", "curl", "tail", "braid", "long", "part", "block", "crew"], boy = look => look.who === 'boy', wig = look => look.cut === 'none' ? null : WIGS.includes(look.cut) ? look.cut : boy(look) ? 'part' : 'bob';
+  const SWAY = { bob: 1.6, short: .6, curl: 1, tail: 2.6, braid: 2.6, long: 2.6, part: .6, block: .8, crew: 0 };
+  const TW = 640, TH = 1256, TALL = 632, GROUND = 706, CX = 275, D = Math.PI / 180, TAU = Math.PI * 2;
   const sin = Math.sin, cos = Math.cos, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   const VIEW = { x: -90, y: -70, w: 800, h: 800 };                  // 그리는 창(그림 단위). 뜰채와 뛰는 높이까지 들어간다
 
@@ -51,15 +57,15 @@ const Hero = (() => {
   const BASE = { hat: [226, 192, 124], ribbon: [214, 108, 88], hair: [104, 70, 48], skin: [250, 208, 172], scarf: [214, 100, 82], vest: [128, 150, 112], shirt: [236, 224, 196], pants: [122, 86, 62], boots: [158, 108, 66], pack: [150, 112, 68] };
   function zone(n, r, g, b, y, x) {
     const red = r - g > r * .315 && g - b < 48 && r > 60, skin = r > 185 && r - b > 45 && r - b < 125;
-    if (n === 'brim') return 'hat'; if (n === 'hat') return r - g > r * .25 && g - b < 52 ? 'ribbon' : 'hat'; if (WIGS.includes(n)) return 'hair'; if (n === 'bare' || n === 'neck' || n === 'hand' || n === 'fist') return 'skin';
+    if (n === 'brim') return 'hat'; if (n === 'hat') return r - g > r * .25 && g - b < 52 ? 'ribbon' : 'hat'; if (WIGS.includes(n)) return 'hair'; if (n.startsWith('bare') || n === 'neck' || n === 'hand' || n === 'fist') return 'skin';
     if (n === 'body' || n === 'plain' || n === 'cap' || n === 'cape') return red && y < 350 ? 'scarf' : y < 272 && r > 105 && r - g > 14 && r - b > 34 && g - b < 44 && !(r > 222 && r - b < 58) ? 'skin' : g >= r - 8 ? 'vest' : y > 402 && r < 190 ? 'pants' : r > 190 ? (r - b > 70 && y < 290 ? 'skin' : 'shirt') : null;
-    if (n === 'sleeve') return 'shirt'; if (n === 'hips') return 'pants'; if (n === 'legF' || n === 'legN') return y > 622 ? 'boots' : 'pants'; if (n === 'pack') return 'pack'; if (n[0] === 'e') return r > 150 && r - b > 40 ? 'skin' : null; return null;
+    if (n === 'sleeve') return 'shirt'; if (n === 'hips') return 'pants'; if (n === 'legF' || n === 'legN') return y > 622 ? 'boots' : 'pants'; if (n === 'pack') return 'pack'; if (/^[eb][01]$|^eye/.test(n)) return r > 150 && r - b > 40 ? 'skin' : null; return null;
   }
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   function dye(im, look) {
     const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
     if (!Object.keys(BASE).some(k => look[k])) return c;
-    const deep = look.skin && rgb(look.skin).reduce((x, v) => x + v) < 330, FACE = ['bare', 'eye0', 'eye1', 'e0', 'e1', 'shut', 'glad', 'mouth'];   // 짙은 피부에서는 눈, 코, 입의 선을 더 또렷하게
+    const deep = look.skin && rgb(look.skin).reduce((x, v) => x + v) < 330, FACE = ['bare', 'bareB', 'eye0', 'eye1', 'e0', 'e1', 'b0', 'b1', 'shut', 'glad', 'mouth'];   // 짙은 피부에서는 눈, 코, 입의 선을 더 또렷하게
     for (const [n, a] of Object.entries(ART)) { if (WIGS.includes(n) && n !== wig(look)) continue; const d = g.getImageData(a[0], a[1], a[2], a[3]), p = d.data; for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const z = zone(n, p[i], p[i + 1], p[i + 2], a[5] + (i / 4 / a[2] | 0), a[4] + i / 4 % a[2]); if (deep && FACE.includes(n)) { const m = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11); if (m < 128) { const k = n === 'mouth' && p[i] > p[i + 1] * 1.7 ? 1.12 : .3; p[i] *= k; p[i + 1] *= k; p[i + 2] *= k; if (k < 1) continue; } else if (z !== 'skin' && Math.min(p[i], p[i + 1], p[i + 2]) > 165) { p[i] = p[i + 1] = 255; p[i + 2] = 250; } } if (!z || !look[z]) continue; const t = rgb(look[z]), b = BASE[z], lum = c => c[0] * .3 + c[1] * .59 + c[2] * .11, l = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / lum(b);
       // 밝기는 원래 그림대로 두고 색만 옮긴다. 밝은 곳은 흰색 쪽으로, 잉크 선은 어둡게 남는다
       for (let k = 0; k < 3; k++) { const v = l < 1 ? t[k] * l : t[k] + (255 - t[k]) * Math.min(.6, (l - 1) * .55), o = Math.min(255, p[i + k] * t[k] / b[k]); p[i + k] = v * .75 + Math.min(o, 255) * .25; } } g.putImageData(d, a[0], a[1]); }
@@ -179,11 +185,11 @@ precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform f
     // 몸통: 앞으로 숙이고, 숨을 쉬고, 정면으로 돌 때 가운데가 옮겨 온다
     const chest = (x, y) => { const k = clamp((446 - y) / 180, -.1, 1); x -= 21 * ya * bulge(x, 84); y -= br * 3.4 * k; x += br * (x - CX) * .012 * k; const b = lean * ease((470 - y) / 90 * .9); const p = spin(x, y, waist[0], waist[1], b); return [p[0], p[1] + q.dy]; };
     const top = R && warp(0, R[6]), neckAt = R ? [top[0] - 16, top[1] - 5] : chest(290, 246), hr = R ? bend + q.head * D : lean * .45 + q.head * D * (1 - ha), hd = hs / s, H = (x, y, z = 1) => { let u = clamp((x - 275) / 84, -1, 1); const g = (y - 185) / 60; x -= z * 30 * (ha - q.gaze * .0) * (1 - u * u); y += q.gaze * 3 * z * (1 - u * u); const p = spin(x, y, 284, 240, hr); let X = p[0] - 284, Y = p[1] - 240; X -= 9 * ha; return [neckAt[0] - 6 * a + X * hd, neckAt[1] - 6 + Y]; };
-    const leaf = (x, y) => { const p = H(x, y + (x - 275) * .24 * ha, .35); return [p[0], p[1] + q.sway * .5]; }, under = (x, y) => { if (!off.includes('hat') && y < 160) { const c = ease((160 - y) / 50); x = 275 + (x - 275) * (1 - .22 * c); y += 20 * c; } return [x, y]; }, lock = (x, y) => { const y0 = y; [x, y] = under(x, y); const p = H(x, y, .55), k = clamp((y0 - 175) / 70, 0, 1); return [p[0] - q.sway * k * k * SWAY[wig(look)] * hd, p[1]]; };
+    const leaf = (x, y) => { const p = H(x, y + (x - 275) * .24 * ha, .35); return [p[0], p[1] + q.sway * .5]; }, under = (x, y) => { if (!off.includes('hat') && y < 160) { const c = ease((160 - y) / 50); x = 275 + (x - 275) * (1 - .22 * c); y += 20 * c; } return [x, y]; }, lock = (x, y) => { const y0 = y; [x, y] = under(x, y); const p = wig(look) === 'crew' ? H(x, y) : H(x, y, .55), k = clamp((y0 - 175) / 70, 0, 1); return [p[0] - q.sway * k * k * SWAY[wig(look)] * hd, p[1]]; };
     const put = (n, c, f, l) => mesh(n, c, (x, y) => out(f(x, y)), l);
     function head() {
-      put('bare', 12, (x, y) => H(...under(x, y))); const blink = h.blink, glad = h.glad;
-      if (glad > .5) put('glad', 12, H); else if (blink > .75) put('shut', 12, H); else for (const n of h.style === 'px' ? ['eye0', 'eye1'] : ['e0', 'e1']) put(n, 10, (x, y) => { const k = 1 - blink * .75; return H(x + q.gaze * 2, 187 + (y - 187) * k); });
+      put(boy(look) && ART.bareB ? 'bareB' : 'bare', 12, (x, y) => H(...under(x, y))); const blink = h.blink, glad = h.glad;
+      if (glad > .5) put('glad', 12, H); else if (blink > .75) put('shut', 12, H); else for (const n of h.style === 'px' ? ['eye0', 'eye1'] : boy(look) && ART.b0 ? ['b0', 'b1'] : ['e0', 'e1']) put(n, 10, (x, y) => { const k = 1 - blink * .75; return H(x + q.gaze * 2, 187 + (y - 187) * k); });
       if (glad > .5) put('mouth', 12, H);
       if (wig(look)) put(wig(look), 12, lock); if (!off.includes('hat')) put('hat', 18, leaf);
     }
@@ -274,5 +280,10 @@ precision mediump float; in vec2 uv; in float sh; uniform sampler2D t; uniform f
     const d = Math.min(3, window.devicePixelRatio || 1), c = document.createElement('canvas'); c.width = w * d; c.height = h * d; c.style.cssText = `width:${w}px;height:${h}px;display:block`; const g = c.getContext('2d'), p = c.hero = create({ style, look, face }); if (act) p.act(act); let last = 0, was = false;
     const go = ms => { if (!c.isConnected) { if (was) return; } else was = true; const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms; if (was) { p.update(dt, {}); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); p.draw(g, w / 2, h - 4, tall || h * .82); } requestAnimationFrame(go); }; requestAnimationFrame(go); return c;
   }
-  return { load, create, view, ACTS: Object.keys(ACTS), COLORS: Object.keys(BASE), get ok() { return !dead; } };
+  // 고르는 단추에 넣는 얼굴: 그림 부품을 그대로 겹친다(색은 원래 색)
+  function face(cut, who, size = 56, style = 'wc') {
+    const c = document.createElement('canvas'), d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = size * d; c.style.cssText = `width:${size}px;height:${size}px;display:block`; const B = boy({ who }) && ART.bareB, n = wig({ cut, who });
+    load(style).then(im => { const g = c.getContext('2d'), k = c.width / 212; g.imageSmoothingEnabled = style !== 'px'; g.imageSmoothingQuality = 'high'; for (const p of [B ? 'bareB' : 'bare', ...(style === 'px' ? ['eye0', 'eye1'] : B ? ['b0', 'b1'] : ['e0', 'e1']), n]) if (p) { const a = ART[p]; g.drawImage(im, a[0], a[1], a[2], a[3], (a[4] - 168) * k, (a[5] - 84) * k, a[2] * k, a[3] * k); } }, () => {}); return c;
+  }
+  return { load, create, view, face, ACTS: Object.keys(ACTS), COLORS: Object.keys(BASE), get ok() { return !dead; } };
 })();

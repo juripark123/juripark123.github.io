@@ -29,7 +29,7 @@ const Plants = (() => {
   const how = id => RUN[id] ? '옆으로 뻗은 줄기 끝에 아기 포기가 달렸어' : CUT[id] ? '줄기를 똑 잘라 심으면 새 포기가 돼' : ROOT[id] ? '굵은 뿌리줄기를 잎과 함께 나눴어' : TUFT[id] ? '한 줌 떼어 두면 다시 자라' : FLOAT[id] ? '물 위에 잔뜩 퍼져서 한 줌 덜었어' : '뿌리가 다치지 않게 살살 나눴어';
 
   // 아침: 푹 쉬는 어항의 베타와 조금 더 친해진다
-  function morning() { let n = 0; for (const t of tanks()) if (cozy(t)) for (const id of t.girls || [t.fish]) { const f = S().fish.find(f => f.id === id); if (f) { Core.love(f, 1); n++; } } return n; }
+  function morning() { let n = 0; for (const t of tanks()) if (cozy(t)) for (const id of Core.folk(t)) { const f = S().fish.find(f => f.id === id); if (f) { Core.love(f, 1); n++; } } return n; }
   // 자는 동안 더 풀리는 스트레스(stress.js). 하는 일이 하나 늘 때마다 2씩
   const rest = f => 2 * Math.max(0, jobs(Core.tankFor(f)).length - 1);
   // 꾸미기 화면에서 어항이 바뀔 때마다
@@ -53,7 +53,7 @@ const Plants = (() => {
   // 우리 어항마다 무엇이 모자란지. 누르면 바로 꾸미러 간다
   function board() {
     const L = tanks().filter(full).sort((a, b) => cozy(a) - cozy(b) || jobs(b).length - jobs(a).length);
-    const p = sheet('푹 쉬는 어항', [legend(), el('div', { class: 'ptanks' }, L.map(t => { const f = S().fish.find(f => f.id === (t.girls ? t.girls[0] : t.fish)); if (!f) return null; const J = jobs(t), y = cozy(t); return el('button', { type: 'button', class: 'note row ptank' + (y ? ' ok' : ''), 'aria-label': `${t.girls ? '암컷 어항' : nameOfFish(f)}. ${y ? '푹 쉬는 어항' : `${J.length}가지`}. 꾸미러 가기`, onclick: () => { Sound.tap(); p.close(); S().cur = Math.max(0, S().fish.indexOf(f)); Home.enter(); Decorate.open(f); } }, el('b', { class: 'grow' }, t.girls ? '암컷 어항' : [sexMark(f), nameOfFish(f)]), KEYS.map(k => mark(k, J.includes(k))), y ? el('span', { class: 'pok' }, icon('heart')) : icon('right')); }))], { full: true, ic: 'plant' }); return p;
+    const p = sheet('푹 쉬는 어항', [legend(), el('div', { class: 'ptanks' }, L.map(t => { const f = S().fish.find(f => f.id === (t.girls ? t.girls[0] : t.fish)); if (!f) return null; const J = jobs(t), y = cozy(t); return el('button', { type: 'button', class: 'note row ptank' + (y ? ' ok' : ''), 'aria-label': `${t.girls ? '암컷 어항' : Couple.names(f)}. ${y ? '푹 쉬는 어항' : `${J.length}가지`}. 꾸미러 가기`, onclick: () => { Sound.tap(); p.close(); S().cur = Math.max(0, S().fish.indexOf(f)); Home.enter(); Decorate.open(f); } }, el('b', { class: 'grow' }, t.girls ? '암컷 어항' : Couple.both(f).map(x => [sexMark(x), nameOfFish(x), ' '])), KEYS.map(k => mark(k, J.includes(k))), y ? el('span', { class: 'pok' }, icon('heart')) : icon('right')); }))], { full: true, ic: 'plant' }); return p;
   }
   // 가게에 처음 들어온 날 한 번
   function hello() { const p = P(); if (p.met) return; p.met = 1; Core.save(); World.talk('sis', [], '어서 와! 수초를 심으면 베타가 숨고 쉴 곳이 생겨. 여기 있는 건 다 내가 골랐어.'); }

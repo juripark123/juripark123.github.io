@@ -3,7 +3,7 @@
 // 다치거나 죽지 않는다. 처음 이틀은 서로 쫓다가 차례가 정해지고, 숨을 곳이 모자라면 새침한 아이가 숨는다고 알려 준다
 const Girls = (() => {
   const S = () => Core.S, T = () => Core.girlTank(), list = () => T() ? T().girls.map(id => S().fish.find(f => f.id === id)).filter(Boolean) : [], { min: MIN, max: MAX, cost: COST, hide: HIDE } = Core.GIRLS;
-  const WHY = { sick: '다 나으면 함께 살 수 있어요', brave: '대장이 되고 싶어 해서 혼자가 편해요', shy: `숨을 장식 ${HIDE}개가 있어야 해요` };
+  const WHY = { pair: '짝과 함께 살고 있어요', sick: '다 나으면 함께 살 수 있어요', brave: '대장이 되고 싶어 해서 혼자가 편해요', shy: `숨을 장식 ${HIDE}개가 있어야 해요` };
   const MOOD = { few: ['family', `${MIN}마리는 되어야 편안해요`], hide: ['plant', '새침한 아이가 숨을 곳을 찾아요'], meet: ['talk', '서로 알아 가는 중이에요'], good: ['breed', '사이좋게 지내요'], solo: ['star', '넓어서 신이 났어요'] };
   const CUPPED = '빈 어항이 없어서 잠시 빼 뒀어요. 자기 전에 넣어 주세요';
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -74,7 +74,7 @@ const Girls = (() => {
       if (n > 1 && !await ask('어항을 비울까요?', less > 0 ? `모두 따로 살아요. 어항이 모자라는 ${less}마리는 잠시 빼 둬요.` : '모두 빈 어항으로 가서 따로 살아요.', '비우기') || !Core.bigEmpty()) return; if (less > 0) toast(CUPPED, 3200); Sound.plop(); again();
     }
     const again = () => { p.close(); open(after); };                // 사는 아이가 바뀌면 크기도 달라지므로 새로 연다
-    function alone() { const L = S().fish.filter(f => f.sex === 'm' && f !== solo()); L.length ? World.pickFish('누가 넓게 살까요', L, f => { if (Core.move(f, T())) return; Sound.plop(); again(); }) : toast('다른 수컷이 없어요'); }
+    function alone() { const L = S().fish.filter(f => f.sex === 'm' && f !== solo() && !Couple.of(f)); L.length ? World.pickFish('누가 넓게 살까요', L, f => { if (Core.move(f, T())) return; Sound.plop(); again(); }) : toast('다른 수컷이 없어요'); }
     function pick() {                                             // 한꺼번에 고른다
       const L = list(), room = MAX - L.length, need = Math.max(1, MIN - L.length), on = new Set(), F = S().fish.filter(f => f.sex === 'f' && !T().girls.includes(f.id)).sort((a, b) => !!Core.girlNo(a) - !!Core.girlNo(b));
       const q = sheet('누가 함께 살까요', [], { full: true, foot: [btn('', () => { const X = [...on]; if (!Core.girlsIn(X)) return; Sound.plop(); q.close(); P.push(...X.map(f => mate(f, W, H))); draw(); toast('서로 알아 가려면 이틀쯤 걸려요'); }, 'wide')] });
@@ -101,7 +101,7 @@ const Girls = (() => {
   let layer = null, tags = null, chosen = '', crew = null;
   const called = () => list().length && !Core.bigSolo() ? '암컷 어항' : '큰 어항';
   const near = () => { const W = stage.w, H = stage.h, k = W / 384; return Math.max(.36, Math.min(.5, .5 * Math.sqrt(.45 * W * H * .56 / (Math.max(2, list().length) * 20600 * k * k)))); };   // 마릿수와 어항 크기에 맞춰 덜 겹치게 물러서 본다
-  const together = f => { const L = list(); return L.length > 1 && L.includes(f); }, zoom = f => together(f) ? near() : Core.bigSolo() === f ? .56 : .72;   // 여럿이 사는 어항은 조금 멀리서 본다
+  const together = f => { const L = list(); return L.length > 1 && L.includes(f); }, zoom = f => together(f) ? near() : Core.bigSolo() === f ? .56 : Couple.of(f) ? Couple.zoom('tank') : .72;   // 여럿이 사는 어항은 조금 멀리서 본다
   // 돌보는 아이는 stage가, 친구들은 여기서 그린다. 같은 자(stage.scaleOf)로 재야 한 마리만 커 보이지 않는다
   function measure(p, W) {
     const e = View.extent(p.f, 3), wide = e.r - e.l, s = W * near() / Math.max(560, Math.min(760, wide)), big = View.bigOf(p.f), m = 14; p.zoom = { l: e.l - m, r: e.r + m, up: e.up + m, dn: e.dn + m };
@@ -124,4 +124,107 @@ const Girls = (() => {
     Games.run(c, dt => { if (layer !== c || window.place !== 'tank' || stage.f !== f) { c.remove(); n.remove(); if (layer === c) layer = null; return; } if (stage.w !== W || stage.h !== H) { if ((late += dt) > .3 && !stage.on.drop) { stage.zoom = zoom(f); friends(f); } return; } sum += dt; if ((odd ^= 1) || stage.paused) return; const hush = Decorate.editing || Home.mode === 'mirror'; ready(P, w, h); if (!stage.calm) swim(P, sum, W, H, w, true, stage.me, h, lo, hi); sum = 0; g.clearRect(0, 0, W, H); gn.clearRect(0, 0, W, H); if (!hush) { P.forEach(q => put(g, q, w, h)); const m = stage.me; Object.assign(mine, { x: m.x - stage.cam[0], y: m.y - stage.cam[1], low: View.extent(f, 3).dn * stage.scaleOf() * View.bigOf(f), on: chosen === f.id }); names(gn, stage.hideMe || m.strike ? P : [...P, mine], w, h, W, H); } });
   }
   return { open, tile, friends, list, zoom, WHY, called, together, pick, choose, meet, one, some };
+})();
+
+// 야생 베타 한 쌍: 같은 야생 종의 암수가 교배해 짝이 되면 한 어항에서 함께 산다. 쇼베타와 집 잃은 베타는 한 어항에 한 마리 그대로다
+// 규칙과 저장은 core.js의 "야생 한 쌍"에 있다. 저장: 베타의 mate(짝의 id. 서로 가리켜야 짝이다), 어항의 mate(함께 사는 둘째 아이)
+// 물속의 짝은 stage.other로 살아 있게 그린다. 여기서는 짝이 어떻게 헤엄칠지만 정한다
+const Couple = (() => {
+  const S = () => Core.S, of = f => f ? Core.withMate(f) : null, both = f => { const m = of(f); return m ? f.sex === 'm' ? [f, m] : [m, f] : [f]; };
+  const rnd = (a, b) => a + Math.random() * (b - a), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), kin = f => Genes.kinName(Genes.species(f));
+  const ZOOM = { tank: .52, room: .46 }, zoom = where => ZOOM[where];
+
+  // ---------- 물속 ----------
+  // 짝이 하는 일. side 나란히, tail 뒤따르기, face 마주 보기, ring 빙글 돌기, roam 따로 노닐기, look 나를 보기. 값은 고르는 비율
+  const MIX = { calm: { side: 4, tail: 1, face: 1.5, ring: 1, roam: 1, look: .6 }, curious: { side: 2, tail: 1, face: 1.5, ring: 2, roam: 2.5, look: 1.2 }, shy: { side: 3.5, tail: 3, face: 1, ring: .7, roam: .6, look: .3 }, brave: { side: 2, tail: .7, face: 2.2, ring: 1.6, roam: 2, look: 1 }, glut: { side: 2.5, tail: 2.5, face: 1.2, ring: 1, roam: 1.5, look: .8 } };
+  const TIME = { side: [5, 9], tail: [3, 6], face: [2.6, 4], ring: [4.5, 6.5], roam: [4, 7], look: [1.8, 2.8] };
+  let kept = null;                                                 // 창을 닫거나 먹이를 준 뒤에도 헤엄치던 자리에서 잇는다
+  function live(f) {
+    if (!['tank', 'room'].includes(window.place)) return;
+    const m = of(f), old = stage.other; if (!m) { if (old && old.couple) stage.other = null; kept = null; return; } if (old && !old.couple) return;
+    if (old && old.f === m) return; const same = kept && kept.f === m; stage.other = same ? kept : kept = { couple: 1, f: m, x: 0, y: 0, vx: 0, vy: 0, face: stage.me.face, near: 1, flare: 0, full: 0, ph: Math.random() * 9, W: stage.W, H: stage.H, k: 'side', until: 0, up: 1, side: 1, turned: -9 }; if (!same) beside();
+  }
+  // 짝을 지금 돌보는 아이 곁에 둔다
+  function beside() { const o = stage.other, m = stage.me; if (!o || !o.couple) return; const b = room(o); o.up = m.y > stage.H * .48 ? -1 : 1; o.x = clamp(m.x - m.face * 24, b.l, b.r); o.y = clamp(m.y + o.up * b.h * .85, b.t, b.b); o.vx = o.vy = 0; o.k = 'side'; o.until = stage.t + 3; }
+  // 몸의 크기와 갈 수 있는 곳
+  function room(o) {
+    const s = stage.scaleOf(), e = View.extent(o.f, 3), big = View.bigOf(o.f), w = (e.r - e.l) * s * big, h = (e.up + e.dn) * s * big, half = Math.min(stage.W * .46, w * .5 + 4), top = stage.glass ? Math.max(stage.H * .185, stage.ebb ? stage.ebb + 46 * stage.w / 390 : Math.min(stage.H * .4, 112 + e.up * s * .75)) : stage.H * .2;
+    return { w, h: Math.min(h, stage.H * .3), l: half, r: stage.W - half, t: top, b: Math.max(top + 10, (stage.floor || stage.H * (stage.glass ? .8 : .64)) - e.dn * s * .4) };
+  }
+  function choose(o) {
+    const M = { ...(MIX[o.f.temper] || MIX.calm) }; if (S().slot === 3) M.ring = M.roam = M.look = 0; delete M[o.k === 'side' ? '' : o.k]; let r = Math.random() * Object.values(M).reduce((a, b) => a + b, 0), k = 'side'; for (const x in M) if ((r -= M[x]) < 0) { k = x; break; }
+    set(o, k);
+  }
+  function set(o, k) { const b = room(o); o.k = k; o.until = stage.t + rnd(...TIME[k]); o.a0 = Math.atan2(o.y - stage.me.y, o.x - stage.me.x); o.t0 = stage.t; o.spin = Math.random() < .5 ? -1 : 1; o.side = o.x < stage.me.x ? -1 : 1; o.up = o.y < stage.me.y ? -1 : 1; o.gx = rnd(b.l, b.r); o.gy = rnd(b.t, b.b); o.hug = 0; o.love = 0; }
+  function tick(dt) {
+    const o = stage.other, m = stage.me; if (!['tank', 'room'].includes(window.place)) { stage.other = null; return; } if (of(stage.f) !== o.f) return;
+    if (o.W !== stage.W || o.H !== stage.H) { if (o.W) { o.x *= stage.W / o.W; o.y *= stage.H / o.H; } o.W = stage.W; o.H = stage.H; }   // 어항에서 방으로 가면 물의 크기가 바뀐다
+    const b = room(o), t = stage.t, k = stage.w / 390, hide = Decorate.editing && window.place === 'tank'; o.a = clamp((o.a == null ? 1 : o.a) + (hide ? -dt * 5 : dt * 4), 0, 1); if (stage.calm) return;
+    const food = stage.hungry && !o.until0 && stage.foods.length ? stage.foods.filter(f => f.kind !== 'worm' && !(m.dash && m.dash.food === f)).sort((x, y) => Math.hypot(x.x - o.x, x.y - o.y) - Math.hypot(y.x - o.x, y.y - o.y))[0] : null;
+    if (t > o.until || stage.goal && !['side', 'tail'].includes(o.k)) stage.goal ? set(o, 'side') : choose(o);
+    let gx, gy, face = 0, v = 78 * k, front = false; const dx = b.w * .5, lip = b.w * .4;
+    if (food) { const d = Math.abs(food.x - o.x) > 14 * k ? Math.sign(food.x - o.x) : o.face; face = d; gx = food.x - d * lip; gy = food.y; v = 250 * k; if (Math.hypot(o.x + o.face * lip - food.x, o.y - food.y) < 17 * k) return eat(o, food); }
+    else if (o.k === 'side') { const low = b.b - b.t < b.h * .9; gx = m.x - m.face * b.w * (low ? .72 : .16); gy = m.y + o.up * (low ? b.h * .3 : b.h * .8 + 18 * k);   /* 방의 작은 어항처럼 얕으면 앞뒤로 */ face = m.face; v = 110 * k; }
+    else if (o.k === 'tail') { gx = m.x - m.face * b.w * .95; gy = m.y + o.up * b.h * .3; face = m.face; v = 105 * k; }
+    else if (o.k === 'face') {                                      // 마주 보기: 앞으로 가서 코끝을 맞대고 하트 하나
+      const d = m.x + m.face * b.w * 1.02, ok = d > b.l - 4 && d < b.r + 4; if (!ok) return set(o, 'side'); gx = d; gy = m.y + 4 * k * Math.sin(t * 1.6); face = Math.sign(m.x - o.x) || 1; v = 125 * k;
+      if (!o.love && ok && Math.hypot(gx - o.x, gy - o.y) < 20 * k) { o.love = 1; if (window.place === 'tank' && !sheets.length && !Home.mode) heart((m.x + o.x) / 2, Math.min(m.y, o.y) - 30 * k); }
+    }
+    else if (o.k === 'ring') { const a = o.a0 + o.spin * (t - o.t0) * 1.25; gx = m.x + Math.cos(a) * b.w * .8; gy = m.y + Math.sin(a) * b.h * .95; v = 140 * k; }
+    else if (o.k === 'look') { gx = o.x; gy = o.y + 5 * k * Math.sin(t * 2); front = true; }
+    else { gx = o.gx; gy = o.gy; if (Math.hypot(gx - o.x, gy - o.y) < 16 * k) { o.gx = rnd(b.l, b.r); o.gy = rnd(b.t, b.b); } }
+    if (o.k !== 'ring' && !food) gy = clamp(gy, b.t, b.b), Math.abs(gy - m.y) < b.h * .45 && o.k === 'side' && b.b - b.t >= b.h * .9 && (o.up = -o.up);   // 벽에 막혀 겹치게 되면 반대쪽으로
+    gx = clamp(gx, food ? 10 : b.l, food ? stage.W - 10 : b.r); gy = clamp(gy, food ? 10 : b.t, food ? stage.H : b.b);
+    const ex = gx - o.x, ey = gy - o.y, L = Math.hypot(ex, ey) || 1, go = Math.min(1, L / (46 * k)) * v, q = 1 - Math.exp(-dt * (food ? 5 : 2.4)); o.vx += (ex / L * go - o.vx) * q; o.vy += (ey / L * go * .8 - o.vy) * q;
+    if (!food) { const ax = (o.x - m.x) / (b.w * .95), ay = (o.y - m.y || .5) / (b.h * .72), d = Math.hypot(ax, ay) || 1; if (d < 1) { const u = (1 - d) / d * 260 * k * dt; o.vx += ax * u * .5; o.vy += ay * u; } }   // 몸이 포개지지 않게 비켜 준다
+    o.x += o.vx * dt; o.y = clamp(o.y + o.vy * dt, food ? 10 : Math.min(o.y, b.t), food ? stage.H : Math.max(o.y, b.b));
+    const want = L > 26 * k && Math.abs(o.vx) > 16 * k ? Math.sign(o.vx) : face; if (want && want !== o.face && t - o.turned > (food ? .3 : .9)) { o.face = want; o.turned = t; }
+    o.front = front; const proud = o.k === 'face' && L < 30 * k ? o.f.sex === 'm' ? .55 : .25 : 0; o.fan = (o.fan || 0) + (proud - (o.fan || 0)) * (1 - Math.exp(-dt * 3));
+  }
+  // 먹이 주기: 짝도 떨어진 먹이를 받아먹는다
+  function eat(o, f) { if (f.gone) return; f.gone = 1; stage.foods = stage.foods.filter(x => x !== f); o.vx *= .4; o.vy *= .4; o.full = Math.min(1, (o.full || 0) + .16); stage.splash(f.x, f.y, 6); Sound.bite(1); if (stage.on.eat) stage.on.eat(f, 0); }
+  function heart(x, y) { const h = el('i', { class: 'heartup', style: `left:${clamp(x - stage.cam[0], 24, stage.w - 24)}px;top:${y - stage.cam[1]}px` }, icon('heart')); $('#toasts').parentNode.append(h); setTimeout(() => h.remove(), 1700); }
+  // 물에서 짝을 누르면 그 아이를 돌본다. 헤엄치던 자리와 몸의 방향은 그대로 이어진다
+  function pick(x, y) {
+    const o = stage.other, m = stage.me; if (!o || !o.couple || Decorate.editing) return false; const b = room(o), far = q => Math.hypot((q.x - x) / (b.w * .55), (q.y - y) / (b.h * .6)); if (far(o) > 1 || far(m) < far(o)) return false;
+    swap(o.f); Sound.love(); if (stage.on.touch) stage.on.touch(); return true;
+  }
+  const KEEP = ['x', 'y', 'vx', 'vy', 'face', 'ph', 'beat'];
+  function swap(f) {
+    const o = stage.other, m = stage.me, A = {}, B = {}, a = stage.fish.r, b = stage.mate && stage.mate.r; for (const k of KEEP) { A[k] = m[k]; B[k] = o[k]; } if (a && b) { [a.turn, b.turn] = [b.turn, a.turn]; [a.curl, b.curl] = [b.curl, a.curl]; }
+    S().cur = S().fish.indexOf(f); kept = null; stage.other = null; Home.show(); Object.assign(stage.me, B); if (stage.other) { Object.assign(stage.other, A); set(stage.other, 'side'); }
+  }
+
+  // ---------- 화면 ----------
+  const names = f => both(f).map(nameOfFish).join(', ');
+  const plates = f => both(f).map(x => el('span', { class: 'cpl' }, sexMark(x), el('span', { class: 'cutname' }, nameOfFish(x))));
+  const chip = f => el('button', { class: 'chip', type: 'button', 'aria-label': `${kin(f)} 한 쌍. ${names(f)}. 둘 다 보기`, onclick: () => { Sound.tap(); open(f); } }, icon('heart'), el('b', {}, `${kin(f)} 한 쌍`));
+  const duet = (f, m, w = 330, h = 190) => Tanks.tile({ n: 1, f, with: m, items: (Core.tankFor(f) || {}).items || [], floor: (Core.tankFor(f) || {}).floor, water: (Core.tankFor(f) || {}).water }, w, h);
+  function open(f) {
+    const p = sheet('한 쌍', [], { ic: 'breed', foot: [btn('따로 살기', () => part(f, () => p.close()), 'sub'), btn('좋아요', () => p.close())] });
+    const card = x => el('button', { type: 'button', class: 'fishcard', 'aria-label': `${nameOfFish(x)} 자세히 보기`, onclick: () => { Sound.tap(); p.close(); if (stage.other && stage.other.couple && stage.f !== x) swap(x); Home.detail(x); } }, el('div', { class: 'tank' }, View.picture(x, 160, 118)), el('b', { class: 'row', style: 'justify-content:center;gap:4px' }, sexMark(x), nameOfFish(x)), el('span', { class: 'muted' }, Core.TEMPERS[x.temper] || ''), Easy.love(x));
+    p.fill(el('p', { class: 'center' }, `야생 ${kin(f)}. 함께 살아서 날마다 조금씩 더 친해져요`), el('div', { class: 'two' }, both(f).map(card)), more());
+  }
+  const more = () => Easy.more('실제로 마크로스토마는 한 쌍으로 키우기를 권해요. 아무 암수나 한 어항에 넣으면 싸울 수 있지만, 짝이 된 뒤에는 대체로 순하대요.', '다른 야생 종도 짝끼리 함께 사는 것과, 교배하면 짝이 되는 것은 게임 규칙이에요.');
+  function part(f, then) {
+    const m = of(f), x = f.sex === 'f' ? f : m, r = Core.split(x); if (!r) return toast('옮겨 갈 빈 어항이 없어요'); Sound.plop(); then && then(); toast(r === 'cup' ? '빈 어항이 없어서 잠시 빼 뒀어요. 자기 전에 넣어 주세요' : `${josa(nameOfFish(x), '이', '가')} 옆 어항으로 옮겼어요. 다시 함께 살 수 있어요`, 3400); again();
+  }
+  function join(f, then) { if (!Core.moveIn(f)) return toast('빈 어항이 하나 있어야 해요'); Sound.love(); Truth.after('couple'); then && then(); toast('이제 한 어항에서 함께 살아요', 2600); again(); }
+  const again = () => { if (window.place === 'tank') { if (!Home.mode) Home.show(); } else if (window.place === 'room') World.room(); else Home.ui(); };
+  // 막 짝이 됐을 때, 또는 따로 사는 짝이 있을 때 한 번 권한다. 싫다고 하면 다시 묻지 않고 베타 정보에서만 고를 수 있다
+  function offer(f, then) {
+    const m = Core.mateOf(f); if (!m || of(f)) return then && then(); const [a, b] = f.sex === 'm' ? [f, m] : [m, f]; let yes = false;
+    const p = sheet('짝이 됐어요', [el('div', { class: 'coupletile' }, duet(a, b)), el('p', { class: 'row couplenames' }, sexMark(a), el('b', {}, nameOfFish(a)), icon('heart'), sexMark(b), el('b', {}, nameOfFish(b))), el('p', { class: 'center' }, '야생 베타는 짝이 되면 한 어항에서 함께 살 수 있어요. 어항도 하나 비어요'), more()],
+      { ic: 'breed', foot: [btn('따로 살기', () => p.close(), 'sub'), btn('함께 살기', () => { yes = true; p.close(); })], onclose: () => { if (yes) join(a); else { a.alone = b.alone = 1; Core.save(); } then && then(); } });
+  }
+  // 오늘 줄: 짝인데 따로 사는 아이들. 한 번 답하면 사라진다
+  const todo = () => { const f = S().fish.find(f => f.sex === 'm' && !f.alone && Core.mateOf(f) && !of(f)); return f ? { name: '함께 살 수 있는 짝', fn: () => offer(f) } : null; };
+  // 베타 정보의 한 줄
+  function card(f, done) {
+    if (!S().fish.includes(f) || !Genes.species(f) || f.family) return null; const m = Core.mateOf(f), w = of(f), x = w || m;
+    if (!x) return el('div', { class: 'note row coupleline' }, pict('breed'), el('span', { class: 'grow' }, `같은 ${kin(f)}와 교배하면 짝이 돼요`.replace(`${kin(f)}와`, josa(kin(f), '과', '와'))));
+    return el('div', { class: 'note row coupleline' }, el('div', { class: 'tank' }, View.picture(x, 72, 54)), el('span', { class: 'grow' }, el('small', {}, w ? '함께 사는 짝' : '짝'), el('b', {}, sexMark(x), nameOfFish(x))), w ? btn('따로 살기', () => part(f, done), 'sub') : btn('함께 살기', () => join(f, done), 'sub'));
+  }
+  const tag = f => { const m = S().fish.includes(f) && Core.mateOf(f); return m ? el('span', { class: 'tier coupletag' }, icon('heart'), nameOfFish(m)) : null; };
+  return { of, both, zoom, live, beside, tick, pick, swap, names, plates, chip, open, offer, todo, card, tag, set: k => stage.other && stage.other.couple && set(stage.other, k) };
 })();
