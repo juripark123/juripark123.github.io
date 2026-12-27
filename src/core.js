@@ -116,7 +116,9 @@ const Core = (() => {
   const learn = (t, n) => { const a = studyLevel(t); S.study[t] = (S.study[t] || 0) + n; return studyLevel(t) > a ? studyLevel(t) : 0; };
 
   // ---------- 스스로 발전하는 변이 ----------
-  function freshName() { const used = new Set(S.fish.map(f => f.name)), L = NAMES.filter(n => !used.has(n)); return pick(L.length ? L : NAMES); }   // 이미 있는 이름은 권하지 않는다
+  // 이미 있는 이름은 권하지 않는다. 아이가 서른을 넘으면 MORE에서, 그것도 다 쓰면 번호를 붙인다. MORE는 엽서가 번호로 적지 않는 이름이라 NAMES에 넣지 않는다
+  const MORE = ['초롱', '송이', '다래', '오디', '수수', '박하', '마루', '가람', '은하', '보름', '단비', '들깨', '모란', '동백', '산들', '풀잎', '햇살', '메밀', '가지', '토란', '미나리', '방울', '도담', '새싹', '돌돌이', '찰랑', '몽글', '포도', '귤이', '밤이'];
+  function freshName() { const used = new Set([...S.fish, ...(typeof Aqua !== 'undefined' ? Aqua.all() : []), ...(S.opened && S.opened.kids || [])].map(f => f.name)), free = L => L.filter(n => !used.has(n)), L = free(NAMES).length ? free(NAMES) : free(MORE); if (L.length) return pick(L); const n = pick(NAMES); let i = 2; while (used.has(n + i)) i++; return n + i; }
   const NOVEL_NAMES = [['물안개', '새벽', '한지', '은실', '노을', '서리', '달무리', '꽃물', '먹빛', '비단', '윤슬', '여우비'], ['결', '꼬리', '무늬', '빛', '날개', '물결']];
   const dist = (a, b) => Math.hypot(a.len - b.len, a.spread - b.spread, a.fins - b.fins) * 2 + (a.pat === b.pat ? 0 : .6) + a.v.reduce((s, x, i) => s + Math.abs(x - b.v[i]), 0) / 9;
   function makeNovel(a, b) {

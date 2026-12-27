@@ -51,6 +51,7 @@ const Stock = (() => {
   const saw = ids => { const b = box(); let n = 0; for (const id of ids) if (b.fresh[id]) { delete b.fresh[id]; n++; } if (n) Core.save(); return n; };
   // 가게에 아직 안 본 새 물건이 있는지. want로 좁혀 볼 수 있다. 바닥, 배경지, 조명은 꾸미기 화면에서만 보이므로 뺀다
   const news = (shop, want = () => true) => { const b = box(); if (!size(b.fresh)) return false; return every().some(d => b.fresh[d.id] && !d.id.includes(':') && shopOf(d.from) === shop && want(d)); };
+  const lately = d => S().day - (box().open[d.from] || 0) < 4;   // 마을 이름표의 NEW는 나흘만. 안 들르면 한 해 내내 붙어 있었다
   const next = shop => SHOPS[shop] ? rest(shop)[0] || null : null;
 
   // ---------- 화면 ----------
@@ -65,6 +66,6 @@ const Stock = (() => {
     const door = SHOPS[k].door && box().open[SHOPS[k].shelves[0].id] === S().day;
     return { name: door ? `${josa(SHOPS[k].name, '이', '가')} 문을 열었어요` : `${SHOPS[k].name}에 새 물건이 왔어요`, short: door ? SHOPS[k].name : '새 물건', go: SHOPS[k].go, pic: n => typeof DECOR !== 'undefined' && DECOR.includes(d) ? Easy.decor(d.id, n) : pict(d.id) };
   }
-  return { add, box, open, isNew, sort, saw, news, next, morning, badge, hint, today, shelves: k => SHOPS[k].shelves, of };
+  return { add, box, open, isNew, sort, saw, news, lately, next, morning, badge, hint, today, shelves: k => SHOPS[k].shelves, of };
 })();
 if (typeof module !== 'undefined') module.exports = Stock;

@@ -139,7 +139,7 @@ const Home = (() => {
       for (const n of o.news) if (!['show', 'peddler', 'birth', 'fair', 'sky'].includes(n)) await World.news(n);   // 이 다섯은 하루 마무리 화면에 그림으로 나온다
       if (last && !o.news.includes('festival')) await Night.turn();
     } else if (window.place === 'tank' && !mode) show(); else if (o && ['room', 'village', 'shop'].includes(window.place)) World.ui(true); else ui();   // 시간이 흘렀으면 배경의 빛도 바뀐다
-    await World.lit(lit); ui(); if (o && o.days) await Invite.letter(); Diary.check(); Rival.check();
+    await World.lit(lit); ui(); if (o && o.days) { await Album.late(); await Invite.letter(); } Diary.check(); Rival.check();
   }
   const spend = n => pass(Core.step(n));
 

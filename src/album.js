@@ -64,9 +64,11 @@ const Album = (() => {
   }
 
   // ---------- 화면 ----------
-  function gift() {
+  // 새해 선물을 이레가 지나도록 안 열면 할머니가 아침에 직접 가져온다(한 해 내내 "오늘" 줄의 한 자리를 차지했다)
+  const late = () => !open4() || S().act < 4 || A() || S().day - Core.YEAR <= 7 ? null : new Promise(ok => gift(ok));
+  function gift(then) {
     if (!begin()) return A() && book(); Sound.big();
-    const p = sheet('새해 선물', [World.portrait('granny', `"${PAGES[0].find}"`), el('div', { class: 'tiles c2 mid' }, Easy.loot('rack', '축양장', null), Easy.loot('tank', '어항', '+2', 1)), el('div', { class: 'albumcover' }, PAGES.map(() => el('i', {}, '?')))], { ic: 'gift', foot: [btn('사진첩 받기', () => p.close(), 'wide')], onclose: () => { window.place === 'village' ? World.village() : Home.ui(); toast('모험과 마을에서 사진 조각을 찾아요', 3600); } });
+    const p = sheet('새해 선물', [World.portrait('granny', `"${PAGES[0].find}"`), el('div', { class: 'tiles c2 mid' }, Easy.loot('rack', '축양장', null), Easy.loot('tank', '어항', '+2', 1)), el('div', { class: 'albumcover' }, PAGES.map(() => el('i', {}, '?')))], { ic: 'gift', foot: [btn('사진첩 받기', () => p.close(), 'wide')], onclose: () => { window.place === 'village' ? World.village() : Home.ui(); toast('모험과 마을에서 사진 조각을 찾아요', 3600); typeof then === 'function' && then(); } });
   }
   // 여섯 조각 맞추기: 두 조각을 차례로 누르거나 끌어다 놓으면 자리를 바꾼다
   function puzzle() {
@@ -130,5 +132,5 @@ const Album = (() => {
   const row = go => A() ? go(bit(44), '사진첩', book, { full: `옛 사진첩 ${at()} / ${PAGES.length}`, badge: `${at()}/${PAGES.length}` }) : null;
   // 마을에 떨어진 조각 그림
   function bit(n = 34) { const c = el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px` }), g = c.getContext('2d'); g.scale(n / 17, n / 17); g.translate(17, 17); g.rotate(-.22); g.fillStyle = '#fffaf0'; g.strokeStyle = '#6b4f2c'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-12, -10); g.lineTo(11, -10); g.lineTo(8, -3); g.lineTo(12, 3); g.lineTo(7, 11); g.lineTo(-12, 11); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#c9a26c'; g.beginPath(); g.moveTo(-9, -7); g.lineTo(7, -7); g.lineTo(5, -2); g.lineTo(8, 3); g.lineTo(5, 7); g.lineTo(-9, 7); g.fill(); g.fillStyle = '#7d5a30'; g.beginPath(); g.ellipse(-3, 0, 4.2, 2.3, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(0, 0); g.lineTo(6, -4); g.lineTo(6, 4); g.fill(); return c; }
-  return { PAGES, SIZE, begin, piece, canFind, fits, needNow, choose, model, solve, show, seeking, like, hope, wait, mark, reveal, todo, row, book, pages, gift, puzzle, want, finale, bit, ready, at };
+  return { PAGES, SIZE, begin, piece, canFind, fits, needNow, choose, model, solve, show, seeking, like, hope, wait, mark, reveal, todo, late, row, book, pages, gift, puzzle, want, finale, bit, ready, at };
 })();
