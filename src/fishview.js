@@ -28,7 +28,7 @@ const View = (() => {
     looks.set(f, { sig, lk }); return lk;
   }
   // 모양: 꼬리 길이, 펼침, 지느러미, 몸 크기
-  const BIG = [1, 1.2, 1.42], bigOf = (f, stage = 3) => { const b = BIG[Genes.traits(f).size]; return (stage < 3 ? 1 + (b - 1) * .4 : b) * (stage < 3 ? 1 : Genes.bulkSize(f) * Long.size(f)); };   // 하프자이언트, 자이언트. 어릴 때는 조금만 크다
+  const bigOf = (f, stage = 3) => stage < 3 ? Genes.giant(f) ? 1 + (Genes.giantSize(f) - 1) * .4 : 1 : Genes.bulkSize(f) * Long.size(f);   // 자이언트는 어릴 때 조금만 크다
   // 암컷의 꼬리와 지느러미가 수컷의 몇 배인지. 플라캇은 수컷도 짧아 차이가 작다. 어릴 때는 암수가 거의 같다
   const PK = ['plakat', 'hmpk'], girlish = (f, stage = 3) => f.sex === 'f' ? stage < 2 ? 0 : stage < 3 ? .35 : 1 : 0;
   // 야생 종의 크기. 진짜 길이(Genes.CM)는 네 배 넘게 차이 나지만, 작은 종도 폰에서 보이게 차이를 줄여 그린다(3.3cm는 .72배, 15cm는 1.17배. 어항 폭을 넘지 않는 크기). 진짜 비율은 도감의 크기 견주기에서 본다
@@ -72,7 +72,7 @@ const View = (() => {
 
     const key = [Health.sig(f), style, suitOf(f), Long.stamp(f), f.id, Object.values(f.g).join(), f.pt.seed, f.turn || 0, Core.dull(f).toFixed(1), Feed.level(f), Feed.power(f), w, h, stage, front, flare, gill, room].join('|');
     if (!zoom && !part && snaps.has(key)) return snaps.get(key);
-    const e = zoom ? { ...zoom } : extent(f, stage); if (room && !zoom) { e.up = e.up * 1.12 + 12; e.dn = e.dn * 1.08 + 8; } const big = bigOf(f, stage), scale = zoom ? Math.min(w / (e.r - e.l), h / (e.up + e.dn)) / (zoom.same ? 1 : big) : Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) * (['ma', 'an', 'pa', 'be', 'un', 'wa', 'so'].includes(Genes.farOf(f)) ? .76 : Genes.dwarf(f) ? .68 : [.9, .95, 1][Genes.traits(f).size]) / big, d = density(scale) * (style === 'px' ? 1 : 1);
+    const e = zoom ? { ...zoom } : extent(f, stage); if (room && !zoom) { e.up = e.up * 1.12 + 12; e.dn = e.dn * 1.08 + 8; } const big = bigOf(f, stage), scale = zoom ? Math.min(w / (e.r - e.l), h / (e.up + e.dn)) / (zoom.same ? 1 : big) : Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) * (['ma', 'an', 'pa', 'be', 'un', 'wa', 'so'].includes(Genes.farOf(f)) ? .76 : Genes.dwarf(f) ? .68 : Genes.giant(f) ? 1 : .9) / big, d = density(scale) * (style === 'px' ? 1 : 1);
     studio = studio || new Fish(document.createElement('canvas')); studio.size(w, h, d);
     const r = studio.ready(); r.turn = front ? { from: 0, to: Math.PI / 2, t0: -9 } : { from: 0, to: 0, t0: -9 }; r.curl = front ? -1 : 0;
     const cx = front ? 500 : (e.l + e.r) / 2, cy = 275 + (e.dn - e.up) / 2;

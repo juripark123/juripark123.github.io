@@ -20,7 +20,7 @@ const Breeder = (() => {
     const [k, v] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
     if (k === 'tail') { f.g.tail = two(v.slice(0, -1)); f.g.dbl = two(v.slice(-1)); }
     else if (k === 'ear') { f.g.ear = two(v === 'n' ? 'n' : 'd'); f.ear = v === 'big' ? .2 + R() * .2 : v === 'd' ? .7 + R() * .25 : f.ear; }
-    else if (k === 'size') { f.bulk = v === 'dwarf' ? .06 : Math.max(.3, f.bulk); f.g.size = [['n', 'n'], ['G', 'n'], ['G', 'G']][v === 'dwarf' ? 0 : +v]; }
+    else if (k === 'size') { f.bulk = v === 'dwarf' ? .06 : Math.max(.3, f.bulk); f.g.size = two(v === 'G' ? 'G' : 'n'); }
     else if (k === 'color') { const p = Genes.LOCI.pig.a.map(x => x[0]), met = ['코퍼', '플래티넘', '골드'], w = v.split(' '), base = p.find(id => Genes.nameOf('pig', id) === w[0]), sh = base ? w[1] : w[0]; f.g.pig = two(base || { 플래티넘: 'clear', 골드: 'yellow' }[sh] || pick(['red', 'black', 'orange'])); f.g.si = !sh ? two('s') : base ? ['S', 's'] : two('S'); if (sh) { f.g.met = two(met.includes(sh) ? 'm' : 'n'); if (!met.includes(sh)) f.g.bl = [['b', 'b'], ['B', 'b'], ['B', 'B']][Genes.COD.bl.indexOf(sh)]; } }
     else f.g[k] = two(v);
   }

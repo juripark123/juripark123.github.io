@@ -5,11 +5,14 @@ const BookArt = (() => {
   const BASE = { pig: 'red', si: 0, bl: 2, met: 'n', tail: 'half' };
   // 그 형질이 더 잘 보이는 바탕
   const SHOW = {
-    pat: { pig: 'clear' }, finp: { pig: 'clear' }, 'finp:fly': { pig: 'orange' }, 'finp:clear': { pig: 'orange' }, tail: { pig: 'clear' }, body: { pig: 'clear', tail: 'veil' }, 'pat:dragon': { pig: 'black' }, 'pat:samurai': { pig: 'black' }, 'pat:tancho': { pig: 'red' }, 'pat:native': { pig: 'black', bl: 0 }, face: { pig: 'black', si: 0, bl: 0, pat: 'dragon' }, 'face:mask': { pig: 'black', si: 2, bl: 0, pat: 'dragon' }, scale: { pig: 'yellow' },
-    snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, 'iris:albino': { pig: 'clear' }, size: { tail: 'plakat', pig: 'yellow' }, len: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
+    // 무늬는 몸이 크게 보이게 짧은 꼬리로. 밝은 비늘이 흩어지는 무늬(갤럭시, 그리즐)는 까만 몸에서 보인다
+    pat: { pig: 'clear', tail: 'plakat' }, 'pat:star': { pig: 'black', si: 1, bl: 0, tail: 'plakat' }, 'pat:grizzle': { pig: 'black', si: 1, bl: 0, tail: 'plakat' }, 'pat:koi': { pig: 'clear', bl: 0, tail: 'plakat' }, 'pat:dragon': { pig: 'black', tail: 'plakat' }, 'pat:samurai': { pig: 'black', tail: 'plakat' }, 'pat:tancho': { pig: 'red', tail: 'plakat' }, 'pat:native': { pig: 'black', bl: 2, tail: 'plakat' },
+    finp: { pig: 'clear' }, 'finp:tint': { pig: 'yellow' }, 'finp:fly': { pig: 'orange' }, 'finp:clear': { pig: 'black' }, tail: { pig: 'clear' }, body: { pig: 'red', tail: 'plakat' }, scale: { pig: 'yellow' },
+    // 얼굴 셋은 몸 비늘이 모두 같은 회색이고(sameBody) 머리만 다르다: 보통은 까만 머리, 풀마스크는 몸과 같은 빛, 흰얼굴은 흰 머리
+    face: { pig: 'black', si: 0, bl: 0, pat: 'dragon', tail: 'plakat' }, snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, 'iris:albino': { pig: 'clear' }, size: { tail: 'plakat', pig: 'yellow' }, len: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
   };
   // 보여 줄 자리만 크게. 몸 가운데가 (500, 275)인 그림에서 왼쪽, 오른쪽, 위, 아래. same은 몸 크기를 서로 견주게 같은 배율로 그린다
-  const HEAD = { l: 585, r: 775, up: 72, dn: 72 }, ZOOM = { 'pat:tancho': { l: 400, r: 775, up: 132, dn: 150 }, face: { l: 455, r: 775, up: 112, dn: 128 }, snout: HEAD, brow: HEAD, eyes: HEAD, iris: HEAD, ear: { l: 430, r: 770, up: 118, dn: 138 }, scale: { l: 455, r: 625, up: 68, dn: 60 }, size: { l: 85, r: 855, up: 283, dn: 295, same: 1 } };
+  const HEAD = { l: 585, r: 775, up: 72, dn: 72 }, ZOOM = { face: { l: 400, r: 780, up: 132, dn: 150 }, 'pat:native': { l: 400, r: 780, up: 132, dn: 150 }, body: { l: 330, r: 780, up: 162, dn: 172 }, snout: HEAD, brow: HEAD, eyes: HEAD, iris: HEAD, ear: { l: 330, r: 780, up: 155, dn: 180 }, scale: { l: 400, r: 690, up: 108, dn: 110 }, size: { l: 45, r: 875, up: 305, dn: 318, same: 1 } };
   const L = Genes.LOCI, num = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
   // 겉모습 값 -> 유전자 두 개
   const pair = (k, v) => { if (v === 'nm') return ['n', 'm']; if (!Genes.COD[k]) return [v, v]; const [a, b] = L[k].a.map(x => x[0]); return [v > 0 ? a : b, v > 1 ? a : b]; };
@@ -25,20 +28,27 @@ const BookArt = (() => {
     if (k === 'tail') { for (const [t] of L.tail.a) for (const [d] of L.dbl.a) if (t + d === v) return { ...base, tail: t, dbl: d }; return base; }
     return L[k] ? { ...base, [k]: Genes.COD[k] ? +v : v } : base;
   }
+  // 품종 카드의 견본. 이름과 조건이 비슷한 카드끼리 섞이지 않게 색을 고르고(조건은 지킨다), 얼굴이나 몸 앞쪽이 주제인 카드는 그 자리를 크게 본다
+  const LOOK = { puppy: { pig: 'choco', finc: 'white' }, ladybug: { pig: 'orange' }, elephant: { pig: 'black', si: 1, bl: 0, finc: 'white' }, heron: { pig: 'clear', si: 2, bl: 0 }, owl: { pig: 'choco' }, fishnet: { pig: 'yellow' }, halfplakat: { pig: 'violet' }, roundcard: { pig: 'yellow' }, combcard: { pig: 'choco' }, grizzlecard: { pig: 'black', si: 1, bl: 0 }, stardress: { pig: 'black', si: 1, bl: 0 }, king: { pig: 'orange' }, sunrise: { pig: 'yellow' }, mustard: { si: 1, bl: 1 } };
+  const FRONT = { l: 440, r: 780, up: 120, dn: 131 }, CLOSE = { heron: FRONT, scholar: FRONT, owl: FRONT, bean: FRONT, moonring: FRONT, baektal: FRONT, tanchocard: FRONT, king: ZOOM.size, cloudear: ZOOM.ear };
+  // 테두리를 겹쳐 견줄 보통 베타
+  const PLAIN = { size: Genes.COD.size ? 'size:0' : 'size:n' };
   const memo = new Map(), keep = (id, f) => { if (!memo.has(id) || memo.get(id).cared !== Core.S.day) memo.set(id, f()); return memo.get(id); };
   // 꼬리 도장의 견본은 기본 모습으로(크라운은 싱글 레이, 하프문은 180도)
   const basic = f => (f.pt.v[1] = .2, f);
-  const sample = key => keep(key, () => key.startsWith('myth:') ? Core.dress({ ...Genes.makeMyth(key.slice(5)), id: 'book:' + key }, { temper: 'calm', cared: Core.S.day }) : /^tail:(crown|rose|half)/.test(key) ? basic(make(key, want(key))) : key === 'size:dwarf' ? { ...make(key, want('size:0')), bulk: .05 } : key === 'ear:big' ? { ...make(key, want('ear:d')), ear: .3 } : key === 'ear:d' ? { ...make(key, want(key)), ear: .85 } : /^wild:(?!moss)/.test(key) ? Core.dress({ ...Genes.wildKin(key.slice(5), () => .42, 'm'), id: 'book:' + key, seed: 7, fin: .6, tint: .3, pt: (q => (Genes.FORMS[key.slice(5)] && (q.v[1] = .2), q))(Genes.pattern(num(key) % Genes.SEEDS)) }, { temper: 'calm', cared: Core.S.day }) : key === 'wild:moss' ? make(key, SHOW.wild, { wild: ['moss', 'moss'], nov: [0, 0] }) : make(key, want(key)));
-  const sampleOf = card => keep('card:' + card.id, () => make('card:' + card.id, SHAPE.test('card:' + card.id) ? { pig: 'orange', ...card.need } : card.need));
+  // 코이는 이름대로 흰 바탕에 붉은 얼룩과 검은 얼룩이 함께 보이는 무늬로
+  const carp = f => (f.pt = { ...Genes.pattern(num('card:nishikigoi') % Genes.SEEDS), col: [0, 0, 0] }, f);
+  const sample = key => keep(key, () => key === 'pat:koi' ? carp(make(key, want(key))) : key.startsWith('myth:') ? Core.dress({ ...Genes.makeMyth(key.slice(5)), id: 'book:' + key }, { temper: 'calm', cared: Core.S.day }) : /^tail:(crown|rose|half)/.test(key) ? basic(make(key, want(key))) : key === 'size:dwarf' ? { ...make(key, want(PLAIN.size)), bulk: .05 } : key === 'ear:big' ? { ...make(key, want('ear:d')), ear: .3 } : key === 'ear:d' ? { ...make(key, want(key)), ear: .85 } : /^wild:(?!moss)/.test(key) ? Core.dress({ ...Genes.wildKin(key.slice(5), () => .42, 'm'), id: 'book:' + key, seed: 7, fin: .6, tint: .3, pt: (q => (Genes.FORMS[key.slice(5)] && (q.v[1] = .2), q))(Genes.pattern(num(key) % Genes.SEEDS)) }, { temper: 'calm', cared: Core.S.day }) : key === 'wild:moss' ? make(key, SHOW.wild, { wild: ['moss', 'moss'], nov: [0, 0] }) : make(key, want(key)));
+  const sampleOf = card => keep('card:' + card.id, () => make('card:' + card.id, SHAPE.test('card:' + card.id) ? { pig: 'orange', ...card.need } : { ...card.need, ...LOOK[card.id] }));
   // 색이 주제인 도장만 색으로 그리고, 무늬나 모양처럼 색과 상관없는 도장은 회색으로 그린다. 지느러미 색은 몸만 회색
-  const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card', 'myth'], kindOf = key => key.split(':')[0], isGray = key => !key.startsWith('iris:albino') && !HUED.includes(kindOf(key));
-  const DEEP = /^(pat:tancho|finp:(?!fly|clear|tint))/;                              // 흰 바탕이라 줄기가 옅은 칸. 같은 그림을 곱해 명암을 짙게 한다
+  const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card', 'myth'], kindOf = key => key.split(':')[0], isGray = key => !/^(iris:albino|pat:koi|pat:tancho)/.test(key) && !HUED.includes(kindOf(key));
+  const DEEP = /^finp:(?!fly|clear|tint)/;                              // 흰 바탕이라 줄기가 옅은 칸. 같은 그림을 곱해 명암을 짙게 한다
   function gray(c, deep) {
     const a = copy(c), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height); if (deep) { g.globalCompositeOperation = 'multiply'; g.drawImage(copy(c), 0, 0); } g.globalCompositeOperation = 'destination-in'; g.drawImage(a, 0, 0); g.globalCompositeOperation = 'source-over'; return c;
   }
   // 그 칸이 말하는 부위. 그 부위만 밝게 두고 나머지는 어둡게 한다. 숫자는 얼굴을 크게 본 그림 안의 타원 [가운데 x, y, 반지름 x, y]
-  const PART = { tail: 'tail', finp: 'fins', ear: 'pec', body: 'body', len: 'body', scale: 'body', face: 'body', snout: [.8, .6, .27, .3], brow: [.47, .2, .3, .22], eyes: [.5, .46, .16, .2], iris: [.5, .46, .16, .2] }, DIM = .3, CRISP = { face: 1.25, scale: 2.1 };
+  const PART = { tail: 'tail', finp: 'fins', ear: 'pec', body: 'body', len: 'body', scale: 'body', face: 'body', snout: [.8, .6, .27, .3], brow: [.47, .2, .3, .22], eyes: [.5, .46, .16, .2], iris: [.5, .46, .16, .2] }, DIM = .3, CRISP = { face: 1.15, scale: 2.1, body: 1.7 };
   const clear = (c, op, draw) => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = op; draw(g); g.globalCompositeOperation = 'source-over'; return c; };
   // 부위 가리개: 같은 베타를 그 부위만 희고 나머지는 검게 한 번 더 그려 밝은 곳만 남긴다
   function maskOf(kind, f, w, h, o) {
@@ -53,16 +63,17 @@ const BookArt = (() => {
   }
   function light(c, key, f, w, h, o) {                            // c는 이미 회색
     const kind = PART[kindOf(key)], full = copy(c); if (!kind) return c;
-    if (CRISP[kindOf(key)]) punch(full, CRISP[kindOf(key)]);
+    const crisp = key.startsWith('finp:tint') ? 1.9 : CRISP[kindOf(key)]; if (crisp) punch(full, crisp);
     const m = maskOf(kind, f, w, h, o)(c.width, c.height), v = Math.round(255 * DIM), keep = copy(c);
     clear(c, 'multiply', g => { g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(0, 0, c.width, c.height); }); clear(c, 'destination-in', g => g.drawImage(keep, 0, 0));
     clear(full, 'destination-in', g => g.drawImage(m, 0, 0)); return clear(c, 'source-atop', g => g.drawImage(full, 0, 0));
   }
   function punch(c, k) { const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), q = d.data; let s = 0, n = 0; for (let i = 0; i < q.length; i += 4) if (q[i + 3] > 200) { s += q[i]; n++; } const m = n ? s / n : 128; for (let i = 0; i < q.length; i += 4) q[i] = q[i + 1] = q[i + 2] = Math.min(255, Math.max(18, (q[i] - m) * k + m * 1.12)); g.putImageData(d, 0, 0); }
   // 몸 크기 칸에는 보통 베타의 테두리를 겹쳐 얼마나 다른지 보이게 한다
+  const sized = key => /^size:(1|2|G|dwarf)|^card:king/.test(key);
   function ruler(c, key, w, h, o) {
-    if (!/^size:[12]/.test(key)) return c;
-    const s = View.snap(sample('size:0'), w, h, o), r = Math.max(1, Math.round(c.width / 112)), ring = document.createElement('canvas'); ring.width = c.width; ring.height = c.height;
+    if (!sized(key)) return c;
+    const s = View.snap(sample(PLAIN.size), w, h, o), r = Math.max(1, Math.round(c.width / 112)), ring = document.createElement('canvas'); ring.width = c.width; ring.height = c.height;
     clear(ring, 'source-over', g => { for (const [x, y] of [[r, 0], [-r, 0], [0, r], [0, -r]]) g.drawImage(s, x, y); }); clear(ring, 'destination-out', g => { for (let i = 0; i < 4; i++) g.drawImage(s, 0, 0); });
     clear(ring, 'source-in', g => { g.fillStyle = '#2b2b2b'; g.fillRect(0, 0, c.width, c.height); }); return clear(c, 'source-over', g => g.drawImage(ring, 0, 0));
   }
@@ -87,7 +98,8 @@ const BookArt = (() => {
     const t = Genes.traits(f), want = Object.fromEntries(FORM.filter(k => k in t).map(k => [k, t[k]])), id = 'form:' + JSON.stringify([want, w, h, o]);
     if (!done.has(id)) done.set(id, shade(copy(View.snap(make('form', want), w, h, o)))); return copy(done.get(id));
   }
-  const fish = (id, f, w, h, o, hide, name) => slot(id, w, h, () => { if (hide) return shadow(f(), w, h, o); const mono = isGray(id) || SHAPE.test(id), it = /^finc:(?!match)/.test(id) ? plainBody({ ...f() }) : f(), c = View.snap(it, w, h, o), k = o && o.zoom ? c : copy(c); return !mono ? k : SHAPE.test(id) ? gray(k) : ruler(light(gray(k, DEEP.test(id)), id, it, w, h, o), id, w, h, o); }, hide, name);
+  const fish = (id, f, w, h, o, hide, name) => slot(id, w, h, () => { if (hide) return shadow(f(), w, h, o); const mono = isGray(id) || SHAPE.test(id), it = /^finc:(?!match)/.test(id) ? plainBody({ ...f() }) : /^face:/.test(id) ? sameBody({ ...f() }) : f(), c = View.snap(it, w, h, o), k = o && o.zoom ? c : copy(c); return !mono ? sized(id) ? ruler(copy(c), id, w, h, o) : k : SHAPE.test(id) ? gray(k) : ruler(light(gray(k, DEEP.test(id)), id, it, w, h, o), id, w, h, o); }, hide, name);
+  const sameBody = f => { const lk = View.lookOf(f), G = [.5, .5, .5]; lk.irid = G; lk.coat = [...lk.coat.slice(0, 4), ...G, 0, ...G, 0]; return f; };
   const plainBody = f => { const lk = View.lookOf(f); lk.pig = [.62, .62, .62]; lk.irid = [.72, .72, .72]; return f; };
   // 옷 그림이 아직 안 온 아이는 빈칸으로 두었다가 그림이 오면 그린다. 끝내 못 받으면 예전 그림으로 그린다
   const tardy = (e, key) => {
@@ -95,7 +107,7 @@ const BookArt = (() => {
     e.job = () => { e.job = null; View.dress(sample(key)).then(() => { e.job = job; if (e.isConnected) { wait.push(e); go(); } }); }; return e;
   };
   const stamp = (key, hide, name, w = 112, h = 84) => tardy(fish(key + w, () => sample(key), w, h, zoomOf(key) ? { zoom: zoomOf(key) } : {}, hide, name), key);
-  const card = (c, own, w = 160, h = 118) => (e => { if (own && own.sex && !/^book:/.test(own.id)) e.append(nameTag(own)); return e; })(fish('card:' + c.id + (own ? own.id : '') + w, () => own || sampleOf(c), w, h, {}, !own, c.name));
+  const card = (c, own, w = 160, h = 118) => (e => { if (own && own.sex && !/^book:/.test(own.id)) e.append(nameTag(own)); return e; })(fish('card:' + c.id + (own ? own.id : '') + w, () => own || sampleOf(c), w, h, CLOSE[c.id] ? { zoom: CLOSE[c.id] } : {}, !own, c.name));
   // 진짜 비율로 나란히 보는 크기. 넓이 w가 15cm다
   const span = (k, hide, name, w = 270) => {
     const W = Math.round(w * Genes.CM[k] / 15), box = document.createElement('canvas'); let ratio = .5;

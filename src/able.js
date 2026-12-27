@@ -8,7 +8,7 @@ const Able = (() => {
   // 물길 달리기로 몸을 풀면 그날 하루 능력이 1씩 오른다. f.warm = [날, 별]. 별이 많을수록 더 여러 가지가 오른다
   const warmed = f => f && f.warm && typeof Core !== 'undefined' && Core.S && f.warm[0] === Core.S.day ? LIST.slice(0, f.warm[1]).map(x => x[0]) : [];
   function of(f) {
-    const t = Genes.traits(f), m = TEMPER[f.temper] || {}, near = f.love >= 30 ? .5 : 0, big = +t.size || 0, out = {
+    const t = Genes.traits(f), m = TEMPER[f.temper] || {}, near = f.love >= 30 ? .5 : 0, big = t.size === 'G' ? 2 : 0, out = {
       speed: (TAIL[t.tail] || 0) - .3 * big - (t.len === 'short' ? .8 : 0) - (t.dbl === '2' ? .2 : 0),
       eye: t.eyes === 'big' ? .6 : 0,
       grit: .6 * big + (f.wild ? .6 : 0) - (t.len === 'short' ? .3 : 0) };

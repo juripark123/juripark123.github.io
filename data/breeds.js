@@ -30,7 +30,7 @@ const BREEDS = [
   { id: 'yellowfly', name: '유채꽃 나비', need: { finc: 'yellow', finp: 'fly' }, text: '노란 나비가 유채꽃밭에 앉은 것 같은 지느러미예요.' },
   { id: 'elephant', name: '아기 코끼리', need: { ear: 'd', dbl: '2' }, text: '코끼리 귀처럼 큰 가슴지느러미와 두 갈래 꼬리로 느릿느릿 헤엄쳐요.' },
   // 새 형질을 모으는 카드
-  { id: 'king', name: '논두렁 대장', need: { size: 2, tail: ['plakat', 'hmpk'] }, text: '커다란 몸으로 느긋하게 지나가면 물풀이 길을 비켜요.' },
+  { id: 'king', name: '논두렁 대장', need: { size: 'G', tail: ['plakat', 'hmpk'] }, text: '커다란 몸으로 느긋하게 지나가면 물풀이 길을 비켜요.' },
   { id: 'dumpling', name: '찐만두', need: { len: 'short', tone: 'milk' }, text: '짧고 통통한 우윳빛 몸이 막 쪄 낸 만두 같아요.' },
   { id: 'chestnut', name: '알밤', need: { len: 'short', pig: 'choco', si: [0, 1] }, text: '동글동글한 갈색 몸이 가을에 주운 알밤 같아요.' },
   { id: 'peony', name: '모란', need: { tail: 'rose', tone: ['pale', 'milk'] }, text: '겹겹이 주름진 꼬리가 활짝 핀 모란 같아요.' },

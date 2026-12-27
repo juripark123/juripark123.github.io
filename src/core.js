@@ -47,7 +47,7 @@ const Core = (() => {
     for (const p of L.finp.a) add('지느러미 무늬', 'finp:' + p[0], p[1]);
     for (const p of L.body.a) add('몸 비침', 'body:' + p[0], p[1]);
     for (const [k, n] of [['n', '보통'], ['big', '빅이어'], ['d', '덤보']]) add('가슴지느러미', 'ear:' + k, n);
-    for (const k of NEW) (COD[k] ? [...COD[k].map((n, i) => [i, n]), ['dwarf', '드워프']] : L[k].a).forEach(p => add(L[k].label, k + ':' + p[0], p[1]));
+    for (const k of NEW) (k === 'size' ? [['n', '보통'], ['G', '자이언트'], ['dwarf', '드워프']] : L[k].a).forEach(p => add(L[k].label, k + ':' + p[0], p[1]));
     return out;
   })();
   const matches = (f, need) => { if (f.myth) return false; const t = Genes.traits(f); return Object.entries(need).every(([k, v]) => [].concat(v).includes(t[k])); };
@@ -553,7 +553,7 @@ const Core = (() => {
     if (isShow(q) && !q.need.fish) return S.fish.some(f => wanted(f, q));
                                           // 지금 가진 베타들을 이어서 만들 수 있는 부탁인가
     if (!q.need.fish) return true; const own = S.fish.map(f => awake(f).g);
-    return Object.entries(q.need.fish).every(([k, v]) => k === 'size' ? [].concat(v).includes(0) || own.some(g => g.size.includes('G')) : COD[k] || [].concat(v).some(id => own.some(g => g[k].includes(id))));
+    return Object.entries(q.need.fish).every(([k, v]) => COD[k] || [].concat(v).some(id => own.some(g => g[k].includes(id))));
   }
   // 어려운 부탁은 하루에 한 번 다른 부탁과 바꿀 수 있다
   function swapQuest(id) { const L = QUESTS.filter(q => !q.rep && !S.questLog.includes(q.id) && !S.quests.includes(q.id) && S.day - ((S.askAway || {})[q.id] || -99) > 15 && (!q.who.startsWith('guest') || S.lanterns.some(Boolean))), easy1 = L.filter(makeable), q = pick(easy1.length ? easy1 : L); if (!q) return 0; S.quests = S.quests.map(x => x === id ? q.id : x); (S.askAway = S.askAway || {})[id] = S.day; S.today.swap = 1; save(); return q.id; }
@@ -585,7 +585,7 @@ const Core = (() => {
   // ---------- 저장 ----------
   function fresh(mode = 'story') {
     mine = false;
-    S = { v: 1, law: 6, mode, day: 1, slot: 0, coin: 60, act: 3, fish: [], cur: 0, cap: 2, racks: 0, nursery: null, opened: null, jar: null, past: {}, stamps: {}, cards: {}, seenGenes: {}, novel: {}, novelSeen: {}, breedNames: {}, hall: [], photos: [],
+    S = { v: 1, law: 7, mode, day: 1, slot: 0, coin: 60, act: 3, fish: [], cur: 0, cap: 2, racks: 0, nursery: null, opened: null, jar: null, past: {}, stamps: {}, cards: {}, seenGenes: {}, novel: {}, novelSeen: {}, breedNames: {}, hall: [], photos: [],
       study: {}, guess: null, mats: {}, decor: { fern: 1, pebble: 1 }, tanks: {}, stand: [null, null, null], lanterns: [0, 0, 0, 0], invites: 0, vital: 0, order: null, quests: [], questLog: [], questDone: 0, friend: {}, critters: {},
       wildPop: KEYSW(), wildChild: 0, noMate: 0, broods: 0, kept: 0, sold: 0, helpDay: 0, fedClean: [0, 0], today: {}, wish: null, wishDone: [], last: now(), stock: { open: {}, fresh: {} }, tips: {}, set: { style: 'wc', sound: 1, music: 1, buzz: 1 } };
     const g = o => Object.assign(Object.fromEntries(Genes.KEYS.map(k => [k, [COMMON[k], COMMON[k]]])), o);
@@ -662,7 +662,18 @@ const Core = (() => {
     if (!(o.law >= 6)) {                                          // 알비노와 멜라노가 생겼다. 그 전부터 있던 베타의 희귀도는 내려가지 않는다
       const mark = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) x.was ||= 7; Object.values(x).forEach(mark); }; mark(o);
     }
-    o.law = 6;                                                    // 이 저장은 새 우열과 새 비율로 옮겼다
+    if (!(o.law >= 7)) {                                          // 하프자이언트를 자이언트로 합쳤다. 도장, 부탁, 맞혀 보기에 적힌 0, 1, 2를 보통(n)과 자이언트(G)로 옮긴다. 베타의 유전자는 그대로고 희귀도는 내려가지 않는다
+      const to = v => v === 'dwarf' ? v : +v ? 'G' : 'n', key = s => /^size:[012]$/.test(s) ? 'size:' + to(s.slice(5)) : s;
+      const move = (x, at) => {
+        if (!x || typeof x !== 'object') return;
+        if (x.g && x.g.pig && x.g.tail) x.was ||= 8;
+        if (x.k === 'size' && /^[012]$/.test(x.id)) { x.id = to(x.id); x.name = x.id === 'G' ? '자이언트' : '보통'; }
+        if ((at === 'need' || at === 'fish') && !Array.isArray(x) && !x.g && /^[012](,[012])*$/.test(String(x.size))) x.size = [].concat(x.size).some(v => +v) ? 'G' : 'n';
+        for (const k of Object.keys(x)) { if (typeof x[k] === 'string') x[k] = key(x[k]); else move(x[k], k); const n = Array.isArray(x) ? k : key(k); if (n !== k) { if (x[n] == null || +x[k] < +x[n]) x[n] = x[k]; delete x[k]; } }
+      }; move(o);
+      const p = o.wildPop && o.wildPop.size; if (p) { const g = clamp(p[0] / 3, .0005, .03); o.wildPop.size = [g, 1 - g]; }
+    }
+    o.law = 7;                                                    // 이 저장은 새 우열과 새 비율로 옮겼다
     if (!old) return;
     for (const k of Genes.KEYS) {                                 // 야생의 비율은 새 비율에 그동안 변한 만큼을 곱해 옮긴다
       const was = o.wildPop[k], base = Genes.RATE3[k], a = Genes.LOCI[k].a.map(x => { const i = base ? base.findIndex(y => y[0] === x[0]) : -1; return x[2] * (step && was && was.length === (base || []).length && i >= 0 ? clamp(was[i] / base[i][1], .4, 3) : 1); }), s = a.reduce((x, y) => x + y, 0);
