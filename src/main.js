@@ -1,9 +1,9 @@
 // 시작
 const Main = (() => {
   function intro() {
-    let style = View.style, mode = 'story'; const S = Core.fresh(mode); S.set.style = style; window.place = 'tank'; World.stageFull(); Sound.ambient('tank'); stage.paused = false; stage.items = []; stage.shade = ''; stage.on = {}; stage.zoom = .74; stage.home = null; stage.rest = null; stage.wander = true; stage.stageOf = 3; stage.put(S.fish[0]); stage.world(1, 1); stage.home = [stage.W / 2, stage.H * .29]; $('#scene').replaceChildren(); $('#stage').style.visibility = '';
+    let style = View.style, mode = 'story'; const S = Core.fresh(mode); S.set.style = style; S.raw = 1; window.place = 'tank'; World.stageFull(); Sound.ambient('tank'); stage.paused = false; stage.items = []; stage.shade = ''; stage.on = {}; stage.zoom = .74; stage.home = null; stage.rest = null; stage.wander = true; stage.stageOf = 3; stage.put(S.fish[0]); stage.world(1, 1); stage.home = [stage.W / 2, stage.H * .29]; $('#scene').replaceChildren(); $('#stage').style.visibility = '';
     const st = el('div', { class: 'styles' }), draw = () => st.replaceChildren(...Book.stylePick(style, async k => { style = k; await Book.setStyle(k); stage.home = [stage.W / 2, stage.H * .29]; draw(); })); draw();
-    $('#ui').replaceChildren(el('div', { class: 'intro' }, el('h1', {}, '물빛 마을 베타'), st, btn('시작하기', () => { Sound.wake(); modePick(style); }, 'wide'), Core.files().some(o => !o.now && (o.day || o.broken)) ? btn('세이브 슬롯', () => files(), 'sub wide') : null, keepBtn()));
+    $('#ui').replaceChildren(el('div', { class: 'intro' }, el('h1', {}, '물빛 마을 베타'), st, btn('시작하기', () => { Sound.wake(); Opening.play({ style }); }, 'wide'), Core.files().some(o => !o.now && (o.day || o.broken)) ? btn('세이브 슬롯', () => files(), 'sub wide') : null, keepBtn()));
   }
   // 앞에 하던 기록이 하나 남아 있으면 시작 화면과 설정에서 되돌릴 수 있다. 지금 기록과 자리를 바꾼다
   function keepBtn(done) {

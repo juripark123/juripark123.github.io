@@ -554,9 +554,10 @@ const Core = (() => {
     return !!(peek(path(n, '-old')) && o.day < 2) || put(path(n, '-old'), thin(o));
   }
   const peek = k => { try { const o = JSON.parse(got(k)); return o && Array.isArray(o.fish) && o.fish.length ? { day: o.day, fish: o.fish.length, name: o.fish[0].name || '', mode: o.mode, last: o.last || 0, face: o.fish[o.cur] || o.fish[0] } : null; } catch (e) { return null; } };
+  // S.raw: 오프닝을 마치지 않은 새 기록. 마칠 때까지 저장하지 않아서, 하다 그만두면 하던 기록이 그대로 있다
   const oldOne = () => !mine && peek(SAVE()) || peek(OLD());        // 새로 시작해서 아직 저장하기 전이면 하던 기록이 제자리에 그대로 있다
   function takeOld() { if (!mine && peek(SAVE())) { const was = S, r = load(got(SAVE())); if (!r) { S = was; return false; } mine = true; save(); return true; } const j = got(OLD()), was = S; if (!j || !load(j)) { S = was; return false; } const now = got(SAVE()); mine = true; save(); drop(OLD()); if (now) aside(now); return true; }   // 저장돼 있던 것과 자리를 바꾼다
-  function save() { if (!S) return; if (!mine) { mine = true; const was = got(SAVE()); if (was) aside(was); put(LAST, String(file)); } S.last = now(); const j = JSON.stringify(S); failed = !put(SAVE(), j); if (failed) for (const k of [BAD(), DAY(), OLD(), ...[1, 2, 3].filter(n => n !== file).flatMap(n => [path(n, '-bad'), peek(path(n)) ? path(n, '-day') : ''])]) if (k && got(k)) { drop(k); if (!(failed = !put(SAVE(), j))) break; } const k = file + '/' + (S.seed || '') + '/' + S.day; if (!failed && k !== kept && S.fish.length) { kept = k; put(DAY(), thin(S)); } hook && hook(j); }
+  function save() { if (!S || S.raw) return; if (!mine) { mine = true; const was = got(SAVE()); if (was) aside(was); put(LAST, String(file)); } S.last = now(); const j = JSON.stringify(S); failed = !put(SAVE(), j); if (failed) for (const k of [BAD(), DAY(), OLD(), ...[1, 2, 3].filter(n => n !== file).flatMap(n => [path(n, '-bad'), peek(path(n)) ? path(n, '-day') : ''])]) if (k && got(k)) { drop(k); if (!(failed = !put(SAVE(), j))) break; } const k = file + '/' + (S.seed || '') + '/' + S.day; if (!failed && k !== kept && S.fish.length) { kept = k; put(DAY(), thin(S)); } hook && hook(j); }
   // 칸 바꾸기. 지금 기록을 먼저 저장하고 옮긴다. 저장이 안 되거나 그 칸을 읽을 수 없으면 옮기지 않는다. 빈 칸이면 null을 주고 시작 화면으로 간다
   function moveTo(n) {
     if (n === file && mine) return S; if (mine) { save(); if (failed) return 0; }
