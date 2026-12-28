@@ -139,7 +139,7 @@ input[type=text],textarea{width:100%;min-height:48px;font-size:16px;padding:10px
 .paused-ui #ui{display:none}
 @keyframes fade{from{opacity:0}}@keyframes rise{from{transform:translateY(40px);opacity:0}}@keyframes pop{from{transform:scale(.5);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.note .meter{background:color-mix(in srgb,var(--line) 55%,transparent)}
+.note .meter,.choice .meter{background:color-mix(in srgb,var(--line) 55%,transparent)}
 .spot{position:absolute;display:flex;justify-content:center}
 .spot span{flex:none;position:relative;padding:4px 11px;border-radius:99px;background:var(--paper);font-size:14px;line-height:1.35;box-shadow:0 1px 4px rgba(20,40,40,.35);white-space:nowrap;max-width:none}
 .px .spot span{border-radius:0;box-shadow:0 0 0 2px var(--ink)}

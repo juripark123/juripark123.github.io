@@ -25,7 +25,7 @@ const Night = (() => {
   }
   function got(l) {
     const L = []; if (l.coin > 0) L.push(['coin', '', '+' + l.coin]); for (const [k, n] of l.mats.slice(0, 4)) L.push([World.pic(k, 40, 'item'), '', '+' + n]);
-    if (l.bits) L.push([Album.bit(40), '사진 조각', '+' + l.bits]); if (l.stamps.length) L.push(['book', '새 형질', '+' + l.stamps.length]); if (l.pages > 0) L.push(['piece', '카드 조각', '+' + l.pages]); if (l.show) L.push(['show', '', null]);
+    if (l.bits) L.push([Album.bit(40), '사진 조각', '+' + l.bits]); if (l.stamps.length) L.push(['book', '새 형질', '+' + l.stamps.length]); if (l.pages > 0) L.push(['piece', '카드 조각', '+' + l.pages]); if (l.show) { const w = (Contest.data().log || []).filter(x => x.day === l.day).sort((a, b) => a.rank - b.rank)[0]; L.push(w ? [Show.ribbon(w.rank, 42), ['금 리본', '은 리본', '동 리본'][w.rank] || '참가 리본', null] : ['show', '', null]); }   // 그날 받은 리본의 색 그대로
     for (const k of l.who.slice(0, 3)) L.push([Easy.face(k, 42), '', el('i', { class: 'h on' }, icon('heart'))]); return L.slice(0, 8);
   }
   // 새 날의 특별한 일. [그림, 짧은 말]
@@ -35,7 +35,7 @@ const Night = (() => {
     const goods = Stock.today(); if (goods) L.push([goods.pic(40), goods.short]);
     if (S().today.box) L.push([FeedUI.pic('pellet', 38), '배달 왔어요']);
     { const h = Helper.did(); if (h & 1) L.push([Helper.face(40), '먹이 줬어요']); if (h & 2 && (h === 2 || L.length < 1)) L.push([Helper.pic(38), '물이 맑아요']); }
-    { const m = Marsh.chip(); if (m) L.push(m); const c = School.chip(); if (c) L.unshift(c); } if (b && !Birthday.done()) L.push([Easy.face(b, 40), '생일']); if (Market.on()) L.unshift([pict('boat'), '밤배 장터']); if (Warm.on()) L.unshift([pict('snow'), '추운 날']); if (Fair.due()) L.push([Fair.pic(40), '축제']); { const x = Expo.todo(); if (x && x.fresh) L.push([x.pic, '전시회']); } if (Contest.isDay(s.day)) L.push([pict('show'), '베타 쇼']); if (Breeder.here()) L.unshift([Easy.face('breeder', 40), '브리더']); if (s.day % 7 === 0) L.push([pict('plant'), '장식 수레']);
+    { const m = Marsh.chip(); if (m) L.push(m); const c = School.chip(); if (c) L.unshift(c); } if (b && !Birthday.done()) L.push([Easy.face(b, 40), '생일']); if (Market.on()) L.unshift([pict('boat'), '밤배 장터']); if (Warm.on()) L.unshift([pict('heater'), '추운 날']); if (Fair.due()) L.push([Fair.pic(40), '축제']); { const x = Expo.todo(); if (x && x.fresh) L.push([x.pic, '전시회']); } if (Contest.isDay(s.day)) L.push([pict('show'), '베타 쇼']); if (Breeder.here()) L.unshift([Easy.face('breeder', 40), '브리더']); if (s.day % 7 === 0) L.push([pict('plant'), '장식 수레']);
     if (n) L.push([pict('fry'), Core.nurseryStage ? Core.nurseryStage() : '새끼들']); if (w === 'rain' && Myth.rainy()) L.unshift([BookArt.stamp('myth:drop', !((s.myth || {}).met || {}).drop, '비 오는 날에만 만나는 아이', 60, 45), '비 손님']); if (w) L.push([pict(w), w === 'rain' ? '교배 반값' : '눈']);
     L.push([Daily.icon(k.id === 'item' ? Daily.item() : k.id, 34), { betta: '물가의 베타', coin: '동전', dig: '묻힌 것', item: '재료', life: '풀숲 친구' }[k.id]]);
     // 자리가 남으면 사흘 안에 올 일을 흐리게 미리 보여 준다

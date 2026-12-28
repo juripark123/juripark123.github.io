@@ -12,7 +12,9 @@ const Aqua = (() => {
   const PRIZE = [[6, '작은 수족관', 200, 'glass'], [18, '동네 수족관', 400, 'pavilion'], [36, '이름난 수족관', 700, 'boat'], [60, '물빛 수족관', 1000, 'bonsai'], [84, '꿈의 수족관', 1500, 'stars'], [ROOMS.length * 18, '전설의 수족관', 3000, 'crown']];
   const A = () => S().aqua = S().aqua || { fish: {}, rooms: 1, paid: S().day, prize: 0, done: 0, show: null }, has = () => !!(S().across || {}).aqua;
   const stars = f => 1 + (f.parents ? 1 : 0) + (Genes.tier(f) >= 3 ? 1 : 0), all = () => Object.values(A().fish), total = () => all().reduce((n, f) => n + stars(f), 0), rate = () => 8 + 2 * total() + 6 * Pal.count(1).length;
-  const free = f => !f.family && !Health.sick(f), fits = need => S().fish.filter(f => free(f) && Core.matches(f, need));
+  // 몸빛을 찾는 자리에는 그 빛이 이름에 드러나는 아이만. 온몸이 푸른 광택에 덮인 아이는 바탕이 붉어도 레드로 치지 않는다
+  const fit = (f, need) => Core.matches(f, need) && (!need.pig || 'bl' in need || 'si' in need || 'met' in need || Genes.traits(f).si < 2);
+  const free = f => !f.family && !Health.sick(f), fits = need => S().fish.filter(f => free(f) && fit(f, need));
   // ---------- 규칙 ----------
   const days = () => Math.max(0, Math.min(3, S().day - A().paid));
   function pay() { const n = days(), more = extra(n), c = (all().length ? n * rate() : 0) + more; if (!c || !n) { if (!all().length) A().paid = S().day; return 0; } A().paid = S().day; S().coin += c; Core.save(); return c; }
@@ -20,7 +22,7 @@ const Aqua = (() => {
     const s = S(), a = A(), old = a.fish[key]; if (!s.fish.includes(f) || !free(f) || !old && s.fish.length <= 2) return false; const t = Core.tankFor(f), join = old && t.girls && (old.sex === 'f' ? f.sex === 'f' && !Core.girlNo(old) : t.girls.length === 1), loose = t.girls || t.cup || t.mate; if (old && loose && !join && !Core.freeTanks().length) return false;   // 큰 어항에서 온 아이와 바꾸면 어울려 살 수 있을 때만 그 자리로
     Core.part(f); a.fish[key] = f; if (old) { s.fish.push(old); if (join) t.girls.push(old.id); else Core.house(old, loose ? undefined : t); } else s.vital += 2; Core.save(); return true;
   }
-  function welcome(key, f) { const s = S(), a = A(); if (a.fish[key] || !free(f) || !Core.matches(f, needOf(key))) return null; a.fish[key] = f; s.kept++; s.vital += 2; const r = Core.record(f); Core.save(); return r; }   // 새 식구를 바로 전시한다
+  function welcome(key, f) { const s = S(), a = A(); if (a.fish[key] || !free(f) || !fit(f, needOf(key))) return null; a.fish[key] = f; s.kept++; s.vital += 2; const r = Core.record(f); Core.save(); return r; }   // 새 식구를 바로 전시한다
   function home(key) { const s = S(), f = A().fish[key]; if (!f || !Core.freeTanks().length) return false; delete A().fish[key]; f.cared = s.day; s.fish.push(f); Core.house(f); Core.save(); return true; }
   const keyOf = f => Object.keys(A().fish).find(k => A().fish[k] === f), needOf = key => { const r = ROOMS.find(r => key.startsWith(r.id)); return r.need[+key.slice(r.id.length)]; };
   // 집으로 데려온다. 빈 어항이 없으면 자리를 바꾸거나 어항을 산다. stay는 함께 바꾸지 않을 아이들
@@ -48,15 +50,15 @@ const Aqua = (() => {
     a.show = { w, need, got: need.map(() => ''), lv }; return a.show;
   }
   const showPay = lv => 90 + 60 * lv, over = () => show().got.every(Boolean);
-  function lend(i, f) { const a = A(), q = show(); if (q.got[i] || !free(f) || !Core.matches(f, q.need[i]) || q.got.includes(f.id)) return null; q.got[i] = f.id; Core.love(f, 2); S().coin += 15; const out = { coin: 15 }; if (over()) { a.done++; out.end = 1; out.coin += showPay(q.lv); S().coin += showPay(q.lv); S().vital += 4; const m = ['marble', 'relic', 'shell'][a.done % 3]; Core.give(m, 2); out.mat = m; if (a.done % 4 === 0) { const L = DECOR.filter(d => d.price > 90); out.decor = L[a.done / 4 % L.length | 0]; S().decor[out.decor.id] = (S().decor[out.decor.id] || 0) + 1; } } Core.save(); return out; }
+  function lend(i, f) { const a = A(), q = show(); if (q.got[i] || !free(f) || !fit(f, q.need[i]) || q.got.includes(f.id)) return null; q.got[i] = f.id; Core.love(f, 2); S().coin += 15; const out = { coin: 15 }; if (over()) { a.done++; out.end = 1; out.coin += showPay(q.lv); S().coin += showPay(q.lv); S().vital += 4; const m = ['marble', 'relic', 'shell'][a.done % 3]; Core.give(m, 2); out.mat = m; if (a.done % 4 === 0) { const L = DECOR.filter(d => d.price > 90); out.decor = L[a.done / 4 % L.length | 0]; S().decor[out.decor.id] = (S().decor[out.decor.id] || 0) + 1; } } Core.save(); return out; }
   // ---------- 내가 여는 전시 ----------
   // 주제를 정하고 어울리는 아이 셋에서 다섯을 고른다. 아이들은 집과 어항에 그대로 있고, 이레 동안 입장료를 더 받는다. 특별전과 따로 돌아간다
   const LONG = 7, FEW = 3, MOST = 5, TOPIC = 5, FIRST = 30, KINDS = [['tail', '꼬리'], ['pig', '몸빛'], ['pat', '무늬'], ['finc', '지느러미 빛'], ['finp', '지느러미 무늬'], ['ear', '가슴지느러미'], ['temper', '성격']];
   const mine = () => A().my || null, myLeft = () => mine() ? Math.max(0, mine().day + LONG - S().day) : 0, everyone = () => [...S().fish, ...all()].filter(f => !Health.sick(f)), who = id => [...S().fish, ...all()].find(f => f.id === id) || Core.byId(id);
-  const suits = (f, k, v) => !k || (k === 'temper' ? f.temper === v : Core.matches(f, { [k]: v })), topicName = (k, v) => !k ? '우리 집 베타' : k === 'temper' ? `${Core.TEMPERS[v]} 베타` : needText({ [k]: v });
+  const suits = (f, k, v) => !k || (k === 'temper' ? f.temper === v : fit(f, { [k]: v })), topicName = (k, v) => !k ? '우리 집 베타' : k === 'temper' ? `${Core.TEMPERS[v]} 베타` : needText({ [k]: v });
   function extra(n) { const m = mine(); let c = 0; if (m) for (let d = S().day - n + 1; d <= S().day; d++) if (d > m.day && d <= m.day + LONG) c += m.add; return c; }
   // 고를 수 있는 주제: [갈래 이름, [{ k, v, n: 어울리는 마릿수 }]]. 셋이 안 되는 주제는 나오지 않는다
-  function topics() { const L = everyone(); return KINDS.map(([k, name]) => { const M = new Map(); for (const f of L) { const v = k === 'temper' ? f.temper : Genes.traits(f)[k]; if (v && !PLAIN.includes(v)) M.set(v, (M.get(v) || 0) + 1); } return [name, [...M].filter(x => x[1] >= FEW).sort((a, b) => b[1] - a[1]).map(([v, n]) => ({ k, v, n }))]; }).filter(x => x[1].length); }
+  function topics() { const L = everyone(); return KINDS.map(([k, name]) => { const M = new Map(); for (const f of L) { const v = k === 'temper' ? f.temper : Genes.traits(f)[k]; if (v && !PLAIN.includes(v) && (k !== 'pig' || suits(f, k, v))) M.set(v, (M.get(v) || 0) + 1); } return [name, [...M].filter(x => x[1] >= FEW).sort((a, b) => b[1] - a[1]).map(([v, n]) => ({ k, v, n }))]; }).filter(x => x[1].length); }
   const worthOf = (L, k) => L.reduce((n, f) => n + stars(f), 0) + (k ? TOPIC : 0);
   function hold(k, v, name, L) {
     const a = A(), s = S(); if (myLeft() || L.length < FEW || L.length > MOST || new Set(L).size < L.length || L.some(f => !everyone().includes(f) || !suits(f, k, v))) return null;
@@ -135,5 +137,5 @@ const Aqua = (() => {
     const W = 360, H = 184, c = el('canvas', { width: W * 2, height: H * 2, class: 'aqfolk', 'aria-hidden': 'true' }), g = c.getContext('2d'), help = Pal.count(1), folk = ['guest1', 'guest2', 'guest3', 'guest4', 'peddler', 'boat'].filter((id, i) => help.includes(id) || i < 1 + total() / 6).map((id, i, L) => ({ id, x: W * (i + .5) / L.length, go: null, t: i * 1.3, d: 1, s: 0 }));
     Games.run(c, dt => { g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H); for (const f of folk) { f.t -= dt; if (f.t < 0) { f.t = 2 + Math.random() * 4; f.go = Math.random() < .6 ? 24 + Math.random() * (W - 48) : null; } if (f.go != null) { const d = f.go - f.x; if (Math.abs(d) < 2) { f.go = null; f.s = 0; } else { f.d = Math.sign(d); f.x += f.d * 20 * dt; f.s += dt * 6; } } World.put(g, f.id, f.x, H - 6, f.id === 'guest3' ? 124 : 164, f.s, f.d); } }); return c;
   }
-  return { ROOMS, PRIZE, has, open, put, welcome, lack, home, bring, meet, visit, pay, buyRoom, prize, show, lend, stars, total, rate, fits, odds, pairFor, todo, week, over, days, topics, hold, mine, myLeft, all: () => S().aqua ? all() : [] };
+  return { ROOMS, PRIZE, has, open, put, welcome, lack, home, bring, meet, visit, pay, buyRoom, prize, show, lend, stars, total, rate, fit, fits, odds, pairFor, todo, week, over, days, topics, hold, mine, myLeft, all: () => S().aqua ? all() : [] };
 })();

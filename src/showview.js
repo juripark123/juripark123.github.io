@@ -19,7 +19,7 @@ const Show = (() => {
     const s = S(), on = Contest.isDay(s.day), done = s.today.show, free = !on || done, D = Contest.data(), L = Contest.today(s.day), big = on && !done && Contest.last(s.day), K = Contest.kinds(s.day); L.concat(big ? Contest.GRAND : []).forEach(d => { const i = d.id === 'grand' ? 3 : Contest.level(d.id); i && warm(i); });
     if (big) L.unshift(Contest.GRAND);
     const go = L.map(d => ({ d, F: s.fish.filter(f => Contest.can(f, d)) })).filter(x => x.F.length), ready = (d, F) => free || F.some(f => Contest.close(f, d)), first = (d, F) => F.find(f => Contest.close(f, d)) || F[0], p = sheet('베타 쇼', [
-      el('div', { class: 'note dayline' }, pict(free ? 'cal' : 'show'), el('b', {}, done ? '오늘 다녀왔어요' : on ? '오늘이에요!' : when()), free ? el('span', { class: 'muted' }, '지금은 연습') : ribbon(3, 36)),
+      el('div', { class: 'note dayline' }, pict(free ? 'cal' : 'show'), el('b', {}, done ? '오늘 다녀왔어요' : on ? '오늘이에요!' : when()), free ? el('span', { class: 'muted' }, '지금은 연습') : el('span', { class: 'muted' }, '나가기만 해도'), !free && ribbon(3, 36)),
       Contest.novice() && Core.S.day < 15 ? null : BreederView.row(() => p.close()),
       el('p', { class: 'row showkinds', 'aria-label': '이번 심사' }, el('small', {}, '심사'), K.map((k, i) => el('span', { class: 'chip' }, Contest.KIND[i][k])), free ? null : el('span', { class: 'showpep', role: 'img', 'aria-label': '먹이, 물갈이, 놀기. 오늘 돌본 만큼 쇼에서 힘이 나요' }, el('small', {}, '돌봄'), ['feed', 'water', 'play'].map((ic, i) => el('i', { class: `pict p-${ic}${s.fish.some(f => Contest.ready(f)[i]) ? '' : ' no'}` })))),
       go.length ? el('h3', { class: 'showask' }, free ? '어느 부문을 연습할까요?' : '어느 부문에 나갈까요?') : null,

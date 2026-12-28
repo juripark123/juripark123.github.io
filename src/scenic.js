@@ -60,7 +60,7 @@ const Scenic = (() => {
       const n = Math.min(EACH, r.sum), p = sheet(o.name, [el('p', { class: 'pstars', 'aria-label': `별 ${star}개` }, [0, 1, 2].map(i => el('i', { class: i < star ? 'on' : '', style: `animation-delay:${.1 + i * .16}s` }, i < star ? '★' : '☆'))),
         el('div', { class: 'tiles' }, [...Object.entries(got).map(([it, c]) => [World.pic(it, 54, 'item'), Trip.itemName(it), '+' + c]), ['coin', null, '+' + coin]].map((x, i) => Easy.loot(x[0], x[1], x[2], i))),
         wild ? el('p', { class: 'row', style: 'justify-content:center' }, pict('net'), el('b', {}, '이곳을 닮은 베타가 기다려요')) : null,
-        gift ? el('div', { class: 'note row', style: 'flex-wrap:nowrap' }, World.pic(D.id, 72), el('b', { class: 'grow' }, `기념으로 ${josa(D.name, '을', '를')} 받았어요`)) : r.gift || !D ? null : el('div', { class: 'note row spgoal', style: 'flex-wrap:nowrap', 'aria-label': `별 ${EACH - n}개를 더 모으면 ${D.name}` }, el('span', { class: 'pdots grow' }, Array.from({ length: EACH }, (_, i) => el('i', { class: i < n ? 'on' : '' }, i < n ? '★' : '☆'))), World.pic(D.id, 52))],
+        gift ? el('div', { class: 'note row', style: 'flex-wrap:nowrap' }, World.pic(D.id, 72), el('b', { class: 'grow' }, `기념으로 ${josa(D.name, '을', '를')} 받았어요`)) : r.gift || !D ? null : el('div', { class: 'note row spgoal', style: 'flex-wrap:nowrap', 'aria-label': `별 ${EACH - n}개를 더 모으면 ${D.name}` }, el('span', { class: 'pdots grow' }, Array.from({ length: EACH }, (_, i) => el('i', { class: i < n ? 'on' : '' }, i < n ? '★' : '☆'))), el('span', { class: 'muted' }, D.name), World.pic(D.id, 52))],
         { tap: 1, foot: [btn('계속 가기', () => p.close(), 'wide')], onclose: () => done() });
     }
   }

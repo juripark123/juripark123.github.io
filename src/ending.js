@@ -14,14 +14,14 @@ const Ending = (() => {
   const now = () => Object.fromEntries(Object.entries(COUNT).map(([k, f]) => [k, f()])), of = id => LIST.find(l => l.id === id), titles = () => S().titles = S().titles || [];
   const steps = () => { const n = now(), b = S().base || {}; for (const k in n) n[k] = Math.max(0, n[k] - (b[k] || 0)); return n; };
   const best = n => [...LIST].sort((a, b) => b.rate(n) - a.rate(n))[0];
-  function body(t) {
+  function body(t, won) {
     const l = of(t.id), top = Object.entries(t.n).filter(([k, v]) => v > 0 && (Core.LIFE || k !== 'life')).sort((a, b) => b[1] - a[1]).slice(0, 6), star = [...S().fish].sort((a, b) => b.love - a.love)[0];
-    const low = innerHeight < 640; return [el('div', { class: 'tank pop yearname' }, View.picture(star, 330, low ? 150 : 210, { flare: 1 }), Hero.view({ w: 84, h: 88, tall: 78, style: View.style, look: S().look, act: l.act })), World.portrait(l.who, l.said), el('div', { class: 'tiles c3' }, top.map(([k, v], i) => Easy.loot(PIC[k][0], PIC[k][1], v, i))), Easy.more(l.text)];
+    const low = innerHeight < 640; return [el('div', { class: 'tank pop yearname' }, View.picture(star, 330, low ? 150 : 210, { flare: 1 }), Hero.view({ w: 84, h: 88, tall: 78, style: View.style, look: S().look, act: l.act })), World.portrait(l.who, l.said), won, el('div', { class: 'tiles c3' }, top.map(([k, v], i) => Easy.loot(PIC[k][0], PIC[k][1], v, i))), Easy.more(l.text)];
   }
   // 해가 넘어가는 날 한 번. 이미 보았으면 바로 지나간다
   function show() {
     const s = S(), y = Core.year() - 1; if (y < 1 || titles().some(t => t.y === y) || !s.fish.length) return Promise.resolve(); const n = steps(), t = { y, id: best(n).id, n }, again = titles().some(x => x.id === t.id); titles().push(t); s.base = now(); if (!again) s.coin += 200; Core.save(); Sound.big();
-    return new Promise(ok => { const p = sheet(`${y}년째 이름: ${of(t.id).name}`, [body(t), again ? null : el('p', { class: 'row', style: 'justify-content:center' }, pict('gift'), el('b', {}, '200코인'))], { full: true, foot: [btn('소중히 간직하기', () => p.close(), 'wide')], onclose: ok }); });
+    return new Promise(ok => { const p = sheet(`${y}년째 이름: ${of(t.id).name}`, [body(t, again ? null : el('p', { class: 'row', style: 'justify-content:center' }, pict('gift'), el('b', {}, '200코인')))], { full: true, foot: [btn('소중히 간직하기', () => p.close(), 'wide')], onclose: ok }); });
   }
   function open() { const p = sheet('지난해 이야기', [el('div', { class: 'tiles c2' }, LIST.map(l => { const t = titles().filter(t => t.id === l.id).at(-1); return t ? Easy.tile(Easy.face(l.who, 60), l.name, () => { Sound.page(); sheet(`${t.y}년째 이름: ${l.name}`, body(t), { full: true }); }, { badge: t.y }) : el('div', { class: 'tile off' }, el('span', { class: 'face' }, el('b', { style: 'font-size:26px' }, '?'))); })), el('p', { class: 'muted center' }, '한 해가 끝날 때마다, 그해 가장 많이 한 일이 이야기 한 편으로 남아요')]); }
   const row = go => (S().titles || []).length ? go('지난해 이야기', of(titles().at(-1).id).name, open) : null;

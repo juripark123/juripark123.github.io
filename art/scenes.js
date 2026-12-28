@@ -541,7 +541,7 @@ const FLOW = {
     glass: { cols: [[198, 284], [289, 378], [404, 492], [498, 582]], rows: [[426, 549], [554, 680], [684, 812]], tank: [228, 580], water: 632 } },
   adopt: { spots: { who: [.3, .33, .4, .24], counter: [0, .57, 1, .25] }, lamps: [[.5, .125]], glows: [[.07, .53, 60, '#8fe0e0'], [.93, .53, 60, '#8fe0e0']], views: [[.282, .163, .425, .17]], bloom: [[.29, .24, .39, .33], [.612, .288, .705, .33]] },
   goods: { spots: { who: [.3, .35, .4, .207], counter: [0, .557, 1, .23] }, lamps: [[.5, .115]], glows: [[.085, .42, 70, '#ffb65c'], [.925, .42, 70, '#ffb65c']], views: [[.325, .16, .35, .155]], bloom: [[.5, .16, .675, .225], [.325, .195, .425, .262], [.325, .29, .425, .315], [.58, .28, .675, .315]] },
-  plants: { spots: { who: [.3, .44, .4, .246], counter: [0, .672, 1, .16] }, lamps: [[.5, .115]], glows: [[.06, .5, 60, '#8fe0e0'], [.94, .5, 60, '#8fe0e0']], views: [[.07, .02, .86, .29]] },
+  plants: { spots: { who: [.3, .44, .4, .246], counter: [0, .672, 1, .16] }, lamps: [[.5, .115]], glows: [[.06, .5, 60, '#8fe0e0'], [.94, .5, 60, '#8fe0e0']], views: [[0, .02, 1, .235], [.125, .255, .8, .055]] },
   lab: { spots: { who: [.32, .37, .36, .247], counter: [0, .617, 1, .24] }, lamps: [[.5, .15]] },
   myroom: { spots: {}, views: [[.18, .253, .228, .227]], when: () => typeof Core !== 'undefined' && Core.S && Core.S.annex && !!Core.S.annex.myroom },
   kitchen: { spots: {}, views: [[.177, .253, .275, .227]], when: () => typeof Core !== 'undefined' && Core.S && Core.S.annex && !!Core.S.annex.kitchen, glows: [[.87, .608, 90, '#ff9a4c']] },
@@ -612,7 +612,7 @@ const seasoned = new Map();
 function recolor(im, key, name, own) {
   if (!se || key.endsWith('-ice') || (FLOW[name] || {}).own === se) return im; const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
   const f = own || FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], bloom = f.bloom || [], areas = f.views && f.glass ? [...f.views, ...behindTank(f.glass)] : f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
-  const snow = se === 3 && /^(home|myroom|kitchen)$/.test(name);   // 겨울 창밖: 옅은 나뭇잎까지 희게, 지붕과 벽에도 눈빛
+  const snow = se === 3 && /^(home|myroom|kitchen|goods|adopt|plants)$/.test(name);   // 겨울 창밖: 옅은 나뭇잎까지 희게, 지붕과 벽에도 눈빛
   const lut = k => { const [a, b, d] = RAMP[k].map(hex); return Array.from({ length: 256 }, (_, i) => { const t = i / 127.5; return [0, 1, 2].map(n => t < 1 ? a[n] + (b[n] - a[n]) * t : b[n] + (d[n] - b[n]) * (t - 1)); }); }, A = lut(se), B = se === 2 ? lut(22) : A, st = (v, a, b) => { v = (v - a) / (b - a); return v < 0 ? 0 : v > 1 ? 1 : v; };
   try { for (const [ax, ay, aw, ah, thin = 1] of areas) { const X0 = Math.round(ax * w), Y0 = Math.round(ay * h), W1 = Math.round(aw * w), H1 = Math.round(ah * h), m = x.getImageData(X0, Y0, W1, H1), d = m.data;
     // dim: 어두운 곳은 그림 파일이 색을 네모난 칸으로 뭉쳐 적어서 초록 잎이 칸마다 남거나 나무줄기가 칸마다 물들었다. 가을에는 잎을 넉넉히, 줄기를 까다롭게 고르고 어두운 잎은 어두운 채로 물들인다
@@ -728,7 +728,8 @@ const GROUND = { village: .764 };
    Scenes.onart = (장면, 스타일) => {}   그림이 하나 도착할 때마다 불린다. 지금 보이는 장면이면 paint를 다시 부른다
    SPOTS와 GROUND는 paint를 부를 때 그 그림에 맞게 바뀌므로, paint 뒤에 읽는다 */
 // 마을 말고 다른 지도 그림도 같은 계절 빛깔로. 봄이면 그대로 돌려준다
-const inSeason = (im, key, season) => { const o = se; se = season; try { return recolor(im, key, 'across', { below: 1 }); } finally { se = o; } };
+// name을 주면 그 장면의 창밖만, 없으면 그림 전체를 그 계절 색으로
+const inSeason = (im, key, season, name) => { const o = se; se = season; try { return name ? recolor(im, key, name) : recolor(im, key, 'across', { below: 1 }); } finally { se = o; } };
 const api = { miss: 0, inSeason, late, arrive, soft: fadeIn, iced: n => iced(n) || iced(n.replace(/2$/, '')), paint, decor, item, critter, person, load, SPOTS, GROUND, FLOW, SCENES: Object.keys(DRAW), DECOR: Object.keys(Dc), ITEMS: Object.keys(It), PEOPLE: Object.keys(FOLK), WIDE: { village: 2.4 } };
 return api;
 })();
