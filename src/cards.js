@@ -91,8 +91,11 @@ const Cards = (() => {
   }
 
   // ---------- 새 카드 ----------
-  function deal(L) {                                              // 여러 장이면 한 장씩 차례로 뒤집는다
-    const c = L[0]; if (!c) return; Sound.big(); const p = sheet('새 카드', [el('div', { class: 'cstage' }, turn(betta(c, true))), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, '+100'), c.decor ? Easy.loot(Easy.decor(c.decor, 56), Core.decorOf(c.decor).name, '+1', 1) : null)], { tap: 1, foot: [btn('좋아요', () => p.close(), 'wide')], onclose: () => deal(L.slice(1)) }); BookArt.watch(p.box);
+  function deal(L) {                                              // 두 장까지는 한 장씩 뒤집고, 더 많으면 한 창에 모아 보여 준다
+    const c = L[0]; if (!c) return; if (L.length > 2) return void many(L); Sound.big(); const p = sheet('새 카드', [el('div', { class: 'cstage' }, turn(betta(c, true))), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, '+100'), c.decor ? Easy.loot(Easy.decor(c.decor, 56), Core.decorOf(c.decor).name, '+1', 1) : null)], { tap: 1, foot: [btn('좋아요', () => p.close(), 'wide')], onclose: () => deal(L.slice(1)) }); BookArt.watch(p.box);
+  }
+  function many(L) {
+    Sound.big(); const D = L.filter(c => c.decor), p = sheet(`새 카드 ${L.length}장`, [el('div', { class: 'cgrid' }, L.map(c => cell(betta(c), () => bettaOpen(c)))), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${L.length * 100}`), D.map(c => Easy.loot(Easy.decor(c.decor, 56), Core.decorOf(c.decor).name, '+1', 1)))], { tap: 1, foot: [btn('좋아요', () => p.close(), 'wide')] }); BookArt.watch(p.box);
   }
   // 이 아이의 등급과 값이 나온 까닭: 가장 가까운 카드와 별, 그 위에 값을 더해 주는 희귀 형질. 누르면 그 카드를 본다
   function near(f) {
@@ -104,7 +107,7 @@ const Cards = (() => {
   }
   // 등급의 기준이 바뀐 판을 처음 열 때 한 번. 이미 키우는 아이가 채우는 새 카드도 함께 준다
   function regrade() {
-    const s = S(); if (!s || !s.regrade) return; if (sheets.length) return void setTimeout(regrade, 900); delete s.regrade; const L = [...s.fish, ...(s.aqua ? Aqua.all() : [])].flatMap(f => Core.record(f).cards); Core.save();
+    const s = S(), told = s && s.regrade; if (!s || !told && s.cardN === BREEDS.length) return; if (sheets.length) return void setTimeout(regrade, 900); delete s.regrade; s.cardN = BREEDS.length; const L = [...s.fish, ...(s.aqua ? Aqua.all() : [])].flatMap(f => Core.record(f).cards); Core.save(); if (!told) { if (L.length) { deal(L); Home.ui(); } return; }   // 카드만 늘어난 판: 안내 없이 새 카드만 건넨다
     const step = (n, i) => el('div', { class: 'row' }, el('span', { class: 'tier t' + (i + 1) }, n), dots(i + 1)), p = sheet('베타 등급이 바뀌었어요', [el('p', { class: 'center' }, el('b', {}, '카드에 가까울수록 귀한 베타예요')), el('div', { class: 'cgrades' }, Genes.TIERS.slice(1).map(step)), el('p', { class: 'center muted' }, '희귀한 형질이 있으면 값이 오르고, 안 어울리게 겹치면 내려요. 키우던 베타도 새 등급이 됐어요.')], { foot: [btn('좋아요', () => p.close(), 'wide')], onclose: () => { deal(L); Home.ui(); } });
   }
   return { near, regrade, dress, stars, face, turn, hold, betta, granny, myth, shelf, pages, list, deal, BOOKS };
