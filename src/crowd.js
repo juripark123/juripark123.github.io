@@ -80,7 +80,7 @@ const Crowd = (() => {
   let peek = null;
   function play(back) {
     sheets.slice().forEach(s => s.close()); const f = [Home.cur(), ...S().fish].find(f => f && !f.family && !Health.sick(f)) || Home.cur(); Home.arena(f, stage.h < 640 ? .22 : .34); Sound.ambient('play'); Juice.clear();
-    const was = V().best, had = got(), q = game({ folk: FOLK, swim: SWIM[f.temper] || SWIM.calm, pots: pots() }), low = stage.h < 640, G = Math.round(low ? stage.h * .2 : Math.min(210, stage.h * .235)), shots = [], fresh = [], node = new Map(); let pouring = false, over = false, look = null, first = V().n === 0;
+    const was = V().best, had = got(), q = game({ folk: FOLK, swim: SWIM[f.temper] || SWIM.calm, pots: pots() }), low = stage.h < 640, G = Math.round(low ? stage.h * .2 : Math.min(210, stage.h * .235)), shots = [], fresh = [], node = new Map(); let pouring = false, over = false, look = null, first = V().n < 2;
     const paint = (g, W, H) => { if (!hall(g, W, H, G)) setTimeout(() => { if (stage.paint === paint) stage.backdrop(); }, 300); }; stage.world(1, 1, paint); stage.wander = false;
     const left = el('div', { class: 'pleft' }), num = el('b', { class: 'pscore' }, '0'), line = el('p', { class: 'cdsay', 'aria-live': 'polite' }), grid = el('div', { class: 'cdseats' }), tray = el('div', { class: 'cdtray' }), wrap = el('div', { class: 'cdwrap', style: `top:${G - (low ? 4 : 10)}px` }, grid, line, tray);
     $('#ui').replaceChildren(el('div', { class: 'phud' }, left, el('div', { class: 'pmid', role: 'status' }, num, el('div', { class: 'prow' }, el('small', { class: 'ptop' }, was ? `최고 ${was}장` : '찍은 사진'))), el('button', { class: 'round', 'aria-label': '그만하기', onclick: () => { if (!over) { over = true; finish(); } } }, icon('x'))), wrap);
@@ -89,6 +89,8 @@ const Crowd = (() => {
     const man = (m, big) => el('span', { class: 'cdman' + (big ? ' big' : '') }, Easy.face(m.who, big ? 74 : low ? 50 : 66), el('span', { class: 'cdwish' }, chip(m)));
     // 물가의 우리 베타가 지금 보고 있는 줄 위로 헤엄쳐 간다
     function swim() { const a = seats[q.fish()].getBoundingClientRect(), r = stage.box.getBoundingClientRect(); stage.rest = [Math.max(.16, Math.min(.84, (a.left + a.width / 2 - r.left) / r.width)), G * (low ? .5 : .54) / stage.H]; seats.forEach((b, s) => b.classList.toggle('seen', s % N === q.fish())); }
+    // 처음 하는 사람에게 권하는 한 줄: 많이 찼고, 앉은 이가 마음에 들고, 지금 손님도 좋아할 줄
+    function goal() { const now = q.now(), v = L => L.reduce((n, s) => n + (q.seat[s] ? glad(q.seat, s) ? 3 : -4 : 0), 0) + (now && L.some(s => !q.seat[s] && glad(q.seat, s, now)) ? 2 : 0); return LINES.slice().sort((a, b) => v(b) - v(a))[0]; }
     function draw() {
       const now = q.now(), ask = look != null && q.seat[look] ? q.seat[look] : now;
       seats.forEach((b, s) => {
@@ -96,10 +98,11 @@ const Crowd = (() => {
         const ok = m && glad(q.seat, s), like = !m && now && !over && glad(q.seat, s, now); b.classList.toggle('full', !!m); b.classList.toggle('ok', !!ok); b.classList.toggle('like', !!like && !pouring); b.classList.toggle('pour', pouring && !!m && !m.tea);
         b.setAttribute('aria-label', m ? `${CALL[m.who]}. ${say(m)}${ok ? '. 마음에 들어요' : ''}` : `${(s / N | 0) + 1}째 줄 ${s % N + 1}번 자리${like ? '. 좋아할 자리예요' : ''}`);
       });
+      if (first) { grid.querySelectorAll('.hand').forEach(e => e.remove()); const L = over || q.shots ? null : goal(); seats.forEach((b, s) => b.classList.toggle('cdgoal', !!L && L.includes(s))); if (L && !pouring && now) { const s = L.find(s => !q.seat[s] && glad(q.seat, s, now)); if (s != null) Easy.poke(seats[s]); } }
       const pot = el('button', { type: 'button', class: 'cdpot' + (pouring ? ' on' : '') + (q.pots && q.seat.every(Boolean) ? ' call' : ''), disabled: !q.pots, 'aria-pressed': String(pouring), 'aria-label': `찻주전자 ${q.pots}개. 차를 받은 손님은 어디든 좋아해요. 베타와 함께 ${SNAPS - q.snap % SNAPS}번 더 찍으면 하나 더`, onclick: () => { if (over) return; Sound.tap(); pouring = !pouring; look = null; draw(); } }, art('tea', 46), el('b', { class: 'badge' }, q.pots), el('span', { class: 'cddots' }, [0, 1, 2].map(i => el('i', { class: i < q.snap % SNAPS ? 'on' : '' }))));
       const keep = el('button', { type: 'button', class: 'cdkeep', 'aria-label': q.keep ? `${CALL[q.keep.who]}와 바꾸기` : '지금 손님을 잠깐 기다리게 하기', onclick: () => { if (over) return; look = null; pouring = false; if (q.hold()) { Sound.pop(); draw(); } else { Sound.no(); toast('한 손님에 한 번만 바꿀 수 있어요'); } } }, q.keep ? man(q.keep) : art('bench', 50, 24), el('small', {}, icon('swap'), '기다리기'));
       tray.replaceChildren(keep, now ? el('div', { class: 'cdnow' }, man(now, 1)) : el('div', { class: 'cdnow' }), el('div', { class: 'cdnext' }, q.next[1] ? man(q.next[1]) : null, el('small', {}, '다음')), pot);
-      line.replaceChildren(...(pouring ? [el('span', {}, '누구에게 차를 줄까요?')] : !now || q.seat.every(Boolean) ? [el('span', {}, q.pots ? '자리가 꽉 찼어요. 차를 따라 봐요' : '자리가 꽉 찼어요')] : [el('b', {}, CALL[ask.who]), el('span', {}, say(ask))])); swim();
+      line.replaceChildren(...(pouring ? [el('span', {}, '차를 받으면 어디든 좋아해요. 누구에게 줄까요?')] : !now || q.seat.every(Boolean) ? [el('span', {}, q.pots ? '자리가 꽉 찼어요. 차를 따라 봐요' : '자리가 꽉 찼어요')] : [el('b', {}, CALL[ask.who]), el('span', {}, say(ask))])); swim();
     }
     function tap(s) {
       if (over) return; grid.querySelectorAll('.hand').forEach(e => e.remove()); const m = q.seat[s]; if (pouring) { if (!m) return; const r = q.pour(s); if (!r) return toast('이미 차를 마셨어요'); pouring = false; Sound.clink(); Sound.love(); return after(r, s); }
@@ -114,7 +117,7 @@ const Crowd = (() => {
         const p = shots[shots.length - 1], named = r.flatMap(x => x.names), nw = named.filter(k => fresh.includes(k)), pop = el('div', { class: 'cdpop', 'aria-hidden': 'true' }, photo(p, 240, 152), named.length ? el('b', {}, PAIR.find(x => x[0] === (nw[0] || named[0]))[1], nw.length ? el('i', { class: 'tier t4' }, '새 사진') : null) : null); $('#ui').querySelectorAll('.cdpop').forEach(e => e.remove()); $('#ui').append(pop); setTimeout(() => pop.remove(), nw.length ? 2100 : 1250);
         if (r.some(x => x.fish)) { stage.me.look = stage.t; Juice.burst(stage.me.x, stage.me.y, 10); } if (r.some(x => x.pot)) toast('베타와 세 번 찍어 찻주전자가 하나 늘었어요'); if (was && q.shots > was && q.shots - r.length <= was) toast('새 기록이에요!');
       }
-      draw(); if (first && !q.shots && q.placed < 4) line.replaceChildren(el('span', {}, q.placed < 3 ? '네 명이 모두 초록이면 사진을 찍어요' : '초록 테두리가 좋아할 자리예요')); if (q.over) { over = true; const good = was > 0 && q.shots > was; wrap.classList.add('end'); Juice.end(good ? '새 기록!' : '끝!', finish, { time: 1.2, good, y: G * .66 / stage.h }); }
+      draw(); if (first && !q.shots && q.placed < 4 && !q.over) line.replaceChildren(el('span', {}, q.placed % 2 ? '한 줄 네 명이 모두 초록이면 찰칵!' : '초록 테두리가 좋아할 자리예요')); if (q.over) { over = true; const good = was > 0 && q.shots > was; wrap.classList.add('end'); Juice.end(good ? '새 기록!' : '끝!', finish, { time: 1.2, good, y: G * .66 / stage.h }); }
     }
     function finish() {
       stage.on = {}; stage.rest = null; if (!q.placed) return home(); const n = GIVE.filter(([at], i) => i >= had && q.shots >= at), v = V(), c0 = count() - fresh.length, end = c0 < PERK[2][0] && count() >= PERK[2][0] ? 300 : 0, coin = n.reduce((a, x) => a + x[1], 0) + fresh.length * NAMED + end;
@@ -123,12 +126,12 @@ const Crowd = (() => {
         line: el('div', { class: 'pgain' }, fresh.length ? el('div', { class: 'row' }, fresh.map(k => el('span', { class: 'pgot1' }, icon('camera'), el('b', {}, PAIR.find(x => x[0] === k)[1])))) : null, perk ? el('small', { class: 'pmore1' }, `이제 ${josa(perk[1], '으로', '로').replace(/시작(으로|로)$/, '시작해요')}`) : null, nextAt ? el('small', { class: 'pmore1' }, `오늘 ${nextAt[0]}장을 찍으면 ${nextAt[1]}코인 더`) : null) });
     }
     const home = () => { if (window.place === 'swim') Home.enter(); if (back) back(); else { Across.open(); Aqua.open(); } };
-    stage.on = { idle: false, dry: 1, tap: () => true, down: () => true }; draw(); stage.me.x = stage.rest[0] * stage.W; stage.me.y = stage.rest[1] * stage.H; if (first) { const g = seats.findIndex((_, s) => glad(q.seat, s, q.now())); if (g >= 0) Easy.poke(seats[g]); } peek = () => ({ q, over, glad: s => glad(q.seat, s, q.now()) });
+    stage.on = { idle: false, dry: 1, tap: () => true, down: () => true }; draw(); stage.me.x = stage.rest[0] * stage.W; stage.me.y = stage.rest[1] * stage.H; if (first) line.replaceChildren(el('span', {}, '한 줄에 네 명을 앉혀 사진을 찍어요')); peek = () => ({ q, over, glad: s => glad(q.seat, s, q.now()) });
   }
 
   // ---------- 이름난 사진 ----------
   const tile = ([k, name, a, b]) => { const x = V().found[k]; return el('button', { type: 'button', class: 'cdtile' + (x ? '' : ' yet'), 'aria-label': x ? `${name}. ${x.day}일째` : `${a ? `${josa(CALL[a], '과', '와')} ${CALL[b]}` : HOW[k]}. 아직이에요`, onclick: () => { Sound.tap(); if (!x) return toast(a ? `${josa(CALL[a], '과', '와')} ${josa(CALL[b], '을', '를')} 바로 곁에 앉혀 찍어요` : HOW[k], 3000); sheet(name, [photo(x, 330, 210), el('p', { class: 'center muted' }, `${x.day}일째`)], { tap: 1 }); } }, x ? photo(x, 100, 66) : el('span', { class: 'cdduo' }, a ? [Easy.face(a, 42), Easy.face(b, 42)] : pict({ town: 'village', road: 'map', both: 'cards', many: 'star' }[k])), el('b', {}, x ? name : '?')); };
   function album() { const n = count(), z = PERK.find(x => n < x[0]); return el('div', { class: 'note cdbook' }, el('div', { class: 'row' }, el('b', { class: 'grow' }, '북적북적 모임'), el('b', {}, `${n}/${PAIR.length}`)), z ? el('small', { class: 'muted' }, `${z[0]}장 : ${z[1]}`) : null, el('div', { class: 'cdtiles' }, PAIR.map(tile))); }
-  const bar = back => { if (!on()) return null; const v = V(); return el('div', { class: 'note cdbar' }, el('button', { type: 'button', class: 'btn wide', onclick: () => { Sound.tap(); play(back); } }, icon('camera'), '북적북적 모임', v.best ? el('small', {}, `최고 ${v.best}장`) : null), el('button', { type: 'button', class: 'row cdmore', onclick: () => { Sound.tap(); sheet('이름난 사진', [album()], { full: true }); } }, el('span', { class: 'grow' }, '이름난 사진'), el('b', {}, `${count()}/${PAIR.length}`), icon('right'))); };
+  const bar = back => { if (!on()) return null; const v = V(); return el('div', { class: 'note cdbar' }, el('button', { type: 'button', class: 'btn wide', onclick: () => { Sound.tap(); play(back); } }, icon('camera'), '북적북적 모임', v.best ? el('small', {}, `최고 ${v.best}장`) : null), v.best ? null : el('small', { class: 'center' }, '한 줄에 네 명을 앉히면 사진과 코인을 받아요'), el('button', { type: 'button', class: 'row cdmore', onclick: () => { Sound.tap(); sheet('이름난 사진', [album()], { full: true }); } }, el('span', { class: 'grow' }, '이름난 사진'), el('b', {}, `${count()}/${PAIR.length}`), icon('right'))); };
   return { CALL, FOLK, PAIR, HOW, SWIM, PERK, GIVE, game, glad, lines, on, play, bar, album, count, V, peek: () => peek && peek() };
 })();

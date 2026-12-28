@@ -35,7 +35,7 @@
 .clock>.pict{width:24px;height:24px}
 /* 손가락 안내 */
 .hand,.px .hand{position:absolute;width:54px;height:54px;margin:-4px 0 0 -24px;z-index:3;pointer-events:none!important;filter:drop-shadow(0 2px 3px rgba(20,40,40,.35));transform-origin:45% 6%}
-.hand.show,.px .hand.show{left:0;top:0}.hand.tap{animation:handtap 1.1s ease-in-out infinite}
+.hand.show,.px .hand.show{left:0;top:0}.hand.show[hidden]{display:none}.hand.tap{animation:handtap 1.1s ease-in-out infinite}
 .hand.down{margin-top:-56px;rotate:180deg;transform-origin:50% 50%}
 .hand.rub{animation:handrub 1.5s ease-in-out infinite}
 .hand.drag{animation:handdrag 3.2s ease-in-out infinite}

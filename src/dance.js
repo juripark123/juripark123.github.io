@@ -43,7 +43,7 @@ const Dance = (() => {
     // 길을 같은 간격으로 나눠 하트 자리를 정한다. [길에서의 때, x, y]
     const lay = () => { const P = [], N = 90; let L = 0, o = at(0); for (let j = 0; j <= N; j++) { const q = at(j / N); L += Math.hypot(q[0] - o[0], q[1] - o[1]); P.push([j / N, L, q]); o = q; } return Array.from({ length: DOTS }, (_, j) => { const z = P.find(x => x[1] >= L * (j + .6) / (DOTS - .4) - .01) || P[N]; return [z[0], ...z[2]]; }); };
     const drop = (j, a = life) => dots.push({ x: path[j][1], y: path[j][2], n: j === DOTS - 1 ? BIG : 1, a, s: 0, i });
-    const next = () => { i++; if (i >= STEPS) return bow(); turn = i ? -turn : 1; const v = M.fast * (1 + lv * .07) * (1 + i * .04); t = 0; born = 0; got = 0; long = LONG[M.go[i]] * 1.12 / v; path = lay(); if (!i) { wait = true; for (; born < DOTS; born++) drop(born, 1e9); } };
+    const next = () => { i++; if (i >= STEPS) return bow(); turn = i ? -turn : 1; const v = M.fast * (1 + lv * .07) * (1 + i * .04); t = 0; born = 0; got = 0; long = LONG[M.go[i]] * 1.12 / v; path = lay(); if (i === 1 && (D().n || 0) < 2) { say.textContent = '앞서가는 암컷을 따라 하트를 주워요'; say.classList.remove('off'); } if (!i) { wait = true; for (; born < DOTS; born++) drop(born, 1e9); } };
     const bow = () => { pose = 1.7; dots = []; spot = null; ok >= 4 ? Sound.good() : Sound.pop(); };
     const puff = (n, x = (stage.me.x + stage.other.x) / 2, y = Math.min(stage.me.y, stage.other.y) - 30 * k) => { for (let j = 0; j < n; j++) love.push({ x: x + (Math.random() - .5) * 70 * k, y, v: 24 + Math.random() * 30, a: 1, s: .55 + Math.random() * .5, p: Math.random() * 6 }); };
     const take = d => {
@@ -89,8 +89,8 @@ const Dance = (() => {
     const id = M.end[Math.max(0, (fresh ? had + 1 : ok >= 6 ? had : Math.min(1, had)) - 1)], like = ok >= STEPS; let who = '', p = null; const end = ladder(few); end.set(ok);
     const pick = (x, t) => el('button', { type: 'button', class: 'tile dancepick', 'aria-label': `${t} ${nameOfFish(x)} 닮은 새끼`, onclick: () => { who = x === a ? 'a' : 'b'; Sound.love(); p.close(); } }, el('span', { class: 'face' }, el('div', { class: 'tank' }, View.picture(x, 160, 110))), el('b', {}, `${t} 닮게`));
     const got = [coin ? el('span', { class: 'pgot1' }, '새 자세', pict('coin'), el('b', {}, `+${coin}`)) : null].filter(Boolean);
-    p = sheet(ok >= 4 ? `${Strike.POSE[id].name}` : '구애 춤', [ok >= 4 ? el('div', { class: 'tank pop danceduo' }, duo(a, b, id)) : null, end.el, like ? el('div', { class: 'kids' }, el('b', {}, '새끼 하나는 누구를 닮을까요?'), el('div', { class: 'tiles c2' }, pick(a, '아빠'), pick(b, '엄마'))) : null, got.length ? el('div', { class: 'row danceget' }, got) : null,
-      el('p', { class: 'row danceset' }, pict('star'), '마무리 자세', el('b', {}, `${count()}/${total}`), ok >= 5 && d.lv ? el('span', { class: 'muted' }, '다음은 조금 더 빨라요') : null)],
+    p = sheet(ok >= 4 ? `${Strike.POSE[id].name}` : '구애 춤', [ok >= 4 ? el('div', { class: 'tank pop danceduo' }, duo(a, b, id)) : null, end.el, like ? el('div', { class: 'kids' }, el('b', {}, '새끼 하나는 누구를 닮을까요?'), el('div', { class: 'tiles c2' }, pick(a, '아빠'), pick(b, '엄마'))) : null, ok < STEPS ? (n => el('p', { class: 'row dancenext' }, `하트 ${n - ok}개 더 모으면`, pict(prize(few)[n][0]), el('b', {}, prize(few)[n][1].replace(/^\+/, '새끼 +'))))(+Object.keys(prize(few)).find(n => n > ok)) : null, got.length ? el('div', { class: 'row danceget' }, got) : null,
+      el('p', { class: 'row danceset' }, pict('star'), '마무리 자세', el('b', {}, `${count()}/${total}`), ok < 4 && isNew(b) ? [el('span', { class: 'muted' }, '하트 넷이면'), pict('coin'), el('b', {}, `+${EACH}`)] : null, ok >= 5 && d.lv ? el('span', { class: 'muted' }, '다음은 조금 더 빨라요') : null)],
       { foot: like ? null : [btn('알 받으러 가기', () => p.close(), 'wide')], onclose: () => done(ok, who || (Math.random() < .5 ? 'a' : 'b')) }); fresh ? Sound.big() : Sound.win(ok >= 6 ? 3 : ok >= 3 ? 2 : 1);
   }
   // 눈에 잘 띄는 자리일수록 무겁게 친다
