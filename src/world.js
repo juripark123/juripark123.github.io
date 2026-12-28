@@ -336,5 +336,5 @@ const World = (() => {
     if (n === 'festival') await Festival.play(); if (n === 'wish') await Ending.show();
   }
   const toStand = () => { village('stand'); stand(); };
-  return { alone, redress, shop, ahead, stand, toStand, arrived, portrait, enter, newcomer, peddler, ready, room: r => { room(r === true); }, village, ui, calendar, decorate: f => Decorate.open(f), bag, news, lit, stageFull, talk, person, askOne, asks: () => questList(), BLOOM, put, heroBox, backdrop, spot, pic, pickFish, picScene, panorama, lampScene, look, leave, dark, get scene() { return scene; } };
+  return { alone, redress, shop, ahead, stand, toStand, arrived, full, coming, portrait, enter, newcomer, peddler, ready, room: r => { room(r === true); }, village, ui, calendar, decorate: f => Decorate.open(f), bag, news, lit, stageFull, talk, person, askOne, asks: () => questList(), BLOOM, put, heroBox, backdrop, spot, pic, pickFish, picScene, panorama, lampScene, look, leave, dark, get scene() { return scene; } };
 })();
