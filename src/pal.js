@@ -22,7 +22,7 @@ const Pal = (() => {
   const pips = id => el('span', { class: 'pips palpips' }, NEED.map((_, i) => el('i', { class: 'h' + (i < step(id) ? ' on' : '') }, icon('heart'))));
   function next(id) {
     const k = step(id), s = S(); of(id).pal = k + 1; s.coin += COIN[k]; s.vital += 6; let d = null; if (k === 2) { d = DECOR.find(x => x.id === ['stars', 'bonsai', 'house', 'maple', 'seiryu'][count(3).length % 5]); s.decor[d.id] = (s.decor[d.id] || 0) + 1; } Core.save(); Sound.big();
-    sheet(GET[k], [World.portrait(id, `"${SAY[id][k]}"`), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${COIN[k]}`), k === 0 ? Easy.loot('tank', '수족관 도우미', null, 1) : k === 1 ? Easy.loot('gift', '가끔 소포', null, 1) : Easy.loot(Easy.decor(d.id, 56), d.name, '+1', 1))], { onclose: () => Home.ui() });
+    sheet(GET[k], [World.portrait(id, `"${SAY[id][k]}"`), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${COIN[k]}`), k === 0 ? Easy.loot('tank', '수족관 도우미', null, 1) : k === 1 ? Easy.loot('gift', '가끔 소포', null, 1) : Easy.loot(Easy.decor(d.id, 56), d.name, '+1', 1)), k < 2 ? el('p', { class: 'muted center' }, ['수족관의 하루 수입이 6코인 늘어요', '사흘마다 정자에 소포가 와요'][k]) : null], { onclose: () => Home.ui() });
   }
   // 이웃 창의 한 줄. give(id)는 bond.js의 선물 창, sent는 오늘 이미 선물했는지
   function row(id, close, give, sent) {

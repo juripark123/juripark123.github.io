@@ -29,12 +29,12 @@ const Meet = (() => {
     const H = 252, box = { x0: 0, y0: 0, w: W, h: H }, goal = [.62, .44]; let over = false, v, p, hint = 0;
     const near = q => Math.hypot((q.x - goal[0]) * W, (q.y - goal[1]) * H) / 46;
     const ghost = document.createElement('canvas'); let shape = null;
-    const outline = () => { const s = View.snap(old, 176, 134, { flare: .8 }); ghost.width = s.width; ghost.height = s.height; const g = ghost.getContext('2d'); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff6dc'; g.fillRect(0, 0, ghost.width, ghost.height); shape = View.style; };
+    const outline = () => { const s = View.snap(old, 176, 134, { flare: .8 }); ghost.width = s.width; ghost.height = s.height; const g = ghost.getContext('2d'); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#2c5a66'; g.fillRect(0, 0, ghost.width, ghost.height); shape = View.style; };
     v = live(f, H, box, '사진기로 본 어항', g => { View.water('tank')(g, W, H); g.fillStyle = 'rgba(255,246,222,.28)'; g.fillRect(0, 0, W, H); World.put(g, who, W * .17, H * 1.03, H * .86, 0, 1); }, (q, t, dt) => {
       if (over) { q.flare += (.8 - q.flare) * Math.min(1, dt * 6); return; } hint += dt; const a = hint * .95, x = .64 + Math.sin(a) * .24, y = goal[1] + Math.sin(a * 1.31 + .5) * .15 * Math.min(1, .35 + Math.abs(Math.sin(a * .5))); q.x += (x - q.x) * Math.min(1, dt * 4); q.y += (y - q.y) * Math.min(1, dt * 4); q.face = Math.cos(a) > 0 ? 1 : -1; q.flare += ((near(q) < 1 ? .6 : .15) - q.flare) * Math.min(1, dt * 3);
     }, (z, t, q) => {
-      if (over) return; if (shape !== View.style) outline(); const on = near(q) < 1 && q.face > 0; z.save(); z.globalAlpha = on ? .16 : .42 + Math.sin(t * 3) * .06; z.drawImage(ghost, goal[0] * W - 88, goal[1] * H - 67, 176, 134); z.restore();
-      z.strokeStyle = on ? '#2f7d72' : '#fffaf0'; z.lineWidth = 4; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const X = goal[0] * W + sx * 96, Y = goal[1] * H + sy * 72; z.beginPath(); z.moveTo(X - sx * 20, Y); z.lineTo(X, Y); z.lineTo(X, Y - sy * 20); z.stroke(); }
+      if (over) return; if (shape !== View.style) outline(); const on = near(q) < 1 && q.face > 0; z.save(); z.globalAlpha = on ? .1 : .34 + Math.sin(t * 3) * .06; z.drawImage(ghost, goal[0] * W - 88, goal[1] * H - 67, 176, 134); z.restore();
+      z.strokeStyle = on ? '#2f7d72' : '#6f9aa2'; z.lineWidth = 4; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const X = goal[0] * W + sx * 96, Y = goal[1] * H + sy * 72; z.beginPath(); z.moveTo(X - sx * 20, Y); z.lineTo(X, Y); z.lineTo(X, Y - sy * 20); z.stroke(); }
     });
     const go = btn('찰칵', () => {
       if (over) return; over = true; go.disabled = true; const good = near(v.q) < 1 && v.q.face > 0; v.q.face = 1; Sound.good(); v.wrap.append(el('i', { class: 'mtflash' })); if (good) Easy.tell('star', '옛 사진과 꼭 같은 자리예요!'); setTimeout(() => { if (!p.el.isConnected) return; p.close(); done(good); }, window.Pace && Pace.lock ? 80 : 900);

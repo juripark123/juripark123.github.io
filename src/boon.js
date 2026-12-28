@@ -40,7 +40,7 @@ const Boon = (() => {
     sis: { name: '둘만의 저금통', perk: '가게에서 쓴 코인의 10분의 1이 모여요', pic: 'bopig', go: '흔들기', say: '네 저금통도 하나 만들었어. 우리 가게에서 쓰는 만큼 내가 조금씩 넣어 줄게.', no: () => pig() < PIG ? `${pig()} / ${PIG}코인` : '' },
     doctor: { name: '현미경 보기', perk: '치어가 어떤 모습으로 클지 봐요', pic: 'boscope', go: '들여다보기', say: '내 현미경을 만져도 되는 사람은 자네뿐일세. 치어가 생기면 같이 보세!', no: () => brood('scope') ? '' : '새 치어가 자랄 때' },
     peddler: { name: '구해 주세요', perk: '바라는 물건을 다음에 구해 와요', pic: 'sack', go: '부탁하기', say: '갖고 싶은 게 있으면 말만 해요. 세상 끝에서라도 찾아올게요.', no: () => { const w = peek().want; return w && S().day < w.day + 7 ? '구하러 다니는 중' : ''; } },
-    guest1: { name: '물고기빵 굽기', perk: '먹은 날은 한 번, 시간이 안 가요', pic: 'bobread', go: '굽기', say: '너한테만 화덕을 맡겨 보마. 노릇할 때 꺼내는 거란다.', no: () => later('guest1') },
+    guest1: { name: '물고기빵 굽기', perk: '빵이 있으면 하루에 한 번, 시간이 그대로예요', pic: 'bobread', go: '굽기', say: '너한테만 화덕을 맡겨 보마. 노릇할 때 꺼내는 거란다.', no: () => later('guest1') },
     guest2: { name: '베타 초상화', perk: '내 베타를 그림으로 남겨요', pic: 'boframe', go: '그리기', say: '당신 베타를 그리고 싶어요. 마지막 색은 같이 칠해요.', no: () => later('guest2') },
     guest3: { name: '보물찾기', perk: '꼬마가 숨긴 보물을 찾아요', pic: 'boflag', go: '찾으러 가기', say: '내가 보물 숨겨 놨다! 지도 보여 줄 테니까 같이 찾자!', no: () => later('guest3') },
     guest4: { name: '빈 의자', perk: '함께 앉아 쉬면 베타들도 기운이 나요', pic: 'bench', go: '앉기', say: '자네 자리는 늘 비워 두지. 가만히 앉아 있으면 손님들이 온다네.', no: () => later('guest4', 4) } };

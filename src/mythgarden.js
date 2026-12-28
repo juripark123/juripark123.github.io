@@ -196,7 +196,8 @@ const MythGarden = (() => {
       c.setAttribute('aria-label', `환상의 정원. ${D().in.map(id => Genes.MYTH[id].name).join(', ') || '아무도 없어요'}`);
     }
     function goals() { goal.replaceChildren(pict('star'), el('b', {}, `${count()}/${SCENES.length}`)); goal.setAttribute('aria-label', `정원의 장면 ${count()} / ${SCENES.length}`); }
-    size(); D().in.forEach(id => add(id)); tray(); if (fresh) setTimeout(() => { if (alive === life) sheet('꿈속의 물 정원', [el('div', { class: 'row', style: 'justify-content:center' }, token(5, 72), token(2, 72), token(7, 72)), el('p', { class: 'center' }, '신비한 아이들은 모두 여기서 함께 살아요. 어울리는 둘이 놀면 특별한 장면이 펼쳐져요.'), el('p', { class: 'muted center' }, '어항 속 베타는 한 마리씩 살아요.')], { tap: 1, foot: [btn('좋아요', () => sheets.at(-1).close(), 'wide')] }); }, 500);
+    size(); D().in.forEach(id => add(id)); tray(); { const x = ready()[0]; if (x && !both(x)) { tell(`귀띔 : ${x.hint}`); told = 9; } }   // 볼 수 있는 장면이 있으면 누구를 부를지 먼저 귀띔한다
+    if (fresh) setTimeout(() => { if (alive === life) sheet('꿈속의 물 정원', [el('div', { class: 'row', style: 'justify-content:center' }, token(5, 72), token(2, 72), token(7, 72)), el('p', { class: 'center' }, '신비한 아이들은 모두 여기서 함께 살아요. 어울리는 둘이 놀면 특별한 장면이 펼쳐져요.'), el('p', { class: 'muted center' }, '어항 속 베타는 한 마리씩 살아요.')], { tap: 1, foot: [btn('좋아요', () => sheets.at(-1).close(), 'wide')] }); }, 500);
     Games.run(c, dt => {
       if (alive !== life) return; size(); if (!W) return; const top = sheets.at(-1) === p; if (!top && !stale) return; if (px !== (View.style === 'px')) return p.close();
       const T0 = performance.now(); while (bake(P) && performance.now() - T0 < 7); if (stale) paintBack();

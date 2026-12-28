@@ -15,3 +15,5 @@
 .turfgoal{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin:0 auto;padding:5px 16px 5px 8px;border-radius:16px;background:var(--card,#fbf4e4);color:var(--ink,#33434a);text-shadow:none;text-align:left}
 .turfgoal span{display:flex;flex-direction:column}.turfgoal b{font-size:15px}.turfgoal small{font-size:13px;font-weight:400}
 @media (max-height:600px){.turfask{bottom:calc(12px + env(safe-area-inset-bottom))!important}.turfnote{bottom:calc(74px + env(safe-area-inset-bottom));gap:4px}.turfgoal{padding:2px 14px 2px 6px}}
+/* 밝은 물빛 위에서도 읽히게 짙은 바탕을 깐다 */
+.turfnote p{padding:5px 14px;border-radius:16px;background:rgba(24,56,66,.78);text-shadow:none}.px .turfnote p{border-radius:0}

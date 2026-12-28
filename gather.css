@@ -26,3 +26,4 @@
 .gseats[style*="4"] .gw,.gtray[style*="4"] .gw{width:33px}.gseats[style*="4"] .gwish,.gtray[style*="4"] .gwish{gap:5px}.gseats[style*="4"] .ghead,.gtray[style*="4"] .ghead{width:33px}
 @media(min-height:820px){.gseat{height:122px}.gman{height:118px}.gtray{min-height:118px}}
 @media(max-height:700px){.gphoto{aspect-ratio:340/215;object-fit:cover;object-position:50% 75%}.gkey{gap:1px 10px}.gkey .row{gap:4px}.gkey .gmark{width:18px;height:18px}.gsee{height:20px}.gplan i{height:8px}}
+.gany{align-self:center;color:var(--ink);opacity:.72;font-size:13px;white-space:nowrap}

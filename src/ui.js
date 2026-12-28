@@ -28,7 +28,7 @@ const btn = (label, onclick, cls = '', ic) => el('button', { class: 'btn ' + cls
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 || /[013678lmnr]$/i.test(w) ? a : b); };   // 숫자와 로마자는 소리 나는 대로: 새끼18이, 새끼2가
 function toast(text, ms = 2600) {
   if (typeof text === 'string') { const m = /^(\d[\d,]*)코인을 받았어요$/.exec(text); if (m) text = el('span', { class: 'tell' }, el('b', {}, `+${m[1]}코인`)); if (/^코인이 부족해요/.test(text)) { const c = $('#ui .coin'); if (c) { c.classList.remove('lack'); void c.offsetWidth; c.classList.add('lack'); } } }
-  const t = el('div', {}, text); above(); $('#toasts').append(t); while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove(); setTimeout(() => t.remove(), ms); }
+  const t = el('div', {}, text); above(); if (typeof text === 'string') for (const x of [...$('#toasts').children]) if (x.textContent === text) x.remove(); $('#toasts').append(t); while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove(); setTimeout(() => t.remove(), ms); }
 // 창 아래쪽의 표시. 더 내려볼 내용이 있을 때만 보이고, 누르면 그만큼 내려간다
 function below(box) {
   let tall = 0; const cue = el('div', { class: 'below', 'aria-hidden': 'true' }, el('button', { type: 'button', tabindex: '-1', onclick: () => box.scrollBy({ top: box.clientHeight * .8, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }) }, icon('down')));
