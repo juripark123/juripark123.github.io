@@ -77,7 +77,8 @@ const MythGarden = (() => {
     const f = Core.mythOf(L.id), style = View.style; return { id: L.id, f, style, w: 0, h: 0, swim: [], spin: [], x: L.x, y: L.y, vx: 0, vy: 0, gx: L.x, gy: L.y, wait: 0, face: L.face || 1, want: L.face || 1, turn: 0, beat: R() * LOOP, near: 0, t: R() * 9, a: L.a ?? 0, out: 0, speak: 0 };
   }
   function measure(q, L) {
-    const e = View.extent(q.f, 3), s = L * .95 / Math.max(e.r - e.l, (e.up + e.dn) * 1.18), half = Math.max(500 - e.l, e.r - 500) * s + 3, up = Math.max(e.up, e.dn) * s + 3; q.scale = s; q.L = L; q.w = Math.ceil(half * 2); q.h = Math.ceil(up * 2); q.mid = (500 - (e.l + e.r) / 2) * s; q.cut = [half - (500 - e.l) * s - 3, (e.r - e.l) * s + 6]; q.swim = []; q.spin = []; q.style = View.style;
+    const e = View.extent(q.f, 3), s = L * .95 / Math.max(e.r - e.l, (e.up + e.dn) * 1.18), pad = 3 + L * .1, half = Math.max(500 - e.l, e.r - 500) * s + pad, up = Math.max(e.up, e.dn) * s + pad;   // 헤엄치며 휘는 꼬리와 지느러미가 그림 가장자리에서 반듯하게 잘리지 않게 자리를 남긴다
+    q.scale = s; q.L = L; q.w = Math.ceil(half * 2); q.h = Math.ceil(up * 2); q.mid = (500 - (e.l + e.r) / 2) * s; q.cut = [half - (500 - e.l) * s - pad, (e.r - e.l) * s + pad * 2]; q.swim = []; q.spin = []; q.style = View.style;
   }
   const loaded = q => !suitName(q.f) || !!suitOf(q.f);
   function shot(v, q, t, yaw) {
@@ -203,7 +204,7 @@ const MythGarden = (() => {
       const T0 = performance.now(); while (bake(P) && performance.now() - T0 < 7); if (stale) paintBack();
       // 장면이 흐르는 동안
       let C = null; if (run) { const r = run; r.u += dt; C = { ...centre(), side: r.two.find(q => q.id === r.x.two[0]).led, u: r.u, A: clamp(Math.min(r.u / 1.2, (TIME - r.u) / 1.1), 0, 1) }; r.two.forEach(q => { const [x, y, f] = DANCE[r.x.dance](q.led, r.u, C); q.gx = x; q.gy = y; q.fast = r.u < 1.6 ? 3.4 : 3; q.toward = r.u > 1 ? f : 0; }); for (const [t, n] of [[1.4, 3], [2.4, 5], [3.4, 8]]) if (r.u > t && r.rung < t) { r.rung = t; Sound.glow(n); } }
-      let seat = 0; for (const q of P) { if (C && !q.led && !q.out) { const n = seat++, m = W > H; q.gx = n % 2 ? W - q.L * (m ? .7 : .5) : q.L * (m ? .7 : .5); q.gy = m ? H * (n > 1 ? .72 : .42) : Math.min(H * .7, C.y + q.L * 1.5) + (n > 1 ? q.L * .62 : 0); q.fast = 2; q.shy = 1; q.wait = 1; } if (!C && q.shy) { q.shy = 0; q.fast = 1; } swim(q, live(), dt, W, H, q.led ? q.toward : C && !q.led && Math.abs(q.gx - q.x) < q.L * .3 ? (q.x < W / 2 ? 1 : -1) : 0); }
+      let seat = 0; for (const q of P) { if (C && !q.led && !q.out) { const n = seat++, m = W > H; q.gx = n % 2 ? W - q.L * (m ? .7 : .62) : q.L * (m ? .7 : .62); q.gy = m ? H * (n > 1 ? .72 : .42) : Math.min(H * .7, C.y + q.L * 1.5) + (n > 1 ? q.L * .62 : 0); q.fast = 2; q.shy = 1; q.wait = 1; } if (!C && q.shy) { q.shy = 0; q.fast = 1; } swim(q, live(), dt, W, H, q.led ? q.toward : C && !q.led && Math.abs(q.gx - q.x) < q.L * .3 ? (q.x < W / 2 ? 1 : -1) : 0); }
       P = P.filter(q => !q.out || q.a > 0 || (q.swim.concat(q.spin).forEach(i => { i.width = 0; }), false));
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = !px; g.drawImage(bg, 0, 0); g.setTransform(d, 0, 0, d, 0, 0);
       if (C) fx(g, a => FX[run.x.id](a, C, false)); const order = [...P].sort((a, b) => (a.led ? 1 : 0) - (b.led ? 1 : 0) || a.near - b.near || a.y - b.y); order.forEach(q => put(g, q, px)); if (C) fx(g, a => FX[run.x.id](a, C, true));

@@ -42,7 +42,7 @@ const Gather = (() => {
   // 자리 앞에 놓이는 것: 수족관은 우리 베타, 온실은 피워 본 수련, 정자는 다과상
   function things(place, cols, r) {
     const pad = { aqua: ['hornwort', 'snail', 'shell', 'shrimp'], green: ['lotusbud', 'treefrog', 'bfly', 'snail'], gazebo: ['tea', 'lamp', 'bell', 'berry', 'duckling', 'lotusbud'] }[place]; let L = [];
-    if (place === 'aqua') { const seen = new Set(); for (const f of [...mix(Aqua.all(), r), ...mix(S().fish.filter(f => !f.family && !Health.sick(f)), r)]) { const c = Genes.traits(f).pig; if (!seen.has(c)) { seen.add(c); L.push(['fish', f.id]); } } }   // 작은 그림으로도 가려지게 바탕색이 서로 다른 아이만
+    if (place === 'aqua') { const seen = new Set(); for (const f of [...mix(Aqua.all(), r), ...mix(S().fish.filter(f => !f.family && !Health.sick(f)), r)]) { const c = Genes.traits(f).pig, n = f.name || f.id; if (!seen.has(c) && !seen.has(n)) { seen.add(c); seen.add(n); L.push(['fish', f.id]); } } }   // 작은 그림으로도 가려지게 바탕색과 이름이 서로 다른 아이만
     if (place === 'green') L = mix(Lily.IDS.filter(id => Lily.L().seen[id]), r).map(id => ['lily', id]);
     return [...L, ...mix(pad, r).map(id => ['art', id])].slice(0, cols);
   }

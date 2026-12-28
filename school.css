@@ -20,3 +20,4 @@
 .spot2.scspot{border:0}
 .scsym .hand{left:calc(100% - 16px);top:45%}
 @media(max-height:600px){.scwell{width:min(200px,60%)}}
+.scguess{left:auto;right:10px;top:4px;border:0;font:inherit;color:inherit;cursor:pointer;min-height:44px;font-size:14px}

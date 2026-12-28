@@ -4,10 +4,10 @@
 const Fair = (() => {
   const S = () => Core.S, R = Math.random, TAU = Math.PI * 2, px = () => View.style === 'px', DAY = 8, LONG = 3, W = 340, H = 420, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const LIST = [
-    { name: '꽃배 축제', text: '꽃배를 밀어 연잎 한가운데로 보내요', tip: '꽃배를 뒤로 당겼다 놓아요', hand: 'drag', prize: 'lily', play: boats },
-    { name: '여름 물놀이', text: '물총으로 컵을 채우면 과일이 튀어나와요', tip: '누른 채 따라가 컵을 채워요', hand: 'drag', prize: 'boat', play: squirt },
-    { name: '단풍 축제', text: '이웃들과 한편이 되어 줄을 당겨요', tip: '상대가 숨을 고를 때 꾹 누르고, 힘줄 때 떼요', hand: 'tap', prize: 'maple', play: tug },
-    { name: '눈꽃 축제', text: '눈덩이를 굴려 눈사람을 만들어요', tip: '눈덩이를 끌고 다니며 키워요', hand: 'drag', prize: 'lantern', play: roll }];
+    { name: '꽃배 축제', text: '꽃배를 밀어 연잎 한가운데로 보내요', tip: '꽃배를 뒤로 당겼다 놓아요', hand: 'drag', prize: ['lily', 'swans', 'pinkpeb', 'lotusbed'], play: boats },
+    { name: '여름 물놀이', text: '물총으로 컵을 채우면 과일이 튀어나와요', tip: '누른 채 따라가 컵을 채워요', hand: 'drag', prize: ['boat', 'corals', 'helmet', 'submarine'], play: squirt },
+    { name: '단풍 축제', text: '이웃들과 한편이 되어 줄을 당겨요', tip: '상대가 숨을 고를 때 꾹 누르고, 힘줄 때 떼요', hand: 'tap', prize: ['maple', 'pumpkins', 'barrel', 'cabbage'], play: tug },
+    { name: '눈꽃 축제', text: '눈덩이를 굴려 눈사람을 만들어요', tip: '눈덩이를 끌고 다니며 키워요', hand: 'drag', prize: ['lantern', 'crystal', 'whitepeb', 'ghostwood'], play: roll }];
   const inS = d => (d - 1) % 14 + 1, on = () => S().act >= 2 && inS(S().day) >= DAY && inS(S().day) < DAY + LONG, now = () => LIST[Core.season()], key = () => Core.year() + '-' + Core.season(), best = () => ((S().fair || {}).done || {})[key()] || 0, due = () => on() && !best(), left = () => DAY + LONG - inS(S().day);
   // ---------- 그리기 도우미 ----------
   const art = (g, id, x, y, size, o) => { g.save(); g.translate(x, y); if (!Pics.draw(g, id, size, o)) { g.fillStyle = '#e8b04a'; g.beginPath(); g.arc(0, 0, size * .4, 0, TAU); g.fill(); } g.restore(); };
@@ -148,7 +148,7 @@ const Fair = (() => {
   // ---------- 함께 쓰는 틀: 창, 남은 시간, 점수, 튀어나오는 글자 ----------
   function play() {
     const f = now(), first = !best(), c = el('canvas', { width: W * 2, height: H * 2, class: 'fairplay', style: 'touch-action:none' }), g = c.getContext('2d'), msg = el('b', { class: 'grow' }), pop = [], bits = []; let over = false, go = false, hand = false;
-    const got = el('b', {}, ''), show = v => { got.textContent = first ? `+${prizeOf(v)}` : `${Math.max(best(), v)}점`; }, prize = el('div', { class: 'row fairget', 'aria-label': first ? '끝나면 받는 것' : '선물은 이미 받았어요' }, el('small', {}, first ? '끝나면' : '선물은 받았어요 · 최고 기록'), first ? pict('coin') : pict('star'), got, first ? [Easy.decor(f.prize, 34), el('small', {}, Core.decorOf(f.prize).name)] : null); show(0);
+    const got = el('b', {}, ''), show = v => { got.textContent = first ? `+${prizeOf(v)}` : `${Math.max(best(), v)}점`; }, prize = el('div', { class: 'row fairget', 'aria-label': first ? '끝나면 받는 것' : '선물은 이미 받았어요' }, el('small', {}, first ? '끝나면' : '선물은 받았어요 · 최고 기록'), first ? pict('coin') : pict('star'), got, first ? [Easy.decor(giftOf(f), 34), el('small', {}, Core.decorOf(giftOf(f)).name)] : null); show(0);
     const C = { t: 0, n: 0, row: null, town: World.picScene('village', [.06, .3, .1, .3][Core.season()], S().slot), font: getComputedStyle($('#app')).getPropertyValue('--title') || 'sans-serif', end: () => { if (over) return; over = true; const v = Math.max(0, G.score()); setTimeout(() => { p.close(); finish(v, G); }, 650); },
       say: (s, x, y, big) => pop.push({ s, x, y, t: 1.25, big }), add: (v, x, y, big) => { C.n = Math.max(0, C.n + v); pop.push({ s: (v > 0 ? '+' : '') + v, x, y, t: 1, big, bad: v < 0 }); }, spark: (x, y, col = '#ffe48a') => { for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + R(), v = 60 + R() * 70; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: .6, col }); } } };
     try { document.fonts.load(`700 20px ${C.font}`, '앗멀리갔어요물살이생겨요오리가지나한가운데당겨손을떼버텨지금눌러곧힘줘좋아이졌판째영차읏후더커야해0123456789+-!…,').catch(() => {}); } catch (x) {}
@@ -163,10 +163,12 @@ const Fair = (() => {
     });
     p.fair = { C, G }; return p;
   }
+  // 장식 선물은 해마다 다르다. 네 해가 지나면 처음 것부터 다시 돈다
+  function giftOf(f) { return f.prize[(Core.year() - 1) % f.prize.length]; }
   const prizeOf = v => Math.min(150, 40 + v);
   function finish(score, G) {
-    const s = S(), f = now(), was = best(), first = !was; s.fair = s.fair || { done: {} }; s.fair.done[key()] = Math.max(was, score, 1); let coin = 0; if (first) { coin = prizeOf(score); s.coin += coin; s.vital += 6; s.decor[f.prize] = (s.decor[f.prize] || 0) + 1; } Core.save(); Sound.win(first || score > was ? 3 : 2);
-    const q = sheet(G && G.stuck ? '눈사람 완성!' : score ? `${score}점!` : '축제에 다녀왔어요', [G && G.stuck ? el('div', { class: 'tank' }, snowman(G.size(), G.stuck())) : null, first ? el('div', { class: 'tiles c2 mid' }, Easy.loot('coin', null, '+' + coin), Easy.loot(Easy.decor(f.prize, 56), Core.decorOf(f.prize).name, '+1', 1)) : el('p', { class: 'row' }, pict('star'), score > was ? '새 기록이에요!' : !was ? '다음에는 점수를 내 봐요' : `가장 높은 점수 ${was}점`)], { foot: [btn('좋아요', () => q.close(), 'wide')], onclose: () => Home.ui() });
+    const s = S(), f = now(), was = best(), first = !was; s.fair = s.fair || { done: {} }; s.fair.done[key()] = Math.max(was, score, 1); let coin = 0; if (first) { coin = prizeOf(score); s.coin += coin; s.vital += 6; s.decor[giftOf(f)] = (s.decor[giftOf(f)] || 0) + 1; } Core.save(); Sound.win(first || score > was ? 3 : 2);
+    const q = sheet(G && G.stuck ? '눈사람 완성!' : score ? `${score}점!` : '축제에 다녀왔어요', [G && G.stuck ? el('div', { class: 'tank' }, snowman(G.size(), G.stuck())) : null, first ? el('div', { class: 'tiles c2 mid' }, Easy.loot('coin', null, '+' + coin), Easy.loot(Easy.decor(giftOf(f), 56), Core.decorOf(giftOf(f)).name, '+1', 1)) : el('p', { class: 'row' }, pict('star'), score > was ? '새 기록이에요!' : !was ? '다음에는 점수를 내 봐요' : `가장 높은 점수 ${was}점`)], { foot: [btn('좋아요', () => q.close(), 'wide')], onclose: () => Home.ui() });
   }
   const row = make => on() ? make(now().name, `${now().text}. ${left()}일 남았어요${best() ? '' : ' · 처음 놀면 선물을 받아요'}`, play) : null;
   const morning = () => S().act >= 2 && inS(S().day) === DAY ? 'fair' : null, news = () => toast(`${now().name}가 시작됐어요! 사흘 동안 광장에서 열려요`, 4600);

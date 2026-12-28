@@ -1,7 +1,7 @@
 // 넷째 해 이야기: 스무 해 닫혀 있던 마을 교실. 아이가 들고 온 어항을 살펴 베타가 왜 아픈지 까닭을 찾아 준다
 // 베타의 모습(증상)마다 의심할 물건이 정해져 있고, 돋보기 수가 모자라지 않게 낸다. 의심할 물건을 하나만 남기고 다 봤으면 남은 하나가 까닭이다
 // S.school = { day: 문을 연 날, n: 고친 어항, k: 지금 제자의 수업 수, grads: [{ i, f, day }], f: 지금 제자의 베타, learn: { 까닭: 배운 날 }, stars, gift, last: 마지막 수업 날, c: 오늘의 어항 }
-// c = { d, lvl, who: 0~3 제자 또는 'pal', extra, f, props: [{ id, bad, v }], syms: [{ s, by: [까닭] }], looks, seen: [], fixed: [], miss, done }
+// c = { d, lvl, who: 0~3 제자 또는 'pal', extra, f, props: [{ id, bad, v }], syms: [{ s, by: [까닭] }], looks, seen: [], fixed: [], miss, done, hunch: 제자가 짐작한 물건 }
 const School = (() => {
   const S = () => Core.S, M = () => S().school, YEAR = 4, TERM = 7, D = 2, W = 360;
   const KIDS = [{ name: '보미', fish: '딸기', g: { pig: 'red', si: 's', finc: 'white', tail: 'veil' } }, { name: '바우', fish: '대장', g: { pig: 'black', bl: 'b', si: 'S', finc: 'blue', tail: 'plakat' } },
@@ -56,8 +56,11 @@ const School = (() => {
   function today(R = Math.random) {
     const m = M(), s = S(), i = pupil(); if (m.c && m.c.d === s.day && !(m.c.extra && m.c.done)) return m.c; if (done()) return null; let f;
     if (i >= 0) { if (!m.f || m.f.kid !== i) { const k = KIDS[i], w = Core.wildFish('m'); w.g = Object.fromEntries(Genes.KEYS.map(q => [q, [k.g[q] || Core.COMMON[q], k.g[q] || Core.COMMON[q]]])); w.name = k.fish; m.f = { ...Core.slim(w), kid: i, x: { wild: [0, 0], nov: [0, 0] } }; } f = m.f; } else f = stray(R);
-    m.c = { ...deal(level(), R, m.learn), d: s.day, who: i >= 0 ? i : 'pal', f }; Core.save(); return m.c;
+    m.c = { ...deal(level(), R, m.learn), d: s.day, who: i >= 0 ? i : 'pal', f }; if (i > 0) m.c.hunch = guess(m.c, m.k, R); Core.save(); return m.c;
   }
+  // 둘째 제자부터는 아이도 까닭을 하나 짐작해 본다. 처음에는 자주 틀리고 수업이 쌓이면 잘 맞힌다. 맞는지는 살펴봐야 안다
+  function guess(c, k, R) { const bad = c.props.filter(o => o.bad), at = new Set(c.syms.flatMap(x => SYM[x.s].by.map(w => WHY[w].at))), fine = c.props.filter(o => !o.bad && at.has(o.id)); return pick(!fine.length || R() < .4 + k * .09 ? bad : fine, R).id; }
+  const hunch = c => { const o = c.hunch && prop(c, c.hunch); return !o ? null : { id: o.id, open: !c.seen.includes(o.id), ok: !!o.bad }; };
   const stray = R => { const w = Core.wildFish('m'); w.name = pick(Core.NAMES.filter(n => !S().fish.some(f => f.name === n)), R); return { ...Core.slim(w), x: { wild: [0, 0], nov: [0, 0] } }; };
   function extra(R = Math.random) { const m = M(); if (!done()) return null; m.c = { ...deal(level(), R, m.learn), d: S().day, who: 'pal', extra: 1, f: stray(R) }; Core.save(); return m.c; }
   const prop = (c, id) => c.props.find(p => p.id === id), live = c => c.syms.filter(x => x.by.some(k => !c.fixed.includes(k)));
@@ -69,7 +72,7 @@ const School = (() => {
   }
   function reward(c) {
     const m = M(), s = S(), stars = Math.max(1, 3 - c.miss), r = { stars, coin: 0, news: [], grad: null }; c.done = stars; for (const k of c.fixed) if (!m.learn[k]) { m.learn[k] = s.day; r.news.push(k); } r.coin = r.news.length * 30;
-    if (!c.extra) { r.coin += 40 + stars * 20; m.n++; m.stars += stars; m.last = s.day; if (c.who !== 'pal') { m.k++; if (m.k >= TERM) { m.grads.push({ i: c.who, f: m.f, day: s.day }); m.k = 0; m.f = null; r.grad = c.who; r.end = grads() === 4; s.vital += 10; s.invites++; r.gift = r.end ? 2000 : 500; s.coin += r.gift; } } }
+    if (!c.extra) { r.coin += 40 + stars * 20; m.n++; m.stars += stars; m.last = s.day; if (c.who !== 'pal') { m.k++; const u = hunch(c); if (u && u.ok) r.hit = 1; if (m.k >= TERM) { m.grads.push({ i: c.who, f: m.f, day: s.day }); m.k = 0; m.f = null; r.grad = c.who; r.end = grads() === 4; s.vital += 10; s.invites++; r.gift = r.end ? 2000 : 500; s.coin += r.gift; } } }
     s.coin += r.coin; return r;
   }
   function prize() { const m = M(), p = PRIZE[m.gift]; if (!p || m.stars < p[0]) return 0; m.gift++; S().coin += p[1]; Core.save(); return p[1]; }
@@ -123,6 +126,7 @@ const School = (() => {
     function draw() {
       const k = today(), i = pupil(), n = M().k; v.c = k && !k.done ? k : null; const e = M().c; v.rest = !v.c && e && e.done && !e.extra && e.d === S().day ? e : null; lay.replaceChildren(); bar.replaceChildren();
       if (i >= 0) lay.append(el('div', { class: 'scgoal', role: 'img', 'aria-label': `${KIDS[i].name}의 수업 ${n} / ${TERM}` }, face(i, 34), el('b', {}, KIDS[i].name), Easy.pips(n, TERM), el('small', {}, '졸업')));
+      else if (grads() < 4) lay.append(el('div', { class: 'scgoal', role: 'note' }, face(grads(), 34), el('b', {}, KIDS[grads()].name), el('small', {}, `${Core.SEASONS[grads()]}에 와요`)));
       if (v.c) { const b = el('button', { type: 'button', class: 'sctank', 'aria-label': '어항 살펴보기', onclick: () => { Sound.tap(); inspect(v.c); } }, el('span', { class: 'sctag' }, '살펴보기')); lay.append(b); v.b = b; if (M().n < 2) Easy.poke(b); }
       bar.append(v.c ? say(v.c.who, SYM[live(v.c)[0].s].say) : i < 0 && grads() < 4 ? el('p', { class: 'center' }, `${Core.SEASONS[grads()]}에 새 제자가 와요`) : v.rest ? say(v.rest.who, v.rest.who === 'pal' ? '고마워! 내일 또 올게' : stays(v.rest) ? '졸업해도 놀러 올게요!' : '고마워요! 내일 또 올게요') : el('p', { class: 'center' }, '오늘 수업은 끝! 내일 또 만나요'),
         el('div', { class: 'tiles c2 mid' }, v.c ? Easy.tile('loupe', '살펴보기', () => inspect(v.c)) : Easy.tile('loupe', '연습하기', () => { extra(); draw(); inspect(M().c); }, { full: '연습하기. 별과 졸업에는 들어가지 않아요' }), Easy.tile('note', '배움 공책', book, { badge: `${learned()}/${FACTS.length}`, dot: !!PRIZE[M().gift] && M().stars >= PRIZE[M().gift][0] }))); place();
@@ -153,7 +157,8 @@ const School = (() => {
     const spot = (id, T) => ({ therm: [T.x0 + 17, T.y0 + T.h * .4, 62], filter: [T.x1 - 20, T.y0 + 14, 54], lid: [T.x0 + 84, T.y0 - 9, 118], water: [T.x0 + T.w * .56, T.y0 + 26, 34], plant: [T.x0 + 50, T.y1 - 40, 76], hide: [T.x1 - 46, T.y1 - 28, 64], mate: [T.x0 + T.w * .5, T.y1 - 24, 42], next: [327, T.y1 - 31, 60], food: [58, H - 44, 52], tap: [162, H - 46, 54], mirror: [258, H - 46, 58] })[id];
     function draw() {
       lay.replaceChildren(); bar.replaceChildren(); marks = {}; const L = live(c), first = !M().n && !c.seen.length;
-      for (const o of c.props) { const seen = c.seen.includes(o.id), ok = o.bad && c.fixed.includes(o.bad), b = el('button', { type: 'button', class: 'scprop' + (ok ? ' ok' : seen ? ' seen' : ''), 'aria-label': `${PROP[o.id]}${ok ? ', 고쳤어요' : seen ? ', 봤어요' : ''}`, onclick: () => { Sound.tap(); close(o); } }, el('span', { class: 'sctag' }, ok ? icon('check') : seen ? icon('eye') : null, PROP[o.id])); lay.append(b); marks[o.id] = b; }   // 자리는 아래 칸을 채운 뒤에 잡는다(먼저 잡으면 그림 크기가 두 번 바뀌어 뒤가 지워진다)
+      for (const o of c.props) { const seen = c.seen.includes(o.id), ok = o.bad && c.fixed.includes(o.bad), b = el('button', { type: 'button', class: 'scprop' + (ok ? ' ok' : seen ? ' seen' : ''), 'aria-label': `${PROP[o.id]}${ok ? ', 고쳤어요' : seen ? ', 봤어요' : ''}`, onclick: () => { Sound.tap(); close(o); } }, el('span', { class: 'sctag' }, ok ? icon('check') : seen ? icon('eye') : null, PROP[o.id])); lay.append(b); marks[o.id] = b; }
+      const u = L.length ? hunch(c) : null; if (u) lay.append(el('button', { type: 'button', class: 'scgoal scguess', onclick: () => { Sound.tap(); if (u.open) close(prop(c, u.id)); } }, face(c.who, 30), el('span', {}, u.open ? [el('b', {}, PROP[u.id]), ' 때문일까요?'] : u.ok ? '제가 맞혔어요!' : '아니었네요')));   // 자리는 아래 칸을 채운 뒤에 잡는다(먼저 잡으면 그림 크기가 두 번 바뀌어 뒤가 지워진다)
       bar.append(el('div', { class: 'scsyms' }, c.syms.map(x => { const on = L.includes(x); return el('button', { type: 'button', class: 'scsym' + (on ? '' : ' ok'), 'aria-label': `${SYM[x.s].name}${on ? '. 의심할 것 보기' : ', 나았어요'}`, onclick: () => { Sound.tap(); if (on) suspects(x.s); } }, on ? el('b', { class: 'q' }, '?') : icon('check'), SYM[x.s].name); })), el('div', { class: 'scloupe', role: 'img', 'aria-label': `돋보기 ${c.looks}개` }, pict('loupe'), el('b', {}, `×${c.looks}`), el('span', {}, !L.length ? '다 나았어요' : !c.looks ? '이제 짐작으로 골라요' : first && !asked ? '아픈 곳을 먼저 눌러 봐요' : '수상한 것을 눌러 봐요')));
       if (first && L.length) { const b = asked ? marks[WHY[SYM[L[0].s].by[0]].at] : bar.querySelector('.scsym'); b && Easy.poke(b); } place();
     }
@@ -188,7 +193,7 @@ const School = (() => {
     draw(); return p;
   }
   function result(c, r, p) {
-    Sound.big(); const f = fishOf(c.f, c), w = sheet('고마워요, 선생님!', [el('div', {}, el('div', { class: 'tank scwell' }, View.picture(f, 220, 150, { flare: .8 }))), rank(r.stars), say(c.who, c.who === 'pal' ? '우아, 지느러미를 활짝 폈어!' : `${josa(c.f.name, '이', '가')} 다시 헤엄쳐요!`),
+    Sound.big(); const f = fishOf(c.f, c), w = sheet('고마워요, 선생님!', [el('div', {}, el('div', { class: 'tank scwell' }, View.picture(f, 220, 150, { flare: .8 }))), rank(r.stars), say(c.who, c.who === 'pal' ? '우아, 지느러미를 활짝 폈어!' : r.hit ? '제가 맞혔죠? 저도 이제 보여요!' : `${josa(c.f.name, '이', '가')} 다시 헤엄쳐요!`),
       r.coin ? el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${r.coin}`)) : null, c.extra || c.who === 'pal' ? null : el('div', { class: 'row scgrow' }, face(c.who, 34), Easy.pips(r.grad == null ? M().k : TERM, TERM), el('small', {}, '졸업')),
       r.news.map(k => el('div', { class: 'note row sccard' }, whyPic(k, 56), el('div', { class: 'grow' }, el('b', {}, `새로 배움 : ${WHY[k].name}`), el('p', {}, WHY[k].fact))))], { full: true, foot: [btn('좋아요', () => w.close(), 'wide')], onclose: () => { p.close(); if (r.grad != null) party(r); } }); w.el.classList.add('school');
   }
@@ -201,7 +206,7 @@ const School = (() => {
 
   // ---------- 배움 공책 ----------
   function book() {
-    const m = M(), paid = prize(); if (paid) { Sound.coin(); toast(`별 선물 +${paid}코인`, 3200); } const g = PRIZE[m.gift];
+    const m = M(); let paid = 0; for (let n; n = prize();) paid += n; if (paid) { Sound.coin(); toast(`별 선물 +${paid}코인`, 3200); } const g = PRIZE[m.gift];
     const w = sheet('배움 공책', [g ? el('div', { class: 'note row', 'aria-label': `별 ${m.stars} / ${g[0]}. ${g[1]}코인` }, pict('star'), el('span', { class: 'grow' }, meter(m.stars, g[0])), el('b', {}, `${m.stars}/${g[0]}`), pict('gift'), el('span', {}, `${g[1]}코인`)) : null,
       el('div', { class: 'tiles c3' }, FACTS.map(k => Easy.tile(m.learn[k] ? whyPic(k, 62) : el('b', { class: 'scq' }, '?'), m.learn[k] ? WHY[k].name : '아직', () => m.learn[k] ? sheet(WHY[k].name, [el('div', { class: 'scnear' }, whyPic(k, 150)), el('p', { class: 'center' }, WHY[k].fact)], { tap: 1 }) : toast('어항을 고치면 채워져요'), { off: !m.learn[k] }))),
       m.grads.length ? [el('b', {}, '졸업한 아이들'), el('div', { class: 'two' }, m.grads.map(q => el('div', { class: 'fishcard' }, el('div', { class: 'tank' }, View.picture(fishOf(q.f), 160, 118)), el('span', { class: 'row' }, face(q.i, 34), el('b', {}, KIDS[q.i].fish), el('small', {}, KIDS[q.i].name)))))] : null], { full: true, onclose: () => view && view.draw() }); w.el.classList.add('school'); return w;

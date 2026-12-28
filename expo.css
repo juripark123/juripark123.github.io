@@ -20,3 +20,4 @@
 .wide.roomy #app.tanked.exnight #stage{left:214px;right:214px}.wide.roomy #app.tanked.exnight #scene{filter:brightness(.42) saturate(.7)}.wide .sheet:has(.exvote){width:720px;max-width:92vw}
 .wide .exhero.tank .exname{top:12px;bottom:auto}
 .wide .exhero.tank>.expic{width:100%!important;height:auto!important}
+.exwith .who{display:none}

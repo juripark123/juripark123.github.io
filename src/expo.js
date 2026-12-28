@@ -174,7 +174,7 @@ const Expo = (() => {
   // ---------- 뽑기 ----------
   // 결과는 구슬을 넣기 전에 정해 적어 둔다. 보다가 닫아도 잃지 않는다
   function settle(p, T, f, j, h, R = rivals(p)) {
-    const s = S(), e = E(), v = votes(strength(j, h), R), copy = JSON.parse(JSON.stringify(T)), coin = COIN[v.place], old = e.rib[p.th.id]; e.done = { place: v.place, n: v.n, h, T: copy }; e.n++; if (v.place === 1) e.win++; e.rib[p.th.id] = Math.min(old || 9, v.place); e.pt += PT[v.place]; e.pics.push({ w: p.w, day: s.day, th: p.th.id, place: v.place, f: f.id, name: nameOfFish(f), T: copy }); if (e.pics.length > KEEP) e.pics.shift(); e.T = null; s.coin += coin; s.vital += 3; Core.love(f, 2);
+    const s = S(), e = E(), v = votes(strength(j, h), R), copy = JSON.parse(JSON.stringify(T)), coin = COIN[v.place], old = e.rib[p.th.id]; e.done = { place: v.place, n: v.n, h, T: copy, day: s.day }; e.n++; if (v.place === 1) e.win++; e.rib[p.th.id] = Math.min(old || 9, v.place); e.pt += PT[v.place]; e.pics.push({ w: p.w, day: s.day, th: p.th.id, place: v.place, f: f.id, name: nameOfFish(f), T: copy }); if (e.pics.length > KEEP) e.pics.shift(); e.T = null; s.coin += coin; s.vital += 3; Core.love(f, 2);
     let gift = null; const g = GIFT[e.gift]; if (g && e.pt >= g[0]) { e.gift++; gift = g[1]; s.decor[gift] = (s.decor[gift] || 0) + 1; } Core.save(); return { ...v, R, coin, gift, T: copy };
   }
   function finish(p, T, f, j, h) {

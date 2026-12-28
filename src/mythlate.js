@@ -230,10 +230,10 @@
   }
 
   // 악마: 장난꾸러기가 꼬리를 살랑이며 달아난다. 손끝으로 따라가 세 번 잡는다. 오래 달아나면 지쳐서 느려진다
-  function chase({ W, H, k, cx, px, v, reveal }) {
+  function chase({ W, H, k, cx, px, v, reveal, tip }) {
     const put = pixel(W, H, px), p = { x: W * .72, y: H * .58, vx: 0, vy: 0, f: 1 }, B = []; let q = null, n = 0, tired = 0, hide = 0, wait = .7, turn = 0, go = [W * .3, H * .4]; stage.home = [cx, H * .5];
     const spots = [[.24, .32], [.76, .34], [.25, .66], [.75, .66]], far = () => spots.map(([x, y]) => [x * W, y * H]).sort((a, b) => hyp(b[0] - p.x, b[1] - p.y) - hyp(a[0] - p.x, a[1] - p.y))[0];
-    const seek = (x, y) => { q = [x, y]; if (hide || n > 2 || hyp(p.x - x, p.y - y) > 50 * k) return; n++; note(n * 3 - 1); v.wipe(p.x, p.y, 84 * k); for (let i = 0; i < 12; i++) B.push({ x: p.x, y: p.y, vx: (R() - .5) * 200 * k, vy: (R() - .6) * 170 * k, r: (4 + R() * 7) * k, t: .8 }); hide = .55; tired = 0; const s = far(); p.x = s[0]; p.y = s[1]; p.vx = p.vy = 0; };
+    const seek = (x, y) => { q = [x, y]; if (hide || n > 2 || hyp(p.x - x, p.y - y) > 50 * k) return; n++; note(n * 3 - 1); if (tip) tip.textContent = ['', '잡았어요! 두 번 더', '잡았어요! 한 번 더', '다 잡았어요!'][n]; v.wipe(p.x, p.y, 84 * k); for (let i = 0; i < 12; i++) B.push({ x: p.x, y: p.y, vx: (R() - .5) * 200 * k, vy: (R() - .6) * 170 * k, r: (4 + R() * 7) * k, t: .8 }); hide = .55; tired = 0; const s = far(); p.x = s[0]; p.y = s[1]; p.vx = p.vy = 0; };
     return { down: seek, move: seek, up() { q = null; },
       tick(dt) { if (n > 2) { if ((wait -= dt) < 0) reveal(); return; } if (hide) { hide = Math.max(0, hide - dt); return; } const d = q ? hyp(p.x - q[0], p.y - q[1]) : 1e9; let ax, ay, s; if (d < 150 * k) { tired = Math.min(1, tired + dt * .5); s = (250 - 175 * tired) * k; const e = q; ax = (p.x - e[0]) / d; ay = (p.y - e[1]) / d; ax += (cx - p.x) / W * 1.3; ay += (H * .48 - p.y) / H * 1.8; const z = hyp(ax, ay) || 1; ax /= z; ay /= z; } else { tired = Math.max(0, tired - dt * .25); if ((turn -= dt) < 0) { turn = 1.6 + R(); go = [W * (.2 + R() * .6), H * (.30 + R() * .38)]; } const z = hyp(go[0] - p.x, go[1] - p.y) || 1; ax = (go[0] - p.x) / z; ay = (go[1] - p.y) / z; s = Math.min(70 * k, z); }
         const e = Math.min(1, dt * 7); p.vx += (ax * s - p.vx) * e; p.vy += (ay * s - p.vy) * e; p.x = clamp(p.x + p.vx * dt, 46 * k, W - 46 * k); p.y = clamp(p.y + p.vy * dt, H * .24, H * .74); if (Math.abs(p.vx) > 8 * k) p.f = p.vx > 0 ? 1 : -1; },
