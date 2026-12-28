@@ -59,10 +59,10 @@ const Book = (() => {
     }
     function groupOpen(g, rows) { const q = sheet(g, [rows.some(r => r[1].some(x => x.key === 'wild:sp')) ? btn('크기 견주기', sizes, 'sub wide') : null, ...rows.flatMap(([n, M]) => [n ? el('h3', { class: 'part' }, n) : null, el('div', { class: 'stamps' }, M.map(x => stampBox(x.key, x.name, x.hint || x.name, g)))])], { full: true, onclose: () => BookArt.watch(p.box) }); BookArt.watch(q.box); }
     // 벽: 위는 쇼에서 1등 한 아이(금빛 액자, 저절로), 아래는 내가 건 베타와 사진(나무 액자)
-    const awards = w => { const G = w.filter(x => x[1] === 'grand'), L = G.length ? G : w; return `${G.length ? '올해의 베타' : `금 리본 ${w.length}개`} · ${Math.max(...L.map(x => x[0]))}일째`; };
+    const awards = w => { const G = w.filter(x => x[1] === 'grand'), L = G.length ? G : w; return `${G.length ? '올해의 베타' : `금 리본 ${w.length}개`} · ${Contest.date(Math.max(...L.map(x => x[0])))}`; };
     const crown = (w, n) => w.some(x => x[1] === 'grand') ? el('span', { class: 'crownat' }, Easy.decor('crown', n)) : Show.ribbon(0, n);
     function champOpen(f, w) {
-      sheet(nameOfFish(f), [el('div', { class: 'framed gold big' }, el('div', { class: 'tank' }, View.picture(f, 280, 206, { flare: 1 }))), [...w].reverse().map(([day, div]) => el('div', { class: 'row' }, crown([[day, div]], 34), el('span', { class: 'grow' }, div === 'grand' ? '올해의 베타' : `${Contest.div(div) ? Contest.div(div).name : '베타 쇼'} 1등`), el('span', { class: 'muted' }, `${day}일째`)))], { foot: [btn('베타 정보 보기', () => Home.detail(f), 'sub wide')] });
+      sheet(nameOfFish(f), [el('div', { class: 'framed gold big' }, el('div', { class: 'tank' }, View.picture(f, 280, 206, { flare: 1 }))), [...w].reverse().map(([day, div]) => el('div', { class: 'row' }, crown([[day, div]], 34), el('span', { class: 'grow' }, div === 'grand' ? '올해의 베타' : `${Contest.div(div) ? Contest.div(div).name : '베타 쇼'} 1등`), el('span', { class: 'muted' }, Contest.date(day))))], { foot: [btn('베타 정보 보기', () => Home.detail(f), 'sub wide')] });
     }
     function wallOf(count) {
       const now = g => { const f = Core.byId(g.id); return f && f.temper ? f : thaw(g); }, last = o => Math.max(...o.w.map(x => x[0])), W = Object.values(Contest.champs()).sort((a, b) => last(b) - last(a)), P = s.photos.filter(x => x.hung).sort((a, b) => a.hung - b.hung);

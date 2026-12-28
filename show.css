@@ -30,6 +30,8 @@
 .showtalk{display:grid;gap:8px;font-size:15px}
 .showtalk b{display:block;font-size:13px;color:var(--soft)}
 .showrow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--paper2)}
+.showhouse{display:flex;align-items:center;justify-content:center;gap:4px;margin:8px 0}.showhouse>span{display:grid;justify-items:center;gap:2px;min-width:0}.showhouse .tank{position:relative;width:72px;height:54px;margin:0;overflow:visible}.showhouse .tank canvas{width:72px;height:54px}.showhouse .tank .who{display:none}.showhouse i{position:absolute;right:-6px;top:-7px}.showhouse small{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.showhouse svg{flex:none;width:14px;height:14px;color:var(--soft)}
+.heir{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;white-space:nowrap}.heir.yet{color:var(--coral)}.showheir{flex-wrap:nowrap}
 .showrow.me{box-shadow:0 0 0 2px var(--coral)}
 .px .showrow{border-radius:0}
 .showrow .tank{width:74px;flex:none}.showrow .grow{flex:1;display:grid}.showrow small{color:var(--soft)}

@@ -20,4 +20,7 @@
 .wide.roomy #app.tanked.exnight #stage{left:214px;right:214px}.wide.roomy #app.tanked.exnight #scene{filter:brightness(.42) saturate(.7)}.wide .sheet:has(.exvote){width:720px;max-width:92vw}
 .wide .exhero.tank .exname{top:12px;bottom:auto}
 .wide .exhero.tank>.expic{width:100%!important;height:auto!important}
+.explea{gap:10px;flex-wrap:nowrap}.explea img{width:44px;height:56px;object-fit:cover;object-position:top;flex:none;border-radius:10px}.px .explea img{border-radius:0;image-rendering:pixelated}.explea .grow{display:grid;gap:2px}.explea small{color:var(--soft)}.explea b{word-break:keep-all}.explus{display:inline-flex;align-items:center;flex:none;font-weight:700}
+.expast{gap:12px;flex-wrap:nowrap;width:100%;text-align:left}.expast .grow{display:grid;gap:2px}.expast .expic{flex:none;border-radius:8px}.exwas{display:flex;flex-wrap:wrap;gap:2px 8px}.exwas small{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}.exwas .deco-stars i{width:12px;height:12px}
+.exribs .exwon{position:relative;display:block}.exwon .pict{position:absolute;right:-7px;bottom:-3px;width:20px;height:20px}.exnext>.pict{width:40px;height:40px;flex:none}
 .exwith .who{display:none}

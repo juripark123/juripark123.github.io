@@ -93,9 +93,14 @@ const Contest = (() => {
   const lookOf = id => Core.byId(id) || [...Object.values((S().aqua || {}).fish || {}), ...Object.values(S().homes || {}).map(h => h && h.f), ...S().hall].find(f => f && f.id === id);
   function won(L, id, day, div, f = lookOf(id)) { if (!f) return; const o = L[id] = L[id] || { w: [] }; o.g = Core.slim(f); if (!o.w.some(x => x[0] === day && x[1] === div)) o.w.push([day, div]); }
   function champs() { const D = data(); if (!D.champ) { const L = {}; for (const c of D.crown || []) won(L, c.id, (c.year - 1) * YEAR + 52, 'grand'); for (const x of [...D.log].reverse()) if (!x.rank) won(L, x.id, x.day, x.div); D.champ = L; } return D.champ; }
+  // 금 리본 집안: 금 리본을 받은 부모, 그 부모로 거슬러 올라간 줄(먼 조상부터). 이 아이는 넣지 않는다
+  function house(f, n = 0) { const C = champs(); return n > 30 || !f ? [] : (f.parents || []).filter(id => C[id]).map(id => [...house(C[id].g, n + 1), id]).sort((a, b) => b.length - a.length)[0] || []; }
+  const lines = () => Object.entries(champs()).map(([id, c]) => [...house(c.g), id]).sort((a, b) => b.length - a.length || champs()[b.at(-1)].w.at(-1)[0] - champs()[a.at(-1)].w.at(-1)[0]);   // 가장 긴 집안부터
+  const HOUSE = 100, date = day => `${yearOf(day) + 1}년째 ${Core.SEASONS[Math.floor((day - 1) / 14) % 4]} ${inSeason(day)}일`;
   function finish(d, f, marks, others0, practice) {
     const list = table(f, marks, others0), rank = list.findIndex(x => x.me), out = { list, rank, coin: 0, first: false, star: rank === 0 && list[0].sum <= 3, lead: false };
     if (typeof Stress !== 'undefined') Stress.show(f, practice); if (practice) return out; const s = S(), D = data(), pay = prize(d); out.first = D.best[d.id] == null || rank < D.best[d.id];
+    if (!rank && !champs()[f.id]) { const up = house(f), far = Math.max(1, (lines()[0] || []).length); if (up.length) { out.house = [...up, f.id]; if (out.house.length > far) { out.bonus = HOUSE * Math.min(5, out.house.length); s.coin += out.bonus; } } }   // 대를 이은 첫 금 리본. 우리 집에서 가장 긴 집안이 되면 상을 더 받는다
     if (!rank) { won(champs(), f.id, s.day, d.id, f); if (typeof Strain !== 'undefined') out.own = Strain.win(f); }   // 내 품종이 처음 금 리본을 받으면 그 이름
     D.n++; if (out.first) D.best[d.id] = rank; if (!rank) D.gold[d.id] = (D.gold[d.id] || 0) + 1; D.log.unshift({ day: s.day, div: d.id, id: f.id, name: f.name || Core.breedName(f), rank, star: out.star ? 1 : 0 }); D.log.length = Math.min(30, D.log.length);
     const P = others(s.day, others0.map(x => x.who)); list.forEach((x, i) => { P[x.me ? 'me' : x.who] = POINT[i]; }); D.pts = Object.fromEntries(Object.entries(D.pts || {}).filter(([k]) => yearOf(+k) === yearOf(s.day))); D.pts[s.day] = P;
@@ -103,6 +108,6 @@ const Contest = (() => {
     out.coin = pay[rank]; s.coin += out.coin; s.vital += 2; s.today.show = 1; Core.save(); return out;
   }
   const ribbons = f => data().log.filter(x => x.id === f.id), crowned = f => (data().crown || []).filter(x => x.id === f.id);
-  return { TRICK, PAIR, GRAND, KIND, WHO, BENCH, bench, nth, kinds, last, yearOf, proud, ready, pep, light, pts, total, betta, league, prize, crowned, champs, DIVS, COIN, RIBBON, LEVEL, MIRROR, ODDS, div, data, isDay, next, today, can, close, novice, needs, hearts, trust, sick, level, swim, flare, care, sum, mirror, hold, LOOK, rivals, table, finish, ribbons };
+  return { TRICK, PAIR, GRAND, KIND, WHO, BENCH, bench, nth, kinds, last, yearOf, proud, ready, pep, light, pts, total, betta, league, prize, crowned, champs, house, lines, date, DIVS, COIN, RIBBON, LEVEL, MIRROR, ODDS, div, data, isDay, next, today, can, close, novice, needs, hearts, trust, sick, level, swim, flare, care, sum, mirror, hold, LOOK, rivals, table, finish, ribbons };
 })();
 if (typeof module !== 'undefined') module.exports = Contest;
