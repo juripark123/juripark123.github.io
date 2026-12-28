@@ -6,7 +6,9 @@ function el(tag, attrs = {}, ...kids) {
   e.append(...kids.flat(3).filter(x => x != null && x !== false).map(x => typeof x === 'string' && tag !== 'textarea' ? won(x) : x)); if (/\b(tank|gulp|fishcard)\b/.test(e.className)) tagged(e); return e;
 }
 // 베타 그림(View.picture)이 바로 들어 있으면 이름과 암수를 붙인다
-function tagged(e) { const c = [...e.children].find(c => c.who); if (c && c.who.sex && !e.querySelector(':scope > .who')) e.append(nameTag(c.who)); return e; }
+function tagged(e) { const c = [...e.children].find(c => c.who); if (c && c.who.sex && !e.querySelector(':scope > .who')) { e.append(nameTag(c.who)); const w = c.span >= 110 && c.span <= 200 && wildWord(c.who); if (w) e.append(el('span', { class: 'wildmark' + (w === '야생' ? '' : ' mix') }, w)); } return e; }
+// 고르는 칸에 붙는 야생 딱지. 진짜 야생 종은 "야생", 쇼베타와 섞여 야생의 피가 4분의 1 넘게 남은 아이는 "야생 섞임". 작은 그림과 크게 보는 창에는 붙이지 않는다(큰 창은 종 이름이 글로 나온다)
+const wildWord = f => f.family || f.myth ? '' : Genes.species(f) || Core.isWild(f) ? '야생' : f.kin && Object.values(f.kin).reduce((a, b) => a + b, 0) >= 4 ? '야생 섞임' : '';
 // 글 속의 "40코인"을 코인 그림과 숫자로 바꾼다. 화면 읽기에는 "40코인"으로 남는다. "코인을"처럼 이어지는 말은 그대로 둔다
 const COIN = /(?: · )?(\+?\d[\d,]*)코인(?![가-힣])/g;
 function won(t) {

@@ -577,7 +577,7 @@ const Core = (() => {
   const GIFTS = { granny: 'nest', bro: 'lantern', sis: 'shellbed', doctor: 'glass', boat: 'bridge', peddler: 'arch', guest1: 'pot', guest2: 'maple', guest3: 'moss', guest4: 'lily' };
   function thank(who) {
     const n = S.friend[who] || 0, d = GIFTS[who]; if (n === 2 && d) { S.decor[d] = (S.decor[d] || 0) + 1; save(); return { decor: d }; }
-    const L = (typeof BREEDS === 'undefined' ? [] : BREEDS).filter(b => !S.cards[b.id]), own = L.filter(b => makeable({ need: { fish: b.need } })); const P = own.length ? own : L, want = b => Object.keys(b.need).length, few = Math.min(...P.map(want)); return P.length ? { card: pick(P.filter(b => want(b) <= Math.max(2, few))) } : {};   // 맞출 것이 적은 카드부터. 여섯 가지를 한꺼번에 맞추라는 귀띔은 처음 보는 사람이 읽지 못한다
+    const L = (typeof BREEDS === 'undefined' ? [] : BREEDS).filter(b => !S.cards[b.id]), own = L.filter(b => makeable({ need: { fish: b.need } })); const P = own.length ? own : L, want = b => Object.values(b.need).filter(v => !Array.isArray(v)).length, few = Math.min(...P.map(want)); return P.length ? { card: pick(P.filter(b => want(b) <= Math.max(2, few))) } : {};   // 맞출 것이 적은 카드부터. 여섯 가지를 한꺼번에 맞추라는 귀띔은 처음 보는 사람이 읽지 못한다
   }
   // 할머니가 보내 준 세 번째 꼬리. 봄 등불을 운에만 맡기지 않게 한다
   // S.giftDay: 맡기러 오는 날. 새 게임은 닷새째(셋째 날의 초대장과 이레째의 쇼 사이)이고, 이 값이 없는 예전 기록은 언제든 받는다. 이때는 어항도 늘 함께 준다

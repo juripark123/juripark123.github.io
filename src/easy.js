@@ -86,11 +86,14 @@ const Easy = (() => {
   function nearest(need) { const K = Object.entries(need), n = f => K.filter(([k, v]) => Core.matches(f, { [k]: v })).length, f = S().fish.filter(f => !f.family).sort((a, b) => n(b) - n(a))[0]; return { f, n: f ? n(f) : 0, all: K.length }; }
   // 아직 없는 품종 카드: 이런 새끼를 낳으면(특징) 이 카드를 얻는다(그림자)
   function wish(b) {
-    const { f } = nearest(b.need), N = Object.entries(b.need); return el('div', { class: 'note wish', role: 'group', 'aria-label': `귀띔. 아직 없는 카드 ${b.name}. ${Book.needText(b.need)} 새끼를 낳으면 얻어요` }, el('b', {}, `귀띔 : 이런 새끼를 낳으면 '${b.name}' 카드를 얻어요`),
-      el('div', { class: 'way', style: `grid-template-columns:repeat(${N.length},minmax(0,1fr)) 24px minmax(0,1.35fr)` }, N.map(([k, v]) => { const have = f && Core.matches(f, { [k]: v }); return chip(k, have ? Genes.traits(f)[k] : [].concat(v)[0]); }), icon('right'), el('div', { class: 'tile' }, el('span', { class: 'face' }, BookArt.card(b, null, 112, 84), GeneMap.isNew()), el('small', {}, b.name))));
+    const { f } = nearest(b.need), N = Object.entries(b.need).filter(x => !loose(x)), like = Genes.traits(BookArt.sampleOf(b)); return el('div', { class: 'note wish', role: 'group', 'aria-label': `귀띔. 아직 없는 카드 ${b.name}. ${Book.needText(b.need)} 새끼를 낳으면 얻어요` }, el('b', {}, `귀띔 : 이런 새끼를 낳으면 '${b.name}' 카드를 얻어요`),
+      el('div', { class: 'way', style: `grid-template-columns:repeat(${N.length},minmax(0,1fr)) 24px minmax(0,1.35fr)` }, N.map(([k, v]) => { const have = f && Core.matches(f, { [k]: v }); return chip(k, have ? Genes.traits(f)[k] : like[k]); }), icon('right'), el('div', { class: 'tile' }, el('span', { class: 'face' }, BookArt.card(b, null, 112, 84), GeneMap.isNew()), el('small', {}, b.name))), Object.entries(b.need).filter(loose).map(x => oneOf(x, f)));
   }
+  // 여럿 가운데 하나면 되는 무늬와 지느러미 색은 그림 한 칸으로 보이면 오해하니 한 줄 글로 적는다
+  const LOOSE = ['pat', 'finp', 'finc'], loose = ([k, v]) => LOOSE.includes(k) && Array.isArray(v);
+  const oneOf = ([k, v], f) => el('p', { class: 'center muted' }, `${{ pat: '몸 무늬', finp: '지느러미 무늬', finc: '지느러미 색' }[k]} : ${k === 'finp' && v.length > 4 ? '얼룩이나 띠가 없게' : v.map(x => Genes.nameOf(k, x)).join(', ')}${f && Core.matches(f, { [k]: v }) ? ' ✓' : ''}`);
   function breed(b) {
-    const { f } = nearest(b.need); return el('div', { class: 'note goalbox' }, el('div', { class: 'tank' }, BookArt.card(b, BookArt.sampleOf(b), 200, 120)), el('b', {}, b.name), el('div', { class: 'traits' }, Object.entries(b.need).map(([k, v]) => { const have = f && Core.matches(f, { [k]: v }), x = have ? Genes.traits(f)[k] : [].concat(v)[0]; const c = chip(k, x, have ? '✓' : null); return k === 'tail' ? Alike.link(c, x, 1) : c; })), vh(Book.needText(b.need)));
+    const { f } = nearest(b.need), like = Genes.traits(BookArt.sampleOf(b)); return el('div', { class: 'note goalbox' }, el('div', { class: 'tank' }, BookArt.card(b, BookArt.sampleOf(b), 200, 120)), el('b', {}, b.name), el('div', { class: 'traits' }, Object.entries(b.need).filter(x => !loose(x)).map(([k, v]) => { const have = f && Core.matches(f, { [k]: v }), x = have ? Genes.traits(f)[k] : like[k]; if (have && k === 'met' && v === 'n' && 'bl' in b.need) return null; const c = TraitPic.chip(k, v, b.need, have ? '✓' : null) || chip(k, x, have ? '✓' : null); return k === 'tail' ? Alike.link(c, x, 1) : c; })), ...Object.entries(b.need).filter(loose).map(x => oneOf(x, f)), vh(Book.needText(b.need)));
   }
 
   // ---------- 등불 목표 ----------

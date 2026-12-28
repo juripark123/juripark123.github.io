@@ -99,7 +99,7 @@ const View = (() => {
   }
   function picture(f, w, h, o) {                                  // 화면에 넣을 수 있는 새 캔버스
     const s = snap(f, w, h, o), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0);
-    c.className = 'pic'; c.style.width = '100%'; c.style.aspectRatio = w + '/' + h; c.setAttribute('role', 'img'); c.setAttribute('aria-label', (f.name || Core.breedName(f)) + (f.sex === 'm' ? ' 수컷' : f.sex ? ' 암컷' : '')); if (!/^(ill|kid:|card:|odd:|find:)/.test(f.id)) c.who = f; return c;
+    c.className = 'pic'; c.style.width = '100%'; c.style.aspectRatio = w + '/' + h; c.setAttribute('role', 'img'); c.setAttribute('aria-label', (f.name || Core.breedName(f)) + (f.sex === 'm' ? ' 수컷' : f.sex ? ' 암컷' : '')); if (!/^(ill|kid:|card:|odd:|find:)/.test(f.id)) c.who = f; c.span = w; return c;
   }
   // 물속 배경. Flow 그림이 있으면 쓰고, 없으면 가진 그림을 이어 붙인다
   const strip = (im, m) => (g, W, H) => { const iw = im.naturalWidth - 2 * m, ih = im.naturalHeight - 2 * m, tw = H * iw / ih, n = Math.max(1, Math.round(W / tw)), w = W / n; g.imageSmoothingEnabled = style !== 'px'; for (let i = 0; i < n; i++) { g.save(); g.translate(i * w, 0); if (i % 2) { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(im, m, m, iw, ih, 0, 0, w + .6, H); g.restore(); } };

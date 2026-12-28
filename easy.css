@@ -463,3 +463,6 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .danceend,.danceset{margin:0}.danceend,.danceset{justify-content:center}.danceend .icon{width:28px;height:28px}.danceset b{font-size:17px}.danceset .muted{margin-left:6px}
 .duetkid{display:flex;align-items:center;justify-content:center;gap:3px;font-size:13px;color:#a83a52}.duetkid .icon{width:13px;height:13px;fill:currentColor}
 .tiles.c2>.dancepick .face{height:auto;aspect-ratio:160/96}
+/* 야생 딱지(ui.js wildWord). 모험 지도의 .wildtag와 같은 초록 */
+.wildmark{position:absolute;right:5px;bottom:5px;z-index:1;padding:0 7px;border-radius:9px;background:#2f6b4a;color:#fffaf0;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;pointer-events:none}.wildmark.mix{background:#dcebd9;color:#28553c}.px .wildmark{border-radius:0}.many .wildmark{right:3px;bottom:3px;padding:0 5px;font-size:11px;line-height:16px}
+.slot .wildmark{top:6px;bottom:auto;right:42px}.many .lampy~.wildmark.mix,.showcard .wildmark{top:3px;bottom:auto}.parent .wildmark,.brood .wildmark{display:none}

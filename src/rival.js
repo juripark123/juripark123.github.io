@@ -9,7 +9,7 @@ const Rival = (() => {
     const [x, y, w, h] = POSE[pose], d = Math.min(3, window.devicePixelRatio || 1), k = tall / 480, c = el('canvas', { class: 'sol' + (pose === 'walk' ? ' go' : ''), role: 'img', 'aria-label': '솔이' }), im = pic(); c.width = Math.round(w * k * d); c.height = Math.round(h * k * d); c.style.width = w * k + 'px'; c.style.height = h * k + 'px';
     const put = () => { const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, x, y, w, h, 0, 0, c.width, c.height); }; im.complete && im.naturalWidth ? put() : im.addEventListener('load', put, { once: true }); return c;
   }
-  const D = () => S().rival = S().rival || { win: 0, lose: 0, next: 0, card: '' }, d = () => S().rival || {}, card = () => BREEDS.find(b => b.id === d().card), gone = () => S().day - d().start, on = () => !!d().card;
+  const D = () => S().rival = S().rival || { win: 0, lose: 0, next: 0, card: '' }, d = () => S().rival || {}, card = () => [...BREEDS, ...PAST].find(b => b.id === d().card), gone = () => S().day - d().start, on = () => !!d().card;
   const STEP = ['무엇부터 할지 공책에 적는 중이래요', '알맞은 부모를 찾았대요', '첫 새끼들이 태어났대요', '거의 다 됐다고 큰소리쳐요'];
   const say = (t, act) => el('div', { class: 'row', style: 'flex-wrap:nowrap' }, el('div', { class: 'solbox' }, sol(act, innerHeight < 740 ? 120 : 152)), el('p', { class: 'grow' }, t));
   // 카드의 조건에 맞는 베타 한 마리. 형질마다 그 자리만 다시 뽑는다
@@ -22,7 +22,7 @@ const Rival = (() => {
   function morning() {
     const s = S(); if (s.act < 3 || typeof BREEDS === 'undefined') return null; if (d().card) return !d().end && (s.cards[d().card] || gone() >= DAYS) ? 'rival' : null;
     if (s.day < 18 || s.day < (d().next || 0) || d().next != null && R() > .5) return null; const L = BREEDS.filter(b => !s.cards[b.id] && Core.makeable({ need: { fish: b.need } })); if (!L.length) return null; // 숨은 유전자로만 만들 수 있는 것(숏바디 등)은 14일로 모자랄 수 있다. 필요한 모습을 우리 집 아이들이 저마다 보여 주는 품종부터 겨룬다
-    const own = s.fish.filter(f => !f.family && !f.myth), near = L.filter(b => Object.entries(b.need).every(([k, v]) => own.some(f => Core.matches(f, { [k]: v })))); pic(); const r = D(); r.card = pick(near.length ? near : L).id; r.start = 0; r.end = 'ask'; return 'rival';
+    const own = s.fish.filter(f => !f.family && !f.myth), near = L.filter(b => Object.entries(b.need).every(([k, v]) => own.some(f => Core.matches(f, { [k]: v })))); pic(); const r = D(); const gap = b => { const n = Easy.nearest(b.need); return n.all - n.n; }, hard = r.win >= 2 ? 1 : 0, soon = near.filter(b => gap(b) <= 1 + hard && b.star <= 2 + hard); r.card = pick(soon.length ? soon : L.map(b => [gap(b), b]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1])).id; r.start = 0; r.end = 'ask'; return 'rival';
   }
   const close = n => { const r = D(); r.card = ''; r.end = ''; r.f = null; r.next = S().day + n; Core.save(); };
   // 이긴 순간은 새끼를 들인 날에도 바로 알린다
@@ -39,12 +39,12 @@ const Rival = (() => {
   function pair(b) {
     const need = Object.entries(b.need), L = S().fish.filter(f => !f.family && !f.myth && Core.ready(f) && !Health.sick(f)), key = [b.id, S().day, ...L.map(f => f.id + Object.keys(f.poss || {}).length)].join(); if (memo[0] === key) return memo[1]; let best = null;
     const has = (f, k, v) => Core.matches(f, { [k]: v });
-    for (const m of L) if (m.sex === 'm') for (const f of L) if (f.sex === 'f' && !Genes.apart(m, f)) { const P = Core.predict(m, f); let v = 1; for (const [k, a] of need) { const o = P.find(o => o.k === k); v *= o && o.sure ? o.odds.filter(z => String(z.id) === String(a)).reduce((s, z) => s + z.p, 0) : [.05, .45, .8][has(m, k, a) + has(f, k, a)]; } if (v > 0 && (!best || v > best.v)) best = { m, f, v }; }
+    for (const m of L) if (m.sex === 'm') for (const f of L) if (f.sex === 'f' && !Genes.apart(m, f)) { const P = Core.predict(m, f); let v = 1; for (const [k, a] of need) { const o = P.find(o => o.k === k); v *= o && o.sure ? o.odds.filter(z => [].concat(a).some(y => String(y) === (z.id === 'nm' ? 'n' : String(z.id)))).reduce((s, z) => s + z.p, 0) : [.05, .45, .8][has(m, k, a) + has(f, k, a)]; } if (v > 0 && (!best || v > best.v)) best = { m, f, v }; }
     memo = [key, best]; return best;
   }
   // 교배 창의 한 줄: 솔이와 겨루는 품종이 이 짝에게서 나올 수 있는가. 아직 모르는 유전자는 모른다고만 말한다
   function line(m, f, set) {
-    const b = card(); if (!b || d().end) return null; const P = Core.predict(m, f), L = Object.entries(b.need).map(([k, v]) => { const o = P.find(o => o.k === k); return !o || !o.sure ? 1 : o.odds.some(z => String(z.id) === String(v) && z.p > 0) ? 2 : 0; }), say = L.includes(0) ? '이 짝에서는 안 나와요' : L.includes(1) ? '나올지도 몰라요' : '나올 수 있어요', t = pair(b), go = t && (t.m !== m || t.f !== f);
+    const b = card(); if (!b || d().end) return null; const P = Core.predict(m, f), L = Object.entries(b.need).map(([k, v]) => { const o = P.find(o => o.k === k); return !o || !o.sure ? 1 : o.odds.some(z => [].concat(v).some(y => String(y) === (z.id === 'nm' ? 'n' : String(z.id))) && z.p > 0) ? 2 : 0; }), say = L.includes(0) ? '이 짝에서는 안 나와요' : L.includes(1) ? '나올지도 몰라요' : '나올 수 있어요', t = pair(b), go = t && (t.m !== m || t.f !== f);
     return el(go ? 'button' : 'div', { type: go ? 'button' : null, class: 'bchip memo', 'aria-label': `솔이와 겨루기. ${b.name}, ${say}${go ? '. 눌러서 어울리는 짝으로 바꾸기' : ''}`, onclick: go ? () => { Sound.pop(); set(t.m, t.f); } : null }, pict('vigor'), el('i', { class: 'bthumbs' }, el('i', { class: 'tank' }, View.picture(BookArt.sampleOf(b), 56, 42))), el('span', {}, el('b', {}, b.name), ' ', say), go ? icon('swap') : null);
   }
   function open() {

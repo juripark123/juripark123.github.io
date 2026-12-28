@@ -1,5 +1,5 @@
 // 유리 공방. 고른 베타의 몸과 지느러미 빛깔로 유리를 불어 어항 장식 열두 가지를 만든다 (예전 베타 찻집 자리. S.town.tea에 세운 날이 그대로 남는다)
-// 저장: S.town.glass = { 모양 번호: { c: [몸, 지느러미, 곁 빛깔], st: 별, day, n: 베타 이름 } }, S.today.glass = 오늘 분 수
+// 저장: S.town.glass = { 모양 번호: { c: [몸, 지느러미, 곁 빛깔], st: 별, day, n: 베타 이름 } }, S.today.glass = 오늘 분 수. S.town.chime은 유리 풍경의 기록(chime.js)
 //       S.town.regs = { 모양 번호: { day, f } }는 단골. 찻집에서 만난 단골도 같은 번호라 그대로 이어진다
 // 장식 id는 gl0~gl11. 모양마다 하나이고, 새로 만들어 바꾸면 어항에 놓은 것도 새 빛깔이 된다
 const Glass = (() => {
@@ -53,7 +53,7 @@ const Glass = (() => {
       const w = peek()[i], ok = open1(i); return el('button', { type: 'button', class: 'tile gltile' + (w ? '' : ok ? ' next' : ' yet'), 'aria-label': w ? `${LIST[i][0]}. 별 ${w.st}개` : ok ? `${LIST[i][0]}. 아직 안 만들었어요` : '아직 안 열린 모양', onclick: () => { Sound.tap(); if (w) return look(i, p); if (!ok) return toast('하나 만들 때마다 새 모양이 하나 열려요', 3000); start(i, p); } },
         el('span', { class: 'face' }, pic(i, 84, w && w.c)), el('span', { class: 'nm' }, ok ? LIST[i][0] : '?'), w ? Easy.pips(w.st, 3, 'star') : ok && n ? el('span', { class: 'glgo' }, '만들기') : null);
     };
-    p.fill(smith(n ? made() ? '오늘은 누구 빛깔로 불어 볼까?' : '자네 베타의 빛깔로 유리를 불어 보게. 모양을 하나 골라 보게나.' : '오늘 유리는 다 썼네. 내일 또 불을 피워 두지.'), el('div', { class: 'row gltop' }, el('b', { class: 'grow' }, `모은 장식 ${made()} / ${COUNT}`), el('span', { class: 'row', role: 'img', 'aria-label': `오늘 남은 유리 ${n}개` }, '남은 유리', Array.from({ length: TRIES }, (_, i) => el('i', { class: 'glgob' + (i < n ? '' : ' no') }))) ), made() < COUNT ? el('div', { class: 'row glgoal' }, el('span', { class: 'row' }, '새 모양', pict('coin'), el('b', {}, '+80')), regs() && Object.keys(regs()).length < COUNT ? el('span', { class: 'row' }, '다 모으면', Easy.decor('pavilion', 34), el('b', {}, Core.decorOf('pavilion').name)) : null) : null, el('div', { class: 'tiles c3' }, ORDER.map(tile))); return p;
+    p.fill(smith(n ? made() ? '오늘은 누구 빛깔로 불어 볼까?' : '자네 베타의 빛깔로 유리를 불어 보게. 모양을 하나 골라 보게나.' : '오늘 유리는 다 썼네. 내일 또 불을 피워 두지.'), Chime.bar(p), el('div', { class: 'row gltop' }, el('b', { class: 'grow' }, `모은 장식 ${made()} / ${COUNT}`), el('span', { class: 'row', role: 'img', 'aria-label': `오늘 남은 유리 ${n}개` }, '남은 유리', Array.from({ length: TRIES }, (_, i) => el('i', { class: 'glgob' + (i < n ? '' : ' no') }))) ), made() < COUNT ? el('div', { class: 'row glgoal' }, el('span', { class: 'row' }, '새 모양', pict('coin'), el('b', {}, '+80')), regs() && Object.keys(regs()).length < COUNT ? el('span', { class: 'row' }, '다 모으면', Easy.decor('pavilion', 34), el('b', {}, Core.decorOf('pavilion').name)) : null) : null, el('div', { class: 'tiles c3' }, ORDER.map(tile))); return p;
   }
   function start(i, from) {
     if (!left()) return toast('오늘 유리는 다 썼어요. 내일 또 만들어요', 3000);
@@ -115,5 +115,5 @@ const Glass = (() => {
   }
   // 마을 이름표의 점: 아직 안 만든 모양이 있고 오늘 하나도 안 만들었을 때만
   const waiting = () => !S().today.glass && made() < COUNT;
-  return { LIST, ORDER, open, blow, look, place, colors, tint, peek, made, left, open1, waiting, pay, need, result, now: null };
+  return { LIST, ORDER, open, put, blow, look, place, colors, tint, peek, made, left, open1, waiting, pay, need, result, now: null };
 })();

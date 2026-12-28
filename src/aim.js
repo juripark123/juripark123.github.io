@@ -5,7 +5,7 @@ const Aim = (() => {
   const S = () => Core.S, COIN = 60;
   const LIST = [
     { k: 'ask', pic: 'note', n: 3, name: n => `이웃 부탁 ${n}가지 들어주기`, at: () => S().questDone, go: () => World.asks() },
-    { k: 'card', pic: 'card', n: 1, name: n => `새 카드 ${n}장 찾기`, at: () => Object.keys(S().cards).length, ok: () => BREEDS.length - Object.keys(S().cards).length > 5, go: () => Home.breedOpen() },
+    { k: 'card', pic: 'card', n: 1, name: n => `새 카드 ${n}장 찾기`, at: () => Object.keys(S().cards).length, ok: () => BREEDS.filter(b => !S().cards[b.id]).length > 5, go: () => Home.breedOpen() },
     { k: 'show', pic: 'show', n: 1, name: () => '베타 쇼에 나가기', at: () => (S().show || {}).n || 0, ok: () => Contest.next(S().day) < 4, go: () => Show.open() },
     { k: 'stamp', pic: 'dna', n: 6, name: n => `새 형질 ${n}개 찾기`, at: () => Core.stampCount(), ok: () => Core.ALL_STAMPS.length - Core.stampCount() > 20, go: () => Home.breedOpen() },
     { k: 'trip', pic: 'boat', n: 3, name: n => `모험 ${n}번 다녀오기`, at: () => Land.trips(), go: () => S().slot < 3 ? Trip.start() : toast('밤에는 쉬어요. 내일 떠나요') },

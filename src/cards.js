@@ -23,7 +23,7 @@ const Cards = (() => {
     e.addEventListener('pointerdown', move); e.addEventListener('pointermove', move); for (const k of ['pointerup', 'pointerleave', 'pointercancel']) e.addEventListener(k, rest); return e;
   }
   const hold = x => tilt(el('div', { class: 'cstage' }, face(x, true)));
-  const cell = (x, fn, more = {}) => el('button', { type: 'button', class: 'ccell', 'aria-label': more.full || x.name, onclick: () => { Sound.tap(); fn(); } }, face(x), more.badge != null ? el('b', { class: 'badge' }, more.badge) : null, more.dot ? el('i', { class: 'dot' }) : null, more.say ? el('small', {}, more.say) : null);
+  const cell = (x, fn, more = {}) => el('button', { type: 'button', class: 'ccell', 'aria-label': more.full || x.name, onclick: () => { Sound.tap(); fn(); } }, face(x), more.badge != null ? el('b', { class: 'badge' }, more.badge) : null, more.dot ? el('i', { class: 'dot' }) : null, more.say ? el('small', {}, more.say) : null, more.under);
   const rewatch = () => BookArt.watch(sheets.at(-1) ? sheets.at(-1).box : document.body);
   function view(title, x, ...under) { const q = sheet(title, [hold(x), ...under], { onclose: rewatch }); BookArt.watch(q.box); return q; }
 
@@ -33,7 +33,7 @@ const Cards = (() => {
   }
   function bettaOpen(c) {
     const g = S().cards[c.id], near = Easy.breed(c); near.querySelector(':scope > .tank').remove(); near.querySelector(':scope > b').remove(); if (g) near.querySelectorAll('.badge').forEach(b => b.remove());   // 그림과 이름은 카드에 있다
-    view('베타 카드', betta(c, true), el('p', { class: 'center muted' }, RARE[stars(c)] + (g ? ` · ${g.day}일째에 만났어요` : '')), near);
+    view('베타 카드', betta(c, true), el('p', { class: 'center muted' }, RARE[stars(c)] + (g ? ` · ${g.day}일째에 만났어요` : '')), c.real ? el('p', { class: 'center muted' }, `실제 이름 : ${c.real}`) : null, near);
   }
 
   // ---------- 할머니의 카드: 한 장이 세 조각이다 ----------
@@ -65,7 +65,7 @@ const Cards = (() => {
   // ---------- 카드책 ----------
   const BOOKS = {
     granny: { name: '할머니의 카드', on: () => Diary.open3(), n: () => [Object.keys((S().diary || {}).made || {}).length, Diary.LEGEND.length], dot: () => Diary.fresh() },
-    betta: { name: '베타 카드', on: () => 1, n: () => [Object.keys(S().cards).length, BREEDS.length] },
+    betta: { name: '베타 카드', on: () => 1, n: () => [BREEDS.filter(c => S().cards[c.id]).length, BREEDS.length] },
     myth: { name: '환상의 카드', on: () => Myth.IDS.some(met), n: () => [Myth.IDS.filter(met).length, Myth.IDS.length], dot: () => (S().myth || {}).call },
     mine: { name: '내 카드', on: () => S().broods > 0 || Kit.mine().length || strain().now || (strain().done || []).length || novels().length || Object.keys(S().breedNames || {}).length, n: () => [Kit.mine().length + (strain().done || []).length + novels().length + Object.keys(S().breedNames || {}).length], dot: () => Kit.news() } };
   const list = () => Object.keys(BOOKS).filter(k => BOOKS[k].on());
@@ -79,7 +79,7 @@ const Cards = (() => {
       const d = Diary.look(), have = d.pages.length; return [head, el('div', { class: 'row count', role: 'img', 'aria-label': `카드 조각 ${have} / ${Diary.ALL.length}` }, el('i', { class: 'pict p-piece' }), el('div', { class: 'grow' }, meter(have, Diary.ALL.length)), el('b', {}, `${have}/${Diary.ALL.length}`)),
         grid(Diary.LEGEND.map(l => cell(granny(l, false, d.fresh), () => grannyOpen(l), { full: `${pieces(l).length ? l.name : '아직 모르는 카드'}. 조각 ${pieces(l).length} / 3`, badge: d.made[l.id] ? '✓' : `${pieces(l).length}/3`, say: d.made[l.id] || pieces(l).length === 3 ? null : pieces(l).length ? l.name : '???' }))), have < Diary.ALL.length ? el('p', { class: 'muted center' }, '카드 조각은 모험, 유리 공방, 분수, 할머니의 뜰에 숨어 있어요.') : null];
     }
-    if (k === 'betta') return [head, count(n, all), grid(BREEDS.map(c => cell(betta(c), () => bettaOpen(c), { full: `${c.name}. 별 ${stars(c)}개. ${s.cards[c.id] ? '모은 카드' : '아직 못 만난 카드'}. ${Book.needText(c.need)}` })))];
+    if (k === 'betta') return [head, count(n, all), grid([...BREEDS, ...PAST.filter(c => s.cards[c.id] && !BREEDS.some(b => b.id === c.id))].map(c => cell(betta(c), () => bettaOpen(c), { full: `${c.name}. 별 ${stars(c)}개. ${s.cards[c.id] ? '모은 카드' : '아직 못 만난 카드'}. ${Book.needText(c.need)}`, under: TraitPic.line(c.need) })))];
     if (k === 'myth') return [head, count(n, all), MythGarden.door(again), Myth.PART.flatMap(([t, say, ok]) => [el('h3', { class: 'part' }, t), el('p', { class: 'muted' }, say), grid(Myth.IDS.filter(ok).map(id => cell(myth(id), () => Myth.show(id), { full: met(id) ? Genes.MYTH[id].name : `아직 못 만난 환상의 베타. 귀띔 : ${Myth.KIND[id].hint}`, say: met(id) ? null : Myth.KIND[id].hint, dot: (s.myth || {}).call === id })))])];
     const done = strain().done || [], N = novels(), names = Object.entries(s.breedNames || {}), part = (t, L) => L.length ? [el('h3', { class: 'part' }, t), grid(L)] : null;
     const one = (a, under, more = {}) => cell(own(...a), () => ownOpen(a, again, ...under()), { full: a[2], ...more }), made = Kit.mine();
@@ -102,8 +102,9 @@ const Cards = (() => {
     if (f.family || f.myth) return null; const n = Genes.near(f), far = Genes.tier(f) > n.tier; if (far && !n.extra.length && !n.clash.length) return null;   // 먼 야생 종은 카드가 아니라 종으로 등급이 정해진다
     const called = ([k, v]) => k === 'ear' ? Genes.earName(f) : k === 'met' ? '금속광' : Genes.nameOf(k, v) + (k === 'finp' || k === 'finc' ? ' 지느러미' : ''), more = [...n.extra.map(x => el('span', {}, called(x), el('b', {}, `+${x[2]}`))), ...n.clash.map(x => el('span', { class: 'cclash' }, `${called(x)}, ${called(x.slice(2))} 겹침`, el('b', {}, `-${x[4]}`)))];
     const list = more.length ? el('small', { class: 'cextra' }, more) : null; if (far || !n.card) return el('div', { class: 'note row cnear' }, pict('card'), el('span', { class: 'grow' }, far ? '희귀한 형질' : '아직 닮은 카드가 없어요', list));
-    const row = [pict('card'), el('span', { class: 'grow' }, el('b', {}, n.card.name), list), dots(n.card.star)], label = `${n.card.own ? '내 품종' : '닮은 카드'} ${n.card.name}, 별 ${n.card.star}개. ${n.extra.map(x => `${called(x)} 덤 ${x[2]}코인`).join(', ')}${n.clash.length ? `. 안 어울리게 겹쳐 ${n.clash.reduce((a, x) => a + x[4], 0)}코인 뺌` : ''}`;
-    return n.card.own ? el('div', { class: 'note row cnear', 'aria-label': label }, row) : el('button', { type: 'button', class: 'note row cnear', 'aria-label': label, onclick: () => { Sound.tap(); bettaOpen(n.card); } }, row);
+    const old = n.card.past && BREEDS.some(b => b.id === n.card.id);   // 조건이 넓던 때의 카드로 등급만 지키는 아이
+    const row = [pict('card'), el('span', { class: 'grow' }, el('b', {}, old ? '카드에는 없는 모습' : n.card.name), list), dots(n.card.star)], label = `${n.card.own ? '내 품종' : n.card.past ? '닮은 모습' : '닮은 카드'} ${old ? '카드에는 없는 모습' : n.card.name}, 별 ${n.card.star}개. ${n.extra.map(x => `${called(x)} 덤 ${x[2]}코인`).join(', ')}${n.clash.length ? `. 안 어울리게 겹쳐 ${n.clash.reduce((a, x) => a + x[4], 0)}코인 뺌` : ''}`;
+    return n.card.own || old || n.card.past && !S().cards[n.card.id] ? el('div', { class: 'note row cnear', 'aria-label': label }, row) : el('button', { type: 'button', class: 'note row cnear', 'aria-label': label, onclick: () => { Sound.tap(); bettaOpen(n.card); } }, row);
   }
   // 등급의 기준이 바뀐 판을 처음 열 때 한 번. 이미 키우는 아이가 채우는 새 카드도 함께 준다
   function regrade() {
