@@ -28,6 +28,8 @@ const Birthday = (() => {
     const s = S(), L = s.fish.filter(f => !f.family && !f.myth); if (s.fish.length <= 2) return toast('마지막 두 마리는 곁에 두어요');
     World.pickFish('누구를 선물할까요', L, async f => { if (!await ask('선물할까요?', `${josa(nameOfFish(f), '은', '는')} ${World.person(id).name} 곁에서 살아요. 언제든 보러 가고, 짝도 맞출 수 있어요.`, '선물하기')) return; if (!Core.present(f, id)) return toast('마지막 두 마리는 곁에 두어요'); close(); finish(id, YES[id], el('div', { class: 'tank pop' }, View.picture(f, 330, 220, { flare: .6 }))); });
   }
+  // 생일날 찾아가면 하는 첫마디. 그날은 생일 선물이 먼저라 여느 날의 선물 단추는 나오지 않는다(world.js talk)
+  const HI = { granny: '오늘이 내 생일이란다. 네가 와 주니 참 좋구나.', bro: '어떻게 알고 왔어? 나 오늘 생일이야!', sis: '나 오늘 생일이야! 장부는 오늘 하루 쉬기로 했어.', doctor: '허허, 연구하다 보니 오늘이 내 생일이더군!', boat: '생일이라고 배를 쉬진 않는다. 그래도 와 줘서 고맙다.', peddler: '길 위에서 맞는 생일도 나쁘지 않네요. 이렇게 찾아와 주셨으니까요.', guest1: '생일이라 아침부터 큰 빵을 구웠단다. 어서 오렴!', guest2: '오늘이 제 생일이에요. 하늘색이 유난히 곱죠?', guest3: '나 오늘 한 살 더 먹었어! 이제 꼬마 아니야!', guest4: '이 나이에도 생일은 좋구먼. 여기 앉게.' };
   const THANKS = { granny: '내 생일을 기억해 주었구나. 고맙다.', bro: '생일을 기억해 줬네! 고마워!', sis: '기억하고 있었어? 고마워.', doctor: '생일을 기억해 주다니, 고맙네!', boat: '기억해 줬군. 고맙다.', guest1: '생일을 기억해 줬구나! 고마워.', guest3: '내 생일 알고 있었어? 최고야!', guest4: '내 생일을 다 기억하고, 고맙구먼.' };
   function things(id, close) {
     const L = ITEMS.filter(i => S().mats[i.id] > 0); if (!L.length) return toast('선물할 재료가 없어요. 모험에서 주워 와요');
@@ -37,5 +39,5 @@ const Birthday = (() => {
   const hostOf = f => Object.keys(S().homes || {}).find(id => at(id).f === f), hostName = f => World.person(hostOf(f)).name.split(' ').pop();   // '분양소 할머니'는 '할머니'로 짧게
   const thank = f => { const id = hostOf(f); if (!id) return ''; S().friend[id] = (S().friend[id] || 0) + 1; Core.save(); return id; };      // 새끼 소식에 마음이 조금 가까워진다. 하루 쉬므로 하루에 한 번뿐이다
   const inShop = k => (k === 'plants' ? ['sis'] : SHOP[k] || []).filter(id => at(id) && !(k === 'goods' && id === 'sis' && Plants.on())), morning = () => today() ? 'birth' : null;
-  return { guests, hostOf, hostName, thank, DRESS, dressed, tank, DAY, today, at, row, inShop, morning, done };
+  return { HI, guests, hostOf, hostName, thank, DRESS, dressed, tank, DAY, today, at, row, inShop, morning, done };
 })();

@@ -5,14 +5,7 @@
 const Cards = (() => {
   const S = () => Core.S, FRAME = ['t1', 't2', 't3', 't4', 'granny', 'myth', 'back', 'gback'], thaw = g => Core.dress({ ...g }, { x: g.x || { wild: [0, 0], nov: [0, 0] }, cared: S().day, name: g.name });
   const RARE = ['', '만나기 쉬운 카드', '드문 카드', '귀한 카드', '아주 귀한 카드'];
-  // 별 수: 야생에서 그 모습이 태어날 어림 확률로 나눈다. 유전자 빈도나 카드 조건이 바뀌면 저절로 맞는다
-  const CUT = [.015, .0045, .001], memo = {};
-  const seen = k => { const A = Genes.LOCI[k].a, o = {}; for (const x of A) for (const y of A) { const v = Genes.COD[k] ? (x === A[0]) + (y === A[0]) : Genes.over(k, x[0], y[0]); o[v] = (o[v] || 0) + x[2] * y[2]; } return o; };
-  function stars(c) {
-    if (memo[c.id]) return memo[c.id]; let p = 1; for (const [k, v] of Object.entries(c.need)) { if (!Genes.LOCI[k]) continue; const o = seen(k); p *= [].concat(v).reduce((n, x) => n + (o[x] || 0), 0); }
-    const n = c.need, one = n.pat === 'solid' && n.finp === 'solid' && n.finc === 'match' && n.body === 'solid' && n.si === 0; if (one) p *= 2 ** -Genes.ONE;   // 온몸 한 색은 희귀도에서도 더 귀하게 센다
-    return memo[c.id] = 1 + CUT.filter(x => p < x).length;
-  }
+  const stars = c => c.star;                                       // 별은 카드마다 정해 둔다(data/breeds.js). 그 모습인 베타의 등급도 여기서 나온다
   const dots = n => n ? el('span', { class: 'cstars', role: 'img', 'aria-label': `별 ${n}개. ${RARE[n]}` }, Array.from({ length: n }, () => el('i', { class: 'pict p-star' }))) : null;
 
   // ---------- 카드 한 장 ----------
@@ -101,5 +94,18 @@ const Cards = (() => {
   function deal(L) {                                              // 여러 장이면 한 장씩 차례로 뒤집는다
     const c = L[0]; if (!c) return; Sound.big(); const p = sheet('새 카드', [el('div', { class: 'cstage' }, turn(betta(c, true))), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, '+100'), c.decor ? Easy.loot(Easy.decor(c.decor, 56), Core.decorOf(c.decor).name, '+1', 1) : null)], { tap: 1, foot: [btn('좋아요', () => p.close(), 'wide')], onclose: () => deal(L.slice(1)) }); BookArt.watch(p.box);
   }
-  return { dress, stars, face, turn, hold, betta, granny, myth, shelf, pages, list, deal, BOOKS };
+  // 이 아이의 등급과 값이 나온 까닭: 가장 가까운 카드와 별, 그 위에 값을 더해 주는 희귀 형질. 누르면 그 카드를 본다
+  function near(f) {
+    if (f.family || f.myth) return null; const n = Genes.near(f), far = Genes.tier(f) > n.tier; if (far && !n.extra.length && !n.clash.length) return null;   // 먼 야생 종은 카드가 아니라 종으로 등급이 정해진다
+    const called = ([k, v]) => k === 'ear' ? Genes.earName(f) : k === 'met' ? '금속광' : Genes.nameOf(k, v) + (k === 'finp' || k === 'finc' ? ' 지느러미' : ''), more = [...n.extra.map(x => el('span', {}, called(x), el('b', {}, `+${x[2]}`))), ...n.clash.map(x => el('span', { class: 'cclash' }, `${called(x)}, ${called(x.slice(2))} 겹침`, el('b', {}, `-${x[4]}`)))];
+    const list = more.length ? el('small', { class: 'cextra' }, more) : null; if (far || !n.card) return el('div', { class: 'note row cnear' }, pict('card'), el('span', { class: 'grow' }, far ? '희귀한 형질' : '아직 닮은 카드가 없어요', list));
+    const row = [pict('card'), el('span', { class: 'grow' }, el('b', {}, n.card.name), list), dots(n.card.star)], label = `${n.card.own ? '내 품종' : '닮은 카드'} ${n.card.name}, 별 ${n.card.star}개. ${n.extra.map(x => `${called(x)} 덤 ${x[2]}코인`).join(', ')}${n.clash.length ? `. 안 어울리게 겹쳐 ${n.clash.reduce((a, x) => a + x[4], 0)}코인 뺌` : ''}`;
+    return n.card.own ? el('div', { class: 'note row cnear', 'aria-label': label }, row) : el('button', { type: 'button', class: 'note row cnear', 'aria-label': label, onclick: () => { Sound.tap(); bettaOpen(n.card); } }, row);
+  }
+  // 등급의 기준이 바뀐 판을 처음 열 때 한 번. 이미 키우는 아이가 채우는 새 카드도 함께 준다
+  function regrade() {
+    const s = S(); if (!s || !s.regrade) return; if (sheets.length) return void setTimeout(regrade, 900); delete s.regrade; const L = [...s.fish, ...(s.aqua ? Aqua.all() : [])].flatMap(f => Core.record(f).cards); Core.save();
+    const step = (n, i) => el('div', { class: 'row' }, el('span', { class: 'tier t' + (i + 1) }, n), dots(i + 1)), p = sheet('베타 등급이 바뀌었어요', [el('p', { class: 'center' }, el('b', {}, '카드에 가까울수록 귀한 베타예요')), el('div', { class: 'cgrades' }, Genes.TIERS.slice(1).map(step)), el('p', { class: 'center muted' }, '희귀한 형질이 있으면 값이 오르고, 안 어울리게 겹치면 내려요. 키우던 베타도 새 등급이 됐어요.')], { foot: [btn('좋아요', () => p.close(), 'wide')], onclose: () => { deal(L); Home.ui(); } });
+  }
+  return { near, regrade, dress, stars, face, turn, hold, betta, granny, myth, shelf, pages, list, deal, BOOKS };
 })();

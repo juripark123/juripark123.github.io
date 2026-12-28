@@ -31,7 +31,7 @@ const Album = (() => {
       const P = Object.fromEntries(Core.predict(m, f).map(o => [o.k, o]));
       for (const t of Genes.LOCI.tail.a) { const a = hit(P, 'tail', t[0]); if (a) for (const k of KEYS) for (const v of Genes.LOCI[k].a) { if (PLAIN.includes(v[0])) continue; const p = a * hit(P, k, v[0]); if (p > (best[t[0] + '|' + k + '|' + v[0]] || 0)) best[t[0] + '|' + k + '|' + v[0]] = p; } }
     }
-    const all = Object.entries(best).map(([id, p]) => { const [t, k, v] = id.split('|'); return { p, need: { tail: t, [k]: v } }; }).filter(x => !folks().some(f => Core.matches(f, x.need)) && !A().done.some(d => Core.matches(d.old, x.need))), good = all.filter(x => x.p >= .06 && x.p <= .5), pool = (good.length ? good : all).sort((a, b) => Math.abs(a.p - .2) - Math.abs(b.p - .2)).slice(0, 6);
+    const all = Object.entries(best).map(([id, p]) => { const [t, k, v] = id.split('|'); return { p, need: { tail: t, [k]: v } }; }).filter(x => !folks().some(f => Core.matches(f, x.need)) && !A().done.some(d => Core.matches(d.old, x.need))), good = all.filter(x => x.p >= .06 && x.p <= .5), real = x => L.some(m => m.sex === 'm' && L.some(f => f.sex === 'f' && Core.able(m, f, x.need))), pool = []; for (const x of [...good.sort((a, b) => Math.abs(a.p - .2) - Math.abs(b.p - .2)), ...all.filter(x => !good.includes(x))]) { if (pool.length > 5 || pool.length && !good.includes(x)) break; if (real(x)) pool.push(x); }   // 숨은 유전자 때문에 집의 누구에게서도 안 나오는 모습은 고르지 않는다
     return pool.length ? pool[Math.random() * pool.length | 0].need : { tail: 'veil', finc: 'red' };
   }
   function model() {
@@ -98,8 +98,8 @@ const Album = (() => {
   }
   // 교배 창의 한 줄: 이 짝에게서 사진 속 아이가 나올까. 안 나올 짝이면 알맞은 짝으로 바꿔 준다
   function hope(m, f, set) {
-    if (!seeking() || m.family || f.family) return null; const need = needNow(), o = Aqua.odds(m, f, need), b = o.p > 0 ? null : Aqua.pairFor(need), n = Math.max(1, Math.round((1 - (1 - o.p) ** 8) * 100));
-    return o.p > 0 ? line('옛 사진과 닮은 아이가 나올 수 있어요', o.sure ? `이 짝의 한 배에서 ${n}%쯤 나와요` : '이 짝에게서 나올 수 있어요') : b ? line('옛 사진과 닮은 아이가 나올 짝 보기', '지금 짝에게서는 나오기 어려워요', b, set) : null;
+    if (!seeking() || m.family || f.family) return null; const need = needNow(), o = Aqua.odds(m, f, need), q = o.p > 0 && o.sure ? null : Aqua.pairFor(need), b = q && !(q.m === m && q.f === f) ? q : null, yes = o.p > 0 && (o.sure || q && !b), n = Math.max(1, Math.round((1 - (1 - o.p) ** 8) * 100));
+    return yes ? line('옛 사진과 닮은 아이가 나올 수 있어요', o.sure ? `이 짝의 한 배에서 ${n}%쯤 나와요` : '이 짝에게서 나올 수 있어요') : o.p > 0 && !b ? line('옛 사진과 닮은 아이가 나올지도 몰라요', '숨은 모습을 아직 몰라서 확실하지 않아요') : b ? line('옛 사진과 닮은 아이가 나올 짝 보기', o.p > 0 ? '지금 짝은 숨은 모습을 몰라서 확실하지 않아요' : '지금 짝에게서는 나오기 어려워요', b, set) : null;
   }
   // 치어장의 한 줄: 자라는 동안에는 무엇을 기다리는지, 다 자라면 닮은 아이가 있는지
   const wait = kids => !seeking() ? null : line(!kids ? '옛 사진과 닮은 아이가 있을까요?' : kids.some(like) ? '옛 사진과 닮은 아이가 있어요!' : '이번에는 옛 사진과 닮은 아이가 없어요', !kids ? '다 자라면 알려 드려요' : kids.some(like) ? '사진 표시가 있는 아이를 눌러 보세요' : '다음 배를 기다려요');

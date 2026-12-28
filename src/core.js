@@ -101,10 +101,18 @@ const Core = (() => {
     });
   }
 
+  // 이 짝에게서 정말로 나올 수 있는 모습인가. 숨은 유전자까지 본다. 짝을 권할 때만 쓰고, 화면에는 숨은 것을 말하지 않는다
+  // 보이는 모습만으로 어림해 권하면 아무리 교배해도 안 나오는 짝을 며칠씩 권할 수 있다
+  function able(a, b, need) {
+    const ga = awake(a), gb = awake(b); if (Genes.apart(a, b)) return false; let L = [{}];
+    for (const k of Object.keys(need)) { const P = []; for (const x of new Set(ga.g[k])) for (const y of new Set(gb.g[k])) P.push([x, y]); L = L.flatMap(g => P.map(p => ({ ...g, [k]: p }))); }
+    return L.some(g => matches({ ...ga, myth: 0, g: { ...ga.g, ...g } }, need));
+  }
+
   // 이 짝에게서 나올 수 있는, 아직 없는 품종 카드. p는 한 배에서 한 마리라도 나올 어림값, sure가 0이면 숨은 유전자를 몰라 셈하지 못한다
   function cardsFrom(a, b) {
     if (!a || !b || a.family || b.family) return []; const M = Object.fromEntries(predict(a, b).map(o => [o.k, o])), out = [];
-    for (const c of BREEDS) { if (S.cards[c.id]) continue; let p = 1, sure = 1; for (const [k, v] of Object.entries(c.need)) { const o = M[k], hit = o ? o.odds.filter(x => [].concat(v).some(y => String(y) === (x.id === 'nm' ? 'n' : String(x.id)))) : []; if (!hit.length) { p = 0; break; } if (o.sure) p *= hit.reduce((n, x) => n + x.p, 0); else sure = 0; } if (p > 0) out.push({ c, p: 1 - (1 - p) ** 8, sure }); }
+    for (const c of BREEDS) { if (S.cards[c.id]) continue; let p = 1, sure = c.dust ? 0 : 1; for (const [k, v] of Object.entries(c.need)) { const o = M[k], hit = o ? o.odds.filter(x => [].concat(v).some(y => String(y) === (x.id === 'nm' ? 'n' : String(x.id)))) : []; if (!hit.length) { p = 0; break; } if (o.sure) p *= hit.reduce((n, x) => n + x.p, 0); else sure = 0; } if (p > 0 && (sure || able(a, b, c.need))) out.push({ c, p: 1 - (1 - p) ** 8, sure }); }
     return out.sort((x, y) => y.p - x.p || y.sure - x.sure);
   }
 
@@ -118,7 +126,8 @@ const Core = (() => {
   // ---------- 스스로 발전하는 변이 ----------
   // 이미 있는 이름은 권하지 않는다. 아이가 서른을 넘으면 MORE에서, 그것도 다 쓰면 번호를 붙인다. MORE는 엽서가 번호로 적지 않는 이름이라 NAMES에 넣지 않는다
   const MORE = ['초롱', '송이', '다래', '오디', '수수', '박하', '마루', '가람', '은하', '보름', '단비', '들깨', '모란', '동백', '산들', '풀잎', '햇살', '메밀', '가지', '토란', '미나리', '방울', '도담', '새싹', '돌돌이', '찰랑', '몽글', '포도', '귤이', '밤이'];
-  function freshName() { const used = new Set([...S.fish, ...(typeof Aqua !== 'undefined' ? Aqua.all() : []), ...(S.opened && S.opened.kids || [])].map(f => f.name)), free = L => L.filter(n => !used.has(n)), L = free(NAMES).length ? free(NAMES) : free(MORE); if (L.length) return pick(L); const n = pick(NAMES); let i = 2; while (used.has(n + i)) i++; return n + i; }
+  function freshName() { const used = new Set([...S.fish, ...(typeof Aqua !== 'undefined' ? Aqua.all() : []), ...(S.opened && S.opened.kids || []), ...(S.guest && S.guest.f ? [S.guest.f] : [])].map(f => f.name)), gone = new Set(Object.values(S.past || {}).map(f => f && f.name)), free = L => L.filter(n => !used.has(n)), first = L => free(L).filter(n => !gone.has(n)), L = [first(NAMES), first(MORE), free(NAMES), free(MORE)].find(L => L.length) || [];   // 떠나보낸 아이의 이름은 남은 이름이 있는 동안 다시 쓰지 않는다. 편지에서 누구인지 헷갈린다
+    if (L.length) return pick(L); const n = pick(NAMES); let i = 2; while (used.has(n + i)) i++; return n + i; }
   const NOVEL_NAMES = [['물안개', '새벽', '한지', '은실', '노을', '서리', '달무리', '꽃물', '먹빛', '비단', '윤슬', '여우비'], ['결', '꼬리', '무늬', '빛', '날개', '물결']];
   const dist = (a, b) => Math.hypot(a.len - b.len, a.spread - b.spread, a.fins - b.fins) * 2 + (a.pat === b.pat ? 0 : .6) + a.v.reduce((s, x, i) => s + Math.abs(x - b.v[i]), 0) / 9;
   function makeNovel(a, b) {
@@ -230,7 +239,7 @@ const Core = (() => {
     { const k = 'wild:' + Genes.species(f); if (k.length > 5 && !S.stamps[k]) { S.stamps[k] = S.day; out.stamps.push(k); out.coin += 20; } }
     if (shown(f, 'wild') && f.parents) S.wildDay = S.day;
     if (shown(f, 'wild') && f.parents && !S.stamps['wild:moss']) { S.stamps['wild:moss'] = S.day; S.wildChild = 1; }
-    for (const c of (typeof BREEDS === 'undefined' ? [] : BREEDS)) if (!S.cards[c.id] && matches(f, c.need)) { S.cards[c.id] = { day: S.day, g: slim(f) }; out.cards.push(c); out.coin += 100; }
+    for (const c of (typeof BREEDS === 'undefined' ? [] : BREEDS)) if (!S.cards[c.id] && Genes.fits(f, c)) { S.cards[c.id] = { day: S.day, g: slim(f) }; out.cards.push(c); out.coin += 100; }
     const nv = shown(f, 'nov'); if (nv && !S.novelSeen[nv]) S.novelSeen[nv] = { day: S.day, g: slim(f) };
     if (typeof DECOR !== 'undefined') { const L = DECOR.filter(d => d.craft && !d.fresh); out.cards.forEach(c => { const d = c.decor = L[BREEDS.indexOf(c) % L.length].id; S.decor[d] = (S.decor[d] || 0) + 1; }); }   // 카드마다 장식 하나
     S.coin += out.coin; return out;
@@ -343,11 +352,11 @@ const Core = (() => {
   }
 
   // ---------- 분양과 진열 ----------
-  // 고급(60코인)부터는 같은 등급을 잇달아 보낼수록 값이 LOW 쪽으로 내려가고, 하루에 두 마리만큼 다시 오른다. S.glut = { 등급: [보낸 수, 날] }
-  const LOW = [10, 25, 35, 45, 60], glut = t => { const q = (S.glut || {})[t]; return q ? Math.max(0, q[0] - 2 * (S.day - q[1])) : 0; }, sent = f => { const t = Genes.tier(f); if (t > 1) (S.glut = S.glut || {})[t] = [glut(t) + 1, S.day]; };
-  const priceAt = (f, n) => { const t = Genes.tier(f); return Math.round((LOW[t] + (PRICE[t] - LOW[t]) * .7 ** n) * (1 + Math.floor(f.fd ? f.fd.glow : 0) / 100)); }, price = f => priceAt(f, glut(Genes.tier(f)));
-  const priceAll = L => { const n = {}; return L.reduce((a, f) => { const t = Genes.tier(f); n[t] = n[t] ?? glut(t); return a + priceAt(f, t > 1 ? n[t]++ : 0); }, 0); };   // 차례로 모두 보냈을 때 받는 값
-  const priceNote = f => (leaves(f).trim() + ' ' + worth(f)).trim(), worth = f => Genes.tier(f) > 1 && glut(Genes.tier(f)) ? '요즘 귀한 아이를 많이 보내 값이 내렸어요. 며칠 쉬면 다시 올라요.' : '', leaves = f => { const m = withMate(f); return m ? ` 함께 살던 짝 ${m.name || breedName(m)}만 남아요.` : ''; };      // 윤기만큼 많아야 20% 더
+  // 등급의 값에 희귀 형질마다의 덤(Genes.near의 coin)을 더한다. 안 어울리게 겹쳐 덤이 0보다 작으면 그만큼 빼고, 아무리 내려도 5코인은 받는다. 고급(60코인)이거나 덤이 있는 아이는 같은 등급을 잇달아 보낼수록 값이 LOW 쪽으로 내려가고, 하루에 두 마리만큼 다시 오른다. S.glut = { 등급: [보낸 수, 날] }
+  const LOW = [10, 25, 35, 45, 60], glut = t => { const q = (S.glut || {})[t]; return q ? Math.max(0, q[0] - 2 * (S.day - q[1])) : 0; }, extra = f => Genes.near(f).coin, fancy = f => Genes.tier(f) > 1 || extra(f) > 0, sent = f => { const t = Genes.tier(f); if (fancy(f)) (S.glut = S.glut || {})[t] = [glut(t) + 1, S.day]; };
+  const priceAt = (f, n) => { const t = Genes.tier(f); const x = extra(f); return Math.round(Math.max(5, LOW[t] + (PRICE[t] - LOW[t] + Math.max(0, x)) * .7 ** n + Math.min(0, x)) * (1 + Math.floor(f.fd ? f.fd.glow : 0) / 100)); }, price = f => priceAt(f, glut(Genes.tier(f)));
+  const priceAll = L => { const n = {}; return L.reduce((a, f) => { const t = Genes.tier(f); n[t] = n[t] ?? glut(t); return a + priceAt(f, fancy(f) ? n[t]++ : n[t]); }, 0); };   // 차례로 모두 보냈을 때 받는 값
+  const priceNote = f => (leaves(f).trim() + ' ' + worth(f)).trim(), worth = f => fancy(f) && glut(Genes.tier(f)) ? '요즘 귀한 아이를 많이 보내 값이 내렸어요. 며칠 쉬면 다시 올라요.' : '', leaves = f => { const m = withMate(f); return m ? ` 함께 살던 짝 ${m.name || breedName(m)}만 남아요.` : ''; };      // 윤기만큼 많아야 20% 더
   function part(f) {                                              // 떠나보내도 가계도와 사진은 남는다
     S.past[f.id] = { ...slim(f), poss: f.poss, left: S.day }; S.fish = S.fish.filter(x => x !== f); S.hall = S.hall.filter(x => x); S.stand = S.stand.map(s => s && s.id === f.id ? null : s);
     quit(f); if (S.cur >= S.fish.length) S.cur = 0;
@@ -508,7 +517,7 @@ const Core = (() => {
     if (i === 1) return GOALS[1].at() < GOALS[1].n && shown(f, 'wild') && (as === 'mate' || !!f.parents); if (as === 'mate') return false;
     if (i === 0) { const L = S.fish.filter(x => x.id !== f.id), a = bestStand(L).n; return a < 3 && bestStand([...L, f]).n > a; }
     if (S.fish.some(x => x.id === f.id)) return false;
-    return stampsOf(f).some(k => !S.stamps[k] && !k.startsWith('wild')) || (i === 3 && BREEDS.some(b => !S.cards[b.id] && matches(f, b.need)));
+    return stampsOf(f).some(k => !S.stamps[k] && !k.startsWith('wild')) || (i === 3 && BREEDS.some(b => !S.cards[b.id] && Genes.fits(f, b)));
   }
   function checkGoals() {
     const lit = [];
@@ -589,7 +598,7 @@ const Core = (() => {
   // ---------- 저장 ----------
   function fresh(mode = 'story') {
     mine = false;
-    S = { v: 1, law: 7, mode, day: 1, slot: 0, coin: 60, act: 3, fish: [], cur: 0, cap: 2, racks: 0, nursery: null, opened: null, jar: null, past: {}, stamps: {}, cards: {}, seenGenes: {}, novel: {}, novelSeen: {}, breedNames: {}, hall: [], photos: [],
+    S = { v: 1, law: 8, mode, day: 1, slot: 0, coin: 60, act: 3, fish: [], cur: 0, cap: 2, racks: 0, nursery: null, opened: null, jar: null, past: {}, stamps: {}, cards: {}, seenGenes: {}, novel: {}, novelSeen: {}, breedNames: {}, hall: [], photos: [],
       study: {}, guess: null, mats: {}, decor: { fern: 1, pebble: 1 }, tanks: {}, stand: [null, null, null], lanterns: [0, 0, 0, 0], invites: 0, vital: 0, order: null, quests: [], questLog: [], questDone: 0, friend: {}, critters: {},
       wildPop: KEYSW(), wildChild: 0, noMate: 0, broods: 0, kept: 0, sold: 0, helpDay: 0, fedClean: [0, 0], today: {}, wish: null, wishDone: [], last: now(), stock: { open: {}, fresh: {} }, tips: {}, set: { style: 'wc', sound: 1, music: 1, buzz: 1 } };
     const g = o => Object.assign(Object.fromEntries(Genes.KEYS.map(k => [k, [COMMON[k], COMMON[k]]])), o);
@@ -677,7 +686,10 @@ const Core = (() => {
       }; move(o);
       const p = o.wildPop && o.wildPop.size; if (p) { const g = clamp(p[0] / 3, .0005, .03); o.wildPop.size = [g, 1 - g]; }
     }
-    o.law = 7;                                                    // 이 저장은 새 우열과 새 비율로 옮겼다
+    if (!(o.law >= 8)) {                                          // 등급이 품종 카드의 별에서 나온다(genes.js의 near). 처음 열 때 한 번 알리고, 이미 키우는 아이로 새 카드를 채운다(Cards.regrade)
+      if (o.fish.length) o.regrade = 1; for (const x of (o.show || {}).log || []) if (!x.rank) for (const y of (o.strain || {}).done || []) if (y.m && y.m.includes(String(x.id).split('.')[0])) y.gold ||= x.day;
+    }
+    o.law = 8;                                                    // 이 저장은 새 우열과 새 비율로 옮겼다
     if (!old) return;
     for (const k of Genes.KEYS) {                                 // 야생의 비율은 새 비율에 그동안 변한 만큼을 곱해 옮긴다
       const was = o.wildPop[k], base = Genes.RATE3[k], a = Genes.LOCI[k].a.map(x => { const i = base ? base.findIndex(y => y[0] === x[0]) : -1; return x[2] * (step && was && was.length === (base || []).length && i >= 0 ? clamp(was[i] / base[i][1], .4, 3) : 1); }), s = a.reduce((x, y) => x + y, 0);
@@ -707,7 +719,7 @@ const Core = (() => {
 
   return { get turned() { return turned; }, COMMON, get S() { return S; }, set rnd(r) { R = r; }, set onSave(f) { hook = f; }, get failed() { return failed; }, get rescued() { return rescued; }, oldOne, takeOld, ripen, moveTo, files, clear, revive, get mine() { return mine; }, get file() { return file; }, get SAVE() { return SAVE(); },
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, LIFE, wishOn, openWishes, ALL_STAMPS, STEPS,
-    GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, topicOf, studyLevel, learn, brood, litter, freshName, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
+    GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, able, topicOf, studyLevel, learn, brood, litter, freshName, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     myths, mythOf, toGarden, folk, kindred, mateOf, withMate, bond, moveIn, split, leaves, CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, bigFit, keepBig, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
     price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();

@@ -31,7 +31,7 @@ const Daily = (() => {
     if (b && !Birthday.done()) once(face(b), `${World.person(b).name}의 생일`, () => World.talk(b), 1, 'gift');
     const cart = () => { const c = Town.thumb('cart'); c.style.cssText = 'width:42px;height:42px'; return c; }; if (s.day % 7 === 0) once(b === 'peddler' ? cart() : face('peddler'), '떠돌이 상인의 장식 수레', World.peddler, 0, 'plant');
     for (const x of [Market.todo(), Warm.todo()]) if (x) once(x.art ? x.art() : pict(x.pic), x.name, x.fn, 1, x.why);
-    const goods = Stock.today(); if (goods) once(goods.pic(40), goods.name, goods.go, 0, 'basket');
+    const goods = Stock.today(); if (goods) add(goods.pic(40), goods.name, goods.go, 0, 'basket');   // 가게 이름표에도 NEW가 붙으니, 바쁜 날에는 오늘만 있는 일에 자리를 내준다
     if (Contest.isDay(s.day) && !s.today.show) once(pict('show'), '오늘은 베타 쇼', () => Show.open(), 1);
     const breeder = BreederView.todo(); if (breeder) once(breeder.pic, breeder.name, breeder.fn, 1, 'show');
     const bow = Debut.todo(); if (bow) once(bow.pic, bow.name, bow.fn, 1, bow.why);
@@ -60,14 +60,15 @@ const Daily = (() => {
     const memo = Album.todo(); if (memo) L.splice(s.today.trip ? 0 : 1, 0, { pic: memo.pic === 'camera2' ? Album.bit(38) : pict(memo.pic), name: memo.name, fn: memo.fn, dot: 1, why: memo.why, once: memo.pic === 'gift' }); const aid = Helper.todo(); if (aid) add(aid.pic, aid.name, aid.fn, 1, aid.why);
     const yard = Yard.todo(); if (yard) L.splice(s.today.trip ? 0 : 1, 0, { pic: Yard.pic(40), name: yard.name, fn: yard.fn, dot: 1, why: 'star' }); const old = Marsh.todo(); if (old) L.splice(s.today.trip ? 0 : 1, 0, { ...old, dot: 1 }); const cls = School.todo(); if (cls) L.splice(s.today.trip ? 0 : 1, 0, { ...cls, dot: 1 }); const far = Across.news() || Across.todo(); if (far) L.splice(s.today.trip ? 0 : 1, 0, { pic: far.pic === 'bridge' ? Easy.decor('bridge', 40) : pict(far.pic), name: far.name, fn: far.fn, dot: 1, why: far.why });
     const nat = Native.todo(); if (nat) L.splice(s.today.trip ? 0 : 1, 0, { ...nat, dot: 1 });
-    if (s.day > 3) {                                              // 넷째 날부터는 오후에도 할 일이 줄에 남는다
-      const p = HealthView.due() && Health.patient(); if (p) { const c = View.picture(p, 40, 30); c.style.cssText = 'width:40px;height:30px'; L.splice(s.today.trip ? 0 : 1, 0, { pic: c, name: `${nameOfFish(p)} 돌보기`, fn: () => HealthView.go(p), dot: 1, why: 'health' }); }
+    if (s.day > 3) {                                              // 넷째 날부터는 오후에도 할 일이 줄에 남는다. 아픈 아이 돌보기는 바쁜 날에도 밀려나지 않는다
+      const p = HealthView.due() && Health.patient(); if (p) { const c = View.picture(p, 40, 30); c.style.cssText = 'width:40px;height:30px'; L.splice(s.today.trip ? 0 : 1, 0, { pic: c, name: `${nameOfFish(p)} 돌보기`, fn: () => HealthView.go(p), dot: 1, why: 'health', once: 1 }); }
       const fit = s.fish.find(f => !f.family && !Health.sick(f)); if (s.today.trip && s.slot < 3 && fit && !['hunt', 'stream', 'foam', 'rhythm'].some(k => s.today[k])) add(pict('play'), '베타와 놀기', () => { if (Health.sick(Home.cur())) s.cur = s.fish.indexOf(fit); World.stageFull(); Home.enter(); Home.playOpen(); }, 0, 'coin');
     }
     // 다 자란 새끼들이 기다리면 할 일이 많은 날에도 줄에서 밀려나지 않는다
     if (s.opened || Core.stage() === 3) { const i = L.findIndex(x => /새끼 만나기/.test(x.name)), x = i < 0 ? { pic: pict('fry'), name: '새끼 만나기', fn: () => Home.breedOpen(), dot: 1, why: 'gift' } : L.splice(i, 1)[0]; L.push({ ...x, once: 1 }); }
     // 오늘만 있는 일은 다른 할 일에 밀려나지 않게 모험 바로 뒤로 모은다
-    { const at = s.today.trip ? 0 : 1, now = L.filter(x => x.once), rest = L.filter(x => !x.once); if (now.length) L.splice(0, L.length, ...rest.slice(0, at), ...now, ...rest.slice(at)); }
+    { const go = L.findIndex(x => /^모험 떠나기/.test(x.name)); if (go > 1) L.splice(1, 0, L.splice(go, 1)[0]);   // 물가 손님이 맨 앞에 서는 날에도 모험이 밀려나지 않는다
+      const at = s.today.trip ? 0 : go > 0 ? 2 : 1, now = L.filter(x => x.once), rest = L.filter(x => !x.once); if (now.length) L.splice(0, L.length, ...rest.slice(0, at), ...now, ...rest.slice(at)); }
     // 낮이 남아 있으면 가게와 한 번 더 가는 모험을, 밤이면 맨 앞에 잠자기를 보여 준다
     if (s.slot < 3 && s.act >= 2 && s.today.trip && Keep.can() && Keep.shown().length) add(pict('stand'), '진열대에서 손님 맞이하기', () => { World.village(); World.stand(); }, 1);
     if (s.slot < 3 && s.today.trip) add(pict('boat'), '모험 한 번 더 가기', () => Trip.start(), 0);
@@ -102,7 +103,7 @@ const Daily = (() => {
   }
   // 좁은 줄(마을)에는 n가지만. 빈칸은 뒤에 있던 일이 메우고, 가장 먼저 할 일은 꼭 넣는다
   function few(A, n) { const L = A.slice(0, n), rest = A.slice(n).filter(Boolean); for (let i = 0; i < n; i++) if (!L[i]) L[i] = rest.shift() || null; if (lead && A.includes(lead) && !L.includes(lead)) L[n - 1] = lead; while (L.length && !L.at(-1)) L.pop(); return L; }
-  const onLamp = (x, lamp) => x && lamp && (LAMP.test(x.name) && lamp.classList.contains('forlamp') || /^목표를 이뤘/.test(x.name) && lamp.classList.contains('foraim'));
+  const onLamp = (x, lamp) => x && lamp && (LAMP.test(x.name) && lamp.classList.contains('forlamp') || /^목표를 이뤘/.test(x.name) && lamp.classList.contains('foraim') || /^올해의 소원/.test(x.name) && lamp.classList.contains('forwish'));
   function strip(lamp, n) {
     let A = seats(); if (n) { if (onLamp(lead, lamp)) lamp.append(el('i', { class: 'dot' })); A = few(A.filter(x => !onLamp(x, lamp)), n); }
     return el('div', { class: 'today', 'aria-label': '오늘 할 수 있는 일' }, A.map(x => onLamp(x, lamp) ? (x === lead && lamp.append(el('i', { class: 'dot' })), null) : !x ? el('span', { class: 'todo past', 'aria-hidden': 'true' }, window.icon('check')) : el('button', { class: 'todo' + (x.bed ? ' bed' : ''), 'aria-label': x.name, title: x.name, onclick: () => { Sound.tap(); x.fn(); } }, x.pic, x.bed ? el('b', {}, x.name) : null, x.why ? el('span', { class: 'why' }, typeof x.why === 'string' ? pict(x.why) : x.why) : null, x.bed || !tag(x.name) ? null : el('small', { class: 'tag2' }, tag(x.name)), x === lead ? el('i', { class: 'dot' }) : null)));

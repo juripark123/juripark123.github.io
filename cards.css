@@ -56,3 +56,6 @@
 .kgood .ccard.mini{height:112px}.kgood .kback{width:120px;height:84px}.kgood .kpack{width:120px;min-height:84px}.kgood .kpack .ckst{width:39px}.kown{display:flex;align-items:center;gap:4px;min-height:44px;color:var(--teal);font-weight:700}.kown .icon{width:18px;height:18px}
 .wide .kitroom>.in{width:min(100%,760px);margin:0 auto}
 @media(max-height:620px){.kitroom>.in{gap:5px;padding-top:0}.ktray{height:98px;padding:3px 2px}.kitem{grid-template-rows:46px auto auto}.ccard.mini{height:46px}.kback{width:62px;height:44px}.kitem .art{width:62px}.kitem>.ckst{width:50px}.kitem:has(>.ckst){width:66px}.kitem{width:80px}.kpack .ckst{width:21px}.kpack.n4 .ckst{width:23px}.kpack.n2 .ckst,.kpack.n3 .ckst{width:26px}}
+/* 베타 정보의 닮은 카드 한 줄과 등급 안내 */
+.cnear{width:100%;text-align:left}.cnear .grow{display:grid;gap:2px}.cextra{display:flex;flex-wrap:wrap;gap:2px 10px}.cextra b{margin-left:3px}.cclash b{color:var(--coral)}
+.cgrades{display:grid;gap:8px;justify-content:center}.cgrades .row{display:grid;grid-template-columns:auto auto;gap:14px;align-items:center}

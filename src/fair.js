@@ -166,7 +166,7 @@ const Fair = (() => {
   const prizeOf = v => Math.min(150, 40 + v);
   function finish(score, G) {
     const s = S(), f = now(), was = best(), first = !was; s.fair = s.fair || { done: {} }; s.fair.done[key()] = Math.max(was, score, 1); let coin = 0; if (first) { coin = prizeOf(score); s.coin += coin; s.vital += 6; s.decor[f.prize] = (s.decor[f.prize] || 0) + 1; } Core.save(); Sound.win(first || score > was ? 3 : 2);
-    sheet(G && G.stuck ? '눈사람 완성!' : `${score}점!`, [G && G.stuck ? el('div', { class: 'tank' }, snowman(G.size(), G.stuck())) : null, first ? el('div', { class: 'tiles' }, Easy.loot('coin', null, '+' + coin), Easy.loot(Easy.decor(f.prize, 56), Core.decorOf(f.prize).name, '+1', 1)) : el('p', { class: 'row' }, pict('star'), score > was ? '새 기록이에요!' : `가장 높은 점수 ${was}점`)], { onclose: () => Home.ui() });
+    sheet(G && G.stuck ? '눈사람 완성!' : `${score}점!`, [G && G.stuck ? el('div', { class: 'tank' }, snowman(G.size(), G.stuck())) : null, first ? el('div', { class: 'tiles c2 mid' }, Easy.loot('coin', null, '+' + coin), Easy.loot(Easy.decor(f.prize, 56), Core.decorOf(f.prize).name, '+1', 1)) : el('p', { class: 'row' }, pict('star'), score > was ? '새 기록이에요!' : `가장 높은 점수 ${was}점`)], { onclose: () => Home.ui() });
   }
   const row = make => on() ? make(now().name, `${now().text}. ${left()}일 남았어요${best() ? '' : ' · 처음 놀면 선물을 받아요'}`, play) : null;
   const morning = () => S().act >= 2 && inS(S().day) === DAY ? 'fair' : null, news = () => toast(`${now().name}가 시작됐어요! 사흘 동안 광장에서 열려요`, 4600);

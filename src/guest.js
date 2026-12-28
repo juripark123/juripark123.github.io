@@ -11,7 +11,7 @@ const Guest = (() => {
   function morning() {
     const s = S(); if (s.act < 3 || s.guest || s.day < (s.guestNext || 0) || s.day < 11 || s.guestNext != null && R() > .4) return null;   // 첫 손님은 새 일이 뜸해지는 열한째 날에 꼭 온다
    
-    const f = R() < .4 && Land.openId('field') ? Core.wildKin('sp') : Core.wildFish(undefined, R() < .3); f.name = pick(Core.NAMES); s.guest = { f, n: 0, like: R() * CARE.length | 0, day: 0, tried: [], from: R() * FROM.length | 0 }; return 'guest';
+    const f = R() < .4 && Land.openId('field') ? Core.wildKin('sp') : Core.wildFish(undefined, R() < .3); f.name = Core.freshName(); s.guest = { f, n: 0, like: R() * CARE.length | 0, day: 0, tried: [], from: R() * FROM.length | 0 }; return 'guest';
   }
   // 색이 바랜 만큼 그림의 색을 뺀다
   function view(g, w = 330, h = 220) { const c = View.picture(g.f, w, h, { flare: g.n >= FULL ? .8 : 0 }), k = g.n / FULL; c.style.filter = k < 1 ? `saturate(${(.12 + k * .7).toFixed(2)}) brightness(${(1.12 - k * .1).toFixed(2)})` : ''; c.style.transition = 'filter 1.2s'; return el('div', { class: 'tank' }, c); }

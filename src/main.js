@@ -19,7 +19,7 @@ const Main = (() => {
     const go = async n => {
       const r = Core.moveTo(n); if (r === 0) return toast(Core.failed ? '저장 공간이 부족해서 옮기지 않았어요' : '이 기록을 읽을 수 없어요. 지금 기록은 그대로예요');
       sheets.slice().forEach(q => q.close()); if (done) done(); if (!r) return intro();
-      const a = Core.away(); await Book.setStyle(r.set.style); Home.enter(); World.room(true); welcome(a); setTimeout(() => MythGarden.knock(Invite.knock), 1200); Shots.adopt();
+      const a = Core.away(); await Book.setStyle(r.set.style); Home.enter(); World.room(true); welcome(a); setTimeout(Cards.regrade, 700); setTimeout(() => MythGarden.knock(Invite.knock), 1200); Shots.adopt();
     };
     const row = o => {
       const no = el('b', { class: 'no' }, String(o.n));
@@ -49,7 +49,7 @@ const Main = (() => {
     $('#app').className = View.style; try { await Promise.race([Promise.resolve(type).then(() => document.fonts.ready), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
     try { const c = document.createElement('canvas'); if (!c.getContext('webgl2')) throw 0; } catch (e) { $('#veil').textContent = '이 브라우저에서는 베타를 그릴 수 없어요. 다른 브라우저로 열어 주세요.'; return; }
     window.stage = new Stage($('#stage')); Core.ripen();
-    if (s) { const a = Core.away(); Home.enter(); World.room(); welcome(a); setTimeout(() => MythGarden.knock(Invite.knock), 1200); }
+    if (s) { const a = Core.away(); Home.enter(); World.room(); welcome(a); setTimeout(Cards.regrade, 700); setTimeout(() => MythGarden.knock(Invite.knock), 1200); }
     else intro();
     if (Core.rescued) setTimeout(() => sheet('기록을 되살렸어요', el('p', {}, `저장된 기록이 깨져 있어서, 따로 보관해 둔 ${Core.S.day}일째 기록으로 이었어요.`)), 900);
     let told = false; Core.onSave = () => { if (!Core.failed) told = false; else if (!told) { told = true; toast('저장 공간이 부족해서 기록하지 못했어요. 사진을 몇 장 지워 주세요', 6000); } };

@@ -201,7 +201,7 @@ const Nursery = (() => {
     const plainStars = () => stars().filter(q => !kid(q).novel);
     function meetAll() { const L = plainStars(); if (!L.length) return; for (const q of L) { q.on = true; SEEN[kid(q).id] = 1; pops.push({ x: q.x, y: q.y, t: 0 }); } Core.save(); Sound.reveal(4); Sound.buzz(20); draw(); }
     // 간직하면 새 품종 카드가 나오는 아이. 어느 아이가 그 카드의 아이인지 고르기 전에 알 수 있게 따로 적는다
-    const cardOf = k => typeof BREEDS === 'undefined' ? null : BREEDS.find(b => !s.cards[b.id] && Core.matches(k, b.need)), cardMark = () => el('b', { class: 'new' }, '새 카드'), rival = b => Rival.on() && (s.rival || {}).card === b.id;
+    const cardOf = k => typeof BREEDS === 'undefined' ? null : BREEDS.find(b => !s.cards[b.id] && Genes.fits(k, b)), cardMark = () => el('b', { class: 'new' }, '새 카드'), rival = b => Rival.on() && (s.rival || {}).card === b.id;
     const fresh = k => Core.stampsOf(k).some(x => !s.stamps[x]);
     // 등불에 보탬이 되던 아이를 적어 둔다. 한 마리를 간직해서 자리가 채워지면 등불을 지우지 않고 흐리게 남겨 까닭을 알린다. 등불이 바뀌면 새로 적는다
     const lamps = () => { const i = Core.lampNow(), L = left().filter(k => Core.helps(k)).map(k => k.id); if (!o.lamps || o.lamps.i !== i) o.lamps = { i, L }; else for (const id of L) if (!o.lamps.L.includes(id)) o.lamps.L.push(id); };
@@ -232,7 +232,7 @@ const Nursery = (() => {
     }
     function draw() {
       if (!p.el.isConnected) return; lamps(); const star = stars().length, all = o.lit && !wave && !star, full = o.grown && o.crowd ? o.grown < o.crowd ? `${o.crowd}마리 중 ${o.grown}마리가 끝까지 자랐어요.` : `${o.grown}마리가 모두 자랐어요.` : `${total}마리가 자랐어요.`;
-      const kept = Object.values(ST).includes('keep'), rest = btn(`나머지 모두 분양하기 · ${Core.priceAll(left())}코인`, sellAll, kept ? 'wide' : 'sub wide');
+      const kept = Object.values(ST).includes('keep'), rest = btn(`나머지 모두 분양하기 · ${Core.priceAll(left()).toLocaleString()}코인`, sellAll, kept ? 'wide' : 'sub wide');
       if (all) GeneMap.help(p, left().some(k => Core.helps(k)) && [lampMark(), '등불에 보탬이 되는 아이'], left().some(filled) && [lampMark(true), LAMP_FULL], left().some(cardOf) && [cardMark(), '간직하면 새 품종 카드를 얻는 아이'], left().some(k => !cardOf(k) && !k.novel && !(k.muts || []).length && fresh(k)) && [GeneMap.isNew(), '도감에 아직 없는 모습']);
       p.fill(el('div', { class: 'tank' }, c), mumdad(o), el('p', {}, !o.lit ? full : wave ? '색이 번져 가요!' : star ? `반짝이는 아이 ${star}마리` : left().length ? '누구와 함께 살까요?' : '모두 자기 자리를 찾았어요'),
         !o.lit ? s.broods > 1 ? null : btn('색 보기', () => light(), 'wide') : star && !wave ? btn('반짝이는 아이 만나기', () => { const q = stars()[0]; q && peek(q); }, 'wide') : null, !wave && o.lit && (s.broods > 1 || met) && plainStars().length > 1 ? btn('한꺼번에 만나기', meetAll, 'sub wide') : null,

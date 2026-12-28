@@ -1,7 +1,7 @@
 // 내 품종: 모습 두세 가지를 골라 이름을 짓고 세대를 이어 간다. 셋째 세대부터 한 배가 모두 그 모습이면 내 품종이 된다
 // 실제 브리더가 배마다 닮은 새끼의 비율을 적으며 계통을 굳히는 일을 줄인 것이다. 늦거나 섞여도 잃는 것은 없고, 다른 집 아이와 이어도 된다
 // 여섯째 배부터는 한 마리, 아홉째부터는 두 마리, 열두째부터는 세 마리가 달라도 된다. 앞 세대와 다시 이으면 세대가 늘지 않아서 배로 센다(파랑과 보라처럼 이어도 갈라지는 빛깔이 있다)
-// S.strain = { now: { name, need, day, m: { 베타 id: 세대 }, v: { 베타 id: 빛깔이 맞는지 }, gens: [[세대, 닮은 수, 새끼 수]], n: 지금까지 태어난 배 }, done: [{ name, need, from, day, gen, g, m, new }] }
+// S.strain = { now: { name, need, day, m: { 베타 id: 세대 }, v: { 베타 id: 빛깔이 맞는지 }, gens: [[세대, 닮은 수, 새끼 수]], n: 지금까지 태어난 배 }, done: [{ name, need, from, day, gen, g, m, new, gold }] }. m은 그 핏줄의 아이들, gold는 쇼에서 금 리본을 받은 날
 const Strain = (() => {
   const S = () => Core.S, D = () => S().strain = S().strain || { now: null, done: [] }, now = () => (S().strain || {}).now, FROM = 3, MIN = 4;
   // 고를 수 있는 모습. 흔한 "보통"과, 세대를 이어도 배마다 달라지는 마블, 코이, 갤럭시, 반쯤 섞인 광택은 뺀다
@@ -14,9 +14,19 @@ const Strain = (() => {
   const root = id => String(id).split('.')[0], genOf = (f, x = now()) => { if (!x || !f) return -1; const g = x.m[root(f.id)]; return g == null ? -1 : g; }, home = () => [...S().fish, ...(S().aqua ? Aqua.all() : [])], kin = () => home().filter(f => genOf(f) >= 0);
   const free = f => !f.family && !Health.sick(f), able = () => S().fish.filter(f => !f.family);
   function start(f, keys, name) { const L = looks(f), need = Object.fromEntries(keys.map(k => L.find(x => x[0] === k))); if (now() || keys.length < 2 || keys.length > 3 || !name.trim()) return false; D().now = { name: name.trim().slice(0, 10), need, day: S().day, m: {}, v: {}, gens: [] }; for (const x of home()) if (!x.family && fits(x, need, now())) now().m[root(x.id)] = 0; Core.save(); return true; }   // 이미 그 모습인 아이는 모두 첫 세대다
+  // 완성한 내 품종은 카드처럼 등급을 준다: 별 둘, 쇼에서 금 리본을 받은 품종은 별 셋(genes.js의 near). 부모가 둘 다 그 핏줄이고 모습이 닮은 새끼도 이어받는다
+  const doneOf = f => ((S() && S().strain || {}).done || []).find(y => y.m.includes(root(f.id)));
+  Genes.ownBreed(f => { const y = f.id && doneOf(f); return y ? { own: 1, name: y.name, star: y.gold ? 3 : 2, need: y.need } : null; });
+  function win(f) { const y = doneOf(f); if (!y || y.gold) return ''; y.gold = S().day; return y.name; }   // 처음 금 리본을 받은 때만 이름을 돌려준다
+  function heirs(o) {
+    if (!o) return; for (const y of (S().strain || {}).done || []) {
+      if (![o.a, o.b].every(id => y.m.includes(root(id)))) continue; const live = new Set([...home().map(f => root(f.id)), ...Core.broodsNow().flatMap(n => [root(n.a), root(n.b)])]);
+      y.m = [...new Set([...y.m.filter(id => live.has(id)), ...o.kids.filter(k => fits(k, y.need)).map(k => root(k.id))])];
+    }
+  }
   // 새끼들이 다 자라 색이 보일 때 한 번. 부모 가운데 하나라도 이 줄기면 다음 세대로 센다
   function born(o) {
-    const x = now(); if (!x || !o || o.line) return null; const g = Math.max(...[o.a, o.b].map(id => genOf({ id }))); if (g < 0) return null;
+    heirs(o); const x = now(); if (!x || !o || o.line) return null; const g = Math.max(...[o.a, o.b].map(id => genOf({ id }))); if (g < 0) return null;
     const hit = o.kids.filter(k => fits(k, x.need, x)), gen = g + 1; o.line = [gen, hit.length, o.kids.length]; x.n = (x.n || x.gens.length) + 1; x.gens.push(o.line); if (x.gens.length > 12) x.gens.shift();
     const live = new Set([...home().map(f => root(f.id)), ...Core.broodsNow().flatMap(n => [root(n.a), root(n.b)])]); x.m = Object.fromEntries(Object.entries(x.m).filter(([id]) => live.has(id))); x.v = Object.fromEntries(Object.entries(x.v).filter(([id]) => live.has(id.slice(0, -2)) || o.kids.some(k => root(k.id) === id.slice(0, -2)))); for (const k of o.kids) x.m[root(k.id)] = gen; o.like = hit.map(k => root(k.id));
     if (gen >= FROM && o.kids.length >= MIN && hit.length >= o.kids.length - slack(x.n)) { const pay = 300 + 200 * (Object.keys(x.need).length - 1); D().done.unshift({ name: x.name, need: x.need, from: x.day, day: S().day, gen, g: Core.slim(hit[0]), m: hit.map(k => root(k.id)), pay, new: 1 }); D().now = null; S().coin += pay; S().vital += 10; } Core.save(); return o.line;
@@ -63,8 +73,8 @@ const Strain = (() => {
   }
   const result = o => { if (!o || !o.line) return null; const y = now() || D().done[0]; return el('div', { class: 'note stnow' }, el('b', {}, y ? y.name : '내 품종'), row(o.line)); };
   const mark = (k, o) => { const y = o && o.line && (now() || D().done[0]); return y && (o.like || []).includes(root(k.id)) ? el('span', { class: 'lampy stmark', role: 'img', 'aria-label': `${y.name}의 모습이에요` }, pict('star')) : null; };
-  const card = f => { const g = genOf(f), y = D().done.find(y => y.m.includes(root(f.id))); return y ? el('p', { class: 'row' }, pict('star'), el('b', {}, `내 품종 ${y.name}`)) : g >= 0 ? el('p', { class: 'row' }, pict('breed'), `${now().name} · ${g ? g + '세대' : '첫 세대'}`) : null; };
+  const card = f => { const g = genOf(f), y = doneOf(f); return y ? el('p', { class: 'row' }, pict('star'), el('b', {}, `내 품종 ${y.name}`)) : g >= 0 ? el('p', { class: 'row' }, pict('breed'), `${now().name} · ${g ? g + '세대' : '첫 세대'}`) : null; };
   const book = after => el('button', { type: 'button', class: 'note row galbumlike', onclick: () => { Sound.tap(); open(after); } }, pict('breed'), el('b', { class: 'grow' }, now() ? now().name : '내 품종 만들기'), D().done.length ? el('span', { class: 'row' }, pict('star'), el('b', {}, D().done.length)) : null, icon('right'));
   const todo = () => { const x = now(); if (!x || S().opened || Core.stage() === 3 || !Core.penFree() || S().coin < Core.fee()) return null; const b = pair(); return b ? { pic: 'breed', name: `${x.name} ${b.gen}세대 이어 가기`, fn: () => Home.breedOpen(b), why: 'star' } : null; };
-  return { looks, start, born, pair, chance, genOf, open, check, line, result, mark, card, book, shelf, todo, kin };
+  return { looks, start, born, win, pair, chance, genOf, open, check, line, result, mark, card, book, shelf, todo, kin };
 })();

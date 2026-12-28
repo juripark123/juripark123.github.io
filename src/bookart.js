@@ -39,7 +39,8 @@ const BookArt = (() => {
   // 코이는 이름대로 흰 바탕에 붉은 얼룩과 검은 얼룩이 함께 보이는 무늬로
   const carp = f => (f.pt = { ...Genes.pattern(num('card:nishikigoi') % Genes.SEEDS), col: [0, 0, 0] }, f);
   const sample = key => keep(key, () => key === 'pat:koi' ? carp(make(key, want(key))) : key.startsWith('myth:') ? Core.dress({ ...Genes.makeMyth(key.slice(5)), id: 'book:' + key }, { temper: 'calm', cared: Core.S.day }) : /^tail:(crown|rose|half)/.test(key) ? basic(make(key, want(key))) : key === 'size:dwarf' ? { ...make(key, want(PLAIN.size)), bulk: .05 } : key === 'ear:big' ? { ...make(key, want('ear:d')), ear: .3 } : key === 'ear:d' ? { ...make(key, want(key)), ear: .85 } : /^wild:(?!moss)/.test(key) ? Core.dress({ ...Genes.wildKin(key.slice(5), () => .42, 'm'), id: 'book:' + key, seed: 7, fin: .6, tint: .3, pt: (q => (Genes.FORMS[key.slice(5)] && (q.v[1] = .2), q))(Genes.pattern(num(key) % Genes.SEEDS)) }, { temper: 'calm', cared: Core.S.day }) : key === 'wild:moss' ? make(key, SHOW.wild, { wild: ['moss', 'moss'], nov: [0, 0] }) : make(key, want(key)));
-  const sampleOf = card => keep('card:' + card.id, () => make('card:' + card.id, SHAPE.test('card:' + card.id) ? { pig: 'orange', ...card.need } : { ...card.need, ...LOOK[card.id] }));
+  const chips = (f, dust) => { if (f.g.pat.includes('star')) f.pt.v[8] = dust ? .9 : .3; return f; };
+  const sampleOf = card => keep('card:' + card.id, () => chips(make('card:' + card.id, SHAPE.test('card:' + card.id) ? { pig: 'orange', ...card.need } : { ...card.need, ...LOOK[card.id] }), card.dust));
   // 색이 주제인 도장만 색으로 그리고, 무늬나 모양처럼 색과 상관없는 도장은 회색으로 그린다. 지느러미 색은 몸만 회색
   const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card', 'myth'], kindOf = key => key.split(':')[0], isGray = key => !/^(iris:albino|pat:koi|pat:tancho)/.test(key) && !HUED.includes(kindOf(key));
   const DEEP = /^finp:(?!fly|clear|tint)/;                              // 흰 바탕이라 줄기가 옅은 칸. 같은 그림을 곱해 명암을 짙게 한다

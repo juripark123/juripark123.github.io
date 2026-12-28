@@ -63,14 +63,14 @@ const Aqua = (() => {
     const key = k ? `${k}:${v}` : 'free', first = !(a.held ||= {})[key]; if (first) { a.held[key] = s.day; s.coin += FIRST; } if (!all().length) a.paid = s.day;
     a.my = { day: s.day, k: k || '', v: v || '', name: String(name || '').trim().slice(0, 14) || `${topicName(k, v)}전`, fish: L.map(f => f.id), add: worthOf(L, k) }; for (const f of L) if (s.fish.includes(f)) Core.love(f, 1); s.vital += 2; Core.save(); return { coin: first ? FIRST : 0, my: a.my };
   }
-  // 이런 아이가 나올 만한 짝. 숨은 유전자는 알려 주지 않는다
+  // 이런 아이가 나올 만한 짝. 숨은 유전자는 알려 주지 않지만, 숨은 것 때문에 절대 안 나오는 짝은 권하지 않는다(Core.able)
   // 한 마리에게 그 모습이 보일 확률. 숨은 유전자를 몰라 셈할 수 없는 자리는 어림(.2)으로 두고 sure를 0으로 적는다
   function odds(m, f, need) {
     const P = Core.predict(m, f); let p = 1, sure = 1; for (const [k, x] of Object.entries(need)) { const o = P.find(o => o.k === k), hit = o.odds.filter(z => String(z.id === 'nm' ? 'n' : z.id) === String(x)); if (!o.sure) sure = 0; p *= !hit.length ? 0 : o.sure ? hit.reduce((n, z) => n + z.p, 0) : .2; } return { p, sure };
   }
   function pairFor(need) {
     const s = S(); if (!Core.penFree() || s.opened || Core.stage() === 3) return null; const L = s.fish.filter(f => !f.family && Core.ready(f) && !Health.sick(f)); let b = null;
-    for (const m of L) if (m.sex === 'm') for (const f of L) if (f.sex === 'f') { const v = odds(m, f, need).p; if (v > 0 && (!b || v > b.v)) b = { m, f, v }; } return b;
+    for (const m of L) if (m.sex === 'm') for (const f of L) if (f.sex === 'f') { const v = odds(m, f, need).p; if (v > 0 && (!b || v > b.v) && Core.able(m, f, need)) b = { m, f, v }; } return b;
   }
   const spots = () => ROOMS.slice(0, A().rooms).flatMap(r => r.need.map((n, i) => ({ key: r.id + i, need: n }))), lack = () => spots().filter(x => !A().fish[x.key]);
   // "오늘" 줄: 걸 수 있는 특별전, 새로 채울 수 있는 자리

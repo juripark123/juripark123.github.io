@@ -154,7 +154,8 @@ const Easy = (() => {
   // 지금 켤 수 있는 등불 하나와 얼마나 했는지. 누르면 달력의 등불이 열린다
   function lampBtn() {
     const s = S(); if (s.act < 2 || s.mode !== 'story') return Aim.button(); const L = [0, 1, 2, 3].filter(i => !s.lanterns[i] && Core.opens(i)), i = L.includes(Core.season()) ? Core.season() : L[0], w = Core.wishOn();
-    if (i == null) return !w ? Aim.button() : el('button', { class: 'lampbtn', 'aria-label': `올해의 소원. ${w.name}. ${w.at()} / ${w.n}`, onclick: () => { Sound.tap(); Home.dayOpen(); } }, pict('star'), el('b', {}, `${Math.min(w.at(), w.n)}/${w.n}`), el('small', { class: 'tag2' }, '소원'));
+    if (i == null && !w && s.act >= 4 && s.wish !== 'free' && Core.year() > 1 && !Festival.todo() && Core.openWishes().length) return el('button', { class: 'lampbtn', 'aria-label': '새 소원 고르기', onclick: () => { Sound.tap(); Festival.wish().then(() => World.ui()); } }, pict('star'), el('b', {}, '?'), el('small', { class: 'tag2' }, '새 소원'));   // 소원을 이루고 새로 고르기 전에 껐다 켜도 길이 남는다
+    if (i == null) return !w ? Aim.button() : el('button', { class: 'lampbtn forwish', 'aria-label': `올해의 소원. ${w.name}. ${w.at()} / ${w.n}`, onclick: () => { Sound.tap(); Home.dayOpen(); } }, pict('star'), el('b', {}, `${Math.min(w.at(), w.n)}/${w.n}`), el('small', { class: 'tag2' }, '소원'));
     const g = Core.GOALS[i], n = Math.min(g.at(), g.n); return el('button', { class: 'lampbtn forlamp', 'aria-label': `${g.name}. ${g.text}. ${n} / ${g.n}`, onclick: () => { Sound.tap(); Home.dayOpen(); } }, pict('lampoff'), el('b', {}, `${n}/${g.n}`), el('small', { class: 'tag2' }, /남음|까지/.test(Daily.lampTag(g.name)) ? Daily.lampTag(g.name) : '등불'));
   }
   // 등불 하나의 목표 카드
