@@ -64,7 +64,7 @@ const BREEDS = [
   { id: 'roundcard', name: '둥근 부채', star: 1, need: { tail: 'round', finp: 'solid' }, text: '무늬 없는 꼬리가 모난 곳 없이 동그래요.' },
   { id: 'combcard', name: '참빗 꼬리', star: 1, need: { tail: 'comb', pat: 'solid' }, text: '무늬 없는 몸에 꼬리 끝이 빗살처럼 갈라졌어요. 크라운테일과 다른 긴 꼬리 사이에서 나와요.' },
   // 실제로 사고파는 이름난 품종
-  { id: 'flagn', name: '타이 플래그', star: 4, need: { pig: 'red', si: 0, pat: 'solid', finp: 'flag', finc: ['match', 'blue', 'red'] }, text: '붉은 몸에 파랑, 하양, 빨강 띠. 태국 국기를 닮은 이름난 베타예요.' },
+  { id: 'flagn', name: '타이 플래그', star: 4, need: { bl: [0, 1], si: 2, met: 'n', pat: 'solid', finp: 'flag', finc: ['match', 'blue'] }, text: '파란 몸에 하양, 빨강 띠를 차례로 둘렀어요. 태국 국기를 닮은 이름난 베타예요.' },
   { id: 'redgal', name: '레드 갤럭시', star: 4, need: { pat: 'star', pig: 'red', si: 0 }, text: '붉은 몸 위로 반짝이는 비늘이 은하수처럼 흩어졌어요.' },
   { id: 'nemo', name: '네모', star: 3, need: { pat: 'koi', pig: 'orange', si: 0 }, text: '주황, 빨강, 검정이 어우러진 코이예요. 흰동가리가 떠올라요.' },
   { id: 'dragbi', name: '드래곤 바이컬러', star: 3, need: { pat: 'dragon', finc: ['red', 'yellow', 'black'], finp: 'solid' }, text: '은빛 비늘 갑옷과 또렷이 다른 색 지느러미가 멋져요.' },
@@ -81,14 +81,14 @@ const BREEDS = [
   { id: 'dbl', name: '더블 하프문', star: 1, need: { dbl: '2', tail: 'half' }, text: '두 갈래로 나뉜 꼬리를 펴면 커다란 반달이 돼요.' },
   { id: 'halfcard', name: '하프문', star: 1, need: { tail: 'half', pat: 'solid' }, text: '꼬리를 활짝 펴면 커다란 반달이 떠올라요.' },
   // 실제로 불리는 품종 이름들. 생김새의 근거와 사진 자리는 compare/값기준/결정.md
-  { id: 'hellboy', name: '헬보이', star: 3, need: { pig: ['black', 'melano', 'choco'], si: 0, pat: 'solid', finc: 'red' }, text: '어두운 몸에 불타는 듯 새빨간 지느러미를 둘렀어요.' },
-  { id: 'blackstar', name: '블랙스타', star: 4, need: { pat: 'star', pig: ['black', 'melano'], si: [0, 1], finc: ['match', 'black'] }, text: '까만 몸에 빛나는 비늘이 별처럼 콕콕 박혔어요.' },
+  { id: 'hellboy', name: '헬보이', star: 3, need: { pig: 'red', si: 0, pat: 'solid', finp: 'ray', finc: ['match', 'red'], tail: ['plakat', 'hmpk'] }, text: '온몸이 새빨갛고, 짧은 꼬리 뿌리에서 푸른빛 도는 흰 줄기가 뻗어 나와요.' },
+  { id: 'blackstar', name: '블랙스타', star: 4, need: { pat: 'star', pig: ['black', 'melano'], si: [0, 1], finc: ['match', 'black', 'red'] }, text: '까만 몸에 빛나는 비늘이 별처럼 콕콕 박혔어요.' },
   { id: 'nebula', name: '네뷸라', star: 4, need: { pat: 'star', pig: ['black', 'melano'], si: [0, 1] }, dust: 1, text: '큰 비늘 별 사이로 아주 잔 별이 성운처럼 가득해요.' },
   { id: 'avatar', name: '아바타', star: 4, need: { pat: 'star', pig: ['black', 'melano'], si: [0, 1], finc: 'blue' }, text: '까만 몸에 푸른 비늘, 푸른 지느러미가 신비로워요.' },
   { id: 'rgg', name: '레드 골드 갤럭시', star: 4, need: { pat: 'star', pig: 'red', met: 'm' }, text: '붉은 몸에 금빛 비늘이 박혔어요. 줄여서 RGG라고 불러요.' },
   { id: 'ygg', name: '옐로 골드 갤럭시', star: 4, need: { pat: 'star', pig: 'yellow', met: 'm' }, text: '노란 몸에 희고 금빛 나는 비늘이 박혔어요. 줄여서 YGG라고 불러요.' },
   { id: 'mamba', name: '블랙맘바', star: 3, need: { pig: ['black', 'melano'], si: 0, pat: 'solid', finp: 'ray', finc: 'match' }, text: '새까만 몸, 꼬리 뿌리에서만 흰 줄기가 뻗어 나와요.' },
-  { id: 'vampire', name: '뱀파이어', star: 4, need: { pat: 'star', pig: ['black', 'melano'], si: [0, 1], finc: 'red' }, text: '별이 뜬 까만 몸에 붉은 망토 같은 지느러미예요.' },
+  { id: 'vampire', name: '뱀파이어', star: 3, need: { pig: ['black', 'melano', 'choco'], si: 0, pat: ['solid', 'star'], finc: 'red' }, text: '어두운 몸에 피처럼 붉은 망토 같은 지느러미를 둘렀어요.' },
   { id: 'candy', name: '캔디', star: 3, need: { pat: ['koi', 'marble'], finp: 'patch' }, text: '몸도 지느러미도 알록달록해요. 사탕 봉지를 쏟은 것 같아요.' },
   { id: 'fancy', name: '팬시', star: 2, need: { pat: 'marble', si: [1, 2], finc: ['blue', 'red', 'yellow'] }, text: '한 몸에 세 가지 넘는 색이 어우러졌어요.' },
   { id: 'tiger', name: '타이거', star: 2, need: { pat: ['koi', 'marble'], pig: ['yellow', 'orange'], si: 0 }, text: '노랗거나 주황인 몸에 까만 얼룩이 호랑이를 떠올리게 해요.' },
@@ -97,7 +97,7 @@ const BREEDS = [
   { id: 'meteor', name: '메테오', star: 3, need: { pig: 'clear', si: 0, pat: 'solid', finp: 'dalm', finc: ['match', 'red', 'cello'] }, text: '하얀 몸, 지느러미에 짙은 점이 별똥별처럼 튀었어요.' },
   { id: 'dalmatian', name: '달마시안', star: 3, need: { pig: 'orange', si: [0, 1], pat: 'solid', finp: 'dalm', finc: ['match', 'cello'] }, text: '주황 지느러미에 붉은 점이 살을 따라 길쭉하게 흩어졌어요.' },
   { id: 'armageddon', name: '아마겟돈', star: 4, need: { pig: ['black', 'melano', 'choco', 'violet', 'yellow'], si: [1, 2], pat: 'solid', finc: 'yellow', finp: 'patch' }, text: '푸르게 빛나는 몸, 노란 지느러미에 붉은 불꽃이 튀어요.' },
-  { id: 'devil', name: '데블', star: 4, need: { pig: ['black', 'melano'], si: [1, 2], pat: 'solid', finc: 'red', finp: 'edge' }, text: '어두운 몸이 빛나고, 붉은 지느러미 끝은 새까매요.' },
+  { id: 'devil', name: '데블', star: 4, need: { pig: ['black', 'melano'], si: 0, pat: 'solid', finc: 'red', finp: 'edge' }, text: '비늘결이 은은한 새까만 몸, 붉은 지느러미 끝도 새까매요.' },
   { id: 'monster', name: '몬스터', star: 3, need: { face: 'pie', si: 2, pig: ['black', 'melano'], pat: 'solid' }, text: '빛나는 짙은 몸에 얼굴만 하얘요. 다른 물고기의 머리 같아요.' },
 ];
 // 카드에 적히지 않은 희귀 형질을 더 지녔을 때 분양 값에 더하는 코인. 태어나기 어려운 만큼 많이, 얼굴과 눈처럼 개성인 것은 뺀다
