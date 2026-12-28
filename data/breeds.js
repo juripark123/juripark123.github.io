@@ -99,6 +99,13 @@ const BREEDS = [
   { id: 'armageddon', name: '아마겟돈', star: 4, need: { pig: ['black', 'melano', 'choco', 'violet', 'yellow'], si: [1, 2], pat: 'solid', finc: 'yellow', finp: 'patch' }, text: '푸르게 빛나는 몸, 노란 지느러미에 붉은 불꽃이 튀어요.' },
   { id: 'devil', name: '데블', star: 4, need: { pig: ['black', 'melano'], si: 0, pat: 'solid', finc: 'red', finp: 'edge' }, text: '까만 몸의 비늘이 쇠처럼 번득이고, 붉은 지느러미 끝도 새까매요.' },
   { id: 'monster', name: '몬스터', star: 3, need: { face: 'pie', si: 2, pig: ['black', 'melano'], pat: 'solid' }, text: '빛나는 짙은 몸에 얼굴만 하얘요. 다른 물고기의 머리 같아요.' },
+  // 판매 사이트에 나오는 품종. 근거: compare/새카드후보/후보.md
+  { id: 'salamander', name: '샐러맨더', star: 4, need: { pig: 'violet', si: [0, 1], pat: 'solid', finc: 'red', finp: 'fly' }, text: '보랏빛 몸에 붉은 지느러미, 그 끝에는 하얀 띠를 둘렀어요.' },
+  { id: 'panda', name: '판다', star: 3, need: { pat: 'marble', pig: 'clear', si: 0, finc: ['match', 'black', 'white'] }, text: '하얀 몸에 까만 얼룩이 큼직큼직, 영락없는 판다예요.' },
+  { id: 'superblack', name: '슈퍼블랙', star: 3, need: { pig: 'melano', si: 0, pat: 'solid', finc: ['match', 'black'], finp: 'solid' }, text: '머리부터 지느러미 끝까지 빛을 삼킨 듯 새까매요.' },
+  { id: 'dumbolav', name: '덤보 라벤더', star: 3, need: { pig: 'violet', si: [0, 1], ear: 'd' }, text: '보랏빛 몸에 귀처럼 큰 가슴지느러미를 팔랑여요.' },
+  { id: 'giantkoi', name: '자이언트 코이', star: 4, need: { size: 'G', pat: 'koi' }, text: '커다란 몸에 비단잉어 얼룩. 정말 잉어로 착각하겠어요.' },
+  { id: 'bluefly', name: '블루 버터플라이', star: 2, need: { pig: ['black', 'melano'], bl: 1, si: 2, met: 'n', pat: 'solid', finp: 'fly', finc: ['match', 'blue'] }, text: '푸른 지느러미 끝에 하얀 띠를 나비 날개처럼 둘렀어요.' },
 ];
 // 카드에 적히지 않은 희귀 형질을 더 지녔을 때 분양 값에 더하는 코인. 태어나기 어려운 만큼 많이, 얼굴과 눈처럼 개성인 것은 뺀다
 const EXTRA = {
