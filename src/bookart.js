@@ -9,7 +9,7 @@ const BookArt = (() => {
     pat: { pig: 'clear', tail: 'plakat' }, 'pat:star': { pig: 'black', si: 1, bl: 0, tail: 'plakat' }, 'pat:grizzle': { pig: 'black', si: 1, bl: 0, tail: 'plakat' }, 'pat:koi': { pig: 'clear', bl: 0, tail: 'plakat' }, 'pat:dragon': { pig: 'black', tail: 'plakat' }, 'pat:samurai': { pig: 'black', tail: 'plakat' }, 'pat:tancho': { pig: 'red', tail: 'plakat' }, 'pat:native': { pig: 'black', bl: 2, tail: 'plakat' },
     finp: { pig: 'clear' }, 'finp:tint': { pig: 'yellow' }, 'finp:fly': { pig: 'orange' }, 'finp:clear': { pig: 'black' }, tail: { pig: 'clear' }, body: { pig: 'red', tail: 'plakat' }, scale: { pig: 'yellow' },
     // 얼굴 셋은 몸 비늘이 모두 같은 회색이고(sameBody) 머리만 다르다: 보통은 까만 머리, 풀마스크는 몸과 같은 빛, 흰얼굴은 흰 머리
-    face: { pig: 'black', si: 0, bl: 0, pat: 'dragon', tail: 'plakat' }, snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, 'iris:albino': { pig: 'clear' }, size: { tail: 'plakat', pig: 'yellow' }, len: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
+    face: { pig: 'black', si: 0, bl: 0, pat: 'dragon', tail: 'plakat' }, snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, 'iris:albino': { pig: 'clear' }, 'iris:ring': { pig: 'black' }, 'iris:gold': { pig: 'black' }, 'iris:blue': { pig: 'black' }, 'iris:odd': { pig: 'clear' }, size: { tail: 'plakat', pig: 'yellow' }, len: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
   };
   // 보여 줄 자리만 크게. 몸 가운데가 (500, 275)인 그림에서 왼쪽, 오른쪽, 위, 아래. same은 몸 크기를 서로 견주게 같은 배율로 그린다
   const HEAD = { l: 585, r: 775, up: 72, dn: 72 }, ZOOM = { face: { l: 400, r: 780, up: 132, dn: 150 }, 'pat:native': { l: 400, r: 780, up: 132, dn: 150 }, body: { l: 330, r: 780, up: 162, dn: 172 }, snout: HEAD, brow: HEAD, eyes: HEAD, iris: HEAD, ear: { l: 330, r: 780, up: 155, dn: 180 }, scale: { l: 400, r: 690, up: 108, dn: 110 }, size: { l: 45, r: 875, up: 305, dn: 318, same: 1 } };
@@ -42,7 +42,7 @@ const BookArt = (() => {
   const chips = (f, dust) => { if (f.g.pat.includes('star')) f.pt.v[8] = dust ? .9 : .3; return f; };
   const sampleOf = card => keep('card:' + card.id, () => chips(make('card:' + card.id, SHAPE.test('card:' + card.id) ? { pig: 'orange', ...card.need } : { ...card.need, ...LOOK[card.id] }), card.dust));
   // 색이 주제인 도장만 색으로 그리고, 무늬나 모양처럼 색과 상관없는 도장은 회색으로 그린다. 지느러미 색은 몸만 회색
-  const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card', 'myth'], kindOf = key => key.split(':')[0], isGray = key => !/^(iris:albino|pat:koi|pat:tancho)/.test(key) && !HUED.includes(kindOf(key));
+  const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card', 'myth'], kindOf = key => key.split(':')[0], isGray = key => !/^(iris:(albino|ring|gold|blue|odd)|pat:koi|pat:tancho)/.test(key) && !HUED.includes(kindOf(key));
   const DEEP = /^finp:(?!fly|clear|tint)/;                              // 흰 바탕이라 줄기가 옅은 칸. 같은 그림을 곱해 명암을 짙게 한다
   function gray(c, deep) {
     const a = copy(c), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -107,7 +107,7 @@ const BookArt = (() => {
     const job = e.job; if (!job || !/^(myth|wild):/.test(key)) return e; const k = suitName(sample(key)); if (!k || suitArt(k, View.style)) return e;
     e.job = () => { e.job = null; View.dress(sample(key)).then(() => { e.job = job; if (e.isConnected) { wait.push(e); go(); } }); }; return e;
   };
-  const stamp = (key, hide, name, w = 112, h = 84) => tardy(fish(key + w, () => sample(key), w, h, zoomOf(key) ? { zoom: zoomOf(key) } : {}, hide, name), key);
+  const stamp = (key, hide, name, w = 112, h = 84) => tardy(fish(key + w, () => sample(key), w, h, zoomOf(key) ? { zoom: zoomOf(key), front: key === 'iris:odd' } : {}, hide, name), key);
   const card = (c, own, w = 160, h = 118) => (e => { if (own && own.sex && !/^book:/.test(own.id)) e.append(nameTag(own)); return e; })(fish('card:' + c.id + (own ? own.id : '') + w, () => own || sampleOf(c), w, h, CLOSE[c.id] ? { zoom: CLOSE[c.id] } : {}, !own, c.name));
   // 진짜 비율로 나란히 보는 크기. 넓이 w가 15cm다
   const span = (k, hide, name, w = 270) => {
