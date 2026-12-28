@@ -92,6 +92,8 @@ const Chime = (() => {
     }
     const down = () => { if (done || rest > .12) return; if (q.down()) { tick = q.r; if (!q.turn) b.tip(''); } }, up = () => { after(q.up()); };
     b.down = down; b.up = up; b.p.el.addEventListener('keydown', e => { if (e.key === ' ' && !e.repeat) { e.preventDefault(); down(); } }); b.p.el.addEventListener('keyup', e => { if (e.key === ' ') { e.preventDefault(); up(); } });
+    // 처음 두 판의 첫 구슬: 그림 손이 꾹 눌렀다가 점선에서 떼는 것을 되풀이해 보여 준다
+    let hand = was.n < 2 ? el('i', { class: 'hand pict p-hand show', 'aria-hidden': 'true' }) : null, demo = 0; if (hand) b.top.parentNode.append(hand);
     let ended = 0; b.left = () => { if (ended) return; ended = 1; q.n ? finish(q, f, cols) : Glass.open(); };       // 그만두어도 이은 만큼 남는다
     show();
     b.run(dt => {
@@ -106,7 +108,8 @@ const Chime = (() => {
       for (const o of fly || []) if (!o.in && o.t >= 0) { const e = ease(0, .3, o.t), s0 = o.b[1] > 2 ? 90 * k : o.b[0] * 2 * k, s1 = high(o.b); bead(g, o.b, o.i, cols, f, o.x + (X - o.x) * e, o.y + (Math.min(end, y0 + room) - o.y) * e - Math.sin(e * Math.PI) * 26 * k, s0 + (s1 - s0) * e); }
       if (done) { done += dt; if (done > .9 && !b.over) b.close(); if (crack) shards(dt); return; }
       // 대롱과 유리
-      const R = q.r * k, hot = q.hold ? 1 : .5 + Math.sin(t * 3) * .08, born = rest > .2 ? 0 : 1 - rest / .2, sq = 1 + Math.sin(t * (q.hold ? 17 : 5)) * (q.hold ? .012 : .008) + Math.sin(wob * 14) * wob * .05, w = Math.max(230 * k, y + 60); if (crack) shards(dt);
+      if (hand && (q.hold || q.turn)) { hand.remove(); hand = null; demo = 0; } if (hand) { const c = t / 2.6 % 1, on = c > .16 && c < .72; demo = c < .16 ? 0 : c < .66 ? (c - .16) / .5 : c < .8 ? 1 : 0; hand.style.transform = `translate(${x + 10 * k}px,${y + (on ? 12 : -6) * k}px) scale(${on ? .9 : 1})`; }
+      const R = (q.r + (q.marks()[0] - q.r) * demo) * k, hot = q.hold ? 1 : .5 + Math.sin(t * 3) * .08, born = rest > .2 ? 0 : 1 - rest / .2, sq = 1 + Math.sin(t * (q.hold ? 17 : 5)) * (q.hold ? .012 : .008) + Math.sin(wob * 14) * wob * .05, w = Math.max(230 * k, y + 60); if (crack) shards(dt);
       g.save(); g.globalAlpha = 1; g.translate(x, y - R * .9 - w / 2); g.rotate(Math.PI / 2); Pics.draw(g, 'glpipe', w); g.restore(); glow(g, x, y, R * 2.2, hot * .4);
       if (born) { Glass.put(g, 'glball', mix(cols, q.beads.length), x, y, R * 2 * born, { n: q.hold ? 2 : 1, sx: sq, sy: 2 - sq }); const h = g.createRadialGradient(x, y + R * .2, 0, x, y, R * born); h.addColorStop(0, `rgba(255,176,70,${hot * .36})`); h.addColorStop(1, 'rgba(255,150,50,.05)'); g.fillStyle = h; g.beginPath(); g.arc(x, y, R * .97 * born, 0, TAU); g.fill(); if (q.visit && R > 14) mirror(g, f, x, y, R * 2, .5); }
       if (q.hold && q.r - tick > 7) { tick = q.r; Sound.tick((q.r - 18) / 90); }

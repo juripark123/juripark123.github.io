@@ -111,6 +111,7 @@ const Deep = (() => {
     }
     b.down = x => { tap(clamp(Math.round((x - b.W / 2) / colW() + (N - 1) / 2), 0, N - 1)); };
     b.p.el.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowDown: 0, ' ': 0, ArrowRight: 1 }[e.key]; if (d == null || e.repeat) return; e.preventDefault(); const c = (mv ? mv.legs.at(-1).x : q.c) + d; tap(clamp(c, 0, N - 1)); });
+    let hand = was.n < 2 ? el('i', { class: 'hand pict p-hand show', 'aria-hidden': 'true' }) : null; if (hand) b.top.parentNode.append(hand);   // 처음 두 판은 그림 손이 누를 칸을 짚어 준다
     let ended = 0; b.left = () => { if (ended) return; ended = 1; q.r ? finish(q, f) : open(); };                          // 그만두어도 내려간 만큼 남는다
     show(); b.p.el.tabIndex = -1; b.p.el.focus({ preventScroll: true });
     b.run(dt => {
@@ -122,6 +123,7 @@ const Deep = (() => {
       const W = b.W, H = b.H, rh = rowH(), z = u(), fy = top() + Math.sin(t * 2.1) * 3 - (done ? ease(done / 1.1) ** 2 * (top() + z) : 0), r0 = Math.max(0, Math.floor(cam - top() / rh) - 1), r1 = Math.ceil(cam + (H - top()) / rh) + 1, calm = !mv && !done && !q.over;
       wallArt(g, W, H, Math.max(0, cam * rh * .8)); { let i = 0; while (i < DEEP.length - 1 && cam >= DEEP[i + 1][0]) i++; const a = i < DEEP.length - 1 ? clamp((cam - DEEP[i + 1][0] + 6) / 6, 0, 1) : 0; g.fillStyle = `rgba(${DEEP[i][1]},${.36 * (1 - a) + .02})`; g.fillRect(0, 0, W, H); if (a) { g.fillStyle = `rgba(${DEEP[i + 1][1]},${.36 * a})`; g.fillRect(0, 0, W, H); } }
       // 갈 수 있는 칸
+      if (hand) { if (told.go) { hand.remove(); hand = null; } else { const W1 = q.ways(), c = W1.includes(q.c) ? q.c : W1[0]; hand.style.transform = `translate(${X(c)}px,${Y(q.r + 1) + Math.max(0, Math.sin(t * 5)) * -9}px)`; } }
       const near = Y(q.r + 1); if (calm) { const W1 = q.ways(), row = q.rows[q.r + 1], bad = row.snake && q.r < 45 ? q.next(row.snake) : -1, k = .5 + .5 * Math.sin(t * 4); for (const c of W1) { const red = c === bad && row.L[c] !== 'w'; g.beginPath(); g.ellipse(X(c), near + z * .02, z * .47, z * .43, 0, 0, TAU); g.fillStyle = red ? `rgba(255,92,70,${.26 + k * .12})` : `rgba(214,250,255,${.1 + k * .07})`; g.fill(); g.lineWidth = 2.5; g.strokeStyle = red ? 'rgba(255,140,116,.95)' : `rgba(226,252,255,${.5 + k * .35})`; g.stroke(); } }
       // 물살은 아래로 흐르는 물줄기
       const cell = (v, r, c) => {
