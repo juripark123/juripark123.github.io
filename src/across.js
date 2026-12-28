@@ -20,9 +20,15 @@ const Across = (() => {
   const back = (p, name) => { p.el.classList.add('scenic'); p.box.style.background = `#dfe6cf url(art/flow/${View.style}-${name}.webp) center/cover`; };
   const thumb = (id, n = 84) => id === 'bridge' ? Easy.decor('bridge', n) : Scenes.late(el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px` }), g => { g.scale(2, 2); const [, , w, h] = spot(id); draw(g, id, n / 2, n / 2, n * Math.min(1, w / h)); });
 
+  // 세운 날 밤 창에 거는 그림: 동네 지도에서 그 자리만 크게
+  function card(id, w, h) {
+    const x = PLAN.find(p => p.id === id), at = x.at || [.55, .955, .36], cw = Math.min(900, at[2] * 900 * 1.8), ch = cw * h / w, cx = Math.max(0, Math.min(900 - cw, at[0] * 900 - cw / 2)), cy = Math.max(0, Math.min(1600 - ch, at[1] * 1600 - ch * .82));
+    return Scenes.late(el('canvas', { width: w * 2, height: h * 2, style: `width:${w}px;display:block;max-width:100%;height:auto;aspect-ratio:${w}/${h}` }), g => { const im = image('across'); if (!im.ok) { Scenes.miss++; return; } const z = w * 2 / cw; g.scale(z, z); g.translate(-cx, -cy); g.imageSmoothingEnabled = View.style !== 'px'; g.drawImage(Scenes.inSeason(im, View.style + '-across', Core.season()), 0, 0, 900, 1600); for (const p of PLAN) if (p.at && has(p.id)) draw(g, p.id, p.at[0] * 900, p.at[1] * 1600, p.at[2] * 900, 1); });
+  }
+
   // ---------- 세우기 ----------
   function plan(x, done) {
-    const s = S(), q = sheet(x.name, [el('div', { class: 'note buyplan' }, thumb(x.id, 130), el('b', {}, x.perk), el('span', { class: 'price' }, `${x.cost.toLocaleString()}코인`), el('div', { class: 'stuff' }, Object.entries(x.mats).map(([k, n]) => el('span', { class: (s.mats[k] || 0) >= n ? 'ok' : '', role: 'img', 'aria-label': `${ITEMS.find(i => i.id === k).name} ${s.mats[k] || 0}/${n}` }, World.pic(k, 34, 'item'), el('b', {}, `${s.mats[k] || 0}/${n}`)))), s.coin >= x.cost ? null : el('span', { class: 'row', style: 'flex-wrap:nowrap;width:100%' }, pict('coin'), el('span', { class: 'meter grow' }, el('i', { style: `width:${Math.min(100, s.coin / x.cost * 100)}%` }))))],
+    const s = S(), q = sheet(x.name, [el('div', { class: 'note buyplan' }, thumb(x.id, 130), el('b', {}, x.perk), el('span', { class: 'price' }, `${x.cost.toLocaleString()}코인`), el('div', { class: 'stuff' }, Object.entries(x.mats).map(([k, n]) => el('span', { class: (s.mats[k] || 0) >= n ? 'ok' : '', role: 'img', 'aria-label': `${ITEMS.find(i => i.id === k).name} ${s.mats[k] || 0}/${n}` }, World.pic(k, 34, 'item'), el('b', {}, `${s.mats[k] || 0}/${n}`)))), Object.entries(x.mats).filter(([k, n]) => (s.mats[k] || 0) < n && Land.where(k)).map(([k]) => el('small', { class: 'muted center' }, `${ITEMS.find(i => i.id === k).name} 줍는 곳 : ${Land.where(k)}`)), s.coin >= x.cost ? null : el('span', { class: 'row', style: 'flex-wrap:nowrap;width:100%' }, pict('coin'), el('span', { class: 'meter grow' }, el('i', { style: `width:${Math.min(100, s.coin / x.cost * 100)}%` }))))],
       { foot: [btn(x.id === 'bridge' ? '다리 놓기' : '세우기', () => { if (!build(x.id)) return toast(s.coin < x.cost ? `코인이 ${(x.cost - s.coin).toLocaleString()}개 더 있으면 지을 수 있어요` : '재료가 모자라요. 모험에서 주워 와요'); q.close(); Sound.build(); done(); }, can(x) ? 'wide' : 'sub wide')] }); return q;
   }
   let map = null; const leave = () => { if (map && map.el.isConnected) map.close(); map = null; };
@@ -62,5 +68,5 @@ const Across = (() => {
   function todo() { if (!has('bridge')) return null; return Gather.todo() || Lily.todo() || (has('gazebo') && Pal.waiting() ? { pic: 'gift', name: '정자에 소포가 왔어요', fn: gazebo, why: 'tea' } : null) || Aqua.todo(); }
   // 처음 다리를 놓을 수 있게 된 이틀은 알린다
   function news() { const s = S(); if (!on() || has('bridge')) return null; s.canBridge = s.canBridge || s.day; return s.day - s.canBridge < 3 || can(PLAN[0]) ? { pic: 'bridge', name: '물 건너 새 동네로 가는 다리 놓기', fn: open, why: 'star' } : null; }
-  return { PLAN, LIKE, has, on, built, build, can, open, leave, draw, image, back, thumb, gazebo, tea, sign, todo, news };
+  return { PLAN, LIKE, has, on, built, build, can, open, leave, draw, image, back, card, thumb, gazebo, tea, sign, todo, news };
 })();

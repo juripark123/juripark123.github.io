@@ -67,7 +67,7 @@ const Stock = (() => {
   const badge = id => isNew(id) ? el('b', { class: 'new' }, 'NEW') : null;
   function hint(shop) {
     const x = next(shop); if (!x) return null; const n = count(x), need = x.need || 1, s = S();
-    return el('div', { class: 'stocknext' }, pict('basket'), el('span', {}, el('b', {}, '다음 새 물건 : '), ready(x) ? '곧 들어와요' : done(x) ? x.min - s.day < 2 ? '내일 들어와요' : `${x.min - s.day}일 뒤에 들어와요` : `${x.say}${need > 1 ? ` (${n}/${need})` : ''}`), ready(x) || done(x) ? null : el('small', {}, `늦어도 ${x.day - s.day}일 뒤`));
+    return el('div', { class: 'stocknext' }, pict('basket'), el('span', {}, el('b', {}, '다음 새 물건 : '), ready(x) ? '곧 들어와요' : done(x) ? x.min - s.day < 2 ? '내일 들어와요' : `${x.min - s.day}일 뒤에 들어와요` : `${x.say}${need > 1 ? ` (${n}/${need})` : ''}`.replace(/ (?=[^ ]*번)/, '\u00a0')), ready(x) || done(x) ? null : el('small', {}, x.day - s.day < 2 ? '늦어도 내일' : `늦어도 ${x.day - s.day}일 뒤`));
   }
   // 새 물건이 놓인 선반을 바로 편다. 가게 안의 빨간 점을 하나씩 눌러 찾지 않아도 된다
   const see = d => !d.cat ? HealthView.shop() : World.shop(!d.price);

@@ -184,7 +184,7 @@ const Tanks = (() => {
     const s = S(), n = Core.nextTank(), rich = n && s.coin >= n.cost; let ok = 0;
     const room = () => makeRoom({ sex: 'm', myth: 1 }, () => { ok = 1; q.close(); });
     const q = sheet('새 식구가 살 어항이 필요해요', [el('p', { class: 'row' }, pict('tank'), el('b', {}, `${s.cap - Core.freeTanks().length}/${s.cap}`), '한 어항에 한 마리씩 살아요'), rich && n.rack ? el('p', { class: 'row' }, pict('rack'), '축양장에 어항 둘이 딸려 와요') : null],
-      { foot: [btn('자리 만들기', room, rich ? 'sub' : 'wide'), rich ? btn(`${n.rack ? '축양장' : '어항'} 사기 · ${n.cost.toLocaleString()}코인`, () => { if (!Core.buyNext()) return toast(lackCoin(n.cost)); Sound.coin(); ok = 1; q.close(); }) : null], onclose: () => { if (ok) then(); } });
+      { foot: [btn('자리 만들기', room, rich ? 'sub' : 'wide'), rich ? btn(`${n.rack ? '축양장' : '어항'} 사기 · ${n.cost.toLocaleString()}코인`, () => { if (!Core.buyNext()) return toast(lackCoin(n.cost)); Sound.coin(); ok = 1; q.close(); }) : null], onclose: () => { if (ok) { World.ui(); then(); } } });
   }
 
   // ---------- 어항 사이 옮겨 다니기 ----------

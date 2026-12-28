@@ -505,17 +505,20 @@ const Core = (() => {
   const opens = i => S.day > i * 14;                              // 등불은 제 계절이 와야 켜진다
   // 지금 켤 수 있는 등불(제 계절 것이 먼저, 없으면 못 켠 옛 등불). 없으면 -1
   const lampNow = () => { if (!S || S.act < 2 || S.mode !== 'story') return -1; const L = [0, 1, 2, 3].filter(i => !S.lanterns[i] && opens(i)); return L.includes(season()) ? season() : L.length ? L[0] : -1; };
+  const springOpen = () => !!S && S.act >= 2 && S.mode === 'story' && !S.lanterns[0];   // 봄 등불은 봄이 지나도 켤 수 있으니, 켤 때까지는 길을 계속 알려 준다
   // 봄 등불에 가장 가까운 진열대 셋. 꼬리마다 집에서 태어난 아이를 먼저 고르고, 이미 진열한 아이는 되도록 그대로 둔다
   function bestStand(list) {
     const on = id => S.stand.some(x => x && x.id === id), own = easy() ? 1 : 2, m = new Map();
     for (const f of list) { if (f.family) continue; const t = Genes.traits(f).tail, v = (f.parents ? 4 : 0) + (on(f.id) ? 2 : 0) + Genes.tier(f) * .1, o = m.get(t); if (!o || v > o.v) m.set(t, { f, v }); }
     const L = [...m.values()].sort((a, b) => b.v - a.v).slice(0, 3).map(x => x.f); return { L, n: Math.min(L.length, 3 - Math.max(0, own - L.filter(f => f.parents).length)) };
   }
-  // 이 아이가 지금 등불에 보탬이 되는가. as: 'mate'면 짝으로 골랐을 때
+  const fillsSpring = f => { const L = S.fish.filter(x => x.id !== f.id), a = bestStand(L).n; return a < 3 && bestStand([...L, f]).n > a; };
+  // 이 아이가 지금 등불에 보탬이 되는가. as: 'mate'면 짝으로 골랐을 때, 'now'면 못 켠 봄 등불은 빼고 이 계절의 등불만
   function helps(f, as) {
     const i = lampNow(); if (i < 0 || !f || f.family) return false;
+    if (i && !as && springOpen() && fillsSpring(f)) return true;
     if (i === 1) return GOALS[1].at() < GOALS[1].n && shown(f, 'wild') && (as === 'mate' || !!f.parents); if (as === 'mate') return false;
-    if (i === 0) { const L = S.fish.filter(x => x.id !== f.id), a = bestStand(L).n; return a < 3 && bestStand([...L, f]).n > a; }
+    if (i === 0) return fillsSpring(f);
     if (S.fish.some(x => x.id === f.id)) return false;
     return stampsOf(f).some(k => !S.stamps[k] && !k.startsWith('wild')) || (i === 3 && BREEDS.some(b => !S.cards[b.id] && Genes.fits(f, b)));
   }
@@ -721,6 +724,6 @@ const Core = (() => {
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, LIFE, wishOn, openWishes, ALL_STAMPS, STEPS,
     GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, able, topicOf, studyLevel, learn, brood, litter, freshName, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     myths, mythOf, toGarden, folk, kindred, mateOf, withMate, bond, moveIn, split, leaves, CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, bigFit, keepBig, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
-    price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
+    price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, springOpen, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

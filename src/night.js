@@ -19,6 +19,8 @@ const Night = (() => {
   function best(l) {
     const lamp = S().lanterns.indexOf(l.day); if (lamp >= 0) { const c = World.lampScene(); return [c, `${Core.SEASONS[lamp]} 등불을 켠 날`]; }   // 등불을 켠 날은 해마다 넷뿐이라 새 식구보다 먼저
     const won = l.show && (Contest.data().log || []).find(x => x.day === l.day && !x.rank), star = won && Core.byId(won.id); if (star) return [View.picture(star, 300, 150, { flare: 1 }), `${nameOfFish(star)}, 금 리본을 받은 날`];
+    const built = Across.PLAN.find(x => (S().across || {})[x.id] === l.day); if (built) return [Across.card(built.id, 300, 150), `${josa(built.name, '이', '가')} 생긴 날`];
+    const met = (S().myth || {}).met || {}, myth = Object.keys(met).find(k => met[k] === l.day && Core.mythOf(k)); if (myth) return [View.picture(Core.mythOf(myth), 300, 150), `${josa(Genes.MYTH[myth].name, '을', '를')} 만난 날`];
     if (l.fish.length) return [View.picture(l.fish[l.fish.length - 1], 300, 150, { flare: .8 }), `${nameOfFish(l.fish[l.fish.length - 1])}, 우리 집에 온 날`];
     if (S().marsh && S().marsh.day === l.day) return [Marsh.card(300, 150), '옛 연못에 물이 돌아온 날'];
     if (S().marsh && S().marsh.step && S().marsh.at === l.day) return [Marsh.card(300, 150, 1), ['', '야생 베타가 연못에 돌아온 날', '연못에 거품집이 생긴 날', '연못에 새끼들이 태어난 날'][S().marsh.step]];
@@ -33,6 +35,7 @@ const Night = (() => {
   // 새 날의 특별한 일. [그림, 짧은 말]
   function ahead() {
     const s = S(), L = [], b = Birthday.today(), k = Daily.kind(), w = Weather.now(), n = s.nursery;
+    if (s.day > 1 && s.day % 14 === 1) L.push([World.pic(ITEMS.find(i => i.season === Core.season()).id, 40, 'item'), `${Core.SEASONS[Core.season()]} 시작`]);
     { const id = Annex.fresh(); if (id) L.push([pict('home'), `${Annex.ROOM[id].name} 완성`]); }
     const goods = Stock.today(); if (goods) L.push([goods.pic(40), goods.short]);
     if (S().today.box) L.push([FeedUI.pic('pellet', 38), '배달 왔어요']);
@@ -41,22 +44,22 @@ const Night = (() => {
     if (n) L.push([pict('fry'), Core.nurseryStage ? Core.nurseryStage() : '새끼들']); if (w === 'rain' && Myth.rainy()) L.unshift([BookArt.stamp('myth:drop', !((s.myth || {}).met || {}).drop, '비 오는 날에만 만나는 아이', 60, 45), '비 손님']); if (w) L.push([pict(w), w === 'rain' ? '교배 반값' : '눈']);
     L.push([Daily.icon(k.id === 'item' ? Daily.item() : k.id, 34), { betta: '물가의 베타', coin: '동전', dig: '묻힌 것', item: '재료', life: '풀숲 친구' }[k.id]]);
     // 자리가 남으면 사흘 안에 올 일을 흐리게 미리 보여 준다
-    for (let n = 1; n < 4 && L.length < 4; n++) { const d = s.day + n; if (Weather.of(d) === 'rain' && !w && !L.some(x => x[1] === '비')) L.push([pict('rain'), '비', n]); if (d === Parade.DAY && s.mode === 'story') L.push([pict('lantern'), '등불 축제', n]); const who = Object.keys(Birthday.DAY).find(k => Birthday.DAY[k] === (d - 1) % Core.YEAR + 1); if (who) L.push([Easy.face(who, 40), '생일', n]); if (d === Plants.OPEN && L.length < 4) L.push([Easy.face('sis', 40), '수초 가게', n]); if (Contest.isDay(d) && L.length < 4) L.push([pict('show'), '쇼', n]); if ((d - 1) % 14 + 1 === Fair.DAY && L.length < 4) L.push([pict('lantern'), '축제', n]); if (d % 7 === 0 && L.length < 4) L.push([pict('plant'), '수레', n]); }
+    for (let n = 1; n < 4 && L.length < 4; n++) { const d = s.day + n; if (d % 14 === 1) { const q = Math.floor((d - 1) % Core.YEAR / 14); L.push([World.pic(ITEMS.find(i => i.season === q).id, 40, 'item'), '시작', n]); } if (Weather.of(d) === 'rain' && !w && !L.some(x => x[1] === '비')) L.push([pict('rain'), '비', n]); if (d === Parade.DAY && s.mode === 'story') L.push([pict('lantern'), '등불 축제', n]); const who = Object.keys(Birthday.DAY).find(k => Birthday.DAY[k] === (d - 1) % Core.YEAR + 1); if (who) L.push([Easy.face(who, 40), '생일', n]); if (d === Plants.OPEN && L.length < 4) L.push([Easy.face('sis', 40), '수초 가게', n]); if (Contest.isDay(d) && L.length < 4) L.push([pict('show'), '쇼', n]); if ((d - 1) % 14 + 1 === Fair.DAY && L.length < 4) L.push([pict('lantern'), '축제', n]); if (d % 7 === 0 && L.length < 4) L.push([pict('plant'), '수레', n]); }
     return L.slice(0, 4);
   }
   function show(sold = []) {
     return new Promise(ok => {
       const s = S(), l = last; last = null; const g = l && got(l), top = l && best(l);
       const p = sheet(l ? night(l.day) : night(s.day), [l ? el('div', { class: 'nightcap' }, top ? el('div', { class: 'tank' }, top[0]) : null, top ? el('b', {}, top[1]) : null) : null, g && g.length ? el('small', { class: 'gotsay' }, '오늘 얻은 것') : null, g && g.length ? el('div', { class: 'tiles gotten' + (g.length < 4 ? ' mid' : '') }, g.map(([ic, name, n], i) => Easy.loot(ic, name, n, i))) : null, sold.length ? el('p', { class: 'center' }, `${sold.map(x => x.name).join(', ')}, 좋은 집으로 갔어요 +${sold.reduce((a, x) => a + x.coin, 0)}코인`) : null,
-        Truth.night(), el('div', { class: 'ahead' }, Easy.date(), ahead().map(([ic, t, n]) => el('div', { class: 'come' + (n ? ' soon' : '') }, el('span', { class: 'face' }, ic), el('small', {}, n ? [night(s.day + n).slice(night(s.day + n).split(' ')[0] === night(s.day).split(' ')[0] ? 2 : 0).trim(), el('br'), t] : t))))], { full: false, ic: 'moon', foot: [btn(`${night(s.day)} 시작`, () => p.close(), 'wide')], onclose: ok });
+        el('div', { class: 'ahead' }, Easy.date(), ahead().map(([ic, t, n]) => el('div', { class: 'come' + (n ? ' soon' : '') }, el('span', { class: 'face' }, ic), el('small', {}, n ? [night(s.day + n).slice(night(s.day + n).split(' ')[0] === night(s.day).split(' ')[0] ? 2 : 0).trim(), el('br'), t] : t)))), Truth.night()], { full: false, ic: 'moon', foot: [btn(`${night(s.day)} 시작`, () => p.close(), 'wide')], onclose: ok });
       p.el.classList.add('night'); Sound.hold('night', p.el); BookArt.watch(p.box);
     });
   }
   // 계절이 바뀐 아침: 새 계절의 마을, 이 계절에만 나는 것, 등불, 축제, 생일을 한 장에 보여 준다
   function turn() {
     return new Promise(ok => {
-      const n = Core.season(), late = Core.SEASONS.filter((x, i) => Core.S.day > (i + 1) * 14 && !Core.S.lanterns[i]), it = ITEMS.find(i => i.season === n), chip = (ic, t) => el('div', { class: 'come' }, el('span', { class: 'face' }, ic), el('small', {}, t)); Sound.season(n);
-      const p = sheet(`${josa(Core.SEASONS[n], '이', '가')} 왔어요`, [el('div', { class: 'season1' }, World.picScene('field1')), el('div', { class: 'ahead', style: 'justify-content:space-around' }, chip(World.pic(it.id, 46, 'item'), it.name), Core.S.lanterns[n] ? null : chip(pict('lantern'), `${Core.SEASONS[n]} 등불`), chip(pict('star'), `${Fair.LIST[n].name} ${Fair.DAY}일`)), late.length && S().mode === 'story' ? el('p', { class: 'row', style: 'justify-content:center' }, pict('lampoff'), `${late.join(', ')} 등불도 언제든 켤 수 있어요`) : null, Easy.births(n)], { foot: [btn('좋아요', () => p.close(), 'wide')], onclose: ok });
+      const n = Core.season(), ways = Land.withSeason(), late = Core.SEASONS.filter((x, i) => Core.S.day > (i + 1) * 14 && !Core.S.lanterns[i]), it = ITEMS.find(i => i.season === n), chip = (ic, t) => el('div', { class: 'come' }, el('span', { class: 'face' }, ic), el('small', {}, t)); Sound.season(n);
+      const p = sheet(`${josa(Core.SEASONS[n], '이', '가')} 왔어요`, [ways ? el('p', { class: 'row' }, pict('boat'), el('b', {}, '새 길이 열렸어요')) : null, ways || el('div', { class: 'season1' }, World.picScene('field1')), el('div', { class: 'ahead', style: 'justify-content:space-around' }, chip(World.pic(it.id, 46, 'item'), it.name), Core.S.lanterns[n] ? null : chip(pict('lantern'), `${Core.SEASONS[n]} 등불`), chip(pict('star'), `${Fair.LIST[n].name} ${Fair.DAY}일`)), late.length && S().mode === 'story' ? el('p', { class: 'row', style: 'justify-content:center' }, pict('lampoff'), `${late.join(', ')} 등불도 언제든 켤 수 있어요`) : null, Easy.births(n)], { foot: [btn('좋아요', () => p.close(), 'wide')], onclose: ok });
       p.el.classList.add('night');
     });
   }

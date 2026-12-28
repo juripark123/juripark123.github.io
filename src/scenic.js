@@ -146,7 +146,7 @@ const Scenic = (() => {
   // ---------- 숲속 개울: 도토리 받기 ----------
   function nuts(C) {
     const { W, H, k, lv, man } = C, TIME = 25, L = [], foot = H * .93; let t = 0, want = W / 2, next = .6, n = 0, good = 0, seen = 0, ouch = 0, sq = { x: W * .3, to: W * .7, face: 1, toss: 0 }, run = 0; man.y = foot; man.x = W / 2;
-    const KIND = [['nut', 1, 1], ['almond', 1, .55], ['nut', 1, 1], ['berry', 2, .9], ['maple', 1, .5]], star = () => { const r = good / Math.max(1, seen); return r >= .78 ? 3 : r >= .48 ? 2 : 1; };
+    const KIND = [['nut', 1, 1], ['almond', 1, .55], ['nut', 1, 1], ['berry', 2, .9], [Core.season() < 2 ? 'leafgreen' : 'maple', 1, .5]], star = () => { const r = good / Math.max(1, seen); return r >= .78 ? 3 : r >= .48 ? 2 : 1; };
     return { star, rise: 1, score: () => n, L, down: x => want = x, move: x => want = x,
       tick(dt) {
         t += dt; ouch = Math.max(0, ouch - dt); sq.toss = Math.max(0, sq.toss - dt * 3); const v = (190 + lv * 14) * k * dt; sq.face = Math.sign(sq.to - sq.x) || 1; if (Math.abs(sq.to - sq.x) < v) sq.to = W * (.1 + R() * .8); else sq.x += sq.face * v;

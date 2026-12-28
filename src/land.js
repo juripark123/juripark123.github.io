@@ -69,7 +69,10 @@ const Land = (() => {
   const finds = id => { const L = LIST.filter(l => l.item.includes(id)); return !L.length || L.some(open); }, when = l => `${Core.SEASONS[(l.day - 1) / 14 | 0]} ${(l.day - 1) % 14 + 1}일`;
   // 아침에 새로 열린 곳. 보여 줄 곳을 fresh에 담아 두고 알릴 것이 있으면 이름을 돌려준다
   let fresh = []; function morning() { const o = lands(); fresh = LIST.filter(l => l.day && !o[l.id] && !shutNow(l) && S().day >= l.day && !(l.need && trips() >= l.need)); fresh.forEach(l => { o[l.id] = S().day; }); return fresh.length && trips() ? 'road' : null; }
-  function news() { const L = fresh; fresh = []; if (!L.length) return; Sound.good(); return new Promise(ok => { const p = sheet('새 길이 열렸어요', [el('div', { class: 'roads' }, L.map(l => el('div', { class: 'road' }, scene(l, 600, 360), el('b', {}, l.name), KIN[l.id] ? el('i', { class: 'wildtag' }, '야생 베타') : null)))], { ic: 'boat', tap: 1, foot: [btn('좋아요', () => p.close(), 'wide')], onclose: ok }); }); }
+  const roads = L => el('div', { class: 'roads' }, L.map(l => el('div', { class: 'road' }, scene(l, 600, 360), el('b', {}, l.name), KIN[l.id] ? el('i', { class: 'wildtag' }, '야생 베타') : null)));
+  // 계절이 바뀐 아침에는 새 계절 창이 새 길까지 함께 보여 준다. 비슷한 창이 둘 이어 뜨지 않게
+  const withSeason = () => { const L = trips() ? fresh : []; if (L.length) fresh = []; return L.length ? roads(L) : null; };
+  function news() { const L = fresh; fresh = []; if (!L.length) return; Sound.good(); return new Promise(ok => { const p = sheet('새 길이 열렸어요', [roads(L)], { ic: 'boat', tap: 1, foot: [btn('좋아요', () => p.close(), 'wide')], onclose: ok }); }); }
   // 장소의 풍경 한 칸
   const scene = (l, w = 360, hh = 250) => { const c = el('canvas', { width: w, height: hh }), h = w * 844 / 390; Scenes.late(c, g => { g.save(); g.translate(0, -h * .3); const art = l.id === 'field' ? 'field1' : Scenes.FLOW[l.id] ? l.id : l.base; Scenes.paint(g, art, w, h, World.look()); if (art === l.base) grade(g, w, h, l.id); g.restore(); }); return c; };
   // 풍경: 논 그림 위에 색을 섞는다
@@ -127,5 +130,7 @@ const Land = (() => {
   const opened = then => { Sound.big(); const c = el('canvas', { width: 700, height: 460, style: 'width:100%;display:block;border-radius:var(--r)' }), h = 700 * 844 / 390; Scenes.late(c, g => { g.translate(0, -h * .06); Scenes.paint(g, 'lake', 700, h, World.look()); }); sheet('달빛 호수를 찾았어요', [c, el('p', {}, '물이 스르르 갈라지며 은빛 길이 나타났어요. 할머니의 할머니만 알던 비밀 호수예요. 이제 언제든 갈 수 있어요.'), el('p', { class: 'muted' }, '물가에서 300코인을 찾았어요.')], { foot: [btn('들어가 보기', () => sheets[sheets.length - 1].close(), 'wide')], onclose: then }); };
   // 집에 올 때: 모험을 세고, 지도 조각을 찾는다. 새로 열린 곳이 있으면 이름을 돌려준다
   function back(id) { const s = S(), was = trips(), out = [], had = lands(); s.trips = was + 1; if (id) (s.went = s.went || {})[id] = 1; const l = LIST.find(x => x.need && x.need === s.trips && !had[x.id]); if (l) out.push(`뱃사공이 새 길을 알려 줬어요. 이제 '${l.name}'에 갈 수 있어요.`); if ((s.day >= 29 || map()) && (id === 'forest' || id === 'falls' || id === 'marsh') && map() < 4 && (R() < .6 || s.mapMiss)) { s.map = map() + 1; s.mapMiss = 0; out.push(`낡은 지도 조각을 찾았어요. (${s.map}/4)`); } else if (id === 'forest' || id === 'falls' || id === 'marsh') s.mapMiss = 1; Core.save(); return out; }
-  return { LIST, STAR, KIN, of, open, openId, finds, home, homeId, needAt, when, morning, news, lands, choose, gate, opened, grade, water, air, wild, back, trips };
+  // 모자란 재료를 줍는 곳. 고르는 창의 그림(앞의 둘)에 보이는 곳부터 두 곳
+  const where = id => { const L = LIST.filter(l => l.item.includes(id) && open(l)), at = l => l.item.indexOf(id); return L.sort((a, b) => at(a) - at(b)).slice(0, 2).map(l => l.name).join(', '); };
+  return { LIST, STAR, KIN, of, open, openId, where, finds, home, homeId, needAt, when, morning, withSeason, news, lands, choose, gate, opened, grade, water, air, wild, back, trips };
 })();

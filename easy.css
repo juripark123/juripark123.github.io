@@ -454,3 +454,5 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .tray.shop.shop{left:8px;right:8px;gap:6px}
 .tray.shop>button{flex:0 0 calc((100% - 24px)/5);min-width:0;padding:7px 1px;font-size:13px;letter-spacing:-.4px;white-space:nowrap}
 @media(max-height:620px){.tray.shop.shop{gap:5px 6px}.tray.shop>button{padding:4px 1px;gap:0;min-height:44px}.tray.shop .pict,.px .tray.shop .pict{width:28px;height:28px}}
+.night .road canvas,.night .road img{width:100%;height:15vh;object-fit:cover}
+@media(max-height:640px){.night .roads{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.night .road canvas,.night .road img{height:22vh}.night .road .wildtag{top:auto;bottom:8px}}

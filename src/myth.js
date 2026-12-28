@@ -56,7 +56,7 @@ const Myth = (() => {
     // 드러난 뒤: 고르지 않고 바로 환상의 정원으로 온다. 어항이 없어도 된다. 처음이면 정원이 열린다
     function ask() {
       const d = D(), first = !d.met[id], begin = !(S().dream || {}).day; d.met[id] = d.met[id] || S().day; delete d.wait[id]; d.n[id] = 0; MythWay.greeted(id); const kin = Core.toGarden(f); let go = begin; stage.home = [cx, H * .3];
-      const p = sheet(`${K.name || Genes.mythName(f)}를 만났어요`, [el('div', { class: 'row' }, tier(f), el('span', {}, '물빛이 깊은 날에만 나타나요')), el('p', {}, K.text), first ? el('p', { class: 'row muted' }, pict('book'), '도감에 환상의 베타 칸이 채워졌어요') : null, el('p', { class: 'row' }, pict('star'), el('span', { class: 'grow' }, begin ? '환상의 정원이 열렸어요. 이제 거기서 살아요' : '이제 환상의 정원에서 살아요'))],
+      const p = sheet(`${K.name || Genes.mythName(f)}를 만났어요`, [el('div', { class: 'row' }, tier(f), el('span', {}, K.now || (K.way && K.hint ? `이룬 일 : ${K.hint}` : '') || '물빛이 깊은 날에만 나타나요')), el('p', {}, K.text), first ? el('p', { class: 'row muted' }, pict('book'), '도감에 환상의 베타 칸이 채워졌어요') : null, el('p', { class: 'row' }, pict('star'), el('span', { class: 'grow' }, begin ? '환상의 정원이 열렸어요. 이제 거기서 살아요' : '이제 환상의 정원에서 살아요'))],
         { onclose: () => { if (go) MythGarden.open(id, end); else end(); }, foot: begin ? [btn('정원으로 가기', () => p.close(), 'wide')] : [btn('좋아요', () => p.close(), 'sub'), btn('정원으로 가기', () => { go = 1; p.close(); })] }); Sound.big();
       p.el.classList.add('mythmet');   // PC에서는 창을 아래에 두어 베타를 가리지 않는다
       const dim = p.el.previousElementSibling; if (dim && dim.classList.contains('shade')) dim.style.background = 'none'; stage.home = [cx, Math.max(H * .2, Math.min(H * .3, (p.el.offsetTop + 50 * k) / 2))];   // 창이 떠 있는 동안 베타가 어둡게 가려지지 않는다
