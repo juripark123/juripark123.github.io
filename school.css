@@ -1,7 +1,7 @@
 /* 넷째 해의 마을 교실 */
 .school .in{padding:0;gap:0;overflow:hidden;flex:1}.school .in>.scbox{position:relative;flex:1 1 0;min-height:0;overflow:hidden}.scbox>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.scbox>.scfish{pointer-events:none}.scfish.px{image-rendering:pixelated}.sclay{position:absolute;inset:0;overflow:hidden}
 .school .below{display:none}
-.wide .sheet.full.school{width:min(66vh,95vw)}
+.wide .sheet.full.school{width:min(66vh,95vw)}.wide .sheet.full.school>.in .tiles{grid-template-columns:repeat(2,112px);justify-content:center}.wide .sheet.full.school>.in .tiles.c3{grid-template-columns:repeat(3,112px)}.wide .sheet.full.school>.in .tiles.c3.mid{grid-template-columns:repeat(auto-fit,112px)}.wide .scphoto{max-height:44vh;object-fit:cover}
 .scbar{display:grid;gap:9px;padding:9px 14px calc(10px + env(safe-area-inset-bottom));background:var(--paper)}.scbar p{margin:0}.scbar .tiles{justify-content:center;grid-template-columns:repeat(2,112px)}
 .kidsay{flex-wrap:nowrap;gap:12px}.kidsay canvas{flex:none}.pupilface{border-radius:50%;background:var(--paper2)}.px .pupilface{border-radius:0}
 .scgoal{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:7px;padding:3px 13px 3px 4px;border-radius:99px;background:rgba(251,246,234,.94)}.px .scgoal{border-radius:0}.scgoal .pips,.scgrow .pips{gap:3px;flex-wrap:nowrap}.scgoal .pips .pip,.scgrow .pips .pip{flex:none;width:11px;height:11px}.scgrow{justify-content:center}
@@ -18,3 +18,5 @@
 .scwell{width:min(300px,86%);margin:0 auto}.sccard{flex-wrap:nowrap}.sccard canvas{flex:none}.sccard p{margin:2px 0 0;font-size:14px}
 .scphoto{width:100%!important;height:auto!important;border-radius:var(--r)}.px .scphoto{border-radius:0}.scq{font-size:26px;color:var(--soft)}
 .spot2.scspot{border:0}
+.scsym .hand{left:calc(100% - 16px);top:45%}
+@media(max-height:600px){.scwell{width:min(200px,60%)}}
