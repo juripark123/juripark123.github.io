@@ -20,7 +20,7 @@ const Marsh = (() => {
     { id: 'crab', name: '게', need: ['rock'], t: 'dn', act: 'puff', v: .9, text: '바위 틈에서 집게를 번쩍 들어요.' },
     { id: 'snail', name: '우렁이', need: ['weed'], t: 'dn', act: 'puff', v: .3, text: '물풀을 따라 느릿느릿 기어가요.' },
     { id: 'ricefish', name: '송사리', need: ['weed'], t: 'd', act: 'turn', v: 1.1, text: '물풀 사이를 떼 지어 다녀요.' },
-    { id: 'daphnia', name: '물벼룩', need: ['leaf'], t: 'd', act: 'hop', v: .9, text: '콕콕 튀어 다녀요. 치어에게 좋은 먹이예요.' },
+    { id: 'daphnia', name: '물벼룩', need: ['leaf'], sea: [0, 1, 2], t: 'd', act: 'hop', v: .9, text: '콕콕 튀어 다녀요. 치어에게 좋은 먹이예요.' },
     { id: 'shrimp', name: '새우', need: ['leaf'], t: 'dn', act: 'dash', v: 1, text: '마른 잎 밑에서 쉬다가 톡 튀어요.' },
     { id: 'sparrow', name: '참새', need: ['shrub'], t: 'd', act: 'hop', v: 1.1, text: '덤불에 숨어 물을 마시러 내려와요.' },
     { id: 'dragonfly', name: '고추잠자리', need: ['grass'], sea: [1, 2], t: 'd', act: 'still', v: 1.5, text: '풀 끝에 앉았다가 금세 날아올라요.' },
@@ -120,8 +120,9 @@ const Marsh = (() => {
   function lights(g, w, y0, y1, t, n = 16, r = 12) { for (let i = 0; i < n; i++) { const k = .2 + .8 * Math.max(0, Math.sin(t * (.7 + i % 4 * .13) + i * 2.4)), x = w * ((i * .381 + .06) % 1) + Math.sin(t * .4 + i * 1.9) * 12, y = y0 + (y1 - y0) * ((i * .617 + .1) % 1) + Math.cos(t * .5 + i) * 7; const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,250,190,${k * .95})`); q.addColorStop(.25, `rgba(240,240,110,${k * .6})`); q.addColorStop(1, 'rgba(220,240,110,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.fillStyle = `rgba(255,255,205,${k})`; g.beginPath(); px() ? g.rect(x - r * .14, y - r * .14, r * .28, r * .28) : g.arc(x, y, r * .14, 0, 7); g.fill(); } }
   // 큰 그림 파일이 따로 있는 셋(왜가리, 너구리, 큰 개구리)
   function critter(g, id, n) { const i = image('critters/' + id); if (!i.ok) { Scenes.miss++; return; } g.imageSmoothingEnabled = !px(); g.drawImage(i, -n / 2, -n / 2, n, n); }
-  const tall = (H, id) => { const [, from, dy] = PLACE[id], k = Math.min(1, (H - line(H)) / 300); return from === 'w' ? line(H) + (dy > 0 ? dy * k : dy) : H + dy * Math.max(.7, k); };   // 낮은 화면에서는 물이 얕으니 깊이도 그만큼 줄인다
-  const spotOf = (id, H, t) => { const [x, , , n, w] = PLACE[id], c = of(id), a = t * c.v * .6 + id.length * 1.7; return { x: x + Math.sin(a) * w, y: tall(H, id) + Math.sin(a * 2.3) * (w > 20 ? 5 : 1), n, dir: Math.cos(a) >= 0 ? 1 : -1 }; };
+  const WINTER = { ricefish: [246, 'f', -96, 50, 26] }, at = id => Core.season() === 3 && WINTER[id] || PLACE[id];   // 송사리는 겨울에 바닥 가까이 모여 지낸다
+  const tall = (H, id) => { const [, from, dy] = at(id), k = Math.min(1, (H - line(H)) / 300); return from === 'w' ? line(H) + (dy > 0 ? dy * k : dy) : H + dy * Math.max(.7, k); };   // 낮은 화면에서는 물이 얕으니 깊이도 그만큼 줄인다
+  const spotOf = (id, H, t) => { const [x, , , n, w] = at(id), c = of(id), a = t * c.v * .6 + id.length * 1.7; return { x: x + Math.sin(a) * w, y: tall(H, id) + Math.sin(a * 2.3) * (w > 20 ? 5 : 1), n, dir: Math.cos(a) >= 0 ? 1 : -1 }; };
   // 연못 전체. level은 물이 찬 정도(0~1), L은 손님
   function paint(g, H, t, { level = 1, L = [], on = [], hide = null } = {}) {
     const wl = line(H), b = back(H); if (!b) { g.fillStyle = '#cfe0d2'; g.fillRect(0, 0, W, H); return; }
@@ -181,9 +182,12 @@ const Marsh = (() => {
     JUNK.forEach(([art, x, y, w], i) => { const b = el('button', { type: 'button', class: 'junk', 'aria-label': '막힌 것 치우기', style: `left:${x * 100}%;top:${y * 100}%;width:${w}px;height:${w}px`, onclick: () => { if (b.classList.contains('gone')) return; b.classList.add('gone'); Sound.rustle(); if (++n < JUNK.length) return; setTimeout(() => { Sound.splash(); flood(); v.rise = 1; foot.replaceChildren(el('div', { class: 'note' }, kid('"물이다! 물이 들어온다!"'))); lay.replaceChildren(); }, 500); } }, Scenes.late(el('canvas', { width: w * 2, height: w * 2 }), g => { g.scale(2, 2); g.translate(w / 2, w / 2); Pics.draw(g, art, w * .95); })); if (!i) Easy.poke(b); lay.append(b); });
   }
   // 놓기: 누르면 놓고, 다시 누르면 거둔다
+  // 자리가 꽉 찼는데 아직 못 만난 손님이 있으면, 무엇을 바꾸면 되는지 알려 준다
+  const swap = () => { const m = M(); if (m.on.length < room()) return null; const L = LIFE.filter(c => !m.pic[c.id] && (!c.sea || c.sea.includes(Core.season())) && (!c.after || m.pic[c.after]) && pics() >= (c.many || 0)).map(c => c.need.filter(k => !m.on.includes(k))).filter(L => L.length).sort((a, b) => a.length - b.length)[0]; return L ? kit(L[0]) : null; };
+  const tip = () => { const k = swap(); return k ? `자리가 꽉 찼어요. 하나를 거두고 ${josa(k.name, '을', '를')} 놓으면 새 손님이 올지도 몰라요` : '놓은 것에 따라 다른 손님이 와요'; };
   function place() {
     const q = sheet('무엇을 놓을까요', [], { ic: 'plant', onclose: () => view && view.draw() }), draw = () => {
-      const m = M(); q.fill(el('div', { class: 'row', 'aria-label': `놓은 자리 ${m.on.length} / ${room()}` }, el('span', { class: 'pips grow' }, Array.from({ length: room() }, (_, i) => el('i', { class: 'pip' + (i < m.on.length ? ' on' : '') }))), el('b', {}, `${m.on.length}/${room()}`), purse()), el('div', { class: 'tiles c3' }, KIT.map(k => { const own = m.own[k.id], on = m.on.includes(k.id), ok = own || can(k); return Easy.tile(kitPic(k), k.name, () => own ? turn(k) : buy(k, () => turn(k)), { on: own ? on : null, off: !ok, badge: on ? '✓' : own ? null : k.coin, full: `${k.name}. ${on ? '거두기' : own ? '놓기' : `${k.coin}코인`}` }); })), el('p', { class: 'muted center' }, '놓은 것에 따라 다른 손님이 와요'));
+      const m = M(); q.fill(el('div', { class: 'row', 'aria-label': `놓은 자리 ${m.on.length} / ${room()}` }, el('span', { class: 'pips grow' }, Array.from({ length: room() }, (_, i) => el('i', { class: 'pip' + (i < m.on.length ? ' on' : '') }))), el('b', {}, `${m.on.length}/${room()}`), purse()), el('div', { class: 'tiles c3' }, KIT.map(k => { const own = m.own[k.id], on = m.on.includes(k.id), ok = own || can(k); return Easy.tile(kitPic(k), k.name, () => own ? turn(k) : buy(k, () => turn(k)), { on: own ? on : null, off: !ok, badge: on ? '✓' : own ? null : k.coin, full: `${k.name}. ${on ? '거두기' : own ? '놓기' : `${k.coin}코인`}` }); })), el('p', { class: 'muted center' }, tip()));
     };
     const turn = k => { const r = set(k.id); if (!r) return toast('자리가 꽉 찼어요. 하나를 거두고 놓아요'); r.off ? Sound.tap() : Sound.plop(); if (r.who) { q.close(); Sound.good(); toast('풀숲이 바스락! 새 손님이 왔어요', 3000); return; } if (!r.off) toast('내일 어떤 손님이 올까요'); draw(); };
     draw(); return q;
@@ -257,5 +261,5 @@ const Marsh = (() => {
   // 물 건너 동네 지도의 연못. 물이 들기 전에는 말라 있다
   const dry = g => { if (!due() || wet()) return; g.save(); g.beginPath(); g.moveTo(770, 1370); g.lineTo(778, 1235); g.lineTo(850, 1200); g.lineTo(900, 1200); g.lineTo(900, 1455); g.lineTo(815, 1455); g.closePath(); g.clip(); g.globalCompositeOperation = 'color'; g.fillStyle = '#a07a4c'; g.fillRect(740, 1190, 160, 280); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#dcbf95'; g.fillRect(740, 1190, 160, 280); g.restore(); };
   const sign = () => due() ? el('button', { type: 'button', class: 'spot2 marshspot', style: 'left:72%;width:22%;top:74%;height:16%', 'aria-label': '옛 연못', onclick: () => { Sound.tap(); open(); } }, el('span', { class: 'acsign' }, '옛 연못', !wet() || fresh() || news() ? el('i', { class: 'dot' }) : null)) : null;
-  return { pages, YEAR, KIT, LIFE, DUO, ROOM, PRIZE, due, wet, begin, flood, make, can, lack, buyable, set, guests, here, scenes, fits, shot, left, fresh, pics, stars, room, next, news, tell, prize, wild, card, dry, sign, chip, open, snap, book, place, event, todo };
+  return { pages, YEAR, KIT, LIFE, DUO, ROOM, PRIZE, due, wet, begin, flood, make, can, lack, buyable, set, guests, here, scenes, fits, shot, left, fresh, pics, stars, room, next, news, tell, prize, wild, card, dry, sign, chip, open, snap, book, place, event, todo, thumb };
 })();
