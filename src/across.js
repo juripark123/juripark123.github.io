@@ -23,7 +23,7 @@ const Across = (() => {
   // ---------- 세우기 ----------
   function plan(x, done) {
     const s = S(), q = sheet(x.name, [el('div', { class: 'note buyplan' }, thumb(x.id, 130), el('b', {}, x.perk), el('span', { class: 'price' }, `${x.cost.toLocaleString()}코인`), el('div', { class: 'stuff' }, Object.entries(x.mats).map(([k, n]) => el('span', { class: (s.mats[k] || 0) >= n ? 'ok' : '', role: 'img', 'aria-label': `${ITEMS.find(i => i.id === k).name} ${s.mats[k] || 0}/${n}` }, World.pic(k, 34, 'item'), el('b', {}, `${s.mats[k] || 0}/${n}`)))), s.coin >= x.cost ? null : el('span', { class: 'row', style: 'flex-wrap:nowrap;width:100%' }, pict('coin'), el('span', { class: 'meter grow' }, el('i', { style: `width:${Math.min(100, s.coin / x.cost * 100)}%` }))))],
-      { foot: [btn(x.id === 'bridge' ? '다리 놓기' : '세우기', () => { if (!build(x.id)) return toast(s.coin < x.cost ? '코인이 부족해요' : '재료가 모자라요. 모험에서 주워 와요'); q.close(); Sound.build(); done(); }, can(x) ? 'wide' : 'sub wide')] }); return q;
+      { foot: [btn(x.id === 'bridge' ? '다리 놓기' : '세우기', () => { if (!build(x.id)) return toast(s.coin < x.cost ? `코인이 ${(x.cost - s.coin).toLocaleString()}개 더 있으면 지을 수 있어요` : '재료가 모자라요. 모험에서 주워 와요'); q.close(); Sound.build(); done(); }, can(x) ? 'wide' : 'sub wide')] }); return q;
   }
   let map = null; const leave = () => { if (map && map.el.isConnected) map.close(); map = null; };
   function open() {

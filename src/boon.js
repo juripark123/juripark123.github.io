@@ -34,11 +34,11 @@ const Boon = (() => {
   // ---------- 이웃마다 하나 ----------
   const brood = k => Core.broodsNow().find(n => n.step < Core.GROW && n.kids && n.kids.length > 2 && !n[k] && Core.byId(n.a) && Core.byId(n.b)) || null, week = (id, gap = 7) => Math.max(0, of(id).day + gap - S().day), later = (id, gap) => week(id, gap) ? `${week(id, gap)}일 뒤에` : '';
   const LIST = {
-    granny: { name: '치어 골라 보기', perk: '바라는 모습의 새끼가 늘어요', pic: 'fry', go: '골라 보기', say: '떼가 자라거든 부르렴. 네가 바라는 모습을 내가 같이 봐 주마.', no: () => brood('eye') ? '' : '새 치어가 자랄 때' },
+    granny: { name: '치어 골라 보기', perk: '바라는 모습의 새끼가 늘어요', pic: 'fry', go: '골라 보기', say: '떼가 자라거든 부르렴. 네가 바라는 모습을 내가 같이 봐 주마.', no: () => brood('eye') ? '' : '치어가 클 때' },
     boat: { name: '별못 밤배', perk: '별빛을 모아 유리병을 채워요', pic: 'bojar', go: '배 타기', say: '별이 내려앉는 못이 있다. 아무나 안 태운다. 저녁에 와라.', no: () => later('boat') || (S().slot < 2 ? '저녁부터' : '') },
     bro: { name: '나무 깎기', perk: '내 색으로 칠한 어항 장식', pic: 'bofish', go: '깎아 보기', say: '이제 너한테도 칼 쥐는 법을 알려 줄게. 색은 네가 골라!', no: () => peek().cv.length >= CARVES ? '여섯 개를 다 깎았어요' : later('bro') },
     sis: { name: '둘만의 저금통', perk: '가게에서 쓴 코인의 10분의 1이 모여요', pic: 'bopig', go: '흔들기', say: '네 저금통도 하나 만들었어. 우리 가게에서 쓰는 만큼 내가 조금씩 넣어 줄게.', no: () => pig() < PIG ? `${pig()} / ${PIG}코인` : '' },
-    doctor: { name: '현미경 보기', perk: '치어가 어떤 모습으로 클지 봐요', pic: 'boscope', go: '들여다보기', say: '내 현미경을 만져도 되는 사람은 자네뿐일세. 치어가 생기면 같이 보세!', no: () => brood('scope') ? '' : '새 치어가 자랄 때' },
+    doctor: { name: '현미경 보기', perk: '치어가 어떤 모습으로 클지 봐요', pic: 'boscope', go: '들여다보기', say: '내 현미경을 만져도 되는 사람은 자네뿐일세. 치어가 생기면 같이 보세!', no: () => brood('scope') ? '' : '치어가 클 때' },
     peddler: { name: '구해 주세요', perk: '바라는 물건을 다음에 구해 와요', pic: 'sack', go: '부탁하기', say: '갖고 싶은 게 있으면 말만 해요. 세상 끝에서라도 찾아올게요.', no: () => { const w = peek().want; return w && S().day < w.day + 7 ? '구하러 다니는 중' : ''; } },
     guest1: { name: '물고기빵 굽기', perk: '빵이 있으면 하루에 한 번, 시간이 그대로예요', pic: 'bobread', go: '굽기', say: '너한테만 화덕을 맡겨 보마. 노릇할 때 꺼내는 거란다.', no: () => later('guest1') },
     guest2: { name: '베타 초상화', perk: '내 베타를 그림으로 남겨요', pic: 'boframe', go: '그리기', say: '당신 베타를 그리고 싶어요. 마지막 색은 같이 칠해요.', no: () => later('guest2') },

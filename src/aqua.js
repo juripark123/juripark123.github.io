@@ -30,7 +30,7 @@ const Aqua = (() => {
     const key = keyOf(f); if (!key) return; if (home(key)) return then();
     const n = Core.nextTank(), L = fits(needOf(key)).filter(x => !stay.includes(x)), q = sheet('빈 어항이 없어요', [el('div', { class: 'tank' }, View.picture(f, 330, 180)), n && n.rack ? el('p', { class: 'row' }, pict('rack'), '축양장에 어항 둘이 딸려 와요') : null, L.length ? null : el('p', { class: 'muted' }, '집에 있는 아이와 바꾸려면 이 자리에 어울리는 아이가 있어야 해요')], { foot: [
       L.length ? btn('자리 바꾸기', () => World.pickFish('누구와 바꿀까요', L, x => { if (!put(key, x)) return toast('빈 어항이 하나 있어야 바꿀 수 있어요'); q.close(); then(); }, x => Core.tankFor(x).girls ? '큰 어항' : Core.withMate(x) ? '짝과 함께 살아요' : Core.breedName(x)), 'sub') : btn('나중에', () => q.close(), 'sub'),
-      n ? btn(`어항 사기 · ${n.cost.toLocaleString()}코인`, () => { if (!Core.buyNext()) return toast('코인이 부족해요'); Sound.coin(); home(key); q.close(); then(); }) : null] });
+      n ? btn(`어항 사기 · ${n.cost.toLocaleString()}코인`, () => { if (!Core.buyNext()) return toast(lackCoin(n.cost)); Sound.coin(); home(key); q.close(); then(); }) : null] });
   }
   function visit(f) { const key = keyOf(f); if (!key) return; at = ROOMS.findIndex(r => key.startsWith(r.id)); open(); }   // 그 아이가 있는 전시실로 간다
   // 어항 방에서 수족관 아이를 만난다
@@ -52,7 +52,7 @@ const Aqua = (() => {
   const showPay = lv => 90 + 60 * lv, over = () => show().got.every(Boolean);
   function lend(i, f) { const a = A(), q = show(); if (q.got[i] || !free(f) || !fit(f, q.need[i]) || q.got.includes(f.id)) return null; q.got[i] = f.id; Core.love(f, 2); S().coin += 15; const out = { coin: 15 }; if (over()) { a.done++; out.end = 1; out.coin += showPay(q.lv); S().coin += showPay(q.lv); S().vital += 4; const m = ['marble', 'relic', 'shell'][a.done % 3]; Core.give(m, 2); out.mat = m; if (a.done % 4 === 0) { const L = DECOR.filter(d => d.price > 90); out.decor = L[a.done / 4 % L.length | 0]; S().decor[out.decor.id] = (S().decor[out.decor.id] || 0) + 1; } } Core.save(); return out; }
   // ---------- 내가 여는 전시 ----------
-  // 주제를 정하고 어울리는 아이 셋에서 다섯을 고른다. 아이들은 집과 어항에 그대로 있고, 이레 동안 입장료를 더 받는다. 특별전과 따로 돌아간다
+  // 주제를 정하고 어울리는 아이 셋에서 다섯을 고른다. 아이들은 집과 어항에 그대로 있고, 7일 동안 입장료를 더 받는다. 특별전과 따로 돌아간다
   const LONG = 7, FEW = 3, MOST = 5, TOPIC = 5, FIRST = 30, KINDS = [['tail', '꼬리'], ['pig', '몸빛'], ['pat', '무늬'], ['finc', '지느러미 빛'], ['finp', '지느러미 무늬'], ['ear', '가슴지느러미'], ['temper', '성격']];
   const mine = () => A().my || null, myLeft = () => mine() ? Math.max(0, mine().day + LONG - S().day) : 0, everyone = () => [...S().fish, ...all()].filter(f => !Health.sick(f)), who = id => [...S().fish, ...all()].find(f => f.id === id) || Core.byId(id);
   const suits = (f, k, v) => !k || (k === 'temper' ? f.temper === v : fit(f, { [k]: v })), topicName = (k, v) => !k ? '우리 집 베타' : k === 'temper' ? `${Core.TEMPERS[v]} 베타` : needText({ [k]: v });
@@ -115,7 +115,7 @@ const Aqua = (() => {
     }
     function choose(k, v) {
       const L = everyone().filter(f => suits(f, k, v)).sort((a, b) => stars(b) - stars(a)), on = new Set(), name = el('input', { type: 'text', maxlength: 14, value: `${topicName(k, v)}전`.slice(0, 14), 'aria-label': '전시 이름' }), go = btn('', () => {
-        const r = hold(k, v, name.value, [...on]); if (!r) return; q.close(); draw(); Sound.big(); sheet(r.my.name, [el('div', { class: 'aqrow' }, r.my.fish.map(who).map(f => el('div', { class: 'tank' }, View.picture(f, 96, 71)))), el('p', { class: 'center' }, `이레 동안 입장료를 하루 ${r.my.add}코인 더 받아요`), r.coin ? el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', '처음 연 주제', `+${r.coin}`)) : null], { ic: 'star', tap: 1 });
+        const r = hold(k, v, name.value, [...on]); if (!r) return; q.close(); draw(); Sound.big(); sheet(r.my.name, [el('div', { class: 'aqrow' }, r.my.fish.map(who).map(f => el('div', { class: 'tank' }, View.picture(f, 96, 71)))), el('p', { class: 'center' }, `7일 동안 입장료를 하루 ${r.my.add}코인 더 받아요`), r.coin ? el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', '처음 연 주제', `+${r.coin}`)) : null], { ic: 'star', tap: 1 });
       }, 'wide');
       const say = () => { go.disabled = on.size < FEW; go.textContent = on.size < FEW ? `${FEW - on.size}마리 더 골라요` : `전시 열기 · 하루 +${worthOf([...on], k)}코인`; };
       const card = f => { const c = fishCard(f, { sub: pips(stars(f)), onclick: () => { if (!on.has(f) && on.size >= MOST) return toast(`${MOST}마리까지 고를 수 있어요`); on.has(f) ? on.delete(f) : on.add(f); Sound.pop(); c.classList.toggle('aqon', on.has(f)); c.setAttribute('aria-pressed', String(on.has(f))); say(); } }); c.setAttribute('aria-pressed', 'false'); return c; };
@@ -129,7 +129,7 @@ const Aqua = (() => {
         el('div', { class: 'aqwall' }, r.need.map((m, i) => { const key = r.id + i, f = a.fish[key], L = f ? [] : fits(m); return el('button', { type: 'button', class: 'cell' + (born === key ? ' pop' : '') + (f ? '' : ' wait'), 'aria-label': f ? `${nameOfFish(f)}. 별 ${stars(f)}개` : `${needText(m)} 자리`, onclick: () => { Sound.tap(); f ? see(key, m) : send(key, m); } }, f ? Tanks.tile({ n: i + at * 6, fish: f.id, items: [] }, w, h) : el('div', { class: 'tk', style: `aspect-ratio:${w}/${h}` }, el('span', { class: 'shadow' }, wants(m, 96, 71)[0])), L.length ? el('i', { class: 'dot' }) : null, el('span', { class: 'plate' }, f ? sexed(f) : el('span', { class: 'cutname' }, short(m))), f ? pips(stars(f)) : null); })),
         special(), myShow(), crowd()); BookArt.watch(p.box);
     }
-    async function unlock(x) { if (S().coin < x.cost) return toast('코인이 부족해요'); if (!await ask(`${josa(x.name, '을', '를')} 열까요?`, `${x.cost.toLocaleString()}코인`, '열기')) return; if (!buyRoom()) return; Sound.build(); at = A().rooms - 1; draw(); }
+    async function unlock(x) { if (S().coin < x.cost) return toast(lackCoin(x.cost)); if (!await ask(`${josa(x.name, '을', '를')} 열까요?`, `${x.cost.toLocaleString()}코인`, '열기')) return; if (!buyRoom()) return; Sound.build(); at = A().rooms - 1; draw(); }
     draw(); gift(); return p;
   }
   // 구경 온 사람들. 별이 늘수록 많아지고 단짝은 도우미로 서 있다

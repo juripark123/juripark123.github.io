@@ -33,7 +33,7 @@ const GeneMap = (() => {
   // 숨은 유전자 알아내기. 무엇을 알아냈는지 창으로 보여 준다
   const unknown = f => Genes.KEYS.filter(k => !Core.knows(f, k));
   function test(f, after) {
-    const s = S(), K = unknown(f); if (s.coin < Core.TEST) return toast('코인이 부족해요');
+    const s = S(), K = unknown(f); if (s.coin < Core.TEST) return toast(lackCoin(Core.TEST));
     s.coin -= Core.TEST; Core.reveal(f); Core.save(); Sound.good(); after && after();
     const H = K.filter(k => Core.hiddenOf(f, k) !== Genes.lead(f, k)), rest = K.length - H.length;
     const p = sheet(H.length ? `숨은 모습 ${H.length}가지를 찾았어요` : '숨긴 모습이 없어요', [el('div', { class: 'tank' }, View.picture(f, 330, 180)),

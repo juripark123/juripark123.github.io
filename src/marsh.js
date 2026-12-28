@@ -6,10 +6,10 @@ const Marsh = (() => {
   const KIT = [
     { id: 'grass', name: '물가 풀', art: 'bush', mats: { straw: 3 }, coin: 60 },
     { id: 'float', name: '개구리밥', art: 'duckweed', mats: { weed: 3 }, coin: 80 },
-    { id: 'rock', name: '이끼 바위', art: 'stonetile', mats: { stone: 3 }, coin: 100 },
+    { id: 'rock', name: '이끼 바위', art: 'boulder', mats: { stone: 3 }, coin: 100 },
     { id: 'weed', name: '물풀', art: 'hornwort', mats: { weed: 4 }, coin: 120 },
     { id: 'leaf', name: '마른 잎', art: 'leafpile', mats: { almond: 3 }, coin: 140 },
-    { id: 'shrub', name: '덤불', art: 'algae', mats: { straw: 3, wood: 1 }, coin: 160 },
+    { id: 'shrub', name: '덤불', art: 'fern', mats: { straw: 3, wood: 1 }, coin: 160 },
     { id: 'log', name: '유목', art: 'wood', mats: { wood: 4 }, coin: 180 },
     { id: 'lily', name: '수련', art: 'l2', mats: { weed: 3, shell: 2 }, coin: 220 }];
   // need: 놓여 있어야 하는 것, sea: 오는 계절, t: d 낮 n 밤, after: 먼저 찍어야 하는 손님. act: 사진 찍기 좋은 순간의 몸짓, v: 움직이는 빠르기
@@ -108,6 +108,7 @@ const Marsh = (() => {
     if (id === 'betta') { const f = wild(), w = Math.round(n * 1.25), h = Math.round(w * .75), im = View.snap(f, 150, 112, { flare: k > .4 ? 1 : .5 }); g.imageSmoothingEnabled = !px(); g.drawImage(im, -w / 2, -h / 2, w, h); }
     else if (SWIM.includes(id) && id !== 'shrimp' && id !== 'tadpole') Pics.wave(g, id, n, t * 8, .05);
     else if (id === 'bfly' || id === 'dragonfly') { g.scale(id === 'bfly' ? .55 + Math.abs(s) * .45 : 1, id === 'bfly' ? 1 : .9 + Math.abs(Math.sin(t * 22)) * .1); Pics.draw(g, id, n); }
+    else if (id === 'duck' || id === 'duckling') { g.beginPath(); g.rect(-n, -n, n * 2, n * (id === 'duck' ? 1.3 : 1.36)); g.clip(); Pics.draw(g, id, n); }
     else if (id === 'heron' || id === 'raccoon' || id === 'frog') critter(g, id, n); else Pics.draw(g, id === 'sparrow' && k > .3 ? 'sparrowfly' : id, n);
     g.restore();
   }
@@ -126,10 +127,11 @@ const Marsh = (() => {
     if (M() && M().step >= 2 && level === 1) nest(g, H, t); if (L.includes('strider')) draw('strider');   // 소금쟁이는 물 위를 걷는다. 개구리밥이나 거품집 뒤로 숨지 않게
     if (night()) { g.fillStyle = 'rgba(18,26,70,.46)'; g.fillRect(0, 0, W, H); if (L.includes('firefly')) draw('firefly'); } else if (S().slot === 2) { g.fillStyle = 'rgba(226,120,50,.14)'; g.fillRect(0, 0, W, H); }
   }
+  const soft = (g, a, b, c) => { const q = g.createLinearGradient(0, a, 0, b); q.addColorStop(0, `rgba(${c},0)`); q.addColorStop(.6, `rgba(${c},1)`); return q; };
   let still = null; function ground(g, H, t, level, b) {
     const wl = line(H), hp = level * Math.min(1, .45 + (wet() ? pics() : 0) / 16), y = wl + (H - wl) * (1 - level); g.imageSmoothingEnabled = !px();
     g.drawImage(b.mud, 0, wl, W, H - wl); if (level > 0) { g.save(); g.beginPath(); g.moveTo(0, H); g.lineTo(0, y); for (let x = 0; x <= W; x += 12) g.lineTo(x, y + Math.sin(x * .05 + t * 1.6) * 1.8); g.lineTo(W, H); g.clip(); g.drawImage(b.deep, 0, wl, W, H - wl); g.restore(); }
-    g.drawImage(b.top, 0, 0, W, wl); const pond = wl * .9; if (level < 1) { g.save(); g.globalCompositeOperation = 'color'; g.globalAlpha = 1 - level; g.fillStyle = '#9a7448'; g.fillRect(0, pond, W, wl - pond); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#d9b98c'; g.fillRect(0, pond, W, wl - pond); g.restore(); }
+    g.drawImage(b.top, 0, 0, W, wl); const pond = wl * .9; if (level < 1) { g.save(); g.globalCompositeOperation = 'color'; g.globalAlpha = 1 - level; g.fillStyle = soft(g, pond, wl, '154,116,72'); g.fillRect(0, pond, W, wl - pond); g.globalCompositeOperation = 'multiply'; g.fillStyle = soft(g, pond, wl, '217,185,140'); g.fillRect(0, pond, W, wl - pond); g.restore(); }
     if (hp < 1) { g.save(); g.globalCompositeOperation = 'color'; g.globalAlpha = (1 - hp) * .8; g.fillStyle = '#b39a6c'; g.fillRect(0, 0, W, H); g.restore(); }                       // 손님이 늘수록 풀빛이 돌아온다
     if (level > 0) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2; g.beginPath(); for (let x = 0; x <= W; x += 8) g.lineTo(x, y + Math.sin(x * .05 + t * 1.6) * 1.8); g.stroke(); }
   }
@@ -152,13 +154,14 @@ const Marsh = (() => {
       const other = night() ? 'day' : 'night'; lay.append(el('button', { type: 'button', class: 'marshsky', 'aria-label': night() ? '낮 손님 보기' : '밤 손님 보기', onclick: () => { Sound.tap(); peek = !night(); draw(); } }, pict(night() ? 'noon' : 'moon'), el('b', {}, night() ? '낮 보기' : '밤 보기'), news1(other) ? el('i', { class: 'dot' }) : null));
       lay.append(el('button', { type: 'button', class: 'marshgoal', onclick: () => toast(q ? `손님 ${q[0]}가지를 찍으면 놓을 자리가 하나 늘어요` : '손님을 모두 만나 봐요'), 'aria-label': `손님 ${n} / ${q ? q[0] : LIFE.length}` }, icon('camera'), el('b', {}, `${n}/${q ? q[0] : LIFE.length}`), q ? el('small', {}, '자리 +1') : null));
       for (const id of here()) { const fresh = !M().pic[id], done = left(id) < 1, b = el('button', { type: 'button', class: 'guest' + (fresh ? ' fresh' : '') + (done ? ' done' : ''), 'aria-label': `${of(id).name} 찍기`, onclick: e => { Sound.tap(); const k = e.detail ? nearest(v, e) : id; left(k) < 1 ? toast('오늘은 다 찍었어요') : snap(k); } }, el('span', { class: 'tagm' }, id === 'betta' ? sexMark(wild()) : null, fresh ? '새 손님' : of(id).name, done ? icon('check') : null)); v.marks[id] = b; lay.append(b); spot1(id, at); }
+      if (!here().length) lay.append(el('p', { class: 'marshcalm' }, night() ? '밤에 오는 손님은 아직 없어요' : '오늘은 조용해요'));
       for (const x of scenes()) if (left(x.id) > 0) lay.append(el('button', { type: 'button', class: 'btn duo', onclick: () => { Sound.tap(); snap(x.id); } }, pict('star'), `명장면: ${x.name}`));
       const f = Easy.tile(el('span', { class: 'shot mini' }, thumb(Object.keys(M().pic)[0] || 'strider', 56)), '사진첩', book, { badge: `${n}/${LIFE.length}`, full: `연못 사진첩 ${n} / ${LIFE.length}`, dot: !!PRIZE[M().gift || 0] && stars() >= PRIZE[M().gift || 0][0] }), e = Easy.tile('plant', '놓기', place, { badge: `${M().on.length}/${room()}`, full: `연못에 놓기 ${M().on.length} / ${room()}`, dot: M().on.length < room() && KIT.some(k => !M().on.includes(k.id) && (M().own[k.id] || can(k))) }); foot.append(e, f);
       if (!M().on.length && !here().some(id => !M().pic[id])) Easy.poke(e.firstChild); else if (!n) { const b = v.marks[here()[0]]; if (b) { Easy.poke(b); b.classList.add('poked'); } }
       if (news()) setTimeout(() => { if (view === v && !sheets.some(s => s !== p && sheets.indexOf(s) > sheets.indexOf(p))) event(tell()); }, 700);
     }
     Games.run(c, (dt, t) => { if (sheets.at(-1) !== p) return; fitH(); if (v.rise) { v.level = Math.min(1, v.level + dt * .42); if (v.level === 1) { v.rise = 0; draw(); Sound.big(); } } g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); const L = wet() && v.level === 1 ? here() : []; paint(g, H, t, { level: v.level, L, on: wet() ? M().on : [], hide: v.hide }); Weather.draw(g, W, H * .47, dt); for (const id of L) spot1(id, t); at = t; });
-    function spot1(id, t) { const k = box.clientWidth / W, b = v.marks[id]; if (b) { const q = spotOf(id, H, t); b.style.transform = `translate(${Math.round(Math.max(34, Math.min(W - 34, q.x)) * k - 34)}px,${Math.round(Math.min(q.y, H - 52) * k - 34)}px)`; } }
+    function spot1(id, t) { const k = box.clientWidth / W, b = v.marks[id]; if (b) { const q = spotOf(id, H, t); b.style.transform = `translate(${Math.round(Math.max(34, Math.min(W - 34, q.x)) * k - 34)}px,${Math.round(Math.min(q.y, H - 52) * k - 34)}px)`; b.classList.toggle('low', q.y > H - 52); } }
     draw(); return p;
   }
   // 둘이 겹쳐 있으면 손가락에 더 가까운 손님
@@ -172,16 +175,18 @@ const Marsh = (() => {
   // 놓기: 누르면 놓고, 다시 누르면 거둔다
   function place() {
     const q = sheet('무엇을 놓을까요', [], { ic: 'plant', onclose: () => view && view.draw() }), draw = () => {
-      const m = M(); q.fill(el('div', { class: 'row', 'aria-label': `놓은 자리 ${m.on.length} / ${room()}` }, el('span', { class: 'pips grow' }, Array.from({ length: room() }, (_, i) => el('i', { class: 'pip' + (i < m.on.length ? ' on' : '') }))), el('b', {}, `${m.on.length}/${room()}`)), el('div', { class: 'tiles c3' }, KIT.map(k => { const own = m.own[k.id], on = m.on.includes(k.id), ok = own || can(k); return Easy.tile(kitPic(k), k.name, () => own ? turn(k) : buy(k, () => turn(k)), { on: own ? on : null, off: !ok, badge: on ? '✓' : own ? null : k.coin, full: `${k.name}. ${on ? '거두기' : own ? '놓기' : `${k.coin}코인`}` }); })), el('p', { class: 'muted center' }, '놓은 것에 따라 다른 손님이 와요. 거두어도 없어지지 않아요'));
+      const m = M(); q.fill(el('div', { class: 'row', 'aria-label': `놓은 자리 ${m.on.length} / ${room()}` }, el('span', { class: 'pips grow' }, Array.from({ length: room() }, (_, i) => el('i', { class: 'pip' + (i < m.on.length ? ' on' : '') }))), el('b', {}, `${m.on.length}/${room()}`), purse()), el('div', { class: 'tiles c3' }, KIT.map(k => { const own = m.own[k.id], on = m.on.includes(k.id), ok = own || can(k); return Easy.tile(kitPic(k), k.name, () => own ? turn(k) : buy(k, () => turn(k)), { on: own ? on : null, off: !ok, badge: on ? '✓' : own ? null : k.coin, full: `${k.name}. ${on ? '거두기' : own ? '놓기' : `${k.coin}코인`}` }); })), el('p', { class: 'muted center' }, '놓은 것에 따라 다른 손님이 와요'));
     };
     const turn = k => { const r = set(k.id); if (!r) return toast('자리가 꽉 찼어요. 하나를 거두고 놓아요'); r.off ? Sound.tap() : Sound.plop(); if (r.who) { q.close(); Sound.good(); toast('풀숲이 바스락! 새 손님이 왔어요', 3000); return; } if (!r.off) toast('내일 어떤 손님이 올까요'); draw(); };
     draw(); return q;
   }
-  function buy(k, then) {
-    const s = S(), q = sheet(k.name, [el('div', { class: 'note buyplan' }, kitPic(k, 110), el('span', { class: 'price' }, `${k.coin}코인`), el('div', { class: 'stuff' }, Object.entries(k.mats).map(([i, n]) => el('span', { class: (s.mats[i] || 0) >= n ? 'ok' : '', role: 'img', 'aria-label': `${ITEMS.find(x => x.id === i).name} ${s.mats[i] || 0}/${n}` }, World.pic(i, 34, 'item'), el('b', {}, `${s.mats[i] || 0}/${n}`)))))], { foot: [btn('가져다 놓기', () => { if (!make(k.id)) return toast(s.coin < k.coin ? '코인이 부족해요' : '재료가 모자라요. 모험에서 주워 와요'); q.close(); Sound.build(); then(); }, can(k) ? 'wide' : 'sub wide')] });
+  const purse = () => el('span', { class: 'sheetcoin marshcoin' }, pict('coin'), el('b', {}, S().coin.toLocaleString()), el('span', { class: 'vh' }, '코인 있음'));   function buy(k, then) {
+    const s = S(), q = sheet(k.name, [purse(), el('div', { class: 'note buyplan' }, kitPic(k, 110), el('span', { class: 'price' }, `${k.coin}코인`), el('div', { class: 'stuff' }, Object.entries(k.mats).map(([i, n]) => el('span', { class: (s.mats[i] || 0) >= n ? 'ok' : '', role: 'img', 'aria-label': `${ITEMS.find(x => x.id === i).name} ${s.mats[i] || 0}/${n}` }, World.pic(i, 34, 'item'), el('b', {}, `${s.mats[i] || 0}/${n}`)))))], { foot: [btn('가져다 놓기', () => { if (!make(k.id)) return toast(s.coin < k.coin ? `코인이 ${(k.coin - s.coin).toLocaleString()}개 더 있으면 놓을 수 있어요` : '재료가 모자라요. 모험에서 주워 와요'); q.close(); Sound.build(); then(); }, can(k) ? 'wide' : 'sub wide')] });
   }
 
   // ---------- 찰칵 ----------
+  // 물이 돌아온 연못 한 장(밤 창에 쓴다)
+  const card = (w, h) => Scenes.late(el('canvas', { width: w * 2, height: h * 2, style: 'width:100%;display:block;border-radius:var(--r)', role: 'img', 'aria-label': '물이 돌아온 옛 연못' }), g => { const c = document.createElement('canvas'), F = 560; c.width = W * D; c.height = F * D; const q = c.getContext('2d'); q.scale(D, D); if (!back(F)) Scenes.miss++; paint(q, F, 2, { level: 1, on: M().on, L: ['strider'] }); const H = W * D * h / w; g.imageSmoothingEnabled = !px(); g.drawImage(c, 0, line(F) * D - H * .62, W * D, H, 0, 0, w * 2, h * 2); });
   // 손님이 화면 안을 돌아다닌다. 틀 안에 들어왔을 때, 몸짓을 하는 순간에 누르면 별 셋
   function snap(id) {
     const x = DUO.find(d => d.id === id), two = x ? x.two : [id], c0 = of(two[0]), N = 340, sc = 2, p = sheet(x ? x.name : M().pic[id] ? c0.name : '새 손님', [], { full: true, onclose: () => { view && view.draw(); } }); p.el.classList.add('marshcam');
@@ -244,5 +249,5 @@ const Marsh = (() => {
   // 물 건너 동네 지도의 연못. 물이 들기 전에는 말라 있다
   const dry = g => { if (!due() || wet()) return; g.save(); g.beginPath(); g.moveTo(770, 1370); g.lineTo(778, 1235); g.lineTo(850, 1200); g.lineTo(900, 1200); g.lineTo(900, 1455); g.lineTo(815, 1455); g.closePath(); g.clip(); g.globalCompositeOperation = 'color'; g.fillStyle = '#a07a4c'; g.fillRect(740, 1190, 160, 280); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#dcbf95'; g.fillRect(740, 1190, 160, 280); g.restore(); };
   const sign = () => due() ? el('button', { type: 'button', class: 'spot2 marshspot', style: 'left:72%;width:22%;top:74%;height:16%', 'aria-label': '옛 연못', onclick: () => { Sound.tap(); open(); } }, el('span', { class: 'acsign' }, '옛 연못', !wet() || fresh() || news() ? el('i', { class: 'dot' }) : null)) : null;
-  return { pages, YEAR, KIT, LIFE, DUO, ROOM, PRIZE, due, wet, begin, flood, make, can, lack, buyable, set, guests, here, scenes, fits, shot, left, fresh, pics, stars, room, next, news, tell, prize, wild, dry, sign, chip, open, snap, book, place, event, todo };
+  return { pages, YEAR, KIT, LIFE, DUO, ROOM, PRIZE, due, wet, begin, flood, make, can, lack, buyable, set, guests, here, scenes, fits, shot, left, fresh, pics, stars, room, next, news, tell, prize, wild, card, dry, sign, chip, open, snap, book, place, event, todo };
 })();

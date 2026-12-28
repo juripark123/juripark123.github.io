@@ -26,6 +26,7 @@ const pict = n => el('i', { class: 'pict p-' + n, 'aria-hidden': 'true' });
 const btn = (label, onclick, cls = '', ic) => el('button', { class: 'btn ' + cls, type: 'button', onclick: e => { Sound.tap(); onclick(e); } }, ic ? icon(ic) : null, label);
 // 받침에 맞는 조사
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 || /[013678lmnr]$/i.test(w) ? a : b); };   // 숫자와 로마자는 소리 나는 대로: 새끼18이, 새끼2가
+const lackCoin = cost => { const n = cost - Core.S.coin; return n > 0 ? `코인이 ${n.toLocaleString()}개 모자라요` : '지금은 살 수 없어요'; };   // 못 살 때는 얼마가 더 있어야 하는지 말한다
 function toast(text, ms = 2600) {
   if (typeof text === 'string') { const m = /^(\d[\d,]*)코인을 받았어요$/.exec(text); if (m) text = el('span', { class: 'tell' }, el('b', {}, `+${m[1]}코인`)); if (/^코인이 부족해요/.test(text)) { const c = $('#ui .coin'); if (c) { c.classList.remove('lack'); void c.offsetWidth; c.classList.add('lack'); } } }
   const t = el('div', {}, text); above(); if (typeof text === 'string') for (const x of [...$('#toasts').children]) if (x.textContent === text) x.remove(); $('#toasts').append(t); while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove(); setTimeout(() => t.remove(), ms); }
@@ -50,13 +51,15 @@ let press = 0; {
 }
 function sheet(title, body, { full, foot, onclose, tabs, lock, ic, tap } = {}) {   // tap: 보기만 하는 창. 아무 데나 누르면 닫힌다
   const back = document.activeElement, shade = full ? null : el('div', { class: 'shade', onclick: () => lock || close() }), box = el('div', { class: 'in' }), purse = el('span', { class: 'sheetcoin', hidden: true });
-  const money = () => { const on = full && !lock && Core.S && !box.querySelector('.purse,.won.big') && !!box.querySelector('.btn .won,.pack,.price .won,.cost .won,.price.won,.cost.won'); purse.hidden = !on; if (on) purse.replaceChildren(pict('coin'), el('b', {}, Core.S.coin.toLocaleString()), el('span', { class: 'vh' }, '코인 있음')); };
-  if (full && !lock) { new MutationObserver(money).observe(box, { childList: true, subtree: true }); box.addEventListener('click', () => setTimeout(money, 60)); }
+  // 가진 코인이 다른 자리에 보이지 않을 때만 창 머리에 적는다. 아래에서 올라온 창은 위쪽 코인 표시를 덮었을 때
+  const hid = () => { if (full) return true; const under = sheets.filter(q => q.el !== s && q.el.classList.contains('full')).at(-1), at = under ? under.el.querySelector('header .sheetcoin:not([hidden])') : document.querySelector('.top .coin'); if (!at) return !!under; const r = at.getBoundingClientRect(); return !r.width || s.offsetTop < r.bottom - 6; };
+  const money = () => { const on = !lock && Core.S && !box.querySelector('.purse,.won.big,.bpurse,.sheetcoin') && !!(full ? box : s).querySelector('.btn .won,.pack,.price .won,.cost .won,.price.won,.cost.won') && hid(); purse.hidden = !on; if (on) purse.replaceChildren(pict('coin'), el('b', {}, Core.S.coin.toLocaleString()), el('span', { class: 'vh' }, '코인 있음')); };
+  if (!lock) { new MutationObserver(money).observe(box, { childList: true, subtree: true }); box.addEventListener('click', () => setTimeout(money, 60)); }
   const s = el('section', { class: 'sheet' + (full ? ' full' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: '-1' }, el('header', {}, ic ? pict(ic) : null, el('h2', {}, title), purse, lock ? null : el('button', { class: 'close', 'aria-label': '닫기', onclick: () => close() }, icon('x'))), tabs, box, below(box), foot ? el('footer', {}, foot) : null);
   const fill = (...k) => { const y = box.scrollTop; box.replaceChildren(...k.flat(3).filter(x => x != null && x !== false)); box.scrollTop = y; above(); };
-  fill(body); money(); const api = { box, fill, close, el: s }; function close() { if (!s.isConnected) return; Sound.close(); s.remove(); shade && shade.remove(); sheets.splice(sheets.indexOf(api), 1); live(); try { back && back.isConnected && back.focus({ preventScroll: true }); } catch (e) {} onclose && onclose(); }
+  fill(body); const api = { box, fill, close, el: s }; function close() { if (!s.isConnected) return; Sound.close(); s.remove(); shade && shade.remove(); sheets.splice(sheets.indexOf(api), 1); live(); try { back && back.isConnected && back.focus({ preventScroll: true }); } catch (e) {} onclose && onclose(); }
   if (tap) setTimeout(() => box.addEventListener('click', e => { if (!e.target.closest('button,input,summary,a')) close(); }), 350);   // 앞 창을 누르던 손가락에 바로 닫히지 않게
-  s.born = press; if (shade) shade.born = press; api.lock = lock; if (shade) $('#sheets').append(shade); $('#sheets').append(s); sheets.push(api); Sound.open(); live(); s.focus({ preventScroll: true }); return api;
+  s.born = press; if (shade) shade.born = press; api.lock = lock; if (shade) $('#sheets').append(shade); $('#sheets').append(s); sheets.push(api); Sound.open(); live(); money(); s.focus({ preventScroll: true }); return api;
 }
 const above = () => { const q = sheets.at(-1), y = q && !q.el.classList.contains('full') ? q.el.offsetTop : 0; $('#toasts').style.top = y ? (y < 58 ? y + 62 : y - 54) + 'px' : ''; };
 const live = () => { above(); setTimeout(above, 60); setTimeout(above, 350); if (window.stage) stage.paused = sheets.some(s => s.el.classList.contains('full')); };

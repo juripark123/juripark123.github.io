@@ -86,7 +86,7 @@ const Girls = (() => {
   }
   function offer(after) {
     const p = sheet('큰 어항', [el('p', { class: 'row' }, pict('family'), el('b', {}, `암컷 ${MIN}~${MAX}마리가 함께`)), el('p', { class: 'row' }, pict('star'), el('b', {}, '또는 수컷 한 마리가 넓게')), Easy.more('느긋한 아이, 호기심 많은 아이, 먹보는 금세 어울려요. 새침한 아이는 숨을 곳이 필요하고, 용감한 아이는 혼자가 편해요.')],
-      { foot: [btn('나중에', () => p.close(), 'sub'), btn(`들이기 · ${COST}코인`, () => { if (!Core.buyGirls()) return toast('코인이 부족해요'); Sound.coin(); p.close(); open(after); }, Core.S.coin < COST ? 'sub' : '')] });
+      { foot: [btn('나중에', () => p.close(), 'sub'), btn(`들이기 · ${COST}코인`, () => { if (!Core.buyGirls()) return toast(lackCoin(COST)); Sound.coin(); p.close(); open(after); }, Core.S.coin < COST ? 'sub' : '')] });
   }
   // 어항 방에 놓이는 큰 어항. 사는 아이가 모두 이름과 함께 보인다. w, h는 어항의 크기
   function tile(w, h, tap) {
