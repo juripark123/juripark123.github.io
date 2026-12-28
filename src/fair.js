@@ -82,10 +82,11 @@ const Fair = (() => {
   // ---------- 가을: 마을 줄다리기. 상대가 숨을 고를 때 누르고, 힘줄 때 뗀다. 세 판 ----------
   function tug(C) {
     const ALL = ['guest1', 'guest2', 'guest3', 'guest4', 'bro', 'sis', 'doctor', 'boat'].sort(() => R() - .5), US = ALL.slice(0, 2), THEM = ALL.slice(2, 5), hero = Hero.create({ style: View.style, look: S().look, face: -1 }), Y = 300, WIN = 62, LIMIT = 20;
-    let hold = false, pos = 0, v = 0, st = 'rest', left = 1.6, no = 0, wins = 0, total = 0, t = LIMIT, pause = 1.1, tired = 0, note = '', shakeT = 0; const leaf = Array.from({ length: 14 }, (_, i) => ({ x: R() * W, y: R() * H, p: i, k: ['lfred', 'lforange', 'ginkgo'][i % 3] }));
-    const fast = () => 1 - no * .16, turn = () => { if (st === 'rest') { st = 'warn'; left = .42 * fast() + .1; Sound.tick(.4); } else if (st === 'warn') { st = 'pull'; left = (1 + R() * .9) * fast(); Sound.hmm(1); } else { st = 'rest'; left = (1.05 + R() * .8) * fast(); Sound.go && Sound.pop(); } };
+    let hold = false, pos = 0, v = 0, st = 'rest', left = 1.6, no = 0, wins = 0, total = 0, t = LIMIT, pause = 1.1, tired = 0, note = '', shakeT = 0, sly = 0; const leaf = Array.from({ length: 14 }, (_, i) => ({ x: R() * W, y: R() * H, p: i, k: ['lfred', 'lforange', 'ginkgo'][i % 3] }));
+    const fast = () => 1 - no * .16, turn = () => { if (st === 'rest') { st = 'warn'; left = .42 * fast() + .1; Sound.tick(.4); } else if (st === 'warn' && no && Core.year() > 1 && !sly && R() < .3) { sly = 1; st = 'rest'; left = (1.1 + R() * .5) * fast(); C.say('앗, 속임수!', W / 2, 352); Sound.pop(); }   /* 둘째 해 가을부터 둘째 판과 셋째 판에서는 힘주는 척만 하기도 한다 */
+      else if (st === 'warn') { sly = 0; st = 'pull'; left = (1 + R() * .9) * fast(); Sound.hmm(1); } else { st = 'rest'; left = (1.05 + R() * .8) * fast(); Sound.go && Sound.pop(); } };
     const done = win => { const v = win ? 30 + Math.round(Math.max(0, t) / 2) : Math.max(4, Math.round(16 - pos / WIN * 10)); total += v; if (win) wins++; C.add(v, W / 2, 200, win); win ? Sound.good() : Sound.no(); note = win ? '이겼어요!' : '졌어요'; no++; pause = 1.7; hold = false; if (win) hero.act('joy'); };
-    return { left: () => pause > 0 && no < 3 ? no + 1 : Math.max(0, Math.ceil(t)), get unit() { return pause > 0 && no < 3 ? '판째' : '초'; }, score: () => C.n, foe: () => st,
+    return { left: () => pause > 0 && no < 3 ? no + 1 : Math.max(0, Math.ceil(t)), get unit() { return pause > 0 && no < 3 ? '판째' : '초'; }, score: () => C.n, wins: () => wins, foe: () => st,
       down() { hold = true; }, move() {}, up() { hold = false; },
       tick(dt) {
         hero.update(dt, {}); for (const l of leaf) { l.y += dt * (16 + l.p % 5 * 5); l.x += Math.sin(C.t + l.p) * dt * 14; if (l.y > H + 10) { l.y = -10; l.x = R() * W; } }
@@ -151,7 +152,7 @@ const Fair = (() => {
     const got = el('b', {}, ''), show = v => { got.textContent = first ? `+${prizeOf(v)}` : `${Math.max(best(), v)}점`; }, prize = el('div', { class: 'row fairget', 'aria-label': first ? '끝나면 받는 것' : '선물은 이미 받았어요' }, el('small', {}, first ? '끝나면' : '선물은 받았어요 · 최고 기록'), first ? pict('coin') : pict('star'), got, first ? [Easy.decor(giftOf(f), 34), el('small', {}, Core.decorOf(giftOf(f)).name)] : null); show(0);
     const C = { t: 0, n: 0, row: null, town: World.picScene('village', [.06, .3, .1, .3][Core.season()], S().slot), font: getComputedStyle($('#app')).getPropertyValue('--title') || 'sans-serif', end: () => { if (over) return; over = true; const v = Math.max(0, G.score()); setTimeout(() => { p.close(); finish(v, G); }, 650); },
       say: (s, x, y, big) => pop.push({ s, x, y, t: 1.25, big }), add: (v, x, y, big) => { C.n = Math.max(0, C.n + v); pop.push({ s: (v > 0 ? '+' : '') + v, x, y, t: 1, big, bad: v < 0 }); }, spark: (x, y, col = '#ffe48a') => { for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + R(), v = 60 + R() * 70; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: .6, col }); } } };
-    try { document.fonts.load(`700 20px ${C.font}`, '앗멀리갔어요물살이생겨요오리가지나한가운데당겨손을떼버텨지금눌러곧힘줘좋아이졌판째영차읏후더커야해0123456789+-!…,').catch(() => {}); } catch (x) {}
+    try { document.fonts.load(`700 20px ${C.font}`, '앗속임수멀리갔어요물살이생겨요오리가지나한가운데당겨손을떼버텨지금눌러곧힘줘좋아이졌판째영차읏후더커야해0123456789+-!…,').catch(() => {}); } catch (x) {}
     C.row = Scenes.late(el('canvas', { width: W * 2, height: 280 }), rg => { if (C.town.later) { Scenes.miss++; return; } rg.imageSmoothingEnabled = !px(); rg.drawImage(C.town, 0, 90, 700, 288, 0, 0, W * 2, 280); });
     const G = f.play(C), tip = el('div', { class: 'fairtip', 'aria-hidden': 'true' }, el('b', {}, f.tip), el('i', { class: 'hand pict p-hand ' + f.hand })), p = sheet(f.name, [prize, el('div', { class: 'tank fairbox' }, c, tip), el('div', { class: 'legend' }, msg)], { onclose: () => { over = true; Home.ui(); } }); Sound.hold('fair', p.el); Games.front = c;
     const spot = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
@@ -168,10 +169,11 @@ const Fair = (() => {
   const prizeOf = v => Math.min(150, 40 + v);
   function finish(score, G) {
     const s = S(), f = now(), was = best(), first = !was; s.fair = s.fair || { done: {} }; s.fair.done[key()] = Math.max(was, score, 1); let coin = 0; if (first) { coin = prizeOf(score); s.coin += coin; s.vital += 6; s.decor[giftOf(f)] = (s.decor[giftOf(f)] || 0) + 1; } Core.save(); Sound.win(first || score > was ? 3 : 2);
-    const q = sheet(G && G.stuck ? '눈사람 완성!' : score ? `${score}점!` : '축제에 다녀왔어요', [G && G.stuck ? el('div', { class: 'tank' }, snowman(G.size(), G.stuck())) : null, first ? el('div', { class: 'tiles c2 mid' }, Easy.loot('coin', null, '+' + coin), Easy.loot(Easy.decor(giftOf(f), 56), Core.decorOf(giftOf(f)).name, '+1', 1)) : el('p', { class: 'row' }, pict('star'), score > was ? '새 기록이에요!' : !was ? '다음에는 점수를 내 봐요' : `가장 높은 점수 ${was}점`)], { foot: [btn('좋아요', () => q.close(), 'wide')], onclose: () => Home.ui() });
+    const won = G && G.wins ? ['다음에는 꼭 이겨요', '한 판 이겼어요', '두 판 이겼어요!', '세 판 모두 이겼어요!'][G.wins()] : '';
+    const q = sheet(G && G.stuck ? '눈사람 완성!' : won ? won : score ? `${score}점!` : '축제에 다녀왔어요', [G && G.stuck ? el('div', { class: 'tank' }, snowman(G.size(), G.stuck())) : null, first ? el('div', { class: 'tiles c2 mid' }, Easy.loot('coin', null, '+' + coin), Easy.loot(Easy.decor(giftOf(f), 56), Core.decorOf(giftOf(f)).name, '+1', 1)) : el('p', { class: won ? 'row center' : 'row' }, pict('star'), score > was ? '새 기록이에요!' : !was ? '다음에는 점수를 내 봐요' : `가장 높은 점수 ${was}점`), won && first ? el('p', { class: 'center muted' }, `${score}점`) : null], { foot: [btn('좋아요', () => q.close(), 'wide')], onclose: () => Home.ui() });
   }
   const row = make => on() ? make(now().name, `${now().text}. ${left()}일 남았어요${best() ? '' : ' · 처음 놀면 선물을 받아요'}`, play) : null;
   const morning = () => S().act >= 2 && inS(S().day) === DAY ? 'fair' : null, news = () => toast(`${now().name}가 시작됐어요! 사흘 동안 광장에서 열려요`, 4600);
   const pic = n => World.pic(ITEMS.find(i => i.season === Core.season()).id, n, 'item');   // 초롱 걸기와 헷갈리지 않게 그 계절의 꽃과 잎으로 보여 준다
-  return { play, row, on, due, pic, morning, news, LIST, DAY };
+  return { play, row, on, due, pic, morning, news, LIST, DAY, gift: n => giftOf(LIST[n]) };
 })();

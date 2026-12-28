@@ -15,7 +15,7 @@ const Contest = (() => {
     { id: 'crown', name: '크라운테일 부문', text: '왕관처럼 갈라진 꼬리', ok: t => t.tail === 'crown', make: same('tail', 'crown') },
     { id: 'dbl', name: '더블테일 부문', text: '두 갈래로 나뉜 꼬리', ok: t => t.dbl === '2', make: same('dbl', '2') },
     { id: 'giant', name: '자이언트 부문', text: '몸집이 아주 큰 베타', ok: t => t.size === 'G', make: same('size', 'G') },
-    { id: 'solid', name: '단색 부문', text: '무늬 없이 한 가지 빛깔', ok: t => t.pat === 'solid', make: same('pat', 'solid') },
+    { id: 'solid', name: '단색 부문', text: '몸에 얼룩무늬가 없는 베타', ok: t => t.pat === 'solid', make: same('pat', 'solid') },
     // 야생 부문은 돌아가는 차례에 넣지 않고 쇼마다 열린다. 진짜 야생 종만 나가고, 같은 종 암수 한 쌍이면 짝 점수를 더 받는다
     { id: 'wild', name: '야생 부문', text: '모험에서 만난 야생 종. 한 마리나 한 쌍', always: 1, ok: (t, f) => !!Genes.species(f), make: (g, f, r) => { const id = f.id, k = Genes.KIN[Math.floor(r() * Genes.KIN.length)][0]; Object.assign(f, Genes.wildKin(k, r, f.sex), { id }); } }];
   // 올해의 베타: 한 해의 마지막 쇼에만 열린다. 그해 금이나 은 리본을 받은 아이가 순위표 맨 앞의 이웃 셋과 만난다

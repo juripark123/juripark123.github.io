@@ -197,7 +197,7 @@ const MythGarden = (() => {
       c.setAttribute('aria-label', `환상의 정원. ${D().in.map(id => Genes.MYTH[id].name).join(', ') || '아무도 없어요'}`);
     }
     function goals() { goal.replaceChildren(pict('star'), el('b', {}, `${count()}/${SCENES.length}`)); goal.setAttribute('aria-label', `정원의 장면 ${count()} / ${SCENES.length}`); }
-    size(); D().in.forEach(id => add(id)); tray(); { const x = ready()[0]; if (x && !both(x)) { tell(`귀띔 : ${x.hint}`); told = 9; } }   // 볼 수 있는 장면이 있으면 누구를 부를지 먼저 귀띔한다
+    size(); D().in.forEach(id => add(id)); tray(); const hint = () => { const x = ready()[0]; if (x && !both(x)) { tell(`귀띔 : ${x.hint}`); told = 20; return 1; } }; if (hint()) rest = 14;   // 볼 수 있는 장면이 있으면 누구를 부를지 먼저 귀띔하고, 찾을 때까지 다시 알려 준다. 본 장면은 조금 뒤에 다시 한다
     if (fresh) setTimeout(() => { if (alive === life) sheet('꿈속의 물 정원', [el('div', { class: 'row', style: 'justify-content:center' }, token(5, 72), token(2, 72), token(7, 72)), el('p', { class: 'center' }, '신비한 아이들은 모두 여기서 함께 살아요. 어울리는 둘이 놀면 특별한 장면이 펼쳐져요.'), el('p', { class: 'muted center' }, '어항 속 베타는 한 마리씩 살아요.')], { tap: 1, foot: [btn('좋아요', () => sheets.at(-1).close(), 'wide')] }); }, 500);
     Games.run(c, dt => {
       if (alive !== life) return; size(); if (!W) return; const top = sheets.at(-1) === p; if (!top && !stale) return; if (px !== (View.style === 'px')) return p.close();
@@ -211,8 +211,8 @@ const MythGarden = (() => {
       for (let i = rings.length; i--;) { const o = rings[i]; if ((o.t += dt * 1.5) > 1) { rings.splice(i, 1); continue; } g.globalAlpha = (1 - o.t) * .8; g.strokeStyle = '#f2fcff'; g.lineWidth = 2; g.beginPath(); g.ellipse(o.x, o.y, 40 * o.t, 17 * o.t, 0, 0, TAU); g.stroke(); } g.globalAlpha = 1;
       // 새 기념품이 톡 내려앉는다
       if (drop && drop.t >= 0) { drop.t += dt; const [x, y, z] = place(at(drop.x.id), W, H), u = clamp(drop.t / .55, 0, 1), b = u < 1 ? 0 : Math.sin(Math.min(1, (drop.t - .55) / .35) * Math.PI) * .12; keepsake(g, at(drop.x.id), x, y - (1 - u * u) * H * .35, z, { a: u, sx: 1 + b, sy: 1 - b }); if (drop.t > .95) { drop = null; stale = 1; rest = 12; } }
-      drawBubble(dt); if (told > 0 && (told -= dt) <= 0) say.textContent = '';
-      if (run && !run.snap && run.u > 5.2) { const w = Math.min(W, C.L * 3), h = w * .78; run.snap = crop(clamp(C.x - w / 2, 0, W - w), clamp(C.y - h / 2, 0, H - h), w, h, px ? 330 : 660); } if (run && run.u > TIME) finish();
+      drawBubble(dt); if (told > 0 && (told -= dt) <= 0) say.textContent = ''; if (!run && !drop && top && !say.textContent) hint();
+      if (run && !run.snap && run.u > 5.2) { const w = Math.min(W, C.L * 3), h = w * .78; run.snap = crop(clamp(C.x - w / 2, 0, W - w), clamp(C.y - h * .42, 0, H - h), w, h, px ? 330 : 660); } if (run && run.u > TIME) finish();
       if (!run && top) {
         if (later) { if (later.two.every(id => live().some(q => q.id === id && q.a >= 1 && q.swim.length === N))) { const x = later; later = null; play(x); } }
         else { const x = next(); if (x) { if ((rest = Math.min(rest, 2.4) - dt) < 0) play(x); } else if ((rest -= dt) < 0) { rest = rnd(22, 34); const L = SCENES.filter(x => got(x.id) && both(x)); if (L.length) play(L[R() * L.length | 0]); } }
@@ -247,6 +247,6 @@ const MythGarden = (() => {
   const door = after => on() ? el('button', { class: 'choice girlcard dreamdoor', type: 'button', onclick: () => { Sound.tap(); open(null, after); } }, token(5, 46), el('span', { class: 'grow' }, el('b', {}, '환상의 정원'), el('small', {}, ready().length ? '볼 수 있는 새 장면이 있어요' : `${all().length}마리가 살아요 · 장면 ${count()}/${SCENES.length}`)), ready().length ? el('i', { class: 'dot' }) : null) : null;
   const row = tile => on() ? tile(token(5, 44), '환상의 정원', () => open(), { full: '환상의 정원. 환상의 베타들이 함께 사는 곳', badge: ready().length || null }) : null;   // 더보기의 칸
   // 오늘 줄: 처음 열렸을 때와, 새 장면을 볼 수 있는 둘을 모두 만났을 때만
-  const todo = () => !on() ? null : !(S().dream || {}).day ? { pic: token(5, 40), name: '환상의 정원에 놀러 가기', fn: () => open(), why: 'star' } : ready().length ? { pic: token(at(ready()[0].id), 40), name: '정원에서 새 장면 보기', fn: () => open(), why: 'star' } : null;
+  const todo = () => !on() ? null : !(S().dream || {}).day ? { pic: token(5, 40), name: '환상의 정원에 놀러 가기', fn: () => open(), why: 'star' } : ready().length ? { pic: token(at(ready()[0].id), 40), name: '정원에서 새 장면 찾기', fn: () => open(), why: 'star' } : null;
   return { SCENES, on, all, count, ready, open, info, knock, pages, door, row, todo, call, room, test };
 })();

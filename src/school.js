@@ -42,12 +42,12 @@ const School = (() => {
   function begin() { if (M() || !due()) return false; S().school = { day: S().day, n: 0, k: 0, grads: [], f: null, learn: {}, stars: 0, gift: 0, last: 0, c: null }; Core.save(); return true; }
   // 어항 하나를 낸다
   function deal(lvl, R = Math.random, know = {}) {
-    const [np, nf] = LV[lvl - 1], quiet = ['torn', 'fat'], move = Object.keys(SYM).filter(k => SYM[k].move), twin = nf === 3 && R() < .4;
+    const [np, nf] = LV[lvl - 1], quiet = ['torn', 'fat'], move = Object.keys(SYM).filter(k => SYM[k].move), twin = nf === 3 && R() < .7;
     const fresh = L => { const B = L.flatMap(k => know[k] ? [k] : [k, k, k, k]); return pick(B, R); };         // 아직 안 배운 까닭이 더 자주 나온다
     const first = FACTS.filter(k => !know[k]), all = Object.keys(SYM), lead = first.length && nf === 1 ? pick(all.filter(s => SYM[s].by.some(k => first.includes(k))), R) : pick(all, R);
-    const names = nf === 1 ? [lead] : nf === 2 ? R() < .2 ? quiet : [pick(quiet, R), pick(move, R)] : twin ? ['torn', pick(move, R)] : [...quiet, pick(move, R)], used = {}, syms = [];
+    const names = nf === 1 ? [lead] : nf === 2 ? R() < .2 ? quiet : [pick(quiet, R), pick(move, R)] : twin ? [pick(quiet, R), pick(move, R)] : [...quiet, pick(move, R)], used = {}, syms = [];
     for (const s of names) { const L = SYM[s].by.filter(k => !used[WHY[k].at]), k = fresh(L); if (!k) return deal(lvl, R, know); used[WHY[k].at] = k; syms.push({ s, by: [k] }); }
-    if (twin) { const t = syms[0], k = pick(SYM.torn.by.filter(k => !used[WHY[k].at]), R); if (k) { used[WHY[k].at] = k; t.by.push(k); } }
+    if (twin) { const T = syms.flatMap(t => SYM[t.s].by.filter(k => !used[WHY[k].at]).map(k => [t, k])), x = pick(T, R); if (!x) return deal(lvl, R, know); used[WHY[x[1]].at] = x[1]; x[0].by.push(x[1]); }   // 한 증상에 까닭이 둘
     const need = [...new Set(names.flatMap(s => SYM[s].by.map(k => WHY[k].at)))], rest = Object.keys(PROP).filter(p => !need.includes(p)); while (need.length < np && rest.length) need.push(rest.splice(R() * rest.length | 0, 1)[0]);
     const val = (p, bad) => p === 'therm' ? bad === 'cold' ? 19 + (R() * 3 | 0) : bad ? 31 + (R() * 3 | 0) : 24 + (R() * 4 | 0) : p === 'food' ? bad ? 5 + (R() * 3 | 0) : 1 + (R() * 2 | 0) : 0;
     const props = Object.keys(PROP).filter(p => need.includes(p)).map(id => ({ id, bad: used[id] || '', v: val(id, used[id]) }));
@@ -56,7 +56,8 @@ const School = (() => {
   function today(R = Math.random) {
     const m = M(), s = S(), i = pupil(); if (m.c && m.c.d === s.day && !(m.c.extra && m.c.done)) return m.c; if (done()) return null; let f;
     if (i >= 0) { if (!m.f || m.f.kid !== i) { const k = KIDS[i], w = Core.wildFish('m'); w.g = Object.fromEntries(Genes.KEYS.map(q => [q, [k.g[q] || Core.COMMON[q], k.g[q] || Core.COMMON[q]]])); w.name = k.fish; m.f = { ...Core.slim(w), kid: i, x: { wild: [0, 0], nov: [0, 0] } }; } f = m.f; } else f = stray(R);
-    m.c = { ...deal(level(), R, m.learn), d: s.day, who: i >= 0 ? i : 'pal', f }; if (i > 0) m.c.hunch = guess(m.c, m.k, R); Core.save(); return m.c;
+    const was = m.c ? m.c.syms.map(x => x.s).join() : ''; let c, n = 0; do c = deal(level(), R, m.learn); while (c.syms.map(x => x.s).join() === was && ++n < 9);   // 어제와 똑같은 증상은 잇달아 내지 않는다
+    m.c = { ...c, d: s.day, who: i >= 0 ? i : 'pal', f }; if (i > 0) m.c.hunch = guess(m.c, m.k, R); Core.save(); return m.c;
   }
   // 둘째 제자부터는 아이도 까닭을 하나 짐작해 본다. 처음에는 자주 틀리고 수업이 쌓이면 잘 맞힌다. 맞는지는 살펴봐야 안다
   function guess(c, k, R) { const bad = c.props.filter(o => o.bad), at = new Set(c.syms.flatMap(x => SYM[x.s].by.map(w => WHY[w].at))), fine = c.props.filter(o => !o.bad && at.has(o.id)); return pick(!fine.length || R() < .4 + k * .09 ? bad : fine, R).id; }

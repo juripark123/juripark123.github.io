@@ -36,7 +36,7 @@
 .catch{position:relative;overflow:hidden}.catch>i{position:absolute;width:9px;height:9px;background:#fff6cf;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:ctw 1.1s infinite both;pointer-events:none}.catch.c2>i{background:#a8e0ff}.catch.c3>i{background:#e2b8ff;width:13px;height:13px}.catch.c4>i{background:#ffd23e;width:17px;height:17px}@keyframes ctw{0%,100%{scale:0;opacity:0}45%{scale:1.4;opacity:1}}@media(prefers-reduced-motion:reduce){.catch>i{animation:none}}
 
 .ptop{display:block;margin-top:3px;font:700 13px/1.2 var(--body,sans-serif);color:#fff;-webkit-text-stroke:3px #1f4650;paint-order:stroke fill}.ptop.beat{color:#ffe48a;animation:beat .5s}@keyframes beat{50%{transform:scale(1.5)}}
-.fairtip{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.fairtip b{margin-top:-20%;padding:7px 15px;border-radius:20px;background:rgba(20,48,58,.82);color:#fffaf0}.fairtip .hand{left:50%;top:56%}
+.fairtip{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.fairtip b{text-wrap:balance;text-align:center;margin-top:-20%;padding:7px 15px;border-radius:20px;background:rgba(20,48,58,.82);color:#fffaf0}.fairtip .hand{left:50%;top:56%}
 /* 별 셋의 표시, 마지막 몇 초, 다음 별까지, 별이 박히는 순간 */
 .prow{display:flex;justify-content:center;align-items:center;gap:7px;white-space:nowrap}.pmarks{display:flex;gap:1px;margin-top:2px;font-size:15px;line-height:1}.pmarks i{font-style:normal;color:rgba(20,48,58,.55)}.pmarks i.on{color:#ffd23e;-webkit-text-stroke:3px #1f4650;paint-order:stroke fill;animation:phop .4s}
 .tick .pscore,.tick .pbar{animation:ptick .3s}@keyframes ptick{35%{transform:scale(1.16)}}
