@@ -76,6 +76,7 @@ const Boon = (() => {
   const portrait = () => { const b = peek(); return b.art[b.hang] || b.art[b.art.length - 1] || null; };
   // 화가가 깔아 둔 수채화 바탕 위의 베타. 액자는 따로 얹는다. 바탕 그림이 아직이면 null
   function canvasOf(a, w, h) {
+    if (a.bg == null) { if (!Pics.art('boframe')) return null; const c = document.createElement('canvas'), g = c.getContext('2d'), sky = (c.width = w, c.height = h, g.createLinearGradient(0, 0, 0, h)); sky.addColorStop(0, '#e4f0ec'); sky.addColorStop(1, '#a9ccd0'); g.fillStyle = View.style === 'px' ? '#bfdcdc' : sky; g.fillRect(0, 0, w, h); g.imageSmoothingEnabled = View.style !== 'px'; g.drawImage(View.snap(a.f, w * .45, h * .45, { flare: .9, gill: 0 }), w * .05, h * .05, w * .9, h * .9); return c; }   // 화가가 아니라 내가 골라 건 베타
     const W = Pics.art('bowash' + a.bg % BG); if (!W) return null; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = View.style !== 'px'; g.imageSmoothingQuality = 'high'; const k = Math.max(w / W.w, h / W.h), x = w / k, y = h / k; g.drawImage(W.im, W.x + (W.w - x) / 2, W.y + (W.h - y) / 2, x, y, 0, 0, w, h);
     const s = View.snap(a.f, w * .9 / 2, h * .9 / 2, { flare: .9, gill: 0 }); g.drawImage(s, w * .05, h * .05, w * .9, h * .9); return c;
   }

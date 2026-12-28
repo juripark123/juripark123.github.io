@@ -86,14 +86,33 @@ const Annex = (() => {
       const box = ([x, y, a, b], [X, Y, A, B], fn) => { q.save(); q.translate(X, Y); q.scale(A / a, B / b); q.translate(-x, -y); fn(); q.restore(); };
       if (o.curtain) drape(q, th('curtain'), R.win); const up = part === 2 ? 34 : 0; if (o.rug) box([176, 607, 172, 46], [R.rug[0], R.rug[1] - up, R.rug[2], R.rug[3]], () => Nook.ART.rug(q, th('rug')));
       for (const p of [...R.own].sort((a, b) => (b.hang || 0) - (a.hang || 0) || a.at[1] - b.at[1])) { const low = p.id === 'bed' || p.id === 'dine', [x, y0, W, tall] = p.at, y = low ? y0 - up : y0; if (low) { const b = p.id === 'bed'; q.fillStyle = 'rgba(52,30,16,.2)'; q.beginPath(); q.ellipse(x - (b ? 4 : 0), y - (b ? 40 : 18), W * (b ? .46 : .4), b ? 26 : 16, 0, 0, 7); q.fill(); } if (o[p.id] || p.id !== 'frame') piece(q, `${o[p.id] || 'plain'}-${p.id}`, x, y, W, p.hang, tall); }
-      if (id === 'myroom' && gifted()) try { Boon.frame(q, ...FRAME); } catch (e) {}
+      const pic = hungOn(id); if (pic) try { if (!Boon.frame(q, ...WALL[id], pic)) wait(); } catch (e) {}
       if (px()) { const im = q.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 110 ? 255 : d[i] > 30 ? 60 : 0; q.putImageData(im, 0, 0); }
       g.save(); const s = S().slot; g.imageSmoothingEnabled = !px(); if (s > 1) g.filter = s === 3 ? 'brightness(.62) saturate(.85)' : 'brightness(.94) sepia(.12)'; g.drawImage(c, 0, 0, w * 1.2, h); g.restore();
       if (id === 'myroom' && s > 1) { const [x, y, W] = R.own[1].at, X = x / 390 * w, Y = (y - W * .95) / 844 * h, r = w * .34, e = g.createRadialGradient(X, Y, 0, X, Y, r); e.addColorStop(0, `rgba(255,206,120,${s === 3 ? .62 : .34})`); e.addColorStop(1, 'rgba(255,190,100,0)'); g.save(); g.globalCompositeOperation = px() ? 'source-over' : 'lighter'; g.globalAlpha = px() ? .5 : .75; g.fillStyle = e; g.fillRect(X - r, Y - r, r * 2, r * 2); g.restore(); }   // 저녁부터 스탠드가 켜진다
     }; return Object.assign(fn, { split: 1 });
   }
-  // 화가가 그려 준 그림(boon.js)은 내 방 협탁 위 벽에 걸린다
-  const FRAME = [352, 330, 62], gifted = () => typeof Boon !== 'undefined' && Boon.portrait && Boon.portrait();
+  // 벽의 액자 하나 [가운데 x, 가운데 y, 너비]. S.annex[방].hang = { f: 베타의 그때 모습, day, bg: 화가의 물감 바탕(내가 고른 베타면 없다) }, 0이면 비워 둔 것
+  // 고른 적이 없으면 내 방에는 화가가 그려 준 그림(boon.js)이 걸린다
+  let late = 0; const wait = () => { late ||= Pics.came.push(() => { if (at && window.place === 'room') World.redress(); }); };   // 액자 그림이 늦게 오면 그때 다시 건다
+  const WALL = { myroom: [346, 370, 74], kitchen: [260, 208, 70] }, gifted = () => typeof Boon !== 'undefined' && Boon.portrait && Boon.portrait();
+  const hungOn = id => { const h = (my(id) || {}).hang; return h || (h === undefined && id === 'myroom' && gifted()) || null; };
+  function hangOpen() {
+    const id = at, m = my(id), p = sheet('벽에 걸 그림', [], { ic: 'frame' }), same = (a, b) => a && b && a.f.id === b.f.id && a.day === b.day && a.bg === b.bg, done = say => { Core.save(); World.room(); toast(say); };
+    const mine = () => { p.close(); World.pickFish('누구 그림을 걸까요', S().fish.slice(), f => { m.hang = { f: Core.slim(f), day: S().day }; Sound.good(); done(`${nameOfFish(f)}의 그림을 걸었어요`); }); };
+    const draw = () => {
+      const a = hungOn(id), L = Boon.peek().art; p.fill(a ? el('div', { class: 'boonart' }, Boon.framed(a, Math.min(300, innerWidth - 80, innerHeight * .4))) : null, el('p', { class: 'center' }, a ? [el('b', {}, nameOfFish(a.f)), ` ${a.day}일째 모습`] : '벽이 비어 있어요. 걸 그림을 골라 주세요'),
+        el('div', { class: a ? 'two' : '' }, a ? btn('내리기', () => { m.hang = 0; Sound.tap(); done('벽을 비웠어요'); draw(); }, 'sub') : null, btn('내 베타 고르기', mine, a ? '' : 'wide')),
+        L.length ? [el('h3', { class: 'part' }, '화가가 그려 준 그림'), el('div', { class: 'boonarts' }, L.map((x, i) => el('button', { type: 'button', 'aria-pressed': String(!!same(x, a)), 'aria-label': `${nameOfFish(x.f)} ${x.day}일째 그림 걸기`, onclick: () => { if (id === 'myroom') { Boon.B().hang = i; delete m.hang; } else m.hang = { f: x.f, day: x.day, bg: x.bg }; Sound.good(); done('벽에 걸었어요'); draw(); } }, Boon.framed(x, 84))))] : null);
+    }; draw(); return p;
+  }
+  // 걸린 그림을 누르거나, 빈 벽의 이름표를 누르면 고르는 창이 열린다
+  const wallSpot = (sc, label) => {
+    const [x, y, w] = WALL[at], X = sc.x + x / 390 * sc.w, Y = sc.y + y / 844 * sc.h, W = Math.max(44, w / 390 * sc.w), H = Math.max(44, w * .8 / 844 * sc.h); d = door(sc, 1); if (!sc.wide && Y < d.y) return null;   // 키가 낮은 화면의 주방은 그 벽이 위쪽 단추 줄에 가린다
+    const free = b => { if (sc.wide) b.dataset.free = 1; return b; };   // 넓은 창에서는 오늘 줄이 왼쪽에만 있어 밀려 내려가지 않아도 된다(world.js)
+    if (!hungOn(at)) return free(label(sc.wide ? { x: X - 55, y: Y - 22, w: 110, h: 44 } : at === 'kitchen' ? { x: sc.W - 192, y: Y - 22, w: 110, h: 44 } : { x: sc.W - 112, y: Math.max(Y - 22, d.y + 46), w: 110, h: 44 }, '그림 걸기', hangOpen, 0, 0, 'hang'));
+    return free(el('button', { class: 'spot', 'aria-label': '벽에 걸 그림 바꾸기', style: `left:${X - W / 2}px;top:${Y - H / 2}px;width:${W}px;height:${H}px`, onclick: () => { Sound.tap(); hangOpen(); } }));
+  };
   // 고르는 칸의 물건 그림
   const thumb = (t, p, c) => Scenes.late(c, g => { const W = c.width, H = c.height, b = PLACE[View.style][`${t.id}-${p.id}`]; g.fillStyle = '#f0e2c4'; g.fillRect(0, 0, W, H); if (!b) return; const k = Math.min(W / b[2], H / b[3]) * .9; piece(g, `${t.id}-${p.id}`, W / 2, (H + b[3] * k) / 2, b[2] * k); });
   // 증축 창의 방 그림. 처음 지었을 때의 모습 그대로다
@@ -124,8 +143,8 @@ const Annex = (() => {
   function ui(sc, label, spot) {
     const R = ROOM[at], f = fishOf(at), t = spot('tank'), tag = label(t, f ? Couple.names(f) : '어항 놓기', () => { if (!f) return choose(); World.stageFull(); Home.enter(); }, f && !Core.cared(), true, f ? '' : 'tank'), to = at === 'myroom' ? 'kitchen' : '';
     if (f) { const q = tag.querySelector('span'); if (Couple.of(f)) { q.classList.add('coupleroom'); q.firstChild.replaceWith(...Couple.plates(f)); } else q.prepend(sexMark(f)); }
-    return [Home.top(), tag, label(door(sc, 0), at === 'myroom' ? HOME : ROOM.myroom.name, () => go(at === 'myroom' ? '' : 'myroom'), 0, 0, at === 'myroom' ? 'door' : 'myroom'), to ? label(door(sc, 1), built(to) ? ROOM[to].name : '증축', () => built(to) ? go(to) : open(), !!fresh(), 0, built(to) ? 'kitchen' : 'annex') : label(door(sc, 1), HOME, () => go(''), 0, 0, 'door'),
-      f ? label(edge(sc, 1, .6, 124), '어항 바꾸기', choose, 0, 0, 'tank') : null, label(edge(sc, 0, .845), '꾸미기', () => Nook.open(), 0, 0, 'nook'), at === 'myroom' ? label(edge(sc, 1, .845), '잠자기', () => Home.dayOpen(), 0, 0, 'myroom') : label(edge(sc, 1, .54, 124), '잎물 우리기', brew, 0, 0, 'kitchen'), at === 'myroom' && gifted() ? el('button', { class: 'spot', 'aria-label': '선물받은 그림 보기', style: `left:${sc.x + (FRAME[0] - 34) / 390 * sc.w}px;top:${sc.y + (FRAME[1] - 28) / 844 * sc.h}px;width:${68 / 390 * sc.w}px;height:${56 / 844 * sc.h}px`, onclick: () => { Sound.tap(); Boon.showArt(); } }) : null, Daily.strip(), Home.bar()];
+    return [Home.top(), tag, wallSpot(sc, label), label(door(sc, 0), at === 'myroom' ? HOME : ROOM.myroom.name, () => go(at === 'myroom' ? '' : 'myroom'), 0, 0, at === 'myroom' ? 'door' : 'myroom'), to ? label(door(sc, 1), built(to) ? ROOM[to].name : '증축', () => built(to) ? go(to) : open(), !!fresh(), 0, built(to) ? 'kitchen' : 'annex') : label(door(sc, 1), HOME, () => go(''), 0, 0, 'door'),
+      f ? label(edge(sc, 1, .6, 124), '어항 바꾸기', choose, 0, 0, 'tank') : null, label(edge(sc, 0, .845), '꾸미기', () => Nook.open(), 0, 0, 'nook'), at === 'myroom' ? label(edge(sc, 1, .845), '잠자기', () => Home.dayOpen(), 0, 0, 'myroom') : label(edge(sc, 1, .54, 124), '잎물 우리기', brew, 0, 0, 'kitchen'), Daily.strip(), Home.bar()];
   }
   // 어항이 없는 방에서는 무대를 숨긴다
   const show = () => { const f = fishOf(at); if (!f) $('#stage').style.visibility = 'hidden'; stage.glass = 2; stage.world(1, 1); };

@@ -186,7 +186,7 @@ const Easy = (() => {
 
   // ---------- 자리 표지 ----------
   // 언제나 그림과 이름. 그림만 남기면 어디였는지 잊는다
-  const SIGN = { plants: 'plant', home: 'home', stand: 'stand', adopt: 'adopt', goods: 'basket', plaza: 'plaza', lab: 'lab', empty: 'empty', gate: 'boat', tea: 'glass', breed: 'breed', fry: 'fry', book: 'book', desk: 'study', calendar: 'cal', door: 'village', tank: 'tank', living: 'home', myroom: 'moon', kitchen: 'tea', annex: 'home', nook: 'nook' };
+  const SIGN = { plants: 'plant', home: 'home', stand: 'stand', adopt: 'adopt', goods: 'basket', plaza: 'plaza', lab: 'lab', empty: 'empty', gate: 'boat', tea: 'glass', breed: 'breed', fry: 'fry', book: 'book', desk: 'study', calendar: 'cal', door: 'village', tank: 'tank', living: 'home', myroom: 'moon', kitchen: 'tea', annex: 'home', nook: 'nook', hang: 'frame' };
   const sign = (k, name, dot, id) => el('span', { class: 'sign' }, pict(SIGN[k] || 'star'), el('em', {}, name), dot ? el('i', { class: 'dot' }) : null);
 
   // 빨간 점은 한 화면에 하나만: 오늘 줄, 아래 막대, 나머지 차례로 가장 먼저 할 일에 남긴다

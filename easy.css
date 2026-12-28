@@ -212,6 +212,7 @@
 .judged{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.judged>div{display:grid;justify-items:center;gap:4px;font-size:14px}.judged .pips{gap:1px;flex-wrap:nowrap}.judged .pips .pict,.px .judged .pips .pict{width:24px;height:24px}
 .race{display:grid;gap:14px;padding:4px 0}.lane{position:relative;height:54px;margin-right:44px}.lane::before{content:'';position:absolute;left:0;right:-40px;bottom:4px;height:8px;border-radius:9px;background:color-mix(in srgb,var(--line) 60%,transparent)}.px .lane::before{border-radius:0}
 .lane>*{position:absolute;bottom:6px;left:var(--at)}.lane .bar{left:0;bottom:4px;height:8px;border-radius:9px;background:var(--teal);width:var(--at)}.px .lane .bar{border-radius:0}.lane.sol .bar{background:var(--coral)}
+.solbox{flex:none;width:104px;display:flex;justify-content:center}canvas.sol{display:block;transform-origin:50% 100%;animation:solrest 3.2s ease-in-out infinite}canvas.sol.go{animation:solgo .9s ease-in-out infinite}@keyframes solrest{50%{transform:scaleY(1.012)}}@keyframes solgo{0%,100%{transform:rotate(-2deg)}50%{transform:translateY(-2px) rotate(2deg)}}@media (prefers-reduced-motion:reduce){canvas.sol,canvas.sol.go{animation:none}}
 .lane>.pict,.px .lane>.pict{left:auto;right:-42px;bottom:0;width:32px;height:32px}
 .tiles.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tile .nm+small{margin-top:-3px;font-size:14px}
