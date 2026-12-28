@@ -2,8 +2,13 @@
 const Weather = (() => {
   const roll = d => { let t = Math.imul(d + 77, 0x6D2B79F5); t = Math.imul(t ^ t >>> 15, 1 | t); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const NAME = { rain: '비', snow: '눈' };
-  function of(day) { if (!Core.S || Core.S.act < 2 || day < 6) return ''; const se = Math.floor((day - 1) % Core.YEAR / 14); return roll(day) < [.16, .3, .16, .4][se] && !of1(day - 1) ? se === 3 ? 'snow' : 'rain' : ''; }
-  const of1 = d => d >= 6 && roll(d) < .16 ? 1 : 0;               // 이틀 내리 오는 일은 드물게
+  // 비는 앞뒤 이틀 가운데 가장 낮은 날에만 온다(하루 걸러 하루씩 오지 않게). 마을 축제 사흘에는 오지 않는다. 눈은 쌓이는 맛이 있어 이어 와도 된다
+  const RAIN = [.24, .5, .24];
+  function of(day) {
+    if (!Core.S || Core.S.act < 2 || day < 6) return ''; const se = Math.floor((day - 1) % Core.YEAR / 14), dd = (day - 1) % 14 + 1, x = roll(day);
+    if (se === 3) return x < .4 && !(roll(day - 1) < .16) ? 'snow' : '';
+    return x < RAIN[se] && !(dd > 7 && dd < 11) && [-2, -1, 1, 2].every(i => x < roll(day + i)) ? 'rain' : '';
+  }
   const now = () => of(Core.S.day), rain = () => now() === 'rain', name = () => NAME[now()] || '';
   let P = [];
   function draw(g, W, H, dt) {

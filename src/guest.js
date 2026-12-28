@@ -8,10 +8,13 @@ const Guest = (() => {
     { id: 'food', name: '살아 있는 먹이', pic: '', text: '작은 먹이를 조금씩 자주 줘요', hint: '배가 홀쭉한데 눈은 자꾸 먹이를 찾는대요', yes: '순식간에 받아먹고 더 달라며 다가와요.', no: '한 입 먹고는 가만히 떠 있어요.' }];
   const now = () => S().guest, need = g => FULL - g.n;
   const FROM = ['뱃사공이 논둑 옆 웅덩이에서', '꼬마가 비 온 뒤 물가에서', '할머니가 마을 끝 수로에서'];
+  // 색이 돌아온 모습이 바랜 모습과 확 달라야 하니, 하얗거나 검기만 한 아이는 손님으로 오지 않는다
+  const vivid = f => { const t = Genes.traits(f); return !['milk', 'pale'].includes(t.tone) && !(t.met === 'm' && t.si) && (t.si > 1 || ['red', 'orange', 'yellow', 'violet'].includes(t.pig) || ['red', 'blue', 'yellow'].includes(t.finc)); };
+  const bright = () => { let f; for (let i = 0; i < 40; i++) { f = Core.wildFish(undefined, R() < .3); if (vivid(f)) break; } return f; };
   function morning() {
     const s = S(); if (s.act < 3 || s.guest || s.day < (s.guestNext || 0) || s.day < 11 || s.guestNext != null && R() > .4) return null;   // 첫 손님은 새 일이 뜸해지는 열한째 날에 꼭 온다
    
-    const f = R() < .4 && Land.openId('field') ? Core.wildKin('sp') : Core.wildFish(undefined, R() < .3); f.name = Core.freshName(); s.guest = { f, n: 0, like: R() * CARE.length | 0, day: 0, tried: [], from: R() * FROM.length | 0 }; return 'guest';
+    const f = R() < .4 && Land.openId('field') ? Core.wildKin('sp') : bright(); f.name = Core.freshName(); s.guest = { f, n: 0, like: R() * CARE.length | 0, day: 0, tried: [], from: R() * FROM.length | 0 }; return 'guest';
   }
   // 색이 바랜 만큼 그림의 색을 뺀다
   function view(g, w = 330, h = 220) { const c = View.picture(g.f, w, h, { flare: g.n >= FULL ? .8 : 0 }), k = g.n / FULL; c.style.filter = k < 1 ? `saturate(${(.12 + k * .7).toFixed(2)}) brightness(${(1.12 - k * .1).toFixed(2)})` : ''; c.style.transition = 'filter 1.2s'; return el('div', { class: 'tank' }, c); }

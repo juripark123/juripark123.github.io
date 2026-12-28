@@ -28,8 +28,12 @@ const Expo = (() => {
 
   // ---------- 이번 주 ----------
   const week = (d = S().day) => Math.floor((d - 5) / EVERY), left = () => EVERY - (S().day - 5) % EVERY, on = () => !!S() && S().act >= 2 && S().day >= FROM;
-  const plan = w => { const n = w - 1 + (S().seed || 0) % 10; const m = THEMES.length, r = seeded(w * 31 + 5), sh = SHAPES[(w * 2 + Math.floor(w / 5)) % SHAPES.length]; return { w, th: THEMES[(n % m + m) % m], sh, flip: sh.side && r() < .5 ? 1 : 0 }; };   // 열 주 동안 같은 주제가 다시 오지 않는다
-  function E() { const s = S(), e = s.expo ||= { w: -1, T: null, done: null, rib: {}, n: 0, win: 0, pt: 0, gift: 0, pics: [] }; if (e.w !== week()) { e.w = week(); e.T = null; e.done = null; } return e; }
+  // 철이 있는 주제는 제철에만 온다(봄, 여름, 가을에 한 번씩, 두 번의 전시회 가운데 하나). 나머지 일곱은 차례로 돌아 일곱 번 안에는 다시 오지 않는다
+  const TIDE = ['spring', 'seaside', 'autumn'], PLAIN = THEMES.filter(t => !TIDE.includes(t.id)), mod = (n, m) => (n % m + m) % m;
+  const tide = w => { const k = mod(w, 8) >> 1; return k < 3 && mod(w, 2) === mod(Math.floor(w / 8) + (S().seed || 0), 2) ? TIDE[k] : ''; };
+  const theme = w => { const id = tide(w); if (id) return THEMES.find(t => t.id === id); const y = Math.floor(w / 8); let n = y * 5; for (let i = y * 8; i < w; i++) if (!tide(i)) n++; return PLAIN[mod(n + (S().seed || 0) % 10, 7)]; };
+  const plan = w => { const e = S().expo, n = w - 1 + (S().seed || 0) % 10, old = e && e.w === w && !e.tide, r = seeded(w * 31 + 5), sh = SHAPES[(w * 2 + Math.floor(w / 5)) % SHAPES.length]; return { w, th: old ? THEMES[mod(n, 10)] : theme(w), sh, flip: sh.side && r() < .5 ? 1 : 0 }; };   // 이 규칙이 생기기 전에 시작한 전시회(e.tide 없음)는 하던 주제 그대로 마친다
+  function E() { const s = S(), e = s.expo ||= { w: -1, tide: 1, T: null, done: null, rib: {}, n: 0, win: 0, pt: 0, gift: 0, pics: [] }; if (e.w !== week()) { e.w = week(); e.tide = 1; e.T = null; e.done = null; } return e; }
   const now = () => plan(E().w), aim = (p, u) => p.sh.at(p.flip ? 1 - u : u);
   const book = new WeakMap(), reg = T => { if (T) book.set(T.items, T); return T; }, dressed = items => book.get(items) || null;   // decorate.js가 바닥과 배경지를 찾을 때
   const lent = (p, id) => split(p.th.lend).filter(x => x === id).length * (Fit.wide ? 2 : 1), free = (p, k, id) => !!p.th[k] && p.th[k][0] === id;
@@ -199,7 +203,7 @@ const Expo = (() => {
   const pages = () => [el('p', { class: 'muted' }, `전시회에 나간 어항 ${E().n}번`), el('div', { class: 'excards' }, E().pics.slice().reverse().map(card))];
   const gallery = () => sheet('지난 전시', pages(), { full: true });
   // "오늘" 줄: 새 주제가 온 뒤 사흘, 또는 꾸미던 것이 남았을 때
-  function todo() { if (!on() || !mate()) return null; const e = E(); if (e.done || e.seen === e.w && !(e.T && e.T.items.length)) return null; if (left() < EVERY - 2 && !(e.T && e.T.items.length)) return null; return { pic: World.pic('gold', 40, 'item'), name: `어항 전시회. 이번 주제는 ${now().th.name}`, fn: open, why: 'plant' }; }
+  function todo() { if (!on() || !mate()) return null; const e = E(); if (e.done || e.seen === e.w && !(e.T && e.T.items.length)) return null; if (left() < EVERY - 2 && !(e.T && e.T.items.length)) return null; return { pic: World.pic('gold', 40, 'item'), name: `어항 전시회. 이번 주제는 ${now().th.name}`, fn: open, why: 'plant', fresh: left() === EVERY }; }   // fresh: 문을 연 첫날에는 매일 있는 일에 밀려나지 않는다
   const row = make => on() ? make('어항 전시회', E().done ? `다녀왔어요. 다음 주제까지 ${left()}일` : `이번 주제는 ${now().th.name}. ${left()}일 남았어요`, open) : null;
   const _ = { plan, now, E, judge, build, rivals, votes, strength, settle, finish, welcome, week, left, aim, total, reg, std, pic, measure };
   return { THEMES, SHAPES, GIFT, on, open, edit, todo, row, pages, dressed, count: () => ((S().expo || {}).pics || []).length, get live() { return live; }, _ };
