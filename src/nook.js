@@ -1,6 +1,6 @@
 // 집 꾸미기. 일곱 자리에 일곱 테마. 가구를 더 놓지 않고 있는 자리의 모양만 바꾼다. 한 테마를 모두 걸면 방에 계절 바람이 분다
-// 테마는 from째 날에 들어온다. 그 전에는 보이지 않는다
-// S.nook = { own: { 'cherry:wall': 산 날 }, on: { wall: 'cherry' }, full: { cherry: 1 }, v: 1, old: 처음 넷을 이미 보던 저장, told: { 테마: 알린 날 }, seen: { 테마: 1 } }
+// 테마는 from째 날에 들어온다. 그 전에는 보이지 않는다. was는 n.slow가 없던 때 시작한 기록에서 들어오는 날
+// S.nook = { own: { 'cherry:wall': 산 날 }, on: { wall: 'cherry' }, full: { cherry: 1 }, v: 1, old: 처음 넷을 이미 보던 저장, told: { 테마: 알린 날 }, seen: { 테마: 1 }, slow: 첫날부터 나눠 받는 기록 1, 하던 기록 0 }
 const Nook = (() => {
   const S = () => Core.S, TAU = Math.PI * 2, px = () => View.style === 'px';
   const THEME = [
@@ -12,16 +12,16 @@ const Nook = (() => {
     { id: 'berry', from: 27, name: '산딸기', wall: [206, 222, 178], cloth: '#92b06c', deep: '#5f8048', trim: '#c43e4e', text: '산딸기가 주렁주렁 열린 숲속 방' },
     { id: 'maple', from: 30, name: '단풍', wall: [246, 216, 174], cloth: '#e0924a', deep: '#9c5426', trim: '#803e22', text: '단풍잎과 알밤으로 포근한 가을' },
     { id: 'lotus', from: 1e9, gift: 1, name: '연꽃', wall: [206, 230, 218], cloth: '#7fbca4', deep: '#3f7f6a', trim: '#f6bec9', text: '집들이에 온 이웃들이 하나씩 가져다줘요' },
-    { id: 'rain', from: 21, name: '수국', wall: [204, 206, 236], cloth: '#a9a4d8', deep: '#6f6cae', trim: '#e4f0fb', text: '빗방울 소리를 들으며 쉬는 수국 방' },
-    { id: 'sunny', from: 24, name: '해바라기', wall: [250, 230, 160], cloth: '#f2c94c', deep: '#a8792a', trim: '#fff3c4', text: '햇살이 가득한 해바라기 방' },
-    { id: 'book', from: 34, name: '책방', wall: [190, 206, 176], cloth: '#3f6248', deep: '#5a3c26', trim: '#d8b25a', text: '초록 담요를 덮고 책 읽는 방' },
-    { id: 'mush', from: 40, name: '버섯 숲', wall: [226, 220, 190], cloth: '#c8463c', deep: '#7a5a3a', trim: '#f7efdc', text: '빨간 버섯과 이끼가 자라는 방' },
-    { id: 'cake', from: 48, name: '과자점', wall: [200, 236, 218], cloth: '#f3a9b8', deep: '#d9788e', trim: '#fff6ea', text: '딸기 크림이 흘러내리는 달콤한 방' },
-    { id: 'betta', from: 54, name: '물빛 베타', wall: [176, 214, 236], cloth: '#4a86c8', deep: '#3a4f9a', trim: '#c9a4e4', text: '베타 지느러미로 감싼 방' }].sort((a, b) => a.from - b.from), FIRST = ['cherry', 'xmas', 'moon', 'hanok'];
+    { id: 'rain', from: 67, was: 21, name: '수국', wall: [204, 206, 236], cloth: '#a9a4d8', deep: '#6f6cae', trim: '#e4f0fb', text: '빗방울 소리를 들으며 쉬는 수국 방' },
+    { id: 'sunny', from: 76, was: 24, name: '해바라기', wall: [250, 230, 160], cloth: '#f2c94c', deep: '#a8792a', trim: '#fff3c4', text: '햇살이 가득한 해바라기 방' },
+    { id: 'book', from: 97, was: 34, name: '책방', wall: [190, 206, 176], cloth: '#3f6248', deep: '#5a3c26', trim: '#d8b25a', text: '초록 담요를 덮고 책 읽는 방' },
+    { id: 'mush', from: 90, was: 40, name: '버섯 숲', wall: [226, 220, 190], cloth: '#c8463c', deep: '#7a5a3a', trim: '#f7efdc', text: '빨간 버섯과 이끼가 자라는 방' },
+    { id: 'cake', from: 103, was: 48, name: '과자점', wall: [200, 236, 218], cloth: '#f3a9b8', deep: '#d9788e', trim: '#fff6ea', text: '딸기 크림이 흘러내리는 달콤한 방' },
+    { id: 'betta', from: 111, was: 54, name: '물빛 베타', wall: [176, 214, 236], cloth: '#4a86c8', deep: '#3a4f9a', trim: '#c9a4e4', text: '베타 지느러미로 감싼 방' }].sort((a, b) => a.from - b.from), FIRST = ['cherry', 'xmas', 'moon', 'hanok'];
   const PART = [{ id: 'wall', name: '벽지', cost: 500 }, { id: 'curtain', name: '커튼', cost: 350 }, { id: 'top', name: '창문 위 장식', cost: 250 }, { id: 'hang', name: '천장 장식', cost: 300 }, { id: 'rug', name: '깔개', cost: 300 }, { id: 'seat', name: '의자 방석', cost: 200, late: 1 }, { id: 'table', name: '탁자보', cost: 200, late: 1 }], GIFT = 300;
   // 처음 넷을 이미 고르던 저장(old)에서는 넷이 모두 그대로 보인다
-  const N = () => { const s = S(), n = s.nook = s.nook || { own: {}, on: {}, full: {} }; if (!n.v) { n.v = 1; n.old = s.act >= 2 && s.day > 1 ? 1 : 0; n.told = {}; n.seen = {}; if (n.old) FIRST.forEach(id => { n.seen[id] = 1; }); } return n; };
-  let over = null; const on = () => over || (S().nook || {}).on || {}, themeOf = id => THEME.find(t => t.id === id), owns = t => PART.some(p => N().own[t.id + ':' + p.id]), here = () => THEME.filter(t => S().day >= t.from || N().old && FIRST.includes(t.id) || owns(t));
+  const N = () => { const s = S(), n = s.nook = s.nook || { own: {}, on: {}, full: {} }; if (!n.v) { n.v = 1; n.old = s.act >= 2 && s.day > 1 ? 1 : 0; n.told = {}; n.seen = {}; if (n.old) FIRST.forEach(id => { n.seen[id] = 1; }); } if (n.slow == null) n.slow = s.day > 1 ? 0 : 1; return n; };
+  let over = null; const on = () => over || (S().nook || {}).on || {}, themeOf = id => THEME.find(t => t.id === id), owns = t => PART.some(p => N().own[t.id + ':' + p.id]), here = () => THEME.filter(t => S().day >= (N().slow ? t.from : t.was || t.from) || N().old && FIRST.includes(t.id) || owns(t));
   // 한 테마로 다 채웠는가. 방석과 탁자보가 없던 때 이미 완성한 방은 다섯 가지로도 완성이다
   const setOf = o => { const a = o.wall; return a && PART.every(p => o[p.id] === a || p.late && ((S().nook || {}).full || {})[a]) ? a : ''; }, whole = () => setOf(on());
   const fullOf = (R, o) => o.wall && R.parts.every(p => o[p.id] === o.wall) ? o.wall : '';   // 증축한 방(annex.js)이 한 테마로 다 찼는가

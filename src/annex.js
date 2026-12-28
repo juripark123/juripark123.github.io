@@ -8,9 +8,9 @@ const Annex = (() => {
   // 벽 한 곳은 그림을 걸 자리로 비워 둔다(사용자 12-28): 내 방은 벽걸이 오른쪽(x 304~384, y 255~400), 주방은 그릇 선반 위(x 224~300, y 165~250). 새 가구나 단추로 덮지 않는다
   // 자리는 방 그림을 390 x 844로 본 값. at: 물건 [가운데 x, 발밑 y, 너비, 가장 큰 높이](걸린 것은 위쪽 y), span: 꾸밀 때 꼭 보여야 하는 높이
   const ROOM = {
-    myroom: { id: 'myroom', name: '내 방', cost: 6000, pic: 'moon', why: '어항 하나를 놓고 따로 꾸며요. 이 방에서 지내는 아이는 아침마다 더 친해져요', chore: [['read', 'note'], ['note', 'read'], ['read', 'tea'], ['doze', 'read']], tall: .35, hero: [.17, .8], win: [22, 183, 186, 233], rug: [70, 706, 210, 62],
+    myroom: { id: 'myroom', name: '내 방', cost: 5000, pic: 'moon', why: '어항 하나를 놓고 따로 꾸며요. 이 방에서 지내는 아이는 아침마다 더 친해져요', chore: [['read', 'note'], ['note', 'read'], ['read', 'tea'], ['doze', 'read']], tall: .35, hero: [.17, .8], win: [22, 183, 186, 233], rug: [70, 706, 210, 62],
       own: [{ id: 'bed', name: '침대', cost: 900, own: 1, at: [284, 836, 304, 304], span: [544, 790] }, { id: 'lamp', name: '스탠드', cost: 500, own: 1, at: [346, 493, 54, 82], span: [405, 505] }, { id: 'frame', name: '벽걸이', cost: 500, own: 1, hang: 1, at: [270, 256, 60, 74], span: [240, 350] }] },
-    kitchen: { id: 'kitchen', name: '주방', cost: 12000, pic: 'tea', why: '주전자로 잎물을 우려 모든 어항에 한 번에 나눠 줘요. 어항도 하나 더 꾸며요', chore: [['tea', 'read'], ['tea', 'note'], ['tea', 'read'], ['tea', 'doze']], tall: .36, hero: [.17, .8], win: [24, 183, 194, 233], rug: [84, 716, 220, 62],
+    kitchen: { id: 'kitchen', name: '주방', cost: 9000, pic: 'tea', why: '주전자로 잎물을 우려 모든 어항에 한 번에 나눠 줘요. 어항도 하나 더 꾸며요', chore: [['tea', 'read'], ['tea', 'note'], ['tea', 'read'], ['tea', 'doze']], tall: .36, hero: [.17, .8], win: [24, 183, 194, 233], rug: [84, 716, 220, 62],
       own: [{ id: 'dine', name: '식탁', cost: 900, own: 1, at: [292, 832, 254], span: [592, 790] }, { id: 'rack', name: '그릇 선반', cost: 700, own: 1, hang: 1, at: [274, 262, 100, 86], span: [250, 350] }, { id: 'kettle', name: '주전자', cost: 500, own: 1, at: [302, 461, 58, 64], span: [395, 475] }] } }, IDS = Object.keys(ROOM);
   let at = '';                                                    // 지금 있는 방. 비어 있으면 거실
   const N = () => S().annex = S().annex || {}, my = id => (S().annex || {})[id], built = id => !!my(id), parts = id => [...['wall', 'curtain', 'rug'].map(shared), ...ROOM[id].own];
@@ -138,7 +138,7 @@ const Annex = (() => {
   const edge = (sc, right, y, w = 92) => ({ x: right ? sc.W - w - 2 : 2, y: sc.y + y * sc.h, w, h: 44 }), door = (sc, right) => { const e = edge(sc, right, .222); if (sc.wide) e.y = sc.H * .36; else e.y = Math.max(e.y, 132); return e; };   // 넓은 창에서는 왼쪽 위의 오늘 할 일을 비켜 선다
   // 거실 오른쪽 아래의 문 하나. 짓기 전에는 증축, 지은 뒤에는 내 방. 키가 낮은 화면에서는 치어장과 겹치지 않게 도감 아래에 선다
   // 표지는 첫 여름부터. 첫 봄에는 반값을 모은 사람에게만 보인다(멀기만 한 목표가 일찍 걸리지 않게)
-  function sign(sc, label) { const s = S(); if (s.act < 2 || !built('myroom') && !(s.annex && s.annex.work) && s.day < 15 && !(s.day > 7 && s.coin >= ROOM.myroom.cost / 2)) return null; const b = built('myroom'), e = edge(sc, 1, .695); if (!sc.wide && sc.H < 660) e.y = 180 + Math.max(0, sc.H - 488) * .54; return label(e, b ? '내 방' : '증축', () => b ? go('myroom') : open(), !!fresh(), 0, b ? 'myroom' : 'annex'); }
+  function sign(sc, label) { const s = S(); if (s.act < 2 || !built('myroom') && !(s.annex && s.annex.work) && s.day < 15 && !(s.day > 7 && s.coin >= 3000)) return null; const b = built('myroom'), e = edge(sc, 1, .695); if (!sc.wide && sc.H < 660) e.y = 180 + Math.max(0, sc.H - 488) * .54; return label(e, b ? '내 방' : '증축', () => b ? go('myroom') : open(), !!fresh(), 0, b ? 'myroom' : 'annex'); }
   // 새 방의 이름표들
   function ui(sc, label, spot) {
     const R = ROOM[at], f = fishOf(at), t = spot('tank'), tag = label(t, f ? Couple.names(f) : '어항 놓기', () => { if (!f) return choose(); World.stageFull(); Home.enter(); }, f && !Core.cared(), true, f ? '' : 'tank'), to = at === 'myroom' ? 'kitchen' : '';
