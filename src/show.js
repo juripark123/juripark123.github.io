@@ -57,7 +57,7 @@ const Contest = (() => {
   const sum = m => m.color + m.swim + m.flare + m.care - (m.trick || 0) - (m.pair || 0);
   // 성격마다 거울 앞에서 다르다: 펴지는 빠르기, 지치는 빠르기, 기운이 돌아오는 빠르기. 더 좋은 성격은 없다(시험으로 잰다)
   const MIRROR = { calm: [3, .32, .28, '천천히 펴지만 오래 버텨요. 조금 일찍 비춰 주세요'], curious: [3.8, .37, .35, '거울 속 친구가 궁금해요. 비추면 바로 관심을 보여요'], shy: [3.4, .38, .43, '금방 지치지만 금방 기운을 차려요. 짧게 나눠 비춰 주세요'], brave: [5, .42, .38, '번쩍 펴지만 빨리 지쳐요. 딱 맞춰 비춰 주세요'], glut: [3.4, .35, .32, '간식 생각을 하다가 펴요. 느긋하게 비춰 주세요'] };
-  const mirror = f => { const m = MIRROR[f.temper] || MIRROR.glut; return { up: m[0], tire: m[1] * (1 - .16 * trust(f)) * (1 - .03 * pep(f)), rest: m[2], tip: m[3] }; };   // 친할수록 더 버틴다(하트 다섯이면 16%)
+  const mirror = f => { const m = MIRROR[f.temper] || MIRROR.glut; return { up: m[0], tire: m[1] * (1 - .16 * trust(f)) * (1 - .03 * pep(f)) * (typeof Cook !== 'undefined' && Cook.starry() ? .85 : 1), rest: m[2], tip: m[3] }; };   // 친할수록 더 버틴다(하트 다섯이면 16%)
 
   // 거울 앞의 한순간. q = { open 편 정도, power 기운, tired }. 끝까지 지치면 기운이 돌아올 때까지 쉰다
   function hold(q, M, on, dt) {

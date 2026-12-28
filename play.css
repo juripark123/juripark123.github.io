@@ -107,4 +107,4 @@
 .visitname{min-width:0;max-width:calc(100% - 60px);gap:6px;flex-wrap:wrap}.visitname small{font-size:13px;opacity:.8}
 
 /* 등불이나 그물 표시가 있는 모험 카드: 긴 이름(바닷가 야자숲)이 두 줄로 꺾여 그림 밑에 깔리지 않게 */
-.place:has(>.lampy,>.cluemark)>b{max-width:calc(100% - 48px);padding:2px 7px;font-size:13px;white-space:nowrap}.place:has(>.lampy,>.cluemark)>b:has(.newtag){top:14px}.place:has(>.lampy,>.cluemark)>b .newtag{position:absolute;left:-3px;top:-11px;margin:0}
+.place:has(>.lampy,>.cluemark)>b{max-width:calc(100% - 48px);padding:2px 7px;font-size:13px;white-space:nowrap}.place:has(>.lampy,>.cluemark)>b:has(.newtag){top:14px}.place:has(>.lampy,>.cluemark)>b .newtag{position:absolute;left:-3px;top:-11px;margin:0}.place:has(>.lampy,>.cluemark)>b:has(.newtag)~.why2 .wildtag{top:-2px}

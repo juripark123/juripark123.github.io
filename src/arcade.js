@@ -105,7 +105,7 @@ const Play = (() => {
   }
 
   // ---------- 고르는 창: 그림만 보고 고른다 ----------
-  function thumb(draw) { return Scenes.late(el('canvas', { width: 300, height: 190 }), g => { g.imageSmoothingEnabled = !px(); try { View.water('field')(g, 300, 190); } catch (e) {} g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, 300, 190); draw(g); }); }
+  function thumb(draw) { const c = el('canvas', { width: 300, height: 190 }); return View.soon(c, () => Scenes.late(c, g => { g.imageSmoothingEnabled = !px(); try { View.water('field')(g, 300, 190); } catch (e) {} g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, 300, 190); draw(g); })); }
   const put = (g, f, x, y, w, a = 0, flip) => { const s = View.snap(f, 150, 112); g.save(); g.translate(x, y); g.rotate(a); if (flip) g.scale(-1, 1); g.imageSmoothingEnabled = !px(); g.drawImage(s, -w / 2, -w * .373, w, w * .747); g.restore(); };
   const food = (g, kind, x, y, z = 2, i = 1) => { g.save(); g.translate(x, y); g.scale(z, z); drawFood(g, { kind, x: 0, y: 0, vx: 1, ph: i, t: 0 }, i, .8, px()); g.restore(); };
   function ring(g, x, y, r, back) { if (Pics.ring(g, x, y, r, !back)) return; g.lineWidth = 9; g.strokeStyle = back ? '#c98f2f' : '#f2c14e'; g.beginPath(); g.ellipse(x, y, r * .32, r, 0, back ? Math.PI / 2 : -Math.PI / 2, back ? Math.PI * 1.5 : Math.PI / 2); g.stroke(); }

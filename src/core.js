@@ -21,6 +21,7 @@ const Core = (() => {
     for (const id of [a, b]) if (id && (S.novel[id].dom || a === b)) return id;
     return 0;
   };
+  if (Genes.coverBy) Genes.coverBy(f => { if (!f.x || !S) return ''; const n = shown(f, 'nov'), v = n && S.novel[n]; return (shown(f, 'wild') && !Genes.species(f) ? 'pig bl si met finc ' : '') + (v && v.pat ? 'pat pig' : ''); });   // fishview.js가 덮어 그리는 것과 같은 자리
   const colorName = f => {
     const t = Genes.traits(f), shine = t.met === 'm' ? Genes.metalOf(t.pig) : ['스틸', '로얄블루', '터콰이즈'][t.bl];
     return t.si === 2 ? shine : (Genes.nameOf('pig', t.pig) + (t.si ? ' ' + shine : ''));
@@ -104,9 +105,10 @@ const Core = (() => {
   // 이 짝에게서 정말로 나올 수 있는 모습인가. 숨은 유전자까지 본다. 짝을 권할 때만 쓰고, 화면에는 숨은 것을 말하지 않는다
   // 보이는 모습만으로 어림해 권하면 아무리 교배해도 안 나오는 짝을 며칠씩 권할 수 있다
   function able(a, b, need) {
-    const ga = awake(a), gb = awake(b); if (Genes.apart(a, b)) return false; let L = [{}];
-    for (const k of Object.keys(need)) { const P = []; for (const x of new Set(ga.g[k])) for (const y of new Set(gb.g[k])) P.push([x, y]); L = L.flatMap(g => P.map(p => ({ ...g, [k]: p }))); }
-    return L.some(g => matches({ ...ga, myth: 0, g: { ...ga.g, ...g } }, need));
+    const ga = awake(a), gb = awake(b); if (Genes.apart(a, b)) return false;
+    const pairs = k => { const P = []; for (const x of new Set(ga.g[k])) for (const y of new Set(gb.g[k])) P.push([x, y]); return P; };
+    // 자리마다 따로 본다. 모든 짝을 곱하면 조건이 여덟 개일 때 수만 가지가 된다. 다른 자리를 바꾸는 것은 눈(알비노)뿐이라 눈만 먼저 정한다
+    return (need.iris ? pairs('iris') : [ga.g.iris]).some(iris => Object.keys(need).every(k => (k === 'iris' ? [iris] : pairs(k)).some(p => matches({ ...ga, myth: 0, g: { ...ga.g, iris, [k]: p } }, { [k]: need[k] }))));
   }
 
   // 이 짝에게서 나올 수 있는, 아직 없는 품종 카드. p는 한 배에서 한 마리라도 나올 어림값, sure가 0이면 숨은 유전자를 몰라 셈하지 못한다
@@ -117,20 +119,21 @@ const Core = (() => {
     if (!t) { if (tried.size > 400) tried.clear(); tried.set(key, t = { looks: {}, n: {}, kids: Array.from({ length: 24 }, (_, i) => ({ ...Genes.breed(a, b, rnd), id: 'try' + i, sex: 'm', parents: [a.id, b.id] })) }); }
     const L = t.n[c.id] = t.n[c.id] || (plain => t.kids.filter(k => Genes.fits(k, plain)))({ ...c, shown: 0 }), n = Math.max(L.length, .3) / 24; if (!c.shown) return n; if (rough) return n / 2;
     // 그림을 그려 빛깔을 재는 일은 느려서 네 마리까지만, 한 마리씩 쉬는 틈에 잰다. 다 재기 전에는 권하지 않는다
-    if (t.looks[c.id] == null) { t.looks[c.id] = -1; const six = L.slice(0, 4), all = six.length; let ok = 0; const end = () => { t.looks[c.id] = all ? ok / all : 0; }; if (!all) end(); else if (typeof window === 'undefined') { ok = all; end(); } else six.forEach((k, i) => later(() => { if (Genes.fits(k, c)) ok++; if (i === all - 1) end(); })); }
+    if (t.looks[c.id] == null) { t.looks[c.id] = -1; const six = L.slice(0, 4), all = six.length; let ok = 0; const end = () => { t.looks[c.id] = all ? ok / all : 0; }; if (!all) end(); else if (typeof window === 'undefined') { ok = all; end(); } else six.forEach((k, i) => { later(() => See.half(k)); later(() => { if (Genes.fits(k, c)) ok++; if (i === all - 1) end(); }); }); }
     return n * Math.max(0, t.looks[c.id]);
   }
   // 쉬는 틈에 하나씩 하는 일
-  const jobs = []; let busy = 0;
+  const jobs = []; let busy = 0, touched = 0; if (typeof window !== 'undefined' && window.addEventListener) for (const e of ['pointerdown', 'pointermove', 'scroll']) window.addEventListener(e, () => { touched = Date.now(); }, { capture: true, passive: true });
   function later(fn) { jobs.push(fn); if (!busy) { busy = 1; setTimeout(work, 60); } }
   function work() { if (typeof window !== 'undefined' && window.place && !['room', 'village', 'tank'].includes(window.place)) return void setTimeout(work, 1500);   // 놀이와 모험 중에는 쉰다
+    if (Date.now() - touched < 1200) return void setTimeout(work, 700);   // 손이 화면에 있는 동안에도 쉰다
     const fn = jobs.shift(); try { fn && fn(); } catch (e) { console.warn(e); } if (jobs.length) setTimeout(work, 200); else busy = 0; }
   // 집에 있는 동안 우리 집 짝들을 미리 셈해 둔다. 교배 창을 열 때 멈추지 않는다
   let warmed = '';
   function warm() {
     const L = S.fish.filter(f => !f.family && !f.myth), key = [Object.keys(S.cards).length, ...L.map(f => f.id)].join(); if (!S.broods || key === warmed) return; warmed = key; const best = new Map();
     for (const m of L) if (m.sex === 'm') for (const f of L) if (f.sex === 'f') later(() => { if (key === warmed) for (const x of cardsFrom(m, f, 1)) if (x.c.shown && !((best.get(x.c) || {}).p >= x.p)) best.set(x.c, { m, f, p: x.p }); });
-    later(() => { if (key === warmed) for (const b of best.values()) cardsFrom(b.m, b.f); });
+    later(() => { if (key === warmed) for (const b of best.values()) later(() => { if (key === warmed) cardsFrom(b.m, b.f); }); });
   }
   // rough: 짝이 많을 때 빛깔은 재지 않고 빠르게
   function cardsFrom(a, b, rough) {
@@ -217,7 +220,7 @@ const Core = (() => {
   function mate(a, b) {
     const no = whyNot(a, b); if (no) return no;
     if (S.broods > 0) { if (S.coin >= fee()) S.coin -= fee(); else S.helpDay = S.day; }
-    let kids = brood(a, b, 8 + (S.broods && typeof Foam !== 'undefined' ? Foam.eggs(a.sex === 'm' ? a : b) : 0));   // 미리 지은 거품집이 있으면 고를 새끼가 늘어난다
+    const more = S.broods && typeof Cook !== 'undefined' ? Cook.eggs() : 0; let kids = brood(a, b, 8 + Math.min(3, more + (S.broods && typeof Foam !== 'undefined' ? Foam.eggs(a.sex === 'm' ? a : b) : 0))); if (more) Cook.laid();   // 미리 지은 거품집이 있으면 고를 새끼가 늘어난다
     if (S.broods === 1 && typeof BREEDS !== 'undefined') for (let i = 0; i < 6 && !kids.some(k => BREEDS.some(c => !S.cards[c.id] && Genes.fits(k, c))); i++) kids = litter(a, b);   // 첫 배는 쉰 마리쯤 태어난다. 고를 여덟에 새 카드 아이가 없으면 나머지 형제 가운데서 다시 고른다
     if (S.broods === 1) kids.forEach((c, i) => { c.sex = i % 2 ? 'f' : 'm'; });   // 첫 배는 암수만 고르게. 형질은 정해 두지 않는다
     settleIn({ kids, step: S.broods === 1 ? GROW : 0, a: a.id, b: b.id, crowd: crowd() }); S.mated = a.sex === 'm' ? [a.id, b.id] : [b.id, a.id]; a.rest = b.rest = S.day + 1; if (typeof Stress !== 'undefined') Stress.pair(a, b); bond(a, b); save(); return '';

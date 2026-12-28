@@ -34,6 +34,7 @@ class Stage {
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
     new ResizeObserver(() => this.resize()).observe(box);
     this.loop = ms => { requestAnimationFrame(this.loop); this.frame(ms); }; requestAnimationFrame(this.loop);
+    this.felt = 0; for (const n of ['pointerdown', 'pointermove', 'wheel']) document.addEventListener(n, () => { this.felt = performance.now(); }, { capture: true, passive: true });
     const ease = () => setTimeout(() => { if (this.mate) return; if (this.busyNow()) return ease(); this.warm(); }, 1200); ease();
   }
   // 세상의 크기를 화면의 몇 배로 할지
@@ -84,7 +85,8 @@ class Stage {
   splash(x, y, n = 8, col) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 20 + Math.random() * 90; this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, r: 1.5 + Math.random() * 4, life: 1, k: .9 + Math.random(), col }); } }
   frame(ms) {
     const gap = ms - this.last; if (gap < 10) return; const all = Math.min(.12, gap / 1000 || 0), n = Math.ceil(all / .034) || 1, dt = all / n * Juice.rate(all); this.last = ms; if (this.paused || !this.me || !View.art || document.hidden) return Pace.rest(); const seen = this.box.style.visibility !== 'hidden' && !Games.busy; seen ? Pace.tick(gap) : Pace.rest();   // 1초에 120번 도는 폰에서는 한 번씩 걸러 그려 배터리를 아낀다
-    for (let i = 0; i < n && !this.paused; i++) { this.t += dt; this.follows(dt); this.on.tick && this.on.tick(dt); if (this.other && this.other.couple) Couple.tick(dt); } if (seen) { this.owed = (this.owed || 0) + all; if (!sheets.length || (this.odd = !this.odd)) { this.show(this.owed); this.owed = 0; } }   // 폰이 느려 장수가 적어도 물고기는 제 속도로 간다
+    if (this.box.style.visibility !== 'hidden') this.dim = 0; else if ((this.dim = (this.dim || 0) + all) > 8 && this.fishC.width > 32) { this.fish.size(32, 32, 1); if (this.fish.r) this.fish.r.slim(); this.fx.width = this.fx.height = 32; }   // 마을이나 가게에 오래 있으면 숨은 어항의 큰 화면을 비운다. 돌아오면 바로 제 크기로 그린다
+    for (let i = 0; i < n && !this.paused; i++) { this.t += dt; this.follows(dt); this.on.tick && this.on.tick(dt); if (this.other && this.other.couple) Couple.tick(dt); } if (seen) { this.owed = (this.owed || 0) + all; if (!sheets.length || this.fishC.width <= 32 || (this.odd = !this.odd)) { this.show(this.owed); this.owed = 0; } }   // 폰이 느려 장수가 적어도 물고기는 제 속도로 간다
   }
   // 손을 따라가되, 집 어항에서는 친한 만큼만 (hand.js)
   follows(dt) {
@@ -153,7 +155,7 @@ class Stage {
     if (f.gone || FeedUI.nibble(this, f)) return; const m = this.me; f.gone = 1; this.foods = this.foods.filter(x => x !== f); m.dash = null; m.ate = this.t; m.combo++; m.full = Math.min(1, m.full + .16); m.vx *= .45; m.vy *= .45;
     this.splash(f.x, f.y, 9); Sound.bite(m.combo); Sound.buzz(18); this.on.eat && this.on.eat(f, m.combo);
   }
-  busyNow() { return !['room', 'tank', 'village'].includes(window.place) || document.hidden || this.other || this.goal || this.t < 1; }
+  busyNow() { return performance.now() - this.felt < 2500 || sheets.length > 0 || !['room', 'tank', 'village'].includes(window.place) || document.hidden || this.other || this.goal || this.t < 1; }
   // 다른 베타를 그릴 자리를 방에 있는 동안 한 번 미리 그려 둔다. 처음 만날 때 멈칫하지 않는다
   warm() {
     if (this.mate || this.other || !this.f) return; const c = this.mateC; c.style.opacity = '0'; const v = new View.Fish(c); v.ready(); c.width = c.height = 64;

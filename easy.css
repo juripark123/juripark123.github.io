@@ -470,7 +470,7 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .wildmark{position:absolute;right:5px;top:5px;z-index:1;padding:0 7px;border-radius:9px;background:#2f6b4a;color:#fffaf0;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;pointer-events:none}.wildmark.mix{background:#dcebd9;color:#28553c}.px .wildmark{border-radius:0}.many .wildmark{right:3px;top:3px;padding:0 5px;font-size:11px;line-height:16px}
 /* 교배 창: 오른쪽 위에 쉬는 중이나 먼 곳 표시가 있으면 왼쪽 아래로, 거기 등불까지 있으면 암수와 달 사이로 */
 .mate:has(>.rest,>.faraway) .wildmark{top:auto;bottom:4px;right:auto;left:4px}.mate:has(>.rest,>.faraway) .lampy~.wildmark{bottom:40px}.mate:has(>.rest) .lampy~.wildmark{top:4px;bottom:auto;left:auto;right:34px}
-.slot .wildmark{top:6px;right:42px}.parent .wildmark,.brood .wildmark{display:none}
+.slot .wildmark{top:6px;right:42px}.parent .wildmark,.brood .wildmark{display:none}.showcard .wildmark{right:auto;left:5px}
 @media(max-width:350px){.wildmark.mix.mix{padding:0 3px;font-size:10px;letter-spacing:-.4px}.slot .wildmark.mix{right:37px}}
 /* 누구를 데려갈까요: 아직 이름이 뜻 없는 때라 그림 위에는 암수와 야생만 */
 .swapwild .who>b{display:none}.swapwild .who{padding:2px 7px;font-size:16px}

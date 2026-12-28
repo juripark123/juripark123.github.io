@@ -89,10 +89,20 @@ const Easy = (() => {
     const { f } = nearest(b.need), N = Object.entries(b.need).filter(x => !loose(x)), like = Genes.traits(BookArt.sampleOf(b)); return el('div', { class: 'note wish', role: 'group', 'aria-label': `귀띔. 아직 없는 카드 ${b.name}. ${Book.needText(b.need)} 새끼를 낳으면 얻어요` }, el('b', {}, `귀띔 : 이런 새끼를 낳으면 '${b.name}' 카드를 얻어요`),
       el('div', { class: 'way', style: `grid-template-columns:repeat(${N.length},minmax(0,1fr)) 24px minmax(0,1.35fr)` }, N.map(([k, v]) => { const have = f && Core.matches(f, { [k]: v }); return chip(k, have ? Genes.traits(f)[k] : like[k]); }), icon('right'), el('div', { class: 'tile' }, el('span', { class: 'face' }, BookArt.card(b, null, 112, 84), GeneMap.isNew()), el('small', {}, b.name))), Object.entries(b.need).filter(loose).map(x => oneOf(x, f)), seen(b));
   }
-  // 여럿 가운데 하나면 되는 무늬와 지느러미 색은 그림 한 칸으로 보이면 오해하니 한 줄 글로 적는다
-  const LOOSE = ['pat', 'finp', 'finc'], PLAIN = { finp: ['solid', '없음'], body: ['solid', '비치지 않게'], face: ['n', '몸과 같은 색'] }, plainly = (k, v) => PLAIN[k] && PLAIN[k][0] === v ? PLAIN[k][1] : '', loose = ([k, v]) => plainly(k, v) || Array.isArray(v) && (LOOSE.includes(k) || k === 'tone' && v.includes('n'));
-  const seen = b => b.shown ? el('p', { class: 'center muted' }, `몸 빛깔 : ${b.shown[0][2]}`) : null;
-  const oneOf = ([k, v], f) => el('p', { class: 'center muted' }, `${{ pat: '몸 무늬', finp: '지느러미 무늬', finc: '지느러미 색', tone: '발색', body: '몸', face: '얼굴' }[k]} : ${plainly(k, v) ? plainly(k, v) : k === 'tone' ? '흐리지 않게' : k === 'finp' && v.length > 4 ? '얼룩, 띠, 물들임 없이' : v.map(x => Genes.nameOf(k, x)).join(', ')}${f && Core.matches(f, { [k]: v }) ? ' ✓' : ''}`);
+  // 여럿 가운데 하나면 되는 무늬와 지느러미 색은 그림 한 칸으로 보이면 오해하니 한 줄 글로 적는다. 이러면 안 되는 것(흐린 색, 얼룩 지느러미)은 모아서 한 줄로 적는다
+  const LOOSE = ['pat', 'finc', 'finp'], PLAIN = { finp: ['solid', '없음'], body: ['solid', '비치지 않게'] }, plainly = (k, v) => PLAIN[k] && PLAIN[k][0] === v ? PLAIN[k][1] : '';
+  const BANDS = { edge: '테두리', fly: '버터플라이', ray: '부챗살' };
+  function avoid([k, v]) {                                        // 안 되는 것의 이름들. 그렇게 적을 자리가 아니면 null
+    const V = [].concat(v), no = x => !V.includes(x);
+    if (k === 'tone' && V.includes('n')) return [no('pale') ? '흐린 색' : no('milk') ? '뿌연 색' : '', no('deep') ? '어두운 색' : ''].filter(Boolean);
+    if (k === 'face' && v === 'n') return ['색이 다른 얼굴']; if (k === 'met' && v === 'n') return ['금속빛'];
+    if (k === 'finp' && V.length > 2 && V.includes('solid')) return [...Object.keys(BANDS).filter(no).map(x => BANDS[x] + ' 지느러미'), '얼룩 지느러미'];
+    if (k === 'pig' && V.length > 4) return Genes.LOCI.pig.a.filter(x => no(x[0])).map(x => x[1] + ' 몸');
+    return null;
+  }
+  const loose = x => plainly(...x) || avoid(x) || Array.isArray(x[1]) && LOOSE.includes(x[0]);
+  const seen = b => { const L = [...Object.entries(b.need).flatMap(x => avoid(x) || []), ...Object.entries(b.not || {}).map(([k, v]) => Genes.nameOf(k, v))]; return [b.shown ? el('p', { class: 'center muted' }, `${b.shown[0][0] === 'kinds' ? '보이는 빛깔' : '몸 빛깔'} : ${b.shown[0][2]}`) : null, L.length ? el('p', { class: 'center muted' }, `이러면 안 돼요 : ${L.join(', ')}`) : null]; };
+  const oneOf = ([k, v], f) => avoid([k, v]) ? null : el('p', { class: 'center muted' }, `${{ pat: '몸 무늬', finp: '지느러미 무늬', finc: '지느러미 색', body: '몸' }[k]} : ${plainly(k, v) || v.map(x => Genes.nameOf(k, x)).join(', ')}${f && Core.matches(f, { [k]: v }) ? ' ✓' : ''}`);
   function breed(b) {
     const { f } = nearest(b.need), like = Genes.traits(BookArt.sampleOf(b)); return el('div', { class: 'note goalbox' }, el('div', { class: 'tank' }, BookArt.card(b, BookArt.sampleOf(b), 200, 120)), el('b', {}, b.name), el('div', { class: 'traits' }, Object.entries(b.need).filter(x => !loose(x)).map(([k, v]) => { const have = f && Core.matches(f, { [k]: v }), x = have ? Genes.traits(f)[k] : like[k]; if (have && k === 'met' && v === 'n' && 'bl' in b.need) return null; const c = TraitPic.chip(k, v, b.need, have ? '✓' : null) || chip(k, x, have ? '✓' : null); return k === 'tail' ? Alike.link(c, x, 1) : c; })), ...Object.entries(b.need).filter(loose).map(x => oneOf(x, f)), seen(b), vh(Book.needText(b.need)));
   }
@@ -158,7 +168,7 @@ const Easy = (() => {
     const s = S(); if (Core.lampNow() > 1) return stampStep(); if (Core.lampNow() === 0) return springStep(); if (Core.lampNow() !== 1) return null; const L = wildOnes();
     if (s.opened || Core.stage() === 3) { const n = s.opened || s.nursery, other = n && !n.kids.some(k => Core.helps(k, 'now')); return { why: 'fry', pic: other && 'fry', name: other ? '새끼 만나기' : '여름 등불. 새끼 만나기', say: other ? '먼저 태어난 새끼 만나기' : '새끼 만나기', fn: () => Home.breedOpen(1) }; }
     if (Core.broodsNow().some(n => n.kids.some(k => Core.helps(k, 'now')))) return null;
-    if (!L.length) return s.slot < 3 ? { find: 1, name: `여름 등불. ${Land.of(Land.needAt()).name}에서 야생 베타 찾기`, say: '모험 가기', fn: () => Trip.start() } : null;
+    if (!L.length) return s.slot < 3 ? { find: 1, name: Land.trips() ? `여름 등불. ${Land.of(Land.needAt()).name}에서 야생 베타 찾기` : '여름 등불. 첫 모험 다녀오기', say: '모험 가기', fn: () => Trip.start() } : null;
     return Core.penFree() && L.some(f => Core.ready(f) && !Health.sick(f)) ? { why: 'breed', name: '여름 등불. 야생 베타와 교배하기', say: '교배하기', fn: () => Home.breedOpen(1) } : null;
   }
   // 봄 등불: 진열대에 모자란 아이가 태어날 만한 우리 집 짝. 첫 새끼를 본 뒤에, 열여섯 번 낳아 본 셈으로 가장 자주 나오는 짝을 권한다
@@ -217,7 +227,7 @@ const Easy = (() => {
 
   // ---------- 자리 표지 ----------
   // 언제나 그림과 이름. 그림만 남기면 어디였는지 잊는다
-  const SIGN = { plants: 'plant', home: 'home', stand: 'stand', adopt: 'adopt', goods: 'basket', plaza: 'plaza', lab: 'lab', empty: 'empty', gate: 'boat', tea: 'glass', breed: 'breed', fry: 'fry', book: 'book', desk: 'study', calendar: 'cal', door: 'village', tank: 'tank', living: 'home', myroom: 'moon', kitchen: 'tea', annex: 'home', nook: 'nook', hang: 'frame' };
+  const SIGN = { plants: 'plant', home: 'home', stand: 'stand', adopt: 'adopt', goods: 'basket', plaza: 'plaza', lab: 'lab', empty: 'empty', gate: 'boat', tea: 'glass', breed: 'breed', fry: 'fry', book: 'book', desk: 'study', calendar: 'cal', door: 'village', tank: 'tank', living: 'home', myroom: 'moon', kitchen: 'tea', annex: 'home', dream: 'star', jelly: 'jelly', nook: 'nook', hang: 'frame' };
   const sign = (k, name, dot, id) => el('span', { class: 'sign' }, pict(SIGN[k] || 'star'), el('em', {}, name), dot ? el('i', { class: 'dot' }) : null);
 
   // 빨간 점은 한 화면에 하나만: 오늘 줄, 아래 막대, 나머지 차례로 가장 먼저 할 일에 남긴다

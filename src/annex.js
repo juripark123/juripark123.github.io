@@ -8,9 +8,9 @@ const Annex = (() => {
   // 벽 한 곳은 그림을 걸 자리로 비워 둔다(사용자 12-28): 내 방은 벽걸이 오른쪽(x 304~384, y 255~400), 주방은 그릇 선반 위(x 224~300, y 165~250). 새 가구나 단추로 덮지 않는다
   // 자리는 방 그림을 390 x 844로 본 값. at: 물건 [가운데 x, 발밑 y, 너비, 가장 큰 높이](걸린 것은 위쪽 y), span: 꾸밀 때 꼭 보여야 하는 높이
   const ROOM = {
-    myroom: { id: 'myroom', name: '내 방', cost: 5000, pic: 'moon', why: '어항 하나를 놓고 따로 꾸며요. 이 방에서 지내는 아이는 아침마다 더 친해져요', chore: [['read', 'note'], ['note', 'read'], ['read', 'tea'], ['doze', 'read']], tall: .35, hero: [.17, .8], win: [22, 183, 186, 233], rug: [70, 706, 210, 62],
+    myroom: { id: 'myroom', name: '내 방', cost: 5000, pic: 'moon', why: '이 방에서 자는 아이의 꿈을 들여다봐요', does: [['moon', '꿈 열두 장면'], ['tank', '곁에 두는 어항'], ['nook', '새 가구 셋']], chore: [['read', 'note'], ['note', 'read'], ['read', 'tea'], ['doze', 'read']], tall: .35, hero: [.17, .8], win: [22, 183, 186, 233], rug: [70, 706, 210, 62],
       own: [{ id: 'bed', name: '침대', cost: 900, own: 1, at: [284, 836, 304, 304], span: [544, 790] }, { id: 'lamp', name: '스탠드', cost: 500, own: 1, at: [346, 493, 54, 82], span: [405, 505] }, { id: 'frame', name: '벽걸이', cost: 500, own: 1, hang: 1, at: [270, 256, 60, 74], span: [240, 350] }] },
-    kitchen: { id: 'kitchen', name: '주방', cost: 9000, pic: 'tea', why: '주전자로 잎물을 우려 모든 어항에 한 번에 나눠 줘요. 어항도 하나 더 꾸며요', chore: [['tea', 'read'], ['tea', 'note'], ['tea', 'read'], ['tea', 'doze']], tall: .36, hero: [.17, .8], win: [24, 183, 194, 233], rug: [84, 716, 220, 62],
+    kitchen: { id: 'kitchen', name: '주방', cost: 9000, pic: 'tea', why: '베타와 이웃에게 줄 젤리를 만들어요', does: [['jelly', '젤리 열두 가지'], ['tea', '잎물 한 번에'], ['nook', '새 가구 셋']], chore: [['tea', 'read'], ['tea', 'note'], ['tea', 'read'], ['tea', 'doze']], tall: .36, hero: [.17, .8], win: [24, 183, 194, 233], rug: [84, 716, 220, 62],
       own: [{ id: 'dine', name: '식탁', cost: 900, own: 1, at: [292, 832, 254], span: [592, 790] }, { id: 'rack', name: '그릇 선반', cost: 700, own: 1, hang: 1, at: [274, 262, 100, 86], span: [250, 350] }, { id: 'kettle', name: '주전자', cost: 500, own: 1, at: [302, 461, 58, 64], span: [395, 475] }] } }, IDS = Object.keys(ROOM);
   let at = '';                                                    // 지금 있는 방. 비어 있으면 거실
   const N = () => S().annex = S().annex || {}, my = id => (S().annex || {})[id], built = id => !!my(id), parts = id => [...['wall', 'curtain', 'rug'].map(shared), ...ROOM[id].own];
@@ -27,15 +27,15 @@ const Annex = (() => {
   }
   const leave = () => { at = ''; };
   function go(id) { at = id && built(id) ? id : ''; Sound.page(); if (at && !my(at).seen) { my(at).seen = 1; Core.save(); setTimeout(() => window.place === 'room' && at === id && first(id), 700); } World.stageFull(); World.room(); }
-  function first(id) { Sound.big(); toast(`${ROOM[id].name}이에요. 어항을 놓고 꾸며 보세요`, 3600); }
-  function choose() {
+  function first(id) { Sound.big(); toast(id === 'myroom' ? '내 방이에요. 어항을 놓으면 그 아이가 꿈을 꿔요' : '주방이에요. 식탁에서 젤리를 만들어요', 3600); }
+  function choose(f0) {
     const id = at, now = fishOf(id), out = S().fish.filter(f => f !== now && !f.myth && !(Core.tankFor(f) || {}).cup && !(Core.tankFor(f) || {}).girls), seen = new Set(), L = out.filter(f => { const t = Core.tankFor(f); if (!t || t === tankOf(id) || seen.has(t)) return false; seen.add(t); return true; });
     const set = f => {
       const t = Core.tankFor(f), other = roomOf(t); if (!other && !S().fish.some(x => { const q = Core.tankFor(x); return q && !q.cup && q !== t && (!roomOf(q) || q === tankOf(id)); })) return toast('거실에도 한 아이는 있어야 해요');
       if (other) my(other).tank = my(id).tank || 0; my(id).tank = t.n; Core.save(); Sound.plop(); World.room(); toast('이 방에서 지내면 아침마다 더 친해져요', 3000);
     };
     if (!L.length && !now) return toast('옮길 수 있는 어항이 아직 없어요'); if (!now) return World.pickFish(`${ROOM[id].name}에 누구 어항을 놓을까요`, L, set);
-    const p = sheet(`${ROOM[id].name}의 어항`, [el('div', { class: 'two' }, L.length ? btn('다른 어항 놓기', () => { p.close(); World.pickFish('누구 어항을 놓을까요', L, set); }) : null, btn('거실로 옮기기', () => { p.close(); my(id).tank = 0; Core.save(); Sound.plop(); World.room(); }, 'sub'))]);
+    if (f0 && f0.id && L.some(f => Core.tankFor(f) === Core.tankFor(f0))) return set(f0); const p = sheet(`${ROOM[id].name}의 어항`, [el('div', { class: 'two' }, L.length ? btn('다른 어항 놓기', () => { p.close(); World.pickFish('누구 어항을 놓을까요', L, set); }) : null, btn('거실로 옮기기', () => { p.close(); my(id).tank = 0; Core.save(); Sound.plop(); World.room(); }, 'sub'))]);
   }
 
   // ---------- 주방의 주전자 ----------
@@ -61,7 +61,7 @@ const Annex = (() => {
   const fresh = () => IDS.find(id => built(id) && !my(id).seen);
   function news() { const id = fresh(); if (!id) return; return new Promise(ok => { Sound.big(); let to = 0; const p = sheet(`${josa(ROOM[id].name, '이', '가')} 다 지어졌어요`, [el('div', { class: 'tank' }, view(id, 640, 580))], { foot: [btn('나중에', () => p.close(), 'sub'), btn('들어가기', () => { to = 1; p.close(); })], onclose: () => { if (to) go(id); ok(); } }); }); }
   function todo() {
-    const s = S(), id = fresh(); if (s.act < 2 || s.day < 8) return null; if (id) return { pic: 'home', name: `집 증축. ${josa(ROOM[id].name, '이', '가')} 다 지어졌어요`, fn: () => go(id) };
+    const s = S(), id = fresh(), play = !id && (Dream.todo() || Cook.todo()); if (play) return play; if (s.act < 2 || s.day < 8) return null; if (id) return { pic: 'home', name: `집 증축. ${josa(ROOM[id].name, '이', '가')} 다 지어졌어요`, fn: () => go(id) };
     const n = next(), a = N(); if (!n || a.work || s.coin < ROOM[n].cost) return null; a.told = a.told || {}; return s.day - (a.told[n] = a.told[n] || s.day) < 3 ? { pic: 'home', name: `집 증축. ${josa(ROOM[n].name, '을', '를')} 지을 수 있어요`, fn: open } : null;
   }
 
@@ -72,6 +72,7 @@ const Annex = (() => {
     const im = art(); if (!im.ok) { Scenes.miss++; return; } const c = PLACE[View.style][id]; if (!c) return; if (tall) w = Math.min(w, tall * c[2] / c[3]); const h = w * c[3] / c[2]; g.save(); g.imageSmoothingEnabled = !px(); g.imageSmoothingQuality = 'high'; g.drawImage(im, ...c, x - w / 2, mid ? y : y - h, w, h); g.restore();
   }
   // 벽지를 물들일 자리는 그림 한 장(annex-wall.webp, 왼쪽이 내 방, 아래 반은 PC의 넓은 그림)으로 안다. bake.py가 만든다
+  const up = (sc, q) => ({ ...q, y: Math.min(q.y, sc.H - 118) - 52 });   // 아래 이름표 바로 위. 낮은 화면에서도 겹치지 않는다
   let masks = null; const mask = (id, wide) => { if (!masks) { const i = masks = new Image(); i.onload = () => { i.ok = 1; for (const k of IDS) World.arrived(k, View.style); }; i.onerror = () => setTimeout(() => { masks = null; }, 9000); i.src = 'art/flow/annex-wall.webp'; } if (!masks.ok) { Scenes.miss++; return null; } return { mask: [masks, IDS.indexOf(id) * 390, wide ? 844 : 0, 390, 844], y0: 240, y1: 1210 }; };
   // 커튼: 창이 좁고 길어서 집 꾸미기의 커튼을 그 폭에 맞춰 건다
   function drape(q, t, [x, y, w, h]) {
@@ -86,7 +87,7 @@ const Annex = (() => {
       const box = ([x, y, a, b], [X, Y, A, B], fn) => { q.save(); q.translate(X, Y); q.scale(A / a, B / b); q.translate(-x, -y); fn(); q.restore(); };
       if (o.curtain) drape(q, th('curtain'), R.win); const up = part === 2 ? 34 : 0; if (o.rug) box([176, 607, 172, 46], [R.rug[0], R.rug[1] - up, R.rug[2], R.rug[3]], () => Nook.ART.rug(q, th('rug')));
       for (const p of [...R.own].sort((a, b) => (b.hang || 0) - (a.hang || 0) || a.at[1] - b.at[1])) { const low = p.id === 'bed' || p.id === 'dine', [x, y0, W, tall] = p.at, y = low ? y0 - up : y0; if (low) { const b = p.id === 'bed'; q.fillStyle = 'rgba(52,30,16,.2)'; q.beginPath(); q.ellipse(x - (b ? 4 : 0), y - (b ? 40 : 18), W * (b ? .46 : .4), b ? 26 : 16, 0, 0, 7); q.fill(); } if (o[p.id] || p.id !== 'frame') piece(q, `${o[p.id] || 'plain'}-${p.id}`, x, y, W, p.hang, tall); }
-      const pic = hungOn(id); if (pic) try { if (!Boon.frame(q, ...WALL[id], pic)) wait(); } catch (e) {}
+      if (id === 'kitchen' && !look) Cook.table(q, [[262, 640 - up, 54], [326, 652 - up, 54]]); const pic = hungOn(id); if (pic) try { if (!Boon.frame(q, ...WALL[id], pic)) wait(); } catch (e) {}
       if (px()) { const im = q.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 110 ? 255 : d[i] > 30 ? 60 : 0; q.putImageData(im, 0, 0); }
       g.save(); const s = S().slot; g.imageSmoothingEnabled = !px(); if (s > 1) g.filter = s === 3 ? 'brightness(.62) saturate(.85)' : 'brightness(.94) sepia(.12)'; g.drawImage(c, 0, 0, w * 1.2, h); g.restore();
       if (id === 'myroom' && s > 1) { const [x, y, W] = R.own[1].at, X = x / 390 * w, Y = (y - W * .95) / 844 * h, r = w * .34, e = g.createRadialGradient(X, Y, 0, X, Y, r); e.addColorStop(0, `rgba(255,206,120,${s === 3 ? .62 : .34})`); e.addColorStop(1, 'rgba(255,190,100,0)'); g.save(); g.globalCompositeOperation = px() ? 'source-over' : 'lighter'; g.globalAlpha = px() ? .5 : .75; g.fillStyle = e; g.fillRect(X - r, Y - r, r * 2, r * 2); g.restore(); }   // 저녁부터 스탠드가 켜진다
@@ -98,12 +99,13 @@ const Annex = (() => {
   const WALL = { myroom: [346, 370, 74], kitchen: [260, 208, 70] }, gifted = () => typeof Boon !== 'undefined' && Boon.portrait && Boon.portrait();
   const hungOn = id => { const h = (my(id) || {}).hang; return h || (h === undefined && id === 'myroom' && gifted()) || null; };
   function hangOpen() {
-    const id = at, m = my(id), p = sheet('벽에 걸 그림', [], { ic: 'frame' }), same = (a, b) => a && b && a.f.id === b.f.id && a.day === b.day && a.bg === b.bg, done = say => { Core.save(); World.room(); toast(say); };
+    const id = at, m = my(id), p = sheet('벽에 걸 그림', [], { ic: 'frame' }), same = (a, b) => a && b && a.f.id === b.f.id && a.day === b.day && a.bg === b.bg && a.dm === b.dm, done = say => { Core.save(); World.room(); toast(say); };
     const mine = () => { p.close(); World.pickFish('누구 그림을 걸까요', S().fish.slice(), f => { m.hang = { f: Core.slim(f), day: S().day }; Sound.good(); done(`${nameOfFish(f)}의 그림을 걸었어요`); }); };
     const draw = () => {
       const a = hungOn(id), L = Boon.peek().art; p.fill(a ? el('div', { class: 'boonart' }, Boon.framed(a, Math.min(300, innerWidth - 80, innerHeight * .4))) : null, el('p', { class: 'center' }, a ? [el('b', {}, nameOfFish(a.f)), ` ${a.day}일째 모습`] : '벽이 비어 있어요. 걸 그림을 골라 주세요'),
         el('div', { class: a ? 'two' : '' }, a ? btn('내리기', () => { m.hang = 0; Sound.tap(); done('벽을 비웠어요'); draw(); }, 'sub') : null, btn('내 베타 고르기', mine, a ? '' : 'wide')),
-        L.length ? [el('h3', { class: 'part' }, '화가가 그려 준 그림'), el('div', { class: 'boonarts' }, L.map((x, i) => el('button', { type: 'button', 'aria-pressed': String(!!same(x, a)), 'aria-label': `${nameOfFish(x.f)} ${x.day}일째 그림 걸기`, onclick: () => { if (id === 'myroom') { Boon.B().hang = i; delete m.hang; } else m.hang = { f: x.f, day: x.day, bg: x.bg }; Sound.good(); done('벽에 걸었어요'); draw(); } }, Boon.framed(x, 84))))] : null);
+        L.length ? [el('h3', { class: 'part' }, '화가가 그려 준 그림'), el('div', { class: 'boonarts' }, L.map((x, i) => el('button', { type: 'button', 'aria-pressed': String(!!same(x, a)), 'aria-label': `${nameOfFish(x.f)} ${x.day}일째 그림 걸기`, onclick: () => { if (id === 'myroom') { Boon.B().hang = i; delete m.hang; } else m.hang = { f: x.f, day: x.day, bg: x.bg }; Sound.good(); done('벽에 걸었어요'); draw(); } }, Boon.framed(x, 84))))] : null,
+        (D => D.length ? [el('h3', { class: 'part' }, '베타의 꿈'), el('div', { class: 'boonarts' }, D.map(x => el('button', { type: 'button', 'aria-pressed': String(!!same(x, a)), 'aria-label': `${nameOfFish(x.f)}의 꿈 걸기`, onclick: () => { m.hang = x; Sound.good(); done('벽에 걸었어요'); draw(); } }, Boon.framed(x, 84))))] : null)(Dream.hangs()));
     }; draw(); return p;
   }
   // 걸린 그림을 누르거나, 빈 벽의 이름표를 누르면 고르는 창이 열린다
@@ -123,7 +125,7 @@ const Annex = (() => {
   function open() {
     const p = sheet('집 증축', [], { full: true }), draw = () => {
       const s = S(), a = N(), n = next(); p.fill(el('p', { class: 'row' }, pict('moon'), el('span', { class: 'grow' }, '하룻밤이면 다 지어요')), el('div', { style: `display:grid;gap:12px;grid-template-columns:repeat(${Fit.wide ? 2 : 1},minmax(0,1fr))` }, IDS.map(id => {
-        const R = ROOM[id], has = built(id), on = a.work && a.work.id === id, less = R.cost - s.coin; return el('div', { class: 'note annexcard' }, el('div', { class: 'tank' }, view(id, 640, Fit.wide ? 480 : 580)), has ? null : el('p', { class: 'annexwhy' }, R.why), el('div', { class: 'row', style: 'flex-wrap:nowrap' }, el('span', { class: 'grow' }, el('b', { style: 'display:block' }, R.name), has || on ? null : el('small', { class: 'muted' }, id !== n ? `${ROOM[n].name} 다음에 지어요` : less > 0 ? `${less.toLocaleString()}코인 모자라요` : '')),
+        const R = ROOM[id], has = built(id), on = a.work && a.work.id === id, less = R.cost - s.coin; return el('div', { class: 'note annexcard' }, el('div', { class: 'tank' }, view(id, 640, Fit.wide ? 480 : 580)), el('p', { class: 'annexwhy' }, R.why), el('div', { class: 'annexdoes' }, R.does.map(([ic, t]) => el('span', {}, pict(ic), t))), el('div', { class: 'row', style: 'flex-wrap:nowrap' }, el('span', { class: 'grow' }, el('b', { style: 'display:block' }, R.name), has || on ? null : el('small', { class: 'muted' }, id !== n ? `${ROOM[n].name} 다음에 지어요` : less > 0 ? `${less.toLocaleString()}코인 모자라요` : '')),
           has ? btn('들어가기', () => { p.close(); go(id); }) : on ? el('span', { class: 'row' }, pict('moon'), '내일 아침 완성') : btn(`짓기 · ${R.cost.toLocaleString()}코인`, () => build(id), id === n && less <= 0 && !a.work ? '' : 'sub dim')));
       })));
     };
@@ -144,7 +146,7 @@ const Annex = (() => {
     const R = ROOM[at], f = fishOf(at), t = spot('tank'), tag = label(t, f ? Couple.names(f) : '어항 놓기', () => { if (!f) return choose(); World.stageFull(); Home.enter(); }, f && !Core.cared(), true, f ? '' : 'tank'), to = at === 'myroom' ? 'kitchen' : '';
     if (f) { const q = tag.querySelector('span'); if (Couple.of(f)) { q.classList.add('coupleroom'); q.firstChild.replaceWith(...Couple.plates(f)); } else q.prepend(sexMark(f)); }
     return [Home.top(), tag, wallSpot(sc, label), label(door(sc, 0), at === 'myroom' ? HOME : ROOM.myroom.name, () => go(at === 'myroom' ? '' : 'myroom'), 0, 0, at === 'myroom' ? 'door' : 'myroom'), to ? label(door(sc, 1), built(to) ? ROOM[to].name : '증축', () => built(to) ? go(to) : open(), !!fresh(), 0, built(to) ? 'kitchen' : 'annex') : label(door(sc, 1), HOME, () => go(''), 0, 0, 'door'),
-      f ? label(sc.wide ? edge(sc, 1, .6, 124) : { x: t.x + t.w / 2 - 66, y: t.y + t.h + 10, w: 132, h: 44 }, '어항 바꾸기', choose, 0, 0, 'tank') : null, label(edge(sc, 0, .845), '꾸미기', () => Nook.open(), 0, 0, 'nook'), at === 'myroom' ? label(edge(sc, 1, .845), '잠자기', () => Home.dayOpen(), 0, 0, 'myroom') : label(edge(sc, 1, .54, 124), '잎물 우리기', brew, 0, 0, 'kitchen'), Daily.strip(), Home.bar()];
+      f ? label(sc.wide ? edge(sc, 1, .6, 124) : { x: t.x + t.w / 2 - 66, y: t.y + t.h + 10, w: 132, h: 44 }, '어항 바꾸기', choose, 0, 0, 'tank') : null, label(edge(sc, 0, .845), '꾸미기', () => Nook.open(), 0, 0, 'nook'), at === 'myroom' ? label(up(sc, edge(sc, 1, .845, 124)), '꿈 보기', () => Dream.open(), Dream.fresh(f), 0, 'dream') : label(edge(sc, 1, .8, 124), '젤리 만들기', () => Cook.open(), 0, 0, 'jelly'), at === 'myroom' ? label(edge(sc, 1, .845), '잠자기', () => Home.dayOpen(), 0, 0, 'myroom') : label(edge(sc, 1, .54, 124), '잎물 우리기', brew, 0, 0, 'kitchen'), Daily.strip(), Home.bar()];
   }
   // 어항이 없는 방에서는 무대를 숨긴다
   const show = () => { const f = fishOf(at); if (!f) $('#stage').style.visibility = 'hidden'; stage.glass = 3; stage.world(1, 1); };

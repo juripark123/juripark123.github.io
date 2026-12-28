@@ -77,11 +77,26 @@ const View = (() => {
   const first = document.createElement('canvas'); let ready = null;
   try { let k = 'wc'; try { k = JSON.parse(localStorage.getItem(Core.SAVE)).set.style === 'px' ? 'px' : 'wc'; } catch (e) {} studio = new Fish(document.createElement('canvas')); PaintedBetta.early(studio.c, k, ['skin', 'bake', 'body', 'part']); PaintedBetta.early(first, k, ['skin', 'body', 'part']); ready = first; } catch (e) { studio = null; }
   const myCanvas = () => { const c = ready || document.createElement('canvas'); ready = null; return c; };   // 내 베타를 그릴 화면
+  // 기억해 둔 그림의 점 수를 모두 더해 most를 넘으면 오래 안 쓴 것부터 버린다. 700만 점이면 28MB
+  function trim(M, most) { let n = 0; for (const c of M.values()) n += c.width * c.height; for (const [k, c] of M) { if (n <= most || M.size < 2) break; n -= c.width * c.height; M.delete(k); } }
+  // 작은 그림을 그리던 숨은 화면은 한동안 안 쓰면 줄여 그래픽 메모리를 돌려준다. 다음 그림을 그릴 때 제 크기로 돌아온다
+  let idle = 0, used = 0; function rest() { used = performance.now(); if (!idle) idle = setTimeout(function nap() { const left = 4000 - (performance.now() - used); if (left > 50) { idle = setTimeout(nap, left); return; } idle = 0; if (studio && studio.r && !gone()) { studio.size(32, 32, 1); studio.r.slim(); } }, 4000); }
+  // 한꺼번에 많은 그림을 그릴 때: 한 번에 24ms까지는 바로 그리고, 남은 것은 다음 장부터 화면에 보이는 것 먼저 12ms씩 나눠 그린다. 빠른 폰에서는 거의 모두 바로 그려진다
+  let owed = [], turn = 0, spent = 0, lull = 0;
+  function soon(c, draw) {
+    if (!lull) { spent = 0; lull = 1; setTimeout(() => { lull = 0; }); } if (spent < 24 && !owed.length) { const t = performance.now(); draw(); spent += performance.now() - t; return c; }
+    owed.push([c, draw]); if (!turn) turn = requestAnimationFrame(more); return c;
+  }
+  function more() {
+    turn = 0; const t = performance.now(), near = c => { const r = c.getBoundingClientRect(); return r.bottom > -60 && r.top < innerHeight + 60 && r.right > 0 && r.left < innerWidth; };
+    do { const on = owed.filter(q => q[0].isConnected); if (!on.length) { if (!sheets.length) owed = []; break; } const q = on.find(q => near(q[0])) || on[0]; owed.splice(owed.indexOf(q), 1); try { q[1](); } catch (e) { console.warn(e); } } while (performance.now() - t < 12);
+    if (owed.length) turn = requestAnimationFrame(more);
+  }
   // 도감, 카드, 목록에 쓰는 작은 그림
   function snap(f, w, h, { stage = 3, front = false, flare = .7, gill = flare < 1 ? 0 : 1, room = flare >= 1, zoom = null, part = null } = {}) {   // 목록 그림은 꼬리 종류가 보이게 조금 펴고, flare 1은 활짝 편 모습. room: 활짝 펼 자리를 남긴다
 
     const key = [Health.sig(f), style, suitOf(f), Long.stamp(f), f.id, Object.values(f.g).join(), f.pt.seed, f.turn || 0, Core.dull(f).toFixed(1), Feed.level(f), Feed.power(f), w, h, stage, front, flare, gill, room].join('|');
-    if (!zoom && !part && snaps.has(key)) return snaps.get(key);
+    if (!zoom && !part && snaps.has(key)) { const c = snaps.get(key); snaps.delete(key); snaps.set(key, c); return c; }
     const e = zoom ? { ...zoom } : extent(f, stage); if (room && !zoom) { e.up = e.up * 1.12 + 12; e.dn = e.dn * 1.08 + 8; } const big = bigOf(f, stage), scale = zoom ? Math.min(w / (e.r - e.l), h / (e.up + e.dn)) / (zoom.same ? 1 : big) : Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) * (['ma', 'an', 'pa', 'be', 'un', 'wa', 'so'].includes(Genes.farOf(f)) ? .76 : Genes.dwarf(f) ? .68 : Genes.giant(f) ? 1 : .9) / big, d = density(scale) * (style === 'px' ? 1 : 1);
     atelier().size(w, h, d);
     const r = studio.ready(); r.turn = front ? { from: 0, to: Math.PI / 2, t0: -9 } : { from: 0, to: 0, t0: -9 }; r.curl = front ? -1 : 0;
@@ -89,8 +104,7 @@ const View = (() => {
     studio.draw(f, { stage, flare, gill, still: 1, d, scale, x: w / 2 + (500 - cx) * scale * big, y: h / 2 + (275 - cy) * scale * big, now: 100, time: 1.9, ...part });
     const c = document.createElement('canvas'); c.width = studio.c.width; c.height = studio.c.height; c.getContext('2d').drawImage(studio.c, 0, 0);
     if (gone()) { c.lost = 1; setTimeout(mend, 60); return c; }          // 그리는 사이에 끊겼다. 빈칸을 기억해 두지 않는다
-    if (zoom || part) return c; if (snaps.size > 160) snaps.delete(snaps.keys().next().value);
-    snaps.set(key, c); return c;
+    rest(); if (zoom || part) return c; snaps.set(key, c); trim(snaps, 7e6); return c;
   }
   // 특별한 자세로 찍은 그림 (strike.js). 자세마다 닿는 넓이가 달라, 한 번 작게 그려 재고 그 크기에 맞춰 다시 그린다
   const boxes = new Map();
@@ -108,8 +122,8 @@ const View = (() => {
   function posed(f, w, h, id, v = 1, { dir = 1, room = .92 } = {}) {
     const [l, u, r, b] = poseBox(f, id, v), s = Math.min(w * room / (r - l), h * room / (b - u)), a = pose(f, id, v, w, h, s, w / 2 - (l + r) / 2 * s * dir, h / 2 - (u + b) / 2 * s, dir), c = document.createElement('canvas'); c.width = a.width; c.height = a.height; c.getContext('2d').drawImage(a, 0, 0); return c;
   }
-  function picture(f, w, h, o) {                                  // 화면에 넣을 수 있는 새 캔버스
-    const s = snap(f, w, h, o), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0);
+  function picture(f, w, h, o) {                                  // 화면에 넣을 수 있는 새 캔버스. later: 많이 늘어놓는 그림이라 나눠 그려도 된다
+    const c = document.createElement('canvas'), fill = () => { const s = snap(f, w, h, o); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); }; if (o && o.later) { c.width = c.height = 1; soon(c, fill); } else fill();
     c.className = 'pic'; c.style.width = '100%'; c.style.aspectRatio = w + '/' + h; c.setAttribute('role', 'img'); c.setAttribute('aria-label', (f.name || Core.breedName(f)) + (f.sex === 'm' ? ' 수컷' : f.sex ? ' 암컷' : '')); if (!/^(ill|kid:|card:|odd:|find:)/.test(f.id)) c.who = f; c.span = w; c.redo = () => { const s = snap(f, w, h, o), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); c.width = s.width; c.height = s.height; g.drawImage(s, 0, 0); }; return c;
   }
   // 물속 배경. Flow 그림이 있으면 쓰고, 없으면 가진 그림을 이어 붙인다
@@ -120,5 +134,5 @@ const View = (() => {
     return (g, W, H) => { Scenes.paint(document.createElement('canvas').getContext('2d'), 'canal', 39, 84, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const h = H / Scenes.SPOTS.canal.water[3], w = h * 390 / 844, c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); Scenes.paint(c.getContext('2d'), 'canal', c.width, c.height, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const [sx, sy, sw, sh] = Scenes.SPOTS.canal.water, x = c.width * sx, cw = c.width * sw, n = Math.ceil(W / cw), q = W / n; g.imageSmoothingEnabled = style !== 'px'; for (let i = 0; i < n; i++) { g.save(); g.translate(i * q, 0); if (i % 2) { g.translate(q, 0); g.scale(-1, 1); } g.drawImage(c, x, c.height * sy, cw, c.height * sh, 0, 0, q + .6, H); g.restore(); } };
   }
   const dress = f => { const k = suitName(f); return k ? wildArt(style, suitSheet(k, style)) : Promise.resolve(); };   // 곧 만날 아이의 옷 그림을 먼저 받아 둔다
-  return { use, dress, water, myCanvas, get round() { return round; }, get style() { return style; }, get art() { return arts[style]; }, Fish, density, snap, posed, poseBox, picture, extent, shape, lookOf, bigOf };
+  return { use, dress, water, myCanvas, get round() { return round; }, get style() { return style; }, get art() { return arts[style]; }, Fish, density, snap, posed, poseBox, picture, soon, trim, extent, shape, lookOf, bigOf };
 })();

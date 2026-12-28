@@ -105,7 +105,7 @@ const Expo = (() => {
 
   // ---------- 전시회 창 ----------
   function open() {
-    if (!on()) return; const e = E(), p = now(), box = sheet('어항 전시회', [], { full: true, ic: 'tank', onclose: () => Home.ui() }), wide = Fit.wide, h = wide ? Math.min(360, innerHeight * .44) : innerHeight < 640 ? 200 : 290, w = wide ? Math.round(Math.min(540, h * 1.5, innerWidth * .36)) : Math.round(h * .8); if (e.seen !== e.w) { e.seen = e.w; Core.save(); }
+    if (!on()) return; const e = E(), p = now(), box = sheet('어항 전시회', [], { full: true, ic: 'tank', onclose: () => Home.ui() }), wide = Fit.wide, h = wide ? Math.min(360, innerHeight * .44) : innerHeight < 640 ? 200 : 290, w = wide ? Math.round(Math.min(540, h * 1.5, innerWidth * .36)) : Math.round(h * .8); if (e.seen !== e.w) { e.seen = e.w; S().today.expo = 1; Core.save(); }
     const go = fn => () => { box.close(); fn(); }, draw = () => {
       const f = mate(), d = e.done, R = rivals(p, 1), nx = GIFT[e.gift], a = asked(p), past = e.pics.filter(x => x.th === p.th.id && x.w !== p.w).at(-1), stars9 = Object.keys(e.star || {}).length;
       const show = d ? [el('div', { class: 'exhero' + (wide ? ' tank' : '') }, pic(d.T, f, w, h), el('span', { class: 'exrib' }, ribbon(d.place, 74))), el('p', { class: 'center' }, el('b', {}, `${PLACE[d.place]}${d.place < 4 ? '이에요!' : '했어요'}`), ` 다음 주제는 ${left()}일 뒤에 와요`)]
@@ -236,7 +236,7 @@ const Expo = (() => {
   const pages = () => [el('p', { class: 'muted' }, `전시회에 나간 어항 ${E().n}번`), el('div', { class: 'excards' }, E().pics.slice().reverse().map(card))];
   const gallery = () => sheet('지난 전시', pages(), { full: true });
   // "오늘" 줄: 새 주제가 온 뒤 사흘, 또는 꾸미던 것이 남았을 때
-  function todo() { if (!on() || !mate()) return null; const e = E(); if (e.done || e.seen === e.w && left() < EVERY && !(e.T && e.T.items.length)) return null; if (left() < EVERY - 2 && !(e.T && e.T.items.length)) return null; return { pic: World.pic('gold', 40, 'item'), name: `어항 전시회. 이번 주제는 ${now().th.name}`, fn: open, why: 'plant', fresh: left() === EVERY }; }   // fresh: 문을 연 첫날에는 매일 있는 일에 밀려나지 않는다
+  function todo() { if (!on() || !mate()) return null; const e = E(); if (e.done || e.seen === e.w && S().today.expo !== 1 && left() < EVERY && !(e.T && e.T.items.length)) return null; if (left() < EVERY - 2 && !(e.T && e.T.items.length)) return null; return { pic: World.pic('gold', 40, 'item'), name: `어항 전시회. 이번 주제는 ${now().th.name}`, fn: open, why: 'plant', fresh: left() === EVERY }; }   // fresh: 문을 연 첫날에는 매일 있는 일에 밀려나지 않는다
   const row = make => on() ? make('어항 전시회', E().done ? `다녀왔어요. 다음 주제까지 ${left()}일` : `이번 주제는 ${now().th.name}. ${left()}일 남았어요`, open) : null;
   const _ = { ASKS, asked, choose, goal, plan, now, E, judge, build, rivals, votes, strength, settle, finish, welcome, week, left, aim, total, reg, std, pic, measure };
   return { THEMES, SHAPES, GIFT, on, open, edit, todo, row, pages, dressed, count: () => ((S().expo || {}).pics || []).length, get live() { return live; }, _ };

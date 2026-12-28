@@ -13,3 +13,4 @@
 .boonplay .nmgoal:empty{display:none}.boonplay .nmgoal .pips{display:flex;flex-wrap:nowrap;gap:5px;place-items:initial}.boonplay .nmgoal .pip{flex:none;width:17px;height:11px}
 /* 세로 그림이 많이 잘리지 않게 넓은 화면에서는 창을 좁게 둔다 */
 .wide .sheet.full.boonplay{width:min(580px,95vw)}
+.boonrow .told2{flex:none;white-space:nowrap;font-size:19px;color:var(--coral)}

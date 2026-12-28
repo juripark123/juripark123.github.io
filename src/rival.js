@@ -24,7 +24,7 @@ const Rival = (() => {
     if (s.day < 18 || s.day < (d().next || 0) || d().next != null && R() > .5) return null; const L = BREEDS.filter(b => !s.cards[b.id] && Core.makeable({ need: { fish: b.need } })); if (!L.length) return null; // 숨은 유전자로만 만들 수 있는 것(숏바디 등)은 14일로 모자랄 수 있다. 필요한 모습을 우리 집 아이들이 저마다 보여 주는 품종부터 겨룬다
     const own = s.fish.filter(f => !f.family && !f.myth), near = L.filter(b => Object.entries(b.need).every(([k, v]) => own.some(f => Core.matches(f, { [k]: v })))); pic(); const r = D(); const gap = b => { const n = Easy.nearest(b.need); return n.all - n.n; }, hard = r.win >= 2 ? 1 : 0, soon = near.filter(b => gap(b) <= 1 + hard && b.star <= 2 + hard); 
     const odds = new Map(); for (const m of own) if (m.sex === 'm' && Core.ready(m)) for (const f of own) if (f.sex === 'f' && Core.ready(f)) for (const x of Core.cardsFrom(m, f, 1)) odds.set(x.c.id, Math.max(odds.get(x.c.id) || 0, x.p));   // 우리 집 짝에게서 정말 나올 수 있는 카드가 먼저다
-    const can = L.filter(b => (odds.get(b.id) || 0) >= .08 && b.star <= 2 + hard), first = soon.filter(b => can.includes(b));
+    const able = p => L.filter(b => (odds.get(b.id) || 0) >= p && b.star <= 2 + hard), sure = able(.25), can = sure.length ? sure : able(.08), first = soon.filter(b => can.includes(b));
     r.card = pick(first.length ? first : can.length ? can : soon.length ? soon : L.map(b => [gap(b), b]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1])).id; r.start = 0; r.end = 'ask'; return 'rival';
   }
   const close = n => { const r = D(); r.card = ''; r.end = ''; r.f = null; r.next = S().day + n; Core.save(); };

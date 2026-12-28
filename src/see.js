@@ -16,9 +16,12 @@ const See = (() => {
   }
   const pixels = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
   // { cb: { 빛깔: 몫 }, cf: {...} }. 몫은 그 자리에서 차지하는 넓이(0~1)
+  // 쉬는 틈에 잴 때는 그림 두 장을 한 장씩 나눠 그린다(half 먼저, of가 나머지). 느린 폰에서 끊김이 반으로 준다
+  const keyOf = f => [View.style, Object.values(f.g).join(), f.sex, f.fin, f.tint, f.pt.seed, f.turn || 0, JSON.stringify(f.x || 0), Feed.level(f)].join('|'), wellOf = f => ({ ...f, ill: null, cared: Core.S.day }), shot = f => pixels(View.snap({ ...wellOf(f), id: 'see:' + f.id }, W, H));
+  let first = null; const half = f => { const key = keyOf(f); if (!memo.has(key)) first = [key, shot(f)]; };
   function of(f) {
-    const key = [View.style, Object.values(f.g).join(), f.sex, f.fin, f.tint, f.pt.seed, f.turn || 0, JSON.stringify(f.x || 0), Feed.level(f)].join('|'); if (memo.has(key)) return memo.get(key);
-    const well = { ...f, ill: null, cared: Core.S.day }, real = pixels(View.snap({ ...well, id: 'see:' + f.id }, W, H)), m = { ...well, id: 'map:' + f.id }, lk = View.lookOf(m), A = [1, 0, 0], B = [0, 0, 1];   // 몸은 빨강, 지느러미는 파랑으로 칠한 같은 그림으로 자리를 가린다
+    const key = keyOf(f); if (memo.has(key)) return memo.get(key);
+    const well = wellOf(f), real = first && first[0] === key ? first[1] : shot(f), m = { ...well, id: 'map:' + f.id }, lk = View.lookOf(m), A = [1, 0, 0], B = [0, 0, 1];   // 몸은 빨강, 지느러미는 파랑으로 칠한 같은 그림으로 자리를 가린다
     Object.assign(lk, { pig: A, irid: A, finc: B, ink1: B, ink2: B, edgec: B, dots: B, shine: 0, finShine: 0, metal: 0, pat: 0, finp: 0, face: 0, pine: 0, cello: false, glass: false, solid: 1, coat: [...A, 1, ...A, 0, ...A, 0] });
     const map = pixels(View.snap(m, W, H)), n = { cb: 0, cf: 0 }, out = { cb: {}, cf: {} };
     for (let i = 0; i < real.length; i += 4) {
@@ -26,10 +29,10 @@ const See = (() => {
       if (x) out[k][x] = (out[k][x] || 0) + 1;
     }
     for (const k of ['cb', 'cf']) for (const v in out[k]) out[k][v] /= n[k];
-    if (memo.size > 300) memo.delete(memo.keys().next().value); memo.set(key, out); return out;
+    if (memo.size > 300) memo.delete(memo.keys().next().value); memo.set(key, out); first = null; return out;
   }
   const share = (f, k, v) => of(f)[k][v] || 0;
-  Genes.lookBy((f, L) => L.every(([V, n]) => V.reduce((a, v) => a + share(f, 'cb', v), 0) >= n));   // 카드의 shown: 몸에서 그 빛깔들이 차지하는 몫이 n을 넘어야 한다
+  Genes.lookBy((f, L) => L.every(([V, n]) => { if (V === 'kinds') return new Set([...list(f, 'cb'), ...list(f, 'cf')]).size >= n; const s = V.reduce((a, v) => a + share(f, 'cb', v), 0); return n < 0 ? s <= -n : s >= n; }));   // 카드의 shown: 몸에서 그 빛깔들이 차지하는 몫이 n을 넘어야 한다. n이 0보다 작으면 -n까지만. 'kinds'는 몸과 지느러미에서 보이는 빛깔의 가짓수
   const has = (f, k, v) => share(f, k, v) >= SHOW, clear = (f, k, v) => share(f, k, v) >= CLEAR;             // 빛깔 점이 있으면 맞고, 손님은 뚜렷한 빛깔만 찾는다
   const list = (f, k) => Object.entries(of(f)[k]).filter(([, n]) => n >= SHOW).sort((a, b) => b[1] - a[1]).map(([v]) => v);
   const main = (f, k) => list(f, k)[0] || '';                      // 가장 넓은 빛깔
@@ -42,5 +45,5 @@ const See = (() => {
     const f = { ...BookArt.sampleOf({ id: 'see', need: { tail: 'half', pig: 'orange' } }), id: 'hue:' + k + v }, lk = View.lookOf(f), c = HUES[v][2][0], C = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), N = [.66, .67, .68], a = k === 'cb' ? C : N, b = k === 'cf' ? C : N;
     Object.assign(lk, { pig: a, irid: a, finc: b, ink1: b, ink2: b, shine: 0, finShine: 0, metal: 0 }); const c1 = View.picture(f, w, h); c1.setAttribute('aria-label', label(k, v)); return el('div', { class: 'tank' }, c1);
   }
-  return { HUES, KEYS, PART, name, of, share, has, clear, list, main, dot, dots, label, say, art };
+  return { HUES, KEYS, PART, name, half, of, share, has, clear, list, main, dot, dots, label, say, art };
 })();

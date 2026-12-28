@@ -88,7 +88,9 @@ const Native = (() => {
   // ---------- 그림 ----------
   const TILE = { peep: k => typeOf(k).need.peep[1], pair: () => 'breed' }, art = (id, n) => { if (id === 'soil') return Decorate.grit('soil', n); if (id !== 'almond' && id !== 'fly1') return Easy.decor(id, n); return Scenes.late(el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px` }), g => { g.translate(n, n); Pics.draw(g, id, n * 1.7); }); };
   const lookArt = (k, m, n = 40) => m === 'hunt' ? art('fly1', n) : m === 'glow' ? pict('shine') : m === 'pair' ? pict('breed') : art(TILE.peep(k), n), needArt = (k, m, n = 44) => m === 'pair' ? pict('breed') : art(typeOf(k).need[m][1], n);
-  const placeArt = (k, w = 640, h = 230) => { const c = el('canvas', { width: w, height: h, class: 'natplace', 'aria-hidden': 'true' }); return Scenes.late(c, g => { g.clearRect(0, 0, w, h); if (!Decorate.pic(typeId(k))) Scenes.miss++; Decorate.poster(g, typeId(k), 0, 0, w, h); }); };
+  // 위에 적힌 곳 이름과 같은 곳의 그림. 초록 논이면 논, 부들 늪이면 늪
+  const SPOT = { field: 'rice', forest: 'forest', reed: 'reed', marsh: 'marsh' };
+  const placeArt = (k, w = 640, h = 230) => { const c = el('canvas', { width: w, height: h, class: 'natplace', 'aria-hidden': 'true' }); return Scenes.late(c, g => { g.clearRect(0, 0, w, h); const id = SPOT[Land.homeId(k)] || typeId(k); if (!Decorate.pic(id)) Scenes.miss++; Decorate.poster(g, id, 0, 0, w, h); }); };
   const place = k => Land.home(k) || typeOf(k).name, dots = k => el('span', { class: 'natdots', role: 'img', 'aria-label': `고향 모습 ${seen(k)}/4` }, KEYS.map(m => el('i', { class: got(k)[m] ? 'on' : '' })));
 
   // ---------- 화면 ----------

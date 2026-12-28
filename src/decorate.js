@@ -117,12 +117,12 @@ const Decorate = (() => {
   const RND = n => () => (n = Math.imul(n ^ n >>> 15, 1 | n), n ^= n + Math.imul(n ^ n >>> 7, 61 | n), ((n ^ n >>> 14) >>> 0) / 4294967296);
   // 어항은 앞에서 들여다본 유리 상자다. 뒤 유리는 앞 유리보다 조금 작고, 배경지는 뒤 유리에 붙는다. 배경지가 없으면 방이 흐릿하게 비친다
   const TANK = { rim: .078, top: .14, back: BACK - .012, foot: .985 };
-  // 배경지: [그림 파일, 그림에서 쓸 위쪽 끝, 아래쪽 끝, 덮는 물빛, 가로로 여러 장이 붙은 그림이면 몇 장인지(맨 왼쪽을 쓴다)]. 그림이 없는 것은 색 필름 [위 색, 아래 색]
+  // 배경지: [그림 파일, 그림에서 쓸 위쪽 끝, 아래쪽 끝, 덮는 물빛, 가로로 여러 장이 붙은 그림이면 몇 장인지, 그 가운데 몇째인지(없으면 맨 왼쪽)]. 그림이 없는 것은 색 필름 [위 색, 아래 색]
   const POSTER = {
     hill: ['water-tank', .02, .8], clear: ['tank-clear', 0, .8], dusk: ['tank-dusk', 0, .8], deep: ['tank-deep', 0, .8], field: ['water-field', 0, .82], canal: ['water-canal', .12, .86],
     forest: ['forest', 0, .62, '34,70,64,.2'], lake: ['lake', .02, .62, '30,50,110,.12'], bloom: ['field3', .14, .74, '196,232,226,.24'], marsh: ['marsh', .1, .7, '244,214,180,.2'],
     rock: ['poster-rock', 0, 1, '205,222,236,.16'], root: ['poster-root', 0, 1, '240,222,192,.16'], jungle: ['poster-jungle', 0, 1], coral: ['poster-coral', 0, 1],
-    paddy: ['lotus', .1, .68, '150,206,190,.26'], nipa: ['nipa', .08, .64, '150,190,140,.26'], peat: ['peat', 0, .56, '84,48,22,.36', 4], stream: ['falls', 0, .58, '60,120,104,.26'],
+    paddy: ['lotus', .1, .68, '150,206,190,.26'], rice: ['field1', .2, .62], reed: ['farm', .34, .9, '', 3, 1], nipa: ['nipa', .08, .64, '150,190,140,.26'], peat: ['peat', 0, .56, '84,48,22,.36', 4], stream: ['falls', 0, .58, '60,120,104,.26'],
   };
   const FILM = { black: ['#39434b', '#12181d'], blue: ['#7cc6e4', '#1f5f9c'], clear: ['#d9f1ea', '#a9d7d2'], dusk: ['#f8cfae', '#b9758c'], deep: ['#2f6f94', '#12305a'] };
   const TINT = { '': ['214,240,235,.5', '138,200,196,.46'], black: ['120,170,180,.1', '20,40,50,.1'], deep: ['60,130,170,.12', '16,44,90,.16'], dusk: ['255,214,170,.12', '150,80,110,.14'], lake: ['110,130,210,.12', '30,40,110,.16'], forest: ['150,200,160,.12', '20,60,50,.14'] };
@@ -136,7 +136,7 @@ const Decorate = (() => {
   function poster(g, id, x, y, w, h) {                             // 배경지 한 장. 붙였으면 true
     const A = POSTER[id], F = FILM[id]; if (!A && !F) return false; const im = A && pic(A[0]);
     if (!im) { const C = F || ['#cfe6de', '#8fbcb4'], e = g.createLinearGradient(0, y, 0, y + h); e.addColorStop(0, C[0]); e.addColorStop(1, C[1]); g.fillStyle = e; g.fillRect(x, y, w, h); return true; }
-    const y0 = im.height * A[1], ih = im.height * (A[2] - A[1]), iw = im.width / (A[4] || 1), k = Math.max(w / iw, h / ih), sw = w / k, sh = h / k; g.save(); g.imageSmoothingEnabled = !px(); g.drawImage(im, (iw - sw) / 2, y0 + (ih - sh) * .7, sw, sh, x, y, w, h); if (A[3]) { g.fillStyle = `rgba(${A[3]})`; g.fillRect(x, y, w, h); } g.restore(); return true;
+    const y0 = im.height * A[1], ih = im.height * (A[2] - A[1]), iw = im.width / (A[4] || 1), k = Math.max(w / iw, h / ih), sw = w / k, sh = h / k; g.save(); g.imageSmoothingEnabled = !px(); g.drawImage(im, iw * (A[5] || 0) + (iw - sw) / 2, y0 + (ih - sh) * .7, sw, sh, x, y, w, h); if (A[3]) { g.fillStyle = `rgba(${A[3]})`; g.fillRect(x, y, w, h); } g.restore(); return true;
   }
   const quad = (g, ...p) => { g.beginPath(); p.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); };
   // 유리 상자 안: 방, 물, 배경지, 바닥. 배경지는 좌우 끝까지 꽉 찬다. 목록의 작은 어항도 같은 그림을 쓴다

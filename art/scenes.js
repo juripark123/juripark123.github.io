@@ -597,7 +597,14 @@ const FIXED = { 'px-village': 'px-village-day' };   // 노란 낮 하늘을 푸�
 let CODE;
 function fit(name, art) { CODE ||= JSON.parse(JSON.stringify([SPOTS, GROUND])); Object.assign(SPOTS[name], CODE[0][name], art && FLOW[name].spots); if (GROUND[name]) GROUND[name] = art && FLOW[name].ground || CODE[1][name]; }
 // 그림 한 장 읽기. 이미 읽는 중이면 그것을 기다리고, 실패했으면 다음에 다시 시도한다
-const fetchArt = (style, name) => { const key = style + '-' + name; return WAIT[key] ||= new Promise(ok => { const i = new Image(); const ice = name.endsWith('-ice'), cut = wideCut(name); i.onload = () => { const made = cut ? wideTile(i, cut) : ice ? iceTile(i, name) : SIDE[name] ? sideTile(i, name) : i; if (made !== i && blankTile(made) && (RETRY[key] = (RETRY[key] || 0) + 1) < 4) { setTimeout(() => { delete WAIT[key]; fetchArt(style, name).then(ok); }, 400 * RETRY[key]); return; } IMG[key] = made;   /* 메모리가 모자라 빈칸으로 떼어졌으면 조금 뒤 다시 한다 */ delete BAD[key]; ok(true); arrive(); if (api.onart) api.onart(name, style); }; i.onerror = () => { delete WAIT[key]; const again = BAD[key]; BAD[key] = 1; ok(false); arrive(); if (!again && api.onart) api.onart(name, style); }; i.src = `${BASE}flow/${cut ? style + '-wide-' + cut[0] : ice ? style + '-' + (ICED2[name.slice(0, -4)] || ['lands'])[0] + '-ice' : SIDE[name] ? style + '-' + SIDE[name][0] : FIXED[key] || key}.webp`; }); };
+const fetchArt = (style, name) => { const key = style + '-' + name; return WAIT[key] ||= new Promise(ok => { const i = new Image(); const ice = name.endsWith('-ice'), cut = wideCut(name); i.onload = () => { IMG[key] = cut || ice || SIDE[name] ? { cut: () => cut ? wideTile(i, cut) : ice ? iceTile(i, name) : sideTile(i, name) } : i; delete BAD[key]; ok(true); arrive(); if (api.onart) api.onart(name, style); }; i.onerror = () => { delete WAIT[key]; const again = BAD[key]; BAD[key] = 1; ok(false); arrive(); if (!again && api.onart) api.onart(name, style); }; i.src = `${BASE}flow/${cut ? style + '-wide-' + cut[0] : ice ? style + '-' + (ICED2[name.slice(0, -4)] || ['lands'])[0] + '-ice' : SIDE[name] ? style + '-' + SIDE[name][0] : FIXED[key] || key}.webp`; }); };
+// 지금 그릴 그림. 여러 칸짜리는 이때 떼어 내고 마지막에 쓴 두 칸만 들고 있는다(한 칸이 약 5MB). 메모리가 모자라 빈칸으로 떼어졌으면 조금 뒤 다시 한다
+const TILES = new Map();
+function ready(key) {
+  const im = IMG[key]; if (!im || !im.cut) return im; let c = TILES.get(key); TILES.delete(key);
+  if (!c) { c = im.cut(); if (blankTile(c) && (RETRY[key] = (RETRY[key] || 0) + 1) < 4) setTimeout(() => { TILES.delete(key); arrive(); if (api.onart) api.onart(key.slice(3), key.slice(0, 2)); }, 400 * RETRY[key]); else RETRY[key] = 0; }
+  TILES.set(key, c); if (TILES.size > 2) TILES.delete(TILES.keys().next().value); return c;
+}
 // load(스타일, 지금 장면)은 그 한 장이 준비되면 끝나고, 나머지는 집과 마을부터 뒤에서 읽는다. 장면을 안 적으면 집이다. 값 없이 부르면 모두 기다린다
 let turn = 0;
 async function load(style, now = 'home') {
@@ -685,7 +692,7 @@ function villageExtra() {
 function paint(ctx, name, w, h, o = {}) {
   const same = name.slice(0, -1); if (name.endsWith('2') && FLOW[same]) { ctx.save(); ctx.translate(w, 0); ctx.scale(-1, 1); paint(ctx, same, w, h, o); return ctx.restore(); }
   if (FLOW[name]?.always) o = { ...o, phase: 1 };
-  const px = o.style === 'px', W = FLOW[name]?.vw || (name === 'village' ? VW : HW), st = px ? 'px' : 'wc', art = o.season === 3 && iced(name.replace('wide-', '')) && !BAD[`${st}-${name}-ice`] ? name + '-ice' : name, key = st + '-' + art, im = IMG[key]; if (!im && !BAD[key]) { fetchArt(st, art); api.miss++; fit(name, true); ctx.save(); ctx.fillStyle = INSIDE[name] ? '#e9dcc4' : px ? '#cfe0cf' : '#e9ecd9'; ctx.fillRect(0, 0, w, h); ctx.restore(); return; } fit(name, im);
+  const px = o.style === 'px', W = FLOW[name]?.vw || (name === 'village' ? VW : HW), st = px ? 'px' : 'wc', art = o.season === 3 && iced(name.replace('wide-', '')) && !BAD[`${st}-${name}-ice`] ? name + '-ice' : name, key = st + '-' + art, im = ready(key); if (!im && !BAD[key]) { fetchArt(st, art); api.miss++; fit(name, true); ctx.save(); ctx.fillStyle = INSIDE[name] ? '#e9dcc4' : px ? '#cfe0cf' : '#e9ecd9'; ctx.fillRect(0, 0, w, h); ctx.restore(); return; } fit(name, im);
   const all = c => using(c, hash(name), o, () => { after = [];
     if (im) flowArt(im, key, name, W, o); else DRAW[name]();
     grade(W, HH, INSIDE[name]); if (!px && !im) paper(W, HH); });

@@ -47,12 +47,13 @@ const Boon = (() => {
   const on = id => !!LIST[id] && ((S().bond || {})[id] || {}).told >= 2, pig = () => of('sis').seen || of('sis').n ? peek().pig : 0, can = id => on(id) && !LIST[id].no();
   const used = id => { const u = B().use; u[id] = { ...(u[id] || {}), n: (u[id] ? u[id].n || 0 : 0) + 1, day: S().day, seen: 1 }; S().vital += 1; };
   const start = id => { if (can(id)) BoonPlay[id](); };
+  const heard = id => Math.min(2, ((S().bond || {})[id] || {}).told || 0);
   // 이웃과 이야기하는 창의 한 줄. 아직이면 무엇이 기다리는지만 흐리게 보인다
   function row(id, close) {
     const x = LIST[id]; if (!x || S().act < 2) return null; const open = on(id), no = open ? x.no() : '';
     const line = open ? x.perk : '사연 둘을 들으면 함께해요', more = !open ? null : id === 'guest2' && peek().art.length ? btn('그림', () => showArt(), 'sub mini') : null;
     return el('div', { class: 'note boonrow' + (open ? '' : ' yet') }, pic(x.pic, 50), el('div', { class: 'grow' }, el('b', {}, x.name), more ? null : el('small', {}, line), id === 'boat' && open ? el('span', { class: 'meter', role: 'img', 'aria-label': `별빛 ${peek().star} / ${JAR}` }, el('i', { style: `width:${peek().star / JAR * 100}%` })) : null, id === 'guest1' && peek().bread ? el('small', { class: 'row' }, pic('bobread', 22), `${peek().bread}개 남음`) : null), more,
-      !open ? pict('heart') : no ? el('span', { class: 'wait' }, no) : btn(id === 'peddler' && peek().want ? '받기' : x.go, () => { close(); start(id); }));
+      !open ? el('span', { class: 'told2', role: 'img', 'aria-label': `사연 ${heard(id)}/2` }, '♥'.repeat(heard(id)) + '♡'.repeat(2 - heard(id))) : no ? el('span', { class: 'wait' }, no) : btn(id === 'peddler' && peek().want ? '받기' : x.go, () => { close(); start(id); }));
   }
   // 처음 열릴 때 한 번 소개한다
   function hello(id) {
@@ -76,13 +77,14 @@ const Boon = (() => {
   const portrait = () => { const b = peek(); return b.art[b.hang] || b.art[b.art.length - 1] || null; };
   // 화가가 깔아 둔 수채화 바탕 위의 베타. 액자는 따로 얹는다. 바탕 그림이 아직이면 null
   function canvasOf(a, w, h) {
+    if (a.dm) { const c = document.createElement('canvas'); c.width = w; c.height = h; return Dream.paint(c.getContext('2d'), a.dm, a.f, w, h) ? c : null; }   // 내 방에서 들여다본 꿈
     if (a.bg == null) { if (!Pics.art('boframe')) return null; const c = document.createElement('canvas'), g = c.getContext('2d'), sky = (c.width = w, c.height = h, g.createLinearGradient(0, 0, 0, h)); sky.addColorStop(0, '#e4f0ec'); sky.addColorStop(1, '#a9ccd0'); g.fillStyle = View.style === 'px' ? '#bfdcdc' : sky; g.fillRect(0, 0, w, h); g.imageSmoothingEnabled = View.style !== 'px'; g.drawImage(View.snap(a.f, w * .45, h * .45, { flare: .9, gill: 0 }), w * .05, h * .05, w * .9, h * .9); return c; }   // 화가가 아니라 내가 골라 건 베타
     const W = Pics.art('bowash' + a.bg % BG); if (!W) return null; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = View.style !== 'px'; g.imageSmoothingQuality = 'high'; const k = Math.max(w / W.w, h / W.h), x = w / k, y = h / k; g.drawImage(W.im, W.x + (W.w - x) / 2, W.y + (W.h - y) / 2, x, y, 0, 0, w, h);
     const s = View.snap(a.f, w * .9 / 2, h * .9 / 2, { flare: .9, gill: 0 }); g.drawImage(s, w * .05, h * .05, w * .9, h * .9); return c;
   }
   const done = new Map();
   function frame(g, x, y, w, a = portrait()) {
-    if (!a) return false; const h = w * .8, key = [View.style, a.f.id, a.day, a.bg].join(); let c = done.get(key); if (!c) { c = canvasOf(a, 480, 384); if (!c) return false; if (done.size > 14) done.clear(); done.set(key, c); }
+    if (!a) return false; const h = w * .8, key = [View.style, a.f.id, a.day, a.bg, a.dm].join(); let c = done.get(key); if (!c) { c = canvasOf(a, 480, 384); if (!c) return false; if (done.size > 14) done.clear(); done.set(key, c); }
     const F = Pics.art('boframe'); g.save(); g.imageSmoothingEnabled = View.style !== 'px'; g.imageSmoothingQuality = 'high'; g.drawImage(c, x - w * .43, y - h * .41, w * .86, h * .82);
     if (F) g.drawImage(F.im, F.x, F.y, F.w, F.h, x - w / 2, y - h / 2, w, h); g.restore(); return true;
   }
