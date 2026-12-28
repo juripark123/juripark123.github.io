@@ -206,7 +206,7 @@ const Core = (() => {
   function fryLoss(n) {
     if (!n.crowd) return; const safe = S.broods === 1 || (S.diff && S.diff.fry === 0) || typeof Feed === 'undefined', live = !safe && Feed.fry(n);
     n.grown = safe ? n.crowd : Math.round(n.crowd * (S.health && S.health.sponge ? live ? .97 : .82 : live ? .9 : .65)); if (safe || live) return;
-    for (let i = S.health && S.health.sponge ? 1 : 0; i < 2 && n.kids.length > 4; i++) n.kids.splice(Math.floor(R() * n.kids.length), 1);
+    for (let i = S.health && S.health.sponge ? 1 : 0; i < 2 && n.kids.length > 4; i++) { let j = Math.floor(R() * n.kids.length); if (n.duet && n.kids[j].id === n.duet.id) j = (j + 1) % n.kids.length; n.kids.splice(j, 1); }   // 춤으로 부탁한 닮은 새끼(dance.js)는 빠지지 않는다
   }
   // 다 자란 새끼를 공개한다: 추리, 가설, 도장을 한꺼번에 정리한다
   function open() {

@@ -76,11 +76,11 @@ const Swimmers = (() => {
     let t = T[k]; if (!f || !f.sex) { if (t) t.e.style.display = 'none'; return; }
     if (!t || t.f !== f || t.name !== f.name || !t.e.isConnected) { if (t) t.e.remove(); t = T[k] = { f, name: f.name, e: nameTag(f) }; t.e.classList.add('live'); st.box.append(t.e); }
     t.e.classList.toggle('chosen', k === 'me' && !!st.other && !!st.other.couple);
-    const x = q.x - st.cam[0], y = q.y - st.cam[1] + View.extent(f, stage).dn * st.scaleOf() + 6; t.e.style.display = ''; t.e.style.transform = `translate(${Math.max(34, Math.min(st.w - 34, x)).toFixed(1)}px,${Math.max(8, Math.min(st.h - 28, y)).toFixed(1)}px) translateX(-50%)`;
+    const x = q.x - st.cam[0], e = View.extent(f, stage), y = q.y - st.cam[1] + (q.tagUp ? -e.up * st.scaleOf() - 26 : e.dn * st.scaleOf() + 6); t.e.style.display = ''; t.e.style.transform = `translate(${Math.max(34, Math.min(st.w - 34, x)).toFixed(1)}px,${Math.max(8, Math.min(st.h - 28, y)).toFixed(1)}px) translateX(-50%)`;
   }
   function show(st) {
     if (n++ % 12 === 0) off = st.other && st.other.couple && window.place === 'tank' ? Decorate.editing : !!(st.f && st.f.myth && !Core.S.fish.includes(st.f)) || !!st.glass || ['room', 'shop'].includes(window.place) || !!document.querySelector('.intro') || !!document.querySelector('#ui .name') && !(Girls.list().length > 1 && Girls.list().includes(st.f));
-    const o = st.other; put(st, 'me', off || st.hideMe || st.me && st.me.strike ? null : st.f, st.me, st.stageOf); put(st, 'other', o && (o.couple ? !off : !st.glass) && !o.shadow && (o.a == null || o.a > .5) ? o.f : null, o, 3);
+    const o = st.other; put(st, 'me', off || st.hideMe || st.me && st.me.strike ? null : st.f, st.me, st.stageOf); put(st, 'other', o && (o.couple ? !off : !st.glass) && !o.shadow && o.tagUp !== 2 && (o.a == null || o.a > .5) ? o.f : null, o, 3);
   }
   return { show };
 })();
