@@ -138,7 +138,7 @@ const Annex = (() => {
   const edge = (sc, right, y, w = 92) => ({ x: right ? sc.W - w - 2 : 2, y: sc.y + y * sc.h, w, h: 44 }), door = (sc, right) => { const e = edge(sc, right, .222); if (sc.wide) e.y = sc.H * .36; else e.y = Math.max(e.y, 132); return e; };   // 넓은 창에서는 왼쪽 위의 오늘 할 일을 비켜 선다
   // 거실 오른쪽 아래의 문 하나. 짓기 전에는 증축, 지은 뒤에는 내 방. 키가 낮은 화면에서는 치어장과 겹치지 않게 도감 아래에 선다
   // 표지는 첫 여름부터. 첫 봄에는 반값을 모은 사람에게만 보인다(멀기만 한 목표가 일찍 걸리지 않게)
-  function sign(sc, label) { const s = S(); if (s.act < 2 || !built('myroom') && !(s.annex && s.annex.work) && s.day < 15 && !(s.day > 7 && s.coin >= 3000)) return null; const b = built('myroom'), e = edge(sc, 1, .695); if (!sc.wide && (sc.H < 660 || sc.W > 480)) e.y = 180 + Math.max(0, sc.H - 488) * .54; return label(e, b ? '내 방' : '증축', () => b ? go('myroom') : open(), !!fresh(), 0, b ? 'myroom' : 'annex'); }
+  function sign(sc, label) { const s = S(); if (s.act < 2 || !built('myroom') && !(s.annex && s.annex.work) && s.day < 15 && !(s.day > 7 && s.coin >= 3000)) return null; const b = built('myroom'), e = edge(sc, 1, .695); if (!sc.wide && (sc.H < 740 || sc.W > 480)) e.y = 180 + Math.max(0, sc.H - 488) * .54; return label(e, b ? '내 방' : '증축', () => b ? go('myroom') : open(), !!fresh(), 0, b ? 'myroom' : 'annex'); }
   // 새 방의 이름표들
   function ui(sc, label, spot) {
     const R = ROOM[at], f = fishOf(at), t = spot('tank'), tag = label(t, f ? Couple.names(f) : '어항 놓기', () => { if (!f) return choose(); World.stageFull(); Home.enter(); }, f && !Core.cared(), true, f ? '' : 'tank'), to = at === 'myroom' ? 'kitchen' : '';

@@ -65,10 +65,12 @@ const Daily = (() => {
       const fit = s.fish.find(f => !f.family && !Health.sick(f)); if (s.today.trip && s.slot < 3 && fit && !['hunt', 'stream', 'foam', 'rhythm'].some(k => s.today[k])) add(pict('play'), '베타와 놀기', () => { if (Health.sick(Home.cur())) s.cur = s.fish.indexOf(fit); World.stageFull(); Home.enter(); Home.playOpen(); }, 0, 'coin');
     }
     // 다 자란 새끼들이 기다리면 할 일이 많은 날에도 줄에서 밀려나지 않는다
-    if (s.opened || Core.stage() === 3) { const i = L.findIndex(x => /새끼 만나기/.test(x.name)), x = i < 0 ? { pic: pict('fry'), name: '새끼 만나기', fn: () => Home.breedOpen(), dot: 1, why: 'gift' } : L.splice(i, 1)[0]; L.push({ ...x, once: 1 }); }
+    if (s.opened || Core.stage() === 3) { const i = L.findIndex(x => /새끼 만나기/.test(x.name)), x = i < 0 ? { pic: pict('fry'), name: '새끼 만나기', fn: () => Home.breedOpen(), dot: 1, why: 'gift' } : L.splice(i, 1)[0]; L.push({ ...x, once: 2 }); }
     // 오늘만 있는 일은 다른 할 일에 밀려나지 않게 모험 바로 뒤로 모은다
+    // 그 가운데 오늘이 지나면 없어지는 것이 먼저, 다 자란 새끼가 다음, 며칠 기다려 주는 것이 끝
+    const rank = x => /베타 쇼|축제|의 생일|장식 수레/.test(x.name) ? 2 : x.once === 2 ? 1 : 0;
     { const go = L.findIndex(x => /^모험 떠나기/.test(x.name)); if (go > 1) L.splice(1, 0, L.splice(go, 1)[0]);   // 물가 손님이 맨 앞에 서는 날에도 모험이 밀려나지 않는다
-      const at = s.today.trip ? 0 : go > 0 ? 2 : 1, now = L.filter(x => x.once), rest = L.filter(x => !x.once); if (now.length) L.splice(0, L.length, ...rest.slice(0, at), ...now, ...rest.slice(at)); }
+      const at = s.today.trip ? 0 : go > 0 ? 2 : 1, now = L.filter(x => x.once).sort((a, b) => rank(b) - rank(a)), rest = L.filter(x => !x.once); if (now.length) L.splice(0, L.length, ...rest.slice(0, at), ...now, ...rest.slice(at)); }
     // 낮이 남아 있으면 가게와 한 번 더 가는 모험을, 밤이면 맨 앞에 잠자기를 보여 준다
     if (s.slot < 3 && s.act >= 2 && s.today.trip && Keep.can() && Keep.shown().length) add(pict('stand'), '진열대에서 손님 맞이하기', () => { World.village(); World.stand(); }, 1);
     if (s.slot < 3 && s.today.trip) add(pict('boat'), '모험 한 번 더 가기', () => Trip.start(), 0);

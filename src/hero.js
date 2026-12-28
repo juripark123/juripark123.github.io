@@ -331,9 +331,9 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
   const PIX = 4;
 
   // 창 안에 넣는 작은 화면. act를 바꾸려면 돌려받은 캔버스의 hero.act(...)
-  function view({ w = 120, h = 140, act, face = 1, style, look, tall } = {}) {
+  function view({ w = 120, h = 140, act, face = 1, style, look, tall, drop = 0 } = {}) {   // drop: 발을 칸 아래로 내려 얼굴과 어깨만 보이게 한다
     const d = Math.min(3, window.devicePixelRatio || 1), c = document.createElement('canvas'); c.width = w * d; c.height = h * d; c.style.cssText = `width:${w}px;height:${h}px;display:block`; const g = c.getContext('2d'), p = c.hero = create({ style, look, face }); if (act) p.act(act); let last = 0, was = false;
-    const go = ms => { if (!c.isConnected) { if (was) return; } else was = true; const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms; if (was) { p.update(dt, {}); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); p.draw(g, w / 2, h - 4, tall || h * .82); } requestAnimationFrame(go); }; requestAnimationFrame(go); return c;
+    const go = ms => { if (!c.isConnected) { if (was) return; } else was = true; const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms; if (was) { p.update(dt, {}); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); p.draw(g, w / 2, h - 4 + drop, tall || h * .82); } requestAnimationFrame(go); }; requestAnimationFrame(go); return c;
   }
   // 고르는 단추에 넣는 옷: 그 옷을 입고 선 모습 한 장
   function outfit(wear, look, w = 76, h = 104, style = 'wc') {
