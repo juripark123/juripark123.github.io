@@ -60,6 +60,19 @@ const View = (() => {
     clear() { const g = this.r && this.r.gl; if (g) { g.bindFramebuffer(g.FRAMEBUFFER, null); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); } }
     size(w, h, d) { w = Math.max(2, Math.round(w * d)); h = Math.max(2, Math.round(h * d)); if (this.c.width !== w || this.c.height !== h) { this.c.width = w; this.c.height = h; } }
   }
+  // 함께 있는 다른 베타(짝, 손님). 작은 그림을 그리는 숨은 화면에서 그려 옮겨 온다. 그래픽 연결을 하나 덜 쓰고, 처음 만날 때 셰이더를 또 준비하느라 멈추지 않는다
+  class Guest extends Fish {
+    constructor(canvas) { super(canvas); this.r = { turn: { from: 0, to: 0, t0: -9 }, curl: 0, steer: PaintedBetta.prototype.steer, yaw: PaintedBetta.prototype.yaw }; }
+    ready() { return this.lend || this.r; }                       // 도는 자세는 저마다 따로 가진다
+    draw(f, o) {
+      const s = atelier(), R = s.ready(), { turn, curl, glance } = R, me = this.r, { width: w, height: h } = this.c; s.size(w, h, 1); R.turn = me.turn; R.curl = me.curl; R.glance = me.glance; this.lend = R;
+      try { super.draw(f, o); } finally { this.lend = null; R.turn = turn; R.curl = curl; R.glance = glance; }
+      // 몸이 닿을 수 있는 자리만 지우고 옮긴다. 온 화면을 옮기면 느린 폰에서 무겁다
+      const e = extent(f, o.stage), n = Math.hypot(Math.max(500 - e.l, e.r - 500) * (o.len || 1), Math.max(e.up, e.dn)) * o.scale * o.d * Math.max(1, shape(f, o.stage).size) * (o.near || 1) * 1.3 + 8, x = Math.max(0, Math.floor(o.x * o.d - n)), y = Math.max(0, Math.floor(o.y * o.d - n)), W = Math.min(w, Math.ceil(o.x * o.d + n)) - x, H = Math.min(h, Math.ceil(o.y * o.d + n)) - y, g = this.c.getContext('2d');
+      if (this.was) g.clearRect(...this.was); this.was = W > 0 && H > 0 ? [x, y, W, H] : null; if (this.was) g.drawImage(s.c, x, y, W, H, x, y, W, H); rest();
+    }
+    clear() { this.c.getContext('2d').clearRect(0, 0, this.c.width, this.c.height); }
+  }
   const density = scale => style === 'px' ? 1 / (scale * 4.4) : Math.min(2, window.devicePixelRatio || 1);   // 픽셀은 진짜 낮은 해상도로 그린다
 
   // 작은 그림을 그리는 숨은 화면. 폰이 그래픽 연결을 끊으면 그 화면은 빈칸만 내놓으니, 끊긴 것을 알면 버리고 새로 만든다
@@ -134,5 +147,5 @@ const View = (() => {
     return (g, W, H) => { Scenes.paint(document.createElement('canvas').getContext('2d'), 'canal', 39, 84, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const h = H / Scenes.SPOTS.canal.water[3], w = h * 390 / 844, c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); Scenes.paint(c.getContext('2d'), 'canal', c.width, c.height, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const [sx, sy, sw, sh] = Scenes.SPOTS.canal.water, x = c.width * sx, cw = c.width * sw, n = Math.ceil(W / cw), q = W / n; g.imageSmoothingEnabled = style !== 'px'; for (let i = 0; i < n; i++) { g.save(); g.translate(i * q, 0); if (i % 2) { g.translate(q, 0); g.scale(-1, 1); } g.drawImage(c, x, c.height * sy, cw, c.height * sh, 0, 0, q + .6, H); g.restore(); } };
   }
   const dress = f => { const k = suitName(f); return k ? wildArt(style, suitSheet(k, style)) : Promise.resolve(); };   // 곧 만날 아이의 옷 그림을 먼저 받아 둔다
-  return { use, dress, water, myCanvas, get round() { return round; }, get style() { return style; }, get art() { return arts[style]; }, Fish, density, snap, posed, poseBox, picture, soon, trim, extent, shape, lookOf, bigOf };
+  return { use, dress, water, myCanvas, get round() { return round; }, get style() { return style; }, get art() { return arts[style]; }, Fish, Guest, density, snap, posed, poseBox, picture, soon, trim, extent, shape, lookOf, bigOf };
 })();

@@ -138,7 +138,7 @@ const GeneMap = (() => {
     const draw = () => {
       tabs.replaceChildren(...STUDY.map(t => { const on = Core.studyLevel(t.id) > 0; return el('button', { type: 'button', role: 'tab', class: 'fchip', 'aria-pressed': String(at === t.id), 'aria-label': on ? t.name : `${t.name}. 아직 공부하지 않았어요`, onclick: () => { Sound.tap(); if (!on) return toast(`${josa(t.name, '을', '를')} 공부하면 열려요`); at = t.id; draw(); p.box.scrollTop = 0; } }, on ? null : icon('lock'), t.name); }));
       p.fill(topic(STUDY.find(t => t.id === at))); BookArt.watch(p.box);
-    }; draw();
+    }; draw(); const on = tabs.querySelector('[aria-pressed=true]'); if (on) tabs.scrollLeft += on.getBoundingClientRect().left - tabs.getBoundingClientRect().left - 16;   // 고른 칸이 옆으로 밀려 안 보이지 않게
   }
 
   // ---------- 모험 기록: 집 잃은 베타의 색과 무늬 ----------

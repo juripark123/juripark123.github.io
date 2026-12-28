@@ -34,8 +34,6 @@ class Stage {
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
     new ResizeObserver(() => this.resize()).observe(box);
     this.loop = ms => { requestAnimationFrame(this.loop); this.frame(ms); }; requestAnimationFrame(this.loop);
-    this.felt = 0; for (const n of ['pointerdown', 'pointermove', 'wheel']) document.addEventListener(n, () => { this.felt = performance.now(); }, { capture: true, passive: true });
-    const ease = () => setTimeout(() => { if (this.mate) return; if (this.busyNow()) return ease(); this.warm(); }, 1200); ease();
   }
   // 세상의 크기를 화면의 몇 배로 할지
   // roof: 물 위로 더 그려 두는 높이. head: 그중 카메라가 올라가도 되는 만큼(화면 위쪽 표시에 먹이가 가려지지 않게)
@@ -155,14 +153,6 @@ class Stage {
     if (f.gone || FeedUI.nibble(this, f)) return; const m = this.me; f.gone = 1; this.foods = this.foods.filter(x => x !== f); m.dash = null; m.ate = this.t; m.combo++; m.full = Math.min(1, m.full + .16); m.vx *= .45; m.vy *= .45;
     this.splash(f.x, f.y, 9); Sound.bite(m.combo); Sound.buzz(18); this.on.eat && this.on.eat(f, m.combo);
   }
-  busyNow() { return performance.now() - this.felt < 2500 || sheets.length > 0 || !['room', 'tank', 'village'].includes(window.place) || document.hidden || this.other || this.goal || this.t < 1; }
-  // 다른 베타를 그릴 자리를 방에 있는 동안 한 번 미리 그려 둔다. 처음 만날 때 멈칫하지 않는다
-  warm() {
-    if (this.mate || this.other || !this.f) return; const c = this.mateC; c.style.opacity = '0'; const v = new View.Fish(c); v.ready(); c.width = c.height = 64;
-    // 셰이더를 하나씩 띄엄띄엄 처음 써 본다. 그 사이 놀이나 모험이 시작되면 멈췄다가 방에 돌아온 뒤 잇는다
-    const steps = [0, 1, 2].map(i => () => v.r.touch(i)); steps.push(() => { v.draw(this.f, { x: 32, y: 32, scale: .06, d: 1, stage: 3, now: 0, time: 0, gill: 1 }); v.clear(); this.mate = v; });
-    const next = () => setTimeout(() => { if (this.mate) return; if (this.busyNow()) return next(); try { steps.shift()(); } catch (e) { return; } if (steps.length) next(); }, 350); next();
-  }
   show(dt) {
     const m = this.me, s = this.scaleOf(), px = View.style === 'px', d = View.density(s) * (px ? 1 : Pace.k), t = this.t;
     this.bg.style.transform = `translate3d(${-this.cam[0]}px,${-this.cam[1] - (this.roof || 0)}px,0)`; this.box.classList.toggle('px', px);
@@ -174,7 +164,7 @@ class Stage {
       if (flow && q.sweep) flow.whip = Math.max(-1.3, Math.min(1.3, flow.whip + q.sweep));   // 플레어링하며 꼬리를 휘두른다 (flare.js)
       view.draw(f, { d, flow: q.hug ? Vow.flow(flow, q.hug) : flow, scale: s, x: q.x - this.cam[0] + mid * head * .55, y: q.y - this.cam[1], near: q.near, stage, now: t, time: q.beat + q.ph, tilt: pitch * head + (q.roll || 0), gape: q.gape || 0, flare: Math.max(q.flare, q.full * .3, q.fan || 0, .07 + .05 * Math.sin(q.beat * .9)), gill: Math.max(q.flare * (q.cover == null ? 1 : q.cover), q.puff || 0), len: 1 + q.sq * .14, spread: 1 - q.sq * .3, fins: 1 - q.sq * .28, ...Strike.live(q, flow, head, pitch) });
     };
-    if (this.other) { this.gone = 0; this.mate = this.mate || new View.Fish(this.mateC); this.mateC.style.opacity = this.other.a == null ? 1 : this.other.a; this.mateC.style.filter = this.other.shadow ? 'brightness(.25) blur(2px)' : ''; const o = this.other; this.mate.ready().steer(o.front ? 0 : o.face, t); paintFish(this.mate, o.f, o, 3); }
+    if (this.other) { this.gone = 0; this.mate = this.mate || new View.Guest(this.mateC); this.mateC.style.opacity = this.other.a == null ? 1 : this.other.a; this.mateC.style.filter = this.other.shadow ? 'brightness(.25) blur(2px)' : ''; const o = this.other; this.mate.ready().steer(o.front ? 0 : o.face, t); paintFish(this.mate, o.f, o, 3); }
     else if (this.mate && this.mateC.style.opacity !== '0') { this.mateC.style.opacity = '0'; this.mate.clear(); }
     else if (this.mate && !this.other && (this.gone = (this.gone || 0) + dt) > 8 && this.mateC.width > 64) this.mate.size(64, 64, 1);   // 떠난 지 8초가 지나면 큰 화면을 비워 메모리를 돌려준다. 다시 오면 paintFish가 제 크기로 되돌린다
     if (!this.hideMe) paintFish(this.fish, this.f, m, this.stageOf); else this.fish.clear();

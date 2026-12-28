@@ -89,7 +89,7 @@ const MythGarden = (() => {
   }
   // 한 번에 조금씩 그려 멈칫하지 않게 한다. 다 그렸으면 false
   function bake(P) {
-    const q = P.find(q => loaded(q) && !q.swim.length) || P.find(q => loaded(q) && q.swim.length < N) || P.find(q => loaded(q) && q.spin.length < TURNS); if (!q) return false; const v = stage.mate ||= new View.Fish(stage.mateC), i = q.swim.length;
+    const q = P.find(q => loaded(q) && !q.swim.length) || P.find(q => loaded(q) && q.swim.length < N) || P.find(q => loaded(q) && q.spin.length < TURNS); if (!q) return false; const v = stage.mate ||= new View.Guest(stage.mateC), i = q.swim.length;
     if (i < N) { const c = shot(v, q, i / N * LOOP), k = i - (N - SEAM) + 1; if (k > 0) { const a = shot(v, q, (i / N - 1) * LOOP), g = c.getContext('2d'); g.globalAlpha = k / (SEAM + 1); g.drawImage(a, 0, 0); g.globalAlpha = 1; } q.swim.push(c); }
     else q.spin.push(shot(v, q, 0, q.spin.length / (TURNS - 1) * SPIN)); return true;
   }
