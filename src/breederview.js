@@ -2,7 +2,7 @@
 const BreederView = (() => {
   const S = () => Core.S, B = Breeder, coin = n => n.toLocaleString(), wait = make => new Promise(ok => make(ok));
   // 도장의 이름. 레드처럼 몸인지 지느러미인지 헷갈리는 것은 어디인지 붙인다
-  const nameOf = key => { const x = Core.ALL_STAMPS.find(s => s.key === key); return !x ? key : /^(tail|pat|ear|size|len|iris|snout|brow|eyes)/.test(key) ? x.name : `${{ '지느러미 색': '지느러미', 색: '몸', '몸 비침': '몸' }[x.group] || x.group} ${x.name}`; };
+  const nameOf = key => GeneMap.stampName(key);
   const news = x => x.news.filter(k => !S().stamps[k]), lineOf = x => x.line ? Genes.nameOf(x.line, Genes.LOCI[x.line].a[x.f.poss[x.line][0]][0]) : '';
   const purse = () => el('b', { class: 'won row bpurse' }, pict('coin'), coin(S().coin));
   const chips = (x, max) => { const L = news(x), c = x.card && [...BREEDS, ...PAST].find(b => b.id === x.card && !S().cards[b.id]); return el('span', { class: 'bnew' }, L.length || c ? GeneMap.isNew() : null, c ? el('span', { class: 'fchip' }, `'${c.name}' 카드`) : null, L.slice(0, max).map(k => el('span', { class: 'fchip' }, nameOf(k))), L.length > max ? el('span', { class: 'fchip' }, `+${L.length - max}`) : null, L.length || c ? null : tier(x.f)); };
@@ -16,7 +16,7 @@ const BreederView = (() => {
   function one(x, i, shut) {
     const L = news(x), line = lineOf(x), dep = B.deposit(x), can = S().coin >= x.cost, full = B.held(), go = all => { const no = B.take(i, all); if (no) return toast(no); Sound.coin(); p.close(); shut(); World.ui && window.place === 'village' && World.ui(); all ? home() : toast(`${josa(x.f.name, '을', '를')} 다음 쇼까지 맡아 줄 거예요`, 3400); };
     const p = sheet(x.f.name, [el('div', { class: 'tank' }, View.picture(x.f, 330, innerHeight < 640 ? 130 : 210, { flare: 1 })), el('div', { class: 'row' }, sexMark(x.f), el('span', { class: 'grow' }, Core.breedName(x.f)), tier(x.f)),
-      L.length ? el('div', { class: 'note bfound' }, el('p', { class: 'row' }, GeneMap.isNew(), '도감에 없는 모습'), el('div', { class: 'bstamps' }, L.slice(0, 4).map(k => el('span', {}, BookArt.stamp(k, false, nameOf(k), 84, 62), el('small', {}, nameOf(k))))), L.length > 4 ? el('small', {}, `그 밖에 ${L.length - 4}가지`) : null) : null,
+      L.length ? el('div', { class: 'note bfound' }, el('p', { class: 'row' }, GeneMap.isNew(), '도감에 아직 없는 형질'), el('div', { class: 'bstamps' }, L.slice(0, 4).map(k => el('span', {}, BookArt.stamp(k, false, nameOf(k), 84, 62), el('small', {}, nameOf(k))))), L.length > 4 ? el('small', {}, `그 밖에 ${L.length - 4}가지`) : null) : null,
       x.card && !S().cards[x.card] ? el('div', { class: 'bline' }, pict('card'), `새 카드 : ${[...BREEDS, ...PAST].find(b => b.id === x.card).name}`) : null, line ? el('div', { class: 'bline' }, pict('dna'), el('span', {}, el('b', {}, `숨은 유전자 : ${line}`), el('small', {}, '새끼에게서 나올 수 있어요'))) : null,
       full ? el('p', { class: 'center muted' }, '맡긴 아이를 데려온 뒤에 고를 수 있어요') : can ? null : el('div', { class: 'row', role: 'img', 'aria-label': `${x.cost}코인 가운데 ${S().coin}코인` }, pict('coin'), el('div', { class: 'grow' }, meter(S().coin, x.cost)), el('b', {}, `${coin(S().coin)} / ${coin(x.cost)}`))],
       { foot: full ? [btn('닫기', () => p.close(), 'wide')] : [btn(`맡겨 두기 · ${coin(dep)}`, () => go(false), 'sub'), btn(`데려오기 · ${coin(x.cost)}`, () => can ? go(true) : toast(`코인이 ${coin(x.cost - S().coin)}개 모자라요. 맡겨 두면 다음 쇼까지 기다려 줘요`, 3600), can ? '' : 'sub')] }); BookArt.watch(p.box);

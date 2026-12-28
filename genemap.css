@@ -45,3 +45,4 @@
 .mumdad .parent{min-height:44px;padding:3px 6px 3px 3px;gap:7px}.mumdad .parent>.tank{flex-basis:50px;width:50px}.mumdad .parent>.lost{height:38px}.mumdad .parent>span{font-size:13px;line-height:1.2}.mumdad .parent small{font-size:12px}.mumdad .parent b{-webkit-line-clamp:1}
 /* 새끼가 모두 등불에 보탬이 되면 칸마다 붙이지 않고 한 줄로 말한다 */
 .lampsay{justify-content:center;gap:6px;margin:2px 0 8px;font-weight:700}.lampall .pict.pict{width:26px;height:26px;vertical-align:middle}
+.newtrait{flex-wrap:nowrap}.newtrait>.new{flex:none}.newtrait>span b{display:block;word-break:keep-all}

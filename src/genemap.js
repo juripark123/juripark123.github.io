@@ -10,7 +10,9 @@ const GeneMap = (() => {
   const cell = (k, v, name, cls = '', ...more) => el('div', { class: 'trait ' + cls }, Easy.trait(k, v), more, el('span', { class: 'nm' }, name || Easy.called(k, v)));
   const words = (cls, big, name) => el('div', { class: 'trait ' + cls }, el('div', { class: 'tank none' }, big), el('span', { class: 'nm' }, name));
   const isNew = () => el('b', { class: 'new' }, 'NEW');
-  const newKey = (text = '도감에 아직 없는 모습') => el('p', { class: 'row newkey' }, isNew(), text);
+  const stampName = key => { const x = Core.ALL_STAMPS.find(s => s.key === key); return !x ? key : /^(tail|pat|ear|size|len|iris|snout|brow|eyes)/.test(key) && x.name !== '보통' ? x.name : `${{ '지느러미 색': '지느러미', 색: '몸', '몸 비침': '몸' }[x.group] || x.group} ${x.name}`; };
+  // 도감에 아직 없는 형질. 이름은 한 줄에 들어가는 만큼만 적는다. 겉으로 보이는 것(stampsOf)만 적으니 숨은 유전자는 새지 않는다
+  const newKey = f => { const L = Core.stampsOf(f).filter(k => !S().stamps[k]).map(stampName), n = L.length > 1 && (L[0] + L[1]).length < 14 ? 2 : 1; return el('p', { class: 'row newkey newtrait' }, isNew(), el('span', {}, '도감에 아직 없는 형질', el('b', {}, L.slice(0, n).join(', ') + (L.length > n ? ` 외 ${L.length - n}가지` : '')))); };
   const keys = (...L) => { L = L.filter(Boolean); return L.length ? el('div', { class: 'markkeys' }, L.map(([m, text]) => el('p', { class: 'row newkey' }, m, text))) : null; };   // 그림 표시의 뜻. [표시, 글]
   // 창 제목 옆의 작은 ?. 누르면 표시의 뜻이 나온다. 창을 다시 그릴 때마다 부르면 지금 보이는 표시에 맞춘다
   function help(p, ...L) {
@@ -137,7 +139,7 @@ const GeneMap = (() => {
     const s = S(), G = ['pig', 'pat', 'tail'].map(k => [k, Genes.chances(k, s.wildPop[k]).map((n, i) => [L[k].a[i][0], n]).filter(([id]) => id !== 'native').sort((a, b) => b[1] - a[1])]), lack = (k, id) => !s.stamps[STAMP[k](id)];
     const count = n => n >= .01 ? `${Math.round(n * 100)}마리` : '아주 드묾';
     const p = sheet('모험 기록', [el('p', {}, '모험에서 만나는 집 잃은 베타의 색과 무늬'), el('p', { class: 'note row' }, pict('boat'), el('b', {}, '베타 100마리를 만났을 때 나오는 수')), 
-      G.map(([k, A]) => [el('h3', {}, L[k].label), el('div', { class: 'traits grid4 wildpop' }, A.map(([id, n]) => el('div', { class: 'trait' }, Easy.trait(k, id), lack(k, id) ? isNew() : null, el('span', { class: 'nm' }, Easy.called(k, id)), el('b', {}, count(n)), meter(n, 1))))]), Easy.more('계절이 바뀔 때마다 만나는 베타의 색도 조금씩 변해요.')]); help(p, G.some(([k, A]) => A.some(([id]) => lack(k, id))) && [isNew(), '도감에 아직 없는 모습']); BookArt.watch(p.box);
+      G.map(([k, A]) => [el('h3', {}, L[k].label), el('div', { class: 'traits grid4 wildpop' }, A.map(([id, n]) => el('div', { class: 'trait' }, Easy.trait(k, id), lack(k, id) ? isNew() : null, el('span', { class: 'nm' }, Easy.called(k, id)), el('b', {}, count(n)), meter(n, 1))))]), Easy.more('계절이 바뀔 때마다 만나는 베타의 색도 조금씩 변해요.')]); help(p, G.some(([k, A]) => A.some(([id]) => lack(k, id))) && [isNew(), '도감에 아직 없는 형질']); BookArt.watch(p.box);
   }
-  return { tab, fold, couple, odds, winner, order, one, map, wild, test, isNew, newKey, help };
+  return { tab, fold, couple, odds, winner, order, one, map, wild, test, isNew, newKey, stampName, help };
 })();

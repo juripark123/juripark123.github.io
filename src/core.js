@@ -649,7 +649,7 @@ const Core = (() => {
     if (few && !old && o.wildPop) {                               // 지느러미 무늬가 네 가지이던 저장. 야생에서 그동안 변한 만큼은 이어 간다
       const was = o.wildPop.finp, b = Genes.RATE4.finp, a = Genes.LOCI.finp.a.map(x => { const i = b.findIndex(y => y[0] === x[0]); return x[2] * (i < 0 ? 1 : clamp(was[i] / b[i][1], .4, 3)); }), s = a.reduce((x, y) => x + y, 0); o.wildPop.finp = a.map(x => x / s);
     }
-    if (!old && o.wildPop && !o.law) for (const k of Object.keys(Genes.DOM)) {   // 실제에 맞춘 우열 전의 저장. 보이는 비율이 비슷하도록 유전자 비율을 새로 잡고, 그동안 변한 만큼은 이어 간다
+    if (!old && o.wildPop && !o.law) for (const k of Object.keys(Genes.DOM)) { if (k === 'finc') continue;   // 지느러미 색은 아래 law 4에서 옮긴다. 실제에 맞춘 우열 전의 저장. 보이는 비율이 비슷하도록 유전자 비율을 새로 잡고, 그동안 변한 만큼은 이어 간다
       if (k === 'finp' && few) continue;
       const was = o.wildPop[k], b = Genes.RATE5[k], a = Genes.LOCI[k].a.map((x, i) => x[2] * (b[i] && was[i] != null ? clamp(was[i] / b[i][1], .4, 3) : 1)), s = a.reduce((x, y) => x + y, 0); o.wildPop[k] = a.map(x => x / s);
     }
@@ -666,6 +666,7 @@ const Core = (() => {
       const mark = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) x.was ||= 5; Object.values(x).forEach(mark); }; mark(o);
       if (o.wildPop) for (const k of ['si', 'finc']) { const p = o.wildPop[k], b = Genes.RATE6[k]; if (!p) continue; const a = Genes.LOCI[k].a.map((x, i) => x[2] * (p.length === b.length ? clamp(p[i] / b[i][1], .4, 3) : 1)), s = a.reduce((x, y) => x + y, 0); o.wildPop[k] = a.map(x => x / s); }
     }
+    { const p = o.wildPop && o.wildPop.finc, L = Genes.LOCI.finc.a; if (p && p.length === 7) { const q = L.map((x, i) => p[i] ?? x[2]), s = q.reduce((x, y) => x + y, 0); o.wildPop.finc = q.map(x => x / s); } }   // 보라와 초콜릿 지느러미가 생기기 전의 저장. 위의 law 4 다음이어야 한다
     { const L = Genes.LOCI.finp.a, p = o.wildPop && o.wildPop.finp, more = p && p.length === L.length + 1;   // 블루림이 유전자이던 저장. 모든 베타의 유전자는 fill에서 테두리로 옮겼고, 야생의 비율과 추리도 테두리로 옮긴다
       if (more) { p[L.findIndex(x => x[0] === 'edge')] += p.pop(); }
       const to = L.findIndex(x => x[0] === 'edge'), redo = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.poss && x.poss.finp && x.poss.finp.some(i => i >= L.length)) x.poss.finp = [...new Set(x.poss.finp.map(i => i >= L.length ? to : i))]; Object.values(x).forEach(redo); }; if (more) redo(o);

@@ -55,7 +55,9 @@ const Hero = (() => {
   const SWAY = { bob: 1.6, short: .6, curl: 1, tail: 2.6, braid: 2.6, long: 2.6, part: .6, block: .8, crew: 0 };
   const TW = 640, TH = 1256, TALL = 632, GROUND = 706, CX = 275, D = Math.PI / 180, TAU = Math.PI * 2;
   const sin = Math.sin, cos = Math.cos, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-  const HEAD = 0.82;   // 머리 크기. 턱을 기준으로 얼굴, 머리 모양, 모자를 함께 줄인다
+  // 14살쯤 어린 청소년의 몸(솔이와 견줘 맞춤). HEAD 머리, BUST 몸통과 팔의 [너비, 길이](골반을 기준으로), LEGS 다리의 너비, NIP 허리가 들어가는 만큼, CUFF 소매 끝의 굵기
+  // SIZE는 다른 사람 옆이나 방과 길에 설 때의 몸집. 그리는 쪽에서 키에 곱한다
+  const HEAD = .77, BUST = [.78, .87], LEGS = .82, NIP = .1, CUFF = .85, SIZE = .97;
   const VIEW = { x: -90, y: -70, w: 800, h: 800 };                  // 그리는 창(그림 단위). 뜰채와 뛰는 높이까지 들어간다
 
   // ---------- 옷 갈아입기 ----------
@@ -126,7 +128,7 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
 
   // ---------- 자세 ----------
   // sh 어깨, el 팔꿈치, wr 손목: 앞으로 드는 쪽이 +. foot = [몸 가운데에서 앞으로, 땅에서 위로, 발끝 들기]
-  const REST = { dy: 0, dx: 0, lean: 0, breath: 0, head: 0, nod: 0, nsh: -4, nel: 10, nwr: 0, fsh: 6, fel: 12, fwr: 0, nfx: 0, nfy: 0, nfr: 0, ffx: 0, ffy: 0, ffr: 0, hip: 1, prof: 0, sway: 0, gaze: 0, grip: 0, hop: 0, squat: 0, over: 0, fore: 1, bag: 1, lit: 0, bend: 0, tilt: 0, ux: 0, uy: 0, nu: 1, nf: 1, fu: 1, ff: 1, own: 0, sdx: 122, sdy: 4, seat: 0, tl: 0, fw: 1 };
+  const REST = { dy: 0, dx: 0, lean: 0, breath: 0, head: 0, nod: 0, nsh: -4, nel: 10, nwr: 0, fsh: 4, fel: 4, fwr: 0, nfx: 0, nfy: 0, nfr: 0, ffx: 0, ffy: 0, ffr: 0, hip: 1, prof: 0, sway: 0, gaze: 0, grip: 0, hop: 0, squat: 0, over: 0, fore: 1, bag: 1, lit: 0, bend: 0, tilt: 0, ux: 0, uy: 0, nu: 1, nf: 1, fu: 1, ff: 1, own: 0, sdx: 122, sdy: 4, seat: 0, tl: 0, fw: 1 };
   const KEYS = Object.keys(REST);
   // 동작이 바뀔 때 어깨, 팔꿈치, 손목의 차례로 조금씩 늦게 멎는다. FLOW는 움직이던 빠르기를 이어받는 것
   const LAG = { sh: .88, el: .94, wr: 1 }, FLOW = /^(dy|dx|lean|head|[nf](sh|el|wr|fx|fy|fr))$/;
@@ -229,13 +231,13 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
   const STAND = new Set(['wipe', 'wave', 'joy', 'lift', 'dip']);
   function build(h, q, look) {
     nv = ni = 0; h.segs = [[0, 0]]; let sheetNow = 0; const art = h.bare ? null : h.art, seat = h.bare ? 0 : q.seat, use = n => { if (n !== sheetNow) { h.segs.push([ni, n]); sheetNow = n; } }, off = look.off || [], F = h.F, HF = h.HF, s = F < 0 ? -1 : 1, hs = HF < 0 ? -1 : 1, a = 1 - Math.abs(F), ha = 1 - Math.abs(HF), ya = a - q.prof, br = q.breath;
-    const out = p => [CX + (p[0] - CX) * s + q.dx * s, p[1]], bulge = (x, R) => { const u = clamp((x - CX) / R, -1, 1); return 1 - u * u; }, lean = q.lean * D * (1 - a * .8), waist = [CX, 446];
+    const hipY = 468 + q.dy, out = p => [CX + (p[0] - CX) * s * BUST[0] + q.dx * s, hipY + (p[1] - hipY) * BUST[1]], step = p => [CX + (p[0] - CX) * s * LEGS + q.dx * s, p[1]], side = n => n === 'legN' || n === 'legF' ? step : out, bulge = (x, R) => { const u = clamp((x - CX) / R, -1, 1); return 1 - u * u; }, lean = q.lean * D * (1 - a * .8), waist = [CX, 446];
     // 몸통: 앞으로 숙이고, 숨을 쉬고, 정면으로 돌 때 가운데가 옮겨 온다
-    const chest = (x, y) => { const k = clamp((446 - y) / 180, -.1, 1); x -= 21 * ya * bulge(x, 84); y -= br * 3.4 * k; x += br * (x - CX) * .012 * k; const b = lean * ease((470 - y) / 90 * .9); const p = spin(x, y, waist[0], waist[1], b), m = ease((476 - y) / 230); return [p[0] + q.ux * m, p[1] + q.dy + q.uy * m]; };
-    const neckAt = chest(290, 246), hr = lean * .45 + (q.head + q.tilt) * D * (1 - ha), hd = hs / s, H = (x, y, z = 1) => { let u = clamp((x - 275) / 84, -1, 1); const g = (y - 185) / 60; x -= z * 30 * (ha - q.gaze * .0) * (1 - u * u); y += q.gaze * 3 * z * (1 - u * u); const p = spin(x, y, 284, 240, hr); let X = p[0] - 284, Y = p[1] - 240; X *= HEAD; Y *= HEAD; X += 9 * ha; return [neckAt[0] - 6 * (1 - a) + (CX - neckAt[0]) * a + X * hd, neckAt[1] - 6 + Y]; };
+    const chest = (x, y) => { const k = clamp((446 - y) / 180, -.1, 1); x -= 21 * ya * bulge(x, 84); x = CX + (x - CX) * (1 - NIP * ease((y - 290) / 110)); y -= br * 3.4 * k; x += br * (x - CX) * .012 * k; const b = lean * ease((470 - y) / 90 * .9); const p = spin(x, y, waist[0], waist[1], b), m = ease((476 - y) / 230); return [p[0] + q.ux * m, p[1] + q.dy + q.uy * m]; };
+    const neckAt = chest(290, 246), hr = lean * .45 + (q.head + q.tilt) * D * (1 - ha), hd = hs / s, H = (x, y, z = 1) => { let u = clamp((x - 275) / 84, -1, 1); const g = (y - 185) / 60; x -= z * 30 * (ha - q.gaze * .0) * (1 - u * u); y += q.gaze * 3 * z * (1 - u * u); const p = spin(x, y, 284, 240, hr); let X = p[0] - 284, Y = p[1] - 240; X *= HEAD / BUST[0]; Y *= HEAD / BUST[1]; X += 9 * ha; return [neckAt[0] - 6 * (1 - a) + (CX - neckAt[0]) * a + X * hd, neckAt[1] - 6 + Y]; };
     const leaf = (x, y) => { const p = H(x, y + (x - 275) * .24 * ha, .35); return [p[0], p[1] + q.sway * .5]; }, under = (x, y) => { if (!off.includes('hat') && y < 160) { const c = ease((160 - y) / 50); x = 275 + (x - 275) * (1 - .22 * c); y += 20 * c; } return [x, y]; }, lock = (x, y) => { const y0 = y; [x, y] = under(x, y); const p = wig(look) === 'crew' ? H(x, y) : H(x, y, .55), k = clamp((y0 - 175) / 70, 0, 1); return [p[0] - q.sway * k * k * SWAY[wig(look)] * hd, p[1]]; };
-    const put = (n, c, f, l, cut) => { use(0); mesh(n, c, (x, y) => out(f(x, y)), l, cut); };
-    const S = BODY[h.style].size, piece = (n, c, f, l = 1, ok) => { use(1); const r = BODY[h.style][n], nx = Math.max(1, Math.round(r[6] / c)), ny = Math.max(1, Math.round(r[7] / c)), b = nv, at = (i, j) => [r[4] + r[6] * i / nx, r[5] + r[7] * j / ny]; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const p = out(f(...at(i, j))), o = nv++ * 5; V[o] = p[0]; V[o + 1] = p[1]; V[o + 2] = (r[0] + r[2] * i / nx) * TW / S[0]; V[o + 3] = (r[1] + r[3] * j / ny) * TH / S[1]; V[o + 4] = l; } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (ok && ok(...at(i + .5, j + .5)) < .5) continue; const p = b + j * (nx + 1) + i, q = p + nx + 1; I[ni++] = p; I[ni++] = p + 1; I[ni++] = q; I[ni++] = p + 1; I[ni++] = q + 1; I[ni++] = q; } };
+    const put = (n, c, f, l, cut) => { use(0); mesh(n, c, (x, y) => side(n)(f(x, y)), l, cut); };
+    const S = BODY[h.style].size, piece = (n, c, f, l = 1, ok) => { use(1); const r = BODY[h.style][n], nx = Math.max(1, Math.round(r[6] / c)), ny = Math.max(1, Math.round(r[7] / c)), b = nv, at = (i, j) => [r[4] + r[6] * i / nx, r[5] + r[7] * j / ny]; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const p = side(n)(f(...at(i, j))), o = nv++ * 5; V[o] = p[0]; V[o + 1] = p[1]; V[o + 2] = (r[0] + r[2] * i / nx) * TW / S[0]; V[o + 3] = (r[1] + r[3] * j / ny) * TH / S[1]; V[o + 4] = l; } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (ok && ok(...at(i + .5, j + .5)) < .5) continue; const p = b + j * (nx + 1) + i, q = p + nx + 1; I[ni++] = p; I[ni++] = p + 1; I[ni++] = q; I[ni++] = p + 1; I[ni++] = q + 1; I[ni++] = q; } };
     function head() {
       const keep = (v, c, R) => { const d = v - c; return c + d * mix(1 / HEAD, 1, ease(Math.abs(d) / R)); }, lip = (x, y) => h.style === 'px' && Math.abs(x - 302) < 34 && Math.abs(y - 220) < 16 ? [keep(x, 302, 34), keep(y, 220, 16)] : [x, y];
       put(boy(look) && ART.bareB ? 'bareB' : 'bare', h.style === 'px' ? 4 : 12, (x, y) => H(...lip(...under(x, y)))); const blink = h.blink, glad = h.glad;
@@ -254,7 +256,7 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
     const N = bones([md[0] - wd[0], md[1] - wd[1]], 'n'), R = bones([md[0] + wd[0], md[1] + wd[1]], 'f');
     // 적는 손: 팔꿈치부터 손까지 그대로 줄을 따라 조금씩 움직인다
     if (h.pen > .01) { const u = h.t * .5 % 1, go = u < .84, A = go ? mix(-6, 6, u / .84) : mix(6, -6, ease((u - .84) / .16)), w = h.pen, X = w * (A + (go ? sin(h.t * 19) * .9 : 0)), Y = w * (-A * .28 + (go ? sin(h.t * 27) * 1.2 : -3 * sin((u - .84) / .16 * Math.PI))); for (const [i, k] of [[1, .35], [2, 1], [3, 1]]) { N[i][0] += X * k; N[i][1] += Y * k; } }
-    const grip = q.grip > .5, ARTS = h.bare ? [[null, 1]] : h.was === h.art || h.mix >= 1 ? [[h.art, 1]] : swap(h.mix).map((k, i) => [i ? h.art : h.was, k]).filter(x => x[1]), arm = (P, far, L, test, low) => { const cup = far && (h.was in TWO && HELD[h.was] === 'cup' || HELD[h.art] === 'cup'); for (const [art, k] of cup && ARTS.length > 1 ? [[h.mix < .5 ? h.was : h.art, 1]] : ARTS) if (!test || test(art)) one(P, far, faint(L, k), low, art); put('sleeve', 9, limb([SH, [1039, 308], [1031, 372], [1030, 446]], [cap(P.A[0]), P.A[0], P.A[1]], [20, 30], far ? s1 : [s0[0] + CAP[0], s0[1] + CAP[1]], P[2], far ? [q.fu, q.ff, q.fw] : [q.nu, q.nf]), L, low ? .85 : 0); }, one = (P, far, l, low, art) => {
+    const grip = q.grip > .5, ARTS = h.bare ? [[null, 1]] : h.was === h.art || h.mix >= 1 ? [[h.art, 1]] : swap(h.mix).map((k, i) => [i ? h.art : h.was, k]).filter(x => x[1]), arm = (P, far, L, test, low) => { const cup = far && (h.was in TWO && HELD[h.was] === 'cup' || HELD[h.art] === 'cup'); for (const [art, k] of cup && ARTS.length > 1 ? [[h.mix < .5 ? h.was : h.art, 1]] : ARTS) if (!test || test(art)) one(P, far, faint(L, k), low, art); put('sleeve', 9, limb([SH, [1039, 308], [1031, 372], [1030, 446]], [cap(P.A[0]), P.A[0], P.A[1]], [20, 30], far ? s1 : [s0[0] + CAP[0], s0[1] + CAP[1]], P[2], far ? [q.fu, q.ff, Math.min(q.fw, CUFF)] : [q.nu, q.nf, CUFF]), L, low ? .85 : 0); }, one = (P, far, l, low, art) => {
       if (art) { const b = far ? { read: 'sit', tea: 'sip' }[art] || art : art; piece(b + (far ? 'F' : 'N'), 10, skin(JOINT[b].slice(far ? 4 : 0, far ? 8 : 4), P), l); return; }
       const w = P[2], g = P.A[2]; if (grip) put('fist', 14, (x, y) => { const z = spin(x, y, 227, 356, -g + 128 * D); return [w[0] + z[0] - 227, w[1] + z[1] - 356 - 2]; }, l); else put('hand', 14, (x, y) => { const X = x - 1029, Y = y - 446; return [w[0] + X * cos(g) + Y * sin(g), w[1] - X * sin(g) + Y * cos(g)]; }, l); };
     // 손에 든 것: 손목에 붙어 다니고, 안 쓸 때는 무릎 너머나 등 뒤에 있다. h.has[이름]이 0이면 넣어 둔 것, 1이면 든 것
@@ -292,7 +294,7 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
       sp += (v - sp) * Math.min(1, dt * 12); let to, now;
       if (v > .05) { const g = gait(h.ph, v, h.F < 0), foot = Math.floor(h.ph / Math.PI); h.ph += v * dt / g.C * TAU; if (Math.floor(h.ph / Math.PI) !== foot && !h.still) Sound.step(); to = gait(h.ph, v, h.F < 0).q; now = 'go' + (h.F < 0); }
       else {
-        h.ph = 0; const b = h.t * 1.75; to = { ...REST, breath: sin(b), nsh: -4 + sin(b - .5) * 1.3, fsh: 6 - sin(b - .5) * 1.3, dy: (1 - sin(b)) * .7, head: sin(h.t * .6) * 1.1, dx: sin(h.t * .37) * 2.5, sway: sin(h.t * 1.1) * 1.2 }; now = 'idle';
+        h.ph = 0; const b = h.t * 1.75; to = { ...REST, breath: sin(b), nsh: -4 + sin(b - .5) * 1.3, fsh: 4 - sin(b - .5) * 1.3, dy: (1 - sin(b)) * .7, head: sin(h.t * .6) * 1.1, dx: sin(h.t * .37) * 2.5, sway: sin(h.t * 1.1) * 1.2 }; now = 'idle';
         if (act && act.sit && h.F !== h.want) now = 'turn'; else if (act) { at += dt; if (act.len && at >= act.len) { act = null; const f = done; done = null; if (f) f(); } else { Object.assign(to, act.at(at)); now = act.n; to.breath = sin(b); } }
         const mv = Math.abs(h.F - h.want); if (mv > .02 && (!act || now === 'turn')) { const k = sin(clamp(1 - mv / 2, 0, 1) * Math.PI); to.nfy = 22 * k; to.dy += 7 * k; }        // 돌아설 때 발을 살짝 뗀다
       }
@@ -345,5 +347,5 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
     const c = document.createElement('canvas'), d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = size * d; c.style.cssText = `width:${size}px;height:${size}px;display:block`; const B = boy({ who }) && ART.bareB, n = wig({ cut, who });
     load(style).then(im => { const g = c.getContext('2d'), k = c.width / 212; g.imageSmoothingEnabled = style !== 'px'; g.imageSmoothingQuality = 'high'; for (const p of [B ? 'bareB' : 'bare', ...(style === 'px' ? ['eye0', 'eye1'] : B ? ['b0', 'b1'] : ['e0', 'e1']), n]) if (p) { const a = ART[p]; g.drawImage(im, a[0], a[1], a[2], a[3], (a[4] - 168) * k, (a[5] - 84) * k, a[2] * k, a[3] * k); } }, () => {}); return c;
   }
-  return { load, create, view, face, outfit, WEAR, ACTS: Object.keys(ACTS), COLORS: Object.keys(BASE), get ok() { return !dead; } };
+  return { SIZE, load, create, view, face, outfit, WEAR, ACTS: Object.keys(ACTS), COLORS: Object.keys(BASE), get ok() { return !dead; } };
 })();

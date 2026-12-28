@@ -23,15 +23,16 @@ const World = (() => {
 
   // 주인공이 들어가는 작은 캔버스. draw는 그림이 아직 없으면 false
   function heroBox(tall, off) {
+    tall *= Hero.SIZE;
     const d = Math.min(2, devicePixelRatio || 1), w = Math.ceil(tall * 1.5), h = Math.ceil(tall * 1.32), c = el('canvas', { width: Math.round(w * d), height: Math.round(h * d), style: `width:${w}px;height:${h}px;left:0;top:0;pointer-events:none;filter:${dark()}` }), g = c.getContext('2d'), hero = Hero.create({ style: View.style, look: { ...(S().look || {}), ...(off ? { off } : {}) } });
-    let rest = 0, shown = false; return { c, hero, draw(dt, x, y, m) { hero.update(dt, m); c.style.transform = `translate3d(${Math.round((x - w / 2) * d) / d}px,${Math.round((y - h + 6) * d) / d}px,0)`; rest += dt; const lag = Games.slow, still = !(m && m.speed > .05) && !(hero.kk < 1); if (shown && rest < (lag ? still ? .075 : .045 : still ? .031 : 0)) return true; rest = 0; const e = lag && View.style !== 'px' ? Math.min(d, 1.2) : d, cw = Math.round(w * e); if (c.width !== cw) { c.width = cw; c.height = Math.round(h * e); } g.setTransform(e, 0, 0, e, 0, 0); g.clearRect(0, 0, w, h); return shown = hero.draw(g, w / 2, h - 6, tall); } };
+    let rest = 0, shown = false; return { c, hero, draw(dt, x, y, m) { hero.update(dt, m && m.speed ? { ...m, speed: m.speed / Hero.SIZE } : m); c.style.transform = `translate3d(${Math.round((x - w / 2) * d) / d}px,${Math.round((y - h + 6) * d) / d}px,0)`; rest += dt; const lag = Games.slow, still = !(m && m.speed > .05) && !(hero.kk < 1); if (shown && rest < (lag ? still ? .075 : .045 : still ? .031 : 0)) return true; rest = 0; const e = lag && View.style !== 'px' ? Math.min(d, 1.2) : d, cw = Math.round(w * e); if (c.width !== cw) { c.width = cw; c.height = Math.round(h * e); } g.setTransform(e, 0, 0, e, 0, 0); g.clearRect(0, 0, w, h); return shown = hero.draw(g, w / 2, h - 6, tall); } };
   }
   // 집에서는 모자와 배낭을 벗고 의자에 앉아 쉬거나, 책을 읽거나, 어항을 닦는다. 하는 일은 시간대마다 다르고, 방을 다시 그려도 이어서 한다
   const TALL = [.34, .15, .745];   // 거실에 있는 사람의 키, 앉는 자리, 발밑. 뒤쪽 탁자(75cm쯤)와 견준 크기다
   const stools = {}, CHORE = [['tea', 'wipe', 'note'], ['read', 'watch', 'wipe'], ['watch', 'tea', 'note'], ['read', 'doze']]; let busyAt = null, reseat = null;
   function stool() { const st = View.style; if (stools[st]) return stools[st]; const i = stools[st] = new Image(); i.onload = () => { i.ok = 1; }; i.onerror = () => setTimeout(() => delete stools[st], 9000); i.src = `art/hero/${st}-stool.webp`; return i; }
   function atHome(again, slow) {
-    const sc = scene, R = Annex.ROOM[sc.name], tall = scene.h * (R ? R.tall : TALL[0]), me = heroBox(tall, ['hat', 'pack']), u = tall / 632, slot = S().slot, L = S().fish.some(f => Health.sick(f)) ? ['watch', 'note'] : (R ? R.chore : CHORE)[slot], X = { sit: sc.x + sc.w * (R ? R.hero[0] : TALL[1]), wipe: sc.x + sc.w * .2 }, Y = sc.y + sc.h * (R ? R.hero[1] : TALL[2]), d = Math.min(2, devicePixelRatio || 1);
+    const sc = scene, R = Annex.ROOM[sc.name], full = scene.h * (R ? R.tall : TALL[0]), tall = full * Hero.SIZE, me = heroBox(full, ['hat', 'pack']), u = tall / 632, slot = S().slot, L = S().fish.some(f => Health.sick(f)) ? ['watch', 'note'] : (R ? R.chore : CHORE)[slot], X = { sit: sc.x + sc.w * (R ? R.hero[0] : TALL[1]), wipe: sc.x + sc.w * .2 }, Y = sc.y + sc.h * (R ? R.hero[1] : TALL[2]), d = Math.min(2, devicePixelRatio || 1);
     if (!busyAt || !L.includes(busyAt.n) || busyAt.slot !== slot) busyAt = { n: L[(S().day + slot) % L.length], slot, t: 0 }; let hi = !again, x = X[busyAt.n] || X.sit, seat = null;
     // 의자는 몸 뒤에 한 번만 그린다. 바닥 그림자까지
     const W = Math.ceil(300 * u), H = Math.ceil(220 * u), c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), style: `width:${W}px;height:${H}px;left:${Math.round(X.sit - 8 * u - W / 2)}px;top:${Math.round(Y - H + 30 * u)}px;pointer-events:none;filter:${dark()}` });
@@ -43,7 +44,7 @@ const World = (() => {
     Games.run(me.c, dt => {
       if (scene !== sc || window.place !== 'room') return void front.remove(); if (Games.busy || sheets.some(q => q.el.classList.contains('full'))) return; if (!seat) { const own = Nook.stool(), im = stool(); if (im.ok) { put(...(own ? [own.im, own.at] : [im])); if (own !== 0) seat = im; } else return; }
       const n = busyAt.n, to = X[n] || X.sit, gap = to - x, go = Math.abs(gap) > .5; busyAt.t += dt;
-      if (go) { if (me.hero.doing()) me.hero.act(null); x += Math.sign(gap) * Math.min(Math.abs(gap), dt * tall * .32); return void me.draw(dt, x, Y, { speed: .32, face: gap }); }
+      if (go) { if (me.hero.doing()) me.hero.act(null); x += Math.sign(gap) * Math.min(Math.abs(gap), dt * full * .32); return void me.draw(dt, x, Y, { speed: .32, face: gap }); }
       const now = me.hero.doing(); if (hi && !X[n]) { hi = false; me.hero.act('hello', () => me.hero.act(n)); } else if (now !== n && now !== 'hello') me.hero.act(n);
       if (busyAt.t > 26 && L.length > 1) busyAt = { n: L[(L.indexOf(n) + 1) % L.length], slot, t: 0 };
       me.draw(dt, x, Y, { face: 1 });
