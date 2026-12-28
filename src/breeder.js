@@ -49,7 +49,7 @@ const Breeder = (() => {
     for (const key of order) { if (L.length > 2) break; if (used.has(key)) continue; for (let i = 0; i < 4; i++) { const f = base(K); show(f, key); if (wears(f, K) && fresh(f).includes(key)) { fresh(f).forEach(k => used.add(k)); add(f); break; } } }
     // 전문과 부딪히는 도장만 남았을 때: 전문 대신 도감에 없는 것을 먼저 지킨다
     if (miss.length && !L.some(x => x.news.length)) for (const key of order) { const f = base({ set: {} }); show(f, key); if (fresh(f).includes(key)) { add(f); break; } }
-    for (const b of shuffle(noCards())) { if (L.length > 2) break; for (let i = 0; i < 6; i++) { const f = Rival.make(b); if (Core.matches(f, b.need)) { add(f, { card: b.id }); break; } } }
+    for (const b of shuffle(noCards())) { if (L.length > 2) break; for (let i = 0; i < 6; i++) { const f = Rival.make(b); if (Genes.fits(f, b)) { add(f, { card: b.id }); break; } } }
     for (let i = 0; L.length < 3 && i < 4000; i++) { const f = base(K); if (Genes.tier(f) >= (i < 2500 ? 3 : 2)) add(f); }
     while (L.length < 3) add(base(K));
     return L;

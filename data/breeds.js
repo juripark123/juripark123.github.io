@@ -40,14 +40,14 @@ const BREEDS = [
   { id: 'inkbrush', name: '먹 붓', star: 3, need: { tail: 'spade', pat: ['marble', 'grizzle'], pig: ['black', 'melano'], si: 0, finc: ['match', 'black', 'white'], tone: ['n', 'deep'], finp: ['solid', 'ray', 'edge', 'fly', 'clear'] }, shown: [[['black'], .35, '까만 곳이 많게'], [['blue', 'violet'], -.25]], text: '뾰족하게 모인 꼬리가 붓 같아요. 몸에는 먹이 번졌어요.' },
   { id: 'sunrise', name: '해돋이', star: 2, need: { tail: 'sun', pig: ['orange', 'yellow'], si: 0, pat: 'solid', finc: ['match', 'red', 'yellow'], finp: ['solid', 'ray', 'edge', 'fly', 'clear'], tone: ['n', 'pale'] }, text: '반달 꼬리 끝에 햇살이 삐죽삐죽 돋았어요.' },
   { id: 'ladybug', name: '무당벌레', star: 3, need: { tail: ['round', 'half', 'hmpk'], finp: 'dalm', pig: ['red', 'orange'], si: 0, pat: 'solid', tone: 'n', finc: ['match', 'red', 'yellow', 'white', 'black'] }, text: '빨간 몸에 점박이 둥근 꼬리. 등딱지를 멘 것 같아요.' },
-  { id: 'baektal', name: '하얀 탈', star: 1, need: { face: 'pie', pig: ['black', 'violet'], si: [0, 1], pat: ['solid', 'star', 'grizzle'], tone: ['n', 'deep'], met: 'n' }, text: '짙은 몸에 하얀 얼굴이 탈춤을 추는 것 같아요.' },
+  { id: 'baektal', name: '하얀 탈', star: 1, need: { face: 'pie', pig: ['black', 'violet'], si: [0, 1], pat: ['solid', 'star', 'grizzle'], tone: ['n', 'deep'], met: 'n' }, shown: [[['black', 'brown'], 0.25, '몸이 짙게']], text: '짙은 몸에 하얀 얼굴이 탈춤을 추는 것 같아요.' },
   // 얼굴 모양을 모으는 카드
   { id: 'heron', name: '꼬마 왜가리', star: 2, need: { snout: 'long', brow: 'dip' }, text: '길고 날렵한 얼굴로 물속을 살피는 모습이 논가의 왜가리 같아요.' },
   { id: 'scholar', name: '훈장님', star: 1, need: { brow: 'dome', pig: ['black', 'choco'], si: [0, 1] }, text: '둥근 이마를 보면 글을 아주 많이 읽었을 것 같아요.' },
   { id: 'owl', name: '아기 부엉이', star: 3, need: { eyes: 'big', snout: 'stub' }, text: '짧은 얼굴에 큰 눈으로 무엇이든 신기하게 바라봐요.' },
   // 눈 무늬를 모으는 카드
   { id: 'bean', name: '까만 콩', star: 1, need: { iris: 'button', pig: 'clear', si: 0, pat: ['solid', 'star', 'grizzle', 'marble'], finc: ['match', 'black', 'white', 'yellow', 'cello'], finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'tint'] }, shown: [[['white'], .4, '하얀 곳이 많게']], text: '하얀 얼굴에 까만 콩 두 알이 콕 박힌 것 같아요.' },
-  { id: 'moonring', name: '달무리', star: 1, need: { iris: ['ring', 'gold', 'blue'], pig: 'black', si: [0, 1], pat: ['solid', 'star'], tone: ['n', 'deep'], met: 'n', finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'tint'] }, text: '검은 몸에 밝은 눈테가 밤하늘의 달무리 같아요.' },
+  { id: 'moonring', name: '달무리', star: 1, need: { iris: ['ring', 'gold', 'blue'], pig: 'black', si: [0, 1], pat: ['solid', 'star'], tone: ['n', 'deep'], met: 'n', finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'tint'] }, shown: [[['black'], 0.5, '몸이 거의 까맣게']], text: '검은 몸에 밝은 눈테가 밤하늘의 달무리 같아요.' },
   // 실제로 부르는 이름이 있는 색
   { id: 'mustard', name: '톡 쏘는 겨자', real: '머스터드 가스', star: 3, need: { pig: 'black', si: [1, 2], met: 'n', finc: 'yellow', finp: 'edge', pat: ['solid', 'star'], tone: 'n' }, text: '푸르게 빛나는 짙은 몸에 겨자처럼 노란 지느러미, 그 끝에 가는 검은 테를 둘렀어요.' },
   { id: 'cambodian', name: '빨간 망토', real: '캄보디안', star: 2, need: { pig: 'clear', si: 0, finc: 'red', pat: 'solid', finp: ['solid', 'ray', 'edge', 'fly', 'clear'], tone: ['n', 'pale'] }, text: '옅은 몸에 붉은 지느러미를 망토처럼 둘렀어요. 늑대를 조심해요!' },
@@ -73,7 +73,7 @@ const BREEDS = [
   { id: 'opaque', name: '우유 한 잔', real: '오페크 화이트', star: 3, need: { pig: 'clear', tone: 'milk', si: 0, pat: 'solid', finc: ['match', 'white'], finp: ['solid', 'ray', 'fly', 'clear'] }, text: '우유를 풀어 놓은 듯 온몸이 뽀얀 흰색이에요.' },
   { id: 'lav', name: '보라 솜사탕', real: '라벤더', star: 3, need: { pig: 'violet', pat: 'solid', finc: 'match', si: 0, finp: ['solid', 'ray', 'edge', 'fly', 'clear'], tone: ['n', 'pale', 'milk'] }, text: '연한 보랏빛이 온몸에 감돌아요. 한입 베어 물면 녹을까요?' },
   { id: 'superred', name: '잘 익은 사과', real: '슈퍼레드', star: 2, need: { pig: 'red', si: 0, pat: 'solid', finc: ['match', 'red'], finp: 'solid', tone: 'n', face: 'n' }, not: { iris: 'albino' }, text: '몸도 지느러미도 고르게 새빨개요. 한입 아삭!' },
-  { id: 'orchid', name: '밤에 핀 난초', real: '블랙 오키드', star: 2, need: { pig: ['black', 'melano'], si: 1, pat: 'solid', finc: 'match', finp: 'ray', met: 'n', tone: ['n', 'deep'] }, text: '검은 지느러미 살 사이로 푸른 줄이 난초 꽃잎처럼 비쳐요.' },
+  { id: 'orchid', name: '밤에 핀 난초', real: '블랙 오키드', star: 2, need: { pig: ['black', 'melano'], si: 1, pat: 'solid', finc: 'match', finp: 'ray', met: 'n', tone: ['n', 'deep'] }, shown: [[['black'], 0.4, '몸이 거의 까맣게']], text: '검은 지느러미 살 사이로 푸른 줄이 난초 꽃잎처럼 비쳐요.' },
   { id: 'redfly', name: '산타 망토', real: '레드 버터플라이', star: 2, need: { pig: 'red', si: 0, pat: 'solid', finp: 'fly', finc: ['match', 'red'], tone: ['n', 'deep'] }, text: '붉은 지느러미 끝에 하얀 띠를 둘렀어요. 선물은 어디 있을까요?' },
   { id: 'pinecard', name: '파인애플', star: 3, need: { scale: 'pine', pig: 'yellow', si: 0, pat: 'solid', finc: ['match', 'yellow'], tone: ['n', 'pale'], finp: ['solid', 'ray', 'edge', 'fly', 'clear'] }, text: '노란 비늘마다 어두운 테가 있어 파인애플 껍질 같아요.' },
   { id: 'chococard', name: '초코 바나나', real: '초콜릿', star: 3, need: { pig: 'choco', si: 0, pat: 'solid', finc: 'yellow', tone: ['n', 'pale'], finp: ['solid', 'ray', 'edge', 'fly', 'clear'] }, text: '갈색 몸에 노란 지느러미. 축제에서 파는 간식 같아요.' },
@@ -82,9 +82,9 @@ const BREEDS = [
   { id: 'moonbear', name: '반달곰', star: 3, need: { tail: 'half', pig: ['black', 'melano'], finc: 'white', si: 0, pat: 'solid', finp: ['solid', 'edge', 'fly', 'clear'], tone: 'n' }, text: '까만 몸에 하얀 반달을 달았어요. 겨울잠은 안 자요.' },
   // 실제로 불리는 품종 이름들. 생김새의 근거와 사진 자리는 compare/값기준/결정.md
   { id: 'hellboy', name: '빨간 도깨비', real: '헬보이', star: 3, need: { pig: 'red', si: 0, pat: 'solid', finp: ['ray', 'edge'], finc: ['match', 'red'], tail: ['plakat', 'hmpk'], tone: 'n' }, not: { iris: 'albino' }, text: '온몸이 핏빛처럼 붉어요. 얼굴이나 지느러미 끝이 까맣게 그을린 아이도 있어요.' },
-  { id: 'blackstar', name: '불꽃놀이', real: '블랙스타', star: 4, need: { pat: 'star', pig: ['black', 'melano'], si: [0, 1], finc: ['match', 'black', 'red'], tone: ['n', 'deep'], finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'tint'], met: 'n' }, text: '까만 밤하늘에 불꽃이 팡팡! 빛나는 비늘이 콕콕 박혔어요.' },
+  { id: 'blackstar', name: '불꽃놀이', real: '블랙스타', star: 4, need: { pat: 'star', pig: ['black', 'melano'], si: [0, 1], finc: ['match', 'black', 'red'], tone: ['n', 'deep'], finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'tint'], met: 'n' }, shown: [[['black'], 0.5, '몸이 거의 까맣게']], text: '까만 밤하늘에 불꽃이 팡팡! 빛나는 비늘이 콕콕 박혔어요.' },
   { id: 'nebula', name: '별구름', real: '네뷸라', star: 4, need: { pat: 'star', pig: ['black', 'melano'], si: [0, 1], tone: ['n', 'deep'], met: 'n', finc: ['match', 'blue', 'black'], finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'tint'] }, dust: 1, text: '꼬리 끝까지 아주 잔 별이 구름처럼 가득해요.' },
-  { id: 'avatar', name: '푸른 외계인', real: '아바타', star: 4, need: { pat: 'star', pig: ['black', 'melano'], si: [0, 1], finc: 'blue', tone: 'n', met: 'n', bl: [1, 2], finp: ['solid', 'ray', 'edge', 'fly'] }, text: '까만 몸에 푸른 비늘, 푸른 지느러미. 먼 별에서 왔을지도 몰라요.' },
+  { id: 'avatar', name: '푸른 외계인', real: '아바타', star: 4, need: { pat: 'star', pig: ['black', 'melano'], si: [0, 1], finc: 'blue', tone: 'n', met: 'n', bl: [1, 2], finp: ['solid', 'ray', 'edge', 'fly'] }, shown: [[['black'], 0.35, '까만 몸이 보이게']], text: '까만 몸에 푸른 비늘, 푸른 지느러미. 먼 별에서 왔을지도 몰라요.' },
   { id: 'rgg', name: '붉은 금별', real: '레드 골드 갤럭시', star: 4, need: { pat: 'star', pig: 'red', si: [0, 1], met: 'm', finc: ['match', 'red', 'yellow'], tone: 'n', finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'tint'] }, text: '붉은 몸에 금빛 비늘이 별처럼 박혔어요.' },
   { id: 'ygg', name: '노란 금별', real: '옐로 골드 갤럭시', star: 4, need: { pat: 'star', pig: 'yellow', met: 'm', finc: ['match', 'red', 'yellow', 'white'], tone: 'n', finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'tint'] }, text: '노란 몸에 희고 금빛 나는 비늘이 별처럼 박혔어요.' },
   { id: 'mamba', name: '눈 오는 밤', real: '블랙맘바', star: 3, need: { pig: ['black', 'melano'], si: 0, pat: 'solid', finp: 'ray', finc: 'match', tone: ['n', 'deep'] }, text: '새까만 몸에 하얀 비늘이 눈송이처럼 내려앉았어요.' },
@@ -116,7 +116,7 @@ const BREEDS = [
   { id: 'mermaid', name: '인어 공주', star: 2, need: { finp: 'tint', si: 2, bl: 2, met: 'n', pat: ['solid', 'star', 'grizzle'], finc: ['match', 'red', 'blue', 'black', 'white'], tone: ['n', 'pale'] }, text: '꼬리 끝으로 갈수록 빛깔이 스며들어요. 바닷속 드레스 같아요.' },
   { id: 'amber', name: '호박 구슬', star: 3, need: { iris: ['speck', 'speckY', 'speckB', 'speckG'], pig: 'orange', si: 0, pat: 'solid', tone: ['n', 'pale'] }, text: '주황빛 몸에 반짝이는 얼룩눈. 호박 속에 별을 가둔 것 같아요.' },
   { id: 'socks', name: '짝짝이 양말', star: 4, need: { iris: 'odd', pig: 'clear' }, text: '양쪽 눈빛이 서로 달라요. 양말도 짝짝이로 신을 것 같죠?' },
-  { id: 'husky', name: '꼬마 허스키', star: 3, need: { iris: 'blue', pig: ['black', 'melano'], si: [0, 1], pat: ['solid', 'star', 'grizzle', 'samurai'], tone: ['n', 'deep'], met: 'n', finc: ['match', 'blue', 'white', 'black', 'cello'], finp: ['solid', 'ray', 'edge', 'fly', 'clear'] }, text: '까만 몸에 얼음처럼 파란 눈. 눈썰매도 끌 수 있을까요?' },
+  { id: 'husky', name: '꼬마 허스키', star: 3, need: { iris: 'blue', pig: ['black', 'melano'], si: [0, 1], pat: ['solid', 'star', 'grizzle', 'samurai'], tone: ['n', 'deep'], met: 'n', finc: ['match', 'blue', 'white', 'black', 'cello'], finp: ['solid', 'ray', 'edge', 'fly', 'clear'] }, shown: [[['black'], 0.45, '몸이 거의 까맣게']], text: '까만 몸에 얼음처럼 파란 눈. 눈썰매도 끌 수 있을까요?' },
   { id: 'glasses', name: '금테 안경', star: 2, need: { iris: 'gold', pig: ['choco', 'black'], si: [0, 1], pat: ['solid', 'star', 'grizzle', 'samurai'], tone: ['n', 'deep'] }, text: '눈가에 금빛 테를 둘렀어요. 책 읽는 걸 좋아할 것 같아요.' },
 ];
 // 카드책에서 내린 카드. 새로 모을 수 없지만 이미 모은 것은 남고, 등급과 값을 셈할 때는 그대로 쓴다. 그래서 키우던 아이의 등급이 내려가지 않는다. 위와 id가 같은 것은 조건이 더 넓던 때의 모습이다

@@ -345,7 +345,7 @@ const Idle = (() => {
   // 거품집, 물결, 잎, 잠방울. 먹이와 같은 층에 그린다
   function draw(st, g, px) {
     const m = st.me, k = (st.u || st.w) / 390, y = surface(st), t = st.t, ink = px ? 'rgba(40,74,92,.75)' : 'rgba(70,120,125,.6)';
-    const n = !wild(st) && nests.get(st.f.id); if (n && n.list.length) {
+    const n = !wild(st) && window.place !== 'show' && nests.get(st.f.id); if (n && n.list.length) {   // 쇼장 어항은 잠깐 빌린 물이라 집에서 지은 거품집이 없다
       const x = clamp(n.x * st.W, 30, st.W - 30); g.lineWidth = .9; g.strokeStyle = ink;
       for (const [dx, dy, r] of n.list) { const X = x + dx * k, Y = y + dy * k + Math.sin(t * 1.2 + dx * .1) * 1.2, R = r * k; if (px) { const q = Math.max(1, Math.round(R / 2.4)) * 2.4; g.fillStyle = '#5b93a8'; g.fillRect(X - q, Y - q, q * 2, q * 2); g.fillStyle = '#d9f3f6'; g.fillRect(X - q, Y - q, q * 2 - 2.4, q * 2 - 2.4); } else { g.beginPath(); g.arc(X, Y, R, 0, 7); g.fillStyle = 'rgba(246,252,252,.8)'; g.fill(); g.stroke(); } }
     }
