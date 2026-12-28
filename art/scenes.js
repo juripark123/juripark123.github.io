@@ -729,7 +729,7 @@ const GROUND = { village: .764 };
    SPOTS와 GROUND는 paint를 부를 때 그 그림에 맞게 바뀌므로, paint 뒤에 읽는다 */
 // 마을 말고 다른 지도 그림도 같은 계절 빛깔로. 봄이면 그대로 돌려준다
 // name을 주면 그 장면의 창밖만, 없으면 그림 전체를 그 계절 색으로
-const inSeason = (im, key, season, name) => { const o = se; se = season; try { return name ? recolor(im, key, name) : recolor(im, key, 'across', { below: 1 }); } finally { se = o; } };
+const inSeason = (im, key, season, name, own) => { const o = se; se = season; try { return name ? recolor(im, key, name, own) : recolor(im, key, 'across', { below: 1 }); } finally { se = o; } };
 const api = { miss: 0, inSeason, late, arrive, soft: fadeIn, iced: n => iced(n) || iced(n.replace(/2$/, '')), paint, decor, item, critter, person, load, SPOTS, GROUND, FLOW, SCENES: Object.keys(DRAW), DECOR: Object.keys(Dc), ITEMS: Object.keys(It), PEOPLE: Object.keys(FOLK), WIDE: { village: 2.4 } };
 return api;
 })();

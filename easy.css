@@ -258,7 +258,7 @@
 @media(max-height:620px){.lampon canvas{height:130px!important;object-fit:cover;object-position:50% 25%}.lampon i{top:64%}}
 @media(prefers-reduced-motion:reduce){.lampon canvas,.lampon i{animation:none}}
 /* 가을, 겨울, 이듬해 봄까지 눌러 보고 고친 것 */
-.yearname{position:relative}.yearname>canvas:last-of-type:not(.pic){position:absolute;right:6px;bottom:0;width:84px!important;height:88px!important}
+.yearname{position:relative}.yearrow{display:flex;align-items:flex-end;gap:6px}.yearrow>:first-child{flex:1;min-width:0}.yeartiles{display:flex;flex-wrap:wrap;justify-content:center}.yeartiles>*{width:96px}.yearrow>canvas{flex:none;width:84px!important;height:88px!important}
 /* 처음 사흘을 글 없이 눌러 보고 고친 것 */
 .tile:has(>.hand.in){position:relative;overflow:visible;z-index:2}.hand.in,.px .hand.in{left:52%;top:42%;width:54px;height:54px}.tile>.hand.in,.px .tile>.hand.in{left:50%;top:30%;width:42px;height:42px;margin-left:-15px}
 .brood .lampy{left:auto;right:3px;top:3px;bottom:auto;width:24px;height:24px}.brood .lampy .pict.pict{width:17px;height:17px}

@@ -16,7 +16,7 @@ const Ending = (() => {
   const best = n => [...LIST].sort((a, b) => b.rate(n) - a.rate(n))[0];
   function body(t, won) {
     const l = of(t.id), top = Object.entries(t.n).filter(([k, v]) => v > 0 && (Core.LIFE || k !== 'life')).sort((a, b) => b[1] - a[1]).slice(0, 6), star = [...S().fish].sort((a, b) => b.love - a.love)[0];
-    const low = innerHeight < 640; return [el('div', { class: 'tank pop yearname' }, View.picture(star, 330, low ? 150 : 210, { flare: 1 }), Hero.view({ w: 84, h: 88, tall: 78, style: View.style, look: S().look, act: l.act })), World.portrait(l.who, l.said), won, el('div', { class: 'tiles c3' }, top.map(([k, v], i) => Easy.loot(PIC[k][0], PIC[k][1], v, i))), Easy.more(l.text)];
+    const low = innerHeight < 640; return [el('div', { class: 'tank pop yearname' }, View.picture(star, 330, low ? 150 : 210, { flare: 1 }), null), el('div', { class: 'yearrow' }, World.portrait(l.who, l.said), Hero.view({ w: 84, h: 88, tall: 78, style: View.style, look: S().look, act: l.act })), won, el('div', { class: 'tiles c3 yeartiles' }, top.map(([k, v], i) => Easy.loot(PIC[k][0], PIC[k][1], v, i))), Easy.more(l.text)];
   }
   // 해가 넘어가는 날 한 번. 이미 보았으면 바로 지나간다
   function show() {

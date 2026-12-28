@@ -65,8 +65,7 @@
 /* 첫머리에 큰 그림이 있는 창: 그림은 왼쪽에 머물고 글과 단추가 오른쪽에서 넘어간다 */
 .wide .sheet.full>.in:has(>.tank:first-child+*){padding-left:min(600px,49%)}
 .wide .sheet.full>.in:has(>.tank:first-child+*)>.tank:first-child{position:sticky;top:0;z-index:1;height:0;overflow:visible;margin-bottom:-10px;width:min(560px,calc(49vw - 60px));margin-left:calc(-1*min(580px,49vw - 40px))}
-/* 해의 이름: 그림 칸의 높이가 0이라 주인공은 그림 높이에 맞춰 세운다 */
-.wide .sheet.full>.in>.yearname>canvas:last-of-type:not(.pic){bottom:auto;top:calc(min(560px,49vw - 60px)*.636 - 88px)}
+
 /* 어항 방: 탁자와 축양장을 둘씩 나란히 */
 .wide .sheet.full>.in:has(>.desk~.desk){display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start;align-content:start}.wide .sheet.full>.in:has(>.desk~.desk)>:not(.desk,.rack){grid-column:1/-1}
 /* 편지도 두 줄로 */
