@@ -30,7 +30,7 @@ const Easy = (() => {
     const box = $('#ui'); aim = null; box.querySelectorAll('.hand').forEach(h => h.remove()); if (!to) return null; const h = el('i', { class: 'hand pict p-hand ' + kind, 'aria-hidden': 'true' });
     if (to instanceof Element && !box.contains(to)) return null;
     if (to instanceof Element && to.classList.contains('need')) { to.append(h); return h; }
-    const u = box.getBoundingClientRect(), r = to instanceof Element ? to.getBoundingClientRect() : null, x = r ? r.left - u.left + r.width / 2 : to[0] * u.width, y = r ? r.top - u.top + r.height * .55 : to[1] * u.height, up = r && y > u.height - 90, under = r && !up && r.height < 110 && to.querySelector('small,.nm,.t') ? r.bottom - u.top - 5 : 0;   // 이름이 있는 단추는 아래에서 가리켜 글을 가리지 않는다
+    const u = box.getBoundingClientRect(), r = to instanceof Element ? to.getBoundingClientRect() : null, x = r ? r.left - u.left + r.width / 2 : to[0] * u.width, y = r ? r.top - u.top + r.height * .55 : to[1] * u.height, up = r && y > u.height - 90, under = r && !up && r.height < 110 && to.querySelector('small,.nm,.t') ? Math.max(r.bottom, ...[...to.querySelectorAll('small,.nm,.t')].map(t => t.getBoundingClientRect().bottom)) - u.top - 5 : 0;   // 이름이 있는 단추는 아래에서 가리켜 글을 가리지 않는다
     if (up) h.classList.add('down'); h.style.left = Math.min(u.width - 34, x) + 'px'; h.style.top = (up ? r.top - u.top + 6 : under || y) + 'px'; box.append(h); if (kind === 'tap' && to instanceof Element) aim = { h, to }; return h;
   }
   addEventListener('click', e => {
@@ -94,7 +94,12 @@ const Easy = (() => {
   }
 
   // ---------- 등불 목표 ----------
-  const springSay = g => { if (g.at() >= g.n) return '꼬리가 다른 셋이 모였어요!'; if (Core.bestStand(S().fish).n >= g.n) return '집에 있는 아이들로 등불을 켤 수 있어요'; const L = S().stand.filter(Boolean).map(x => Core.byId(x.id)).filter(f => f && !f.family), kids = (g.own === '한' ? 1 : 2) - L.filter(f => f.parents).length, tails = 3 - new Set(L.map(f => Genes.traits(f).tail)).size; if (L.length > 2 && g.at() < g.n) return '더 필요해요 : ' + [kids > 0 ? `우리 집에서 태어난 아이 ${kids > 1 ? '둘' : '하나'}` : '', tails > 0 ? `다른 꼬리 ${tails > 1 ? '둘' : '하나'}` : ''].filter(Boolean).join(', '); return `꼬리 모양이 다른 베타 셋을 진열대에. ${g.own} 마리는 우리 집에서 태어난 아이로`; };
+  const springSay = g => { if (g.at() >= g.n) return '꼬리가 다른 셋이 모였어요!'; if (Core.bestStand(S().fish).n >= g.n) return '집에 있는 아이들로 등불을 켤 수 있어요'; if (S().fish.some(f => f.parents)) {   // 첫 새끼를 본 뒤에는 규칙 대신 우리 집에 모자란 것을 말한다
+      const L = Core.bestStand(S().fish).L, tails = 3 - L.length, kids = (g.own === '한' ? 1 : 2) - L.filter(f => f.parents).length, far = L.filter(f => !f.parents).map(f => Genes.nameOf('tail', Genes.traits(f).tail));
+      if (tails > 0) return `다른 꼬리 ${tails > 1 ? '둘' : '하나'}이 더 필요해요. ${Core.giftDue() ? '할머니의 새 식구를 맞아 보세요' : '모험에서 만나거나 새끼에게서 찾아요'}`.replace('하나이', '하나가');
+      if (kids > 0 && far.length) return `집에서 태어난 ${far.map((n, i) => josa(n, ...(i < far.length - 1 ? ['이나', '나'] : ['이', '가']))).join(' ')} ${kids > 1 ? '둘 더 ' : ''}필요해요`;
+    }
+    return `꼬리 모양이 다른 베타 셋을 진열대에. ${g.own} 마리는 우리 집에서 태어난 아이로`; };
   // 달력의 등불에서 바로 다음 걸음으로
   const lampGo = (at, box) => { if (Core.lampNow() !== at) return null; const st = at ? wildStep() : { say: '진열대에 놓기', fn: World.toStand }; return st ? btn(st.say, () => { sheets.slice().forEach(p => p.close()); st.fn(); }, 'sub wide') : S().nursery ? el('p', { class: 'muted center' }, '새끼가 자라는 중이에요') : null; };
   const slotPic = f => el('div', { class: 'trait' }, f ? el('div', { class: 'tank' }, View.picture(f, 84, 62)) : el('div', { class: 'tank none' }, '?'));

@@ -152,7 +152,7 @@ const Tanks = (() => {
     function draw() {
       const big = Core.girlTank(), solo = Core.bigSolo(), cups = f ? [] : Core.cups(), homes = [...cups, ...Core.tankList()].filter(t => t.fish), pairs = homes.filter(t => t.mate).map(group), one = homes.filter(t => !t.mate).map(t => at(t.fish)); if (solo && f && f.sex === 'm') one.push(solo);
       const G = [...(big && big.girls.length && !(solo && f && f.sex === 'm') ? [group(big)] : []), ...pairs], L = one.filter(x => x && can(x)), less = cups.length - Core.freeTanks().length;
-      p.fill(el('div', { class: 'note roomfor' }, f ? el('div', { class: 'tank' }, View.picture(f, 96, 71)) : pict('tank'), el('b', {}, !f ? `어항이 ${less}개 모자라요` : join && big && !solo && big.girls.length >= Core.GIRLS.min ? '빈 어항이나 암컷 어항 한 자리가 필요해요' : '어항 하나가 통째로 비어야 해요')),
+      p.fill(el('div', { class: 'note roomfor' }, f && f.g ? el('div', { class: 'tank' }, View.picture(f, 96, 71)) : pict('tank'), el('b', {}, !f ? `어항이 ${less}개 모자라요` : join && big && !solo && big.girls.length >= Core.GIRLS.min ? '빈 어항이나 암컷 어항 한 자리가 필요해요' : '어항 하나가 통째로 비어야 해요')),
         G.length ? el('h3', {}, '함께 사는 어항') : null, G.length ? el('div', { class: 'roomrow' }, G.map(card)) : null,
         el('h3', {}, '혼자 사는 아이', el('small', {}, L.length ? '보내면 바로 자리가 나요' : '보낼 수 있는 아이가 없어요')), L.length ? Sift.grid(L, x => fishCard(x, { lamp: Core.helps(x, 'mate'), sub: `${Core.price(x)}코인`, onclick: () => send(x) }), PRICE) : null);
     }
@@ -179,6 +179,14 @@ const Tanks = (() => {
     return false;
   }
 
+  // 아직 누구인지 모르는 새 식구(할머니가 맡기는 아이)의 자리: 그 자리에서 사거나 비운다. 자리가 나면 then을 부른다
+  function roomFor(then) {
+    const s = S(), n = Core.nextTank(), rich = n && s.coin >= n.cost; let ok = 0;
+    const room = () => makeRoom({ sex: 'm', myth: 1 }, () => { ok = 1; q.close(); });
+    const q = sheet('새 식구가 살 어항이 필요해요', [el('p', { class: 'row' }, pict('tank'), el('b', {}, `${s.cap - Core.freeTanks().length}/${s.cap}`), '한 어항에 한 마리씩 살아요'), rich && n.rack ? el('p', { class: 'row' }, pict('rack'), '축양장에 어항 둘이 딸려 와요') : null],
+      { foot: [btn('자리 만들기', room, rich ? 'sub' : 'wide'), rich ? btn(`${n.rack ? '축양장' : '어항'} 사기 · ${n.cost.toLocaleString()}코인`, () => { if (!Core.buyNext()) return toast(lackCoin(n.cost)); Sound.coin(); ok = 1; q.close(); }) : null], onclose: () => { if (ok) then(); } });
+  }
+
   // ---------- 어항 사이 옮겨 다니기 ----------
   let busy = 0;
   function go(d) {                                                // 옆 어항으로 미끄러져 간다. 사이에 어항 벽이 지나간다
@@ -198,5 +206,5 @@ const Tanks = (() => {
   }
   // 위쪽 단추: 어항 방과 같은 뜻의 수(쓰는 어항 / 모든 어항)
   const chip = () => { return el('button', { class: 'chip tankchip', type: 'button', 'aria-label': `어항 방 보기. 어항 ${S().cap}개, 빈 어항 ${Core.freeTanks().length}개`, onclick: () => { Sound.tap(); open(); } }, pict('tank'), innerWidth < 350 || S().coin > 9999 ? null : `${S().cap - Core.freeTanks().length}/${S().cap}`, Core.cups().length ? el('i', { class: 'dot', role: 'img', 'aria-label': '빼 둔 아이가 있어요' }) : null); };
-  return { open, visit, tidy, makeRoom, PRICE, SALE, keep, go, shelf, chip, tile, homes, whereIs };
+  return { open, visit, tidy, makeRoom, roomFor, PRICE, SALE, keep, go, shelf, chip, tile, homes, whereIs };
 })();

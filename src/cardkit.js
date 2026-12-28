@@ -121,5 +121,5 @@ const Kit = (() => {
   function shop() {
     const p = sheet('카드 재료', [], { full: true, onclose: () => { saw(); Core.save(); World.ui(); } }), draw = () => p.fill(el('p', { class: 'muted center' }, '도감의 내 카드를 꾸미는 재료예요. 한 번 사면 계속 써요'), Object.entries(KIND).flatMap(([k, [t, L]]) => { const G = L.filter(x => x.price), O = G.filter(open).sort((a, b) => has(a) - has(b)), next = G.find(x => !open(x)); return [el('h3', { class: 'part' }, t), el('div', { class: 'two' }, O.map(x => el('div', { class: 'fishcard good kgood' + (has(x) || S().coin >= x.price ? '' : ' far') }, isNew(x) ? el('b', { class: 'new' }, 'NEW') : null, art(k, x), el('b', {}, x.name), has(x) ? el('span', { class: 'kown' }, icon('check'), '있어요') : btn(`사기 · ${x.price}코인`, () => { if (buy(x)) draw(); }, 'sub')))), next ? el('div', { class: 'stocknext' }, pict('basket'), el('span', {}, el('b', {}, '다음 새 물건 : '), next.say)) : null]; })); draw();
   }
-  return { FRAMES, BACKS, PACKS, STICK, MOST, wear, of, edit, shop, news, mine, add, drop, has, open, buy };
+  return { FRAMES, BACKS, PACKS, STICK, MOST, wear, of, edit, shop, news, mine, add, drop, has, open, buy, get ready() { return ALL.some(x => x.price && open(x)); } };
 })();

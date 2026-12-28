@@ -117,12 +117,12 @@ const Opening = (() => {
     const me = ++run, live = () => me === run, on = fresh ? pair : feed; clear(); skip(on); Sound.ambient('night'); const [im, her] = await Promise.all([image('home'), image('granny-full', 'people/')]); if (!live()) return;
     const H = box.clientHeight, lampY = Math.max(96, H * .2); layer(paper((g, W, H) => { cover(g, im, W, H); g.globalCompositeOperation = 'lighter'; glow(g, W / 2, lampY, H * .5, 'rgba(255,176,66,.34)'); }));
     const dark = layer(paper((g, W, H) => { cover(g, im, W, H); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#2b3358'; g.fillRect(0, 0, W, H); }));
-    const tall = H * .34, folk = el('div', { class: 'opfolk', 'aria-hidden': 'true' }, Hero.view({ w: Math.round(tall * 1.05), h: Math.round(tall * 1.04), tall: tall * .94, style: View.style, look: S().look, act: null })); box.append(folk);
+    const low = H < 640, tall = H * (low ? .5 : .34), folk = el('div', { class: 'opfolk' + (low ? ' near' : ''), 'aria-hidden': 'true' }, Hero.view({ w: Math.round(tall * 1.05), h: Math.round(tall * 1.04), tall: tall * .94, style: View.style, look: S().look, act: null })); box.append(folk);
     const lamp = el('button', { class: 'oplamp', type: 'button', 'aria-label': '등 켜기', style: `top:${lampY}px`, onclick: async () => {
       if (lamp.classList.contains('on')) return; lamp.classList.add('on'); lamp.setAttribute('aria-label', '켜진 등'); h.remove(); box.querySelector('.opsay')?.remove(); Sound.lantern(); Sound.buzz(20); dark.classList.add('gone'); folk.firstChild.hero.act('joy');
       await wait(calm() ? 200 : 1300, live); if (her) { her.className = 'opher'; her.style.height = tall * 1.02 + 'px'; her.alt = ''; folk.append(her); } Sound.good(); box.append(granny('우리 손주 왔구나. 할아버지 집에 다시 불이 켜지니 내 마음이 다 환해지네.')); await wait(700, live); next('할머니!', on);
     } }, pict('lampoff'), pict('lantern'));
-    box.append(lamp); say('할아버지의 빈집', 'low'); const h = hand(52, 0, 'tap'); h.style.top = lampY + 44 + 'px';
+    box.append(lamp); say('할아버지의 빈집', low ? 'low foot' : 'low'); const h = hand(52, 0, 'tap'); h.style.top = lampY + 44 + 'px';
   }
   // 6. 할머니가 데려온 두 마리. 주사위로 다시 뽑고 이름을 짓는다
   async function pair() {
@@ -141,8 +141,8 @@ const Opening = (() => {
     const sp = sparks(0); let given = 0, lit = 0; say(`${josa(f.name || Core.breedName(f), '이', '가')} 배고픈가 봐요`, 'low'); const h = hand(50, 24, 'tap'); let ring = 0; const draw = stage.on.draw, tick = stage.on.tick;
     stage.on.tick = dt => { tick(dt); if (lit) ring += dt; };
     stage.on.under = g => { if (!lit) return; const m = stage.me, a = Math.max(0, 1 - ring / 3.2), k = (stage.u || stage.w) / 390; g.save(); g.globalCompositeOperation = 'lighter'; halo(g, m.x, m.y, (170 + 260 * Math.min(1, ring)) * k, '90,235,220', .5 * a); g.strokeStyle = `rgba(225,255,248,${.8 * a})`; g.lineWidth = (px() ? 5 : 2.5) * k; for (let i = 0; i < 3; i++) { const r = (ring * 150 - i * 46) * k; if (r > 8) { g.beginPath(); g.arc(m.x, m.y, r, 0, 7); g.stroke(); } } g.restore(); };
-    stage.on.tap = (x, y) => { if (lit) return true; h.remove(); given++; stage.hungry = 1; Sound.plop(); const top = Math.max(stage.H * .14, Math.min(stage.H * .5, y)); for (let i = 0; i < 3; i++) stage.drop('pellet', Math.max(40, Math.min(stage.W - 40, x + (i - 1) * 22)), top + i * 5); return true; };
-    stage.on.eat = async () => { if (lit) return; lit = 1; sp.power = 1; sp.burst(stage.me.x, stage.me.y); Sound.glow(); Sound.buzz([20, 60, 40]); skipless(); say('방금, 물이\n빛난 것 같아요', 'low'); await wait(2600, live); stage.on.tap = null; next('다음', title); };
+    stage.on.tap = (x, y) => { if (lit) return true; h.remove(); given++; stage.hungry = 1; Sound.plop(); if (fresh) S().today.meal = { eaten: { pellet: 1 }, full: 1 }; const top = Math.max(stage.H * .14, Math.min(stage.H * .5, y)); for (let i = 0; i < 3; i++) stage.drop('pellet', Math.max(40, Math.min(stage.W - 40, x + (i - 1) * 22)), top + i * 5); return true; };
+    stage.on.eat = async () => { if (lit) return; lit = 1; sp.power = 1; sp.burst(stage.me.x, stage.me.y); Sound.glow(); Sound.buzz([20, 60, 40]); skipless(); box.classList.add('hush'); say('방금, 물이\n빛난 것 같아요', 'low'); await wait(2600, live); stage.on.tap = null; next('다음', title); };
   }
   // 8. 제목과 등불 넷. 어떻게 지낼지 고르고 첫날을 시작한다
   async function title() {

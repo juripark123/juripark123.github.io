@@ -79,10 +79,11 @@ const Home = (() => {
   // 물갈이: 이끼를 문질러 지운다
   function clean(ev) {
     if (S().fedClean[1]) return Easy.tell('water', '맑아요'); if (!Feed.have('cond')) { const buy = () => FeedUI.need('cond', () => clean()); return ev && ev.type === 'pointerdown' ? addEventListener('pointerup', () => setTimeout(buy, 60), { once: true }) : buy(); }   // 누른 손가락을 뗀 뒤에 열어야 창이 바로 닫히지 않는다
-    mode = 'clean'; let o = null; const G = Easy.gauge('water', '이끼 닦기'), W = Rinse.start(stage, { ev, shine,
-      progress: p => { Easy.hand(null); G.set(p); }, washed: () => { if (Feed.take) Feed.take('cond'); o = Core.care(1); G.set(1); },          // 다 닦은 순간 물갈이약을 쓰고 저장한다. 물이 차는 동안 나가도 그대로다
+    mode = 'clean'; let o = null, wiped = 0; const G = Easy.gauge('water', '이끼 닦기'), W = Rinse.start(stage, { ev, shine,
+      progress: p => { wiped = p; Easy.hand(null); G.set(p); }, washed: () => { if (Feed.take) Feed.take('cond'); o = Core.care(1); G.set(1); },          // 다 닦은 순간 물갈이약을 쓰고 저장한다. 물이 차는 동안 나가도 그대로다
       end: ok => { stage.on = {}; done(); if (!ok) return; Easy.tell(['water', 'shine'], '반짝!', '물이 맑아지고 색이 또렷해졌어요'); o && pass(o); Truth.after('water'); Idle.next(stage, 'dart'); } });
     work(G.box, W.stop); $('#ui .snapper').remove(); stage.on = { ...stage.on, tick: W.tick }; if (!ev || ev.type !== 'pointerdown') Easy.hand([.5, .5], 'rub');
+    else if (S().day < 4) setTimeout(() => { if (mode === 'clean' && !o && wiped < .3) Easy.hand([.5, .5], 'rub'); }, 1100);   // 이끼를 톡 누르기만 하고 멈춘 처음 사람에게 문지르는 손을 보여 준다
   }
   // 맑아진 물에 빛이 한 번 쓸고 지나간다
   function shine() { const e = el('div', { class: 'gleam', 'aria-hidden': 'true' }); stage.box.append(e); setTimeout(() => e.remove(), 900); for (let i = 0; i < 16; i++) stage.splash(stage.w * Math.random(), stage.h * (.2 + Math.random() * .6), 1, 'rgba(255,250,214,.95)'); }
@@ -139,7 +140,7 @@ const Home = (() => {
       for (const n of [...o.news].sort((a, b) => (a === 'annex') - (b === 'annex'))) if (!['show', 'peddler', 'birth', 'fair', 'sky'].includes(n)) await World.news(n);   // 이 다섯은 하루 마무리 화면에 그림으로 나온다. 새로 지은 방은 다른 소식에 가리지 않게 맨 나중에 연다
       if (last && !o.news.includes('festival')) await Night.turn();
     } else if (window.place === 'tank' && !mode) show(); else if (o && ['room', 'village', 'shop'].includes(window.place)) World.ui(true); else ui();   // 시간이 흘렀으면 배경의 빛도 바뀐다
-    await World.lit(lit); ui(); if (o && o.days) { await Album.late(); await Invite.letter(); } Diary.check(); Rival.check();
+    await World.lit(lit); ui(); if (o && o.days) { await Album.late(); if (!o.news.some(n => /^(ill|well|worn):/.test(n))) await Invite.letter(); } Diary.check(); Rival.check();
   }
   const spend = n => pass(Core.step(n - Boon.nibble()));   // 빵집 이웃의 물고기빵을 먹은 날은 한 칸을 아낀다(boon.js)
 

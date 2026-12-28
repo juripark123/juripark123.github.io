@@ -27,7 +27,7 @@ const Night = (() => {
   }
   function got(l) {
     const L = []; if (l.coin > 0) L.push(['coin', '', '+' + l.coin]); for (const [k, n] of l.mats.slice(0, 4)) L.push([World.pic(k, 40, 'item'), '', '+' + n]);
-    if (l.bits) L.push([Album.bit(40), '사진 조각', '+' + l.bits]); if (l.stamps.length) L.push(['book', '새 형질', '+' + l.stamps.length]); if (l.pages > 0) L.push(['piece', '카드 조각', '+' + l.pages]); if (l.show) { const w = (Contest.data().log || []).filter(x => x.day === l.day).sort((a, b) => a.rank - b.rank)[0]; L.push(w ? [Show.ribbon(w.rank, 42), ['금 리본', '은 리본', '동 리본'][w.rank] || '참가 리본', null] : ['show', '', null]); }   // 그날 받은 리본의 색 그대로
+    if (l.cards.length) L.push(['card', '새 카드', '+' + l.cards.length]); if (l.bits) L.push([Album.bit(40), '사진 조각', '+' + l.bits]); if (l.stamps.length) L.push(['book', '새 형질', '+' + l.stamps.length]); if (l.pages > 0) L.push(['piece', '카드 조각', '+' + l.pages]); if (l.show) { const w = (Contest.data().log || []).filter(x => x.day === l.day).sort((a, b) => a.rank - b.rank)[0]; L.push(w ? [Show.ribbon(w.rank, 42), ['금 리본', '은 리본', '동 리본'][w.rank] || '참가 리본', null] : ['show', '', null]); }   // 그날 받은 리본의 색 그대로
     for (const k of l.who.slice(0, 3)) L.push([Easy.face(k, 42), '', el('i', { class: 'h on' }, icon('heart'))]); return L.slice(0, 8);
   }
   // 새 날의 특별한 일. [그림, 짧은 말]

@@ -9,7 +9,7 @@ const Sift = (() => {
     ['무늬', f => Genes.traits(f).pat, f => Genes.nameOf('pat', Genes.traits(f).pat)],
     ['등급', rank, f => f.family ? '우리 가족' : Genes.tierName(f)],
     ['성격', f => f.temper || '', f => Core.TEMPERS[f.temper] || '']];
-  const MANY = 3;                                                 // 이보다 많을 때만 나온다
+  const MANY = 5;                                                 // 이보다 많을 때만 나온다. 첫날의 네댓 마리는 한눈에 보인다
   // 늘어놓는 순서. [이름, 값(큰 것이 앞), 글로 견주는가]. 모두 값이 같으면 그 순서는 보이지 않는다
   const came = f => { const i = Core.S.fish.indexOf(f); return i < 0 ? -1 : i; }, SORTS = [['귀한 순', f => f.family ? -1 : Genes.tier(f) * 1000 + Genes.score(f)], ['친한 순', f => f.love || 0], ['새로 온 순', came], ['오래된 순', f => -came(f)], ['이름 순', nameOfFish, 1]];
   // draw는 고른 것이 바뀔 때 부른다. first: 처음 차례의 이름, sorts, more: 이 화면에만 있는 순서(앞에, 뒤에), sort: 처음부터 골라 둘 순서의 이름, keep: 창을 다시 그려도 고른 것을 남길 빈 객체

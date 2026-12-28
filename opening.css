@@ -63,3 +63,4 @@
 #app:has(.opening.high) .shade{background:none}
 .opening.high .opgranny.word{z-index:0}
 #app:has(.opening.hush) #stage .who{display:none!important}
+.opfolk.near{bottom:44px}.opsay.low.foot{bottom:10px}   /* 낮은 화면: 어항 앞 마룻바닥에 가까이 선다(뒤로 서면 어항 속에 선 것처럼 보인다) */
