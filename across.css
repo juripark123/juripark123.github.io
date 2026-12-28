@@ -19,7 +19,7 @@
 .aqwall .wait .tk{background:rgba(214,234,230,.62);border-style:dashed}.aqwall .shadow{position:absolute;inset:0 4px 22px;display:grid;place-items:center;opacity:.45;filter:grayscale(.6)}.aqwall .shadow canvas{position:static;width:100%;height:auto}
 .aqshow{display:grid;gap:9px}.aqshow .row>.pict{width:30px;height:30px}.aqshow .nm{white-space:normal;text-align:center}
 .aqneed{justify-content:center}.aqstar{opacity:.45;filter:grayscale(1)}.aqstar.on{opacity:1;filter:none}.aqstar .pict{width:24px;height:24px}
-.aqfolk{width:100%;aspect-ratio:360/118;display:block}
+.aqfolk{width:100%;aspect-ratio:360/184;display:block}
 .lilypond{width:100%;aspect-ratio:360/170;display:block;border-radius:var(--r);border:3px solid #8b8a78}.px .lilypond{border-radius:0;border-color:var(--ink)}
 .tubs .face{background:none;box-shadow:none}.tubs .face>*{position:relative}.tubs .face>.badge{position:absolute}.tubs .face>.dot{position:absolute;top:28%}.tubs .lilytub{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto}.tubs .plus{font-size:30px;top:9px}.tubs .grow2,.tubs .face>canvas:not(.lilytub){top:5px}.grow2 .pict.pict{width:34px;height:34px}
 .lilyask canvas{flex:none}.lilybig{display:grid;place-items:center;padding:10px;border-radius:var(--r);background:#a9d3cf}.px .lilybig{border-radius:0}

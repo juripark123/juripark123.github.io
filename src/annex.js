@@ -138,16 +138,16 @@ const Annex = (() => {
   const edge = (sc, right, y, w = 92) => ({ x: right ? sc.W - w - 2 : 2, y: sc.y + y * sc.h, w, h: 44 }), door = (sc, right) => { const e = edge(sc, right, .222); if (sc.wide) e.y = sc.H * .36; else e.y = Math.max(e.y, 132); return e; };   // 넓은 창에서는 왼쪽 위의 오늘 할 일을 비켜 선다
   // 거실 오른쪽 아래의 문 하나. 짓기 전에는 증축, 지은 뒤에는 내 방. 키가 낮은 화면에서는 치어장과 겹치지 않게 도감 아래에 선다
   // 표지는 첫 여름부터. 첫 봄에는 반값을 모은 사람에게만 보인다(멀기만 한 목표가 일찍 걸리지 않게)
-  function sign(sc, label) { const s = S(); if (s.act < 2 || !built('myroom') && !(s.annex && s.annex.work) && s.day < 15 && !(s.day > 7 && s.coin >= 3000)) return null; const b = built('myroom'), e = edge(sc, 1, .695); if (!sc.wide && sc.H < 660) e.y = 180 + Math.max(0, sc.H - 488) * .54; return label(e, b ? '내 방' : '증축', () => b ? go('myroom') : open(), !!fresh(), 0, b ? 'myroom' : 'annex'); }
+  function sign(sc, label) { const s = S(); if (s.act < 2 || !built('myroom') && !(s.annex && s.annex.work) && s.day < 15 && !(s.day > 7 && s.coin >= 3000)) return null; const b = built('myroom'), e = edge(sc, 1, .695); if (!sc.wide && (sc.H < 660 || sc.W > 480)) e.y = 180 + Math.max(0, sc.H - 488) * .54; return label(e, b ? '내 방' : '증축', () => b ? go('myroom') : open(), !!fresh(), 0, b ? 'myroom' : 'annex'); }
   // 새 방의 이름표들
   function ui(sc, label, spot) {
     const R = ROOM[at], f = fishOf(at), t = spot('tank'), tag = label(t, f ? Couple.names(f) : '어항 놓기', () => { if (!f) return choose(); World.stageFull(); Home.enter(); }, f && !Core.cared(), true, f ? '' : 'tank'), to = at === 'myroom' ? 'kitchen' : '';
     if (f) { const q = tag.querySelector('span'); if (Couple.of(f)) { q.classList.add('coupleroom'); q.firstChild.replaceWith(...Couple.plates(f)); } else q.prepend(sexMark(f)); }
     return [Home.top(), tag, wallSpot(sc, label), label(door(sc, 0), at === 'myroom' ? HOME : ROOM.myroom.name, () => go(at === 'myroom' ? '' : 'myroom'), 0, 0, at === 'myroom' ? 'door' : 'myroom'), to ? label(door(sc, 1), built(to) ? ROOM[to].name : '증축', () => built(to) ? go(to) : open(), !!fresh(), 0, built(to) ? 'kitchen' : 'annex') : label(door(sc, 1), HOME, () => go(''), 0, 0, 'door'),
-      f ? label(edge(sc, 1, .6, 124), '어항 바꾸기', choose, 0, 0, 'tank') : null, label(edge(sc, 0, .845), '꾸미기', () => Nook.open(), 0, 0, 'nook'), at === 'myroom' ? label(edge(sc, 1, .845), '잠자기', () => Home.dayOpen(), 0, 0, 'myroom') : label(edge(sc, 1, .54, 124), '잎물 우리기', brew, 0, 0, 'kitchen'), Daily.strip(), Home.bar()];
+      f ? label(sc.wide ? edge(sc, 1, .6, 124) : { x: t.x + t.w / 2 - 66, y: t.y + t.h + 10, w: 132, h: 44 }, '어항 바꾸기', choose, 0, 0, 'tank') : null, label(edge(sc, 0, .845), '꾸미기', () => Nook.open(), 0, 0, 'nook'), at === 'myroom' ? label(edge(sc, 1, .845), '잠자기', () => Home.dayOpen(), 0, 0, 'myroom') : label(edge(sc, 1, .54, 124), '잎물 우리기', brew, 0, 0, 'kitchen'), Daily.strip(), Home.bar()];
   }
   // 어항이 없는 방에서는 무대를 숨긴다
-  const show = () => { const f = fishOf(at); if (!f) $('#stage').style.visibility = 'hidden'; stage.glass = 2; stage.world(1, 1); };
+  const show = () => { const f = fishOf(at); if (!f) $('#stage').style.visibility = 'hidden'; stage.glass = 3; stage.world(1, 1); };
   // 집 꾸미기 창이 지금 방의 것을 다루게 한다
   const now = () => at && built(at) ? { ...ROOM[at], parts: parts(at), on: my(at).on, full: my(at).full, gift: GIFT, spans: { wall: [170, 480], curtain: [170, 420], rug: [700, 780], ...Object.fromEntries(ROOM[at].own.map(p => [p.id, p.span])) } } : null;
   return { fresh, brew, pour, pale, ROOM, GIFT, enter, leave, go, now, dress, thumb, piece, open, sign, ui, show, choose, morning, news, todo, holds, where, roomOf, built, tankOf, is: id => IDS.includes(id), set at(v) { at = v; }, get at() { return at; }, art };

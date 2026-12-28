@@ -8,7 +8,7 @@ function el(tag, attrs = {}, ...kids) {
 // 베타 그림(View.picture)이 바로 들어 있으면 이름과 암수를 붙인다
 function tagged(e) { const c = [...e.children].find(c => c.who); if (c && c.who.sex && !e.querySelector(':scope > .who')) e.append(nameTag(c.who)); return e; }
 // 글 속의 "40코인"을 코인 그림과 숫자로 바꾼다. 화면 읽기에는 "40코인"으로 남는다. "코인을"처럼 이어지는 말은 그대로 둔다
-const COIN = /(?: · )?(\d[\d,]*)코인(?![가-힣])/g;
+const COIN = /(?: · )?(\+?\d[\d,]*)코인(?![가-힣])/g;
 function won(t) {
   COIN.lastIndex = 0; if (!COIN.test(t)) return t; const out = el('span', { class: 'wonline' }); let at = 0; COIN.lastIndex = 0;
   for (let m; (m = COIN.exec(t)); at = COIN.lastIndex) { const a = t.slice(at, m.index); if (a) out.append(a); const w = document.createElement('span'), i = document.createElement('i'), h = document.createElement('span'); w.className = 'won'; h.className = 'vh'; h.textContent = '코인'; w.append(i, m[1], h); out.append(w); }

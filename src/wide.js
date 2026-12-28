@@ -16,7 +16,7 @@ const Wide = (() => {
   // 논 다섯의 픽셀 그림은 수채화와 따로 그린 것이라 빛깔이 달라서, 넓은 그림만 쓴다(자리는 같다)
   // 넓은 그림을 깔고, 원래 그림을 가장자리만 흐리게 하여 얹는다. 끝나면 g의 원점은 원래 그림의 왼쪽 위다
   function paint(g, f, name, look, d, more) {
-    g.setTransform(d, 0, 0, d, 0, 0); Scenes.paint(g, 'wide-' + name, f.aw, f.ah, look); if (look.style === 'px' && /^field/.test(name)) { g.translate(f.x - f.L, f.y - f.T); return; } const c = document.createElement('canvas'), q = look.style === 'px' ? 1 : d; c.width = Math.round(f.w * q); c.height = Math.round(f.h * q); const x = c.getContext('2d'); x.scale(q, q); x.imageSmoothingEnabled = look.style !== 'px';
+    g.setTransform(d, 0, 0, d, 0, 0); Scenes.paint(g, 'wide-' + name, f.aw, f.ah, look); if (more) Nook.wide(g, name, ART[name]); if (look.style === 'px' && /^field/.test(name)) { g.translate(f.x - f.L, f.y - f.T); return; } const c = document.createElement('canvas'), q = look.style === 'px' ? 1 : d; c.width = Math.round(f.w * q); c.height = Math.round(f.h * q); const x = c.getContext('2d'); x.scale(q, q); x.imageSmoothingEnabled = look.style !== 'px';
     Scenes.paint(x, name, f.w, f.h, look); if (more) more(x, f.w, f.h, more.split); const e = Math.min(26, f.w * .05) / f.w, m = x.createLinearGradient(0, 0, f.w, 0); m.addColorStop(0, '#0000'); m.addColorStop(e, '#000'); m.addColorStop(1 - e, '#000'); m.addColorStop(1, '#0000'); x.globalCompositeOperation = 'destination-in'; x.fillStyle = m; x.fillRect(0, 0, f.w, f.h);
     g.translate(f.x - f.L, f.y - f.T); g.drawImage(c, 0, 0, f.w, f.h); if (more && more.split) more(g, f.w, f.h, 2);
   }

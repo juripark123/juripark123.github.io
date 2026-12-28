@@ -140,7 +140,15 @@ const Decorate = (() => {
   }
   const quad = (g, ...p) => { g.beginPath(); p.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); };
   // 유리 상자 안: 방, 물, 배경지, 바닥. 배경지는 좌우 끝까지 꽉 찬다. 목록의 작은 어항도 같은 그림을 쓴다
+  // 방에 놓인 작은 어항(glass 3, 내 방과 주방). 거실의 유리 어항과 같은 그림이고, 방 그림이 물 너머로 그대로 비친다. 왼쪽 반이 물과 바닥, 오른쪽 반이 앞 유리
+  const RIM = .03, half = (g, im, n, w, h) => { const a = im.width / 2; g.imageSmoothingEnabled = !px(); g.drawImage(im, n * a, 0, a, im.height, 0, h * RIM, w, h * (1 - RIM)); };
+  function small(st, g) {
+    const im = pic('smalltank'), T = tankOf(st.items) || { items: [] }, W = st.W, H = st.H, id = T.water || '', wy = TANK.top * H; if (!im) return; g.save(); g.beginPath(); g.rect(W * .02, H * RIM, W * .96, H); g.clip(); half(g, im, 0, W, H);
+    if (id) { g.globalAlpha = .92; poster(g, id, 0, wy, W, H * BACK - wy); g.globalAlpha = 1; } if (TINT[id]) { const e = g.createLinearGradient(0, wy, 0, H), t = id ? TINT[id] : ['206,238,236,.2', '96,184,190,.22']; e.addColorStop(0, `rgba(${t[0]})`); e.addColorStop(1, `rgba(${t[1]})`); g.fillStyle = e; g.fillRect(0, wy, W, H - wy); }
+    floor(st, g); Tea.tint(g, T, W, H, wy); if (T.light) beam(g, T.light, W, H); g.restore();
+  }
   function tank(st, g) {
+    if (st.glass === 3) return small(st, g);
     const T = tankOf(st.items) || { items: [] }, id = T.water || '', W = st.W, H = st.H, L = TANK, back = L.rim * H + H * .018, wy = L.top * H, by = L.back * H;
     const y0 = st.glass === 1 && st.y0 || 0; if (st.glass === 2 || y0) { g.beginPath(); g.rect(0, L.rim * H - 2, W, H); g.clip(); } if (y0) { behind(st, L.rim * H + y0 + 4); seat(T, st); } room(g, 0, -y0, W, H + y0); if (poster(g, id, 0, back, W, by - L.rim * H + H * .012)) { g.fillStyle = 'rgba(40,60,60,.16)'; g.fillRect(0, back, W, (L.top - L.rim) * H - H * .006); }
     const tint = TINT[id] || ['206,238,232,.12', '110,180,180,.14'], e = g.createLinearGradient(0, wy, 0, H); e.addColorStop(0, `rgba(${tint[0]})`); e.addColorStop(1, `rgba(${tint[1]})`); g.fillStyle = e; g.fillRect(0, wy, W, H - wy);
@@ -157,9 +165,10 @@ const Decorate = (() => {
     const c = st.pane, on = !!(plain && st.glass && tankOf(st.items)); c.style.display = on ? '' : 'none'; if (!on) { if (c.width > 1) c.width = c.height = 1; return false; }
     const P = px(), q = P ? .5 : Math.min(2, window.devicePixelRatio || 1), W = st.w, H = st.h, L = TANK, T = tankOf(st.items); c.width = Math.round(W * q); c.height = Math.round(H * q); const g = c.getContext('2d'); g.scale(q, q);
     const ry = L.rim * H, wy = L.top * H, wb = wy + H * .013, u = clamp(W / 300, .45, 1), line = (y, w, s) => { w = Math.max(1, w * u); g.fillStyle = s; g.fillRect(0, Math.round(y), W, w); };
+    const own = st.glass === 3 && pic('smalltank'); if (own) { half(g, own, 1, W, H); if (T.light) lampOf(); Tea.front(g, T, W, H, wb); return true; }
     if (!st.ebb) { quad(g, [0, wy], [W, wy], [W, wb], [0, wb]); const e = g.createLinearGradient(0, wy, 0, wb); e.addColorStop(0, 'rgba(255,255,255,.62)'); e.addColorStop(1, 'rgba(178,226,222,.4)'); g.fillStyle = e; g.fill(); line(wy - 1, P ? 2 : 1.6, 'rgba(255,255,255,.9)'); g.strokeStyle = 'rgba(48,112,116,.5)'; g.lineWidth = P ? 2 : 1.2; g.beginPath(); g.moveTo(0, wy + 2.5); g.lineTo(W, wy + 2.5); g.moveTo(0, wb); g.lineTo(W, wb); g.stroke(); }   // 물갈이하는 동안 물결선은 rinse.js가 그린다
     if (!st.ebb) Tea.front(g, T, W, H, wb);
-    if (T.light) { const w = W * .5, x = (W - w) / 2, y = ry - 9 * u; g.fillStyle = P ? '#22303f' : '#4b5358'; g.beginPath(); if (P || !g.roundRect) g.rect(x, y, w, 12 * u); else g.roundRect(x, y, w, 12 * u, 5 * u); g.fill(); g.fillStyle = `rgb(${LIGHT[T.light]})`; g.fillRect(x + 8 * u, y + 9 * u, w - 16 * u, 4 * u); }
+    function lampOf() { const w = W * .5, x = (W - w) / 2, y = (st.glass === 3 ? H * RIM : ry) - 9 * u; g.fillStyle = P ? '#22303f' : '#4b5358'; g.beginPath(); if (P || !g.roundRect) g.rect(x, y, w, 12 * u); else g.roundRect(x, y, w, 12 * u, 5 * u); g.fill(); g.fillStyle = `rgb(${LIGHT[T.light]})`; g.fillRect(x + 8 * u, y + 9 * u, w - 16 * u, 4 * u); } if (T.light) lampOf();
     quad(g, [0, ry], [W, ry], [W, ry + H * .018], [0, ry + H * .018]); g.fillStyle = 'rgba(224,246,242,.3)'; g.fill(); line(ry - 2 * u, 5, P ? '#d9f3ee' : 'rgba(240,252,249,.92)'); line(ry + 3 * u, P ? 2 : 1.3, 'rgba(52,104,108,.75)'); line(ry - 3.2 * u, P ? 2 : 1.2, 'rgba(52,104,108,.6)');
     for (const d of [0, 1]) { const X = (x, w) => d ? W - x - w : x; g.fillStyle = 'rgba(236,251,248,.62)'; g.fillRect(X(0, 5 * u), ry, 5 * u, H - ry); g.fillStyle = 'rgba(44,96,100,.6)'; g.fillRect(X(5 * u, P ? 2 : 1.3), ry, P ? 2 : 1.3, H - ry); }
     line(H * L.foot + 1, H, 'rgba(226,244,240,.5)'); line(H * L.foot, P ? 2 : 1.4, 'rgba(44,96,100,.65)'); line(H - 3, 3, 'rgba(44,96,100,.7)');

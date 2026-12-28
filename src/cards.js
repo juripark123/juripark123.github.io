@@ -92,7 +92,7 @@ const Cards = (() => {
 
   // ---------- 새 카드 ----------
   function deal(L) {                                              // 두 장까지는 한 장씩 뒤집고, 더 많으면 한 창에 모아 보여 준다
-    const c = L[0]; if (!c) return; if (L.length > 2) return void many(L); Sound.big(); const p = sheet('새 카드', [el('div', { class: 'cstage' }, turn(betta(c, true))), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, '+100'), c.decor ? Easy.loot(Easy.decor(c.decor, 56), Core.decorOf(c.decor).name, '+1', 1) : null)], { tap: 1, foot: [btn('좋아요', () => p.close(), 'wide')], onclose: () => deal(L.slice(1)) }); BookArt.watch(p.box);
+    const c = L[0]; if (!c) return; if (L.length > 2) return void many(L); Sound.big(); const p = sheet('새 카드', [el('div', { class: 'cfresh' }, el('div', { class: 'cstage' }, turn(betta(c, true))), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, '+100'), c.decor ? Easy.loot(Easy.decor(c.decor, 56), Core.decorOf(c.decor).name, '+1', 1) : null))], { tap: 1, foot: [btn('좋아요', () => p.close(), 'wide')], onclose: () => deal(L.slice(1)) }); BookArt.watch(p.box);
   }
   function many(L) {
     Sound.big(); const D = L.filter(c => c.decor), p = sheet(`새 카드 ${L.length}장`, [el('div', { class: 'cgrid' }, L.map(c => cell(betta(c), () => bettaOpen(c)))), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${L.length * 100}`), D.map(c => Easy.loot(Easy.decor(c.decor, 56), Core.decorOf(c.decor).name, '+1', 1)))], { tap: 1, foot: [btn('좋아요', () => p.close(), 'wide')] }); BookArt.watch(p.box);

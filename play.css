@@ -105,3 +105,6 @@
 .tank.fairbox{position:relative;background:none;border:0;box-shadow:none;overflow:visible}.fairplay{display:block;margin:0 auto;width:min(100%,calc((100dvh - 262px)*.81));border-radius:14px}.px .fairplay{border-radius:0}
 .homestamps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.homestamps>span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:rgba(90,66,40,.08);text-align:center}.homestamps>span:not(.on){opacity:.6}.homestamps i{display:grid;place-items:center;width:44px;height:44px;font:700 20px var(--title);font-style:normal}.homestamps small{font-size:12px;line-height:1.2;word-break:keep-all}.px .homestamps>span{border-radius:0}.homebook{padding:10px 12px;border-radius:14px;background:var(--paper);margin-bottom:8px}.homebook summary small{float:right}.homebook .homestamps{margin-top:8px}.px .homebook{border-radius:0}
 .visitname{min-width:0;max-width:calc(100% - 60px);gap:6px;flex-wrap:wrap}.visitname small{font-size:13px;opacity:.8}
+
+/* 등불이나 그물 표시가 있는 모험 카드: 긴 이름(바닷가 야자숲)이 두 줄로 꺾여 그림 밑에 깔리지 않게 */
+.place:has(>.lampy,>.cluemark)>b{max-width:calc(100% - 48px);padding:2px 7px;font-size:13px;white-space:nowrap}.place:has(>.lampy,>.cluemark)>b:has(.newtag){top:14px}.place:has(>.lampy,>.cluemark)>b .newtag{position:absolute;left:-3px;top:-11px;margin:0}

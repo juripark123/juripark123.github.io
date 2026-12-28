@@ -61,7 +61,7 @@ const HealthView = (() => {
   function shop() {
     const all = Object.entries(Health.GOODS).filter(([k, g]) => Health.H()[k] || Stock.open(g)), rank = k => Health.H()[k] ? 2 : Stock.isNew(k) ? 0 : 1, pay = k => { if (!Health.buy(k)) return toast('코인이 부족해요'); Sound.coin(); draw(); World.ui(); };
     // 안 산 것이 위, 산 것은 아래. 쓰면 없어지는 것(uses)은 몇 번이고 산다
-    const row = ([k, g]) => el('div', { class: 'note goodrow' }, Stock.badge(k), g.uses ? World.pic(k, 58, 'item') : pict(k), el('div', {}, el('b', {}, g.name), el('span', { class: 'muted' }, g.short)), Health.H()[k] && !g.uses ? el('span', { style: 'color:var(--teal)' }, icon('check'), Easy.vh('쓰고 있어요')) : btn(`${g.price}코인`, () => pay(k), 'sub'));
+    const row = ([k, g]) => el('div', { class: 'note goodrow' }, Stock.badge(k), g.uses ? World.pic(k, 58, 'item') : pict(k), el('div', {}, el('b', {}, g.name), el('span', { class: 'muted' }, g.short)), Health.H()[k] && !g.uses ? el('span', { style: 'color:var(--teal)' }, icon('check'), Easy.vh('쓰고 있어요')) : btn(`사기 · ${g.price}코인`, () => pay(k), 'sub'));
     const p = sheet('돌봄 용품', [], { onclose: () => { if (Stock.saw(all.map(x => x[0]))) World.ui(); } }), draw = () => p.fill(Stock.hint('goods'), [...all].sort((a, b) => rank(a[0]) - rank(b[0])).map(row)); draw();
   }
   // 난이도 조절. 새 게임을 고를 때는 d를 넘겨서 저장 전에 고른다
