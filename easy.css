@@ -469,3 +469,5 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .mate:has(>.rest,>.faraway) .wildmark{top:auto;bottom:4px;right:auto;left:4px}.mate:has(>.rest,>.faraway) .lampy~.wildmark{bottom:40px}.mate:has(>.rest) .lampy~.wildmark{top:4px;bottom:auto;left:auto;right:34px}
 .slot .wildmark{top:6px;right:42px}.parent .wildmark,.brood .wildmark{display:none}
 @media(max-width:350px){.wildmark.mix.mix{padding:0 3px;font-size:10px;letter-spacing:-.4px}.slot .wildmark.mix{right:37px}}
+/* 누구를 데려갈까요: 아직 이름이 뜻 없는 때라 그림 위에는 암수와 야생만 */
+.swapwild .who>b{display:none}.swapwild .who{padding:2px 7px;font-size:16px}

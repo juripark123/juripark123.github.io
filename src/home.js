@@ -221,9 +221,11 @@ const Home = (() => {
   // ---------- 베타 정보 ----------
   // 베타를 보내기 전에 상세 정보를 먼저 보여 준다. 아래 단추로 보내면 true, 그냥 닫으면 false. coin: 받을 값, note: 알려 줄 말
   const offer = (f, { coin = Core.price(f), note = Core.priceNote(f) } = {}) => new Promise(ok => detail(f, null, { coin, note, ok }));
-  function detail(f, first, deal) {
-    const s = S(), home = s.fish.includes(f), own = home && !deal, T = Genes.traits(f); let tab = !f.myth && first || 'me'; const was = f.name;
-    const life = own && f.since != null ? [['life', '추억', 'cal']] : [], TABS = f.myth ? life.length ? [['me', '나', 'breed'], ...life] : [] : [['me', '나', 'breed'], ...life, ['gene', '유전자', 'dna'], ['kin', '가족', 'family']], tabs = el('div', { class: 'tabs' + (TABS.length > 3 ? ' four' : ''), role: 'tablist' }), p = sheet(nameOfFish(f), [], { full: true, tabs, foot: deal ? [btn('그만두기', () => p.close(), 'sub'), btn(`보내기 · ${deal.coin.toLocaleString()}코인`, () => { if (performance.now() - at < 500) return; deal.yes = true; p.close(); }, 'dealbtn')] : null, onclose: () => { if (f.name !== was) { Core.save(); ui(); } if (deal) deal.ok(!!deal.yes); } }), at = performance.now();   // 이름을 바꿨으면 뒤 화면의 이름표도 바로 바꾼다
+  // flip: { list, end } 목록에서 열었을 때. 아래의 이전, 다음으로 옆 아이를 보고, 닫으면 마지막에 본 아이를 end에 준다
+  function detail(f, first, deal, flip) {
+    const s = S(), home = s.fish.includes(f), own = home && !deal, T = Genes.traits(f); let tab = !f.myth && first || 'me', turned = false; const was = f.name;
+    const row = flip ? flip.list.filter(x => s.fish.includes(x)) : [], turn = n => { turned = true; const q = detail(row[(row.indexOf(f) + n + row.length) % row.length], tab, null, flip); q.el.style.animation = 'none'; p.close(); };
+    const life = own && f.since != null ? [['life', '추억', 'cal']] : [], TABS = f.myth ? life.length ? [['me', '나', 'breed'], ...life] : [] : [['me', '나', 'breed'], ...life, ['gene', '유전자', 'dna'], ['kin', '가족', 'family']], tabs = el('div', { class: 'tabs' + (TABS.length > 3 ? ' four' : ''), role: 'tablist' }), p = sheet(nameOfFish(f), [], { full: true, tabs, foot: deal ? [btn('그만두기', () => p.close(), 'sub'), btn(`보내기 · ${deal.coin.toLocaleString()}코인`, () => { if (performance.now() - at < 500) return; deal.yes = true; p.close(); }, 'dealbtn')] : row.length > 1 ? [btn('이전', () => turn(-1), 'sub flipbtn'), el('span', { class: 'flipat' }, `${row.indexOf(f) + 1}/${row.length}`), btn('다음', () => turn(1), 'sub flipbtn')] : null, onclose: () => { if (flip && !turned) flip.end(f); if (f.name !== was) { Core.save(); ui(); } if (deal) deal.ok(!!deal.yes); } }), at = performance.now();   // 이름을 바꿨으면 뒤 화면의 이름표도 바로 바꾼다
     const sell = async () => { if (s.fish.length <= 2) return toast('마지막 두 마리는 곁에 두어요'); if (!await ask('떠나보낼까요?', `${josa(nameOfFish(f), '은', '는')} 좋은 집으로 가요. 사진과 가계도는 남아요. ${Core.priceNote(f)}`, '보내기')) return; Core.adopt(f); Sound.coin(); p.close(); if (window.place === 'tank') show(); else ui(); };
     const free = async () => { if (s.fish.length <= 2) return toast('마지막 두 마리는 곁에 두어요'); if (await ask('놓아줄까요?', f.myth ? Myth.back(f) + ' 언젠가 다시 만날 수 있어요.' : '원래 살던 물가로 돌아가요.' + Core.leaves(f), '놓아주기')) { Core.release(f); p.close(); if (window.place === 'tank') show(); else ui(); } };
     const rows = (...L) => { const t = Easy.tiles(...L), n = t ? t.children.length : 0; if (n > 4 && n < 7) t.classList.add('c3'); return t; };   // 다섯이나 여섯이면 셋씩 놓아 하나만 떨어지지 않게
@@ -239,7 +241,7 @@ const Home = (() => {
     function draw() {
       tabs.replaceChildren(...TABS.map(([k, n, ic]) => el('button', { type: 'button', role: 'tab', class: 'fchip', 'aria-pressed': String(tab === k), onclick: () => { Sound.tap(); tab = k; draw(); p.box.scrollTop = 0; } }, pict(ic), n))); p.fill({ me, gene, kin, life: () => Long.tab(f) }[tab]()); BookArt.watch(p.box); p.box.querySelectorAll('details').forEach(d => d.ontoggle = () => BookArt.watch(p.box));
     }
-    draw();
+    draw(); return p;
   }
   function moreOpen() {
     // 자주 쓰는 것만 바로 보이고 나머지는 꾸미기와 기록에 모은다. 새로 온 것은 밖에 나와 있는다

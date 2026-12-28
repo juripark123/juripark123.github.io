@@ -86,15 +86,16 @@ const BookArt = (() => {
   const zoomOf = key => ZOOM[key] || ZOOM[key.split(':')[0]];
 
   // ---------- 화면에 보이는 것부터 한 번에 하나씩 그린다 ----------
-  const done = new Map(); let style = '', wait = [], busy = 0, eye = null;
+  const done = new Map(); let style = '', wait = [], busy = 0; const eyes = new Map();
   const shade = c => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = View.style === 'px' ? '#1b566b' : '#7fa5a6'; g.fillRect(0, 0, c.width, c.height); return c; };
-  function fresh() { const v = View.style + (typeof PaintedBetta !== 'undefined' && PaintedBetta.wild && PaintedBetta.wild[View.style] || []).filter(Boolean).length; if (style !== v) { style = v; done.clear(); } }   // 야생 종의 그림이 더 오면 새로 그린다
+  function fresh() { const v = View.style + (typeof PaintedBetta !== 'undefined' && PaintedBetta.wild && PaintedBetta.wild[View.style] || []).filter(Boolean).length + '/' + View.round; if (style !== v) { style = v; done.clear(); } }   // 야생 종의 그림이 더 오면 새로 그린다
   const copy = s => { const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
   function put(slot, c, w, h) { if (c.parentNode) c = copy(c); c.className = 'pic'; c.style.cssText = `width:100%;aspect-ratio:${w}/${h}`; slot.prepend(c); slot.job = null; }
   // 그림 자리. draw는 새 캔버스를 돌려준다. hide면 실루엣과 물음표
   function slot(id, w, h, draw, hide, name) {
     fresh(); id += '|' + (hide ? 1 : 0); const e = el('div', { class: 'tank art' + (hide ? ' hid' : ''), role: 'img', 'aria-label': hide ? '아직 못 만난 모습' : name, style: `aspect-ratio:${w}/${h}` }, hide ? el('span', { 'aria-hidden': 'true' }, '?') : null);
-    if (done.has(id)) put(e, done.get(id), w, h); else e.job = () => { const c = draw(); done.set(id, c); put(e, c, w, h); };
+    if (done.has(id)) put(e, done.get(id), w, h); else e.job = () => { const c = draw(); if (!c.lost) done.set(id, c); put(e, c, w, h); };
+    e.again = () => { const old = e.querySelector('canvas.pic'), c = draw(); if (old) old.remove(); put(e, c, w, h); };
     return e;
   }
   // 못 만난 것은 색을 뺀 모양만 보여 준다. 모양이 같은 실루엣은 한 번만 그려 나눠 쓴다
@@ -129,9 +130,12 @@ const BookArt = (() => {
   const go = () => { if (!busy && wait.length) busy = requestAnimationFrame(step); };
   // 창의 내용을 채운 뒤 부른다
   function watch(box) {
-    if (eye) eye.disconnect(); wait = [];
-    eye = new IntersectionObserver(L => { for (const x of L) { x.target.near = x.isIntersecting; if (x.isIntersecting && x.target.job && !wait.includes(x.target)) wait.push(x.target); } go(); }, { root: box, rootMargin: '260px 0px' });
-    box.querySelectorAll('.art').forEach(e => e.job && eye.observe(e));
+    // 창마다 따로 지켜본다. 위에 다른 창이 떠도 아래 창의 빈칸이 마저 그려진다
+    for (const [b, x] of eyes) if (b === box || !b.isConnected) { x.disconnect(); eyes.delete(b); } wait = wait.filter(e => e.isConnected);
+    const eye = new IntersectionObserver(L => { for (const x of L) { x.target.near = x.isIntersecting; if (x.isIntersecting && x.target.job && !wait.includes(x.target)) wait.push(x.target); } go(); }, { root: box, rootMargin: '260px 0px' });
+    eyes.set(box, eye); box.querySelectorAll('.art').forEach(e => e.job && eye.observe(e));
   }
-  return { slot, stamp, card, span, critter, watch, sample, sampleOf, want };
+  // 그래픽 연결이 끊긴 동안 빈칸이 된 그림을 다시 그린다 (fishview.js)
+  function mend(empty) { for (const e of document.querySelectorAll('.art')) { const c = e.again && e.querySelector('canvas.pic'); if (c && empty(c)) try { e.again(); } catch (err) {} } }
+  return { slot, stamp, card, span, critter, watch, mend, sample, sampleOf, want };
 })();

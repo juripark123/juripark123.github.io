@@ -61,11 +61,12 @@
 @media(prefers-reduced-motion:reduce){.mover,.tk canvas.shoal{animation:none}}
 /* 어항 방의 정보 보기 */
 .factbtn{display:flex;align-items:center;gap:5px;padding-left:12px;padding-right:14px}.factbtn .pict{width:24px;height:24px}.factbtn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.facts{display:grid;gap:8px}.fact{display:grid;grid-template-columns:86px minmax(0,1fr);column-gap:10px;align-items:stretch;width:100%;padding:6px 10px 6px 6px;border-radius:14px;background:var(--paper);text-align:left;font-size:14px;line-height:1.3}.px .fact{border-radius:0;box-shadow:0 0 0 1.5px var(--line)}
-.fact .tank canvas{width:100%;display:block}.fact .who{display:none}
-.factline{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap}.fact .nm{display:flex;align-items:center;gap:3px;font-size:16px;min-width:0;overflow:hidden}.fact .at{margin-left:auto;color:var(--soft);font-size:13px}
-.fact .love{gap:0}.fact .love i,.fact .love .icon{width:16px;height:16px}.fact .state{display:flex;align-items:center;gap:3px;margin-left:auto;font-size:13px;font-weight:700}.fact .state .pict{width:18px;height:18px}
-.factline.sub{color:var(--soft);font-size:13px}.fact .kind{overflow:hidden;text-overflow:ellipsis;min-width:0}.power{display:flex;gap:6px;margin-left:auto;flex:none}.power b{margin-left:2px;color:var(--ink)}
+.facts{display:grid;gap:7px}.fact{display:grid;grid-template-columns:88px minmax(0,1fr);width:100%;border-radius:14px;background:var(--paper);font-size:14px;line-height:1.3;overflow:hidden}.px .fact{border-radius:0;box-shadow:0 0 0 1.5px var(--line)}
+.factgo{display:grid;align-content:space-between;justify-items:center;gap:3px;min-width:0;padding:5px 0 5px 5px}.factgo .tank{width:100%}.fact .tank canvas{width:100%;display:block}.fact .who{display:none}.factto{width:100%;border-radius:8px;background:var(--paper2);font-size:12px;font-weight:700;line-height:20px;white-space:nowrap}.px .factto{border-radius:0}
+.factlook{display:grid;align-content:center;gap:3px;min-width:0;padding:6px 10px;text-align:left}.factline{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.factline .tier{flex:none}.fact .nm{display:flex;align-items:center;gap:3px;font-size:16px;min-width:0}.fact .nm span{overflow:hidden;text-overflow:ellipsis}.fact .nm.long{white-space:normal;word-break:keep-all;line-height:1.2}.tier.factwild{background:#2f6b4a;color:#fffaf0}.tier.factwild.mix{background:#dcebd9;color:#28553c}
+.fact .love{gap:0;flex:none}.fact .love i,.fact .love .icon{width:15px;height:15px}.fact .state{display:inline-flex;align-items:center;gap:2px;margin-right:7px;color:var(--ink);font-size:12px;font-weight:700;line-height:1;vertical-align:-2px}.fact .state .pict{width:16px;height:16px}
+.fact .kind{color:var(--soft);font-size:13px;word-break:keep-all}.fact .kind b{margin-right:7px;color:var(--ink);font-weight:400}.power{display:flex;gap:6px;margin-left:auto;flex:none;color:var(--soft);font-size:13px}.power b{margin-left:2px;color:var(--ink)}.power .by{margin:0 -2px;padding:0 3px;border-radius:6px;background:var(--ink)}.power .by,.power .by b{color:var(--paper)}.px .power .by{border-radius:0}
+.factbar{position:sticky;top:-4px;z-index:5;margin:0 -8px;padding:6px 8px;border-radius:0 0 14px 14px;background:var(--paper)}.px .factbar{border-radius:0}.flipbtn.flipbtn{flex:1}.flipat{align-self:center;min-width:52px;text-align:center}
 /* 야생 한 쌍 (couple.js) */
 .cpl{display:inline-flex;align-items:center;gap:2px;min-width:0;max-width:100%}.cell .plate.coupleplate{display:grid;justify-items:center;justify-content:stretch!important;gap:0;line-height:17px;font-size:12px;padding:1px 4px}.cell .coupleplate .sick{position:absolute;left:4px;top:4px}
 .spot span.coupleroom{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;max-width:196px;border-radius:14px}.px .spot span.coupleroom{border-radius:0}.spot .coupleroom .cpl,.spot .coupleroom .cutname{padding:0;background:none;box-shadow:none;border-radius:0}
@@ -76,8 +77,6 @@
 .coupleline{flex-wrap:nowrap}.coupleline .tank{flex:none;width:72px;border-radius:10px;overflow:hidden}.px .coupleline .tank{border-radius:0}.coupleline .tank .who{display:none}.coupleline .grow{display:grid;text-align:left}.coupleline .sx{margin-right:3px}
 .coupletag{display:inline-flex;align-items:center;gap:3px}.coupletag .icon{width:12px;height:12px;color:var(--coral)}
 /* 정보 줄: 그림을 누르면 그 어항으로, 글을 누르면 자세한 정보로 */
-.factgo{display:grid;justify-items:center;align-content:center;min-width:0}.factgo .tank{width:100%}.factto{margin-top:-7px;position:relative;padding:0 8px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:12px;line-height:21px;font-weight:700;white-space:nowrap}.px .factto{border-radius:0}
-.factlook{display:grid;align-content:center;row-gap:3px;min-width:0;text-align:left}
 .dealbtn{display:flex;align-items:center;justify-content:center;gap:6px;padding-left:8px;padding-right:8px;white-space:nowrap}.dealbtn .pict{width:24px;height:24px}
 .infobtn{position:absolute;right:62px;top:calc(66px + env(safe-area-inset-top));z-index:1;align-content:center}.infobtn .pict{width:23px;height:23px}.infobtn span{font-size:11px;line-height:12px;font-weight:700}
 /* 자리 만들기: 함께 사는 어항은 묶어서, 옆으로 넘겨 본다 */

@@ -62,7 +62,17 @@ const View = (() => {
   }
   const density = scale => style === 'px' ? 1 / (scale * 4.4) : Math.min(2, window.devicePixelRatio || 1);   // 픽셀은 진짜 낮은 해상도로 그린다
 
-  let studio = null; const baker = () => (studio = studio || new Fish(document.createElement('canvas'))).ready();   // 색은 늘 여기서 굽는다
+  // 작은 그림을 그리는 숨은 화면. 폰이 그래픽 연결을 끊으면 그 화면은 빈칸만 내놓으니, 끊긴 것을 알면 버리고 새로 만든다
+  let studio = null, round = 0; const gone = () => !!(studio && studio.r && studio.r.gl.isContextLost());
+  const atelier = () => { if (gone()) { studio = null; round++; snaps.clear(); boxes.clear(); setTimeout(mend, 60); } return studio = studio || new Fish(document.createElement('canvas')); };
+  // 끊긴 동안 빈칸이 된 그림을 다시 그린다. 화면에 있는 것만. 아직 못 이었으면 조금 뒤에 다시 해 본다
+  let tries = 0; function mend() {
+    let ok = true; try { atelier().ready(); ok = !gone(); } catch (e) { studio = null; ok = false; } if (!ok) { if (tries++ < 20) setTimeout(mend, 500); return; } tries = 0;
+    for (const c of document.querySelectorAll('canvas.pic')) if (c.redo && empty(c)) try { c.redo(); } catch (e) {} if (typeof BookArt !== 'undefined') BookArt.mend(empty); if (window.stage && stage.backdrop && stage.me) try { stage.backdrop(); } catch (e) {}
+  }
+  const tiny = document.createElement('canvas'); tiny.width = tiny.height = 16; const empty = c => { const g = tiny.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 16, 16); g.drawImage(c, 0, 0, 16, 16); return !g.getImageData(0, 0, 16, 16).data.some((v, i) => i % 4 === 3 && v > 8); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && gone()) mend(); });   // 다른 앱에 다녀온 사이 끊겼을 때
+  const baker = () => atelier().ready();   // 색은 늘 여기서 굽는다
   // 켜자마자, 그림을 받는 동안 베타 그릴 준비를 먼저 시작한다. 저장에 적힌 그림체를 따른다
   const first = document.createElement('canvas'); let ready = null;
   try { let k = 'wc'; try { k = JSON.parse(localStorage.getItem(Core.SAVE)).set.style === 'px' ? 'px' : 'wc'; } catch (e) {} studio = new Fish(document.createElement('canvas')); PaintedBetta.early(studio.c, k, ['skin', 'bake', 'body', 'part']); PaintedBetta.early(first, k, ['skin', 'body', 'part']); ready = first; } catch (e) { studio = null; }
@@ -73,18 +83,19 @@ const View = (() => {
     const key = [Health.sig(f), style, suitOf(f), Long.stamp(f), f.id, Object.values(f.g).join(), f.pt.seed, f.turn || 0, Core.dull(f).toFixed(1), Feed.level(f), Feed.power(f), w, h, stage, front, flare, gill, room].join('|');
     if (!zoom && !part && snaps.has(key)) return snaps.get(key);
     const e = zoom ? { ...zoom } : extent(f, stage); if (room && !zoom) { e.up = e.up * 1.12 + 12; e.dn = e.dn * 1.08 + 8; } const big = bigOf(f, stage), scale = zoom ? Math.min(w / (e.r - e.l), h / (e.up + e.dn)) / (zoom.same ? 1 : big) : Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) * (['ma', 'an', 'pa', 'be', 'un', 'wa', 'so'].includes(Genes.farOf(f)) ? .76 : Genes.dwarf(f) ? .68 : Genes.giant(f) ? 1 : .9) / big, d = density(scale) * (style === 'px' ? 1 : 1);
-    studio = studio || new Fish(document.createElement('canvas')); studio.size(w, h, d);
+    atelier().size(w, h, d);
     const r = studio.ready(); r.turn = front ? { from: 0, to: Math.PI / 2, t0: -9 } : { from: 0, to: 0, t0: -9 }; r.curl = front ? -1 : 0;
     const cx = front ? 500 : (e.l + e.r) / 2, cy = 275 + (e.dn - e.up) / 2;
     studio.draw(f, { stage, flare, gill, still: 1, d, scale, x: w / 2 + (500 - cx) * scale * big, y: h / 2 + (275 - cy) * scale * big, now: 100, time: 1.9, ...part });
     const c = document.createElement('canvas'); c.width = studio.c.width; c.height = studio.c.height; c.getContext('2d').drawImage(studio.c, 0, 0);
+    if (gone()) { c.lost = 1; setTimeout(mend, 60); return c; }          // 그리는 사이에 끊겼다. 빈칸을 기억해 두지 않는다
     if (zoom || part) return c; if (snaps.size > 160) snaps.delete(snaps.keys().next().value);
     snaps.set(key, c); return c;
   }
   // 특별한 자세로 찍은 그림 (strike.js). 자세마다 닿는 넓이가 달라, 한 번 작게 그려 재고 그 크기에 맞춰 다시 그린다
   const boxes = new Map();
   function pose(f, id, v, w, h, scale, x, y, dir) {
-    const p = Strike.POSE[id], k = Strike.ready(v), d = density(scale); studio = studio || new Fish(document.createElement('canvas')); studio.size(w, h, d);
+    const p = Strike.POSE[id], k = Strike.ready(v), d = density(scale); atelier().size(w, h, d);
     const r = studio.ready(), to = dir < 0 ? Math.PI : 0; r.turn = { from: to, to, t0: -9 }; r.curl = 0; studio.draw(f, { stage: 3, flare: v, gill: p.gill * k, still: 1, d, scale, x, y, now: 100, time: 1.9, tilt: p.tilt * k * dir, len: 1 + (p.len - 1) * k, flow: Strike.flow(null, id, k, dir) }); return studio.c;
   }
   // 자세가 차지하는 자리 [왼쪽, 위, 오른쪽, 아래]. 몸 가운데가 0, 화면 배율 1일 때의 픽셀, 오른쪽을 볼 때
@@ -99,7 +110,7 @@ const View = (() => {
   }
   function picture(f, w, h, o) {                                  // 화면에 넣을 수 있는 새 캔버스
     const s = snap(f, w, h, o), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0);
-    c.className = 'pic'; c.style.width = '100%'; c.style.aspectRatio = w + '/' + h; c.setAttribute('role', 'img'); c.setAttribute('aria-label', (f.name || Core.breedName(f)) + (f.sex === 'm' ? ' 수컷' : f.sex ? ' 암컷' : '')); if (!/^(ill|kid:|card:|odd:|find:)/.test(f.id)) c.who = f; c.span = w; return c;
+    c.className = 'pic'; c.style.width = '100%'; c.style.aspectRatio = w + '/' + h; c.setAttribute('role', 'img'); c.setAttribute('aria-label', (f.name || Core.breedName(f)) + (f.sex === 'm' ? ' 수컷' : f.sex ? ' 암컷' : '')); if (!/^(ill|kid:|card:|odd:|find:)/.test(f.id)) c.who = f; c.span = w; c.redo = () => { const s = snap(f, w, h, o), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); c.width = s.width; c.height = s.height; g.drawImage(s, 0, 0); }; return c;
   }
   // 물속 배경. Flow 그림이 있으면 쓰고, 없으면 가진 그림을 이어 붙인다
   const strip = (im, m) => (g, W, H) => { const iw = im.naturalWidth - 2 * m, ih = im.naturalHeight - 2 * m, tw = H * iw / ih, n = Math.max(1, Math.round(W / tw)), w = W / n; g.imageSmoothingEnabled = style !== 'px'; for (let i = 0; i < n; i++) { g.save(); g.translate(i * w, 0); if (i % 2) { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(im, m, m, iw, ih, 0, 0, w + .6, H); g.restore(); } };
@@ -109,5 +120,5 @@ const View = (() => {
     return (g, W, H) => { Scenes.paint(document.createElement('canvas').getContext('2d'), 'canal', 39, 84, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const h = H / Scenes.SPOTS.canal.water[3], w = h * 390 / 844, c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); Scenes.paint(c.getContext('2d'), 'canal', c.width, c.height, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const [sx, sy, sw, sh] = Scenes.SPOTS.canal.water, x = c.width * sx, cw = c.width * sw, n = Math.ceil(W / cw), q = W / n; g.imageSmoothingEnabled = style !== 'px'; for (let i = 0; i < n; i++) { g.save(); g.translate(i * q, 0); if (i % 2) { g.translate(q, 0); g.scale(-1, 1); } g.drawImage(c, x, c.height * sy, cw, c.height * sh, 0, 0, q + .6, H); g.restore(); } };
   }
   const dress = f => { const k = suitName(f); return k ? wildArt(style, suitSheet(k, style)) : Promise.resolve(); };   // 곧 만날 아이의 옷 그림을 먼저 받아 둔다
-  return { use, dress, water, myCanvas, get style() { return style; }, get art() { return arts[style]; }, Fish, density, snap, posed, poseBox, picture, extent, shape, lookOf, bigOf };
+  return { use, dress, water, myCanvas, get round() { return round; }, get style() { return style; }, get art() { return arts[style]; }, Fish, density, snap, posed, poseBox, picture, extent, shape, lookOf, bigOf };
 })();

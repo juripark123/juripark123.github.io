@@ -41,7 +41,7 @@ const Trip = (() => {
   }
   // 가방에 이미 한 마리가 있을 때. 둘을 나란히 놓고 한 마리를 고른다
   function trade(w) {
-    const s = S(), old = T.wild, lv = Genes.tier(w); Sound.reveal(lv); const face = (f, t) => el('div', {}, el('b', {}, t), el('div', { class: 'tank' }, View.picture(f, 150, 112, { flare: .9 })), el('div', { class: 'row', style: 'gap:6px' }, tier(f), f.sex === 'm' ? '♂' : '♀'), el('span', {}, Core.breedName(f)), Easy.wildNeed() && Core.helps(f, 'mate') || Core.lampNow() > 1 && Core.helps(f) ? el('span', { class: 'row muted' }, pict('lantern'), '등불에 보탬') : null);
+    const s = S(), old = T.wild, lv = Genes.tier(w); Sound.reveal(lv); const face = (f, t) => el('div', {}, el('b', {}, t), el('div', { class: 'tank' }, View.picture(f, 150, 112, { flare: .9 })), el('div', { class: 'row', style: 'gap:6px' }, tier(f)), el('span', {}, Core.breedName(f)), Easy.wildNeed() && Core.helps(f, 'mate') || Core.lampNow() > 1 && Core.helps(f) ? el('span', { class: 'row muted' }, pict('lantern'), '등불에 보탬') : null);
     const end = to => { p.close(); s.wildSeen = (s.wildSeen || 0) + 1; if (to) { w.name = Core.freshName(); T.wild = w; toast(`${josa(nameOfFish(old), '은', '는')} ${Core.isWild(old) ? '물가로 돌아갔어요' : '뱃사공이 새 집을 찾아 주기로 했어요'}`); } next(); Walk.after(to); };
     const p = box('누구를 데려갈까요', el('div', { class: 'swapwild pop' }, face(old, '지금 아이'), icon('swap'), face(w, '새로 만난 아이')), [btn('그대로', () => end(0), 'sub'), btn('바꾸기', () => end(1))]);
   }
