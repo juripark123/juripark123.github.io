@@ -18,6 +18,7 @@
 .shot.mini{padding:3px 3px 8px;width:66px}.shot.mini canvas{height:auto!important;background:#cfe3d6}
 .marshlay .guest.fresh .sx{color:inherit}
 .marshsky{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:5px;min-height:38px;padding:4px 13px 4px 8px;border-radius:99px;background:rgba(251,246,234,.92);font-size:14px}.px .marshsky{border-radius:0}.marshsky .pict,.px .marshsky .pict{width:26px;height:26px}.marshsky .dot{right:-2px;top:-2px}.marshgoal{min-height:38px}
-.marshlay .duo{top:58px}.marshlay .guest.poked{align-items:flex-start}.marshlay .guest.poked .tagm{margin:-16px 0 0}
+.marshlay .duo{left:10px;right:auto;top:56px;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:14px;min-height:40px;padding:0 13px 0 9px}.marshlay .duo .pict,.px .marshlay .duo .pict{width:24px;height:24px;flex:none}.marshlay .guest.poked{align-items:flex-start}.marshlay .guest.poked .tagm{margin:-16px 0 0}
 .marshlay .guest.low:not(.poked){align-items:flex-start}.marshlay .guest.low:not(.poked) .tagm{margin:-12px 0 0}.marshcoin{margin-left:auto}
 .marshcalm{position:absolute;left:50%;top:62%;transform:translateX(-50%);margin:0;padding:6px 16px;border-radius:99px;background:rgba(251,246,234,.92);white-space:nowrap}.px .marshcalm{border-radius:0}
+.wide .sheet.full.marsh{width:min(66vh,95vw)}

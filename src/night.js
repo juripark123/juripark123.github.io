@@ -21,6 +21,7 @@ const Night = (() => {
     const won = l.show && (Contest.data().log || []).find(x => x.day === l.day && !x.rank), star = won && Core.byId(won.id); if (star) return [View.picture(star, 300, 150, { flare: 1 }), `${nameOfFish(star)}, 금 리본을 받은 날`];
     if (l.fish.length) return [View.picture(l.fish[l.fish.length - 1], 300, 150, { flare: .8 }), `${nameOfFish(l.fish[l.fish.length - 1])}, 우리 집에 온 날`];
     if (S().marsh && S().marsh.day === l.day) return [Marsh.card(300, 150), '옛 연못에 물이 돌아온 날'];
+    if (S().marsh && S().marsh.step && S().marsh.at === l.day) return [Marsh.card(300, 150, 1), ['', '야생 베타가 연못에 돌아온 날', '연못에 거품집이 생긴 날', '연못에 새끼들이 태어난 날'][S().marsh.step]];
     if (l.cards.length) return [BookArt.card(l.cards[0], S().cards[l.cards[0].id].g ? Core.dress({ ...S().cards[l.cards[0].id].g }, { x: S().cards[l.cards[0].id].g.x }) : null, 300, 150), `${l.cards[0].name}, 처음 만난 날`];
     const H = S().fish, f = l.day % (H.length > 6 ? 4 : 2) && H.length > 1 ? H[(H.length > 6 ? l.day * 5 : l.day >> 1) % H.length] : Home.cur(); return f ? [View.picture(f, 300, 150), `${josa(nameOfFish(f), '이', '가')} ${(q => q[(l.day * 7 + 3) % q.length])(restOf(f))}`] : null;
   }
