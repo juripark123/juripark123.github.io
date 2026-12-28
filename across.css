@@ -37,3 +37,10 @@
 .aqtopic small{font-size:13px;opacity:.75}.aqtopic .who{display:none}.aqname{display:grid;gap:5px}.aqname input{width:100%}
 .fishcard.aqon{box-shadow:0 0 0 3px var(--coral)}
 @media(max-width:400px){.aqtabs{gap:4px}.aqtabs button{min-width:46px;padding:5px;font-size:14px}.aqtabs small{font-size:12px}.aqtabs .shut .pict{width:15px;height:15px;margin-right:0}}
+/* 꽃물결(lilywave.js) */
+.pondbox:has(.lilypond){width:100%;max-width:calc(40vh * 2.12);margin-inline:auto}
+.lwtop{position:absolute;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:2px;min-width:104px;padding:5px 12px 7px;border-radius:16px;background:rgba(20,48,58,.72);color:#fffaf0}.px .lwtop{border-radius:0}.lwtop>small{font-size:13px;font-weight:700;line-height:1.2}.lwtop>b{font:700 25px/1.05 var(--title)}.lwtop>b.ok{color:#ffe48a}.lwtop .pbar{width:88px;height:8px}.lwdrops{display:flex;gap:2px;min-height:20px}.lwdrops .off{opacity:.28;filter:grayscale(1)}
+.lwpick{position:absolute;left:0;right:0;bottom:0;display:grid;gap:9px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));background:var(--paper);border-radius:22px 22px 0 0;box-shadow:0 -6px 22px rgba(20,48,58,.3);text-align:center;animation:lwup .22s ease-out}.px .lwpick{border-radius:0;border-top:3px solid var(--ink)}.lwpick>b{font-size:18px}.lwpick .tiles{max-width:520px;width:100%;margin:0 auto}.lwpick .tile>b{font-size:15px;line-height:1.25}.lwpick .tile small,.lwstart .tile small{font-size:13px;line-height:1.3;color:var(--soft);word-break:keep-all;text-wrap:balance}
+@keyframes lwup{from{transform:translateY(60%);opacity:0}}@media(prefers-reduced-motion:reduce){.lwpick{animation:none}}
+.lwstart .tile.on{box-shadow:0 0 0 3px var(--gold)}
+.lwbar{display:grid;gap:9px}.lwbar>small{font-size:14px}.lwbar .btn{display:flex;align-items:center;justify-content:center;gap:8px}.lwbar .btn small{font-size:13px;opacity:.85}.lwkin{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}.lwkin span{display:grid;justify-items:center;gap:1px}.lwkin b{font-size:13px;white-space:nowrap}.lwkin span:not(.on) canvas{filter:brightness(0) opacity(.26)}.lwkin span:not(.on) b{color:var(--soft)}
