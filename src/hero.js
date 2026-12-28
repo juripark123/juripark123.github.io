@@ -43,6 +43,7 @@ const Hero = (() => {
     legN: [0, 0, 112, 277, 190, 440],
     sleeve: [162, 279, 79, 187, 993, 264],
     hand: [264, 640, 49, 86, 1009, 437],
+    palm: [400, 228, 44, 78, 1014, 437],
     fist: [429, 640, 57, 67, 218, 304],
     pack: [225, 0, 206, 225, 132, 231] };
   // 앉기, 집에서 하는 일, 뜰채질, 만세, 손 흔들기의 팔(N 가까운 쪽, F 먼 쪽), 물건 위로 나오는 손가락(T), 손에 든 것(P), 앉은 다리(leg). Flow 그림에서 떼어 낸 것(art/hero/{wc,px}-poses.webp). 머리와 몸통은 언제나 부품이다. -zone은 색을 바꿀 자리(빨강 값 = 번호 x 20)
@@ -76,12 +77,12 @@ const Hero = (() => {
   const BASE = { hat: [226, 192, 124], ribbon: [214, 108, 88], hair: [104, 70, 48], skin: [250, 208, 172], scarf: [214, 100, 82], vest: [128, 150, 112], shirt: [236, 224, 196], pants: [122, 86, 62], boots: [158, 108, 66], pack: [150, 112, 68] };
   function zone(n, r, g, b, y, x) {
     const red = r - g > r * .315 && g - b < 48 && r > 60, skin = r > 185 && r - b > 45 && r - b < 125;
-    if (n === 'brim') return 'hat'; if (n === 'hat') return r - g > r * .25 && g - b < 52 ? 'ribbon' : 'hat'; if (WIGS.includes(n)) return 'hair'; if (n.startsWith('bare') || n === 'neck' || n === 'hand' || n === 'fist') return 'skin';
+    if (n === 'brim') return 'hat'; if (n === 'hat') return r - g > r * .25 && g - b < 52 ? 'ribbon' : 'hat'; if (WIGS.includes(n)) return 'hair'; if (n.startsWith('bare') || n === 'neck' || n === 'hand' || n === 'palm' || n === 'fist') return 'skin';
     if (n === 'body' || n === 'plain' || n === 'cap' || n === 'cape') return (n === 'body' || n === 'cap') && g < r - 8 && y > 258 && y < 412 && (x < 248 || y > 285 && x < 262 || x > 318) ? null : y < 246 && x > 252 && x < 289 && r > 150 ? 'skin' : red && y < 350 ? 'scarf' : y < 272 && r > 105 && r - g > 14 && r - b > 34 && g - b < 44 && !(r > 222 && r - b < 58) ? 'skin' : g >= r - 8 ? 'vest' : y > 402 && r < 190 ? 'pants' : r - g > 34 && g - b < 44 && y < 350 ? 'scarf' : (y > 272 || x < 245 || x > 297) && (r - g > 32 || r - b > 82) ? null : r > 190 ? (r - b > 70 && y < 290 ? 'skin' : 'shirt') : null;
     if (n === 'sleeve') return 'shirt'; if (n === 'hips') return 'pants'; if (n === 'legF' || n === 'legN') return y > 622 ? 'boots' : 'pants'; if (n === 'pack') return 'pack'; if (/^[eb][01]$|^eye/.test(n)) return r > 150 && r - b > 40 ? 'skin' : null; return null;
   }
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-  const ARM = { wc: { sleeve: [1.02, 1, .97], hand: [.985, .975, .965], fist: [.985, .975, .965] }, px: { sleeve: [1.04, 1.01, .92], hand: [1, .96, .89], fist: [1, .96, .89] } };   // 부품 소매와 손의 색을 떼어 낸 팔에 맞춘다
+  const ARM = { wc: { sleeve: [1.02, 1, .97], hand: [.985, .975, .965], palm: [.985, .975, .965], fist: [.985, .975, .965] }, px: { sleeve: [1.04, 1.01, .92], hand: [1, .96, .89], palm: [1, .96, .89], fist: [1, .96, .89] } };   // 부품 소매와 손의 색을 떼어 낸 팔에 맞춘다
   const CLOTHES = new Set(['plain', 'body', 'cape', 'cap', 'sleeve', 'hips', 'legN', 'legF']);
   function dye(im, look, style) {
     const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
@@ -258,7 +259,7 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
     if (h.pen > .01) { const u = h.t * .5 % 1, go = u < .84, A = go ? mix(-6, 6, u / .84) : mix(6, -6, ease((u - .84) / .16)), w = h.pen, X = w * (A + (go ? sin(h.t * 19) * .9 : 0)), Y = w * (-A * .28 + (go ? sin(h.t * 27) * 1.2 : -3 * sin((u - .84) / .16 * Math.PI))); for (const [i, k] of [[1, .35], [2, 1], [3, 1]]) { N[i][0] += X * k; N[i][1] += Y * k; } }
     const grip = q.grip > .5, ARTS = h.bare ? [[null, 1]] : h.was === h.art || h.mix >= 1 ? [[h.art, 1]] : swap(h.mix).map((k, i) => [i ? h.art : h.was, k]).filter(x => x[1]), arm = (P, far, L, test, low) => { const cup = far && (h.was in TWO && HELD[h.was] === 'cup' || HELD[h.art] === 'cup'); for (const [art, k] of cup && ARTS.length > 1 ? [[h.mix < .5 ? h.was : h.art, 1]] : ARTS) if (!test || test(art)) one(P, far, faint(L, k), low, art); put('sleeve', 9, limb([SH, [1039, 308], [1031, 372], [1030, 446]], [cap(P.A[0]), P.A[0], P.A[1]], [20, 30], far ? s1 : [s0[0] + CAP[0], s0[1] + CAP[1]], P[2], far ? [q.fu, q.ff, Math.min(q.fw, CUFF)] : [q.nu, q.nf, CUFF]), L, low ? .85 : 0); }, one = (P, far, l, low, art) => {
       if (art) { const b = far ? { read: 'sit', tea: 'sip' }[art] || art : art; piece(b + (far ? 'F' : 'N'), 10, skin(JOINT[b].slice(far ? 4 : 0, far ? 8 : 4), P), l); return; }
-      const w = P[2], g = P.A[2]; if (grip) put('fist', 14, (x, y) => { const z = spin(x, y, 227, 356, -g + 128 * D); return [w[0] + z[0] - 227, w[1] + z[1] - 356 - 2]; }, l); else put('hand', 14, (x, y) => { const X = x - 1029, Y = y - 446; return [w[0] + X * cos(g) + Y * sin(g), w[1] - X * sin(g) + Y * cos(g)]; }, l); };
+      const w = P[2], g = P.A[2]; if (grip) put('fist', 14, (x, y) => { const z = spin(x, y, 227, 356, -g + 128 * D); return [w[0] + z[0] - 227, w[1] + z[1] - 356 - 2]; }, l); else put(far ? 'palm' : 'hand', 14, (x, y) => { const X = x - 1029, Y = y - 446; return [w[0] + X * cos(g) + Y * sin(g), w[1] - X * sin(g) + Y * cos(g)]; }, l); };
     // 손에 든 것: 손목에 붙어 다니고, 안 쓸 때는 무릎 너머나 등 뒤에 있다. h.has[이름]이 0이면 넣어 둔 것, 1이면 든 것
     const things = []; h.cup = null; if (!h.bare) for (const n in PROP) { const e = h.has[n]; if (!e || e < .16 && q.seat && n !== 'net' && n !== 'sponge') continue; const P = PROP[n], two = P.b.length > 1, i = 0, hand = P.far ? R : N, m = two ? q.tl : 0, o = P.far ? 4 : 0;
       const pin = b => { const r = BODY.wc[b + 'P']; return n === 'net' ? JOINT[b][3] : [r[4] + r[6] / 2, r[5] + r[7] / 2]; }, info = b => { const c = pin(b), W = JOINT[b][o + 2]; return [c[0] - W[0], c[1] - W[1], dir(W, JOINT[b][o + 3])]; }, x = info(P.b[0]), y = info(P.b[P.b.length - 1]), g = [0, 1, 2].map(j => mix(x[j], y[j], m)), k = ease(n === 'sponge' ? e * 1.6 : e), turn = n === 'note' ? 0 : -(hand.A[2] - g[2] * D), t0 = turn * k, c = cos(t0), sn = sin(t0), W = hand[2], to = [W[0] + g[0] * c - g[1] * sn, W[1] + g[0] * sn + g[1] * c];

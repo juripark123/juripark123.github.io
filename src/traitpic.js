@@ -31,8 +31,8 @@ const TraitPic = (() => {
     const V = [].concat(v), pigs = [].concat(need.pig || []); if (V.length > 3) return null; const E = V.map(x => icon(k, x, pigs.length && pigs.every(p => p === pigs[0]) ? pigs[0] : '')); return E.every(Boolean) ? el('span', { class: 'tany' }, E) : null;
   }
   // 크게 본 카드의 조건 한 칸. Easy.chip과 같은 꼴이라 비슷한 꼬리 견주기와 표시를 그대로 쓴다
-  const chip = (k, v, need, mark) => { const e = any(k, v, need); return e ? el('div', { class: 'trait tchip' + (k === 'tail' ? ' apart' : '') }, e, el('span', { class: 'nm' }, [].concat(v).map(x => k === 'met' ? Genes.metalOf([].concat(need.pig || [])[0]) : Easy.called(k, x)).join(' · ')), mark ? el('b', { class: 'badge' }, mark) : null) : null; };
+  const chip = (k, v, need, mark) => { const e = any(k, v, need); return e ? el('div', { class: 'trait tchip' + (k === 'tail' ? ' apart' : '') }, e, el('span', { class: 'nm' }, [].concat(v).map(x => k === 'met' ? Genes.metalOf([].concat(need.pig || [])[0]) : Easy.called(k, x)).join('\u00a0· ')), mark ? el('b', { class: 'badge' }, mark) : null) : null; };
   // 카드책의 카드 밑 한 줄. 짧은 두 꼬리는 겹치면 나비넥타이처럼 보여 앞의 하나만 둔다. 그림이 없는 조건은 짧은 글로, 비늘빛의 넓이처럼 거드는 조건은 카드를 열면 보인다
-  const line = need => el('span', { class: 'tline', 'aria-hidden': 'true' }, [...ORDER, ...WORDS].filter(k => k in need).map(k => any(k, k === 'tail' ? [].concat(need.tail)[0] : need[k], need) || (WORDS.includes(k) ? el('small', {}, Genes.seen(k, [].concat(need[k])[0])) : null)));
+  const line = need => el('span', { class: 'tline', 'aria-hidden': 'true' }, [...ORDER, ...WORDS].filter(k => k in need).map(k => any(k, k === 'tail' ? [].concat(need.tail)[0] : need[k], need) || (WORDS.includes(k) && need[k] !== 'n' ? el('small', {}, Genes.seen(k, [].concat(need[k])[0])) : null)));
   return { icon, fish, chip, line };
 })();

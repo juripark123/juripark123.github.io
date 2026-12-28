@@ -29,6 +29,7 @@ const See = (() => {
     if (memo.size > 300) memo.delete(memo.keys().next().value); memo.set(key, out); return out;
   }
   const share = (f, k, v) => of(f)[k][v] || 0;
+  Genes.lookBy((f, L) => L.every(([V, n]) => V.reduce((a, v) => a + share(f, 'cb', v), 0) >= n));   // 카드의 shown: 몸에서 그 빛깔들이 차지하는 몫이 n을 넘어야 한다
   const has = (f, k, v) => share(f, k, v) >= SHOW, clear = (f, k, v) => share(f, k, v) >= CLEAR;             // 빛깔 점이 있으면 맞고, 손님은 뚜렷한 빛깔만 찾는다
   const list = (f, k) => Object.entries(of(f)[k]).filter(([, n]) => n >= SHOW).sort((a, b) => b[1] - a[1]).map(([v]) => v);
   const main = (f, k) => list(f, k)[0] || '';                      // 가장 넓은 빛깔

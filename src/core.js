@@ -110,9 +110,32 @@ const Core = (() => {
   }
 
   // 이 짝에게서 나올 수 있는, 아직 없는 품종 카드. p는 한 배에서 한 마리라도 나올 어림값, sure가 0이면 숨은 유전자를 몰라 셈하지 못한다
-  function cardsFrom(a, b) {
+  // 숨은 유전자나 보이는 빛깔에 달린 카드는 셈할 수 없어, 새끼 스물넷을 미리 낳아 본 셈으로 어림한다. 전에는 언제나 나오는 것으로 쳐서 거의 안 나올 카드를 날마다 먼저 권했다
+  const tried = new Map();
+  function tryOut(a, b, c, rough) {
+    const key = a.id + ',' + b.id; let t = tried.get(key), q = 7; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647;
+    if (!t) { if (tried.size > 400) tried.clear(); tried.set(key, t = { looks: {}, n: {}, kids: Array.from({ length: 24 }, (_, i) => ({ ...Genes.breed(a, b, rnd), id: 'try' + i, sex: 'm', parents: [a.id, b.id] })) }); }
+    const L = t.n[c.id] = t.n[c.id] || (plain => t.kids.filter(k => Genes.fits(k, plain)))({ ...c, shown: 0 }), n = Math.max(L.length, .3) / 24; if (!c.shown) return n; if (rough) return n / 2;
+    // 그림을 그려 빛깔을 재는 일은 느려서 네 마리까지만, 한 마리씩 쉬는 틈에 잰다. 다 재기 전에는 권하지 않는다
+    if (t.looks[c.id] == null) { t.looks[c.id] = -1; const six = L.slice(0, 4), all = six.length; let ok = 0; const end = () => { t.looks[c.id] = all ? ok / all : 0; }; if (!all) end(); else if (typeof window === 'undefined') { ok = all; end(); } else six.forEach((k, i) => later(() => { if (Genes.fits(k, c)) ok++; if (i === all - 1) end(); })); }
+    return n * Math.max(0, t.looks[c.id]);
+  }
+  // 쉬는 틈에 하나씩 하는 일
+  const jobs = []; let busy = 0;
+  function later(fn) { jobs.push(fn); if (!busy) { busy = 1; setTimeout(work, 60); } }
+  function work() { if (typeof window !== 'undefined' && window.place && !['room', 'village', 'tank'].includes(window.place)) return void setTimeout(work, 1500);   // 놀이와 모험 중에는 쉰다
+    const fn = jobs.shift(); try { fn && fn(); } catch (e) { console.warn(e); } if (jobs.length) setTimeout(work, 200); else busy = 0; }
+  // 집에 있는 동안 우리 집 짝들을 미리 셈해 둔다. 교배 창을 열 때 멈추지 않는다
+  let warmed = '';
+  function warm() {
+    const L = S.fish.filter(f => !f.family && !f.myth), key = [Object.keys(S.cards).length, ...L.map(f => f.id)].join(); if (!S.broods || key === warmed) return; warmed = key; const best = new Map();
+    for (const m of L) if (m.sex === 'm') for (const f of L) if (f.sex === 'f') later(() => { if (key === warmed) for (const x of cardsFrom(m, f, 1)) if (x.c.shown && !((best.get(x.c) || {}).p >= x.p)) best.set(x.c, { m, f, p: x.p }); });
+    later(() => { if (key === warmed) for (const b of best.values()) cardsFrom(b.m, b.f); });
+  }
+  // rough: 짝이 많을 때 빛깔은 재지 않고 빠르게
+  function cardsFrom(a, b, rough) {
     if (!a || !b || a.family || b.family) return []; const M = Object.fromEntries(predict(a, b).map(o => [o.k, o])), out = [];
-    for (const c of BREEDS) { if (S.cards[c.id]) continue; let p = 1, sure = c.dust ? 0 : 1; for (const [k, v] of Object.entries(c.need)) { const o = M[k], hit = o ? o.odds.filter(x => [].concat(v).some(y => String(y) === (x.id === 'nm' ? 'n' : String(x.id)))) : []; if (!hit.length) { p = 0; break; } if (o.sure) p *= hit.reduce((n, x) => n + x.p, 0); else sure = 0; } if (p > 0 && (sure || able(a, b, c.need))) out.push({ c, p: 1 - (1 - p) ** 8, sure }); }
+    for (const c of BREEDS) { if (S.cards[c.id]) continue; let p = 1, sure = c.dust || c.shown ? 0 : 1; for (const [k, v] of Object.entries(c.need)) { const o = M[k], hit = o ? o.odds.filter(x => [].concat(v).some(y => String(y) === (x.id === 'nm' ? 'n' : String(x.id)))) : []; if (!hit.length) { p = 0; break; } if (o.sure) p *= hit.reduce((n, x) => n + x.p, 0); else sure = 0; } if (p > 0 && !sure) p = able(a, b, c.need) ? tryOut(a, b, c, rough) : 0; if (p > 0) out.push({ c, p: 1 - (1 - p) ** 8, sure }); }
     return out.sort((x, y) => y.p - x.p || y.sure - x.sure);
   }
 
@@ -195,6 +218,7 @@ const Core = (() => {
     const no = whyNot(a, b); if (no) return no;
     if (S.broods > 0) { if (S.coin >= fee()) S.coin -= fee(); else S.helpDay = S.day; }
     let kids = brood(a, b, 8 + (S.broods && typeof Foam !== 'undefined' ? Foam.eggs(a.sex === 'm' ? a : b) : 0));   // 미리 지은 거품집이 있으면 고를 새끼가 늘어난다
+    if (S.broods === 1 && typeof BREEDS !== 'undefined') for (let i = 0; i < 6 && !kids.some(k => BREEDS.some(c => !S.cards[c.id] && Genes.fits(k, c))); i++) kids = litter(a, b);   // 첫 배는 쉰 마리쯤 태어난다. 고를 여덟에 새 카드 아이가 없으면 나머지 형제 가운데서 다시 고른다
     if (S.broods === 1) kids.forEach((c, i) => { c.sex = i % 2 ? 'f' : 'm'; });   // 첫 배는 암수만 고르게. 형질은 정해 두지 않는다
     settleIn({ kids, step: S.broods === 1 ? GROW : 0, a: a.id, b: b.id, crowd: crowd() }); S.mated = a.sex === 'm' ? [a.id, b.id] : [b.id, a.id]; a.rest = b.rest = S.day + 1; if (typeof Stress !== 'undefined') Stress.pair(a, b); bond(a, b); save(); return '';
   }
@@ -725,6 +749,6 @@ const Core = (() => {
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, LIFE, wishOn, openWishes, ALL_STAMPS, STEPS,
     GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, able, topicOf, studyLevel, learn, brood, litter, freshName, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     myths, mythOf, toGarden, folk, kindred, mateOf, withMate, bond, moveIn, split, leaves, CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, bigFit, keepBig, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
-    price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, lampNow, springOpen, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
+    price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, warm, lampNow, springOpen, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

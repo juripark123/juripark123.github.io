@@ -195,14 +195,14 @@ const Home = (() => {
   // 새 품종 카드마다 가장 잘 나올 짝을 하나씩, 잘 나오는 차례로. 한 짝이 여러 카드의 으뜸이면 한 번만 나온다. 비슷하면 집에 있는 아이가 먼저고, 여덟 쌍이 안 되면 다른 짝도 뒤에 붙인다
   function cardPairs(L) {
     const best = new Map(), out = [], rest = [], put = b => { if (!out.some(x => x.m === b.m && x.f === b.f)) out.push(b); };
-    for (const m of L) if (m.sex === 'm') for (const f of L) if (f.sex === 'f') for (const x of Core.cardsFrom(m, f)) { const v = x.p * (x.sure ? 1 : .5) * (S().fish.includes(m) ? 1 : .9) * (S().fish.includes(f) ? 1 : .9), b = best.get(x.c); if (!b || v > b.v) best.set(x.c, { m, f, v, c: x.c }); rest.push({ m, f, v, c: x.c }); }
-    const by = (a, b) => b.v - a.v; [...best.values()].sort(by).forEach(put); for (const b of rest.sort(by)) { if (out.length >= 8) break; put(b); } return out;
+    for (const m of L) if (m.sex === 'm') for (const f of L) if (f.sex === 'f') for (const x of Core.cardsFrom(m, f, 1)) { const v = x.p * (x.sure ? 1 : .8) * (S().fish.includes(m) ? 1 : .9) * (S().fish.includes(f) ? 1 : .9), b = best.get(x.c); if (!b || v > b.v) best.set(x.c, { m, f, v, c: x.c }); rest.push({ m, f, v, c: x.c }); }
+    const by = (a, b) => b.v - a.v, tests = { n: 3 }, real = b => !(b.c.shown) || tests.n-- > 0 && Core.cardsFrom(b.m, b.f).some(x => x.c === b.c); [...best.values()].filter(real).sort(by).forEach(put); for (const b of rest.sort(by)) { if (out.length >= 8) break; if (real(b)) put(b); } return out;
   }
   // 교배 창의 작은 줄. 그림을 조금만 보이고 누르면 다 보여 준다
   const peek = (pic, name, arts, full) => el('button', { type: 'button', class: 'bchip', 'aria-label': `${name} 자세히 보기`, onclick: () => { Sound.tap(); BookArt.watch(sheet(name, [full()]).box); } }, pict(pic), el('span', {}, name), el('span', { class: 'bthumbs' }, arts));
   function cardsView(L, first) {
     if (first) L = [...L.filter(x => x.c === first), ...L.filter(x => x.c !== first)];
-    return L.length ? peek('card', '새 카드', L.slice(0, 1).map(x => BookArt.card(x.c, null, 56, 42)), () => el('div', { class: 'kids newcards' }, el('b', {}, '이 짝에게서 나올 수 있어요'), el('div', { class: 'tiles c3' }, L.slice(0, 3).map(x => el('div', { class: 'tile', role: 'img', 'aria-label': `${x.c.name}. ${x.sure ? `한 배에서 ${Math.max(1, Math.round(x.p * 100))}%쯤` : '확률은 아직 몰라요'}` }, el('span', { class: 'face' }, BookArt.card(x.c, null, 112, 84), x.sure ? el('b', { class: 'badge' }, `${Math.max(1, Math.round(x.p * 100))}%`) : null), el('small', {}, x.c.name)))))) : null;
+    return L.length ? peek('card', '새 카드', L.slice(0, 1).map(x => BookArt.card(x.c, null, 56, 42)), () => el('div', { class: 'kids newcards' }, el('b', {}, '이 짝에게서 나올 수 있어요'), el('div', { class: 'tiles c3' + (L.length < 3 ? ' mid' : '') }, L.slice(0, 3).map(x => el('div', { class: 'tile', role: 'img', 'aria-label': `${x.c.name}. ${x.sure ? `한 배에서 ${Math.max(1, Math.round(x.p * 100))}%쯤` : '확률은 아직 몰라요'}` }, el('span', { class: 'face' }, BookArt.card(x.c, null, 112, 84), x.sure ? el('b', { class: 'badge' }, `${Math.max(1, Math.round(x.p * 100))}%`) : null), el('small', {}, x.c.name), TraitPic.line(x.c.need)))))) : null;
   }
   const oddsView = list => el('div', { class: 'kids' }, el('b', {}, '이런 새끼가 나올 수 있어요'), el('div', { class: 'tiles c3' }, ((seen = {}) => [0, 1, 2].map(i => maybe(list, i, seen)))()));   // 짝 바로 아래에 둔다. 확률은 접힌 GeneMap.fold가 보여 준다
   // i번째로 그려 본 새끼. 확실히 아는 자리는 나올 확률대로, 모르는 자리는 부모 한쪽의 겉모습을 따른다. 숨은 것을 미리 알려 주지 않는다
