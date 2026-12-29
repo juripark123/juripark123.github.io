@@ -352,5 +352,5 @@ const Idle = (() => {
     if (st.rings && st.rings.length) { g.lineWidth = px ? 2.4 : 1.4; g.strokeStyle = '#fff'; for (const r of st.rings) { const e = (t - r.t) / 1.5; g.globalAlpha = Math.max(0, 1 - e) * .8; g.beginPath(); g.ellipse(r.x, y, (8 + e * 44) * k, (2 + e * 7) * k, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; st.rings = st.rings.filter(r => t - r.t < 1.5); }
     if (m.sleep > .5 && !st.calm) { const p = lips(st, m), e = t * 1.1, r = (2 + 5.5 * (.5 + .5 * Math.sin(e - 1.2))) * k; g.globalAlpha = (m.sleep - .5) * 1.8; const X = p[0] + m.face * (r + 1), Y = p[1] - r * .2; if (px) { const u = 2.4, q = Math.max(2, Math.round(r / u)) * u; g.fillStyle = 'rgba(40,74,92,.8)'; g.fillRect(X - q, Y - q + u, q * 2, q * 2 - u * 2); g.fillRect(X - q + u, Y - q, q * 2 - u * 2, q * 2); g.fillStyle = '#dff6f8'; g.fillRect(X - q + u, Y - q + u, q * 2 - u * 2, q * 2 - u * 2); } else bubble(g, X, Y, r, px); g.globalAlpha = 1; }
   }
-  return { step, pose, draw, stop, next, play, TOYS, snout, lips, ACTS, MIX, choose, get force() { return force; }, set force(k) { force = k; } };
+  return { step, pose, draw, stop, next, play, surface, TOYS, snout, lips, ACTS, MIX, choose, get force() { return force; }, set force(k) { force = k; } };
 })();

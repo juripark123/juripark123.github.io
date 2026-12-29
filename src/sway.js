@@ -82,7 +82,7 @@ const Sway = (() => {
   }
   // 그리기에 넘길 값. twin: 유리에 비친 모습이면 옆으로 휘는 쪽이 반대다
   const of = (w, ph, twin) => {
-    const s = twin ? -1 : 1, F = w.out || (w.out = { ray: list(12), curl: list(21), lay: list(12), tip: list(12), trail: list(12), hem: list(12), hang: list(12), whip: 0, bend: x => at(w.b, x), side: x => (x > 500 ? -.16 * w.a[2] * Math.min(1, (x - 500) / 160) : at(w.a, x)) * F.sign + F.whip * clamp((560 - x) / 420, 0, 1) }); F.sign = s;
+    const s = twin ? -1 : 1, F = w.out || (w.out = { ray: list(12), curl: list(21), lay: list(12), tip: list(12), trail: list(12), hem: list(12), hang: list(12), whip: 0, press: 0, bend: x => at(w.b, x) + F.press * clamp((340 - x) / 260, 0, 1), side: x => (x > 500 ? -.16 * w.a[2] * Math.min(1, (x - 500) / 160) : at(w.a, x)) * F.sign + F.whip * clamp((560 - x) / 420, 0, 1) }); F.sign = s;
     for (let i = 0; i < 12; i++) { F.lay[i] = w.lay[i] * s; F.tip[i] = w.tip[i] - w.ray[i]; F.trail[i] = (w.trail[i] - w.lay[i]) * s; F.hem[i] = w.hem[i] - w.tip[i]; F.hang[i] = (w.hang[i] - w.trail[i]) * s; } 
     // 몸보다 덜 돈 각만큼 살을 둥글게 말고(curl), 그림 면 안에서는 앞으로(ray, tip, hem) 옮긴다
     F.ray.set(w.ray); F.curl.fill(0); if (w.facing && w.yaws) for (let i = 0; i < 7; i++) {
@@ -91,7 +91,7 @@ const Sway = (() => {
         F.curl[i * 3 + m] = late * CURL[m] * (i < 6 ? .86 + .13 * (i % 3) : 1) * s; [F.ray, F.tip, F.hem][m][i + 5] += y - along; along = y;
       }
     }
-    F.wave = w.wave; F.lush = .05 + .6 * w.stir; F.stir = w.stir; F.whip = 0; F.body = w.body + ph; F.amp = w.amp; F.v = Math.max(0, w.v); F.pull = clamp(w.pull[0], -.8, 1.1); F.lift = clamp(w.lift[0], -1.3, 1.3); return F;
+    F.wave = w.wave; F.lush = .05 + .6 * w.stir; F.stir = w.stir; F.whip = 0; F.press = 0; F.body = w.body + ph; F.amp = w.amp; F.v = Math.max(0, w.v); F.pull = clamp(w.pull[0], -.8, 1.1); F.lift = clamp(w.lift[0], -1.3, 1.3); return F;
   };
   return { step, of, kick, SILK };
 })();

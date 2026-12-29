@@ -21,6 +21,17 @@ const Pace = {
     else if (!slow && this.at && !this.tried && ++this.calm > 40) { this.tried = 1; this.at--; this.rest(); }    // 잠깐 느렸던 것일 수 있으니 한 번은 다시 올려 본다
   },
 };
+// 유리 어항의 가장자리. 수면은 paint.js가 지느러미를 눕히고, 옆 유리는 꼬리가 닿은 만큼 척추 뒤쪽을 안으로 휘게 한다
+const Brim = {
+  top: st => st.glass ? Math.max(Idle.surface(st), st.ebb || 0) : null,
+  // 수면에 눌린 꼬리가 활처럼 아래로 숙는 정도
+  press(q, top, e, s, dt) { const need = top == null ? 0 : .3 * Math.max(0, Math.min(1, 1.15 - (q.y - top) / (e.up * s))); q.press = (q.press || 0) + (need - (q.press || 0)) * (1 - Math.exp(-dt * 7)); return q.press < .002 ? q.press = 0 : q.press; },
+  // 꼬리를 휘두르는 각(flow.whip과 같은 뜻). 돌아서며 꼬리가 남던 쪽으로 휘니 방향이 뒤집히지 않는다
+  side(st, q, e, s, x, yaw, dt) {
+    if (!st.glass) return q.brim = 0; const h = Math.cos(yaw), u = Math.max(.45, Math.min(1, st.w / 300)), room = (h > 0 ? x - 7 * u : st.W - 7 * u - x) - 60 * s * Math.abs(h), far = (440 - e.l) * s * Math.abs(h), need = far > 1 && room < far ? Math.min(1.15, Math.acos(Math.max(0, room / far)) / .72) * Math.min(1, Math.abs(h) * 1.4) : 0;
+    q.brim = (q.brim || 0) + (need * Math.sign(h) - (q.brim || 0)) * (1 - Math.exp(-dt * 7)); return Math.abs(q.brim) < .002 ? q.brim = 0 : q.brim;
+  },
+};
 class Stage {
   constructor(box) {
     this.box = box; const mk = (c, e = document.createElement('canvas')) => { e.className = c; box.append(e); return e; };
@@ -162,7 +173,8 @@ class Stage {
       q.beat = (q.beat || 0) + (this.calm ? 0 : dt * (1 + Math.min(1, v / 260) * .5) * (q.pace == null ? 1 : q.pace));   // 지느러미 박자는 쌓아 간다. 속도가 바뀌어도 튀지 않는다
       const pitch = Math.max(-.6, Math.min(.6, Math.max(-.5, Math.min(.5, q.vy / 330)) + (q.lean || 0))), flow = q.twin ? q.twin.sway && Sway.of(q.twin.sway, q.ph, 1) : Sway.of(Sway.step(q, t, dt, (this.u || this.w) / 390, r.yaw(MID, t), Genes.traits(f).tail, this.calm, pitch, x => r.yaw(x, t)), q.ph);   // 물에 끌리는 결 (sway.js)
       if (flow && q.sweep) flow.whip = Math.max(-1.3, Math.min(1.3, flow.whip + q.sweep));   // 플레어링하며 꼬리를 휘두른다 (flare.js)
-      view.draw(f, { d, flow: q.hug ? Vow.flow(flow, q.hug) : flow, scale: s, x: q.x - this.cam[0] + mid * head * .55, y: q.y - this.cam[1], near: q.near, stage, now: t, time: q.beat + q.ph, tilt: pitch * head + (q.roll || 0), gape: q.gape || 0, flare: Math.max(q.flare, q.full * .3, q.fan || 0, .07 + .05 * Math.sin(q.beat * .9)), gill: Math.max(q.flare * (q.cover == null ? 1 : q.cover), q.puff || 0), len: 1 + q.sq * .14, spread: 1 - q.sq * .3, fins: 1 - q.sq * .28, ...Strike.live(q, flow, head, pitch) });
+      const X = q.x + mid * head * .55, top = Brim.top(this), brim = Brim.side(this, q, e, s, X, r.yaw(MID, t), dt), press = Brim.press(q, top, e, s, dt); if (flow) flow.press = press; if (flow && brim) flow.whip = Math.max(-1.5, Math.min(1.5, flow.whip + brim));
+      view.draw(f, { d, water: top == null ? null : top - this.cam[1], flow: q.hug ? Vow.flow(flow, q.hug) : flow, scale: s, x: q.x - this.cam[0] + mid * head * .55, y: q.y - this.cam[1], near: q.near, stage, now: t, time: q.beat + q.ph, tilt: pitch * head + (q.roll || 0), gape: q.gape || 0, flare: Math.max(q.flare, q.full * .3, q.fan || 0, .07 + .05 * Math.sin(q.beat * .9)), gill: Math.max(q.flare * (q.cover == null ? 1 : q.cover), q.puff || 0), len: 1 + q.sq * .14, spread: 1 - q.sq * .3, fins: 1 - q.sq * .28, ...Strike.live(q, flow, head, pitch) });
     };
     if (this.other) { this.gone = 0; this.mate = this.mate || new View.Guest(this.mateC); this.mateC.style.opacity = this.other.a == null ? 1 : this.other.a; this.mateC.style.filter = this.other.shadow ? 'brightness(.25) blur(2px)' : ''; const o = this.other; this.mate.ready().steer(o.front ? 0 : o.face, t); paintFish(this.mate, o.f, o, 3); }
     else if (this.mate && this.mateC.style.opacity !== '0') { this.mateC.style.opacity = '0'; this.mate.clear(); }
