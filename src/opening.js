@@ -152,7 +152,7 @@ const Opening = (() => {
     const d = { ill: 1, rate: 'mid', lantern: 1, fry: 1 }, way = (m, t, s, ic) => el('button', { type: 'button', class: 'opway', 'aria-label': `${t}. ${s}`, onclick: () => { Sound.tap(); finish(m, d); } }, pict(ic), el('b', {}, t), el('small', {}, s));
     low.append(el('div', { class: 'opways' }, way('story', '한 해 안에', '1년, 등불 넷', 'lantern'), way('free', '느긋하게', '기한 없음', 'tank')), el('button', { type: 'button', class: 'opdiff', onclick: () => { Sound.tap(); const p = sheet('난이도 조절', []), draw = () => p.fill(HealthView.controls(d, (k, v) => { d[k] = v; draw(); })); draw(); } }, pict('gear'), '난이도 조절'));
   }
-  function finish(mode, diff) { const s = S(); s.mode = mode; s.diff = diff; s.friend.metgranny = 1; delete s.raw; run++; Core.save(); Sound.big(); Home.enter(); World.room(true); }
+  function finish(mode, diff) { const s = S(); s.mode = mode; s.diff = diff; s.friend.metgranny = 1; Teach.start(); delete s.raw; run++; Core.save(); Sound.big(); Home.enter(); World.room(true); }
   function leave() { run++; Home.enter(); World.room(); }
 
   function play({ style }) { fresh = true; const s = Core.fresh('story'); s.set.style = style; s.raw = 1; window.place = ''; glowing(); }

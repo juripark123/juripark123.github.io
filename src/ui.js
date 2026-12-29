@@ -61,7 +61,7 @@ function sheet(title, body, { full, foot, onclose, tabs, lock, ic, tap } = {}) {
   const fill = (...k) => { const y = box.scrollTop; box.replaceChildren(...k.flat(3).filter(x => x != null && x !== false)); box.scrollTop = y; above(); };
   fill(body); const api = { box, fill, close, el: s }; function close() { if (!s.isConnected) return; Sound.close(); s.remove(); shade && shade.remove(); sheets.splice(sheets.indexOf(api), 1); live(); try { back && back.isConnected && back.focus({ preventScroll: true }); } catch (e) {} onclose && onclose(); }
   if (tap) setTimeout(() => box.addEventListener('click', e => { if (!e.target.closest('button,input,summary,a')) close(); }), 350);   // 앞 창을 누르던 손가락에 바로 닫히지 않게
-  s.born = press; if (shade) shade.born = press; api.lock = lock; if (shade) $('#sheets').append(shade); $('#sheets').append(s); sheets.push(api); Sound.open(); live(); money(); s.focus({ preventScroll: true }); return api;
+  s.born = press; if (shade) shade.born = press; api.lock = lock; if (shade) $('#sheets').append(shade); $('#sheets').append(s); sheets.push(api); Sound.open(); live(); money(); s.focus({ preventScroll: true }); if (typeof Teach !== 'undefined') Teach.sheet(title, api); return api;
 }
 const above = () => { const q = sheets.at(-1), y = q && !q.el.classList.contains('full') ? q.el.offsetTop : 0; $('#toasts').style.top = y ? (y < 58 ? y + 62 : y - 54) + 'px' : ''; };
 const live = () => { above(); setTimeout(above, 60); setTimeout(above, 350); if (window.stage) stage.paused = sheets.some(s => s.el.classList.contains('full')); };

@@ -106,8 +106,15 @@ const Nook = (() => {
     if (window.place !== 'room') { World.stageFull(); World.room(); }
     const s = S(), n = N(), app = $('#app'), key = (t, p) => t.id + ':' + p.id, R = Annex.now(), PART = R ? R.parts : HOME, GIFT = R ? R.gift : 300, mine = R ? R.on : n.on, full = R ? R.full : n.full, wear = () => ({ ...mine, ...trial }); const T = here(); T.forEach(t => { n.seen[t.id] = 1; }); id = [id, mine.wall, n.old && Core.season() === 3 ? 'xmas' : ''].find(x => x && T.some(t => t.id === x)) || T[0].id; trial = null; let at = null;
     const tabs = el('div', { class: 'nooktabs', role: 'group', 'aria-label': '테마' }), row = el('div', { class: 'nookrow' }), bar = el('div', { class: 'nookbuy' });
-    const p = sheet(R ? `${R.name} 꾸미기` : '집 꾸미기', [R ? null : Party.bar(() => p.close()), bar, row], { tabs, onclose: () => { trial = null; app.classList.remove('nooking'); slide(0); World.room(); } }); p.el.classList.add('nook'); const shade = p.el.previousElementSibling; if (shade && shade.classList.contains('shade')) shade.classList.add('clear'); app.classList.add('nooking');
+    const p = sheet(R ? `${R.name} 꾸미기` : '집 꾸미기', [R ? null : Party.bar(() => p.close()), bar, row], { tabs, onclose: () => { trial = null; app.classList.remove('nooking'); settle(); } }); p.el.classList.add('nook'); const shade = p.el.previousElementSibling; if (shade && shade.classList.contains('shade')) shade.classList.add('clear'); app.classList.add('nooking');
     function slide(y) { for (const q of ['#scene', '#stage', '#front']) if ($(q)) $(q).style.translate = y ? `0 ${y}px` : ''; }
+    // 창을 닫을 때: 방을 다시 그리면 사람 층(#front)이 새로 생긴다. 먼저 그린 뒤 세 층을 지금 보이는 높이에 맞춰 놓고 함께 내려야 사람만 튀지 않는다. 이름표는 방이 멈춘 뒤에 보인다
+    function settle() {
+      const y = Math.round(parseFloat(getComputedStyle($('#scene')).translate.split(' ')[1]) || 0); World.room();
+      const L = ['#scene', '#stage', '#front'].map(q => $(q)).filter(Boolean); L.forEach(q => { q.style.transition = 'none'; }); slide(y); L.forEach(q => q.offsetWidth); L.forEach(q => { q.style.transition = ''; }); slide(0);
+      if (!y || matchMedia('(prefers-reduced-motion: reduce)').matches) return; [...$('#ui').children].filter(q => !q.classList.contains('bar')).forEach(q => q.animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], 480));
+      if (y < 0) { const q = $('#scene').style; q.webkitBoxReflect = 'below'; setTimeout(() => { q.webkitBoxReflect = ''; }, 420); }   // 올라가 있던 방의 아래 빈 자리는 바닥을 거울처럼 이어 채운다
+    }
     // 고른 자리가 창 위로 보이게 방을 위아래로 옮긴다
     function look(q) { const c = World.scene, H = p.el.offsetTop, [a, b] = (R ? R.spans : SPAN)[q.id].map(v => c.y + v / 844 * c.h), low = H - (c.y + c.h), up = -c.y; let y = b > H - 8 ? H - 8 - b : 0; if (a + y < 8) y = b - a > H - 16 ? 8 - a : Math.max(y, 8 - a); slide(Math.round(Math.max(low, Math.min(up, y)))); }
     const repaint = () => { World.redress(); };

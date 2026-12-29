@@ -58,7 +58,7 @@ const Walk = (() => {
     const day = Daily.kind().id; if (day === 'coin') for (let i = 0; i < 4; i++) put('coin', spot(.03, .8), { n: 3 + (R() * 5 | 0) }); if (day === 'item') for (let i = 0; i < 4; i++) put('item', spot(.03, .75), { id: Daily.item() }); if (day === 'dig') for (let i = 0; i < 2; i++) put('dig', spot(.06, .6)); if (day === 'life') for (let i = 0; i < 3; i++) put('bush', spot(.05, .65, true), { sure: 1 });
     if (!T.met && n && (R() < .4 || n === 2 && S().hush)) { const a = spot(.3, .6) || spot(.05, .85); if (a) { T.met = 1; put('talk', a); } } if (n === 2) S().hush = T.met ? 0 : 1;
     const water = k => { const a = inWater(M, v, k === 'betta'); if (a) o.push({ k, x: a[0], y: a[1], Q: a[2], tx: a[0], ty: a[1], still: 1 + R(), p: R() * 9, face: 1, ...(k === 'betta' ? { f: Land.wild(T.land, undefined, undefined, T.sure && (Yard.clue(T.land) ? 2 : 1)) } : {}) }); };
-    water('small'); if (R() < .6) water('small'); if (T.sure === 1 || day === 'betta' || !T.seenWild && (n >= 1 || R() < .45) || T.seenWild && R() < .1 + .04 * eye) { T.seenWild = 1; water('betta'); if (T.sure) T.sure = 2; }
+    water('small'); if (R() < .6) water('small'); if (T.saw && !T.sawOn) { const a = inWater(M, v, true); if (a) { T.sawOn = T.seenWild = 1; o.push({ k: 'betta', x: a[0], y: a[1], Q: a[2], tx: a[0], ty: a[1], still: 1 + R(), p: R() * 9, face: 1, f: T.saw }); } } else if (T.sure === 1 || day === 'betta' || !T.seenWild && (n >= 1 || R() < .45) || T.seenWild && R() < .1 + .04 * eye) { T.seenWild = 1; water('betta'); if (T.sure) T.sure = 2; }
     if (!T.f) {} else if (!T.water && (n >= 1 || R() < .4) || T.water === 1 && n >= 3) { const a = inWater(M, v); if (a) { T.water++; o.push({ k: 'dive', x: a[0], y: a[1], p: 0 }); } }
     if (S().slot >= 2 && !NOSLEEP.includes(T.land)) for (const b of o) if (b.k === 'betta') b.nap = 1;
     return Winter.frozen(T.land) ? Winter.fill({ o }, k => put(k, spot(.04, .8))).o : o;
@@ -73,8 +73,11 @@ const Walk = (() => {
     for (const o of [...Z.o]) if (['item', 'coin', 'bush', 'dig', 'frog'].includes(o.k) && !o.row) { const g = gap([o.x, o.y], o); if (g >= 1) continue; const p = spot(o); if (p && p[2] > g) [o.x, o.y] = p; if (o.k === 'bush' && Math.max(g, p ? p[2] : 0) < .7) Z.o.splice(Z.o.indexOf(o), 1); }   // 자리가 없으면 풀숲부터 뺀다
   }
 
+  function ground(T) {
+    T.order ||= Wander.order(); const cold = Winter.frozen(T.land), no = place(T), M = mapOf(no), sc = World.backdrop(no); if (!sc.wide) { sc.y = Math.min(0, sc.H - 72 - sc.h); sc.c.style.top = sc.y + 'px'; } const v = view(sc), g0 = sc.c.getContext('2d'); g0.save(); g0.imageSmoothingEnabled = !px(); if (!OWN[no]) Wide.over(g0, sc, (g, w, h) => Land.grade(g, w, h, T.land)); if (cold && !Scenes.iced(no)) Winter.glaze(g0, sc.w, sc.h, M); g0.restore(); return { cold, no, M, sc, v };
+  }
   function enter(T) {
-    T.order ||= Wander.order(); const cold = Winter.frozen(T.land), no = place(T), M = mapOf(no), sc = World.backdrop(no); if (!sc.wide) { sc.y = Math.min(0, sc.H - 72 - sc.h); sc.c.style.top = sc.y + 'px'; } const v = view(sc), g0 = sc.c.getContext('2d'); g0.save(); g0.imageSmoothingEnabled = !px(); if (!OWN[no]) Wide.over(g0, sc, (g, w, h) => Land.grade(g, w, h, T.land)); if (cold && !Scenes.iced(no)) Winter.glaze(g0, sc.w, sc.h, M); g0.restore();
+    const { cold, no, M, sc, v } = ground(T);
     if (!T.scr || T.scr.n !== T.n) { const a = near(M, M.path[0][0], Math.min(v.b - .02, .93)); T.scr = { n: T.n, x: a[2], y: Math.min(a[3], v.b - .015), o: fill(T, M, v) }; Wander.fill(T, M, v, T.scr); Shore.fill(T, M, v, T.scr); if (cold) Winter.fill(T.scr, () => {}); tidy(T, M, v, T.scr); }
     const Z = T.scr, d = px() ? 1 : Math.min(Games.slow ? 1.25 : 2, devicePixelRatio || 1), low = el('canvas', { width: sc.W * d, height: sc.H * d, style: `width:${sc.W}px;height:${sc.H}px;left:0;top:0;filter:${World.dark()}` }), g = low.getContext('2d'), me = World.heroBox(sc.h * .16), top = el('canvas', { width: sc.W * d, height: sc.H * d, style: `width:${sc.W}px;height:${sc.H}px;left:0;top:0;pointer-events:none` }), q = top.getContext('2d'), pad = el('div', { style: 'position:absolute;inset:0;touch-action:none' });
     $('#scene').append(low, me.c, top, pad); const X = x => sc.x + x * sc.w, Y = y => sc.y + y * sc.h, fx = x => (x - sc.x) / sc.w, fy = y => (y - sc.y) / sc.h, end = M.path[M.path.length - 1], far = M.path.length - 1;
@@ -180,8 +183,27 @@ const Walk = (() => {
   }
   // 길에서 만난 일의 끝: 얻은 것이 주인공 머리 위로 떠오른다
   const found = id => { if (W) { W.A.gain({ x: W.Z.x, y: W.Z.y - .05 }, id); Sound.good(); W.me.hero.act('joy'); } };
-  const leave = () => { W = null; };
+  // 빨리 넘기기: 내가 그 길을 걸으며 줍는 모습을 3초쯤으로 줄여 보여 준다. 받을 것(L)은 미리 정해져 있다. 누르면 바로 끝난다
+  let fast = null; const again = () => { if (fast) fast(); };       // 배경 그림이 늦게 오면 걷던 자리 그대로 풍경만 다시 깐다
+  function quick(T, L, done) {
+    leave(); const ALL = 3.1; let t = 0, n = 0, over = false, M, sc, me, g, top, low, X, Y, d, face = 1, was = null; T.got = {}; T.n = 0;
+    const lay = () => {
+      ({ M, sc } = ground(T)); d = Math.min(2, devicePixelRatio || 1); me = World.heroBox(sc.h * .16); const layer = () => el('canvas', { width: sc.W * d, height: sc.H * d, style: `width:${sc.W}px;height:${sc.H}px;left:0;top:0;pointer-events:none` }); low = layer(); top = layer(); g = top.getContext('2d'); $('#scene').append(low, me.c, top, el('button', { class: 'skipall', 'aria-label': '바로 끝내기', onclick: () => { t = ALL; } })); X = x => sc.x + x * sc.w; Y = y => sc.y + y * sc.h;
+      const G = low.getContext('2d'), mine = low; Games.run(low, dt => { if (over || mine !== low) return; step(dt, G); });
+    }, pops = [], bar = () => { hud(T); $('#ui .top button').remove(); $('#ui .top .chip b').append(el('i', { class: 'qtag' }, pict('timer'), '빨리 넘기는 중')); };
+    function step(dt, G) {
+      t += dt; const far = M.path.length - 1, u = Math.min(1, t / ALL), at = along(M, far * (.03 + .8 * u)), h = tall(at[1]), y = Math.min(at[1], (sc.H - 90 - sc.y) / sc.h); if (was) { const dx = at[0] - was; if (Math.abs(dx) > .0006) face = Math.sign(dx); } was = at[0];
+      const k = Math.min(2, u * 3 | 0); if (k !== T.n) { T.n = k; bar(); }
+      while (n < L.length && u > (n + .6) / (L.length + .6)) { const [id, c] = L[n++]; if (id === 'coin') Sound.coin(); else { T.got[id] = (T.got[id] || 0) + c; Sound.pop(); bar(); } pops.push({ id, s: '+' + c, x: X(at[0]) + (n % 3 - 1) * 34, y: Y(y) - h * sc.h - 6, t: 1 }); }
+      G.setTransform(d, 0, 0, d, 0, 0); G.clearRect(0, 0, sc.W, sc.H); Land.air(G, sc.W, sc.H, T.land, t * 2.4);
+      me.c.style.transformOrigin = '50% 100%'; if (me.draw(dt, X(at[0]), Y(y), { speed: 2.9, face })) me.c.style.transform += ` scale(${(h / .16).toFixed(3)})`;
+      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, sc.W, sc.H); g.textAlign = 'center'; g.lineJoin = 'round'; g.font = '700 18px sans-serif'; for (const o of pops) { o.t -= dt; if (o.t <= 0) continue; const yy = Math.max(96, o.y - (1 - o.t) * 46); g.globalAlpha = Math.min(1, o.t * 2.4); g.save(); g.translate(o.x - 13, yy - 5); try { o.id === 'coin' ? Pics.draw(g, 'coin', 27) : Scenes.item(g, o.id, 32, { style: View.style }); } catch (e) {} g.restore(); g.lineWidth = 4; g.strokeStyle = 'rgba(28,44,52,.85)'; g.fillStyle = '#fff'; g.strokeText(o.s, o.x + 17, yy + 2); g.fillText(o.s, o.x + 17, yy + 2); } g.globalAlpha = 1;
+      if (t >= ALL) { over = true; fast = null; T.n = 2; T.got = {}; for (const [id, c] of L) if (id !== 'coin') T.got[id] = (T.got[id] || 0) + c; done(); }
+    }
+    fast = lay; lay(); bar(); Sound.land(T.land, 0, Weather.rain());
+  }
+  const leave = () => { W = null; fast = null; };
   // 화면 끝에서 돌아선다: 길을 조금 내려와 다시 걷는다
   const stay = () => { if (!W) return; const w = W, c = near(w.M, w.Z.x, w.Z.y + .1); w.gone = 0; w.to = w.then = null; w.Z.x = c[2]; w.Z.y = c[3]; };
-  return { enter, leave, stay, found, MAP, near, wet, along, inWater, after: kept => { if (W) { Wander.after(W.A, kept); hud(W.T); } }, get W() { return W; } };
+  return { enter, quick, again, leave, stay, found, MAP, near, wet, along, inWater, after: kept => { if (W) { Wander.after(W.A, kept); hud(W.T); } }, get W() { return W; } };
 })();
