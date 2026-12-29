@@ -43,7 +43,7 @@ const Strain = (() => {
   const thaw = g => Core.dress({ ...g }, { x: g.x || { wild: [0, 0], nov: [0, 0] }, name: g.name }), wants = (need, w = 84, h = 62) => Object.entries(need).map(([k, v]) => Easy.chip(k, v));
   // 세대 한 줄: 몇 세대인지와 닮은 새끼 수
   const row = ([g, hit, of]) => el('div', { class: 'row stgen' + (hit === of ? ' all' : ''), role: 'img', 'aria-label': `${g}세대. ${of}마리 가운데 ${hit}마리가 닮았어요` }, el('b', {}, `${g}세대`), el('span', { class: 'grow stfry' }, Array.from({ length: of }, (_, i) => el('i', { class: 'pict p-fry' + (i < hit ? '' : ' no') }))), el('b', {}, `${hit}/${of}`));
-  const goal = (n = 0) => el('p', { class: 'muted center' }, slack(n) ? `이제 ${['', '한', '두', '세'][slack(n)]} 마리는 달라도 완성이에요` : `${FROM}세대부터, 한 배가 모두 닮으면 완성이에요`);
+  const goal = (n = 0) => el('p', { class: 'muted center' }, slack(n) ? `이제 ${['', '한', '두', '세'][slack(n)]} 마리는 달라도 완성이에요` : `${FROM}세대부터, 함께 태어난 새끼가 모두 닮으면 완성이에요`);
   // 완성한 내 품종들. 도감의 내 품종 탭에도 놓인다
   const shelf = () => { const d = (S().strain || {}).done || []; return d.length ? el('div', { class: 'two' }, d.map(y => el('button', { type: 'button', class: 'fishcard stdone', 'aria-label': `${y.name}. ${y.gen}세대 만에 완성`, onclick: () => { Sound.tap(); show(y); } }, el('div', { class: 'tank' }, View.picture(thaw(y.g), 160, 118, { flare: .8 })), el('b', {}, y.name), el('span', { class: 'muted' }, `${y.gen}세대 · ${y.day - y.from + 1}일`)))) : null; };
   function open(after) {

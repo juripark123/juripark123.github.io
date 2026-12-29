@@ -3,7 +3,10 @@
 .plwhy{display:grid;justify-items:center;gap:4px;text-align:center;word-break:keep-all}.plwhy .pfour{justify-content:space-around;width:100%;flex-wrap:nowrap}.plwhy .pfour>span{display:grid;justify-items:center;gap:2px}.plwhy small{font-size:14px}
 .pjob{display:inline-grid;flex:none}.pjob.no{filter:grayscale(1);opacity:.28}
 .pchip{padding:2px 9px;border-radius:99px;background:#dcead0;color:#33502c;font-size:14px;line-height:1.4}.pchip.j-bed{background:#f6e2c4;color:#6b4620}.pchip.j-top{background:#d3e8ef;color:#23505f}.pchip.j-floor{background:#ece3d2;color:#5a4a33}.px .pchip{border-radius:0}
-.plooks{display:flex;align-items:center;justify-content:center;gap:2px;font-size:15px;line-height:1.35}.plooks>span{margin-left:8px}
+.lookline{margin:0;text-align:center;font-size:15px;word-break:keep-all;text-wrap:balance}
+/* 가게 카드의 그림(누르면 크게)과 크게 보는 창의 세 모습 */
+.peek{position:relative;display:grid;justify-items:center;width:100%}.peek .zoom{position:absolute;right:2px;top:2px;opacity:.75}.peek .zoom .pict.pict{width:22px;height:22px}.fishcard.good{cursor:pointer}
+.peekbig{display:grid;justify-items:center;}.peekchip{display:grid;justify-items:center}.peeks{display:grid;gap:8px;text-align:center;word-break:keep-all}.peek3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.peek3 button{display:grid;justify-items:center;gap:3px;min-width:0;padding:2px 0}.peek3 small{font-size:14px}
 .preal{font-size:13px;line-height:1.2}
 .psplit{display:flex;align-items:center;justify-content:center;gap:10px}.psplit>b{font-size:28px}.psplit .pict{width:84px;height:84px}
 .ptanks{display:grid;gap:8px}.ptank{flex-wrap:nowrap;width:100%;min-height:52px;text-align:left;gap:6px}.ptank .grow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptank .icon{flex:none;width:22px;height:22px}.ptank.ok{box-shadow:inset 0 0 0 2px #8fb56b}.pok{color:var(--coral);display:grid}

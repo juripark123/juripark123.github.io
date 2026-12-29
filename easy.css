@@ -245,7 +245,7 @@
 .lampbtn b{font-variant-numeric:tabular-nums}
 .lampon{position:relative;overflow:hidden;border-radius:var(--r)}.lampon canvas{animation:lampscene 1.8s ease-out both}.lampon i{position:absolute;top:48%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.95) 0 7%,rgba(255,205,110,.5) 22%,rgba(255,190,90,0) 68%);animation:lampglow 1.8s ease-out both,lamplive 2.6s 1.8s ease-in-out infinite alternate;pointer-events:none}.px .lampon,.px .lampon canvas{border-radius:0}
 @keyframes lampscene{0%,25%{filter:brightness(.4)}to{filter:none}}@keyframes lampglow{0%,20%{transform:scale(.05);opacity:0}45%{transform:scale(1.35);opacity:1}to{transform:scale(1)}}@keyframes lamplive{to{transform:scale(1.12);opacity:.85}}
-.fishcard.good{align-items:center;text-align:center;justify-content:space-between}.fishcard.good .btn{width:100%}.fishcard.good.far>canvas{opacity:.55}.fishcard.good small{color:var(--soft)}
+.fishcard.good{align-items:center;text-align:center}.fishcard.good .btn{width:100%;margin-top:auto}.fishcard.good.far>canvas,.fishcard.good.far canvas{opacity:.55}.fishcard.good small{color:var(--soft)}
 .stuff{display:flex;justify-content:center;gap:8px;min-height:52px}.stuff span{display:grid;justify-items:center;font-size:13px;color:var(--coral)}.stuff .ok{color:inherit}.stuff canvas{display:block}
 .buyplan{display:grid;justify-items:center;gap:7px;text-align:center}.buyplan .meter{width:70%}
 .likes .trait{width:72px}.moodchip{padding:8px 14px;border-radius:99px;background:var(--paper)}.px .moodchip{border-radius:0}
@@ -358,7 +358,7 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 /* 처음보는사람.py */
 .today .todo .tag2{position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);padding:0 5px;border-radius:9px;background:var(--paper);font-size:12px;font-weight:700;line-height:16px;white-space:nowrap}.px .today .todo .tag2{border-radius:0}
 @media(max-height:620px){.today .todo .tag2{top:calc(100% - 11px);font-size:11px;line-height:14px}.today .todo:has(.tag2) .why{display:none}}
-.tray:has(.tag2){margin-bottom:13px}.today .todo,.tray>button{position:relative}
+.px .today .todo .tag2{word-spacing:-3px;letter-spacing:-.2px;padding:0 4px}.tray:has(.tag2){margin-bottom:13px}.today .todo,.tray>button{position:relative}
 .tray>button .tag2{position:absolute;left:50%;top:calc(100% - 10px);transform:translateX(-50%);padding:0 5px;border-radius:9px;background:var(--paper);font-size:11px;font-weight:700;line-height:14px;white-space:nowrap}.px .tray>button .tag2{border-radius:0}
 .tray.tight .tag2{top:calc(100% - 7px)!important;padding:0 3px;font-size:11px!important;line-height:14px}.tray.tight .why{display:none}.tray.tight>button b{bottom:auto;top:-6px}
 .undone{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.undone .chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700}

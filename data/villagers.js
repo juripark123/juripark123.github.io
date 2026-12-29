@@ -199,7 +199,7 @@ const QUESTS = [
   { id: 'r02', rep: 1, who: 'granny', ask: '아몬드잎 한 장만 띄워 주고 싶구나.', need: { item: 'almond', n: 1 }, coin: 28, thanks: '물빛이 좋아졌어.' },
   { id: 'r03', rep: 1, who: 'bro', ask: '깎을 나무가 또 떨어졌어!', need: { item: 'wood', n: 2 }, coin: 34, thanks: '바로 깎아 볼게!' },
   { id: 'r04', rep: 1, who: 'bro', ask: '장식 속을 채울 볏짚 있어?', need: { item: 'straw', n: 2 }, coin: 30, thanks: '폭신해!' },
-  { id: 'r05', rep: 1, who: 'sis', ask: '조개 두 개, 오늘 장부에 적어 둘게.', need: { item: 'shell', n: 2 }, coin: 32, thanks: '고마워! 적어 놨어.' },
+  { id: 'r05', rep: 1, who: 'sis', ask: '조개 두 개만 갖다줄래? 장부에 적어 둘게.', need: { item: 'shell', n: 2 }, coin: 32, thanks: '고마워! 적어 놨어.' },
   { id: 'r06', rep: 1, who: 'sis', ask: '예쁜 돌 두 개만!', need: { item: 'stone', n: 2 }, coin: 32, thanks: '반짝반짝해!' },
   { id: 'r07', rep: 1, who: 'doctor', ask: '물풀에 붙은 작은 생물을 세어 보고 싶네.', need: { item: 'weed', n: 3 }, coin: 42, thanks: '오늘은 마흔둘이군!' },
   { id: 'r08', rep: 1, who: 'doctor', ask: '잎을 우린 물을 비교해 볼 참이네.', need: { item: 'almond', n: 2 }, coin: 42, thanks: '색이 아주 곱군!' },

@@ -11,7 +11,7 @@ const Main = (() => {
     return btn('지난 기록으로 돌아가기', async () => { if (!await ask('지난 기록으로 돌아갈까요?', `${o.day}일째, 베타 ${o.fish}마리${o.name ? ` (${o.name})` : ''}`, '돌아가기')) return; if (!Core.takeOld()) return toast('기록을 읽을 수 없어요'); if (done) done(); await Book.setStyle(Core.S.set.style); Home.enter(); World.room(true); }, 'sub wide');
   }
   // 자리를 비운 동안 자란 것과 모은 것
-  function welcome(a) { if (a) sheet('다녀오셨어요', [a.grew ? el('p', { class: 'row' }, pict('fry'), el('b', {}, `+${a.grew}칸`)) : null, el('div', { class: 'traits' }, Object.entries(a.got).map(([k, n]) => el('div', { class: 'trait', 'aria-label': `${ITEMS.find(i => i.id === k).name} ${n}개` }, World.pic(k, 64, 'item'), el('b', { class: 'badge' }, '+' + n))))]); }
+  function welcome(a) { if (a) sheet('다녀오셨어요', [a.grew ? el('p', { class: 'row' }, pict('fry'), el('b', {}, `치어가 ${a.grew}칸 자랐어요`)) : null, el('div', { class: 'traits' }, Object.entries(a.got).map(([k, n]) => el('div', { class: 'trait', 'aria-label': `${ITEMS.find(i => i.id === k).name} ${n}개` }, World.pic(k, 64, 'item'), el('b', { class: 'badge' }, '+' + n))))]); }
   // 세이브 슬롯 셋. 누르면 그 칸으로 옮긴다. 하던 것은 옮기기 전에 저장된다
   function files(done) {
     const p = sheet('세이브 슬롯', []), when = d => `${d > Core.YEAR ? `${Math.floor((d - 1) / Core.YEAR) + 1}년째 ` : ''}${Core.SEASONS[Math.floor((d - 1) % Core.YEAR / 14)]} ${(d - 1) % 14 + 1}일`;

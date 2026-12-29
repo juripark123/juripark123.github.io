@@ -64,7 +64,7 @@ const Crowd = (() => {
   const head = id => el('span', { class: 'cdhead' + (/^(guest|far)/.test(id) ? ' tall' : '') }, Easy.face(id, 34));
   function chip(m) {
     if (m.tea) return art('tea', 30); const w = m.wish; if (w === 'side' || w === 'front' || w === 'back') return plan(s => WISH[w]({ s })); if (w === 'gap') return art('bench', 32, 20);
-    if (w === 'with' || w === 'away') return [head(m.of), el('span', { class: 'cdmark ' + w }, icon(w === 'with' ? 'heart' : 'x'))]; return el('b', {}, { none: '어디든', any: '1명+', many: '2명+', quiet: '~1명' }[w]);
+    if (w === 'with' || w === 'away') return [head(m.of), el('span', { class: 'cdmark ' + w }, icon(w === 'with' ? 'heart' : 'x'))]; return el('b', {}, { none: '어디든', any: '1명 이상', many: '2명 이상', quiet: '1명까지' }[w]);
   }
   // 수족관 큰 유리와 마룻바닥. 그림의 유리 아래쪽만 크게 쓰고, G가 유리와 마루의 경계
   function hall(g, W, H, G) {

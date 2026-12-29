@@ -67,10 +67,10 @@ const Friend = (() => {
     const { c } = r; Sound.big(); const loot = [r.gift ? Easy.loot(World.pic(r.gift.id, 54, 'item'), r.gift.name, '+1') : null, r.mile ? Easy.loot(Easy.decor(r.mile, 54), Core.decorOf(r.mile).name, '+1', 1) : null, r.coin ? Easy.loot('coin', null, '+' + r.coin, 2) : null].filter(Boolean);
     const p = sheet(r.mineF ? '답장이 왔어요' : '친구 베타가 놀러 왔어요', [r.mineF ? duo(c, r.mineF) : face(c.f, from(c)), el('div', { class: 'row', style: 'justify-content:center' }, tier(c.f), el('span', {}, Core.breedName(c.f))), loot.length ? el('div', { class: 'tiles c3 mid' }, loot) : null], { foot: [btn('만나기', () => { p.close(); visit(r.p); })] }); Home.ui();
   }
-  // 답장: 친구가 우리 아이와 함께 쇼에 나갔던 결과
+  // 답장: 친구가 우리 아이와 함께 베타 쇼에 나갔던 결과
   function duo(c, f) {
     const a = c.reply.marks, b = marksOf(c), x = Post.total(a), y = Post.total(b), row = (g, who, m, win) => el('div', { class: 'showrow' + (g === f ? ' me' : '') }, Show.ribbon(win ? 0 : 1, 44), el('div', { class: 'tank' }, View.picture(g, 96, 70, { flare: 1 })), el('span', { class: 'grow' }, el('b', {}, nameOfFish(g)), el('small', {}, who)), stars(m)), L = [[f, '우리집', a, x <= y], [c.f, from(c), b, y <= x]]; if (y < x) L.reverse();
-    return [el('p', { class: 'center' }, x === y ? '나란히 금 리본을 받았어요!' : `${josa(from(c), '이', '가')} 우리 아이와 함께 쇼에 나갔어요`), ...L.map(l => row(...l))];
+    return [el('p', { class: 'center' }, x === y ? '나란히 금 리본을 받았어요!' : `${josa(from(c), '이', '가')} 우리 아이와 함께 베타 쇼에 나갔어요`), ...L.map(l => row(...l))];
   }
   const starOf = m => m <= 0 ? 3 : m <= 5 ? 2 : m <= 9 ? 1 : 0, stars = m => el('span', { class: 'palstars', role: 'img', 'aria-label': `색 ${starOf(m.color)}, 몸가짐 ${starOf(m.swim)}, 지느러미 ${starOf(m.flare)}` }, ['color', 'swim', 'flare'].map(k => Easy.pips(starOf(m[k]), 3, 'star')));
 
@@ -80,7 +80,7 @@ const Friend = (() => {
     const hello = () => { flare = 1; draw(); Sound.love(); if (f) { const k = 'hi' + p.day + c.fid; if (!s.today[k]) { s.today[k] = 1; Core.love(f, 1); Core.save(); } } clearTimeout(t); t = setTimeout(() => { flare = 0; draw(); }, 2200); };
     const tank = (g, fn) => el(fn ? 'button' : 'div', { class: 'fishcard', type: fn ? 'button' : null, 'aria-label': fn ? '다른 아이로 바꾸기' : null, onclick: fn }, el('div', { class: 'tank' }, View.picture(g, 170, 128, { flare })), el('b', {}, nameOfFish(g)), fn ? el('span', { class: 'row', style: 'justify-content:center' }, icon('swap'), '바꾸기') : el('span', {}, Core.breedName(g)));
     const draw = () => q.fill(el('div', { class: 'two side' }, tank(c.f), f ? tank(f, L.length > 1 ? () => choose('누구와 만날까요', L, x => { f = x; flare = 0; draw(); }) : null) : null),
-      Easy.tiles(Easy.tile('talk', '인사', hello, { full: '지느러미를 펴고 인사하기' }), Easy.tile('show', '함께 쇼', () => { q.close(); show(p, f); }), Easy.tile('breed', '새끼', () => brood(p, c, f, q), { full: '친구 베타와 새끼 보기' }), Easy.tile('mail', '답장', () => { q.close(); f ? send(f) : pickSend(); }, { full: '내 베타를 엽서로 보내기' })),
+      Easy.tiles(Easy.tile('talk', '인사', hello, { full: '지느러미를 펴고 인사하기' }), Easy.tile('show', '함께 베타 쇼', () => { q.close(); show(p, f); }), Easy.tile('breed', '새끼', () => brood(p, c, f, q), { full: '친구 베타와 새끼 보기' }), Easy.tile('mail', '답장', () => { q.close(); f ? send(f) : pickSend(); }, { full: '내 베타를 엽서로 보내기' })),
       el('div', { class: 'row', style: 'justify-content:center' }, tier(c.f), c.marks ? stars(c.marks) : null), btn('배웅하기', async () => { if (await ask('배웅할까요?', '친구 수첩에서 지워요. 엽서를 다시 열면 또 만날 수 있어요.', '배웅하기')) { D().list = D().list.filter(x => x !== p); Core.save(); q.close(); toast(`${josa(c.f.name, '이', '가')} 집으로 돌아갔어요`); } }, 'sub wide')); draw();
   }
   // 친구 베타와 새끼 보기. 친구의 베타는 친구 집에 그대로 있고, 알은 우리 치어장에서 자란다

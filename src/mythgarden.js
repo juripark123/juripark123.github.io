@@ -230,7 +230,7 @@ const MythGarden = (() => {
     const id = f.myth, K = Myth.KIND[id], day = ((S().myth || {}).met || {})[id], was = f.name, named = () => S().hall.some(h => h && h.id === f.id);
     const p = sheet(nameOfFish(f), [], { onclose: () => { if (f.name !== was) Core.save(); after && after(); if (sheets.length) BookArt.watch(sheets.at(-1).box); } }), draw = () => { p.fill(el('div', { class: 'tank dreaminfo' }, View.picture(f, 330, 220)), el('div', { class: 'row' }, tier(f), el('span', { class: 'grow' }, Core.TEMPERS[f.temper]), Easy.love(f)),
       el('label', { class: 'namer' }, icon('pen'), el('input', { type: 'text', maxlength: 8, value: f.name || '', placeholder: Genes.mythName(f), 'aria-label': '이름', enterkeyhint: 'done', onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); }, oninput: e => { f.name = e.target.value.trim(); Core.save(); p.el.querySelector('h2').textContent = nameOfFish(f); } })),
-      el('p', {}, K.text), day ? el('p', { class: 'muted' }, `${Genes.mythName(f)} · ${day}일째에 처음 만났어요`) : null, Easy.tiles(Easy.tile('snap', '사진 저장', () => Book.card(f), { full: '사진 저장. 이름이 적힌 사진을 폰에 저장하거나 보내요' }), Easy.tile('frame', named() ? '내리기' : '액자', () => { Book.hall(f); draw(); }, { full: named() ? '액자에서 내리기' : '액자에 걸기', on: named() }))); }; draw(); return p;
+      el('p', {}, K.text), day ? el('p', { class: 'muted' }, `${Genes.mythName(f)} · ${day}일째에 처음 만났어요`) : null, Easy.tiles(Easy.tile('snap', '사진 저장', () => Book.card(f), { full: '사진 저장. 이름이 적힌 사진을 폰에 저장하거나 보내요' }), Easy.tile('frame', named() ? '액자 빼기' : '액자', () => { Book.hall(f); draw(); }, { full: named() ? '액자에서 내리기' : '액자에 걸기', on: named() }))); }; draw(); return p;
   }
   // 어항에 살던 아이들이 이사했으면 켰을 때 한 번 알린다. next: 그다음에 할 일
   function knock(next) {

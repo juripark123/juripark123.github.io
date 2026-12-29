@@ -14,12 +14,12 @@ const BreederView = (() => {
     draw();
   }
   function one(x, i, shut) {
-    const L = news(x), line = lineOf(x), dep = B.deposit(x), can = S().coin >= x.cost, full = B.held(), go = all => { const no = B.take(i, all); if (no) return toast(no); Sound.coin(); p.close(); shut(); World.ui && window.place === 'village' && World.ui(); all ? home() : toast(`${josa(x.f.name, '을', '를')} 다음 쇼까지 맡아 줄 거예요`, 3400); };
+    const L = news(x), line = lineOf(x), dep = B.deposit(x), can = S().coin >= x.cost, full = B.held(), go = all => { const no = B.take(i, all); if (no) return toast(no); Sound.coin(); p.close(); shut(); World.ui && window.place === 'village' && World.ui(); all ? home() : toast(`${josa(x.f.name, '을', '를')} 다음 베타 쇼까지 맡아 줄 거예요`, 3400); };
     const p = sheet(x.f.name, [el('div', { class: 'tank' }, View.picture(x.f, 330, innerHeight < 640 ? 130 : 210, { flare: 1 })), el('div', { class: 'row' }, sexMark(x.f), el('span', { class: 'grow' }, Core.breedName(x.f)), tier(x.f)),
       L.length ? el('div', { class: 'note bfound' }, el('p', { class: 'row' }, GeneMap.isNew(), '도감에 아직 없는 형질'), el('div', { class: 'bstamps' }, L.slice(0, 4).map(k => el('span', {}, BookArt.stamp(k, false, nameOf(k), 84, 62), el('small', {}, nameOf(k))))), L.length > 4 ? el('small', {}, `그 밖에 ${L.length - 4}가지`) : null) : null,
       x.card && !S().cards[x.card] ? el('div', { class: 'bline' }, pict('card'), `새 카드 : ${[...BREEDS, ...PAST].find(b => b.id === x.card).name}`) : null, line ? el('div', { class: 'bline' }, pict('dna'), el('span', {}, el('b', {}, `숨은 유전자 : ${line}`), el('small', {}, '새끼에게서 나올 수 있어요'))) : null,
       full ? el('p', { class: 'center muted' }, '맡긴 아이를 데려온 뒤에 고를 수 있어요') : can ? null : el('div', { class: 'row', role: 'img', 'aria-label': `${x.cost}코인 가운데 ${S().coin}코인` }, pict('coin'), el('div', { class: 'grow' }, meter(S().coin, x.cost)), el('b', {}, `${coin(S().coin)} / ${coin(x.cost)}`))],
-      { foot: full ? [btn('닫기', () => p.close(), 'wide')] : [btn(`맡겨 두기 · ${coin(dep)}`, () => go(false), 'sub'), btn(`데려오기 · ${coin(x.cost)}`, () => can ? go(true) : toast(`코인이 ${coin(x.cost - S().coin)}개 모자라요. 맡겨 두면 다음 쇼까지 기다려 줘요`, 3600), can ? '' : 'sub')] }); BookArt.watch(p.box);
+      { foot: full ? [btn('닫기', () => p.close(), 'wide')] : [btn(`맡겨 두기 · ${coin(dep)}`, () => go(false), 'sub'), btn(`데려오기 · ${coin(x.cost)}`, () => can ? go(true) : toast(`코인이 ${coin(x.cost - S().coin)}개 모자라요. 맡겨 두면 다음 베타 쇼까지 기다려 줘요`, 3600), can ? '' : 'sub')] }); BookArt.watch(p.box);
   }
   // 맡긴 아이: 값을 마저 내거나, 다 냈으면 집으로
   function holdCard(shut) {
@@ -35,7 +35,7 @@ const BreederView = (() => {
   }
   // 쇼 창에 들어가는 한 줄
   function row(shut) {
-    B.come(); const h = B.held(); if (!B.here()) { if (h) return holdCard(shut); const d = B.when(), n = d - S().day; return S().act < 2 || !n ? null : el('div', { class: 'note brow bwait' }, Easy.face('breeder', 46), el('span', { class: 'bsay' }, el('b', {}, '브리더'), el('small', {}, `${Core.SEASONS[Math.floor((d - 1) % Core.YEAR / 14)]} ${(d - 1) % 14 + 1}일 쇼에 와요`)), el('b', { class: 'bdays' }, n < 2 ? '내일' : `${n}일 뒤`)); }
+    B.come(); const h = B.held(); if (!B.here()) { if (h) return holdCard(shut); const d = B.when(), n = d - S().day; return S().act < 2 || !n ? null : el('div', { class: 'note brow bwait' }, Easy.face('breeder', 46), el('span', { class: 'bsay' }, el('b', {}, '브리더'), el('small', {}, `${Core.SEASONS[Math.floor((d - 1) % Core.YEAR / 14)]} ${(d - 1) % 14 + 1}일 베타 쇼에 와요`)), el('b', { class: 'bdays' }, n < 2 ? '내일' : `${n}일 뒤`)); }
     const K = B.kindOf(B.box().kind);
     return el('button', { type: 'button', class: 'note brow', onclick: () => { Sound.tap(); shut(); open(); } }, Easy.face('breeder', 62), el('span', { class: 'bsay' }, el('b', {}, '브리더가 왔어요'), el('small', {}, `오늘은 ${K.name} · 오늘 하루만 있어요`)), B.box().L.some(x => news(x).length) ? GeneMap.isNew() : null);
   }

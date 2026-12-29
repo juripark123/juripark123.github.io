@@ -99,10 +99,10 @@ const Album = (() => {
   // 교배 창의 한 줄: 이 짝에게서 사진 속 아이가 나올까. 안 나올 짝이면 알맞은 짝으로 바꿔 준다
   function hope(m, f, set) {
     if (!seeking() || m.family || f.family) return null; const need = needNow(), o = Aqua.odds(m, f, need), q = o.p > 0 && o.sure ? null : Aqua.pairFor(need), b = q && !(q.m === m && q.f === f) ? q : null, yes = o.p > 0 && (o.sure || q && !b), n = Math.max(1, Math.round((1 - (1 - o.p) ** 8) * 100));
-    return yes ? line('옛 사진과 닮은 아이가 나올 수 있어요', o.sure ? `이 짝의 한 배에서 ${n}%쯤 나와요` : '이 짝에게서 나올 수 있어요') : o.p > 0 && !b ? line('옛 사진과 닮은 아이가 나올지도 몰라요', '숨은 모습을 아직 몰라서 확실하지 않아요') : b ? line('옛 사진과 닮은 아이가 나올 짝 보기', o.p > 0 ? '지금 짝은 숨은 모습을 몰라서 확실하지 않아요' : '지금 짝에게서는 나오기 어려워요', b, set) : null;
+    return yes ? line('옛 사진과 닮은 아이가 나올 수 있어요', o.sure ? `이 짝의 새끼 가운데 ${n}%쯤 나와요` : '이 짝에게서 나올 수 있어요') : o.p > 0 && !b ? line('옛 사진과 닮은 아이가 나올지도 몰라요', '숨은 모습을 아직 몰라서 확실하지 않아요') : b ? line('옛 사진과 닮은 아이가 나올 짝 보기', o.p > 0 ? '지금 짝은 숨은 모습을 몰라서 확실하지 않아요' : '지금 짝에게서는 나오기 어려워요', b, set) : null;
   }
   // 치어장의 한 줄: 자라는 동안에는 무엇을 기다리는지, 다 자라면 닮은 아이가 있는지
-  const wait = kids => !seeking() ? null : line(!kids ? '옛 사진과 닮은 아이가 있을까요?' : kids.some(like) ? '옛 사진과 닮은 아이가 있어요!' : '이번에는 옛 사진과 닮은 아이가 없어요', !kids ? '다 자라면 알려 드려요' : kids.some(like) ? '사진 표시가 있는 아이를 눌러 보세요' : '다음 배를 기다려요');
+  const wait = kids => !seeking() ? null : line(!kids ? '옛 사진과 닮은 아이가 있을까요?' : kids.some(like) ? '옛 사진과 닮은 아이가 있어요!' : '이번에는 옛 사진과 닮은 아이가 없어요', !kids ? '다 자라면 알려 드려요' : kids.some(like) ? '사진 표시가 있는 아이를 눌러 보세요' : '다음 새끼들을 기다려요');
   const mark = k => like(k) ? el('span', { class: 'memomark', role: 'img', 'aria-label': '옛 사진과 닮았어요' }, bit(26)) : null;
   const pair = i => { const d = A().done[i]; return el('div', { class: 'shots' }, frame([PAGES[i].who], d.old, 1, 200, 156, '옛 사진'), frame([PAGES[i].who], d.f, 0, 200, 156, nameOfFish(d.f))); };
   // 닮은 아이를 옛 사진과 같은 자리에서 찍는다. 그만두면 아무것도 바뀌지 않는다

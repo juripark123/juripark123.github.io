@@ -4,7 +4,7 @@
 // S.breeder = { next: 다음에 오는 날, day: 온 날, kind, L: [{ f, cost, news: [도장], card, line }], was: [지난 전문], n: 온 횟수, hold: { f, cost, paid, until } }
 const Breeder = (() => {
   // ---------- 나오는 자리와 날. 자리를 옮기려면 isDay와, row를 부르는 곳(showview.js의 open)만 바꾼다 ----------
-  const isDay = d => Contest.isDay(d), nextDay = d => { do d++; while (!isDay(d)); return d; }, WHERE = '쇼장', FIRST = 18, GAP = [2, 4];   // 처음은 여름 4일째, 그 뒤로는 쇼 두 번에서 네 번에 한 번
+  const isDay = d => Contest.isDay(d), nextDay = d => { do d++; while (!isDay(d)); return d; }, WHERE = '베타 쇼장', FIRST = 18, GAP = [2, 4];   // 처음은 여름 4일째, 그 뒤로는 쇼 두 번에서 네 번에 한 번
   const COST = [700, 800, 1000, 1300, 1800], HOLD = .2;            // 희귀도마다의 값과 예약금
   const S = () => Core.S, R = () => (Core.rnd || Math.random)(), pick = a => a[R() * a.length | 0], shuffle = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } return L; };
   const box = () => S().breeder || (S().breeder = { next: FIRST, day: 0, L: [], was: [], n: 0, hold: null });

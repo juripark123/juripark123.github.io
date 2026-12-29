@@ -12,7 +12,7 @@ const Cook = (() => {
     { name: '홍차빛 젤리', mix: ['mosq', 'almond'], clue: '물을 물들이는 마른 잎', calm: 1, text: '지친 아이가 기운을 차려요', tint: '#a8602a' },
     { name: '두 빛 젤리', mix: ['brine', 'daphnia'], clue: '모험에서 떠 오는, 톡톡 튀는 먹이', glow: .9, vigor: .9, text: '윤기와 활력이 함께 올라요', tint: '#f3b063' },
     { name: '든든 젤리', mix: ['worm', 'blood'], clue: '붉은 애벌레', egg: 2, text: '다음 교배에서 고를 새끼가 둘 늘어요', tint: '#7d1f2c' },
-    { name: '별 젤리', mix: ['spiru', 'vita'], clue: '노란 영양제', star: 1, text: '오늘 쇼에서 지느러미를 더 오래 펴요', tint: '#8fae3c' },
+    { name: '별 젤리', mix: ['spiru', 'vita'], clue: '노란 영양제', star: 1, text: '오늘 베타 쇼에서 지느러미를 더 오래 펴요', tint: '#8fae3c' },
     { name: '벚꽃 젤리', mix: ['blossom', 'blossom'], season: 0, tint: '#f6d3dc' }, { name: '산딸기 젤리', mix: ['berry', 'berry'], season: 1, tint: '#cf2f4a' }, { name: '단풍 젤리', mix: ['mapleaf', 'mapleaf'], season: 2, tint: '#e2662c' }, { name: '얼음꽃 젤리', mix: ['frost', 'frost'], season: 3, tint: '#bfe0f2' }];
   const PLAIN = 12, NEW = 100, ALL = 600, FOAM = 14, TIME = 16, KEEP = 9, key = (a, b) => [a, b].sort().join('+'), find = (a, b) => LIST.findIndex(x => key(...x.mix) === key(a, b)), people = i => i > 7 && i < PLAIN;
   const nameOf = i => i === PLAIN ? '모둠 젤리' : LIST[i].name, textOf = i => i === PLAIN ? '윤기와 활력이 아주 조금 올라요' : people(i) ? '이웃 모두와 마음이 가까워져요' : LIST[i].text;

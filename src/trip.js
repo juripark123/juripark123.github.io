@@ -23,7 +23,7 @@ const Trip = (() => {
     // 한 줄 단추 둘, 그 아래 고른 쪽의 한 줄. 그 줄을 누르면 둘의 비교가 펼쳐진다
     const SAY = [`재료와 코인 모두, ${ice ? '놀이도 있어요' : '새 베타도 만나요'}`, `재료와 코인 70%쯤, ${ice ? '놀이는 없어요' : '새 베타는 없어요'}`], line = el('span', {}, SAY[0]);
     const way = (k, name, ic) => { const b = el('button', { type: 'button', class: 'way', 'aria-pressed': String(!k), 'aria-label': `${name}. ${SAY[k]}`, onclick: () => { Sound.tap(); box.querySelectorAll('.way').forEach(x => x.setAttribute('aria-pressed', String(x === b))); line.textContent = SAY[k]; set(k); } }, pict(ic), name); return b; };
-    const col = on => el('div', { class: 'waycol' }, el('span', { class: 'wgain' }, pict('bag'), pict('coin'), el('b', {}, on ? '모두 받아요' : '70%쯤 받아요')), el('span', { class: 'wmeet' }, ice ? null : face(pict('net'), '새 베타', on), face(Pics.art('ask') ? Scenes.late(el('canvas', { width: 60, height: 60 }), g => { g.translate(30, 30); Pics.draw(g, 'ask', 54); }) : pict('talk'), '깜짝 만남', on), face(Scenic.pic(play), '놀이', on)), el('span', { class: 'wday' }, pict('noon'), '하루 한 칸'));
+    const col = on => el('div', { class: 'waycol' }, el('span', { class: 'wgain' }, pict('bag'), pict('coin'), el('b', {}, on ? '모두 받아요' : '70%쯤 받아요')), el('span', { class: 'wmeet' }, ice ? null : face(pict('net'), '새 베타', on), face(Pics.art('ask') ? Scenes.late(el('canvas', { width: 60, height: 60 }), g => { g.translate(30, 30); Pics.draw(g, 'ask', 54); }) : pict('talk'), '깜짝 만남', on), face(Scenic.pic(play), '놀이', on)), el('span', { class: 'wday' }, pict('noon'), '시간 한 칸'));
     const box = el('div', { class: 'ways' }, way(0, '직접 걷기', 'hero'), way(1, '빨리 넘기기', 'timer'), el('details', { class: 'wayline' }, el('summary', {}, line, el('i', { class: 'warrow', 'aria-hidden': 'true' })), el('div', { class: 'waycols' }, col(1), col(0)), why ? el('p', { class: 'wwhy' }, pict(why[0]), why[1]) : null)); return box;
   }
   // 빨리 넘기기: 내가 다녀오는 모험을 짧게 본다. 칸, 베타의 쉬는 날, 모험 횟수는 직접 걸을 때와 같다
@@ -35,7 +35,7 @@ const Trip = (() => {
   // 화면 끝에 닿았을 때: 세 곳을 지나면 더 갈지 고른다. 더 가면 한 칸을 더 쓴다
   function onward() {
     if (!T) return; if (T.n + 1 < T.max) { T.n++; return path(); } if (T.max > 3 || S().slot > 2) return home();
-    const p = sheet('더 멀리 가 볼까요?', [el('p', { class: 'muted' }, '하루에서 한 칸을 더 써요'), el('div', { class: 'two' }, btn('집으로', () => { far = 0; p.close(); }, 'sub'), btn('더 멀리', () => { far = 1; p.close(); }))], { onclose: () => { if (far === 2) Walk.stay(); else if (far) { T.max = 5; T.cost = 2; T.n++; path(); } else home(); } }); let far = 2;   // 닫으면 이 자리에 더 있는다. 못 만난 베타가 보일 때 돌아설 수 있게
+    const p = sheet('더 멀리 가 볼까요?', [el('p', { class: 'muted' }, '시간이 한 칸 더 가요'), el('div', { class: 'two' }, btn('집으로', () => { far = 0; p.close(); }, 'sub'), btn('더 멀리', () => { far = 1; p.close(); }))], { onclose: () => { if (far === 2) Walk.stay(); else if (far) { T.max = 5; T.cost = 2; T.n++; path(); } else home(); } }); let far = 2;   // 닫으면 이 자리에 더 있는다. 못 만난 베타가 보일 때 돌아설 수 있게
   }
   const box = (title, body, foot, o = {}) => { const p = sheet(title, body, { lock: true, foot, ...o }); return p; };
   function got(id, n = 1) { get(id, n); Sound.good(); return el('div', { class: 'row', style: 'flex-wrap:nowrap' }, World.pic(id, 64, 'item'), el('b', { class: 'grow' }, `${itemName(id)} ${n}개를 얻었어요`), Hero.view({ w: 84, h: 92, tall: 66, act: 'joy', style: View.style, look: S().look })); }

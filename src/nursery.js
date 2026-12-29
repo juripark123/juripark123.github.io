@@ -213,7 +213,7 @@ const Nursery = (() => {
     }
     function choose(k, j = 0) {                                   // 닮은 형제 가운데 마음에 드는 한 마리를 고른다
       if (ST[k.id]) return; const i = o.kids.indexOf(k), n = Math.min(6, o.many[i]), from = Math.max(0, Math.min(j, o.many[i]) - n + 1), L = Array.from({ length: n }, (_, m) => twin(k, from + m)); let f = L[j - from], name = k.name || Core.freshName();
-      const q = sheet(Core.breedName(k), [], { foot: [btn(`${o.many[i] > 1 ? '무리 ' : ''}분양 · ${Core.price(k)}코인`, () => { if (!s.kept && left().length < 2) return toast('한 마리는 간직해 주세요'); Core.adopt(k); ST[k.id] = 'go'; Core.save(); Sound.coin(); q.close(); }, 'sub'), btn('간직하기', () => {
+      const q = sheet(Core.breedName(k), [], { foot: [btn(`${o.many[i] > 1 ? '무리 ' : ''}분양 · +${Core.price(k)}코인`, () => { if (!s.kept && left().length < 2) return toast('한 마리는 간직해 주세요'); Core.adopt(k); ST[k.id] = 'go'; Core.save(); Sound.coin(); q.close(); }, 'sub'), btn('간직하기', () => {
         f.name = name; const ok = r => { if (typeof r === 'string') return toast(r); if (f !== k) { f.base = o.kids[i].base || k.id; o.kids[i] = f; SEEN[f.id] = 1; } ST[f.id] = 'keep'; Debut.kept(f); Core.save(); q.close(); Book.got(r); };
         typeof Tanks !== 'undefined' && Tanks.keep ? Tanks.keep(f, ok) : ok(Core.keep(f));
       })], onclose: draw });
@@ -225,7 +225,7 @@ const Nursery = (() => {
       if (!s.kept) return toast('먼저 한 마리를 간직해 주세요'); // 까닭이 여럿이어도 한 번만 묻는다
       const L = left(), card = L.map(cardOf).find(Boolean), rare = L.some(k => k.novel || Genes.tier(k) >= 3), nt = Core.nextTank(), room = !card && !rare && (Core.freeTanks().length || nt && s.coin >= nt.cost), lamp = room && L.some(k => Core.helps(k));
       const why = [L.some(Album.like) && '옛 사진과 닮은 새끼', card && `'${card.name}' 카드의 아이`, rare && '희귀한 아이나 새 변이', lamp && '등불에 보탬이 되는 아이', room && !lamp && L.some(fresh) && '도감에 아직 없는 형질을 가진 아이'].filter(Boolean);
-      if (why.length && !await ask('특별한 아이가 있어요', `${josa(why.join(', '), '이', '가')} 섞여 있어요. ${card && rival(card) ? '간직하면 솔이를 이겨요. ' : card ? '간직하면 새 카드를 얻어요. ' : ''}모두 보낼까요?`, '모두 보내기')) return;
+      if (why.length && !await ask('특별한 아이가 있어요', `${josa(why.join(', '), '이', '가')} 섞여 있어요. ${card && rival(card) ? '간직하면 솔이를 이겨요. ' : card ? '간직하면 새 카드를 얻어요. ' : ''}모두 분양할까요?`, '모두 분양하기')) return;
       let coin = 0; for (const k of left()) { coin += Core.adopt(k); ST[k.id] = 'go'; } Sound.coin(); toast(`${coin}코인을 받았어요`); finish();
     }
     function finish() { s.opened = null; Core.save(); p.close(); if (window.place === 'tank') Home.show(); setTimeout(() => { Strain.check(); Diary.check(); Rival.check(); }, 500); }
@@ -236,7 +236,7 @@ const Nursery = (() => {
     }
     function draw() {
       if (!p.el.isConnected) return; lamps(); const star = stars().length, all = o.lit && !wave && !star, full = o.grown && o.crowd ? o.grown < o.crowd ? `${o.crowd}마리 중 ${o.grown}마리가 끝까지 자랐어요.` : `${o.grown}마리가 모두 자랐어요.` : `${total}마리가 자랐어요.`;
-      const kept = Object.values(ST).includes('keep'), L0 = left(), same = L0.length > 1 && (L0.every(k => Core.helps(k)) ? [el('span', { class: 'lampall' }, pict('lantern')), '누구를 골라도 등불에 보탬이 돼요'] : L0.every(filled) ? [el('span', { class: 'lampall' }, pict('lantern')), '등불 자리는 간직한 아이가 채웠어요'] : null), rest = btn(`나머지 모두 분양하기 · ${Core.priceAll(left()).toLocaleString()}코인`, sellAll, kept ? 'wide' : 'sub wide');
+      const kept = Object.values(ST).includes('keep'), L0 = left(), same = L0.length > 1 && (L0.every(k => Core.helps(k)) ? [el('span', { class: 'lampall' }, pict('lantern')), '누구를 골라도 등불에 보탬이 돼요'] : L0.every(filled) ? [el('span', { class: 'lampall' }, pict('lantern')), '등불 자리는 간직한 아이가 채웠어요'] : null), rest = btn(`나머지 모두 분양하기 · +${Core.priceAll(left()).toLocaleString()}코인`, sellAll, kept ? 'wide' : 'sub wide');
       if (all) GeneMap.help(p, !same && left().some(k => Core.helps(k)) && [lampMark(), '등불에 보탬이 되는 아이'], !same && left().some(filled) && [lampMark(true), LAMP_FULL], left().some(cardOf) && [cardMark(), '간직하면 새 품종 카드를 얻는 아이'], left().some(k => !cardOf(k) && !k.novel && !(k.muts || []).length && fresh(k)) && [GeneMap.isNew(), '도감에 아직 없는 형질을 가진 아이']);
       p.fill(el('div', { class: 'tank' }, c), mumdad(o), el('p', {}, !o.lit ? full : wave ? '색이 번져 가요!' : star ? `반짝이는 아이 ${star}마리` : left().length ? '누구와 함께 살까요?' : '모두 자기 자리를 찾았어요'),
         !o.lit ? s.broods > 1 ? null : btn('색 보기', () => light(), 'wide') : star && !wave ? btn('반짝이는 아이 만나기', () => { const q = stars()[0]; q && peek(q); }, 'wide') : null, !wave && o.lit && (s.broods > 1 || met) && plainStars().length > 1 ? btn('한꺼번에 만나기', meetAll, 'sub wide') : null,

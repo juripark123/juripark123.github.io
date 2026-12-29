@@ -12,7 +12,7 @@ const Health = (() => {
     heater: { name: '히터와 온도계', price: 120, from: 'three', short: '찬물 탈을 막아요', text: '물이 차가워져서 생기는 탈을 막고, 바늘꼬리병도 줄여요' },
     hatch: { name: '알 깨우는 부화병', price: 90, from: 'baby', fresh: 1, short: '브라인쉬림프 한 봉지로 세 번 더 줘요', text: '알이 더 많이 깨어나요' },
     magnet: { name: '이끼 자석', price: 90, from: 'help', fresh: 1, short: '물갈이 때 절반만 닦아도 돼요', text: '유리 안팎에 붙여 쓱쓱 밀어요' },
-    carry: { name: '보온 이동 가방', price: 140, from: 'forest', fresh: 1, short: '모험과 쇼를 다녀와도 덜 지쳐요', text: '가는 동안 물이 식거나 흔들리지 않아요' },
+    carry: { name: '보온 이동 가방', price: 140, from: 'forest', fresh: 1, short: '모험과 베타 쇼를 다녀와도 덜 지쳐요', text: '가는 동안 물이 식거나 흔들리지 않아요' },
     keepjar: { name: '먹이 보관통', price: 110, from: 'lamp', fresh: 1, short: '먹이와 영양제 한 묶음으로 두 번 더 줘요', text: '눅눅해지지 않아 끝까지 먹여요' },
     sponge: { name: '치어용 스펀지 여과기', price: 130, from: 'pair', fresh: 1, short: '더 많은 치어가 끝까지 자라요', text: '물살이 약해서 치어가 빨려 들지 않아요' },
     loupe: { name: '돋보기', price: 80, from: 'nurse', fresh: 1, short: '아플 때 까닭을 둘로 좁혀 줘요', text: '작은 점과 상처까지 크게 보여요' },
@@ -33,7 +33,7 @@ const Health = (() => {
 
   const gut = f => typeof Feed !== 'undefined' && !!(Feed.status && Feed.status(f).gut);   // 유산균을 먹여 속이 편한지
   // 앓을 까닭. 까닭이 없는 베타는 앓지 않는다. 모험, 쇼, 교배, 플레어링, 낯선 물, 거른 물갈이, 찬물은 모두 숨은 스트레스(stress.js) 하나로 모이고, 과식만 따로다. [까닭, 무게]를 큰 것부터 돌려준다
-  const WHY = { trip: '모험이 조금 고됐나 봐요', show: '쇼에 나가느라 긴장했나 봐요', mate: '짝짓기를 하고 기운이 빠졌나 봐요', flare: '지느러미를 너무 오래 펴고 있었나 봐요', dirty: '물갈이를 거른 날이 있었어요', guest: '낯선 물에 익숙해지는 중이에요', cold: '밤 물이 차가웠나 봐요', glut: '먹보라서 탈이 나기 쉬워요' };
+  const WHY = { trip: '모험이 조금 고됐나 봐요', show: '베타 쇼에 나가느라 긴장했나 봐요', mate: '짝짓기를 하고 기운이 빠졌나 봐요', flare: '지느러미를 너무 오래 펴고 있었나 봐요', dirty: '물갈이를 거른 날이 있었어요', guest: '낯선 물에 익숙해지는 중이에요', cold: '밤 물이 차가웠나 봐요', glut: '먹보라서 탈이 나기 쉬워요' };
   function risks(f) {
     const L = [], n = X().risk(f); if (n) L.push([X().why(f), n]); if (f.temper === 'glut' && !gut(f)) L.push(['glut', .2]);
     return L.sort((a, b) => b[1] - a[1]);

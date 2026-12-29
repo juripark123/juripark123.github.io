@@ -11,9 +11,9 @@ const Easy = (() => {
   }
   const tiles = (...L) => { L = L.flat(3).filter(Boolean); return L.length ? el('div', { class: 'tiles' }, L) : null; };
   // 예전 메뉴 줄의 제목 -> 그림과 짧은 이름
-  const SHORT = [['카드 재료', 'card', '카드 재료'], ['어항 전시회', 'tank', '전시회'], ['수초 사기', 'plant', '수초'], ['포기 나누기', 'cutting', '나누기'], ['푹 쉬는 어항', 'tank', '우리 어항'], ['어항 방', 'tank', '어항'], ['쉬어 가는 손님', 'adopt', '손님'], ['공부하기', 'study', '공부'], ['건강 수첩', 'health', '건강'], ['도감', 'book', '도감'], ['안부 편지', 'mail', '편지'], ['친구 베타', 'family', '친구'], ['우리집 베타 초대하기', 'invite', '초대'], ['지난해 이야기', 'star', '지난해'], ['집 꾸미기', 'nook', '방'], ['집 증축', 'home', '증축'], ['내 캐릭터', 'hero', '나'], ['재료와 장식', 'bag', '가방'], ['난이도 조절', 'level', '난이도'], ['설정과 백업', 'gear', '설정'],
-    ['베타 쇼', 'show', '베타 쇼'], ['솔이와 겨루기', 'vigor', '솔이'], ['마을 사람들', 'gift', '이웃'], ['마을 가꾸기', 'plant', '가꾸기'], ['분수에 동전 던지기', 'water', '분수'], ['마을 일 돕기', 'care', '돕기'], ['재료 기부하기', 'bag', '기부'],
-    ['분양하기', 'adopt', '분양'], ['새 식구 맞이하기', 'gift', '새 식구'], ['상인의 주문', 'note', '주문'], ['돌봄 용품', 'health', '용품'], ['먹이와 영양제', 'feed', '먹이'], ['장식 사기', 'plant', '장식'], ['장식 만들기', 'bag', '만들기'], ['남는 물건 팔기', 'coin', '팔기'], ['어항과 축양장', 'tank', '어항'], ['유전자 검사', 'dna', '검사'], ['모험 기록', 'fry', '모험 기록'], ['이야기하기', 'talk', '이야기'], ['나가기', 'village', '나가기']];
+  const SHORT = [['카드 재료', 'card', '카드 재료'], ['어항 전시회', 'tank', '전시회'], ['수초 사기', 'plant', '수초'], ['포기 나누기', 'cutting', '포기 나누기'], ['푹 쉬는 어항', 'tank', '푹 쉬는 어항'], ['어항 방', 'tank', '어항'], ['쉬어 가는 손님', 'adopt', '손님'], ['공부하기', 'study', '공부'], ['건강 수첩', 'health', '건강'], ['도감', 'book', '도감'], ['안부 편지', 'mail', '편지'], ['친구 베타', 'family', '친구'], ['우리집 베타 초대하기', 'invite', '초대'], ['지난해 이야기', 'star', '지난해'], ['집 꾸미기', 'nook', '집 꾸미기'], ['집 증축', 'home', '증축'], ['내 캐릭터', 'hero', '내 캐릭터'], ['재료와 장식', 'bag', '가방'], ['난이도 조절', 'level', '난이도'], ['설정과 백업', 'gear', '설정'],
+    ['베타 쇼', 'show', '베타 쇼'], ['솔이와 겨루기', 'vigor', '솔이'], ['마을 사람들', 'gift', '이웃'], ['마을 가꾸기', 'plant', '마을 가꾸기'], ['분수에 동전 던지기', 'water', '분수'], ['마을 일 돕기', 'care', '돕기'], ['재료 기부하기', 'bag', '재료 기부'],
+    ['분양하기', 'adopt', '분양'], ['새 식구 맞이하기', 'gift', '새 식구'], ['상인의 주문', 'note', '상인 주문'], ['돌봄 용품', 'health', '돌봄 용품'], ['먹이와 영양제', 'feed', '먹이'], ['장식 사기', 'plant', '장식 사기'], ['장식 만들기', 'bag', '장식 만들기'], ['남는 물건 팔기', 'coin', '물건 팔기'], ['어항과 축양장', 'tank', '어항'], ['유전자 검사', 'dna', '유전자 검사'], ['모험 기록', 'fry', '모험 기록'], ['이야기하기', 'talk', '이야기'], ['나가기', 'village', '나가기']];
   function menu(title, sub, fn) {                                 // go(제목, 설명, 할 일) 모양의 옛 부름을 그림 단추로 바꾼다
     const r = SHORT.find(x => title.startsWith(x[0])) || [0, 'star', title.split(' ·')[0]], days = /(\d+)일/.exec(sub || '');
     return tile(r[1], r[2], fn, { full: sub ? `${title}. ${sub}` : title, dot: / · |돌봐|오늘 열려|처음 놀면|있는 사람이/.test(title + (sub || '').replace(/^[^·]*· 돌아온.*/, '')) && !/^(어항 방|솔이)/.test(title), badge: days && /^(베타 쇼|솔이|.*축제)/.test(title) ? days[1] + '일' : null });
@@ -89,6 +89,15 @@ const Easy = (() => {
   // 주민 얼굴 하나
   const face = (id, w = 56) => { const c = World.portrait(id, '').firstChild; c.style.cssText = `width:${w}px;height:${Math.round(w / .9)}px;flex:none`; return c; };
   // 장식 그림. 처음 쓰는 장식은 그림 파일이 늦게 와서 비어 보이므로 잠시 뒤 다시 그린다
+  // 가게 카드의 장식 그림. 카드의 사는 단추 말고 어디를 눌러도 크게 보는 창이 열린다
+  const goods = (d, n) => el('button', { type: 'button', class: 'peek', 'aria-label': `${d.name} 크게 보기` }, decor(d.id, n), el('i', { class: 'zoom' }, pict('loupe')));
+  const peeks = (d, chip, acts) => ({ onclick: e => { if (!e.target.closest('.btn')) { Sound.tap(); peek(d, chip, acts); } } });
+  // 크게 보는 창: 큰 그림과 세 모습. 하나를 골라 사는 것으로 보이지 않게, 셋을 나란히 두고 마음대로 바꾼다고 말한다. acts는 [단추 글, 할 일, 단추 모양]
+  function peek(d, chip, [say, buy, cls]) {
+    const L = looksOf(d), id = v => d.id + (v ? '~' + v : ''), big = el('div', { class: 'peekbig' }), show = v => big.replaceChildren(decor(id(v), innerHeight < 640 ? 120 : 200)); show('');
+    const p = sheet(d.name, [big,
+      L ? el('div', { class: 'note peeks' }, el('b', {}, '세 모습으로 마음대로 바꿔 놓아요'), el('div', { class: 'peek3', role: 'group', 'aria-label': '세 가지 모습' }, L.map(([v, t]) => el('button', { type: 'button', 'aria-label': `${t} 모습 크게 보기`, onclick: () => { Sound.tap(); show(v); } }, decor(id(v), 76), el('small', {}, t))))) : null, el('p', { class: 'center' }, d.text), chip ? el('div', { class: 'peekchip' }, chip) : null], { foot: [btn(say, () => { if (buy()) p.close(); }, 'wide ' + cls)] }); return p;
+  }
   const decor = (id, n) => World.pic(id, n);                      // 그림이 늦게 와도 스스로 다시 그린다
   // 접어 둔 글. 궁금한 사람만 연다
   const fold = (t, ...L) => { const d = more(...L); d.firstChild.textContent = t; return d; };
@@ -246,5 +255,5 @@ const Easy = (() => {
   function oneDot(box) { const L = ['.today .dot', '.bar .dot', '.dot'].flatMap(q => [...box.querySelectorAll(q)]), keep = L[0]; for (const d of L) if (d !== keep) d.remove(); }
   // 할 일 귀띔에서 오류가 나도 집과 마을은 그려져야 한다. 오류는 삼키지 않고 뒤에서 다시 알린다(시험이 잡도록)
   const safe = f => (...a) => { try { return f(...a); } catch (e) { setTimeout(() => { throw e; }); return null; } };
-  return { oneDot, springSay, wish, broodStep: safe(broodStep), bestPair, goodMates, giftRow, gifts, tile, tiles, menu, SHORT, clock, date, hand, poke, need, algae, gauge, hearts, tell, pips, love, trait, called, chip, wants, face, decor, more, fold, nearest, breed, loot, goalArt, wildStep: safe(wildStep), springRow: safe(springRow), springStep: safe(springStep), wildNeed, lampBtn, lampCard, lanterns, fry, sign, learned, known, vh, births };
+  return { goods, peeks, oneDot, springSay, wish, broodStep: safe(broodStep), bestPair, goodMates, giftRow, gifts, tile, tiles, menu, SHORT, clock, date, hand, poke, need, algae, gauge, hearts, tell, pips, love, trait, called, chip, wants, face, decor, more, fold, nearest, breed, loot, goalArt, wildStep: safe(wildStep), springRow: safe(springRow), springStep: safe(springStep), wildNeed, lampBtn, lampCard, lanterns, fry, sign, learned, known, vh, births };
 })();

@@ -137,7 +137,7 @@ const Show = (() => {
   }
   const say = t => { G.msg.textContent = t; };
   const gone = g => g !== G || g.dead || window.place !== 'show';
-  async function quit() { const g = G; g.hold = 1; const y = await ask('쇼를 그만할까요?', g.practice ? '연습을 마치고 광장으로 돌아가요.' : '아직 칸을 쓰지 않았어요. 오늘 안에 다시 나올 수 있어요.', '그만하기', '계속하기'); g.hold = 0; if (y && !gone(g)) leave(); }
+  async function quit() { const g = G; g.hold = 1; const y = await ask('쇼를 그만할까요?', g.practice ? '연습을 마치고 광장으로 돌아가요.' : '아직 시간이 가지 않았어요. 오늘 안에 다시 나올 수 있어요.', '그만하기', '계속하기'); g.hold = 0; if (y && !gone(g)) leave(); }
   function leave() { document.querySelectorAll('.wside').forEach(x => x.remove()); if (G) { G.dead = true; G.clean && G.clean(); } stage.on = {}; stage.boost = 1; stage.soft = 0; stage.flaring = 0; if (stage.me) stage.me.strike = null; stage.wander = true; stage.rest = null; $('#ui').replaceChildren(); World.village('plaza'); }
   const paused = () => G.hold || sheets.length;
   // 한 심사가 끝나면 맡은 심사위원이 바로 한마디 한다

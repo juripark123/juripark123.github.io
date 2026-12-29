@@ -224,7 +224,6 @@ const Core = (() => {
     const no = whyNot(a, b); if (no) return no;
     if (S.broods > 0) { if (S.coin >= fee()) S.coin -= fee(); else S.helpDay = S.day; }
     const more = S.broods && typeof Cook !== 'undefined' ? Cook.eggs() : 0; let kids = brood(a, b, 8 + Math.min(3, more + (S.broods && typeof Foam !== 'undefined' ? Foam.eggs(a.sex === 'm' ? a : b) : 0))); if (more) Cook.laid();   // 미리 지은 거품집이 있으면 고를 새끼가 늘어난다
-    if (S.broods === 1 && typeof BREEDS !== 'undefined') for (let i = 0; i < 6 && !kids.some(k => BREEDS.some(c => !S.cards[c.id] && Genes.fits(k, c))); i++) kids = litter(a, b);   // 첫 배는 쉰 마리쯤 태어난다. 고를 여덟에 새 카드 아이가 없으면 나머지 형제 가운데서 다시 고른다
     if (S.broods === 1) kids.forEach((c, i) => { c.sex = i % 2 ? 'f' : 'm'; });   // 첫 배는 암수만 고르게. 형질은 정해 두지 않는다
     settleIn({ kids, step: S.broods === 1 ? GROW : 0, a: a.id, b: b.id, crowd: crowd() }); S.mated = a.sex === 'm' ? [a.id, b.id] : [b.id, a.id]; a.rest = b.rest = S.day + 1; if (typeof Stress !== 'undefined') Stress.pair(a, b); bond(a, b); save(); return '';
   }
@@ -411,7 +410,7 @@ const Core = (() => {
   const LOW = [10, 25, 35, 45, 60], glut = t => { const q = (S.glut || {})[t]; return q ? Math.max(0, q[0] - 2 * (S.day - q[1])) : 0; }, extra = f => Genes.near(f).coin, fancy = f => Genes.tier(f) > 1 || extra(f) > 0, sent = f => { const t = Genes.tier(f); if (fancy(f)) (S.glut = S.glut || {})[t] = [glut(t) + 1, S.day]; };
   const priceAt = (f, n) => { const t = Genes.tier(f); const x = extra(f); return Math.round(Math.max(5, LOW[t] + (PRICE[t] - LOW[t] + Math.max(0, x)) * .7 ** n + Math.min(0, x)) * (1 + Math.floor(f.fd ? f.fd.glow : 0) / 100)); }, price = f => priceAt(f, glut(Genes.tier(f)));
   const priceAll = L => { const n = {}; return L.reduce((a, f) => { const t = Genes.tier(f); n[t] = n[t] ?? glut(t); return a + priceAt(f, fancy(f) ? n[t]++ : n[t]); }, 0); };   // 차례로 모두 보냈을 때 받는 값
-  const priceNote = f => (leaves(f).trim() + ' ' + worth(f)).trim(), worth = f => fancy(f) && glut(Genes.tier(f)) ? '요즘 귀한 아이를 많이 보내 값이 내렸어요. 며칠 쉬면 다시 올라요.' : '', leaves = f => { const m = withMate(f); return m ? ` 함께 살던 짝 ${m.name || breedName(m)}만 남아요.` : ''; };      // 윤기만큼 많아야 20% 더
+  const priceNote = f => (leaves(f).trim() + ' ' + worth(f)).trim(), worth = f => fancy(f) && glut(Genes.tier(f)) ? '요즘 귀한 아이를 많이 분양해서 값이 내렸어요. 며칠 쉬면 다시 올라요.' : '', leaves = f => { const m = withMate(f); return m ? ` 함께 살던 짝 ${m.name || breedName(m)}만 남아요.` : ''; };      // 윤기만큼 많아야 20% 더
   function part(f) {                                              // 떠나보내도 가계도와 사진은 남는다
     S.past[f.id] = { ...slim(f), poss: f.poss, left: S.day }; S.fish = S.fish.filter(x => x !== f); S.hall = S.hall.filter(x => x); S.stand = S.stand.map(s => s && s.id === f.id ? null : s);
     quit(f); if (S.cur >= S.fish.length) S.cur = 0;
@@ -545,7 +544,7 @@ const Core = (() => {
     { id: 'stamp', name: '형질 75개 찾기', at: () => stampCount(), n: 75 },
     { id: 'card', ic: 'card', name: '카드 15장 모으기', at: () => Object.keys(S.cards).length, n: 15 },
     { id: 'rare', name: '희귀 이상인 베타 3마리 진열하기', at: () => S.stand.filter(s => s && byId(s.id) && !byId(s.id).family && Genes.tier(byId(s.id)) >= 3).length, n: 3 },
-    { id: 'show', ic: 'show', name: '쇼에서 금 리본 5개 받기', at: () => Object.values((S.show || {}).gold || {}).reduce((a, b) => a + b, 0), n: 5 },
+    { id: 'show', ic: 'show', name: '베타 쇼에서 금 리본 5개 받기', at: () => Object.values((S.show || {}).gold || {}).reduce((a, b) => a + b, 0), n: 5 },
     { id: 'strain', ic: 'breed', name: '내 품종 하나 완성하기', at: () => ((S.strain || {}).done || []).length, n: 1 },
     { id: 'aqua', ic: 'tank', name: '수족관에 베타 12마리 전시하기', at: () => Object.keys((S.aqua || {}).fish || {}).length, n: 12 },
     { id: 'life', ic: 'study', name: '물속 생물 모두 만나기', at: () => Object.keys(S.critters || {}).length, n: 12 },

@@ -134,7 +134,7 @@ const Opening = (() => {
   }
   // 6. 할머니가 데려온 두 마리. 주사위로 다시 뽑고 이름을 짓는다
   async function pair() {
-    const me = ++run, live = () => me === run; clear(); Sound.ambient('shop'); const roomy = box.clientHeight >= 740, [im, her] = await Promise.all([image('adopt'), roomy ? image('granny', 'people/') : null]); if (!live()) return; layer(paper((g, W, H) => { cover(g, im, W, H, 1, 0); if (her) { const h = H * .56, w = h * her.naturalWidth / her.naturalHeight; g.drawImage(her, (W - w) / 2, H * .125, w, h); } }));
+    const me = ++run, live = () => me === run; clear(); Sound.ambient('shop'); const roomy = box.clientHeight >= 740, [im, her] = await Promise.all([image('adopt'), roomy ? image('granny', 'people/') : null]); if (!live()) return; layer(paper((g, W, H) => { cover(g, im, W, H, 1, 0); if (her) { const h = H * (Fit.wide ? .8 : .56), w = h * her.naturalWidth / her.naturalHeight; Fit.wide ? g.drawImage(her, Math.max(8, (W / 2 - 280 - w) / 2), H - h, w, h) : g.drawImage(her, (W - w) / 2, H * .125, w, h); } }));
     const t = '이 아이들과 함께 지내 보렴.'; box.append(her || box.clientHeight < 620 ? el('div', { class: 'opgranny word' }, el('p', {}, t)) : granny(t)); box.classList.add('high');
     const p = Starter.open({ done: () => { if (live()) names(); } }); p.el.querySelector('h2').textContent = '할머니가 데려온 두 마리'; p.el.setAttribute('aria-label', '할머니가 데려온 두 마리'); $('#stage').style.visibility = 'hidden';
   }
