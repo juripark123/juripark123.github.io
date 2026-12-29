@@ -149,3 +149,83 @@ const View = (() => {
   const dress = f => { const k = suitName(f); return k ? wildArt(style, suitSheet(k, style)) : Promise.resolve(); };   // 곧 만날 아이의 옷 그림을 먼저 받아 둔다
   return { use, dress, water, myCanvas, get round() { return round; }, get style() { return style; }, get art() { return arts[style]; }, Fish, Guest, density, snap, posed, poseBox, picture, soon, trim, extent, shape, lookOf, bigOf };
 })();
+
+// 위에서 내려다본 베타. 옆모습을 구운 색(무늬, 살, 눈)을 그대로 읽어, 등은 둥근 몸에 입히고 지느러미는 물에 눕는 얇은 천으로 접어 그린다.
+// 실제 베타를 위에서 보면 꼬리는 부채가 아니라 여러 겹으로 접힌 띠로 보이고, 등지느러미는 한쪽으로 넘어가고, 뒷지느러미는 반대쪽 옆으로 비어져 나온다
+// 쓰는 법: const top = new Above(f); 장면마다 top.swim(dt, 바라보는 각, 빠르기); top.paint(g, x, y, 크기). 각은 화면의 방향(위 = -π/2), x와 y는 몸 가운데. 다 쓰면 top.done()
+const Above = (() => {
+  const VS = `#version 300 es
+in vec2 p, t; in vec3 q; uniform vec2 view, off; uniform float zoom; out vec2 uv; out vec3 k; void main(){ uv=t; k=q; gl_Position=vec4((p*zoom+off)/view*vec2(2.,-2.),0.,1.); }`,
+    FS = `#version 300 es
+precision highp float; in vec2 uv; in vec3 k; out vec4 o; uniform sampler2D tex; uniform float shade, hard; void main(){ vec4 c=texture(tex,uv); c*=k.y; float g=dot(c.rgb,vec3(.3,.6,.1)); c.rgb=clamp(mix(vec3(g),c.rgb,1.18),0.,c.a); if(hard>.5) c*=step(.5,c.a)/max(c.a,.001); if(shade>0.){ o=vec4(.02,.07,.09,1.)*c.a*shade; return; }
+  float l=hard>.5?floor(k.x*7.+.5)/7.:k.x; vec3 w=l>1.?mix(c.rgb,vec3(c.a),(l-1.)*.55):c.rgb*l; if(k.z>0.) w=mix(w,vec3(c.a),k.z); o=vec4(w,c.a); }`;
+  let G = null;                                                    // 그래픽 연결은 하나만 두고 돌려 쓴다
+  function make() {
+    const c = document.createElement('canvas'), gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true }); if (!gl) return null; const pr = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(pr, h); } gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    gl.useProgram(pr); const b = gl.createBuffer(), i = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i); [['p', 2, 0], ['t', 2, 8], ['q', 3, 16]].forEach(([n, z, o]) => { const l = gl.getAttribLocation(pr, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, z, gl.FLOAT, false, 28, o); });
+    return { c, gl, u: n => gl.getUniformLocation(pr, n), tex: gl.createTexture(), of: null };
+  }
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), S01 = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, sin = Math.sin, cos = Math.cos;
+  const AW = 560, AH = 400;                                         // 그림 한 장의 크기. 몸, 꼬리, 등과 뒷지느러미를 위아래로 셋 쌓는다
+  class Above {
+    constructor(f, stage = 3) {
+      this.f = f; this.t = f.pt ? f.pt.seed % 7 : 0; this.trail = []; this.a = null; this.v = 0; this.lean = 1; const px = View.style === 'px', lk = View.lookOf(f, stage), s = View.shape(f, stage), big = View.bigOf(f, stage), e0 = View.extent(f, stage), Q = lk.suit && SUIT[lk.suit], P = STYLES[View.style];
+      const e = { l: e0.l - 24, r: e0.r + 18, up: Math.max(e0.up, e0.dn) * 1.16 + 14 }; e.dn = e.up; const snap = (part, flare) => View.snap(f, AW, AH, { stage, flare, gill: 0, zoom: e, part }); this.art = [snap({ fins: .01, len: .02 }, .4), snap({ fins: .01 }, .95), snap({ len: .02 }, .8)];
+      const k = Math.min(AW / (e.r - e.l), AH / (e.up + e.dn)), m = k * s.size / big, x0 = AW / 2 + (500 - (e.l + e.r) / 2) * k, y0 = AH / 2 + (275 - 275 - (e.dn - e.up) / 2) * k; this.U = (n, X, Y) => [clamp((x0 + (X - 500) * m) / AW, 0, 1), (n + clamp((y0 + (Y - 275) * m) / AH, .004, .996)) / 3];
+      const short = lk.short || 0, snout = { long: 1, stub: -1 }[Genes.traits(f).snout] || 0; this.nose = 500 + (Q ? 236 : snoutLen(short, snout)); this.root = 500 - (Q ? 180 : tailLen(short) - 12); this.size = s.size; this.px = px; this.lk = lk;
+      const top = P.top || P.solidTop, bot = P.bot || P.solidBot, edge = (X, d) => Q ? (d ? Q.bot : Q.top)[clamp(Math.round((X - 300) / 8), 0, 54)] : at(d ? bot : top, X), was = W => W > 500 ? 500 + (W - 500) * 236 / (this.nose - 500) : 500 - (500 - W) * 180 / (500 - this.root), fat = 1 + .16 * (short - (lk.thin || 0)); this.eye = Q ? Q.eye : P.eye; this.jaw = (Q ? Q.jaw : P.jaw)[3]; this.wide0 = X => (Q ? Q.wide || 46 : 50) * (.10 + .90 * S01(290, 520, X)) * Math.sqrt(Math.max(0, 1 - Math.max(0, (X - 580) / 158) ** 2.6)) * fat;
+      this.body = Array.from({ length: 31 }, (_, i) => { const W = this.nose - 1 - (this.nose - 1 - this.root + 6) * (1 - cos(Math.PI * Math.min(1, i / 30) / 2)), X = was(W), a = edge(X, 0), b = edge(X, 1); return [W, this.wide0(X), (a + b) / 2, (b - a) / 2 - 3]; });
+      this.now = W => { const X = was(W); return this.wide0(X); }; this.unX = X => X > 500 ? 500 + (X - 500) * (this.nose - 500) / 236 : 500 - (500 - X) * (500 - this.root) / 180;
+      // 지느러미 끝까지의 길이는 그림에서 잰다
+      this.tail = { R: Math.max(40, this.root - e.l), K: [this.root + 12, Q ? (edge(322, 0) + edge(322, 1)) / 2 : 264] }; this.hem = Q ? [(Q.dors[1] + Q.dors[3]) / 2 + 6, (Q.anal[1] + Q.anal[3]) / 2 - 4] : [208, 340]; this.far = e; this.measure(); this.index();
+      this.ear = lk.dumbo ? lk.ear || 1.9 : 1; this.reach = Math.max(this.nose - 500, 500 - this.root + this.tail.R) + 40;
+    }
+    // 구운 그림에서 꼬리와 등, 뒷지느러미가 실제로 차지하는 자리를 잰다
+    measure() {
+      const scan = (n, test) => { const c = document.createElement('canvas'); c.width = 140; c.height = 100; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(this.art[n], 0, 0, 140, 100); const D = g.getImageData(0, 0, 140, 100).data, u0 = this.U(0, 0, 275), u1 = this.U(0, 1000, 275), v0 = this.U(0, 500, 225)[1] * 3, v1 = this.U(0, 500, 325)[1] * 3; for (let y = 0; y < 100; y++) for (let x = 0; x < 140; x++) if (D[(y * 140 + x) * 4 + 3] > 90) test(((x + .5) / 140 - u0[0]) / (u1[0] - u0[0]) * 1000, 225 + ((y + .5) / 100 - v0) / (v1 - v0) * 100); };
+      const [kx, ky] = this.tail.K, bin = Array(19).fill(0); let R = 30, A = 0; scan(1, (X, Y) => { if (X > this.root - 6) return; const r = Math.hypot(X - kx, Y - ky), a = Math.abs(Math.atan2(Y - ky, kx - X)); R = Math.max(R, r); if (r > 40) bin[Math.min(18, a * 10 | 0)]++; }); const most = Math.max(...bin); bin.forEach((n, i) => { if (n > most * .22) A = i; }); this.tail.R = R + 6; this.tail.A = Math.min(1.6, (A + 1) / 10);
+      const roof = {}; scan(0, (X, Y) => { const k = Math.round(X / 8); roof[k] = Math.min(roof[k] ?? 999, Y); }); this.body.forEach(b => { if (b[0] < this.root + 24) return; const k = Math.round(Math.min(b[0], this.nose - 14) / 8), y = Math.max(roof[k] ?? 0, roof[k - 1] ?? 0) + 7 + 11 * S01(this.nose - 60, this.nose - 20, b[0]), t = b[2] - b[3], low = b[2] + b[3]; if (y > t && y < 330) { const l = Math.max(low, y + 14); b[2] = (y + l) / 2; b[3] = (l - y) / 2; } const q = S01(this.nose - 74, this.nose - 22, b[0]), lip = this.jaw + 1; b[2] += (lip - b[2]) * q; b[3] += (10 - b[3]) * q; if (b[0] > this.nose - 20) b[4] = this.nose - 20; });
+      const D = [999, 0, 999], N = [999, 0, 0], hit = (B, X, y) => { B[0] = Math.min(B[0], X); B[1] = Math.max(B[1], X); }; scan(2, (X, Y) => { if (Y < this.hem[0] - 4 && X < this.nose - 60) { hit(D, X); D[2] = Math.min(D[2], Y); } if (Y > this.hem[1] + 10 && X < this.unX(505)) { hit(N, X); N[2] = Math.max(N[2], Y); } }); this.dor = D[1] ? D : null; this.ana = N[1] ? N : null;
+    }
+    // 그물의 짜임은 늘 같다. 아래에 있는 것부터 그린다: 뒷지느러미, 꼬리, 가슴지느러미, 몸, 눈, 등지느러미
+    index() { const I = []; let n = 0; this.nets = {}; for (const [k, w, h] of [['anal', 22, 8], ['tail', 44, 13], ['pecL', 6, 7], ['pecR', 6, 7], ['body', 30, 12], ['eyeL', 6, 6], ['eyeR', 6, 6], ['dor', 22, 8]]) { this.nets[k] = [n, w, h]; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const a = n + i * (h + 1) + j, b = a + h + 1; I.push(a, b, a + 1, b, b + 1, a + 1); } n += (w + 1) * (h + 1); } this.V = new Float32Array(n * 7); this.I = new Uint16Array(I); }
+    // a: 바라보는 각, v: 빠르기(0~1쯤). 꼬리는 머리가 지나온 길을 늦게 따라온다
+    swim(dt, a, v = .5) {
+      if (this.a === null) this.a = a; const d = Math.atan2(sin(a - this.a), cos(a - this.a)); this.a += d; this.v += (v - this.v) * Math.min(1, dt * 4); this.beat = (this.beat || 0) + dt * (4.2 + 5.5 * this.v); this.t += dt; this.trail.unshift([this.t, this.a]); while (this.trail.length > 2 && this.trail.at(-1)[0] < this.t - 1.6) this.trail.pop();
+      const w = clamp(d / Math.max(dt, .004) * .5, -1, 1); this.turn = (this.turn || 0) + (w - (this.turn || 0)) * Math.min(1, dt * 7); const to = clamp(sin(this.t * .55) * 1.6 - this.turn * 2.2, -1, 1); this.lean += (to - this.lean) * Math.min(1, dt * 2.6);
+    }
+    // 머리에서 s만큼 뒤가 바라보는 각
+    head(s) { const T = this.trail, at = this.t - s * (.00135 - .0005 * Math.min(1, this.v)); if (!T.length) return this.a || 0; let i = 0; while (i < T.length - 1 && T[i][0] > at) i++; const p = T[Math.max(0, i - 1)], q = T[i], k = p[0] === q[0] ? 0 : clamp((p[0] - at) / (p[0] - q[0]), 0, 1); return p[1] + (q[1] - p[1]) * k; }
+    build() {
+      const V = this.V, st = 12, N = Math.ceil((this.nose - this.root + this.tail.R * 1.15 + 60) / st), X = [0], Y = [0], TH = [], amp = .13 + .10 * Math.min(1, this.v); const wave = s => { const u = s / 420; return amp * (.35 + u * u * 1.35) / (1 + .16 * u * u) * sin(this.beat - s * .0105); };
+      for (let i = 0; i <= N; i++) TH.push(this.head(i * st) + wave(i * st)); for (let i = 1; i <= N; i++) { const a = (TH[i] + TH[i - 1]) / 2; X.push(X[i - 1] - cos(a) * st); Y.push(Y[i - 1] - sin(a) * st); }
+      const spot = s => { const q = clamp(s / st, 0, N - .001), i = q | 0, k = q - i; return [X[i] + (X[i + 1] - X[i]) * k, Y[i] + (Y[i + 1] - Y[i]) * k, TH[i] + (TH[i + 1] - TH[i]) * k]; }, mid = spot(this.nose - 500), ox = mid[0], oy = mid[1], cache = new Map(), SP = s => { const k = Math.round(s * 2); let p = cache.get(k); if (!p) cache.set(k, p = spot(s)); return p; };
+      // s: 코끝에서 뒤로 잰 자리, z: 옆으로 나온 거리(오른쪽이 +), l: 밝기, al: 비침
+      const put = (o, s, z, uv, l, al = 1, hi = 0) => { const p = SP(s), sn = sin(p[2]), cs = cos(p[2]); V[o] = p[0] - ox - sn * z; V[o + 1] = p[1] - oy + cs * z; V[o + 2] = uv[0]; V[o + 3] = uv[1]; V[o + 4] = l; V[o + 5] = al; V[o + 6] = hi; };
+      const net = (k, fn) => { const [n, w, h] = this.nets[k]; for (let i = 0; i <= w; i++) for (let j = 0; j <= h; j++) fn((n + i * (h + 1) + j) * 7, i / w, j / h, i, j); }, none = k => { const [n, w, h] = this.nets[k]; V.fill(0, n * 7, (n + (w + 1) * (h + 1)) * 7); };
+      const b = this.beat, t = this.t, nose = this.nose, L = this.lean, open = 1 - .35 * Math.min(1, this.v);
+      { // 꼬리: 살마다 다른 박자로 물결치는 천. 위쪽 살은 한쪽으로, 아래쪽 살은 반대쪽으로 눕고, 살 사이는 주름으로 접힌다
+        const { R, A, K } = this.tail, s0 = nose - K[0]; net('tail', (o, u, r, i) => { const a = A * (1 - 2 * u), q = r * R, c = cos(a), hgt = -sin(a) * q, e = r ** 1.35, fold = a * 6.2 + this.lk.seed * 9, ph = fold - b * .55 + r * 2.6, w1 = sin(ph), lie = .62 * open + .16 * sin(t * .8 + r * 1.7) + .12 * L * r; const z = hgt * sin(lie) + R * e * (.085 * w1 + .035 * sin(fold * 2.1 + b * .8 - r * 4)) + R * r * r * .16 * (-this.turn * 1.2 + .5 * sin(b * .5 - r * 2.2 + a * .7)), along = q * (.42 + .58 * Math.max(.0, c)) * (1 - .05 * w1 * e);
+          const lt = .97 + .10 * (.5 - u) * -1 + .26 * e * cos(ph) + .07 * (1 - r); put(o, s0 + along, z, this.U(1, K[0] - q * c, K[1] + q * sin(a)), lt, .97 - .1 * e); }); }
+      const strip = (k, B, n, base, tip, side, from) => { if (!B) return none(k); const x0 = B[1], len = B[1] - B[0]; net(k, (o, u, r) => { const W = x0 - len * u, rise = Math.abs(tip - base) * r, dir = side, ph = W * .045 + b * .7 + r * 1.2, a = (from + .16 * sin(t * .9 + u * 2) + .10 * sin(ph)) * S01(0, .45, r) ** .5; const z = dir * rise * sin(a) + 9 * r * sin(ph) - this.turn * 26 * r * r; put(o, nose - W + rise * .16 * r, z, this.U(2, W, base + (tip - base) * r), .99 + .20 * r * cos(ph) + .05 * (1 - r), (.97 - .08 * r) * S01(0, .07, u)); }); };
+      const lay = .25 + .75 * Math.abs(L), sd = L < 0 ? -1 : 1; strip('anal', this.ana, 2, this.hem[1], this.ana ? this.ana[2] : 0, -sd, .52 + .3 * lay); strip('dor', this.dor, 2, this.hem[0], this.dor ? this.dor[2] : 0, sd, .22 + .55 * lay);
+      // 몸: 둥근 등에 옆모습의 위쪽 절반을 입힌다. 가운데(등)가 밝고 옆으로 갈수록 어둡다
+      const [ex, ey, er] = this.eye, EX = this.unX(ex);
+      net('body', (o, u, v, i) => { const [W, wd, m, h, X = W] = this.body[i], q = v * 2 - 1, up = Math.sqrt(Math.max(0, 1 - q * q)); put(o, nose - W, wd * q, this.U(0, X, Math.min(m - h * (.92 - .95 * Math.abs(q) ** 1.12), Math.abs(X - EX) < er + 9 ? Math.max(m - h * .9, ey - er - 5) : 999)), .72 + .34 * up ** .8, 1, .10 * Math.exp(-(((q + .12) / .22) ** 2)) * S01(0, .2, u) * (.4 + .6 * this.lk.shine)); });
+      const ew = this.now(EX), pw = this.now(this.unX(600)), z = this.ear; for (const d of [-1, 1]) {
+        net(d < 0 ? 'eyeL' : 'eyeR', (o, u, v) => { const X = (u * 2 - 1), h = v, rr = er * 1.02, wide = Math.sqrt(Math.max(0, 1 - X * X)); put(o, nose - EX - X * rr, d * (ew - 7 + h * wide * 14), this.U(0, EX - X * rr * .93, ey - er * .80 * wide + er * .95 * h * wide), .74 + .3 * (1 - h), wide > .05 ? 1 : 0); });
+        const flap = .5 + .5 * sin(b * 1.15 + (d < 0 ? 0 : 1.1)), swing = .35 + .75 * flap; net(d < 0 ? 'pecL' : 'pecR', (o, u, r) => { const a = (u - .5) * 1.25, q = r * 58 * (z > 1 ? 1 + (z - 1) * .7 : 1), dir = 1.15 - swing * .75 + a * .8; put(o, nose - this.unX(600) + q * cos(dir), d * (pw - 9 + q * sin(dir) * .95), this.U(0, this.unX(593) - 8 - r * 40 * z * cos(a), 305 + r * 46 * z * sin(a)), .98 + .16 * cos(u * 20) * r, (.86 - .34 * r) * S01(0, .06, Math.min(u, 1 - u) + (r < .5 ? .1 : 0)) * (1 - S01(.9, 1, r) * .8)); }); }
+    }
+    // 몸 가운데가 x, y에 오게 그린다. size: 그림 단위 1이 화면에서 몇 픽셀인지(몸 크기 유전은 따로 곱한다). shadow: 바닥 그림자까지의 거리
+    paint(g, x, y, size, { shadow = 0 } = {}) {
+      if (!this.trail.length) this.swim(.016, -Math.PI / 2); if (!G || G.gl.isContextLost()) { G = make(); if (!G) return false; } const { gl, c } = G, z = size * this.size, D = this.px ? 1 / (size * 4.4) : Math.min(2, window.devicePixelRatio || 1), n = Math.max(8, Math.ceil(this.reach * 2 * z * D)); if (c.width !== n || c.height !== n) c.width = c.height = n;
+      if (G.of !== this) { G.of = this; const w = this.art[0].width, h = this.art[0].height, a = document.createElement('canvas'), q = a.getContext('2d'); a.width = w; a.height = h * 3; this.art.forEach((im, i) => q.drawImage(im, 0, i * h)); gl.bindTexture(gl.TEXTURE_2D, G.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, a); const f = this.px ? gl.NEAREST : gl.LINEAR; if (!this.px) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, this.px ? f : gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.I, gl.STATIC_DRAW); }
+      this.build(); gl.viewport(0, 0, n, n); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bufferData(gl.ARRAY_BUFFER, this.V, gl.DYNAMIC_DRAW); gl.uniform2f(G.u('view'), n, n); gl.uniform1f(G.u('zoom'), z * D); gl.uniform1f(G.u('hard'), this.px ? 1 : 0); gl.uniform2f(G.u('off'), 0, 0); gl.uniform1f(G.u('shade'), 0);
+      gl.drawElements(gl.TRIANGLES, this.I.length, gl.UNSIGNED_SHORT, 0); const w = n / D; g.save(); g.imageSmoothingEnabled = !this.px; if (shadow) { g.filter = 'none'; if (!this.dim || this.dim.width !== c.width) { this.dim = document.createElement('canvas'); this.dim.width = this.dim.height = n; } const q = this.dim.getContext('2d'); q.globalCompositeOperation = 'copy'; q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#0a2430'; q.fillRect(0, 0, n, n); g.globalAlpha = .3; g.drawImage(this.dim, x - w / 2 + shadow, y - w / 2 + shadow * 1.3, w, w); g.globalAlpha = 1; } g.drawImage(c, x - w / 2, y - w / 2, w, w); g.restore(); return true;
+    }
+    done() { if (G && G.of === this) G.of = null; this.art = []; }
+    noseAt(size) { return (this.nose - 500) * size * this.size; }
+  }
+  return Above;
+})();

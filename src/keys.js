@@ -48,7 +48,7 @@ const Keys = (() => {
       const y = { ArrowDown: 90, ArrowUp: -90, PageDown: 420, PageUp: -420 }[c]; if (y && !a.closest('[role=slider],.pad')) { top.box.scrollBy({ top: y, behavior: 'smooth' }); return e.preventDefault(); }
       const L = [...top.el.querySelectorAll('footer .btn')].filter(seen); if (c === 'Enter' && !e.repeat && !held && L.length === 1) { L[0].click(); e.preventDefault(); } return;
     }
-    if (DIR[c]) { if (what()) { down.add(c); run(); return e.preventDefault(); } if (window.place === 'tank' && !e.repeat && DIR[c][0] && click($(`#ui .name button[aria-label="${DIR[c][0] < 0 ? '이전' : '다음'} 어항"]`))) e.preventDefault(); return; }
+    if (DIR[c]) { if (what()) { if (stage.on.step) { if (!e.repeat && DIR[c][0]) stage.on.step(DIR[c][0]); return e.preventDefault(); } down.add(c); run(); return e.preventDefault(); } if (window.place === 'tank' && !e.repeat && DIR[c][0] && click($(`#ui .name button[aria-label="${DIR[c][0] < 0 ? '이전' : '다음'} 어항"]`))) e.preventDefault(); return; }
     if (e.repeat) { if (c === 'Space' && what()) e.preventDefault(); return; }
     if (c === 'Space') { if (!held && hit()) e.preventDefault(); return; }
     if (c === 'Escape') { if (!$('#ui .intro') && window.place !== 'room' && Exit.back()) e.preventDefault(); return; }

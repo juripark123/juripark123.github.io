@@ -139,7 +139,7 @@ const Play = (() => {
       part(face, `${josa(nameOfFish(f), '과', '와')} 함께`,
         card('리듬 헤엄', 'rhythm', old(s.rhythm), g => { put(g, f, 84, 100, 160); [[178, 100], [214, 66], [250, 84], [282, 48]].forEach(([x, y]) => { if (Pics.fit(g, 'note1', x, y, 38, 38)) return; Foam.draw(g, x, y, 18, 2); g.fillStyle = '#3d6473'; g.beginPath(); g.ellipse(x - 3, y + 5, 5, 4, -.4, 0, TAU); g.fill(); g.fillRect(x + 1, y - 10, 2.4, 15); }); }, Rhythm.open),
         card('재주 부리기', 'trick', top('trick'), g => { ring(g, 172, 96, 66, true); put(g, f, 136, 98, 190, -.1); ring(g, 172, 96, 66); }, Tricks.open),
-        card('물길 달리기', 'stream', old(s.stream), g => { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(10 + i * 33, 30 + i * 53 % 140); g.lineTo(74 + i * 33, 30 + i * 53 % 140); g.stroke(); } ring(g, 178, 94, 58, true); put(g, f, 150, 96, 180); ring(g, 178, 94, 58); ring(g, 262, 66, 44, true); ring(g, 262, 66, 44); }, Stream.open),
+        card('물길 달리기', 'stream', old(s.stream), g => Stream.card(g, 300, 190, undefined, (x, y) => put(g, f, x, y, 150, -Math.PI / 2)), Stream.open),
         card('자유 헤엄', 'free', 0, g => { put(g, f, 150, 96, 190); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.75)'; for (const [x, y, r] of [[262, 60, 9], [276, 84, 6], [256, 100, 5]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); } }, () => hunt(true)),
         Deep.card(() => p.close())),
       part('fry', '다음 새끼 준비',
