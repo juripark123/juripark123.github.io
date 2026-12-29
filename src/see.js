@@ -20,16 +20,46 @@ const See = (() => {
   const keyOf = f => [View.style, Object.values(f.g).join(), f.sex, f.fin, f.tint, f.pt.seed, f.turn || 0, JSON.stringify(f.x || 0), Feed.level(f)].join('|'), wellOf = f => ({ ...f, ill: null, cared: Core.S.day }), shot = f => pixels(View.snap({ ...wellOf(f), id: 'see:' + f.id }, W, H));
   let first = null; const half = f => { const key = keyOf(f); if (!memo.has(key)) first = [key, shot(f)]; };
   function of(f) {
-    const key = keyOf(f); if (memo.has(key)) return memo.get(key);
-    const well = wellOf(f), real = first && first[0] === key ? first[1] : shot(f), m = { ...well, id: 'map:' + f.id }, lk = View.lookOf(m), A = [1, 0, 0], B = [0, 0, 1];   // 몸은 빨강, 지느러미는 파랑으로 칠한 같은 그림으로 자리를 가린다
+    const key = keyOf(f); if (memo.has(key)) { const o = memo.get(key); memo.delete(key); memo.set(key, o); return o; } if (ask) { ask.set(key, f); return NONE; }
+    const out = tally(first && first[0] === key ? first[1] : shot(f), pixels(mapOf(f))); first = null; return keep(key, out);
+  }
+  const keep = (key, out) => { if (memo.size > 400) memo.delete(memo.keys().next().value); memo.set(key, out); return out; };
+  function mapOf(f) {
+    const well = wellOf(f), m = { ...well, id: 'map:' + f.id }, lk = View.lookOf(m), A = [1, 0, 0], B = [0, 0, 1];   // 몸은 빨강, 지느러미는 파랑으로 칠한 같은 그림으로 자리를 가린다
     Object.assign(lk, { pig: A, irid: A, finc: B, ink1: B, ink2: B, edgec: B, dots: B, shine: 0, finShine: 0, metal: 0, pat: 0, finp: 0, face: 0, pine: 0, cello: false, glass: false, solid: 1, coat: [...A, 1, ...A, 0, ...A, 0] });
-    const map = pixels(View.snap(m, W, H)), n = { cb: 0, cf: 0 }, out = { cb: {}, cf: {} };
+    return View.snap(m, W, H);
+  }
+  function tally(real, map) {
+    const n = { cb: 0, cf: 0 }, out = { cb: {}, cf: {} };
     for (let i = 0; i < real.length; i += 4) {
       if (real[i + 3] < 110 || map[i + 3] < 110) continue; const d = map[i] - map[i + 2]; if (Math.abs(d) < 60) continue; const k = d > 0 ? 'cb' : 'cf', x = name(real[i], real[i + 1], real[i + 2]); n[k]++;
       if (x) out[k][x] = (out[k][x] || 0) + 1;
     }
     for (const k of ['cb', 'cf']) for (const v in out[k]) out[k][v] /= n[k];
-    if (memo.size > 300) memo.delete(memo.keys().next().value); memo.set(key, out); first = null; return out;
+    return out;
+  }
+  // ---- 창을 먼저 열고 빛깔은 뒤에 채우기 ----
+  // soft(셈하기): 아직 안 잰 베타가 있으면 재지 않고 [없음, 재야 할 베타들]을 준다. 다 잰 뒤라면 [값]
+  let ask = null; const NONE = { cb: {}, cf: {} };
+  function soft(fn) { const was = ask, q = ask = new Map(); let v; try { v = fn(); } finally { ask = was; } return q.size ? [null, [...q.values()]] : [v]; }
+  // 여러 베타를 여러 장에 나눠 잰다. 그림을 몇 마리씩 한 판에 모아 그리고 다음 장에 한 번만 읽는다. 한 마리마다 읽으면 그때마다 그래픽을 기다린다
+  let queue = new Map(), waits = [], pump = 0, sheet1 = null;
+  function prep(L, done) {
+    const need = new Map(L.map(f => [keyOf(f), f]).filter(([k]) => !memo.has(k))); if (!need.size) return void (done && done());
+    for (const [k, f] of need) if (!queue.has(k)) queue.set(k, f); if (done) waits.push([[...need.keys()], done]); if (!pump) pump = requestAnimationFrame(work);
+  }
+  function work() {
+    pump = 0; const old = sheet1; sheet1 = null; if (old) { const [c, cells] = old, D = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, cut = (x, y, w, h) => { const o = new Uint8ClampedArray(w * h * 4); for (let j = 0; j < h; j++) o.set(D.subarray(((y + j) * c.width + x) * 4, ((y + j) * c.width + x + w) * 4), j * w * 4); return o; }; for (const q of cells) { queue.delete(q.key); if (q.key[0] === View.style[0] && !q.lost) keep(q.key, tally(cut(0, q.y, q.w, q.h), cut(q.w, q.y, q.w, q.h))); } }
+    const t = performance.now(), cells = []; let y = 0; for (const [key, f] of queue) { if (cells.length && (performance.now() - t > 8 || cells.length > 5)) break; if (memo.has(key)) { queue.delete(key); continue; } try { const a = View.snap({ ...wellOf(f), id: 'see:' + f.id }, W, H), b = mapOf(f); cells.push({ key, a, b, y, w: a.width, h: a.height, lost: a.lost || b.lost }); y += a.height; } catch (e) { console.warn(e); queue.delete(key); } }
+    if (cells.length) { const c = document.createElement('canvas'); c.width = Math.max(...cells.map(q => q.w)) * 2; c.height = y; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; for (const q of cells) { g.drawImage(q.a, 0, q.y); g.drawImage(q.b, q.w, q.y); q.a = q.b = null; } sheet1 = [c, cells]; }
+    const go = waits.filter(([K]) => !K.some(k => queue.has(k))); waits = waits.filter(x => !go.includes(x)); for (const [, fn] of go) try { fn(); } catch (e) { console.warn(e); }
+    if (sheet1 || queue.size) pump ||= requestAnimationFrame(work);
+  }
+  // 빛깔을 알아야 만드는 조각. 다 재 두었으면 바로 만들고, 아니면 hold를 놓아 두었다가 바꿔 끼운다
+  const ghost = () => el('span', { class: 'hues', 'aria-hidden': 'true', style: 'opacity:.3' }, [0, 1, 2].map(() => el('i', { class: 'hue' })));
+  function late(make, hold = ghost) {
+    const [v, need] = soft(make); if (!need) return v; const e = hold(); let n = 0;
+    const go = () => { const [v, more] = n++ < 6 ? soft(make) : [make()]; if (more) prep(more, go); else e.replaceWith(v == null ? '' : v); }; prep(need, go); return e;
   }
   const share = (f, k, v) => of(f)[k][v] || 0;
   Genes.lookBy((f, L) => L.every(([V, n]) => { if (V === 'kinds') return new Set([...list(f, 'cb'), ...list(f, 'cf')]).size >= n; const s = V.reduce((a, v) => a + share(f, 'cb', v), 0); return n < 0 ? s <= -n : s >= n; }));   // 카드의 shown: 몸에서 그 빛깔들이 차지하는 몫이 n을 넘어야 한다. n이 0보다 작으면 -n까지만. 'kinds'는 몸과 지느러미에서 보이는 빛깔의 가짓수
@@ -45,5 +75,5 @@ const See = (() => {
     const f = { ...BookArt.sampleOf({ id: 'see', need: { tail: 'half', pig: 'orange' } }), id: 'hue:' + k + v }, lk = View.lookOf(f), c = HUES[v][2][0], C = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), N = [.66, .67, .68], a = k === 'cb' ? C : N, b = k === 'cf' ? C : N;
     Object.assign(lk, { pig: a, irid: a, finc: b, ink1: b, ink2: b, shine: 0, finShine: 0, metal: 0 }); const c1 = View.picture(f, w, h); c1.setAttribute('aria-label', label(k, v)); return el('div', { class: 'tank' }, c1);
   }
-  return { HUES, KEYS, PART, name, half, of, share, has, clear, list, main, dot, dots, label, say, art };
+  return { HUES, KEYS, PART, name, half, soft, prep, late, of, share, has, clear, list, main, dot, dots, label, say, art };
 })();

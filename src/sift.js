@@ -14,7 +14,14 @@ const Sift = (() => {
   const came = f => { const i = Core.S.fish.indexOf(f); return i < 0 ? -1 : i; }, SORTS = [['귀한 순', f => f.family ? -1 : Genes.tier(f) * 1000 + Genes.score(f)], ['친한 순', f => f.love || 0], ['새로 온 순', came], ['오래된 순', f => -came(f)], ['이름 순', nameOfFish, 1]];
   // draw는 고른 것이 바뀔 때 부른다. first: 처음 차례의 이름, sorts, more: 이 화면에만 있는 순서(앞에, 뒤에), sort: 처음부터 골라 둘 순서의 이름, keep: 창을 다시 그려도 고른 것을 남길 빈 객체
   // 돌려주는 것: el(줄), pass(베타), on(거르는 중인가), sorted(고른 순서의 이름, 없으면 ''), view(베타들) 걸러서 늘어놓은 것
-  function make(list, draw, { first = '처음 차례', sorts = [], sort = '', keep = {}, more = [] } = {}) {
+  // 등급을 아직 모르는 베타가 있으면 자리만 비워 두고, 다 잰 뒤에 거르는 줄을 넣는다. 골라 둔 순서나 거른 것이 있으면 바로 셈한다
+  function make(list, draw, o = {}) {
+    const k = o.keep || {}; if (typeof See === 'undefined' || o.sort || k.by || k.pick && k.pick.some(v => v != null)) return build(list, draw, o); const [v, need] = See.soft(() => build(list, draw, o)); if (!need) return v; let real = null, n = 0;
+    const hold = el('div', { class: 'sift', 'aria-hidden': 'true' }, el('div', { class: 'siftrow', style: 'visibility:hidden' }, el('button', { type: 'button', tabindex: '-1' }, '정렬')));
+    const go = () => { const [v, more] = n++ < 6 ? See.soft(() => build(list, draw, o)) : [build(list, draw, o)]; if (more) return See.prep(more, go); real = v; hold.replaceWith(v.el); }; See.prep(need, go);
+    return { get el() { return real ? real.el : hold; }, pass: f => real ? real.pass(f) : true, on: () => real ? real.on() : false, view: L => real ? real.view(L) : L, sorted: () => real ? real.sorted() : '' };
+  }
+  function build(list, draw, { first = '처음 차례', sorts = [], sort = '', keep = {}, more = [] } = {}) {
     const pick = keep.pick ||= KIND.map(() => null), box = el('div', { class: 'sift' }), S = [...sorts, ...SORTS, ...more].filter(s => new Set(list.map(s[1])).size > 1); let open = -1, by = S.find(s => s[0] === (keep.by ?? sort)) || null; pick.forEach((v, i) => { if (v != null && !list.some(f => KIND[i][1](f) === v)) pick[i] = null; });
     const pass = (f, skip = -1) => KIND.every((k, i) => i === skip || pick[i] == null || k[1](f) === pick[i]), on = () => pick.some(x => x != null);
     const kinds = i => { const M = new Map(); for (const f of list) { const v = KIND[i][1](f), o = M.get(v) || { v, name: KIND[i][2](f), n: 0 }; if (pass(f, i)) o.n++; M.set(v, o); } return KIND[i][0] === '등급' ? [...M.values()].sort((a, b) => b.v - a.v) : [...M.values()].sort((a, b) => b.n - a.n); };
