@@ -53,7 +53,7 @@ const Long = (() => {
     K.b = st.limits(); K.k = (st.u || st.w) / 390; m.hab = { id: a.h, t: st.t }; const end = HABIT[a.h].step(K, st, m, a); if (!end) return false;
     if (home(st) && !sheets.length) { const h = habits(st.f).find(h => h[0] === a.h); if (h && !h[1] && ++h[2] >= MANY) find(st.f, h); } return true;
   }
-  function find(f, h) { h[1] = S().day; Core.love(f, 2); Core.save(); Sound.good(); Sound.buzz(20); Easy.hearts(5); toast(el('span', { class: 'tell longfound' }, sign(h[0], 34), el('b', {}, HABIT[h[0]].name), el('span', {}, `${nameOfFish(f)}의 버릇`)), 3000); }
+  function find(f, h) { h[1] = S().day; Core.love(f, 2); Core.save(); Sound.good(); Sound.buzz(20); Easy.hearts(5); toast(el('span', { class: 'tell longfound' }, sign(h[0], 34), el('b', {}, `${nameOfFish(f)}의 새 버릇을 알았어요`, el('br'), HABIT[h[0]].name)), 3600); }
   // 버릇을 하는 동안 베타를 누르면 알아챈다
   function caught(f) { const q = stage.me && stage.me.hab, h = q && stage.t - q.t < 2.2 && habits(f).find(h => h[0] === q.id); if (!h || h[1]) return false; find(f, h); return true; }
   // 아직 모르는 버릇을 하는 동안 머리 위에 반짝이는 말풍선. 다른 그리기(전설의 빛)가 있으면 이어서 그린다

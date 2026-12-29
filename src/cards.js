@@ -101,9 +101,9 @@ const Cards = (() => {
   function near(f) {
     if (f.family || f.myth) return null; const n = Genes.near(f), far = Genes.tier(f) > n.tier; if (far && !n.extra.length && !n.clash.length) return null;   // 먼 야생 종은 카드가 아니라 종으로 등급이 정해진다
     const called = ([k, v]) => k === 'ear' ? Genes.earName(f) : k === 'met' ? '금속광' : Genes.nameOf(k, v) + (k === 'finp' || k === 'finc' ? ' 지느러미' : ''), more = [...n.extra.map(x => el('span', {}, called(x), el('b', {}, `+${x[2]}`))), ...n.clash.map(x => el('span', { class: 'cclash' }, `${called(x)}, ${called(x.slice(2))} 겹침`, el('b', {}, `-${x[4]}`)))];
-    const list = more.length ? el('small', { class: 'cextra' }, more) : null; if (far || !n.card) return el('div', { class: 'note row cnear' }, pict('card'), el('span', { class: 'grow' }, far ? '희귀한 형질' : '아직 닮은 카드가 없어요', list));
+    const list = more.length ? el('small', { class: 'cextra' }, more) : null; if (far || !n.card) return el('div', { class: 'note row cnear' }, pict('card'), el('span', { class: 'grow' }, far ? '희귀한 형질' : '도감에 닮은 카드가 없어요', list));
     const old = n.card.past && BREEDS.some(b => b.id === n.card.id);   // 조건이 넓던 때의 카드로 등급만 지키는 아이
-    const row = [pict('card'), el('span', { class: 'grow' }, el('b', {}, old ? '카드에는 없는 모습' : n.card.name), list), dots(n.card.star)], label = `${n.card.own ? '내 품종' : n.card.past ? '닮은 모습' : '닮은 카드'} ${old ? '카드에는 없는 모습' : n.card.name}, 별 ${n.card.star}개. ${n.extra.map(x => `${called(x)} 덤 ${x[2]}코인`).join(', ')}${n.clash.length ? `. 안 어울리게 겹쳐 ${n.clash.reduce((a, x) => a + x[4], 0)}코인 뺌` : ''}`;
+    const row = [pict('card'), el('span', { class: 'grow' }, el('b', {}, old ? '도감 카드에 없는 모습' : n.card.name), list), dots(n.card.star)], label = `${n.card.own ? '내 품종' : n.card.past ? '닮은 모습' : '닮은 카드'} ${old ? '도감 카드에 없는 모습' : n.card.name}, 별 ${n.card.star}개. ${n.extra.map(x => `${called(x)} 덤 ${x[2]}코인`).join(', ')}${n.clash.length ? `. 안 어울리게 겹쳐 ${n.clash.reduce((a, x) => a + x[4], 0)}코인 뺌` : ''}`;
     return n.card.own || old || n.card.past && !S().cards[n.card.id] ? el('div', { class: 'note row cnear', 'aria-label': label }, row) : el('button', { type: 'button', class: 'note row cnear', 'aria-label': label, onclick: () => { Sound.tap(); bettaOpen(n.card); } }, row);
   }
   // 등급의 기준이 바뀐 판을 처음 열 때 한 번. 이미 키우는 아이가 채우는 새 카드도 함께 준다

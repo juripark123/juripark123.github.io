@@ -59,13 +59,15 @@ const Tanks = (() => {
     // 베타 정보를 닫으면 바뀐 이름이나 떠난 아이가 바로 보이게 다시 그린다. L: 이전과 다음으로 넘겨 볼 아이들. 마지막에 본 아이의 줄로 돌아온다
     function look(f, L = []) { Home.detail(f, null, null, { list: L.filter(x => !away(x)), end: g => setTimeout(() => { if (!sheets.includes(p)) return; draw(); if (g !== f) show(g); }) }); }
     const show = f => { const e = [...p.box.querySelectorAll('.fact')].find(e => e.fish === f); if (e) e.scrollIntoView({ block: 'center' }); };
-    const GO = f => away(f) ? '수족관 가기' : out(f) ? '어항에 넣기' : `${where(f)} 가기`;
+    const GO = f => away(f) ? '수족관 보기' : out(f) ? '어항에 넣기' : among(f) ? '큰 어항 보기' : '어항 보기';   // 탁자인지 축양장인지는 적지 않는다(사용자 12-29)
+    // 품종은 형질 아이콘으로. 아이콘이 없는 형질과, 그림으로 말할 수 없는 이름(야생 종, 지어 준 품종)은 글로 남긴다. 줄을 누르면 아이콘마다 이름이 나온다
+    const looks = f => { const e = TraitPic.fish(f), own = e.querySelector('p'); return el('div', { class: 'factpics', role: 'img', 'aria-label': Core.breedName(f) }, own && (f.name || !Genes.species(f)) ? el('small', {}, own.textContent) : null, [...e.querySelectorAll('.ticon')], [...e.querySelectorAll('.twords span')].map(w => el('small', {}, w.textContent))); };
     const facts = (f, i, L) => { const v = Able.of(f), st = state(f), wild = wildWord(f), by = sift && sift.sorted(), e = el('div', { class: 'fact' },
       el('button', { class: 'factgo', type: 'button', 'aria-label': `${nameOfFish(f)}. ${GO(f)}`, onclick: () => { Sound.tap(); if (!out(f)) { last = { f, day: S().day, keep }; return away(f) ? Aqua.visit(f) : visit(f); } info = false; tidying = true; from = f; draw(); p.box.scrollTo({ top: 0 }); } }, el('div', { class: 'tank' }, shot(f, 96, 71)), el('span', { class: 'factto' }, GO(f))),
       el('button', { class: 'factlook', type: 'button', 'aria-label': `${nameOfFish(f)} 자세히 보기`, onclick: () => { Sound.tap(); away(f) ? Aqua.meet(f, draw) : look(f, L); } },
-      el('div', { class: 'factline' }, el('b', { class: 'nm' + (f.name ? '' : ' long') }, sexMark(f), el('span', {}, nameOfFish(f))), f.family ? el('span', { class: 'tier' }, '우리 가족') : tier(f), wild ? el('span', { class: 'tier factwild' + (wild === '야생' ? '' : ' mix') }, wild) : null),
+      el('div', { class: 'factline' }, el('b', { class: 'nm' + (f.name ? '' : ' long') }, sexMark(f), f.name || Genes.species(f) || f.myth ? el('span', {}, nameOfFish(f)) : el('span', { class: 'noname' }, '이름 없음')), f.family ? el('span', { class: 'tier' }, '우리 가족') : tier(f), wild ? el('span', { class: 'tier factwild' + (wild === '야생' ? '' : ' mix') }, wild) : null),
       el('div', { class: 'factline' }, Easy.love(f), el('span', { class: 'power' }, Able.LIST.map(([k, n]) => el('span', { class: by === `${n} 좋은 순` ? 'by' : '' }, n, el('b', {}, v[k]))))),
-      el('div', { class: 'kind' }, st ? el('span', { class: 'state' }, pict(st[0]), st[1]) : null, el('b', {}, Core.TEMPERS[f.temper] || ''), f.name ? Core.breedName(f) : null))); e.fish = f; return e; };
+      el('div', { class: 'kind' }, st ? el('span', { class: 'state' }, pict(st[0]), st[1]) : null, el('b', {}, Core.TEMPERS[f.temper] || '')), f.myth ? f.name ? el('div', { class: 'kind' }, Core.breedName(f)) : null : looks(f))); e.fish = f; return e; };
     const seat = f => { const t = Core.tankFor(f); return away(f) ? 9e5 : out(f) ? -1 : among(f) ? 5e5 : t.rack * 100 + t.slot; };   // 자리 순: 빼 둔 아이, 탁자, 축양장, 큰 어항, 수족관
     function sifted() {
       const every = [...S().fish, ...Aqua.all()].sort((a, b) => seat(a) - seat(b)), L = sift ? sift.view(every) : every, all = sift && sift.sorted() && !sift.on() && single().length > 1;

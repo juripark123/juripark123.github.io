@@ -23,6 +23,8 @@ const Native = (() => {
   const LOOK = { peep: '숨바꼭질', hunt: '벌레 사냥', glow: '제 빛깔', pair: '' }, HUNT = '야생 베타는 물에 떨어지는 작은 벌레를 먹고 살아요.';
   const typeId = k => Object.keys(KINDS).find(t => KINDS[t].includes(k)) || 'peat', typeOf = k => TYPE[typeId(k)], kin = f => f && !f.family && !f.myth && Genes.species(f) || '', mouth = k => Genes.mouthy({ kin: { [k]: 16 } });
   const lookName = (k, m) => m === 'pair' ? mouth(k) ? '아빠와 춤' : '거품집 짓기' : LOOK[m], say = (k, m) => m === 'hunt' ? HUNT : m === 'pair' ? mouth(k) ? '이 종은 거품집을 짓지 않아요. 아빠가 알을 입에 물고 지켜요.' : '수컷이 물 위에 거품집을 짓고, 알과 새끼를 돌봐요.' : typeOf(k).say[m];
+  // 본 순간의 창에 적는 말: 누가 무엇을 했는지, 왜 볼 수 있었는지
+  const did = (k, m) => m === 'pair' ? mouth(k) ? '짝과 춤을 췄어요' : '거품집을 지었어요' : { peep: '숨바꼭질을 했어요', hunt: '벌레를 사냥했어요', glow: '제 빛깔을 뽐냈어요' }[m], why = m => m === 'pair' ? '짝과 함께 살아서 볼 수 있었어요' : '고향처럼 꾸며 줘서 볼 수 있었어요';
   const N = () => { const n = S().native = S().native || {}; for (const k of ['got', 'last', 'gift', 'all']) n[k] = n[k] || {}; return n; }, look = () => S().native || {};
   const got = k => (look().got || {})[k] || {}, seen = k => KEYS.filter(m => got(k)[m]).length, gave = t => !!(look().gift || {})[t];
 
@@ -98,7 +100,7 @@ const Native = (() => {
   function card(f, r, c) {
     const k = r.k, name = lookName(k, r.m), fl = el('div', { class: 'flash', 'aria-hidden': 'true' }); $('#toasts').before(fl); setTimeout(() => fl.remove(), 500); Sound.photo(); Sound.buzz(20); let kept = 0;
     if (c) { c.className = 'natshot'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${nameOfFish(f)}의 ${name}`); }
-    const keep = btn('사진 넣기', () => { if (kept || !c) return; if (Book.keep(c, nameOfFish(f))) { kept = 1; keep.disabled = true; keep.textContent = '넣었어요'; } }, 'sub', 'camera'), p = sheet(name, [c, el('p', { class: 'center' }, say(k, r.m)), el('div', { class: 'row natgain' }, el('span', { class: 'chip coin' }, el('i', {}), `+${r.coin}`), r.love ? el('span', { class: 'chip' }, icon('heart'), `+${r.love}`) : null, el('span', { class: 'chip' }, dots(k), `${seen(k)}/4`)),
+    const keep = btn('사진 넣기', () => { if (kept || !c) return; if (Book.keep(c, nameOfFish(f))) { kept = 1; keep.disabled = true; keep.textContent = '넣었어요'; } }, 'sub', 'camera'), p = sheet('새로운 모습을 봤어요!', [c, el('div', { class: 'natwhat' }, el('b', {}, `${josa(nameOfFish(f), '이', '가')} ${did(k, r.m)}`), el('span', {}, why(r.m))), el('p', { class: 'center' }, say(k, r.m)), el('div', { class: 'row natgain' }, el('span', { class: 'chip coin' }, el('i', {}), `+${r.coin}`), r.love ? el('span', { class: 'chip' }, icon('heart'), `+${r.love}`) : null, el('span', { class: 'chip' }, '고향 모습', dots(k), `${seen(k)}/4`)),
       r.all ? el('p', { class: 'note center' }, `야생 ${Genes.kinName(k)}의 고향 모습을 다 봤어요`) : null, r.gift ? el('div', { class: 'note row natgift' }, placeArt(k, 220, 150), el('span', { class: 'grow' }, el('b', {}, `배경지 "${TYPE[r.gift].gift}"`), el('small', { class: 'muted' }, '어항을 꾸밀 때 고를 수 있어요'))) : null], { ic: 'star', foot: [c ? keep : null, btn('좋아요', () => p.close())].filter(Boolean), onclose: () => { if (window.place === 'tank') Home.ui(); } }); Easy.hearts(3); return p;
   }
   // 종마다 한 장: 고향, 어울리는 것 셋과 짝, 보여 줄 모습. f가 있으면 그 아이의 어항을 본다
@@ -109,7 +111,7 @@ const Native = (() => {
       return el('button', { type: 'button', class: 'note row natrow' + (ok || g ? ' ok' : ''), 'aria-label': `${need[0]}. ${g ? `${lookName(k, m)} 봤어요` : ok ? '갖췄어요' : '아직이에요'}`, onclick: () => { Sound.tap(); if (g) return sheet(lookName(k, m), [el('div', { class: 'natbig' }, lookArt(k, m, 96)), el('p', { class: 'center' }, say(k, m))], { tap: 1 }); toast(!mine ? `모험에서 ${josa(Genes.kinName(k), '을', '를')} 데려오면 꾸며 줄 수 있어요` : ok ? r && !done ? '어항에서 반짝일 때 톡 눌러요' : done ? '오늘은 하나 봤어요. 내일 또 봐요' : '내일 아침부터 볼 수 있어요' : `귀띔 : ${need[3]}`, 3000); } },
         el('span', { class: 'natneed' }, needArt(k, m), ok ? el('b', { class: 'badge' }, icon('check')) : null), el('span', { class: 'grow' }, el('b', {}, need[0]), el('small', { class: 'muted' }, g ? lookName(k, m) : ok ? r && !done ? '오늘 볼 수 있어요' : '내일부터 볼 수 있어요' : '눌러서 귀띔 보기')), el('span', { class: 'natlook' + (g ? '' : ' no') }, g ? lookArt(k, m) : el('b', {}, '?')));
     };
-    const go = !mine ? null : inside ? btn('계속 꾸미기', () => p.close(), 'wide') : can.length && !done ? btn('어항으로 가기', () => { p.close(); Tanks.visit(mine); }, 'wide') : btn('꾸미러 가기', () => { p.close(); Tanks.visit(mine); if (window.place === 'tank' && Home.cur() === mine) Decorate.open(mine); }, 'wide');
+    const go = !mine ? null : inside ? btn('계속 꾸미기', () => p.close(), 'wide') : can.length && !done ? btn('어항 보기', () => { p.close(); Tanks.visit(mine); }, 'wide') : btn('꾸미러 가기', () => { p.close(); Tanks.visit(mine); if (window.place === 'tank' && Home.cur() === mine) Decorate.open(mine); }, 'wide');
     const p = sheet(`${Genes.kinName(k)}의 고향`, [el('div', { class: 'natwhere' }, placeArt(k), el('span', {}, el('b', {}, place(k)), el('small', {}, t.like))), el('p', { class: 'center' }, '고향처럼 꾸미면 다음 날 새 모습을 보여 줘요'), KEYS.map(row)], { ic: 'home', foot: go ? [go] : null }); return p;
   }
   // 베타 정보의 한 줄

@@ -7,8 +7,8 @@
 .natdots{display:inline-flex;gap:4px;justify-content:center;flex:none}.natdots i{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--line) 70%,transparent)}.natdots i.on{background:#dc9f22}.px .natdots i{border-radius:0}.tile>.natdots{margin-top:2px}
 .natchip{width:100%;text-align:left;flex-wrap:nowrap;gap:8px;min-height:48px}.natchip .icon{width:18px;height:18px;flex:none}
 .natshot{display:block;width:auto;max-width:100%;height:auto;max-height:min(38vh,320px);margin:0 auto;border:6px solid #fffdf6;border-radius:6px;box-shadow:0 3px 12px rgba(30,50,60,.28)}.px .natshot{border-radius:0;box-shadow:0 0 0 2px #22303f;image-rendering:pixelated}
-.natgain{justify-content:center;gap:8px}.natgain .icon{width:17px;height:17px}.natgift{flex-wrap:nowrap;gap:12px}.natgift .natplace{width:110px;height:75px;flex:none;border-radius:8px}.px .natgift .natplace{border-radius:0}.natgift .grow{display:grid;gap:3px;text-align:left}.natbig{display:grid;place-items:center;min-height:110px}.natbig .pict.pict{width:96px;height:96px}
+.natwhat{display:grid;gap:2px;text-align:center;word-break:keep-all}.natwhat b{font-size:18px}.natwhat span{color:var(--teal)}.natgain{justify-content:center;gap:8px}.natgain .chip{white-space:nowrap}.natgain .icon{width:17px;height:17px}.natgift{flex-wrap:nowrap;gap:12px}.natgift .natplace{width:110px;height:75px;flex:none;border-radius:8px}.px .natgift .natplace{border-radius:0}.natgift .grow{display:grid;gap:3px;text-align:left}.natbig{display:grid;place-items:center;min-height:110px}.natbig .pict.pict{width:96px;height:96px}
 .natglow{animation:natglow 6s ease-in-out}@keyframes natglow{0%,100%{filter:none}22%,78%{filter:saturate(1.55) brightness(1.07)}}
 .natshow .need{opacity:0;pointer-events:none;transition:opacity .2s}
 @media(max-height:620px){.natwhere .natplace{height:66px;object-fit:cover}.natwhere>span{padding:10px 12px 6px}.natrow{padding:4px 12px;margin:0}.natshot{max-height:34vh}}
-.natgain .chip.chip{margin:0}@media(max-height:560px){.natshot{max-height:27vh}}
+.natgain .chip.chip{margin:0}@media(max-height:560px){.natshot{max-height:22vh}}

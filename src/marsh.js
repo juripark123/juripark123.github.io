@@ -221,7 +221,7 @@ const Marsh = (() => {
         setTimeout(() => { if (left(id) < 1 || n === 3) { p.close(); if (r.open) opened(r); return; } held = null; go.disabled = false; }, n === 3 ? 1300 : 1500); }, 600);
     }
     function won(r) {
-      const shotPic = el('canvas', { width: N, height: N }); shotPic.getContext('2d').drawImage(c, 0, 0, N, N); Sound.big(); const w = sheet(x ? x.name : c0.name, [el('span', { class: 'shot solo' }, shotPic, id === 'betta' ? nameTag({ ...wild(), name: '야생 베타' }) : null), rank(r.stars), x ? null : el('p', { class: 'center' }, c0.text), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${r.coin}`), r.item ? Easy.loot(World.pic(r.item, 54, 'item'), itemName(r.item), '+1', 1) : null, r.open ? Easy.loot('plant', '놓을 자리', '+1', 2) : null)], { tap: 1, onclose: () => { p.close(); if (id === 'betta') event(1); if (r.all) event(4); } });
+      const shotPic = el('canvas', { width: N, height: N }); shotPic.getContext('2d').drawImage(c, 0, 0, N, N); Sound.big(); const w = sheet(x ? '새 명장면을 찍었어요!' : '새 손님을 찍었어요!', [el('b', { class: 'center', style: 'font-size:18px' }, x ? x.name : c0.name), el('span', { class: 'shot solo' }, shotPic, id === 'betta' ? nameTag({ ...wild(), name: '야생 베타' }) : null), rank(r.stars), x ? null : el('p', { class: 'center' }, c0.text), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${r.coin}`), r.item ? Easy.loot(World.pic(r.item, 54, 'item'), itemName(r.item), '+1', 1) : null, r.open ? Easy.loot('plant', '놓을 자리', '+1', 2) : null)], { tap: 1, onclose: () => { p.close(); if (id === 'betta') event(1); if (r.all) event(4); } });
     }
     reel(); return p;
   }

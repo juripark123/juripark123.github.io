@@ -58,7 +58,7 @@ const Boon = (() => {
   // 처음 열릴 때 한 번 소개한다
   function hello(id) {
     const x = LIST[id]; if (!on(id)) return; const b = B(); if (id === 'sis' && !of('sis').seen) b.pig += PIG; b.use[id] = { n: 0, day: -99, ...(b.use[id] || {}), seen: 1 }; Core.save(); Sound.love(); const ok = can(id), no = x.no();
-    const p = sheet(x.name, [World.portrait(id, `"${x.say}"`), el('div', { class: 'note boonrow' }, pic(x.pic, 64), el('div', { class: 'grow' }, el('b', {}, x.perk), ok ? null : el('small', {}, no)))], { ic: 'gift', foot: [btn(ok ? x.go : '고마워요', () => { p.close(); if (ok) start(id); }, 'wide')], onclose: () => Home.ui() });
+    const p = sheet(`${World.person(id).name}의 특별한 보답`, [World.portrait(id, `"${x.say}"`), el('div', { class: 'note boonrow' }, pic(x.pic, 64), el('div', { class: 'grow' }, el('b', {}, x.name), el('small', {}, x.perk), ok ? null : el('small', {}, no)))], { ic: 'gift', foot: [btn(ok ? x.go : '고마워요', () => { p.close(); if (ok) start(id); }, 'wide')], onclose: () => Home.ui() });
   }
   // 예전 저장에서 이미 열린 보답은 하루에 한 사람씩 오늘 줄에서 알린다
   function todo() {

@@ -36,7 +36,7 @@ const Aqua = (() => {
   // 어항 방에서 수족관 아이를 만난다
   function meet(f, then) {
     const key = keyOf(f); if (!key) return; const r = ROOMS.find(r => key.startsWith(r.id)), q = sheet(nameOfFish(f), [el('div', { class: 'tank' }, View.picture(f, 330, 220, { flare: 1 })), el('p', { class: 'row' }, pict('tank'), el('b', { class: 'grow' }, `물빛 수족관 ${r.name}`), el('span', {}, Core.TEMPERS[f.temper] || ''))],
-      { foot: [btn('수족관 가기', () => { q.close(); visit(f); }, 'sub'), btn('집으로 데려오기', () => bring(f, () => { q.close(); Sound.plop(); then && then(); }))] });
+      { foot: [btn('수족관 보기', () => { q.close(); visit(f); }, 'sub'), btn('집으로 데려오기', () => bring(f, () => { q.close(); Sound.plop(); then && then(); }))] });
   }
   function buyRoom() { const a = A(), r = ROOMS[a.rooms]; if (!r || S().coin < r.cost) return false; S().coin -= r.cost; a.rooms++; S().vital += 4; Core.save(); return true; }
   function prize() { const a = A(), p = PRIZE[a.prize]; if (!p || total() < p[0]) return null; a.prize++; S().coin += p[2]; S().decor[p[3]] = (S().decor[p[3]] || 0) + 1; Core.save(); return p; }
@@ -87,7 +87,7 @@ const Aqua = (() => {
   let at = 0;
   function open() {
     const s = S(), got = pay(), p = sheet('물빛 수족관', [], { full: true, ic: 'tank', onclose: () => Home.ui() }); Across.back(p, 'aquahall'); Sound.hold('shop', p.el); at = Math.min(at, A().rooms - 1); if (got) { Sound.coin(); toast(el('span', { class: 'tell' }, pict('coin'), el('b', {}, `입장료 +${got}`))); }
-    const gift = () => { const z = prize(); if (!z) return; Sound.big(); const q = sheet(z[1], [el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${z[2]}`), Easy.loot(Easy.decor(z[3], 58), Core.decorOf(z[3]).name, '+1', 1))], { ic: 'star', onclose: () => { draw(); gift(); } }); return q; };
+    const gift = () => { const z = prize(); if (!z) return; Sound.big(); const q = sheet(`별 ${z[0]}개를 모았어요!`, [el('p', { class: 'center' }, '이제 ', el('b', {}, `"${z[1]}"`), '이라고 불려요'), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${z[2]}`), Easy.loot(Easy.decor(z[3], 58), Core.decorOf(z[3]).name, '+1', 1))], { ic: 'star', onclose: () => { draw(); gift(); } }); return q; };
     function send(key, need) {
       const old = A().fish[key], L = fits(need).sort((a, b) => stars(b) - stars(a) || Genes.tier(a) - Genes.tier(b)); if (!L.length) return miss(need);
       if (!old && s.fish.length <= 2) return toast('마지막 두 마리는 곁에 두어요');
