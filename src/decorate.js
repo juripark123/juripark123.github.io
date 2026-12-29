@@ -80,6 +80,12 @@ const Decorate = (() => {
     for (const i of [...dims.keys()]) if (!L.includes(i)) dims.delete(i); return go;
   }
   Pics.came.push(() => { sprites.clear(); dirty = true; });
+  // 둘째, 셋째 모습(이름~1, ~2)은 첫 모습과 다른 그림 파일에 있어, 처음 보이는 순간에 받으면 늦게 뜬다. 그 파일들을 미리 받는다
+  // ids를 안 주면 가게의 "세 모습" 줄에 나오는 다섯 가지. slow면 하나씩 차례로, bare면 첫 모습만 받는다
+  const LEGEND = ['crown', 'house', 'seiryu', 'bonsai', 'lily'], fetchLooks = async (st, ids = LEGEND, slow, bare) => {
+    const L = [...new Set(ids.flatMap(id => bare ? [id] : [id, id + '~1', id + '~2']).map(id => DECOR_ART[st][id]).filter(Boolean).map(A => st + (A[6] ? '-' + A[6] : '')))];
+    for (const k of L) { if (slow && View.style !== st) return; if (sheetOf(k) || !sheets[k]) continue; if (slow) await new Promise(ok => { sheets[k].addEventListener('load', ok); sheets[k].addEventListener('error', ok); }); }
+  };
   const beds = {}, bedOf = st => { if (beds[st]) return beds[st]; const i = beds[st] = new Image(); i.onload = () => { i.ok = 1; Scenes.arrive(); if (window.stage && stage.backdrop && tankOf(stage.items)) stage.backdrop(); }; i.onerror = () => { i.bad = 1; }; i.src = `art/flow/${st}-floors.webp`; return i; }, BED = ['white', 'black', 'soil', 'pink', 'pebble', 'grass'];
   function paint(st, dt = 0) {                                     // stage.show가 부른다. 뒤 장식은 베타 뒤, 앞 장식은 베타 앞
     const T = tankOf(st.items), on = !!(T && T.items.length && Scenes.decor);
@@ -278,6 +284,7 @@ const Decorate = (() => {
   let ed = null, cat = 'plant';
   // X: 전시회(expo.js)가 넘기는 것. 전시 어항, 빌려주는 장식, 점선, 별을 저쪽이 정한다
   function open(f, X, gift) {   // gift: 열자마자 물에 넣을 장식(유리 공방)
+    fetchLooks(View.style, Object.keys(Core.S.decor));
     const s = S(), st = stage; if (!X && (window.place !== 'tank' || !st.glass)) { World.stageFull(); Home.enter(); }
     const T = X ? X.T : Core.tankFor ? Core.tankFor(f) : s.tanks[f.id] = s.tanks[f.id] || { items: [] }; if (!T || T.cup) return toast('먼저 어항에 자리를 마련해 주세요'); const own = s.tankOwn = s.tankOwn || {}; st.items = T.items; Native.mark(f); st.stageOf = 3; st.goal = null; const zoom = st.zoom; st.zoom = .5;
     ed = { f, T, X, sel: null, drag: null, undo: [], scenes: new Set(scenesOf(T).map(x => x.id)), likes: 0, redraw: () => { list.dataset.key = ''; draw(); } };
@@ -410,5 +417,5 @@ const Decorate = (() => {
   }
   function advice(f, T, n) { const M = { warm: '따뜻한', cool: '시원한', dark: '짙은', light: '환한', green: '초록' }, m = [...Core.moodOf(f)][0]; return !T.items.length ? '' : n === 3 ? '베타와 아주 잘 어울려요' : m ? `${M[m]} 느낌의 장식이 잘 어울려요` : '마음껏 꾸며 보세요'; }
   function heart(g, x, y, r, a) { g.save(); g.globalAlpha = a; g.translate(x, y); g.fillStyle = '#e8705f'; if (px()) { for (const [u, v, w, h] of [[-3, -2, 2, 1], [1, -2, 2, 1], [-4, -1, 8, 2], [-3, 1, 6, 1], [-2, 2, 4, 1], [-1, 3, 2, 1]]) g.fillRect(u * r / 4, v * r / 4, w * r / 4, h * r / 4); } else { g.beginPath(); g.moveTo(0, r); g.bezierCurveTo(-r * 1.6, 0, -r * .9, -r * 1.2, 0, -r * .4); g.bezierCurveTo(r * .9, -r * 1.2, r * 1.6, 0, 0, r); g.fill(); } g.restore(); }
-  return { order: items => { const T = tankOf(items); return T ? sorted(T) : items; }, room, LIKES, sheetOf, mask, tall, refresh: () => ed && ed.redraw(), get dragging() { return !!(ed && ed.drag && ed.drag.go); }, open, poster, grit, pic: id => pic(POSTER[id][0]), paint, tank, pane, atHome, warm, floor, mini, spots, touch, at, TANK, get editing() { return !!ed; }, _: { settle, scenesOf, FOUND, sizeOf, by, get ed() { return ed; } } };
+  return { order: items => { const T = tankOf(items); return T ? sorted(T) : items; }, room, LIKES, sheetOf, looks: fetchLooks, mask, tall, refresh: () => ed && ed.redraw(), get dragging() { return !!(ed && ed.drag && ed.drag.go); }, open, poster, grit, pic: id => pic(POSTER[id][0]), paint, tank, pane, atHome, warm, floor, mini, spots, touch, at, TANK, get editing() { return !!ed; }, _: { settle, scenesOf, FOUND, sizeOf, by, get ed() { return ed; } } };
 })();

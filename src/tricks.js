@@ -8,6 +8,8 @@ const Tricks = (() => {
     { id: 'hoop', name: '고리 통과', like: ['curious'], text: '물속에 뜬 고리 사이를 쏙 빠져나가요', how: '고리를 쏙!', show: '고리를 쏙 지나갔어요' },
     { id: 'bell', name: '종 울리기', like: ['brave', 'glut'], text: '물 위의 종을 코로 톡 쳐서 울려요', how: '종 아래에서 톡!', show: '종을 울렸어요' }];
   const px = () => View.style === 'px', of = id => LIST.find(t => t.id === id), at = (f, id) => (f.trk && f.trk[id] || [0, 0])[0], knows = (f, id) => at(f, id) >= NEED, known = f => LIST.filter(t => knows(f, t.id)), point = (f, id) => Math.min(3, at(f, id) >> 1), sum = f => LIST.reduce((a, t) => a + point(f, t.id), 0), best = f => Math.max(0, ...LIST.map(t => point(f, t.id)));   // 별 0~3
+  // 오늘 늘 연습을 다 했는지(셋 다 최고면 하루 몫이 따로 없다)
+  const spent = f => !f.family && sum(f) < 9 && LIST.every(t => at(f, t.id) >= FULL || (f.trk && f.trk[t.id] || [])[1] === S().day);
   let backC = null;
   // 고리의 뒤쪽 반은 베타 뒤에 그려야 사이로 지나가는 것처럼 보인다
   function behind() {
@@ -68,7 +70,7 @@ const Tricks = (() => {
       clean(); const s = S(), star = score >= STAR[1] ? 3 : score >= STAR[0] ? 2 : 1, top = Play.keep('trick', mode, score, star), high = Play.best('trick', mode).best, fresh = [], was = sum(f), was1 = LIST.map(t => point(f, t.id));
       const got = gains().filter(a => a.n > 1); f.trk = f.trk || {}; for (const a of got) { f.trk[a.t.id] = [a.to, s.day]; if (a.coin) { fresh.push(a.t.id); s.coin += PRIZE; } }
       Core.love(f, 1); Play.pay('trick', star, f); Core.save(); Home.enter(); const up = LIST.filter((t, i) => point(f, t.id) > was1[i]).map(t => t.id), pts = best(f) * Contest.TRICK; if (up.length) setTimeout(() => Sound.learn(), 500);
-      const p = Play.result({ name: '재주 부리기', f, pic: row(f, up, t => { p.close(); show(f, t); }), star, big: score + '점', best: top, top: high, goal: [score, STAR, '점', high], coin: fresh.length * PRIZE, paid: got.length, line: f.family ? null : el('div', { class: 'pgain' }, el('div', { class: 'row' }, el('span', { class: 'pgot1' }, pict('show'), el('b', {}, pts ? `쇼에서 +${pts}점` : '재주를 익히면 쇼에서 점수를 더 받아요'))), el('small', {}, got.length ? `연습 +${got.reduce((s, a) => s + a.add, 0)}` : sum(f) >= 9 ? '세 가지 모두 최고예요' : LIST.every(t => (f.trk[t.id] || [])[1] === s.day || at(f, t.id) >= FULL) ? '내일 또 연습하면 늘어요' : '고리, 구슬, 종을 두 번씩 지나면 늘어요')), again: () => perform(f) });
+      const p = Play.result({ name: '재주 부리기', f, pic: row(f, up, t => { p.close(); show(f, t); }), star, big: score + '점', best: top, top: high, goal: [score, STAR, '점', high], coin: fresh.length * PRIZE, paid: got.length, spent: spent(f) && 'all', line: f.family ? null : el('div', { class: 'pgain' }, el('div', { class: 'row' }, el('span', { class: 'pgot1' }, pict('show'), el('b', {}, pts ? `쇼에서 +${pts}점` : '재주를 익히면 쇼에서 점수를 더 받아요'))), el('small', {}, got.length ? `연습 +${got.reduce((s, a) => s + a.add, 0)}` : sum(f) >= 9 ? '세 가지 모두 최고예요' : spent(f) ? '날마다 연습하면 늘어요' : '고리, 구슬, 종을 두 번씩 지나면 늘어요')), again: () => perform(f) });
     }
   }
   // 재주 셋이 얼마나 늘었는지. 익힌 것은 누르면 어항에서 보여 준다
@@ -99,5 +101,5 @@ const Tricks = (() => {
       }, draw: (g, dt) => { if (stage.on !== mine) return; if (t.id === 'hoop') { o.lit = Math.max(0, o.lit - dt); hoop(g, o, true); } if (t.id === 'bell') { o.t += dt; o.sway *= Math.exp(-1.6 * dt); bell(g, o); } } }; return true;
   }
   const line1 = f => { const L = known(f); return L.length ? el('p', { class: 'muted' }, `익힌 재주: ${L.map(t => t.name).join(', ')}`) : null; };
-  return { LIST, NEED, FULL, point, sum, best, art, open, lesson, show, known, knows, of, wipe, card: line1 };
+  return { LIST, NEED, FULL, point, sum, spent, best, art, open, lesson, show, known, knows, of, wipe, card: line1 };
 })();

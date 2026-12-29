@@ -82,12 +82,12 @@ const Lens = (() => {
   }
 
   // ---------- 갈래마다 다른 놀이 ----------
-  // 끝: 별, 하루의 칸, 유전 지도, 결과 창. first는 쓰지 않는다
+  // 끝: 별, 하루의 칸, 유전 지도, 결과 창. first는 쓰지 않는다. 끝까지 배운(4단계) 주제는 하루의 칸을 쓰지 않는다
   function close(id, { mode, M, score, big, end }) {
     end(); if (!score) { Home.enter(); return; }   // 하나도 못 하면 하루의 칸을 쓰지 않는다
     const info = STUDY.find(t => t.id === id), s = S(), star = score >= M[1] ? 3 : score >= M[0] ? 2 : 1, best = Play.keep(id, mode, score, star), top1 = Play.best(id, mode).best, first = !s.today['find-' + id], was = Core.studyLevel(id), up = first ? Core.learn(id, 1 + star) : 0, lv = Core.studyLevel(id); s.today['find-' + id] = 1; Core.save(); Home.enter(); if (up) setTimeout(() => Sound.learn(), 500);
     const c = el('canvas', { width: 660, height: 300, style: 'width:100%;display:block' }), g = c.getContext('2d'); g.imageSmoothingEnabled = !px(); View.water('field')(g, 660, 300); GAMES[id].show().forEach((im, i) => g.drawImage(im, 15 + i * 213, 66, 208, 156));
-    Play.result({ name: GAMES[id].name, pic: c, star, big: `${big} · ${score}점`, best, top: top1 + '점', goal: [score, M, '점', top1], paid: up || first && was < 4, again: () => start(id), done: () => first && Home.spend(1), line: Play.pips(lv, up), more: up ? el('details', { class: 'pmore' }, el('summary', {}, `새로 알게 된 것${!info.keys.length ? '' : up === 4 ? ' · 숨은 유전자가 보여요' : up === 3 ? ' · 새끼 확률이 보여요' : ''}`), info.levels.slice(was, up).map(x => el('p', {}, x))) : null });
+    Play.result({ name: GAMES[id].name, pic: c, star, big: `${big} · ${score}점`, best, top: top1 + '점', goal: [score, M, '점', top1], paid: up || first && was < 4, again: () => start(id), done: () => first && was < 4 && Home.spend(1), spent: was >= 4 ? 'learned' : 'all', line: Play.pips(lv, up), more: up ? el('details', { class: 'pmore' }, el('summary', {}, `새로 알게 된 것${!info.keys.length ? '' : up === 4 ? ' · 숨은 유전자가 보여요' : up === 3 ? ' · 새끼 확률이 보여요' : ''}`), info.levels.slice(was, up).map(x => el('p', {}, x))) : null });
   }
   // 헤엄치는 그림. 흐린 그림은 결이 겹쳐 줄이 보이므로 물결 없이 그린다
   const swim = (g, im, x, y, w, face, t, a = 1) => { if (a >= .99) { Play.wave(g, im, x, y, w, face, t, 1); return; } if (a <= 0) return; const h = w * im.height / im.width; g.save(); g.globalAlpha *= a; g.translate(x, y); g.scale(face < 0 ? -1 : 1, 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); };
@@ -103,7 +103,7 @@ const Lens = (() => {
     const Z = { id, G, mode, score: 0, n: 0, run: 0, luck: 0, hearts: 3, left: G.span, over: false, begun: false, wait: 0, box: el('div', { class: 'lens g-' + id }) };
     const fresh = !S().today['find-' + id] && Core.studyLevel(id) < 4, end = () => { Z.tip && Z.tip(); stage.on = {}; stage.hideMe = 0; stage.goal = null; Z.box.remove(); $('#ui .psay')?.remove(); };
     const h = Play.hud(() => { if (Z.over) return; if (!Z.score) { Z.over = true; end(); Home.enter(); return; } Z.finish(); }, null, was0 ? was0.best : 0, { marks: M, clock: mode === 't' ? G.span : 0, lives: mode === 'r' ? 3 : 0, gain: { own: 1 } });
-    h.gain.unit = '점'; h.gain.steps(fresh ? [{ at: 1, n: 2 }, { at: M[0], n: 1 }, { at: M[1], n: 1 }].map(s => ({ ...s, ic: 'dna' })) : [], Play.pity()); $('#ui').append(Z.box);
+    h.gain.unit = '점'; h.gain.steps(fresh ? [{ at: 1, n: 2 }, { at: M[0], n: 1 }, { at: M[1], n: 1 }].map(s => ({ ...s, ic: 'dna' })) : [], Play.pity(), Core.studyLevel(id) >= 4 ? '다 배움' : ''); $('#ui').append(Z.box);
     const paint = () => { h.set(Z.score, mode === 't' ? Z.left / G.span : null); h.gain.set(Z.score); };
     let bar = null;
     return Object.assign(Z, {
