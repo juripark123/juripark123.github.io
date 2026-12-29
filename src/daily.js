@@ -80,11 +80,11 @@ const Daily = (() => {
     if (s.slot < 3) return L.slice(0, all ? 99 : 6); return [{ pic: pict('moon'), name: '잠자기', fn: Home.bed, bed: 1 }, ...L.slice(0, all ? 99 : s.act >= 4 ? 5 : 4)];
   }
   // 그림만으로는 무슨 일인지 몰라서 두세 글자 이름을 붙인다
-  const TAG = [[/ 등불\. .*교배하기$/, '등불 짝'], [/새끼 소식$/, '소식'], [/^안부 편지/, '편지'], [/^처음 해 보기/, '함께'], [/고향 알아보기/, '고향'], [/^목표를 이뤘/, '목표'], [/^집 증축/, '증축'], [/^베타의 꿈/, '베타의 꿈'], [/^젤리 먹이/, '젤리'], [/^어항 전시회/, '전시회'], [/교실/, '교실'], [/밤배/, '장터'], [/^추운 날/, '따뜻하게'], [/옛 연못/, '연못'], [/우리집 베타/, '초대'], [/의 첫인사$/, '첫인사'], [/^집 꾸미기/, '꾸미기'], [/곧 떨어져요/, '장보기'], [/새 물건/, '새 물건'], [/^수초 가게가/, '수초 가게'], [/의 뜰/, '뜰'], [/정원/, '정원'], [/^새해 선물/, '선물'], [/사진/, '사진'], [/꼬마가 도와|여과기/, '도우미'], [/생일/, '생일'], [/모험|찾으러/, '모험'], [/다리 놓기/, '다리'], [/세울 수/, '짓기'], [/잠자기/, '잠자기'], [/새 식구/, '새 식구'], [/진열대/, '장사'], [/물가에 온/, '물가 손님'], [/손님/, '손님'], [/수레/, '상인'], [/베타 쇼/, '쇼'], [/브리더/, '브리더'], [/맡긴 아이/, '데려오기'], [/^마을 축제/, '축제'], [/축양장|새 어항/, '어항'], [/부탁/, '들어주기'], [/사연/, '사연'], [/소원/, '소원'], [/초롱 걸기/, '초롱'], [/새끼 만나기/, '새끼'], [/교배|이어 가기/, '교배'], [/특별전|전시/, '전시'], [/소포/, '소포'], [/수련이/, '수련'], [/돌보기/, '돌보기'], [/놀기/, '놀이'], [/물길/, '물길'], [/나들이|꽃구경|다과회|모임|소풍/, '모임']];
+  const TAG = [[/^모험 한 번 더/, '한 번 더'], [/ 등불\. .*교배하기$/, '등불 짝'], [/새끼 소식$/, '소식'], [/^안부 편지/, '편지'], [/^처음 해 보기/, '함께'], [/고향 알아보기/, '고향'], [/^목표를 이뤘/, '목표'], [/^집 증축/, '증축'], [/^베타의 꿈/, '베타의 꿈'], [/^젤리 먹이/, '젤리'], [/^어항 전시회/, '전시회'], [/교실/, '교실'], [/밤배/, '장터'], [/^추운 날/, '따뜻하게'], [/옛 연못/, '연못'], [/우리집 베타/, '초대'], [/의 첫인사$/, '첫인사'], [/^집 꾸미기/, '꾸미기'], [/곧 떨어져요/, '장보기'], [/새 물건/, '새 물건'], [/^수초 가게가/, '수초 가게'], [/의 뜰/, '뜰'], [/정원/, '정원'], [/^새해 선물/, '선물'], [/사진/, '사진'], [/꼬마가 도와|여과기/, '도우미'], [/생일/, '생일'], [/모험|찾으러/, '모험'], [/다리 놓기/, '다리'], [/세울 수/, '짓기'], [/잠자기/, '잠자기'], [/새 식구/, '새 식구'], [/진열대/, '장사'], [/물가에 온/, '물가 손님'], [/손님/, '손님'], [/수레/, '상인'], [/베타 쇼/, '쇼'], [/브리더/, '브리더'], [/맡긴 아이/, '데려오기'], [/^마을 축제/, '축제'], [/축양장|새 어항/, '어항'], [/부탁/, '들어주기'], [/사연/, '사연'], [/소원/, '소원'], [/초롱 걸기/, '초롱'], [/새끼 만나기/, '새끼'], [/교배|이어 가기/, '교배'], [/특별전|전시/, '전시'], [/소포/, '소포'], [/수련이/, '수련'], [/돌보기/, '돌보기'], [/놀기/, '놀이'], [/물길/, '물길'], [/나들이|꽃구경|다과회|모임|소풍/, '모임']];
   const LAMP = /^(봄|여름|가을|겨울) 등불/, tag = n => { const d = LAMP.test(n) && 14 - (Core.yearDay() - 1) % 14; return d ? d < 6 && Core.lampNow() === Core.season() ? d > 1 ? `${d - 1}일 남음` : '오늘까지' : LAMP.exec(n)[0] : name(n); }, name = n => (TAG.find(x => x[0].test(n)) || [0, ''])[1];
-  // 한 가지를 마쳐도 옆 그림이 당겨지지 않게, 하루 동안(밤이 되면 새로) 저마다의 자리를 지킨다. 빈자리는 새 일이나 체크가 채운다
+  // 마친 일은 체크로 바뀌었다가 사라지고, 남은 일이 차례를 지키며 당겨진다(flow). 새로 생긴 일은 뒤에 붙고 잠자기는 늘 끝이다
   // 모험이나 사진처럼 며칠 이어지는 일은 다음 날에도 어제 자리로 돌아간다. s.seats: 이름 -> [자리, 마지막으로 본 날]
-  let seat = {}, lead = null; const KEEP = 5, key = x => LAMP.test(x.name) ? '등불' : tag(x.name) || x.name, BED = '잠자기';
+  let seat = {}, lead = null; const KEEP = 5, key = x => LAMP.test(x.name) ? '등불' : /부탁을 들어줄| 돌보기$|의 첫인사$/.test(x.name) ? x.name : tag(x.name) || x.name, BED = '잠자기';
   const was = x => { const m = (S().seats || {})[key(x)]; return m && S().day - m[1] <= KEEP ? m[0] : -1; };
   function settle(L) {
     const s = S(), bed = L.filter(x => key(x) === BED), A = L.filter(x => key(x) !== BED), old = A.filter(x => was(x) >= 0).sort((a, b) => was(a) - was(b)), fresh = A.filter(x => was(x) < 0);
@@ -99,17 +99,62 @@ const Daily = (() => {
   function seats() {
     const s = S(), L = list(), at = s.day + (s.slot === 3 ? 'n' : ''); lead = L.find(x => x.dot); if (s.day < 2) return L;
     if (seat.at !== at || seat.s !== s) { const A = settle(L); seat = { at, s, L: A.map(key) }; return remember(A); }
-    const out = seat.L.map(k => { const i = L.findIndex(x => key(x) === k); return i < 0 ? null : L.splice(i, 1)[0]; });
-    for (let i = 0; i < out.length; i++) if (!out[i] && L.length) out[i] = L.shift();
-    out.push(...L); while (out.length > 6 && out.includes(null)) out.splice(out.indexOf(null), 1); while (out.length && !out[out.length - 1]) out.pop();
-    seat.L = out.map(x => x ? key(x) : ''); return remember(out, 1);
+    const kept = seat.L.map(k => { const i = L.findIndex(x => key(x) === k); return i < 0 ? null : L.splice(i, 1)[0]; }).filter(Boolean), out = [...kept, ...L];
+    if (s.slot < 3) out.sort((a, b) => (key(a) === BED) - (key(b) === BED));
+    seat.L = out.map(key); return remember(out, 1);
   }
-  // 좁은 줄(마을)에는 n가지만. 빈칸은 뒤에 있던 일이 메우고, 가장 먼저 할 일은 꼭 넣는다
-  function few(A, n) { const L = A.slice(0, n), rest = A.slice(n).filter(Boolean); for (let i = 0; i < n; i++) if (!L[i]) L[i] = rest.shift() || null; if (lead && A.includes(lead) && !L.includes(lead)) L[n - 1] = lead; while (L.length && !L.at(-1)) L.pop(); return L; }
+  // 좁은 줄(마을)에는 n가지만. 가장 먼저 할 일은 꼭 넣는다
+  function few(A, n) { const L = A.slice(0, n); if (lead && A.includes(lead) && !L.includes(lead)) L[n - 1] = lead; return L; }
   const onLamp = (x, lamp) => x && lamp && (LAMP.test(x.name) && lamp.classList.contains('forlamp') || /^목표를 이뤘/.test(x.name) && lamp.classList.contains('foraim') || /^올해의 소원/.test(x.name) && lamp.classList.contains('forwish'));
   function strip(lamp, n) {
     let A = seats(); if (n) { if (onLamp(lead, lamp)) lamp.append(el('i', { class: 'dot' })); A = few(A.filter(x => !onLamp(x, lamp)), n); }
-    return el('div', { class: 'today', 'aria-label': '오늘 할 수 있는 일' }, A.map(x => onLamp(x, lamp) ? (x === lead && lamp.append(el('i', { class: 'dot' })), null) : !x ? el('span', { class: 'todo past', 'aria-hidden': 'true' }, window.icon('check')) : el('button', { class: 'todo' + (x.bed ? ' bed' : ''), 'aria-label': x.name, title: x.name, onclick: () => { Sound.tap(); x.fn(); } }, x.pic, x.bed ? el('b', {}, x.name) : null, x.why ? el('span', { class: 'why' }, typeof x.why === 'string' ? pict(x.why) : x.why) : null, x.bed || !tag(x.name) ? null : el('small', { class: 'tag2' }, tag(x.name)), x === lead ? el('i', { class: 'dot' }) : null)));
+    const L = A.filter(x => { if (!onLamp(x, lamp)) return true; if (x === lead) lamp.append(el('i', { class: 'dot' })); }), long = x => x.bed && (n || Fit.wide || L.length < 6),   // 밤에 여섯 가지면 잠자기도 낮처럼 동그란 단추로. 넓은 단추면 끝 그림이 화면 밖으로 나간다
+      box = el('div', { class: 'today', 'aria-label': '오늘 할 수 있는 일' }, L.map(x => el('button', { class: 'todo' + (long(x) ? ' bed' : ''), 'aria-label': x.name, title: x.name, onclick: () => { Sound.tap(); x.fn(); } }, x.pic, long(x) ? el('b', {}, x.name) : null, x.why ? el('span', { class: 'why' }, typeof x.why === 'string' ? pict(x.why) : x.why) : null, long(x) || !tag(x.name) ? null : el('small', { class: 'tag2' }, tag(x.name)), x === lead ? el('i', { class: 'dot' }) : null)));
+    flow(box, L, n ? 'town' : 'home'); return box;
+  }
+  // 마친 일이 체크로 바뀌고 사라지면 옆의 일이 미끄러져 온다. 단추는 처음부터 마지막 자리에 두고 그림만 예전 자리에서 옮겨 오므로, 중간에 화면을 다시 그려도 어긋나지 않는다
+  // seen: 줄마다 사람이 마지막으로 본 차례. 창이나 다른 화면에 가려 있으면 보일 때까지 기다렸다가 시작한다
+  const GO = 850, END = 1650; let seen = {}, run = null;
+  // 시간이 지났거나 코인이 모자라 빠진 일은 마친 것이 아니니 체크를 붙이지 않는다
+  function finished(x, left) {
+    const s = S(), n = x.name; if (left.has(key(x)) || key(x) === BED) return false;
+    if (/^모험 한 번 더|^진열대/.test(n)) return s.slot < 3;
+    if (n === '베타와 놀기') return ['hunt', 'stream', 'foam', 'rhythm'].some(k => s.today[k]);
+    if (/곧 떨어져요$/.test(n)) return !Feed.low().length;
+    if (/축양장을 들일|어항을 놓을/.test(n)) return Core.freeTanks().length > 0;
+    return true;
+  }
+  function flow(box, L, where) {
+    const s = S(), next = L.map(x => ({ id: key(x), x })), ids = next.map(o => o.id).join('|'), settled = () => { seen[where] = { s, day: s.day, L: next, ids }; }, live = run && run.where === where && run.s === s && run.ids === ids && performance.now() - run.t0 < END ? run : null;
+    const old = live ? live.old : seen[where] && seen[where].s === s && seen[where].day === s.day ? seen[where] : null;
+    if (!old || old.ids === ids || !box.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return settled();
+    const left = new Set(list(true).map(key)), gone = live ? live.gone : old.L.map((o, i) => ({ ...o, i, done: finished(o.x, left) })).filter(o => !next.some(q => q.id === o.id));
+    queueMicrotask(() => {                                         // 줄이 화면에 붙은 다음, 그려지기 전에
+      if (!box.isConnected) return; const B = [...box.children], rect = b => b.getBoundingClientRect(), to = B.map(rect); if (getComputedStyle(box).position === 'static') Object.assign(box.style, { position: 'relative', inset: 'auto' });
+      const base = rect(box), G = gone.map(o => el('span', { class: 'todo past', 'aria-hidden': 'true' }, el('span', { class: 'was' }, o.x.pic, o.x.bed ? el('b', {}, o.x.name) : tag(o.x.name) ? el('small', { class: 'tag2' }, tag(o.x.name)) : null, o.x.why ? el('span', { class: 'why' }, typeof o.x.why === 'string' ? pict(o.x.why) : o.x.why) : null), o.done ? window.icon('check') : null));
+      // 예전 차례대로 잠깐 늘어놓고 자리를 잰다
+      const order = old.L.map(o => { const g = gone.findIndex(q => q.id === o.id); return g < 0 ? B[next.findIndex(q => q.id === o.id)] : G[g]; }), extra = B.filter(b => !order.includes(b)); box.replaceChildren(...order); G.forEach((g, i) => gone[i].x.bed && g.classList.add('bed'));
+      const from = new Map(order.map(b => [b, rect(b)])); box.replaceChildren(...B, ...G);
+      let slid = 0; const A = [], play = (n, k, o) => { const a = n.animate(k, { fill: 'both', ...o }); a.pause(); A.push(a); }, late = gone.some(o => o.done) ? GO : 0, soft = 'cubic-bezier(.4,0,.2,1)';
+      G.forEach((g, i) => {
+        const r = from.get(g); Object.assign(g.style, { position: 'absolute', margin: 0, left: r.left - base.left - box.clientLeft + 'px', top: r.top - base.top - box.clientTop + 'px', width: r.width + 'px', height: r.height + 'px' });
+        if (gone[i].done) { play(g.firstChild, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6)' }], { duration: 220, easing: 'ease-in' }); play(g.lastChild, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.25)', offset: .6 }, { opacity: 1, transform: 'none' }], { delay: 170, duration: 330, easing: 'ease-out' }); }
+        play(g, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.5)' }], { delay: Math.max(0, late - 130), duration: 260, easing: 'ease-in' });
+      });
+      B.forEach((b, i) => {
+        const r = from.get(b); if (extra.includes(b)) { b.style.pointerEvents = 'none'; return play(b, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'none' }], { delay: late + 330, duration: 260, easing: 'ease-out' }); }
+        const x = r.left - to[i].left, y = r.top - to[i].top; if (Math.abs(x) + Math.abs(y) > .5 && (slid = 1)) play(b, [{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { delay: late, duration: 420, easing: soft });
+      });
+      const lock = v => B.forEach(b => { if (slid || !v) b.style.pointerEvents = v; }), finish = () => { G.forEach(g => g.remove()); A.forEach(a => a.cancel()); lock(''); };
+      const start = () => {
+        const now = performance.now(); if (!live) { run = { where, s, ids, old, gone, t0: now }; settled(); const away = new Set(gone.map(o => o.id)); for (const k in seen) if (k !== where) { const q = seen[k]; q.L = q.L.filter(o => !away.has(o.id)); q.ids = q.L.map(o => o.id).join('|'); } }
+        const at = now - run.t0; A.forEach(a => { a.currentTime = at; a.play(); });
+        setTimeout(lock, Math.max(0, late - 60 - at), 'none'); setTimeout(finish, Math.max(0, late + 800 - at));   // 옮겨 가는 동안과 멈춘 직후에는 눌리지 않는다
+      };
+      if (live) return start();
+      const clear = () => { const r = rect(G[0] || B[0]), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !document.hidden && !!q && box.contains(q); };
+      let n = 0; const wait = setInterval(() => { if (!box.isConnected) return clearInterval(wait); n = clear() ? n + 1 : 0; if (n > 3) { clearInterval(wait); start(); } }, 100);
+    });
   }
   // 마을 아래 줄에 다 못 놓은 것까지 한 창에. 이름을 다 적는다
   const rest = (n, lamp) => list(true).filter(x => !onLamp(x, lamp)).length - n, more = (n, lamp) => { const c = rest(n, lamp); return c > 0 ? el('button', { class: 'allbtn', 'aria-label': `오늘 할 일 모두 보기. ${c}가지 더`, onclick: () => { Sound.tap(); openAll(); } }, el('span', { class: 'plus' }, `+${c}`), el('small', { class: 'tag2' }, '모두')) : null; };

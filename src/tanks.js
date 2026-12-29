@@ -62,16 +62,53 @@ const Tanks = (() => {
     const GO = f => away(f) ? '수족관 보기' : out(f) ? '어항에 넣기' : among(f) ? '큰 어항 보기' : '어항 보기';   // 탁자인지 축양장인지는 적지 않는다(사용자 12-29)
     // 품종은 형질 아이콘으로. 아이콘이 없는 형질과, 그림으로 말할 수 없는 이름(야생 종, 지어 준 품종)은 글로 남긴다. 줄을 누르면 아이콘마다 이름이 나온다
     const looks = f => { const e = TraitPic.fish(f), own = e.querySelector('p'); return el('div', { class: 'factpics', role: 'img', 'aria-label': Core.breedName(f) }, own && (f.name || !Genes.species(f)) ? el('small', {}, own.textContent) : null, [...e.querySelectorAll('.ticon')], [...e.querySelectorAll('.twords span')].map(w => el('small', {}, w.textContent))); };
+    // 여러 마리 고르기: 줄을 꾹 누르면 시작한다. many: 고른 아이들(없으면 고르는 중이 아니다). 거르는 줄을 바꿔도 고른 아이는 남는다
+    let many = null, manybar = null; const canPick = f => S().fish.includes(f);
+    const mark1 = e => { const on = !!many && many.has(e.fish); e.classList.toggle('picked', on); e.querySelectorAll('button').forEach(b => many ? b.setAttribute('aria-pressed', String(on)) : b.removeAttribute('aria-pressed')); };
+    const marks = () => { p.box.classList.toggle('picking', !!many); p.box.querySelectorAll('.fact').forEach(mark1); foot(); };
+    const flipOne = f => { if (!canPick(f)) return toast('수족관에 있는 아이는 함께 고를 수 없어요'); many.has(f) ? many.delete(f) : many.add(f); Sound.tap(); if (!many.size) many = null; marks(); };
+    function holdable(e) {
+      let t = 0, at = null, ate = false; const stop = () => { clearTimeout(t); t = 0; }, begin = () => { stop(); if (many) return; ate = true; if (!canPick(e.fish)) return toast('수족관에 있는 아이는 함께 고를 수 없어요'); many = new Set([e.fish]); S().tips.many = 1; Core.save(); Sound.pop(); Sound.buzz(20); const h = p.box.querySelector('.manytip'); if (h) h.style.visibility = 'hidden'; marks(); };
+      e.addEventListener('pointerdown', x => { ate = false; if (x.button) return; at = [x.clientX, x.clientY]; stop(); t = setTimeout(begin, 450); });
+      e.addEventListener('pointermove', x => { if (t && Math.hypot(x.clientX - at[0], x.clientY - at[1]) > 10) stop(); });
+      for (const k of ['pointerup', 'pointercancel', 'pointerleave']) e.addEventListener(k, stop);
+      e.addEventListener('contextmenu', x => { x.preventDefault(); if (!ate && !many) begin(); });                                    // 폰의 길게 누르기 메뉴를 막고, PC에서는 오른쪽 단추로도 고른다
+      e.addEventListener('click', x => { if (ate) { ate = false; x.preventDefault(); x.stopPropagation(); } else if (many) { x.preventDefault(); x.stopPropagation(); flipOne(e.fish); } }, true);
+      mark1(e); return e;
+    }
+    // 고르는 동안 아래에 붙는 줄. 단추 넷은 늘 같은 자리에 있고, 지금 못 하는 것은 흐리게 두고 까닭을 말한다
+    function foot() {
+      if (!many) { if (manybar) { manybar.remove(); manybar = null; } return; }
+      const L = [...many], go = sendable(L), pair = L.length === 2 && L[0].sex !== L[1].sex && L.find(f => f.sex === 'm'), rows = [...p.box.querySelectorAll('.fact')].map(e => e.fish).filter(canPick), all = rows.length && rows.every(f => many.has(f));
+      const b = el('footer', { class: 'manybar' }, el('div', { class: 'row' }, el('b', { class: 'grow', 'aria-live': 'polite' }, `${L.length}마리 골랐어요`), btn(all ? '모두 빼기' : '모두 고르기', () => { rows.forEach(f => all ? many.delete(f) : many.add(f)); if (!many.size) many = null; marks(); }, 'sub'), btn('그만', () => { many = null; marks(); }, 'sub')),
+        el('div', { class: 'manydo' }, btn([pict('adopt'), '보내기'], () => sendMany(L), 'sub' + (go.length ? '' : ' dim')), btn([pict('frame'), '액자'], () => hangMany(L), 'sub'), btn([pict('jar'), '빼 두기'], () => cupMany(L), 'sub'), btn([pict('breed'), '짝 보기'], () => pair ? wed(pair, L.find(f => f !== pair)) : toast('수컷 하나와 암컷 하나를 골라 주세요'), 'sub' + (pair ? '' : ' dim'))));
+      if (manybar) manybar.replaceWith(b); else p.el.append(b); manybar = b;
+    }
+    const sendable = L => L.filter(f => !f.family && !f.myth && !pal(f)), done = () => { many = null; draw(); foot(); };
+    function sendMany(L) {
+      const go = sendable(L), stay = L.filter(f => !go.includes(f)), most = S().fish.length - 2, names = L => L.slice(0, 3).map(nameOfFish).join(', ') + (L.length > 3 ? ` 외 ${L.length - 3}마리` : '');
+      if (!go.length) return toast(L.some(pal) ? '짝과 함께 사는 아이는 정보에서 한 마리씩 보내요' : '가족은 떠나보낼 수 없어요'); if (go.length > most) return toast(most > 0 ? `두 마리는 곁에 남겨요. ${most}마리까지 보낼 수 있어요` : '마지막 두 마리는 곁에 두어요');
+      let sent = false; const coin = Core.priceAll(go), full = go.reduce((a, f) => a + Core.price(f), 0), born = performance.now(), warm = go.filter(f => (f.love || 0) >= 30), rare = go.filter(f => Genes.tier(f) > 2);
+      const q = sheet(`${go.length}마리를 보낼까요?`, [el('div', { class: 'grid sendgrid' }, go.map(f => el('div', { class: 'fishcard kinone' }, el('div', { class: 'tank' }, View.picture(f, 96, 72, { later: 1 })), el('span', { class: 'kinname' }, sexMark(f), f.name || Genes.nameOf('tail', Genes.traits(f).tail)), tier(f)))),
+        rare.length ? el('p', { class: 'note' }, `귀한 아이가 있어요 : ${names(rare)}`) : null, warm.length ? el('p', { class: 'note' }, `친한 아이가 있어요 : ${names(warm)}`) : null, stay.length ? el('p', { class: 'muted' }, `${names(stay)} : 집에 남아요. ${stay.some(pal) ? '짝과 함께 사는 아이는 정보에서 한 마리씩 보내요' : '가족은 보내지 않아요'}`) : null, coin < full ? el('p', { class: 'muted' }, '귀한 아이를 한꺼번에 보내면 값이 조금씩 내려가요') : null, el('p', { class: 'muted' }, '사진과 가계도는 남지만, 다시 데려올 수는 없어요.')],
+        { foot: [btn('그만두기', () => q.close(), 'sub'), btn(`보내기 · ${coin.toLocaleString()}코인`, () => { if (sent || performance.now() - born < 600) return; sent = true; let c = 0, n = 0; for (const f of go) { const x = Core.adopt(f); if (x) { c += x; n++; } } q.close(); Sound.coin(); toast(`${n}마리가 좋은 집으로 갔어요. +${c.toLocaleString()}코인`, 3000); done(); }, 'dealbtn')] });
+    }
+    function hangMany(L) { const h = S().hall, new1 = L.filter(f => !h.some(x => x && x.id === f.id)); if (!new1.length) return toast('이미 모두 액자에 걸려 있어요'); let n = 0; for (const f of new1) { const was = S().hall.length; Book.hall(f); if (S().hall.length === was) break; n++; } if (n) $('#toasts').replaceChildren(); if (n === new1.length) { toast(`${n}마리를 액자에 걸었어요`); done(); } else if (n) { toast(`${n}마리만 걸었어요. 액자가 꽉 찼어요`, 3200); done(); } }
+    function cupMany(L) {
+      const go = L.filter((f, i) => !out(f) && !L.slice(0, i).includes(pal(f))), room = Core.CUPS - Core.cups().length; if (!go.length) return toast('이미 빼 두었어요'); if (go.length > room) return toast(room ? `지금은 ${room}마리까지 빼 둘 수 있어요` : '빼 둘 자리가 꽉 찼어요');
+      go.forEach(f => Core.takeOut(f)); Sound.plop(); many = null; info = false; tidying = true; from = null; draw(); foot(); p.box.scrollTo({ top: 0 });
+    }
+    function wed(m, f) { if (S().opened || Core.stage() === 3 || !Core.penFree()) return toast('치어장이 비면 짝을 맞춰 볼 수 있어요'); p.close(); Home.breedOpen({ m, f }); }
     const facts = (f, i, L) => { const v = Able.of(f), st = state(f), wild = wildWord(f), by = sift && sift.sorted(), e = el('div', { class: 'fact' },
       el('button', { class: 'factgo', type: 'button', 'aria-label': `${nameOfFish(f)}. ${GO(f)}`, onclick: () => { Sound.tap(); if (!out(f)) { last = { f, day: S().day, keep }; return away(f) ? Aqua.visit(f) : visit(f); } info = false; tidying = true; from = f; draw(); p.box.scrollTo({ top: 0 }); } }, el('div', { class: 'tank' }, shot(f, 96, 71)), el('span', { class: 'factto' }, GO(f))),
       el('button', { class: 'factlook', type: 'button', 'aria-label': `${nameOfFish(f)} 자세히 보기`, onclick: () => { Sound.tap(); away(f) ? Aqua.meet(f, draw) : look(f, L); } },
       el('div', { class: 'factline' }, el('b', { class: 'nm' + (f.name ? '' : ' long') }, sexMark(f), f.name || Genes.species(f) || f.myth ? el('span', {}, nameOfFish(f)) : el('span', { class: 'noname' }, '이름 없음')), f.family ? el('span', { class: 'tier' }, '우리 가족') : tier(f), wild ? el('span', { class: 'tier factwild' + (wild === '야생' ? '' : ' mix') }, wild) : null),
       el('div', { class: 'factline' }, Easy.love(f), el('span', { class: 'power' }, Able.LIST.map(([k, n]) => el('span', { class: by === `${n} 좋은 순` ? 'by' : '' }, n, el('b', {}, v[k]))))),
-      el('div', { class: 'kind' }, st ? el('span', { class: 'state' }, pict(st[0]), st[1]) : null, el('b', {}, Core.TEMPERS[f.temper] || '')), f.myth ? f.name ? el('div', { class: 'kind' }, Core.breedName(f)) : null : looks(f))); e.fish = f; return e; };
+      el('div', { class: 'kind' }, st ? el('span', { class: 'state' }, pict(st[0]), st[1]) : null, el('b', {}, Core.TEMPERS[f.temper] || '')), f.myth ? f.name ? el('div', { class: 'kind' }, Core.breedName(f)) : null : looks(f))); e.fish = f; return holdable(e); };
     const seat = f => { const t = Core.tankFor(f); return away(f) ? 9e5 : out(f) ? -1 : among(f) ? 5e5 : t.rack * 100 + t.slot; };   // 자리 순: 빼 둔 아이, 탁자, 축양장, 큰 어항, 수족관
     function sifted() {
       const every = [...S().fish, ...Aqua.all()].sort((a, b) => seat(a) - seat(b)), L = sift ? sift.view(every) : every, all = sift && sift.sorted() && !sift.on() && single().length > 1;
-      return [info && L.length && !(sift && sift.on()) ? null : el('p', { class: 'center' }, L.length ? `${L.length}마리` : '이런 아이는 없어요'), info ? el('div', { class: 'facts' }, L.map(facts)) : el('div', { class: 'cells wrap' }, L.map((f, i) => one(f, i, true))), all ? btn('이 순서로 어항에 앉히기', async () => { if (!await ask('이 순서로 앉힐까요?', '탁자부터 차례로 옮겨요. 장식은 어항에 그대로 남아요.', '앉히기')) return; const K = single(); Core.arrange(L.filter(f => K.includes(f))); Sound.plop(); order = ''; keep = {}; sift = null; mark = ''; draw(); p.box.scrollTo({ top: 0 }); }, 'sub wide') : null];
+      return [info && L.length > 1 && !S().tips.many ? el('p', { class: 'center muted manytip' }, '줄을 꾹 누르면 여러 마리를 고를 수 있어요') : null, info && L.length && !(sift && sift.on()) ? null : el('p', { class: 'center' }, L.length ? `${L.length}마리` : '이런 아이는 없어요'), info ? el('div', { class: 'facts' }, L.map(facts)) : el('div', { class: 'cells wrap' }, L.map((f, i) => one(f, i, true))), all ? btn('이 순서로 어항에 앉히기', async () => { if (!await ask('이 순서로 앉힐까요?', '탁자부터 차례로 옮겨요. 장식은 어항에 그대로 남아요.', '앉히기')) return; const K = single(); Core.arrange(L.filter(f => K.includes(f))); Sound.plop(); order = ''; keep = {}; sift = null; mark = ''; draw(); p.box.scrollTo({ top: 0 }); }, 'sub wide') : null];
     }
     // 잠시 빼 둔 아이들. 정리하는 동안에는 위에 붙어 따라다닌다
     function tray() {
@@ -102,6 +139,7 @@ const Tanks = (() => {
       const f = Core.bigSolo(), c = Girls.tile(wide, h, () => { if (tidying && from) return put(t); if (tidying && f) return choose(f); Sound.tap(); Girls.open(draw); }); if (from) c.classList.add(from === f ? 'on' : 'target'); return desk(el('div', { class: 'cells one' }, c));
     }
     function draw() {
+      if (many) { for (const f of many) if (!canPick(f)) many.delete(f); if (!info || tidying || !many.size) many = null; setTimeout(() => sheets.includes(p) && marks()); }
       if (from && !S().fish.includes(from)) from = null;               // 정보를 보다가 떠나보냈을 때
       const s = S(), n = Core.freeTanks().length, racks = s.racks || 0, price = tidying ? 0 : Core.rackCost(), every = [...s.fish, ...Aqua.all()], now = every.map(f => f.id).join(); if (mark !== now) { mark = now; if (!sift || !sift.on()) sift = every.length > Sift.MANY ? Sift.make(every, () => { order = sift.sorted(); draw(); if (info) p.box.scrollTop = 0; }, { first: '자리 순', sort: order, keep, sorts: [['아픈 아이 먼저', f => ill(f) ? 1 : 0]], more: Able.LIST.map(([k, n]) => [`${n} 좋은 순`, f => Able.of(f)[k]]) }) : null; }
       const only = !tidying && (info || sift && (sift.on() || sift.sorted())), R = only ? [] : rows(0).map(r => desk(el('div', { class: 'cells' }, r))), pens = only || tidying ? null : Nursery.shelf(wide, () => p.close());

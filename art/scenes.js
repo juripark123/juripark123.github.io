@@ -597,9 +597,11 @@ const FIXED = { 'px-village': 'px-village-day' };   // 노란 낮 하늘을 푸�
 let CODE;
 function fit(name, art) { CODE ||= JSON.parse(JSON.stringify([SPOTS, GROUND])); Object.assign(SPOTS[name], CODE[0][name], art && FLOW[name].spots); if (GROUND[name]) GROUND[name] = art && FLOW[name].ground || CODE[1][name]; }
 // 그림 한 장 읽기. 이미 읽는 중이면 그것을 기다리고, 실패했으면 다음에 다시 시도한다
-const fetchArt = (style, name) => { const key = style + '-' + name; return WAIT[key] ||= new Promise(ok => { const i = new Image(); const ice = name.endsWith('-ice'), cut = wideCut(name); i.onload = () => { IMG[key] = cut || ice || SIDE[name] ? { cut: () => cut ? wideTile(i, cut) : ice ? iceTile(i, name) : sideTile(i, name) } : i; delete BAD[key]; ok(true); arrive(); if (api.onart) api.onart(name, style); }; i.onerror = () => { delete WAIT[key]; const again = BAD[key]; BAD[key] = 1; ok(false); arrive(); if (!again && api.onart) api.onart(name, style); }; i.src = `${BASE}flow/${cut ? style + '-wide-' + cut[0] : ice ? style + '-' + (ICED2[name.slice(0, -4)] || ['lands'])[0] + '-ice' : SIDE[name] ? style + '-' + SIDE[name][0] : FIXED[key] || key}.webp`; }); };
+const fetchArt = (style, name) => { const key = style + '-' + name; return WAIT[key] ||= new Promise(ok => { const i = new Image(); const ice = name.endsWith('-ice'), cut = wideCut(name); i.onload = () => { IMG[key] = cut || ice || SIDE[name] ? { cut: () => cut ? wideTile(i, cut) : ice ? iceTile(i, name) : sideTile(i, name), raw: i } : i; delete BAD[key]; ok(true); arrive(); if (api.onart) api.onart(name, style); }; i.onerror = () => { delete WAIT[key]; const again = BAD[key]; BAD[key] = 1; ok(false); arrive(); if (!again && api.onart) api.onart(name, style); }; i.src = `${BASE}flow/${cut ? style + '-wide-' + cut[0] : ice ? style + '-' + (ICED2[name.slice(0, -4)] || ['lands'])[0] + '-ice' : SIDE[name] ? style + '-' + SIDE[name][0] : FIXED[key] || key}.webp`; }); };
 // 지금 그릴 그림. 여러 칸짜리는 이때 떼어 내고 마지막에 쓴 두 칸만 들고 있는다(한 칸이 약 5MB). 메모리가 모자라 빈칸으로 떼어졌으면 조금 뒤 다시 한다
 const TILES = new Map();
+// 곧 그릴 그림을 미리 받아 풀어 둔다. 안 하면 처음 그리는 순간에 큰 파일을 푸느라 화면이 멈춘다
+const soak = (name, o) => { const st = o.style === 'px' ? 'px' : 'wc', key = `${st}-${o.season === 3 && iced(name) && !BAD[`${st}-${name}-ice`] ? name + '-ice' : name}`; if (!TILES.has(key)) fetchArt(st, key.slice(3)).then(() => { const im = IMG[key]; return im && (im.raw || im).decode(); }).catch(() => {}); };
 function ready(key) {
   const im = IMG[key]; if (!im || !im.cut) return im; let c = TILES.get(key); TILES.delete(key);
   if (!c) { c = im.cut(); if (blankTile(c) && (RETRY[key] = (RETRY[key] || 0) + 1) < 4) setTimeout(() => { TILES.delete(key); arrive(); if (api.onart) api.onart(key.slice(3), key.slice(0, 2)); }, 400 * RETRY[key]); else RETRY[key] = 0; }
@@ -618,12 +620,12 @@ async function load(style, now = 'home') {
 // 봄 그림의 풀과 나뭇잎(초록)을 골라 다른 계절 색으로 바꾼다. 최근에 쓴 세 장만 기억한다
 const RAMP = { 1: ['#24452f', '#5f9446', '#bcd688'], 2: ['#5c3a24', '#c98a3a', '#f3d68c'], 22: ['#5a2a24', '#c8602f', '#f2b765'], 3: ['#5b7080', '#c2d1d9', '#fcfdfc'] };
 const seasoned = new Map();
-function recolor(im, key, name, own) {
+function recolor(im, key, name, own, band) {   // band: [위, 아래] 이 높이만 칠한다. 조금만 보이는 작은 칸에 쓰고 기억하지 않는다
   if (!se || key.endsWith('-ice') || (FLOW[name] || {}).own === se) return im; const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
   const f = own || FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], bloom = f.bloom || [], areas = f.views && f.glass ? [...f.views, ...behindTank(f.glass)] : f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
   const snow = se === 3 && /^(home|myroom|kitchen|goods|adopt|plants)$/.test(name);   // 겨울 창밖: 옅은 나뭇잎까지 희게, 지붕과 벽에도 눈빛
   const lut = k => { const [a, b, d] = RAMP[k].map(hex); return Array.from({ length: 256 }, (_, i) => { const t = i / 127.5; return [0, 1, 2].map(n => t < 1 ? a[n] + (b[n] - a[n]) * t : b[n] + (d[n] - b[n]) * (t - 1)); }); }, A = lut(se), B = se === 2 ? lut(22) : A, st = (v, a, b) => { v = (v - a) / (b - a); return v < 0 ? 0 : v > 1 ? 1 : v; };
-  try { for (const [ax, ay, aw, ah, thin = 1] of areas) { const X0 = Math.round(ax * w), Y0 = Math.round(ay * h), W1 = Math.round(aw * w), H1 = Math.round(ah * h), m = x.getImageData(X0, Y0, W1, H1), d = m.data;
+  try { for (const [ax, ay, aw, ah, thin = 1] of areas) { const X0 = Math.round(ax * w), top = Math.round(ay * h), Y0 = band ? max(top, band[0] * h | 0) : top, W1 = Math.round(aw * w), H1 = (band ? min(top + Math.round(ah * h), Math.ceil(band[1] * h)) : top + Math.round(ah * h)) - Y0; if (H1 < 1) continue; const m = x.getImageData(X0, Y0, W1, H1), d = m.data;
     // dim: 어두운 곳은 그림 파일이 색을 네모난 칸으로 뭉쳐 적어서 초록 잎이 칸마다 남거나 나무줄기가 칸마다 물들었다. 가을에는 잎을 넉넉히, 줄기를 까다롭게 고르고 어두운 잎은 어두운 채로 물들인다
     for (let y = 0, i = 0; y < H1; y++) { const v = (y + Y0) / h, path = se === 3 && all && !f.below && (name === 'village' ? v > .725 && v < .8 : v > .4);
       for (let u = 0; u < W1; u++, i += 4) { const r = d[i], G = d[i + 1], b = d[i + 2], M = max(r, G, b), n = min(r, G, b), D = M - n; if (D < 12) continue;
@@ -633,7 +635,7 @@ function recolor(im, key, name, own) {
         const mixed = z => p[z] + (o[z] - p[z]) * q, low = dim ? 1 - (1 - st(L, 30, 105)) * (1 - min(1, (L + 6) / (mixed(0) * .3 + mixed(1) * .59 + mixed(2) * .11))) : 1;
         for (let z = 0; z < 3; z++) d[i + z] += (mixed(z) * low - d[i + z]) * k; } }
     x.putImageData(m, X0, Y0); } } catch (e) { return im; }   // 파일을 바로 연 경우처럼 그림을 읽을 수 없으면 색조만 바꾼다
-  if (seasoned.size > 2) seasoned.delete(seasoned.keys().next().value); seasoned.set(id, c); return c;
+  if (band) return c; if (seasoned.size > 2) seasoned.delete(seasoned.keys().next().value); seasoned.set(id, c); return c;
 }
 // 그림 위에 겹치는 조각. 픽셀 스타일에서는 작게 그려 픽셀로 바꾼다
 function overlay(W, o, f) {
@@ -660,7 +662,7 @@ function windowLight({ cols, rows, tank: [left, rim], water }, out, W) {
   g.restore();
 }
 function flowArt(src, key, name, W, o) {
-  const f = FLOW[name], im = recolor(src, key, name), k = max(W / im.width, HH / im.height), ox = (W - im.width * k) / 2, oy = (HH - im.height * k) / 2, put = () => f.fill ? g.drawImage(im, 0, 0, W, HH) : g.drawImage(im, ox, oy, im.width * k, im.height * k);
+  const f = FLOW[name], im = recolor(src, key, name, null, o.band), k = max(W / im.width, HH / im.height), ox = (W - im.width * k) / 2, oy = (HH - im.height * k) / 2, put = () => f.fill ? g.drawImage(im, 0, 0, W, HH) : g.drawImage(im, ox, oy, im.width * k, im.height * k);
   put(); const tint = [null, null, '#fff3e4', '#eef2f9'][se]; if (tint && f.own !== se) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = tint; g.fillRect(0, 0, W, HH); g.restore(); }
   // 저녁 하늘: 푸른 하늘 위쪽을 노을빛으로 덮는다
   if (ph === 2 && !INSIDE[name] && !f.fill) { const y = HH * (f.below ? .16 : .36); g.save(); g.fillStyle = lin(0, 0, 0, y, 'rgba(240,150,128,.68)', 'rgba(250,178,120,.5)', 'rgba(255,205,140,0)'); g.fillRect(0, 0, W, y); g.restore(); }
@@ -739,6 +741,6 @@ const GROUND = { village: .764 };
 // 마을 말고 다른 지도 그림도 같은 계절 빛깔로. 봄이면 그대로 돌려준다
 // name을 주면 그 장면의 창밖만, 없으면 그림 전체를 그 계절 색으로
 const inSeason = (im, key, season, name, own) => { const o = se; se = season; try { return name ? recolor(im, key, name, own) : recolor(im, key, 'across', { below: 1 }); } finally { se = o; } };
-const api = { miss: 0, inSeason, late, arrive, soft: fadeIn, iced: n => iced(n) || iced(n.replace(/2$/, '')), paint, decor, item, critter, person, load, SPOTS, GROUND, FLOW, SCENES: Object.keys(DRAW), DECOR: Object.keys(Dc), ITEMS: Object.keys(It), PEOPLE: Object.keys(FOLK), WIDE: { village: 2.4 } };
+const api = { miss: 0, inSeason, late, arrive, soak, soft: fadeIn, iced: n => iced(n) || iced(n.replace(/2$/, '')), paint, decor, item, critter, person, load, SPOTS, GROUND, FLOW, SCENES: Object.keys(DRAW), DECOR: Object.keys(Dc), ITEMS: Object.keys(It), PEOPLE: Object.keys(FOLK), WIDE: { village: 2.4 } };
 return api;
 })();

@@ -74,7 +74,25 @@ const Land = (() => {
   const withSeason = () => { const L = trips() ? fresh : []; if (L.length) fresh = []; return L.length ? roads(L) : null; };
   function news() { const L = fresh; fresh = []; if (!L.length) return; Sound.good(); return new Promise(ok => { const p = sheet('새 길이 열렸어요', [roads(L)], { ic: 'boat', tap: 1, foot: [btn('좋아요', () => p.close(), 'wide')], onclose: ok }); }); }
   // 장소의 풍경 한 칸
-  const scene = (l, w = 360, hh = 250) => { const c = el('canvas', { width: w, height: hh }), h = w * 844 / 390; Scenes.late(c, g => { g.save(); g.translate(0, -h * .3); const art = l.id === 'field' ? 'field1' : Scenes.FLOW[l.id] ? l.id : l.base; Scenes.paint(g, art, w, h, World.look()); if (art === l.base) grade(g, w, h, l.id); g.restore(); }); return c; };
+  const artOf = l => l.id === 'field' ? 'field1' : Scenes.FLOW[l.id] ? l.id : l.base;
+  const scene = (l, w = 360, hh = 250) => { const c = el('canvas', { width: w, height: hh }), h = w * 844 / 390; Scenes.late(c, g => { g.save(); g.translate(0, -h * .3); const art = artOf(l); Scenes.paint(g, art, w, h, { ...World.look(), band: [.27, .3 + hh / h + .03] }); if (art === l.base) grade(g, w, h, l.id); g.restore(); }); return c; };
+  // 고르는 창의 풍경. 계절 빛깔을 입히는 일이 무거워(한 칸에 그림 한 장을 통째로 칠한다) 다 칠한 칸을 기억하고, 처음 보는 칸은 창이 열린 뒤 한 장에 하나씩 칠한다
+  const thumbs = new Map(), todo = []; let going = 0;
+  const thumb = l => {
+    const key = l.id + JSON.stringify(World.look()), c = el('canvas', { width: 360, height: 250 }), old = thumbs.get(key), put = im => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(im, 0, 0); }; if (old) { put(old); return c; }
+    c.fill = () => { const old = thumbs.get(key); if (old) return put(old); const d = scene(l), keep = () => { if (d.later) return void setTimeout(keep, 250); put(d); Scenes.soft(c); thumbs.set(key, d); View.trim(thumbs, 18e5); }; keep(); }; return c;   // 그림이 아직 안 왔으면(later) 온 뒤에 옮긴다
+  };
+  const paintNext = () => { let c; while ((c = todo.shift()) && !c.isConnected); if (!c) { going = 0; return; } try { c.fill(); } catch (e) { console.warn(e); } requestAnimationFrame(paintNext); };
+  const fillUp = L => { todo.push(...L.filter(c => c.fill)); if (!going && todo.length) { going = 1; requestAnimationFrame(() => requestAnimationFrame(paintNext)); } };
+  // 집에 있는 동안 고르는 창의 풍경, 놀이 표시, 베타를 하나씩 미리 그려 둔다. 그림 파일도 이때 온다
+  let ready = ''; function ahead(later) {
+    const L = trips() ? listed().show : [], key = JSON.stringify([World.look(), L.filter(open).map(l => l.id)]); if (!L.length || key === ready) return; ready = key;
+    for (const k of [2, 4, 6]) later(() => Pics.soak(k));   // 놀이 표시가 든 그림 모음
+    for (const l of L) { later(() => { if (!thumb(l).fill) return; Scenes.soak(artOf(l), World.look()); }); later(() => { const c = thumb(l); if (c.fill) c.fill(); }); if (open(l)) later(() => { Scenic.pic(l.id); Able.mark(l.like, 24); [...new Set(l.item)].slice(0, 2).forEach(id => World.pic(id, 26, 'item')); }); }
+    // 베타 그림은 한 마리가 무거우므로 창을 열자마자 보이는 맨 위 네 곳만
+    for (const l of L.slice(0, 4)) if (open(l) && !Winter.frozen(l.id)) later(() => { const e = BookArt.card(...star(l.id), 124, 124); if (e.job) e.job(); });
+    later(() => { const e = Myth.sign(); if (e && e.querySelectorAll) e.querySelectorAll('.art').forEach(x => x.job && x.job()); });
+  }
   // 풍경: 논 그림 위에 색을 섞는다
   const wash = (g, w, h, op, col, a) => { g.save(); g.globalCompositeOperation = op; g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, 0, w, h); g.restore(); };
   function grade(g, w, h, id, wet) {
@@ -111,15 +129,18 @@ const Land = (() => {
   const LOST = '집 잃은 베타', STAR = { wash: [LOST, { pig: 'yellow', tail: 'veil' }], lotus: [LOST, { pig: 'orange', tail: 'delta' }], mill: [LOST, { pig: 'choco', tail: 'spade' }], farm: [LOST, { bl: 'B', si: 1, tail: 'delta' }], field: ['스플렌덴스', 'sp'], forest: ['임벨리스', 'im'], ruins: [LOST, { met: 'm', pig: 'choco', tail: 'half' }], nipa: ['마하차이', 'mh'], marsh: ['브라우노룸', 'br'], falls: ['마크로스토마', 'ma'], peat: Genes.KIN.some(x => x[0] === 'he') ? ['헨드라', 'he'] : ['브라우노룸', 'br'], reed: ['시암', 'si'], maple: [LOST, { pig: 'red', tail: 'half' }], spring: [LOST, { pig: 'violet', tail: 'crown' }], warm: [LOST, { pig: 'black', tail: 'plakat' }], lake: [LOST, { pat: 'star', pig: 'violet', tail: 'half', si: 1 }] };
   const star = id => { const [name, need] = STAR[id], c = { id: 'land-' + id, name, need: typeof need === 'string' ? {} : need }; return [c, typeof need === 'string' ? BookArt.sample('wild:' + need) : BookArt.sampleOf(c)]; };
   // 어디로 갈까. 하나뿐이면 묻지 않는다
-  function choose(go) {
-    lands(); if (!trips()) return go('wash'); const m = map(), k = Daily.kind(), been = l => ((S().scenic || {})[l.id] || {}).n, unseen = l => open(l) && !been(l) && !(S().went || {})[l.id], brand = LIST.filter(unseen).sort((a, b) => (lands()[b.id] || 0) - (lands()[a.id] || 0)).slice(0, 2), rank = l => l.id === needAt() && Easy.wildNeed() && open(l) ? 0 : !open(l) ? 3 : Winter.frozen(l.id) ? 2.5 : unseen(l) ? l.day && S().day - l.day < 4 ? .5 : 1 : 2;   // 방금 길이 열린 곳이 맨 앞   // 언 곳은 얼지 않은 곳 뒤에
+  function listed() {
+    const m = map(), k = Daily.kind(), been = l => ((S().scenic || {})[l.id] || {}).n, unseen = l => open(l) && !been(l) && !(S().went || {})[l.id], brand = LIST.filter(unseen).sort((a, b) => (lands()[b.id] || 0) - (lands()[a.id] || 0)).slice(0, 2), rank = l => l.id === needAt() && Easy.wildNeed() && open(l) ? 0 : !open(l) ? 3 : Winter.frozen(l.id) ? 2.5 : unseen(l) ? l.day && S().day - l.day < 4 ? .5 : 1 : 2;   // 방금 길이 열린 곳이 맨 앞   // 언 곳은 얼지 않은 곳 뒤에
     // 열린 곳과 다음에 열릴 두 곳까지만 보여 준다. 처음 가는 곳이 앞에 온다. 호수는 지도 조각이 나는 곳이 열린 뒤부터
-    const shut = LIST.filter(l => l.id !== 'lake' && !open(l) && !(l.only != null && S().day >= l.day)).slice(0, 2), show = LIST.filter(l => open(l) || shut.includes(l) || l.id === 'lake' && (m || S().day >= 29)).map((l, i) => [rank(l), i, l]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
-    const p = sheet('어디로 갈까요', [Myth.sign(), el('div', { class: 'places' }, show.map(l => { const o = open(l), lake = l.id === 'lake', c = scene(l), ice = o && Winter.frozen(l.id);
+    const shut = LIST.filter(l => l.id !== 'lake' && !open(l) && !(l.only != null && S().day >= l.day)).slice(0, 2), show = LIST.filter(l => open(l) || shut.includes(l) || l.id === 'lake' && (m || S().day >= 29)).map((l, i) => [rank(l), i, l]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); return { m, k, brand, show };
+  }
+  function choose(go) {
+    lands(); if (!trips()) return go('wash'); const { m, k, brand, show } = listed();
+    const p = sheet('어디로 갈까요', [Myth.sign(), el('div', { class: 'places' }, show.map(l => { const o = open(l), lake = l.id === 'lake', c = thumb(l), ice = o && Winter.frozen(l.id);
       const why = o ? el('span', { class: 'why2' }, el('span', { class: 'disc' + (l.id === 'lake' ? ' moonlit' : '') }, Scenic.pic(ice ? 'snow' : l.id), el('em', {}, Scenic.LIST[ice ? 'snow' : l.id].name), Scenic.medal(ice ? 'snow' : l.id), ice ? el('i', { class: 'wildtag ice' }, '얼음') : null), ice ? null : el('span', { class: 'disc sea' }, BookArt.card(...star(l.id), 124, 124), KIN[l.id] ? el('i', { class: 'wildtag' }, '야생') : null, el('em', {}, STAR[l.id][0]))) : null;
       return el('button', { type: 'button', class: 'place' + (o ? '' : ' shut'), 'aria-label': `${o || !lake || m ? l.name : '???'}. ${o ? '' : l.need == null && l.day ? when(l) + '에 열려요' : ''}${ice ? `${Scenic.LIST.snow.name}. 물이 얼어 베타는 쉬어요` : o ? `${Scenic.LIST[l.id].name}. ${STAR[l.id][0].replace(' 베타', '')} 베타. ${Able.word(l.like)}. ${l.text}` : ''}`, onclick: () => { Sound.tap(); if (o) { p.close(); return go(l.id); } if (lake && m > 0) { p.close(); return riddle(go); } toast(lake ? '숲속 개울과 폭포 골짜기에서 지도 조각을 찾아보세요' : l.need == null ? `${when(l)}에 길이 열려요` : `모험을 ${l.need - trips()}번 더 다녀오면 열려요`, 3000); } }, c, l.id === needAt() && Easy.wildNeed() ? lampMark() : null, Yard.clue(l.id) && !ice ? el('span', { class: 'cluemark', role: 'img', 'aria-label': `${KIN[l.id] ? '야생' : '화려한'} 베타가 와 있어요` }, pict('net')) : null, el('b', {}, o || !lake || m ? l.name : '???', brand.includes(l) && !ice ? el('i', { class: 'newtag' }, 'NEW') : null), why, o ? el('span', { class: 'liked' }, Able.mark(l.like, 24), Able.word(l.like)) : null,
         o ? el('span', { class: 'finds' }, [...new Set(l.item)].slice(0, 2).map(id => World.pic(id, 26, 'item'))) : el('span', { class: 'locked' }, lake ? Easy.pips(m, 4, 'map') : l.need == null ? [pict('cal'), el('b', {}, when(l))] : [pict('boat'), el('b', {}, `모험 ${trips()}/${l.need}번`)])); })),
-      el('div', { class: 'row luck' }, Daily.icon(k.id === 'item' ? Daily.item() : k.id, 30), el('span', {}, `오늘은 ${k.text}`))]); BookArt.watch && BookArt.watch(p.box);
+      el('div', { class: 'row luck' }, Daily.icon(k.id === 'item' ? Daily.item() : k.id, 30), el('span', {}, `오늘은 ${k.text}`))]); BookArt.watch && BookArt.watch(p.box); fillUp([...p.box.querySelectorAll('.place>canvas:first-child')]);
   }
   function riddle(go) {
     const m = map(), L = ['"하늘빛이 저물어 갈 때,"', '"가장 옅은 빛의 아이를 앞세우면"', '"물은 잊었던 길을 떠올리고"', '"잠든 달이 눈을 뜬다."'], p = sheet('달빛 호수의 지도', [el('div', { class: 'note' }, L.map((t, i) => el('p', i < m ? {} : { class: 'muted' }, i < m ? t : '찢어져 있어요'))), el('p', { class: 'muted' }, m < 4 ? '숲속 개울과 폭포 골짜기에서 나머지 조각을 찾아보세요.' : '글귀대로 하면 길이 열릴 것 같아요. 언제, 누구와 가야 할까요?')], { foot: m < 4 ? null : [btn('길을 찾아 나서기', () => { p.close(); go('lake'); }, 'wide')] });
@@ -133,5 +154,5 @@ const Land = (() => {
   function back(id) { const s = S(), was = trips(), out = [], had = lands(); s.trips = was + 1; if (id) (s.went = s.went || {})[id] = 1; const l = LIST.find(x => x.need && x.need === s.trips && !had[x.id]); if (l) out.push(`뱃사공이 새 길을 알려 줬어요. 이제 '${l.name}'에 갈 수 있어요.`); if ((s.day >= 29 || map()) && (id === 'forest' || id === 'falls' || id === 'marsh') && map() < 4 && (R() < .6 || s.mapMiss)) { s.map = map() + 1; s.mapMiss = 0; out.push(`낡은 지도 조각을 찾았어요. (${s.map}/4)`); } else if (id === 'forest' || id === 'falls' || id === 'marsh') s.mapMiss = 1; Core.save(); return out; }
   // 모자란 재료를 줍는 곳. 고르는 창의 그림(앞의 둘)에 보이는 곳부터 두 곳
   const where = id => { const L = LIST.filter(l => l.item.includes(id) && open(l)), at = l => l.item.indexOf(id); return L.sort((a, b) => at(a) - at(b)).slice(0, 2).map(l => l.name).join(', '); };
-  return { LIST, STAR, KIN, of, open, openId, where, finds, home, homeId, needAt, when, morning, withSeason, news, lands, choose, gate, opened, grade, water, air, wild, back, trips };
+  return { LIST, STAR, KIN, of, open, openId, where, finds, home, homeId, needAt, when, morning, withSeason, news, lands, ahead, choose, gate, opened, grade, water, air, wild, back, trips };
 })();

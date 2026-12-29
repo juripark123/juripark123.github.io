@@ -370,7 +370,11 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .gotsay{display:block;text-align:center;color:var(--soft);margin:2px 0 -4px}
 .many .love{gap:0;max-width:100%}.many .love i,.many .love .icon{width:19px;height:19px}
 .showbox .btn.hold:not(.now):not(.on){opacity:.72}.showbox .btn.hold.now{animation:nowgo .4s ease-in-out infinite alternate}@keyframes nowgo{to{transform:scale(1.03);filter:brightness(1.12)}}@media(prefers-reduced-motion:reduce){.showbox .btn.hold.now{animation:none}}
-.today .todo.past{opacity:.6;box-shadow:none;color:var(--teal);pointer-events:none}.today .todo.past svg{width:22px;height:22px;fill:none;stroke:currentColor}
+.today .todo.past{color:var(--teal);pointer-events:none}
+.today .todo.past .was{position:absolute;inset:0;display:grid;place-items:center}
+.today .todo.past .was>.pict,.px .today .todo.past .was>.pict{width:36px;height:36px}
+.today .todo.past>*{grid-area:1/1}
+.today .todo.past svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3}
 
 /* 집 꾸미기: 방이 보이게 아래에 낮게 놓는 창 */
 .shade.clear{background:none}

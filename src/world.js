@@ -203,9 +203,14 @@ const World = (() => {
   }
   // 그림이 오는 중인가. 못 받았거나 원래 그림이 없는 사람만 코드로 그린다
   const coming = (id, whole) => { if (!(whole ? FULL : DRAWN).includes(id)) return false; const n = faces[View.style + '-' + (whole ? (LOOKS[id] || id) + '-full' : id)]; return !n || !n.ok && !n.bad; };
+  // 작은 아이콘(.p-이름)은 처음 보이는 순간에야 파일을 부르므로 창마다 늦게 떴다. 미리 넷씩 받아 둔다
+  const held = {}; async function icons(st) {
+    if (held[st]) return; const got = held[st] = [], L = new Set(); for (const s of document.styleSheets) { let R = []; try { R = s.cssRules; } catch (e) {} for (const r of R) if (/\.p-/.test(r.selectorText || '')) { const m = /url\("?([^")]+)"?\)/.exec(r.style.backgroundImage || ''); if (m && m[1].includes('/' + st + '-')) L.add(new URL(m[1], s.href || location.href).href); } }
+    const Q = [...L], one = async () => { let u; while (View.style === st && (u = Q.shift())) await new Promise(ok => { const i = new Image(); got.push(i); i.onload = i.onerror = ok; i.src = u; }); }; await Promise.all([one(), one(), one(), one()]); if (Q.length) delete held[st];
+  }
   // 첫 화면이 뜬 뒤 장식과 사람 그림을 한 장씩 뒤에서 받아 둔다. 그림체가 바뀌면 그만둔다
   async function ahead() {
-    const st = View.style; Decorate.sheetOf(st); for (const id of [...DRAWN, ...FULL.filter(k => !Far.IDS.includes(k) || Far.fame() && Far.today().some(w => w.id === k)).map(k => (LOOKS[k] || k) + '-full')]) { if (View.style !== st) return; art(id); const n = faces[st + '-' + id]; if (n) await n.end; }
+    const st = View.style; Decorate.sheetOf(st); await icons(st); for (const id of [...DRAWN, ...FULL.filter(k => !Far.IDS.includes(k) || Far.fame() && Far.today().some(w => w.id === k)).map(k => (LOOKS[k] || k) + '-full')]) { if (View.style !== st) return; art(id); const n = faces[st + '-' + id]; if (n) await n.end; }
   }
   // ---------- 부탁 ----------
   const ready = q => Core.canDo(q) && !(q.sell && !S().fish.some(f => Core.wanted(f, q) && Core.price(f) <= Core.questPay(q))), MOOD = { calm: '느긋한', curious: '호기심 많은', shy: '새침한', brave: '용감한', glut: '먹보' };

@@ -131,6 +131,7 @@ const Core = (() => {
   // 집에 있는 동안 우리 집 짝들을 미리 셈해 둔다. 교배 창을 열 때 멈추지 않는다
   let warmed = '', seen = '';
   function warm() {
+    if (typeof Land !== 'undefined' && Land.ahead) Land.ahead(later);
     if (typeof See !== 'undefined') { const own = [View.style, ...S.fish.map(f => f.id)].join(); if (own !== seen) { seen = own; for (const f of S.fish) later(() => See.prep([f])); } }
     const L = S.fish.filter(f => !f.family && !f.myth), key = [Object.keys(S.cards).length, ...L.map(f => f.id)].join(); if (!S.broods || key === warmed) return; warmed = key; const best = new Map();
     for (const m of L) if (m.sex === 'm') for (const f of L) if (f.sex === 'f') later(() => { if (key === warmed) for (const x of cardsFrom(m, f, 1)) if (x.c.shown && !((best.get(x.c) || {}).p >= x.p)) best.set(x.c, { m, f, p: x.p }); });

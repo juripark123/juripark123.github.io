@@ -57,5 +57,5 @@ const Pics = (() => {
   // 픽셀 그림을 줄인 뒤 흐린 가장자리를 없앤다
   function hard(c) { const q = c.getContext('2d'), im = q.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 100 ? 255 : 0; q.putImageData(im, 0, 0); }
   for (const k of ['item', 'critter']) { const old = Scenes[k]; Scenes[k] = (g, id, size, o = {}) => { if (!draw(g, id, size * .96, { style: o.style || 'wc' })) old(g, id, size, o); }; }
-  return { draw, bush, chest, art, fit, wave, ring, hard, came, load: st => sheet(st), ready: st => !!(sheets[st] && sheets[st].ok && sheets[st + 1] && sheets[st + 1].ok) };
+  return { draw, bush, chest, art, fit, wave, ring, hard, came, load: st => sheet(st), soak: k => { sheet(View.style, k).decode().catch(() => {}); }, ready: st => !!(sheets[st] && sheets[st].ok && sheets[st + 1] && sheets[st + 1].ok) };
 })();
