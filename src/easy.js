@@ -25,13 +25,24 @@ const Easy = (() => {
 
   // ---------- 손가락 안내 ----------
   // kind: tap 톡 누르기, rub 문지르기, drag 누른 채 움직이기. to는 단추 요소나 화면 비율 [x, y]
-  let aim = null;
+  let aim = null, handWait = 0;
   function hand(to, kind = 'tap') {
-    const box = $('#ui'); aim = null; box.querySelectorAll('.hand').forEach(h => h.remove()); if (!to) return null; const h = el('i', { class: 'hand pict p-hand ' + kind, 'aria-hidden': 'true' });
+    const box = $('#ui'); aim = null; clearTimeout(handWait); box.querySelectorAll('.hand').forEach(h => h.remove()); if (!to) return null; const h = el('i', { class: 'hand pict p-hand ' + kind, 'aria-hidden': 'true' });
     if (to instanceof Element && !box.contains(to)) return null;
     if (to instanceof Element && to.classList.contains('need')) { to.append(h); return h; }
+    if (to instanceof Element) { h.style.visibility = 'hidden'; box.append(h); const look = () => { if (!h.isConnected || !to.isConnected) return; let on = ready(to); if (on) { put(h, box, to); on = !hidden(h); } h.style.visibility = on ? '' : 'hidden'; aim = on && kind === 'tap' ? { h, to } : null; handWait = setTimeout(look, 120); }; handWait = setTimeout(look, 30); return h; }   // 가리킬 단추가 다 나타나 멈춘 뒤에 손이 나오고, 창, 할머니 말씀, 알림이 나와 있는 동안에는 비켜 준다
+    put(h, box, to); box.append(h); return h;
+  }
+  // 단추가 보이는가: 창에 가리지 않고, 할머니가 말하는 중이 아니고, 나타나거나 옮겨 가는 중이 아니다. 끝없이 되풀이되는 움직임은 세지 않는다
+  function ready(to) {
+    if (sheets.length) return false; if (typeof Teach !== 'undefined') { Teach.look(); if (Teach.pop) return false; } for (let e = to; e && e.id !== 'app'; e = e.parentElement) { const c = getComputedStyle(e); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity < .9) return false; if (e.getAnimations && e.getAnimations().some(a => a.effect && a.effect.getComputedTiming().endTime !== Infinity && (a.playState === 'running' || a.playState === 'paused' && !a.animationName))) return false; }
+    return true;
+  }
+  // 알림 글과 겹치면 알림이 사라진 뒤에
+  const hidden = h => { const a = h.getBoundingClientRect(); return [...$('#toasts').children].some(t => { const b = t.getBoundingClientRect(); return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }); };
+  function put(h, box, to) {
     const u = box.getBoundingClientRect(), r = to instanceof Element ? to.getBoundingClientRect() : null, x = r ? r.left - u.left + r.width / 2 : to[0] * u.width, y = r ? r.top - u.top + r.height * .55 : to[1] * u.height, up = r && y > u.height - 90, under = r && !up && r.height < 110 && to.querySelector('small,.nm,.t') ? Math.max(r.bottom, ...[...to.querySelectorAll('small,.nm,.t')].map(t => t.getBoundingClientRect().bottom)) - u.top - 5 : 0;   // 이름이 있는 단추는 아래에서 가리켜 글을 가리지 않는다
-    if (up) h.classList.add('down'); h.style.left = Math.min(u.width - 34, x) + 'px'; h.style.top = (up ? r.top - u.top + 6 : under || y) + 'px'; box.append(h); if (kind === 'tap' && to instanceof Element) aim = { h, to }; return h;
+    if (up) h.classList.add('down'); h.style.left = Math.min(u.width - 34, x) + 'px'; h.style.top = (up ? r.top - u.top + 6 : under || y) + 'px';
   }
   addEventListener('click', e => {
     if (!aim || !e.isTrusted || !aim.h.isConnected || !aim.to.isConnected || sheets.length || aim.to.contains(e.target)) return; const r = aim.h.getBoundingClientRect(); if (Math.abs(e.clientX - r.left - r.width / 2) > 18 || e.clientY < r.top || e.clientY > r.bottom) return;

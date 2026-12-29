@@ -112,17 +112,25 @@ const Opening = (() => {
     const p = Maker.open({ first: true, done: home }); p.el.classList.add('inwater'); p.el.querySelector('h2').textContent = '물에 비친 나'; p.el.setAttribute('aria-label', '물에 비친 나'); p.el.querySelector('footer .btn').textContent = '이 모습으로 갈래요';
   }
   const skipless = () => box.querySelectorAll('.opskip').forEach(x => x.remove());
+  // 방 그림을 어디에 놓을지와 사람이 설 바닥. 바닥은 방 그림 안의 자리(FLOOR, 탁자 앞 마룻바닥)로 정한다. 화면 아래에서 재면 화면 모양에 따라 발이 뜬다
+  const FLOOR = .765, UNDER = 92;                                 // UNDER: 맨 아래 단추가 차지하는 높이. 발은 늘 그 위에 보인다
+  function standing(im, W, H) {
+    const f = Wide.frame('home', W, H); if (f) return { x: f.L, y: f.T, w: f.aw, h: f.ah, foot: Math.min(H - UNDER, f.y + f.h * FLOOR) };
+    const k = im ? Math.max(W / im.naturalWidth, H / im.naturalHeight) : 1, w = im ? im.naturalWidth * k : W, h = im ? im.naturalHeight * k : H, y = Math.max(H - h, Math.min(0, Math.min(H - UNDER, (H - h) / 2 + h * FLOOR) - h * FLOOR));
+    return { x: (W - w) / 2, y, w, h, foot: y + h * FLOOR };
+  }
   // 5. 비어 있던 집에 다시 불을 켠다
   async function home() {
-    const me = ++run, live = () => me === run, on = fresh ? pair : feed; clear(); skip(on); Sound.ambient('night'); const [im, her] = await Promise.all([image('home'), image('granny-full', 'people/')]); if (!live()) return;
-    const H = box.clientHeight, lampY = Math.max(96, H * .2); layer(paper((g, W, H) => { cover(g, im, W, H); g.globalCompositeOperation = 'lighter'; glow(g, W / 2, lampY, H * .5, 'rgba(255,176,66,.34)'); }));
-    const dark = layer(paper((g, W, H) => { cover(g, im, W, H); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#2b3358'; g.fillRect(0, 0, W, H); }));
-    const low = H < 640, tall = H * (low ? .5 : .34), folk = el('div', { class: 'opfolk' + (low ? ' near' : ''), 'aria-hidden': 'true' }, Hero.view({ w: Math.round(tall * 1.05), h: Math.round(tall * 1.04), tall: tall * .94, style: View.style, look: S().look, act: null })); box.append(folk);
+    const me = ++run, live = () => me === run, on = fresh ? pair : feed; clear(); skip(on); Sound.ambient('night'); const [im, her] = await Promise.all([image(Fit.wide ? 'wide-home' : 'home'), image('granny-full', 'people/')]); if (!live()) return;
+    const H = box.clientHeight, low = H < 640, lampY = low ? 64 : Math.max(96, H * .2), at = standing(im, box.clientWidth, H), room = g => { if (im) g.drawImage(im, at.x, at.y, at.w, at.h); }; layer(paper((g, W, H) => { room(g); g.globalCompositeOperation = 'lighter'; glow(g, W / 2, lampY, H * .5, 'rgba(255,176,66,.34)'); }));
+    const dark = layer(paper((g, W, H) => { room(g); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#2b3358'; g.fillRect(0, 0, W, H); }));
+    const tall = H * .34, me2 = Hero.view({ w: Math.round(tall * 1.05), h: Math.round(tall * 1.04), tall: tall * .94, style: View.style, look: S().look, act: null }), folk = el('div', { class: 'opfolk', 'aria-hidden': 'true', style: `bottom:${H - at.foot}px;--t:${tall}px` }, el('span', {}, me2)); box.append(folk);
+    if (her) { her.className = ''; her.style.height = tall * 1.02 + 'px'; her.alt = ''; folk.append(el('span', { class: 'opher' }, her)); }
     const lamp = el('button', { class: 'oplamp', type: 'button', 'aria-label': '등 켜기', style: `top:${lampY}px`, onclick: async () => {
-      if (lamp.classList.contains('on')) return; lamp.classList.add('on'); lamp.setAttribute('aria-label', '켜진 등'); h.remove(); box.querySelector('.opsay')?.remove(); Sound.lantern(); Sound.buzz(20); dark.classList.add('gone'); folk.firstChild.hero.act('joy');
-      await wait(calm() ? 200 : 1300, live); if (her) { her.className = 'opher'; her.style.height = tall * 1.02 + 'px'; her.alt = ''; folk.append(her); } Sound.good(); box.append(granny('우리 손주 왔구나. 할아버지 집에 다시 불이 켜지니 내 마음이 다 환해지네.')); await wait(700, live); next('할머니!', on);
+      if (lamp.classList.contains('on')) return; lamp.classList.add('on'); lamp.setAttribute('aria-label', '켜진 등'); h.remove(); box.querySelector('.opsay')?.remove(); Sound.lantern(); Sound.buzz(20); dark.classList.add('gone'); me2.hero.act('joy');
+      await wait(calm() ? 200 : 1300, live); folk.classList.add('met'); Sound.good(); const talk = granny('우리 손주 왔구나. 할아버지 집에 다시 불이 켜지니 내 마음이 다 환해지네.'); talk.classList.add('over'); talk.style.bottom = H - at.foot + tall * 1.02 + 10 + 'px'; box.append(talk); await wait(700, live); next('할머니!', on);
     } }, pict('lampoff'), pict('lantern'));
-    box.append(lamp); say('할아버지의 빈집', low ? 'low foot' : 'low'); const h = hand(52, 0, 'tap'); h.style.top = lampY + 44 + 'px';
+    box.append(lamp); say('할아버지의 빈집', 'low foot'); const h = hand(52, 0, 'tap'); h.style.top = lampY + 44 + 'px';
   }
   // 6. 할머니가 데려온 두 마리. 주사위로 다시 뽑고 이름을 짓는다
   async function pair() {
