@@ -41,13 +41,17 @@ const MythWay = (() => {
   // 집 앞 물가에서 만난다. 하루의 시간은 쓰지 않는다. 장면 도중에 끊겨도 다음에 다시 만난다
   function go(after) {
     const id = D().call; if (!id || home(id)) return after && after(); while (sheets.length) { const q = sheets.at(-1); q.close(); if (sheets.at(-1) === q) break; }
-    const T = { land: W[id].land, n: 1, max: 1, got: {}, life: [] };
+    meet(id, W[id].land, after);
+  }
+  // 모험이 아닌 곳에서 만난다. 끝나면 집으로 돌아온다
+  function meet(id, land, after) {
+    const T = { land, n: 1, max: 1, got: {}, life: [] };
     Myth.start(id, T, () => { World.leave(); World.stageFull(); const own = S().fish[Math.max(0, S().cur)] || S().fish[0]; if (own) stage.put(own); World.room(); Home.ui(); after && after(); });
   }
   // 만난 뒤 myth.js가 부른다
   function greeted(id) { const d = D(); if (d.call !== id) return; delete d.call; d.last = S().day; (d.seen = d.seen || {})[id] = S().day; }
-  const word = f => (D().seen || {})[f.myth] ? '우리 집을 찾아온 환상의 베타예요.' : '모험에서 만난 환상의 베타예요.';
+  const word = f => (D().seen || {})[f.myth] ? '우리 집을 찾아온 환상의 베타예요.' : Myth.KIND[f.myth].isle ? '물길 끝 섬에서 만난 환상의 베타예요.' : '모험에서 만난 환상의 베타예요.';
   // 도감: 얼마나 했는지. 아직 때가 아니면 언제부터인지
   const gauge = id => !W[id] ? null : D().call === id ? el('p', { class: 'row', style: 'justify-content:center' }, pict('star'), '지금 물가에서 기다려요') : !open(id) ? el('p', { class: 'muted center' }, '둘째 해부터 찾아와요') : done(id) ? el('p', { class: 'muted center' }, '다 했어요. 며칠 안에 찾아와요') : el('div', { class: 'row count', role: 'img', 'aria-label': `${at(id)} / ${W[id].n}` }, el('div', { class: 'grow' }, meter(at(id), W[id].n)), el('b', {}, `${at(id).toLocaleString()}/${W[id].n.toLocaleString()}`));
-  return { W, at, open, done, morning, todo, news, go, greeted, word, gauge };
+  return { W, at, open, done, morning, todo, news, go, meet, greeted, word, gauge };
 })();

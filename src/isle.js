@@ -1,14 +1,16 @@
 // 물길 끝 섬: 뱃사공이 데려다주는 야생 베타의 섬. 뱃사공의 사연 둘을 들으면 열리고 사흘에 한 번 간다. 하루의 칸은 쓰지 않는다
 // 못에 세 종이 한 쌍씩 나와 있다. 눌러서 누구인지 모두 볼 수 있고, 한 종을 골라 함께 돌아온다. 서른한 종이 모두 오고 아직 못 만난 종부터 온다
 // 데려온 쌍은 야생 물터(wildpond.js)에서 산다. 고르지 않고 나오면 배는 그대로 기다리고, 그 세 종도 그대로 있다
-// 저장: S.boon.isle = { on: 섬이 열린 것을 알린 날, three: [나와 있는 종], seen: [눌러 본 종] }
+// 환상의 조가비 베타는 이 섬에만 산다. 섬에 갈 때마다 나올 만큼이 오르고(GEM) 여섯 번째에는 꼭 나온다. 못에 가기 전에 만나고, 그날의 세 종은 그대로 고를 수 있다
+// 저장: miss: 조가비를 못 만난 횟수, gem: 1이면 지금 와 있다. S.boon.isle = { on: 섬이 열린 것을 알린 날, three: [나와 있는 종], seen: [눌러 본 종] }
 const Isle = (() => {
   const S = () => Core.S, R = Math.random, TAU = Math.PI * 2, GAP = 3, on = () => Boon.on('boat'), I = () => { const b = Boon.B(); return b.isle = b.isle || { on: 0 }; }, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), left = () => Math.max(0, Boon.of('boat').day + GAP - S().day), name = k => Genes.kinName(k), known = k => !!S().stamps['wild:' + k];
   const mix = L => L.map(x => [R(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const GEM = [0, .15, .3, .45, .7, 1];
   // 못 만난 종, 물터에 짝이 비는 종, 나머지의 차례로 셋
   function three() {
     const v = I(); if (v.three && v.three.length === 3) return v.three; const K = Genes.KIN.map(x => x[0]), one = k => !Core.pondAt(k, 'm') || !Core.pondAt(k, 'f'), a = mix(K.filter(k => !known(k))), b = mix(K.filter(k => known(k) && one(k))), c = mix(K.filter(k => known(k) && !one(k)));
-    v.three = [...a, ...b, ...c].slice(0, 3); v.seen = []; Core.save(); return v.three;
+    v.three = [...a, ...b, ...c].slice(0, 3); v.seen = []; if (!Core.mythOf('shell') && !v.gem) { if (R() < GEM[Math.min(5, v.miss || 0)]) v.gem = 1; else v.miss = (v.miss || 0) + 1; } Core.save(); return v.three;
   }
   // 밤배에서 모으던 별빛은 코인으로 돌려주고, 별빛 유리병이 없으면 준다. 섬을 처음 알릴 때 한 번
   function gift() {
@@ -23,10 +25,16 @@ const Isle = (() => {
     g.globalCompositeOperation = 'source-atop'; g.fillStyle = dark ? 'rgba(24,62,72,.94)' : 'rgba(150,196,200,.2)'; g.fillRect(0, 0, c.width, c.height); if (shades.size > 14) shades.clear(); shades.set(key, c); return c;
   }
 
+  // 조가비 베타를 만난다. 만나고 나면 배는 그대로 있어 섬의 못으로 이어서 갈 수 있다
+  Myth.add('shell', { isle: 1, when: () => false, title: '모래 속에서 무언가 반짝여요', tip: '물을 문질러 맑게 해요', hand: [[.5, .44], 'drag'], hint: '물길 끝 섬', text: '조가비를 두른 아이예요. 지느러미가 부채처럼 퍼져요.', back: '섬의 모래톱으로 돌아가요.',
+    water: ['rgba(206,234,226,.40)', 'rgba(112,184,184,.52)', 'rgba(44,104,120,.70)'], veil: { cols: ['#cfe8df', '#9fcfca', '#e2cfa4'], line: ['#ffffff', '#7a5a40'] }, mote: MythArt.bits('bubble', ['#ffffff', '#fff0dc', '#dff4f0']), fall: -1 });
+  function shine() {
+    let go = 0; const c = document.createElement('div'); c.className = 'islegem'; const p = sheet('못가 모래가 반짝여요', [c, World.portrait('boat', '"저건 나도 처음 본다. 가까이 가 봐라."')], { foot: [btn('살펴보기', () => { go = 1; p.close(); }, 'wide')], onclose: () => { if (!go) return; while (sheets.length) { const q = sheets.at(-1); q.close(); if (sheets.at(-1) === q) break; } MythWay.meet('shell', 'nipa', () => { delete I().gem; I().miss = 0; Core.save(); open(); }); } }); test.gem = p; return p;
+  }
   const test = {};
   function open() {
     if (!on()) return; if (left()) return toast(`${left()}일 뒤에 다시 배가 떠요`); for (const L of [gift()]) if (L.length) return sheet('뱃사공이 챙겨 줬어요', [World.portrait('boat', '"별못에서 모은 것이다. 가져가라."'), el('div', { class: 'tiles c3 mid' }, L)], { tap: 1, onclose: open });
-    const K = three(), v = I(), b = BoonPlay.board('물길 끝 섬', 'boat', { bg: 'isle', year: 1, tip: '못에 누가 있는지 눌러 보세요', ic: 'boat', color: '#b9d3cf', sound: 'water', at: .85 }), g = b.g, px = View.style === 'px'; b.p.el.classList.add('isleplay');
+    const K = three(), v = I(); if (v.gem) { if (!Core.mythOf('shell')) return shine(); delete v.gem; } const b = BoonPlay.board('물길 끝 섬', 'boat', { bg: 'isle', year: 1, tip: '못에 누가 있는지 눌러 보세요', ic: 'boat', color: '#b9d3cf', sound: 'water', at: .85 }), g = b.g, px = View.style === 'px'; b.p.el.classList.add('isleplay');
     const P = K.map((k, i) => { const two = ['m', 'f'].map(s => Core.wildKin(k, s)), label = el('span', {}), e = el('button', { type: 'button', class: 'islespot', onclick: () => { Sound.drip && Sound.drip(); o.ring = .001; meet(o); } }, label), o = { k, i, two, e, label, t: R() * 9, ring: 0 }; b.top.parentNode.append(e); return o; });
     const tag = () => P.forEach(o => { const s = v.seen.includes(o.k); o.label.textContent = s || known(o.k) ? name(o.k) : '처음 보는 종'; o.e.classList.toggle('new', !known(o.k)); o.e.setAttribute('aria-label', o.label.textContent + ' 만나 보기'); }); tag();
     function meet(o) {
