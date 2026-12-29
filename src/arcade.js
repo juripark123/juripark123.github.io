@@ -30,7 +30,7 @@ const Play = (() => {
     const off = () => { e.remove(); stage.box.removeEventListener('pointerdown', off, true); }; stage.box.addEventListener('pointerdown', off, true); setTimeout(off, 6000); return off;
   }
   // 처음 두 판에만 할 일을 한 줄로 알려 준다
-  function tip(k, say, kind) { const t = S().tips, n = t['g' + k] || 0; if (n < 2) t['g' + k] = n + 1; const off = kind && hand(kind, n < 2 ? say : ''); if (!kind && n < 2) { const q = el('div', { class: 'psay' }, say); $('#ui').append(q); setTimeout(() => q.remove(), 6000); } const q = /foam|sort|trio/.test(k) && $('#ui .psay'); if (q) q.classList.add('up'); return off; }
+  function tip(k, say, kind) { const t = S().tips, n = t['g' + k] || 0; if (n < 2) t['g' + k] = n + 1; const off = kind && hand(kind, n < 2 ? say : ''); if (!kind && n < 2) { const q = el('div', { class: 'psay' }, say); $('#ui').append(q); setTimeout(() => q.remove(), 6000); } const q = /foam|sort|trio|slide/.test(k) && $('#ui .psay'); if (q) q.classList.add('up'); return off; }
   // ---------- 놀이마다 얻는 것이 다르다 ----------
   // 놀이마다 하루 한 번 몫. 별이 많으면 더 많이 얻고, 같은 날 별을 더 받으면 모자란 만큼 더 준다. s.today[놀이] = 오늘 받은 별
   // where: 0 집에 필요한 것, 1 지금 고른 베타, 2 다음 새끼. give(더 줄 양, 별, 베타)는 [그림, 이름, 숫자]들을 돌려준다
@@ -43,6 +43,7 @@ const Play = (() => {
     rhythm: { where: 1, ic: 'heart', name: '마음', n: [2, 3, 4], use: '친해지면 큰 쇼에 나가요', give: (d, star, f) => { const L = f.loveDay, was = L[0] === S().day ? L[1] : 0; f.loveDay = [S().day, 0]; Core.love(f, d); f.loveDay[1] = Math.max(was, 1); const up = typeof Stress !== 'undefined' && Stress.ease && Stress.ease(f, Math.max(1, d - 1)); return [[icon('heart'), up ? '기운이 났어요' : '친밀도', d]]; } },
     trick: { where: 1, ic: 'show', name: '쇼 재주', use: '베타 쇼에서 보여 주고 점수를 받아요' },
     stream: { where: 1, ic: 'boat', name: '모험 힘', n: [1, 2, 3], use: '오늘 모험에서 더 잘해요', give: (d, star, f) => { const a = { ...Able.of(f) }; f.warm = [S().day, star]; const b = Able.of(f), L = Object.keys(b).filter(k => b[k] > a[k]); return L.length ? L.map(k => ['boat', Able.word(k), 1]) : [['boat', '힘이 넘쳐요', 0]]; } },
+    slide: { where: 2, ic: 'feed', name: '치어 먹이', n: [1, 2, 3], pics: () => [FeedUI.pic('brine', 40)], use: '치어가 가장 잘 쫓아 먹는 브라인쉬림프예요', give: d => { Feed.add('brine', d); return [[FeedUI.pic('brine', 40), '브라인쉬림프', d]]; } },
     foam: { where: 2, ic: 'fry', name: '새끼', use: '다음 교배에서 고를 새끼가 늘어요' },
     free: { ic: 'play', name: '쉬엄쉬엄' },
     find: { where: 2, ic: 'dna', name: '유전 지도', use: '새끼가 어떻게 나올지 보여요' } };
@@ -59,7 +60,7 @@ const Play = (() => {
   // 끝이 없는 놀이는 오늘 깬 판의 수로 별을 정한다
   const DAY3 = [1, 3, 6], daily = (k, n) => { const t = S().today, q = t['n-' + k] = (t['n-' + k] || 0) + n; return DAY3.filter(v => q >= v).length || 1; };
   function gotRow() {                                              // 결과 창: 무엇을 얻었고 어디에 쓰는지
-    const z = prize; prize = null; if (!z) return null; const g = GAIN[z.k], more = z.star < 3 && g.n && !z.best ? /sort|trio/.test(z.k) ? `오늘 ${DAY3[z.star]}판을 깨면 더 받아요` : `별 ${z.star + 1}개면 더 받아요` : '';
+    const z = prize; prize = null; if (!z) return null; const g = GAIN[z.k], more = z.star < 3 && g.n && !z.best ? z.k === 'slide' ? '오늘 점수를 더 올리면 더 받아요' : /sort|trio/.test(z.k) ? `오늘 ${DAY3[z.star]}판을 깨면 더 받아요` : `별 ${z.star + 1}개면 더 받아요` : '';
     if (!z.L.length) return null; return el('div', { class: 'pgain' }, el('div', { class: 'row' }, z.L.map(([ic, name, n], i) => el('span', { class: 'pgot1', style: `animation-delay:${.35 + i * .15}s` }, typeof ic === 'string' ? pict(ic) : ic, el('b', {}, n ? `${name} +${n}` : name)))), el('small', {}, g.use), more ? el('small', { class: 'pmore1' }, more) : null);
   }
   // 다음 별까지, 별이 셋이면 최고 기록까지 얼마나 남았는지. goal: [이번 점수, [별 둘, 별 셋], 단위]
@@ -136,6 +137,7 @@ const Play = (() => {
         Deep.card(() => p.close())),
       part('fry', '다음 새끼 준비',
         card('거품집 짓기', 'foam', top('foam') || (mode() === 'r' && s.foam ? Foam.star(s.foam.best) : 0), g => { [[70, 40, 34, 4], [128, 34, 27, 3], [178, 40, 34, 4], [226, 30, 20, 2], [258, 52, 25, 3]].forEach(b => Foam.draw(g, b[0], b[1], b[2], b[3])); put(g, f, 70, 41, 52); put(g, BookArt.sample('color:옐로'), 178, 41, 52, 0, true); Foam.draw(g, 150, 118, 58, 5); put(g, BookArt.sample('color:오렌지'), 150, 119, 102); }, Foam.open),
+        card('어항 밀기', 'slide', top('slide'), Slide.thumb, () => Slide.play()),
         card('베타 공부', 'find', Math.max(0, ...STUDY.map(t => top(t.id) || 0)), g => { ['color:오렌지', 'color:레드', 'color:옐로'].forEach((c, i) => put(g, BookArt.sample(c), [70, 214, 92][i], [52, 92, 146][i], 128, 0, i === 1)); g.lineWidth = 7; g.strokeStyle = '#ffd966'; g.beginPath(); g.arc(214, 92, 62, 0, TAU); g.stroke(); }, study)),
       Yard.card(() => p.close()), giftBar(() => { p.close(); open(watch); }),
       btn('어항 감상', go(watch), 'sub wide', 'eye')], { full: true });
