@@ -74,7 +74,7 @@ const MythGarden = (() => {
   // 꼬리 물결은 2.09초에 한 바퀴다. 이음매는 마지막 몇 장을 처음 것과 섞어 없앤다
   const LOOP = TAU / 3, N = 32, SEAM = 4, TURNS = 11, SPIN = 1.45;
     function shoal(L) {
-    const f = Core.mythOf(L.id), style = View.style; return { id: L.id, f, style, w: 0, h: 0, swim: [], spin: [], x: L.x, y: L.y, vx: 0, vy: 0, gx: L.x, gy: L.y, wait: 0, face: L.face || 1, want: L.face || 1, turn: 0, beat: R() * LOOP, near: 0, t: R() * 9, a: L.a ?? 0, out: 0, speak: 0 };
+    const f = L.f || Core.mythOf(L.id), style = View.style; return { id: L.id, f, style, w: 0, h: 0, swim: [], spin: [], x: L.x, y: L.y, vx: 0, vy: 0, gx: L.x, gy: L.y, wait: 0, face: L.face || 1, want: L.face || 1, turn: 0, beat: R() * LOOP, near: 0, t: R() * 9, a: L.a ?? 0, out: 0, speak: 0 };
   }
   function measure(q, L) {
     const e = View.extent(q.f, 3), s = L * .95 / Math.max(e.r - e.l, (e.up + e.dn) * 1.18), pad = 3 + L * .1, half = Math.max(500 - e.l, e.r - 500) * s + pad, up = Math.max(e.up, e.dn) * s + pad;   // 헤엄치며 휘는 꼬리와 지느러미가 그림 가장자리에서 반듯하게 잘리지 않게 자리를 남긴다
@@ -248,5 +248,5 @@ const MythGarden = (() => {
   const row = tile => on() ? tile(token(5, 44), '환상의 정원', () => open(), { full: '환상의 정원. 환상의 베타들이 함께 사는 곳', badge: ready().length || null }) : null;   // 더보기의 칸
   // 오늘 줄: 처음 열렸을 때와, 새 장면을 볼 수 있는 둘을 모두 만났을 때만
   const todo = () => !on() ? null : !(S().dream || {}).day ? { pic: token(5, 40), name: '환상의 정원에 놀러 가기', fn: () => open(), why: 'star' } : ready().length ? { pic: token(at(ready()[0].id), 40), name: '정원에서 새 장면 찾기', fn: () => open(), why: 'star' } : null;
-  return { SCENES, on, all, count, ready, open, info, knock, pages, door, row, todo, call, room, test };
+  return { SCENES, on, all, count, ready, open, info, knock, pages, door, row, todo, call, room, test, school: { shoal, measure, bake, put, swim } };   // school: 야생 물터(wildpond.js)도 같은 헤엄을 쓴다
 })();

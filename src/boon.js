@@ -11,7 +11,7 @@ const Boon = (() => {
   for (const st of ['wc', 'px']) Object.assign(THINGS[st], PLACE[st]);
   // 이웃 장식. 어디서도 사거나 만들 수 없다. 깎은 장식은 여섯 개까지 번호로 저장한다
   DECOR.push(
-    { id: 'starjar', name: '별빛 유리병', cat: 'home', size: .3, use: 'glow', glow: [0, -.42], tint: '255,226,140', price: null, craft: null, mood: ['light', 'cool'], text: '뱃사공과 별못에서 모은 별빛이 들어 있어요.' },
+    { id: 'starjar', name: '별빛 유리병', cat: 'home', size: .3, use: 'glow', glow: [0, -.42], tint: '255,226,140', price: null, craft: null, mood: ['light', 'cool'], text: '뱃사공이 별못에서 모은 별빛이 들어 있어요.' },
     { id: 'starflag', name: '별표 깃발', cat: 'deco', size: .36, use: 'around', price: null, craft: null, mood: ['light', 'warm'], text: '꼬마가 보물 지도의 별표 자리에 꽂아 두던 깃발이에요.' },
     { id: 'emptyseat', name: '작은 빈 의자', cat: 'wood', size: .34, use: 'rest', pad: [.3, .92], price: null, craft: null, mood: ['warm', 'dark'], text: '할아버지가 베타 자리로 만들어 준 의자예요. 올라앉아 쉬어요.' },
     ...Array.from({ length: CARVES }, (_, i) => ({ id: 'carve' + i, name: '내 나무 조각', cat: 'wood', size: .28, use: 'around', price: null, craft: null, mood: ['warm'], text: '잡화점 오빠와 함께 깎고 내 색으로 칠했어요.' })));
@@ -35,7 +35,7 @@ const Boon = (() => {
   const brood = k => Core.broodsNow().find(n => n.step < Core.GROW && n.kids && n.kids.length > 2 && !n[k] && Core.byId(n.a) && Core.byId(n.b)) || null, week = (id, gap = 7) => Math.max(0, of(id).day + gap - S().day), later = (id, gap) => week(id, gap) ? `${week(id, gap)}일 뒤에` : '';
   const LIST = {
     granny: { name: '치어 골라 보기', perk: '바라는 모습의 새끼가 늘어요', pic: 'fry', go: '골라 보기', say: '떼가 자라거든 부르렴. 네가 바라는 모습을 내가 같이 봐 주마.', no: () => brood('eye') ? '' : '치어가 클 때' },
-    boat: { name: '별못 밤배', perk: '별빛을 모아 유리병을 채워요', pic: 'bojar', go: '배 타기', say: '별이 내려앉는 못이 있다. 아무나 안 태운다. 저녁에 와라.', no: () => later('boat') || (S().slot < 2 ? '저녁부터' : '') },
+    boat: { name: '물길 끝 섬', perk: '야생 베타 한 쌍을 만나러 가요', pic: 'boat', go: '배 타기', say: '물길 끝에 섬이 하나 있다. 야생 베타들이 모이는 곳이다. 아무나 안 태운다.', no: () => later('boat', 3) },
     bro: { name: '나무 깎기', perk: '내 색으로 칠한 어항 장식', pic: 'bofish', go: '깎아 보기', say: '이제 너한테도 칼 쥐는 법을 알려 줄게. 색은 네가 골라!', no: () => peek().cv.length >= CARVES ? '여섯 개를 다 깎았어요' : later('bro') },
     sis: { name: '둘만의 저금통', perk: '가게에서 쓴 코인의 10분의 1이 모여요', pic: 'bopig', go: '흔들기', say: '네 저금통도 하나 만들었어. 우리 가게에서 쓰는 만큼 내가 조금씩 넣어 줄게.', no: () => pig() < PIG ? `${pig()} / ${PIG}코인` : '' },
     doctor: { name: '현미경 보기', get perk() { return scopeLeft() ? '새 변이가 나올 확률이 올라요' : '새 변이의 확률을 끝까지 올렸어요'; }, pic: 'boscope', go: '들여다보기', say: '내 현미경을 만져도 되는 사람은 자네뿐일세. 자주 볼수록 남다른 아이를 잘 알아보게 된다네!', no: () => brood('scope') ? '' : '치어가 클 때' },
@@ -55,17 +55,17 @@ const Boon = (() => {
   function row(id, close) {
     const x = LIST[id]; if (!x || S().act < 2) return null; const open = on(id), no = open ? x.no() : '';
     const line = open ? x.perk : '사연 둘을 들으면 함께해요', more = !open ? null : id === 'guest2' && peek().art.length ? btn('그림', () => showArt(), 'sub mini') : null;
-    return el('div', { class: 'note boonrow' + (open ? '' : ' yet') }, pic(x.pic, 50), el('div', { class: 'grow' }, el('b', {}, x.name), more ? null : el('small', {}, line), id === 'boat' && open ? el('span', { class: 'meter', role: 'img', 'aria-label': `별빛 ${peek().star} / ${JAR}` }, el('i', { style: `width:${peek().star / JAR * 100}%` })) : null, id === 'doctor' && open ? [el('small', {}, `지금 ${percent(Core.novelOdds())}`), scopeBar()] : null, id === 'guest1' && peek().bread ? el('small', { class: 'row' }, pic('bobread', 22), `${peek().bread}개 남음`) : null), more,
+    return el('div', { class: 'note boonrow' + (open ? '' : ' yet') }, pic(x.pic, 50), el('div', { class: 'grow' }, el('b', {}, x.name), more ? null : el('small', {}, line), id === 'doctor' && open ? [el('small', {}, `지금 ${percent(Core.novelOdds())}`), scopeBar()] : null, id === 'guest1' && peek().bread ? el('small', { class: 'row' }, pic('bobread', 22), `${peek().bread}개 남음`) : null), more,
       !open ? el('span', { class: 'told2', role: 'img', 'aria-label': `사연 ${heard(id)}/2` }, '♥'.repeat(heard(id)) + '♡'.repeat(2 - heard(id))) : no ? el('span', { class: 'wait' }, no) : btn(id === 'peddler' && peek().want ? '받기' : x.go, () => { close(); start(id); }));
   }
   // 처음 열릴 때 한 번 소개한다
   function hello(id) {
-    const x = LIST[id]; if (!on(id)) return; const b = B(); if (id === 'sis' && !of('sis').seen) b.pig += PIG; b.use[id] = { n: 0, day: -99, ...(b.use[id] || {}), seen: 1 }; Core.save(); Sound.love(); const ok = can(id), no = x.no();
-    const p = sheet(`${World.person(id).name}의 특별한 보답`, [World.portrait(id, `"${x.say}"`), el('div', { class: 'note boonrow' }, pic(x.pic, 64), el('div', { class: 'grow' }, el('b', {}, x.name), el('small', {}, x.perk), ok ? null : el('small', {}, no)))], { ic: 'gift', foot: [btn(ok ? x.go : '고마워요', () => { p.close(); if (ok) start(id); }, 'wide')], onclose: () => Home.ui() });
+    const x = LIST[id]; if (!on(id)) return; const b = B(); if (id === 'sis' && !of('sis').seen) b.pig += PIG; b.use[id] = { n: 0, day: -99, ...(b.use[id] || {}), seen: 1 }; const more = id === 'boat' ? Isle.gift() : []; Core.save(); Sound.love(); const ok = can(id), no = x.no();
+    const p = sheet(`${World.person(id).name}의 특별한 보답`, [World.portrait(id, `"${x.say}"`), el('div', { class: 'note boonrow' }, pic(x.pic, 64), el('div', { class: 'grow' }, el('b', {}, x.name), el('small', {}, x.perk), ok ? null : el('small', {}, no))), more.length ? el('div', { class: 'tiles c3 mid' }, more) : null], { ic: 'gift', foot: [btn(ok ? x.go : '고마워요', () => { p.close(); if (ok) start(id); }, 'wide')], onclose: () => Home.ui() });
   }
   // 예전 저장에서 이미 열린 보답은 하루에 한 사람씩 오늘 줄에서 알린다
   function todo() {
-    const s = S(); if (s.act < 2 || s.day < 4) return null; const yet = Bond.here().filter(id => of(id).seen && !of(id).n && can(id)), due = yet.includes('boat') ? 'boat' : Object.values(B().use).some(u => u.day === s.day) ? null : yet[0];   // "저녁에 와라"처럼 말만 듣고 아직 못 해 본 보답은 할 수 있게 된 때 다시 알린다. 하루에 하나씩, 밤배는 저녁에만 떠서 먼저
+    const s = S(); if (s.act < 2 || s.day < 4) return null; Isle.shift(); const yet = Bond.here().filter(id => of(id).seen && !of(id).n && can(id)), due = yet.includes('boat') ? 'boat' : Object.values(B().use).some(u => u.day === s.day) ? null : yet[0];   // "저녁에 와라"처럼 말만 듣고 아직 못 해 본 보답은 할 수 있게 된 때 다시 알린다. 하루에 하나씩, 배는 먼저
     const wait = id => on(id) && !of(id).seen && Bond.here().includes(id); if (!s.today.boon) { const id = Bond.here().find(wait); if (!id) return due ? first(due) : null; s.today.boon = id; }
     const id = s.today.boon; return wait(id) ? { id, name: `${josa(World.person(id).name, '이', '가')} 특별한 일을 함께하고 싶대요`, fn: () => hello(id) } : due ? first(due) : null;
   }

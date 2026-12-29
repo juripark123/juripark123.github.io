@@ -15,3 +15,10 @@
 .wide .sheet.mythmet:not(.full):not(.nook){bottom:3vh;translate:-50%}
 /* 아무도 없을 때 할 일을 알려 준다 */
 .dreamsay[data-none="1"]:empty{display:block}.dreamsay[data-none="1"]:empty::before{content:'아래에서 아이를 눌러 불러 주세요'}
+
+/* 야생 물터 (wildpond.js) */
+.dream .in>.pondbox{background:#cfd3a0}.pondpic{display:inline-grid;place-items:center;flex:none;border-radius:50%;overflow:hidden;background:url(art/flow/wc-wildpond.webp) center 60%/cover;box-shadow:inset 0 0 0 1.5px rgba(74,58,18,.35)}.px .pondpic{border-radius:0;background-image:url(art/flow/px-wildpond.webp);image-rendering:pixelated}.pondpic>*{width:92%!important;height:auto!important;background:none!important}
+.dreamone em{font-style:normal;display:flex;gap:4px;line-height:1.1}.pondsex{font-style:normal;font-weight:700;color:#2f6fa3}.pondsex.f{color:#b8455f}.pondsex.no{color:var(--ink);opacity:.22}.pondsend{justify-content:center;color:var(--ink)}.pondsend .pict.pict{width:44px;height:44px}.pondsend span{white-space:normal;font-weight:700}
+.pondtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pondhalf{display:grid;gap:6px;justify-items:center;align-content:start;text-align:center}.pondhalf .tank{width:100%}.pondhalf .tank canvas{width:100%;height:auto}.pondhalf.none>b{opacity:.65;font-weight:400}.pondhalf .btn{width:100%}
+.pondkinds em{font-style:normal;display:flex;gap:6px;justify-content:center}.pondkinds .tile{cursor:default}.wide .pondkinds{grid-template-columns:repeat(6,minmax(0,1fr))}.wide .pondcards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pondhalf .wildmark{display:none}

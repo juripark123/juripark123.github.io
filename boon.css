@@ -16,3 +16,9 @@
 .boonrow .told2{flex:none;white-space:nowrap;font-size:19px;color:var(--coral)}
 .nmgoal>b{white-space:nowrap}
 .boonsee .meter{display:block;width:min(240px,80%)}.boonsee .boonodds{font:700 27px/1.2 var(--title);white-space:nowrap}
+
+/* 물길 끝 섬 (isle.js) */
+.islespot{position:absolute;display:flex;align-items:flex-end;justify-content:center;background:none;padding:0}.islespot span{padding:3px 12px;border-radius:99px;background:rgba(251,246,234,.93);color:var(--ink);font-size:14px;white-space:nowrap}.px .islespot span{border-radius:0}.islespot.new span{background:var(--coral);color:#fffaf0;font-weight:700}.islenew{padding:1px 8px;border-radius:8px;background:var(--coral);color:#fffaf0;font:700 12px/1.6 var(--body,inherit)}
+.islepic{flex:none;width:46px;height:46px;border-radius:50%;background:url(art/flow/wc-isle.webp) 62% 34%/330%;box-shadow:inset 0 0 0 1.5px rgba(74,58,18,.35)}.px .islepic{border-radius:0;background-image:url(art/flow/px-isle.webp);image-rendering:pixelated}.isledoor.rest{opacity:.72}
+.waterways{display:grid;gap:8px;margin-bottom:8px}.waterways:empty{display:none}.waterways:has(.isledoor){grid-template-columns:1fr 1fr}.waterways:has(.isledoor) .girlcard{padding:8px 8px;gap:8px}.waterways:has(.isledoor) .girlcard small{font-size:12.5px;line-height:1.3}
+.isleplay .nmtip{bottom:auto;top:12px}

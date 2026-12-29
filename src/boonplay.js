@@ -74,36 +74,8 @@ const BoonPlay = (() => {
     n.eye = 1; Boon.used('granny'); const p = finish('치어 골라 보기', 'granny', put1 ? '다 크면 네가 바라던 모습일 게다.' : '이미 바라던 모습이 가득하구나.', [], { extra: el('div', { class: 'row', style: 'justify-content:center' }, Easy.chip(w.k, w.id), put1 ? el('b', { class: 'big' }, `${put1}마리 더`) : null) }); BookArt.watch(p.box);
   }
 
-  // ---------- 뱃사공: 별이 비친 못에서 배를 몰아 별빛을 건진다 ----------
-  function boat() {
-    const b = board('별못 밤배', 'boat', { bg: 'boon-pond', tip: '손가락을 따라 배가 가요. 별빛을 건져요', ic: 'boat', color: '#16264a', sound: 'field', at: 0 }), g = b.g, LEN = 34, L = []; let x = 0, to = 0, t = 0, got = 0, slow = 0, end = 0, wake = 0;
-    // 별 줄이 물결처럼 이어진다. 사이사이에 수련잎이 떠 있다
-    { let z = 2.4, c = 0; while (z < LEN - 5) { const n = 5 + Math.floor(R() * 3), a = clamp(c + (R() - .5) * 1.5, -.75, .75), s = (R() - .5) * 1.1; for (let i = 0; i < n; i++) L.push({ z: z + i * .42, x: clamp(a + s * i / n, -.86, .86), k: 1 }); if (R() < .85) L.push({ z: z + n * .2, x: a + s * .5 > 0 ? -.55 : .55, k: 0 }); c = clamp(a + s, -.8, .8); z += n * .42 + 1.25; } L.push({ z: LEN - 2.4, x: 0, k: 5 }); }
-    const num = el('b', {}, '0'), show = () => { num.textContent = got; }; b.top.append(Boon.pic('bojar', 34), num); b.down = b.move = (X, Y, held) => { if (held !== false) to = clamp((X - b.W / 2) / half(), -.95, .95); }; const half = () => Math.min(b.W / 2 - 54 * b.k, 330), fly = [];   /* 배가 끝까지 가도 화면 밖으로 잘리지 않는 너비 */
-    /* 배의 옆구리: 뱃머리(0)에서 고물(1)까지 가운데에서 벌어진 너비. 별은 뱃머리뿐 아니라 배 어디에 닿아도 담긴다 */
-    const LONG = 165, side = v => v < 0 ? .5 : v < .6 ? Math.max(.5, Math.sqrt(1 - ((.6 - v) / .6) ** 2)) : v < .85 ? 1 : .8; image('boon-boat');
-    const key = e => { if (e.key === 'ArrowLeft') to = clamp(to - .35, -.95, .95); if (e.key === 'ArrowRight') to = clamp(to + .35, -.95, .95); }; b.p.el.addEventListener('keydown', key);
-    b.run(dt => {
-      b.back(); const W = b.W, H = b.H, hor = b.box[1] + b.box[3] * .345, k = Math.min(b.k, (H - hor) * .56 / (LONG + 16)), base = H - (LONG + 16) * k, S0 = 1 / 7, sp = 1 * (slow > 0 ? .45 : 1); slow -= dt; if (!end) t += dt * sp; b.clock(1 - t / LEN); x += (to - x) * (1 - Math.exp(-dt * 5));
-      const at = (u, d) => { const s = 1 / (1 + Math.max(-.85, d) * 1.05), f = Math.max(0, (s - S0) / (1 - S0)); return [W / 2 + u * half() * (.12 + .88 * f), hor + (base - hor) * f, .16 + .84 * Math.min(1.6, f)]; };
-      for (const o of L.slice().sort((p, q) => q.z - p.z)) {
-        const d = o.z - t; if (o.out || d > 6) continue; const [X, Y, s] = at(o.x, d); if (Y > H + 90 * k || d < -.84) { o.out = 1; continue; } const a = clamp((6 - d) / 1.2, 0, 1); g.globalAlpha = a;
-        if (o.k) { const n = (o.k > 1 ? 62 : 30) * s * k, bob = Math.sin(t * 3 + o.z * 2) * 3 * s; glow(g, X, Y, n * 1.7, '255,228,130', .5); g.save(); g.globalAlpha = a * .28; g.translate(X, Y + n * .75); g.scale(1, -.6); Pics.draw(g, 'fallen', n); g.restore(); g.globalAlpha = a; put(g, 'fallen', X, Y - n * .35 + bob, n, Math.sin(t + o.z) * .2); } else put(g, 'pad', X, Y, 88 * s * k);
-        g.globalAlpha = 1; const v = (Y - base) / (LONG * k); if (v > -.12 && v < 1 && !o.miss) { if (Math.abs(X - W / 2 - x * half()) < (45 * side(v) + (o.k > 1 ? 26 : o.k ? 13 : 16)) * k) { if (o.k) { o.out = 1; fly.push([X, Y, 1, (o.k > 1 ? 62 : 30) * s * k]); got += o.k; show(); o.k > 1 ? Sound.big() : Sound.pop(); Sound.buzz(o.k > 1 ? 30 : 8); b.burst(X, Y - 10, o.k > 1 ? 34 : 9); if (o.k > 1) b.say('큰 별이다!', X, Y - 50, 1.2); } else { slow = .8; Sound.splash(); b.burst(X, Y, 12, ['#d9f0ff', '#9fc6ea']); o.miss = 1; } } }
-      }
-      // 노를 저을 때마다 물빛이 번진다
-      wake += dt * sp; for (let i = 0; i < 4; i++) { const e = (wake * .5 + i / 4) % 1, y = base + 34 * k + e * 26 * k, w = (30 + e * 90) * k, X = W / 2 + x * half(); g.strokeStyle = `rgba(150,214,255,${(1 - e) * .4})`; g.lineWidth = 2.5; g.beginPath(); g.ellipse(X, y, w, w * .17, 0, Math.PI, TAU); g.stroke(); }
-      const tilt = clamp((to - x) * .16, -.12, .12), X = W / 2 + x * half(); g.save(); g.translate(X, H - 16 * k + Math.sin(t * 2.2) * 3); g.rotate(tilt); const im = image('boon-boat'); if (im.ok) { const h = LONG * k, w = h * im.naturalWidth / im.naturalHeight; g.imageSmoothingEnabled = !px(); g.imageSmoothingQuality = 'high'; g.drawImage(im, -w / 2, -h, w, h); } glow(g, 0, -LONG * .81 * k, 62 * k, '255,204,120', .5 + Math.sin(t * 5) * .05); g.restore();
-      /* 담긴 별은 배 안으로 쏙 들어간다 */
-      for (const q of fly) { q[2] -= dt * 3.6; if (q[2] > 0) { const u = 1 - q[2]; put(g, 'fallen', mix(q[0], X, u), mix(q[1], H - (16 + LONG * .45) * k, u) - Math.sin(u * Math.PI) * 34 * k, q[3] * (1 - u * .5), u * 3); } } while (fly.length && fly[0][2] <= 0) fly.shift();
-      if (t > 5) b.tip(''); if (!end && t >= LEN) end = .001; if (end) { end += dt; if (end > .7 && !b.over) { b.close(); landed(got); } }
-    });
-  }
-  function landed(n) {
-    const s = Boon.B(), was = s.star, L = [], full = was + n >= Boon.JAR; Boon.used('boat'); s.star = full ? (was + n) % Boon.JAR : was + n;
-    if (full) { if (!S().decor.starjar) L.push(deco('starjar')); else L.push(coins(150), item(['blossom', 'berry', 'mapleaf', 'frost'][Core.season()], 3, 1)); }
-    finish('별못 밤배', 'boat', full ? '병이 가득 찼군. 네 것이다.' : '별을 젓는 솜씨가 제법이군. 또 타라.', L, { extra: el('div', { class: 'boonjar' }, Boon.pic('bojar', 96), el('b', {}, `별빛 +${n}`), el('span', { class: 'meter', role: 'img', 'aria-label': `별빛 ${full ? Boon.JAR : s.star} / ${Boon.JAR}` }, el('i', { style: `width:${full ? 100 : s.star / Boon.JAR * 100}%` }))) });
-  }
+  // 뱃사공은 물길 끝 섬으로 데려다준다 (isle.js)
+  const boat = () => Isle.open();
 
   // ---------- 잡화점 오빠: 나무를 깎아 내고 내 색을 칠한다 ----------
   const PAINT = ['#e4685c', '#f29a4b', '#f4cf52', '#8fbf5a', '#4fa592', '#5b9fd6', '#5a6cc0', '#a479c8', '#ee9bb4', '#f6efe0', '#6b6470', ''], CNAME = ['빨강', '주황', '노랑', '연두', '청록', '하늘', '남색', '보라', '분홍', '하양', '먹색', '나무색'];

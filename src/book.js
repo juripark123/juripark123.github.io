@@ -50,7 +50,7 @@ const Book = (() => {
     const thaw = g => Core.dress({ ...g }, { x: g.x || { wild: [0, 0], nov: [0, 0] }, cared: s.day, name: g.name });
     const stampBox = (key, name, hint, group) => { const on = s.stamps[key]; return el('button', { type: 'button', class: 'stamp has' + (on ? ' on' : ''), onclick: () => { Sound.tap(); stampOpen(key, on ? name : hint, group); } }, BookArt.stamp(key, !on, name), on ? name : hint); };
     function stampOpen(key, name, group) {                          // 도장을 누르면 크게 본다
-      const on = s.stamps[key], mine = on ? s.fish.filter(f => key === 'wild:moss' ? Core.shown(f, 'wild') : /^wild:/.test(key) ? Genes.species(f) === key.slice(5) : Core.stampsOf(f).includes(key)) : [];
+      const on = s.stamps[key], mine = on ? [...s.fish, ...Core.pondAll()].filter(f => key === 'wild:moss' ? Core.shown(f, 'wild') : /^wild:/.test(key) ? Genes.species(f) === key.slice(5) : Core.stampsOf(f).includes(key)) : [];
       const q = sheet(name, [BookArt.stamp(key, !on, name, 320, 240), el('p', { class: 'muted' }, group + (on ? ` · ${on}일째에 처음 찾았어요` : ' · 아직 못 만났어요')), on && called(key) ? el('p', { class: 'muted' }, called(key)) : null, mine.length ? el('p', {}, '함께 사는 베타: ' + mine.slice(0, 3).map(nameOfFish).join(', ') + (mine.length > 3 ? ` 외 ${mine.length - 3}마리` : '')) : null, on && group === '꼬리' && Alike.of(key.slice(5, -1)) ? btn('비슷한 꼬리와 견주기', () => Alike.open(key.slice(5, -1)), 'sub wide') : null], { onclose: () => BookArt.watch(p.box) }); BookArt.watch(q.box);
     }
     // 야생 종을 진짜 비율로 나란히. 작은 종부터

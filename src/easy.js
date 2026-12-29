@@ -168,6 +168,7 @@ const Easy = (() => {
     const s = S(); if (Core.lampNow() > 1) return stampStep(); if (Core.lampNow() === 0) return springStep(); if (Core.lampNow() !== 1) return null; const L = wildOnes();
     if (s.opened || Core.stage() === 3) { const n = s.opened || s.nursery, other = n && !n.kids.some(k => Core.helps(k, 'now')); return { why: 'fry', pic: other && 'fry', name: other ? '새끼 만나기' : '여름 등불. 새끼 만나기', say: other ? '먼저 태어난 새끼 만나기' : '새끼 만나기', fn: () => Home.breedOpen(1) }; }
     if (Core.broodsNow().some(n => n.kids.some(k => Core.helps(k, 'now')))) return null;
+    if (!L.length && Core.pondAll().some(f => Core.helps(f, 'mate'))) return { why: 'breed', name: '여름 등불. 야생 물터에서 베타 데려오기', say: '물터 가기', fn: () => WildPond.open() };
     if (!L.length) return s.slot < 3 && (!Land.trips() || Land.openId(Land.needAt())) ? { find: 1, name: Land.trips() ? `여름 등불. ${Land.of(Land.needAt()).name}에서 야생 베타 찾기` : '여름 등불. 첫 모험 다녀오기', say: '모험 가기', fn: () => Trip.start() } : null;
     return Core.penFree() && L.some(f => Core.ready(f) && !Health.sick(f)) ? { why: 'breed', name: '여름 등불. 야생 베타와 교배하기', say: '교배하기', fn: () => Home.breedOpen(1) } : null;
   }

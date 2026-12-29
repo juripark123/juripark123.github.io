@@ -51,6 +51,7 @@ const Daily = (() => {
     const hope = s.act >= 4 && Core.lampNow() < 0 && Core.wishOn(); if (hope) add(pict(hope.ic || 'star'), `올해의 소원. ${hope.name}`, Home.dayOpen, 0, 'star');
     const vow = Festival.todo(); if (vow) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict(vow.pic), name: vow.name, fn: vow.fn, dot: 1, why: 'star', once: 1 });
     const wonder = MythWay.todo(); if (wonder) L.unshift({ ...wonder, dot: 1 });
+    const pond = WildPond.todo(); if (pond) L.splice(s.today.trip ? 0 : 1, 0, { ...pond, dot: 1 });
     const garden = MythGarden.todo(); if (garden) L.splice(s.today.trip ? 0 : 1, 0, { ...garden, dot: 1 });
     const boon = Boon.todo(); if (boon) L.splice(s.today.trip ? 0 : 1, 0, { pic: face(boon.id), name: boon.name, fn: boon.fn, dot: 1, why: 'star' });
     const deco = Nook.todo(); if (deco) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict('nook'), name: deco.name, fn: deco.fn, dot: 1, why: 'star' });
