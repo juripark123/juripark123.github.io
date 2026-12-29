@@ -22,11 +22,11 @@ const GeneMap = (() => {
 
   // ---------- 유전자 두 칸 ----------
   const thumb = (k, v) => el('span', { class: 'gthumb' }, Easy.trait(k, v));   // 부모와 새끼가 같은 크기로 그려야 한 번 그린 그림을 나눠 쓴다
-  const line = (...x) => el('span', { class: 'ghid' }, icon('lock'), x), both = (x, y) => el('span', { class: 'ghid' }, el('span', {}, `섞임 : ${x} + ${y}`)), veiled = (k, v) => line('숨음', thumb(k, v), el('span', {}, Easy.called(k, v)));
+  const line = (...x) => el('span', { class: 'ghid' }, icon('lock'), x), both = (x, y) => el('span', { class: 'ghid' }, el('span', {}, `섞임 : ${x} + ${y}`)), veiled = (k, v) => line('숨음 :', thumb(k, v), el('span', {}, Easy.called(k, v)));
   function under(f, k) {                                          // 숨은 모습 한 줄. 모르면 ?, 겉과 같으면 없음, 섞여 보이면 그 둘
-    const v = lookOf(f, k), [a, b] = L[k].a, none = () => line('숨긴 모습 없음');
+    const v = lookOf(f, k), [a, b] = L[k].a, none = () => line('숨음 : 없음');
     if (COD[k]) return v === 1 ? both(a[1], b[1]) : none();
-    if (!Core.knows(f, k)) return line('숨은 모습', el('b', { class: 'gq' }, '?'));
+    if (!Core.knows(f, k)) return line('숨음 :', el('b', { class: 'gq' }, '?'));
     const lead = Genes.lead(f, k), h = Core.hiddenOf(f, k); if (h === lead) return none();
     return v !== lead && k !== 'met' ? both(Genes.nameOf(k, lead), Genes.nameOf(k, h)) : veiled(k, h);
   }
@@ -50,7 +50,7 @@ const GeneMap = (() => {
     const A = Genes.KEYS.filter(k => !dull(k)), B = Genes.KEYS.filter(dull);
     return [own ? testBtn(f, redraw) : null, el('div', { class: 'gpairs' }, A.map(box)),
       Easy.fold('? 는 무엇인가요', '베타는 모습마다 유전자가 둘이에요. 하나는 겉에 보이고, 하나는 숨어 있어요. 새끼에게는 둘 중 하나가 가요. ? 는 숨은 쪽을 아직 모른다는 뜻이에요. 새끼를 낳아 보면 저절로 알게 되기도 해요.'),
-      B.length ? el('details', {}, el('summary', { class: 'muted' }, `보통인 곳 ${B.length}`), el('div', { class: 'gpairs', style: 'margin-top:8px' }, B.map(box))) : null];
+      B.length ? el('details', {}, el('summary', { class: 'muted' }, `평범한 형질 ${B.length}개`), el('p', { class: 'muted' }, '눈에 띄는 점이 없어 따로 모았어요.', B.some(k => !Core.knows(f, k)) ? ' ? 에는 다른 모습이 숨어 있을 수도 있어요.' : null), el('div', { class: 'gpairs', style: 'margin-top:8px' }, B.map(box))) : null];
   }
 
   // ---------- 교배 창의 짝 견주기 ----------
