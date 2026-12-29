@@ -1,11 +1,11 @@
 // 모험 지역 열여섯. 지역마다 만나는 일과 재료와 베타가 다르다
-// 여는 순서: 처음에는 사람이 만든 곳에서 집 잃은 베타만 만나고, 모험 여섯 번 뒤 첫 야생 장소(초록 논)가 열린다(need: 다녀온 모험 수). 여름부터는 철마다 야생 베타가 사는 곳과 집 잃은 베타의 새 장소가 열린다(day: 여는 날)
+// 여는 순서: 처음에는 사람이 만든 곳에서 집 잃은 베타만 만나고, 여름 첫날 첫 야생 장소(초록 논)가 열린다(need: 다녀온 모험 수). 여름부터는 철마다 야생 베타가 사는 곳과 집 잃은 베타의 새 장소가 열린다(day: 여는 날)
 // S.lands: { 지역: 열린 날 }. 이 값이 없는 예전 저장은 처음 볼 때 예전 규칙(OLD)으로 이미 열려 있던 곳을 적어 두어 닫히지 않는다
 // S.trips: 다녀온 모험 수, S.map: 달빛 호수의 지도 조각(0~4), S.lake: 호수를 연 날
 const Land = (() => {
   const S = () => Core.S, R = Math.random, pick = a => a[R() * a.length | 0], TAU = Math.PI * 2, px = () => View.style === 'px';
   const LIST = [
-    { id: 'field', like: 'grit', name: '초록 논', need: 6, day: 15, text: '볏짚과 물풀이 많고, 이끼빛 야생 베타가 살아요', item: ['straw', 'wood', 'weed', 'stone', 'shell'], gene: '야생 베타가 살아요. 스플렌덴스의 이끼빛 유전자는 초록 논에서만 만나요.' },
+    { id: 'field', like: 'grit', name: '초록 논', day: 15, text: '볏짚과 물풀이 많고, 이끼빛 야생 베타가 살아요', item: ['straw', 'wood', 'weed', 'stone', 'shell'], gene: '야생 베타가 살아요. 스플렌덴스의 이끼빛 유전자는 초록 논에서만 만나요.' },
     { id: 'lotus', like: 'eye', name: '연꽃 연못', need: 1, base: 'field3', text: '커다란 연잎 밑에 꽃과 물고기가 숨어요. 오렌지빛과 테두리 지느러미가 자주 보여요', item: ['weed', 'shell', 'almond', 'marble', 'weed'], gene: '오렌지빛 아이와 지느러미 끝에 테두리가 있는 아이가 많아요.', bias: { pig: ['orange', 'yellow'], finp: ['edge'], tail: ['veil', 'delta'] },
       events: [{ text: '연잎 위에 물방울이 또르르 굴러요.', options: [{ label: '잎을 살짝 기울인다', text: '물방울 속에서 유리구슬이 굴러 나왔어요.', item: 'marble' }, { label: '굴러가는 걸 본다', text: '물방울 둘이 만나 하나가 되었어요.' }] }, { text: '꽃 속에서 벌이 꾸벅꾸벅 졸아요.', options: [{ label: '깨우지 않고 지나간다', text: '꽃잎 아래 빈 조개가 있었어요.', item: 'shell' }, { label: '그늘을 만들어 준다', text: '벌이 기지개를 켜고 날아갔어요.' }] }, { text: '할아버지가 쪽배에서 연밥을 따고 있어요.', options: [{ label: '배를 잡아 드린다', text: '고맙다며 마른 잎을 한 장 주셨어요.', item: 'almond' }, { label: '손을 흔든다', text: '할아버지가 모자를 벗어 흔들었어요.' }] }],
       foe: 1 },
@@ -62,7 +62,7 @@ const Land = (() => {
   const OLD = { field: 0, lotus: 1, forest: 3, nipa: 5, marsh: 6, falls: 8, ruins: 10 };
   const of = id => LIST.find(l => l.id === id) || LIST[0], trips = () => S().trips == null ? (Object.keys(S().critters).length >= 6 ? 3 : 0) : S().trips, map = () => S().map || 0;
   // 예전 저장이면 이미 열려 있던 곳을 적어 둔다. 새 게임은 빈칸에서 시작한다
-  function lands() { const s = S(); if (!s.lands) { s.lands = {}; const n = trips(); if (n) for (const k in OLD) if (n >= OLD[k]) s.lands[k] = s.day; } return s.lands; }
+  function lands() { const s = S(); if (!s.lands) { s.lands = {}; const n = trips(); if (n) for (const k in OLD) if (n >= OLD[k]) s.lands[k] = s.day; } if (!s.rare) { s.rare = 1; if (trips() >= 6 && !s.lands.field) s.lands.field = s.day; } return s.lands; }   // rare: 초록 논이 모험 여섯 번에 열리던 때의 저장이면 논을 열어 둔다
   const shutNow = l => l.only != null && Core.season() !== l.only;   // 철이 아니라 닫힌 곳
   const open = l => l.id === 'lake' ? !!S().lake : shutNow(l) ? false : !!lands()[l.id] || l.day && S().day >= l.day || (l.need != null || !l.day) && trips() >= (l.need || 0), openId = id => LIST.some(l => l.id === id && open(l));
   // 이 재료가 나는 곳이 하나라도 열렸는가. 어디에도 안 적힌 재료(계절 재료 등)는 그렇다고 본다
@@ -117,12 +117,12 @@ const Land = (() => {
   // 야생 베타가 사는 장소와 종. 여기에 없는 장소에는 집 잃은 베타만 온다. 게임에 아직 없는 종(Genes.KIN에 없는 것)은 나오지 않고, 넣으면 저절로 나온다
   const KIN = { field: ['sp'], reed: ['si', 'sm', 'bu', 'li', 'ap', 'ja'], forest: ['im', 'ch', 'di', 'al', 'md', 'fo', 'st'], nipa: ['mh'], marsh: ['br', 'ru', 'co'], falls: ['ma', 'an', 'un', 'pa', 'mm'], peat: ['he', 'pe', 'rb', 'ub', 'be', 'so', 'mi', 'wa'] }, SHY = { ma: .7, an: .7, li: .7 }, OFTEN = { sp: 2 };   // 마크로스토마, 안투타, 리비다는 진짜로도 귀해서 드물게 만난다
   const kinds = id => { const L = (KIN[id] || []).filter(k => Genes.KIN.some(x => x[0] === k)); return L.length || !KIN[id] ? L : ['br']; };   // 검은 물 숲의 종이 아직 없으면 물빛이 닮은 습지의 종
-  const kinAt = id => { const L = kinds(id); let r = R() * L.reduce((a, k) => a + (OFTEN[k] || 1), 0); return L.find(k => (r -= OFTEN[k] || 1) < 0) || L[0]; }, homeId = k => (LIST.find(l => kinds(l.id).includes(k)) || {}).id, home = k => { const id = homeId(k); return id && of(id).name; };
-  // 야생 베타가 사는 곳에서는 넷에 셋쯤 야생 종, 나머지는 집 잃은 베타. sure 1: 놀이에서 별 셋, 2: 귀한 베타가 와 있다는 단서(야생이 안 사는 곳이면 화려한 아이). 여름 등불에 야생 베타가 필요하면 초록 논에서는 꼭 야생 종이 온다
+  const RARE = .1, kinAt = (id, fresh) => { const A = kinds(id), N = fresh ? A.filter(k => !S().stamps['wild:' + k]) : [], L = N.length ? N : A; let r = R() * L.reduce((a, k) => a + (OFTEN[k] || 1), 0); return L.find(k => (r -= OFTEN[k] || 1) < 0) || L[0]; }, homeId = k => (LIST.find(l => kinds(l.id).includes(k)) || {}).id, home = k => { const id = homeId(k); return id && of(id).name; };
+  // 야생 베타가 사는 곳에서도 야생 종은 열에 하나쯤(RARE)이고 나머지는 집 잃은 베타. sure 1: 놀이에서 별 셋. 꼭 야생이고 도감에 없는 종부터, 3: 데려간 야생 베타와 같은 종을 찾을 때, 2: 귀한 베타가 와 있다는 단서(야생이 안 사는 곳이면 화려한 아이). 여름 등불에 야생 베타가 필요하면 초록 논에서는 꼭 야생 종이 온다
   for (const l of LIST) if (['nipa', 'marsh', 'peat'].includes(l.id)) l.warm = 1;   // 따뜻한 남쪽이라 겨울에도 얼지 않는다
   const needAt = () => Winter.frozen('field') ? 'nipa' : 'field';   // 여름 등불에 보탬이 되는 야생 베타가 있는 곳. 논이 얼면 따뜻한 남쪽
   function wild(id, sex, fancy, sure) {
-    const need = id === needAt() && Easy.wildNeed(), kin = KIN[id] ? need ? 'sp' : kinAt(id) : null, rate = need || sure === 2 ? 1 : fancy ? 0 : (fancy == null && !sure ? .75 : .95) * (SHY[kin] || 1); if (kin && R() < rate) return Core.wildKin(kin, sex);
+    const need = id === needAt() && Easy.wildNeed(), kin = KIN[id] ? need ? 'sp' : kinAt(id, sure === 1) : null, rate = need || sure === 1 || sure === 2 ? 1 : fancy ? 0 : (sure ? .95 : RARE) * (SHY[kin] || 1); if (kin && R() < rate) return Core.wildKin(kin, sex);
     const f = Core.wildFish(sex, sure === 2 ? 1 : fancy ?? R() < (id === 'farm' ? .22 : .12)), l = of(id); if (!l.bias) return f; for (const [k, L] of Object.entries(l.bias)) f.g[k] = f.g[k].map(v => R() < (sure ? .75 : .38) ? pick(L) : v); if (id === 'lake' && R() < .2) f.g.iris[1] = 'albino'; return Core.dress(f, { x: f.x });   // 호수의 아이 다섯 가운데 하나는 알비노를 숨기고 있다
   }
   // 그곳에서 자주 만나는 베타의 견본: [이름, 겉모습]. 위의 bias를 한 마리에 모은 것
@@ -153,7 +153,7 @@ const Land = (() => {
   function choose(go) {
     lands(); if (!trips()) return go('wash'); const { m, k, brand, show } = listed();
     const p = sheet('어디로 갈까요', [Myth.sign(), el('div', { class: 'places' }, show.map(l => { const o = open(l), lake = l.id === 'lake', c = thumb(l), ice = o && Winter.frozen(l.id);
-      const why = o ? el('span', { class: 'why2' }, el('span', { class: 'disc' + (l.id === 'lake' ? ' moonlit' : '') }, Scenic.pic(ice ? 'snow' : l.id), el('em', {}, Scenic.LIST[ice ? 'snow' : l.id].name), Scenic.medal(ice ? 'snow' : l.id), ice ? el('i', { class: 'wildtag ice' }, '얼음') : null), ice ? null : el('span', { class: 'disc sea' }, BookArt.card(...star(l.id), 124, 124), KIN[l.id] ? el('i', { class: 'wildtag' }, '야생') : null, el('em', {}, STAR[l.id][0]))) : null;
+      const why = o ? el('span', { class: 'why2' }, el('span', { class: 'disc' + (l.id === 'lake' ? ' moonlit' : '') }, Scenic.pic(ice ? 'snow' : l.id), el('em', {}, Scenic.LIST[ice ? 'snow' : l.id].name), Scenic.medal(ice ? 'snow' : l.id), ice ? el('i', { class: 'wildtag ice' }, '얼음') : null), ice ? null : el('span', { class: 'disc sea' }, BookArt.card(...star(l.id), 124, 124), KIN[l.id] ? el('i', { class: 'wildtag' }, '가끔 야생') : null, el('em', {}, STAR[l.id][0]))) : null;
       return el('button', { type: 'button', class: 'place' + (o ? '' : ' shut'), 'aria-label': `${o || !lake || m ? l.name : '???'}. ${o ? '' : l.need == null && l.day ? when(l) + '에 열려요' : ''}${ice ? `${Scenic.LIST.snow.name}. 물이 얼어 베타는 쉬어요` : o ? `${Scenic.LIST[l.id].name}. ${STAR[l.id][0].replace(' 베타', '')} 베타. ${Able.word(l.like)}. ${l.text}` : ''}`, onclick: () => { Sound.tap(); if (o) { p.close(); return go(l.id); } if (lake && m > 0) { p.close(); return riddle(go); } toast(lake ? '숲속 개울과 폭포 골짜기에서 지도 조각을 찾아보세요' : l.need == null ? `${when(l)}에 길이 열려요` : `모험을 ${l.need - trips()}번 더 다녀오면 열려요`, 3000); } }, c, l.id === needAt() && Easy.wildNeed() ? lampMark() : null, (Yard.clue(l.id) || saw(l.id)) && !ice ? el('span', { class: 'cluemark', role: 'img', 'aria-label': Yard.clue(l.id) ? `${KIN[l.id] ? '야생' : '화려한'} 베타가 와 있어요` : '베타 그림자를 본 곳이에요' }, pict('net')) : null, el('b', {}, o || !lake || m ? l.name : '???', brand.includes(l) && !ice ? el('i', { class: 'newtag' }, 'NEW') : null), why, o ? el('span', { class: 'liked' }, Able.mark(l.like, 24), Able.word(l.like)) : null,
         o ? el('span', { class: 'finds' }, [...new Set(l.item)].slice(0, 2).map(id => World.pic(id, 26, 'item'))) : el('span', { class: 'locked' }, lake ? Easy.pips(m, 4, 'map') : l.need == null ? [pict('cal'), el('b', {}, when(l))] : [pict('boat'), el('b', {}, `모험 ${trips()}/${l.need}번`)])); })),
       el('div', { class: 'row luck' }, Daily.icon(k.id === 'item' ? Daily.item() : k.id, 30), el('span', {}, `오늘은 ${k.text}`))]); BookArt.watch && BookArt.watch(p.box); fillUp([...p.box.querySelectorAll('.place>canvas:first-child')]);

@@ -190,10 +190,11 @@ const Core = (() => {
       return dress(c, { x, gen: Math.max(a.gen, b.gen) + 1, muts: c.muts, parents: c.parents });
     });
   }
+  const novelOdds = () => (studyLevel('mutation') >= 4 ? .05 : .03) + (typeof Boon !== 'undefined' ? Boon.scoped() : 0);   // 새 변이가 한 배에 태어날 확률. 박사님의 현미경을 볼 때마다 조금씩 오른다(boon.js)
   function brood(a, b, n = 8) {
     const kids = litter(a, b, n);
     // 나만의 변이는 배마다 따로 정한다. 오래 안 나왔다고 꼭 나오게 하지 않는다
-    if (S.broods > 0 && R() < (studyLevel('mutation') >= 4 ? .05 : .03)) {
+    if (S.broods > 0 && R() < novelOdds()) {
       const n = makeNovel(a, b);
       if (n) { const c = pick(kids); c.x.nov = n.dom ? [n.id, c.x.nov[1]] : [n.id, n.id]; c.novel = n.id; }
     }
@@ -752,7 +753,7 @@ const Core = (() => {
 
   return { get turned() { return turned; }, COMMON, get S() { return S; }, set rnd(r) { R = r; }, set onSave(f) { hook = f; }, get failed() { return failed; }, get rescued() { return rescued; }, oldOne, takeOld, ripen, moveTo, files, clear, revive, get mine() { return mine; }, get file() { return file; }, get SAVE() { return SAVE(); },
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, LIFE, wishOn, openWishes, ALL_STAMPS, STEPS,
-    GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, able, topicOf, studyLevel, learn, brood, litter, freshName, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
+    GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, able, topicOf, studyLevel, learn, novelOdds, brood, litter, freshName, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     myths, mythOf, toGarden, folk, kindred, mateOf, withMate, bond, moveIn, split, leaves, CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, bigFit, keepBig, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
     price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, warm, lampNow, springOpen, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();

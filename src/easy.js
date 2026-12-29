@@ -168,7 +168,7 @@ const Easy = (() => {
     const s = S(); if (Core.lampNow() > 1) return stampStep(); if (Core.lampNow() === 0) return springStep(); if (Core.lampNow() !== 1) return null; const L = wildOnes();
     if (s.opened || Core.stage() === 3) { const n = s.opened || s.nursery, other = n && !n.kids.some(k => Core.helps(k, 'now')); return { why: 'fry', pic: other && 'fry', name: other ? '새끼 만나기' : '여름 등불. 새끼 만나기', say: other ? '먼저 태어난 새끼 만나기' : '새끼 만나기', fn: () => Home.breedOpen(1) }; }
     if (Core.broodsNow().some(n => n.kids.some(k => Core.helps(k, 'now')))) return null;
-    if (!L.length) return s.slot < 3 ? { find: 1, name: Land.trips() ? `여름 등불. ${Land.of(Land.needAt()).name}에서 야생 베타 찾기` : '여름 등불. 첫 모험 다녀오기', say: '모험 가기', fn: () => Trip.start() } : null;
+    if (!L.length) return s.slot < 3 && (!Land.trips() || Land.openId(Land.needAt())) ? { find: 1, name: Land.trips() ? `여름 등불. ${Land.of(Land.needAt()).name}에서 야생 베타 찾기` : '여름 등불. 첫 모험 다녀오기', say: '모험 가기', fn: () => Trip.start() } : null;
     return Core.penFree() && L.some(f => Core.ready(f) && !Health.sick(f)) ? { why: 'breed', name: '여름 등불. 야생 베타와 교배하기', say: '교배하기', fn: () => Home.breedOpen(1) } : null;
   }
   // 봄 등불: 진열대에 모자란 아이가 태어날 만한 우리 집 짝. 첫 새끼를 본 뒤에, 열여섯 번 낳아 본 셈으로 가장 자주 나오는 짝을 권한다

@@ -143,13 +143,13 @@ const BoonPlay = (() => {
     });
   }
 
-  // ---------- 박사님: 현미경 초점을 맞춰 치어의 앞날을 본다 ----------
-  // 다 클 때까지 색은 알 수 없다. 모양 하나만 그림자로 보여 주고, 그 모양에 대해 부모에게 숨은 유전자도 알려 준다
+  // ---------- 박사님: 현미경 초점을 맞춰 치어를 살핀다. 볼 때마다 새 변이가 태어날 확률이 오른다(boon.js scoped, core.js novelOdds) ----------
+  // 다 클 때까지 색은 알 수 없다. 마지막에는 모양만 그림자로 보인다
   const EYE = .55, FORM = { tail: 3, dbl: 5, size: 2, ear: 2, len: 1 };
   function doctor() {
     const n = Boon.brood('scope'); if (!n) return; const count = (k, v) => n.kids.filter(f => shows(f, k) === v).length, L = Object.keys(FORM).flatMap(k => [...new Set(n.kids.map(f => shows(f, k)))].map(v => ({ k, v, c: count(k, v) }))).filter(x => x.k === 'tail' || x.c < n.kids.length), best = L.sort((a, b) => FORM[b.k] * (1.3 - b.c / n.kids.length) - FORM[a.k] * (1.3 - a.c / n.kids.length))[0], kid = n.kids.find(f => shows(f, best.k) === best.v);
     const b = board('현미경 보기', 'doctor', { tip: '아래 손잡이를 밀어 또렷하게 맞춰요', color: '#2b2f38', ic: 'loupe', sound: 'shop' }), g = b.g, STEP = ['알', '치어', '다 큰 그림자'], small = document.createElement('canvas'), q = small.getContext('2d'); let v = 50, goal = 22, i = 0, hold = 0, t = 0, end = 0, shade = null;
-    const knob = el('input', { type: 'range', min: 0, max: 100, step: .5, value: 50, class: 'wtheat', 'aria-label': '초점', oninput: () => { v = +knob.value; } }); b.foot.append(el('div', { class: 'boonknob' }, Boon.pic('boscope', 54), knob)); b.top.replaceChildren(el('b', {}, STEP[0]), Easy.pips(0, 3));
+    const knob = el('input', { type: 'range', min: 0, max: 100, step: .5, value: 50, class: 'wtheat', 'aria-label': '초점', oninput: () => { v = +knob.value; } }); b.foot.append(el('div', { class: 'boonknob' }, Boon.pic('boscope', 54), knob)); const gain = Boon.scopeLeft() ? Boon.percent(Core.novelOdds() + Boon.SCOPE) : '', show = (i, n) => b.top.replaceChildren(el('b', {}, STEP[i]), Easy.pips(n, 3), gain ? el('small', {}, `변이 확률 ${gain}로`) : ''); show(0, 0);
     function sample(g, r) {                                        // 가운데가 원점, r은 접안경의 반지름
       if (i < 2) return i ? (g.rotate(Math.sin(t * .7) * .2), Games.drawFry(g, 0, 0, r * 1.1, 0, t * 9, '#d9cdb0', px())) : void [[-.3, -.1], [.28, -.24], [.02, .3]].forEach(([x, y], j) => put(g, 'egg', x * r, y * r + Math.sin(t + j) * 3, r * .52));
       if (!shade) { const s = View.snap(kid, 300, 220, { flare: .9, gill: 0 }); shade = document.createElement('canvas'); shade.width = s.width; shade.height = s.height; const z = shade.getContext('2d'); z.drawImage(s, 0, 0); z.globalCompositeOperation = 'source-in'; z.fillStyle = '#4b5a66'; z.fillRect(0, 0, s.width, s.height); } const w = r * 1.75; g.drawImage(shade, -w / 2, -w * 11 / 30, w, w * 22 / 30);
@@ -159,14 +159,14 @@ const BoonPlay = (() => {
       const n1 = Math.max(12, Math.round(r * 2 * (px() ? .5 : 1 + Math.max(0, 1 - f * 8)) / (1 + f * 13))); small.width = small.height = n1; q.fillStyle = '#e6efe4'; q.fillRect(0, 0, n1, n1); q.save(); q.translate(n1 / 2, n1 / 2); q.scale(n1 / r / 2, n1 / r / 2); sample(q, r); q.restore();
       g.save(); g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.clip(); g.imageSmoothingEnabled = !px() || f > .1; g.drawImage(small, cx - r, cy - r, r * 2, r * 2); const e = g.createRadialGradient(cx, cy, r * .6, cx, cy, r); e.addColorStop(0, 'rgba(20,24,34,0)'); e.addColorStop(1, 'rgba(20,24,34,.6)'); g.fillStyle = e; g.fillRect(cx - r, cy - r, r * 2, r * 2); g.restore();
       Pics.fit(g, 'boeye', cx, cy, r * 2 / EYE, r * 2 / EYE);
-      if (end) { end += dt; if (end > 1.5 && !b.over) { b.close(); looked(n, best, kid); } return; }
+      if (end) { end += dt; if (end > 1.5 && !b.over) { b.close(); looked(n); } return; }
       hold = off < .035 ? hold + dt : 0; if (hold) { g.strokeStyle = '#8fd46a'; g.lineWidth = 7; g.beginPath(); g.arc(cx, cy, r + 5, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, hold / .7)); g.stroke(); }
-      if (hold > .7) { hold = 0; Sound.good(); Sound.buzz(16); b.burst(cx, cy - r * .6, 14); if (i === 2) { end = .001; knob.disabled = true; b.tip(''); b.top.replaceChildren(el('b', {}, STEP[2]), Easy.pips(3, 3)); } else { i++; goal = i === 1 ? 74 : 40; b.top.replaceChildren(el('b', {}, STEP[i]), Easy.pips(i, 3)); } }
+      if (hold > .7) { hold = 0; Sound.good(); Sound.buzz(16); b.burst(cx, cy - r * .6, 14); if (i === 2) { end = .001; knob.disabled = true; b.tip(''); show(2, 3); } else { i++; goal = i === 1 ? 74 : 40; show(i, i); } }
     });
   }
-  function looked(n, x, kid) {
-    if (n.scope) return; n.scope = 1; const found = []; if (!Genes.COD[x.k]) for (const f of [n.a, n.b].map(Core.byId)) if (f && S().fish.includes(f) && !f.family && !Core.knows(f, x.k)) { const id = Core.hiddenOf(f, x.k); f.poss[x.k] = [Genes.LOCI[x.k].a.findIndex(a => a[0] === id)]; found.push([f, id]); }
-    Boon.used('doctor'); const v = Genes.COD[x.k] ? +x.v : x.v, p = finish('현미경 보기', 'doctor', (x.c === n.kids.length ? '이 떼는 거의 다 이런 모습으로 크겠네!' : `이 떼에 이런 모습이 자라고 있네! 여덟에 ${x.c}마리쯤일세.`).replace('여덟', ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n.kids.length] || n.kids.length), [], { extra: el('div', { class: 'boonsee' }, Easy.chip(x.k, v), found.length ? el('div', {}, found.map(([f, id]) => el('p', {}, el('b', {}, nameOfFish(f)), `에게 숨은 ${Genes.seen(x.k, id)}`))) : null) }); BookArt.watch(p.box);
+  function looked(n) {
+    if (n.scope) return; n.scope = 1; const was = Core.novelOdds(), up = Boon.scopeLeft() > 0; Boon.used('doctor'); const now = Core.novelOdds(), P = Boon.percent;
+    finish('현미경 보기', 'doctor', up ? Boon.scopeLeft() ? '이렇게 꼼꼼히 보면 남다른 아이를 놓치지 않지!' : '이제 자네 눈이 내 눈보다 낫네!' : '오늘도 떼가 건강하군! 같이 보니 즐겁네.', [], { extra: el('div', { class: 'boonsee' }, el('p', {}, '세상에 없던 변이가 태어날 확률'), el('b', { class: 'boonodds' }, up ? `${P(was)} → ${P(now)}` : P(now)), Boon.scopeBar(), el('p', { class: 'muted' }, up ? '태어나면 이름을 지어 줄 수 있어요' : '끝까지 다 올렸어요')) });
   }
 
   // ---------- 떠돌이 상인: 바라는 물건을 부탁하고, 다음에 올 때 꾸러미를 푼다 ----------

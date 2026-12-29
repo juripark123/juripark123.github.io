@@ -116,7 +116,7 @@ const Swim = (() => {
   function twinkle(g, x, y, t, k) { const a = .74 + .26 * Math.sin(t * 2.4), r = (7 + 3 * Math.sin(t * 3)) * k; g.save(); g.translate(x, y); g.globalAlpha = a; g.fillStyle = '#fff3b8'; g.strokeStyle = '#a8791c'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i % 2 ? r * .3 : r, b = i * Math.PI / 4; g.lineTo(Math.cos(b) * q, Math.sin(b) * q); } g.closePath(); g.fill(); g.stroke(); g.restore(); }
   // 다른 베타가 그림자로 나타났다가 모습을 드러낸다
   function encounter(T, n) {
-    const f = T.f, s = S(), opp = f.sex === 'm' ? 'f' : 'm', must = s.noMate >= 2 && !T.girl, sex = must || Math.random() < .55 ? opp : f.sex, fancy = Math.random() < .22; let o = Land.wild(T.land, sex, fancy); for (let i = 0; i < 8 && sex === opp && Genes.apart(f, o); i++) o = Land.wild(T.land, sex, !Genes.farOf(f)); if (sex === opp) T.girl = 1; const m = stage.me, side = m.x < stage.W / 2 ? 1 : -1;
+    const f = T.f, s = S(), opp = f.sex === 'm' ? 'f' : 'm', must = s.noMate >= 2 && !T.girl, sex = must || Math.random() < .55 ? opp : f.sex, fancy = Math.random() < .22; let o = Land.wild(T.land, sex, fancy); for (let i = 0; i < 8 && sex === opp && Genes.apart(f, o); i++) o = Land.wild(T.land, sex, !Genes.farOf(f), Genes.farOf(f) ? 3 : 0); if (sex === opp) T.girl = 1; const m = stage.me, side = m.x < stage.W / 2 ? 1 : -1;
     stage.other = { f: o, x: m.x + side * stage.w * .62, y: m.y, vx: 0, vy: 0, face: -side, near: 1, flare: 0, full: .3, ph: 3, shadow: true, a: .7, t: 0, love: 0, mode: 'come', opp: sex === opp }; Sound.good();
   }
   function other(dt, T, act, say) {

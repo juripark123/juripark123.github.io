@@ -38,12 +38,15 @@ const Boon = (() => {
     boat: { name: '별못 밤배', perk: '별빛을 모아 유리병을 채워요', pic: 'bojar', go: '배 타기', say: '별이 내려앉는 못이 있다. 아무나 안 태운다. 저녁에 와라.', no: () => later('boat') || (S().slot < 2 ? '저녁부터' : '') },
     bro: { name: '나무 깎기', perk: '내 색으로 칠한 어항 장식', pic: 'bofish', go: '깎아 보기', say: '이제 너한테도 칼 쥐는 법을 알려 줄게. 색은 네가 골라!', no: () => peek().cv.length >= CARVES ? '여섯 개를 다 깎았어요' : later('bro') },
     sis: { name: '둘만의 저금통', perk: '가게에서 쓴 코인의 10분의 1이 모여요', pic: 'bopig', go: '흔들기', say: '네 저금통도 하나 만들었어. 우리 가게에서 쓰는 만큼 내가 조금씩 넣어 줄게.', no: () => pig() < PIG ? `${pig()} / ${PIG}코인` : '' },
-    doctor: { name: '현미경 보기', perk: '치어가 어떤 모습으로 클지 봐요', pic: 'boscope', go: '들여다보기', say: '내 현미경을 만져도 되는 사람은 자네뿐일세. 치어가 생기면 같이 보세!', no: () => brood('scope') ? '' : '치어가 클 때' },
+    doctor: { name: '현미경 보기', get perk() { return scopeLeft() ? '새 변이가 나올 확률이 올라요' : '새 변이의 확률을 끝까지 올렸어요'; }, pic: 'boscope', go: '들여다보기', say: '내 현미경을 만져도 되는 사람은 자네뿐일세. 자주 볼수록 남다른 아이를 잘 알아보게 된다네!', no: () => brood('scope') ? '' : '치어가 클 때' },
     peddler: { name: '구해 주세요', perk: '바라는 물건을 다음에 구해 와요', pic: 'sack', go: '부탁하기', say: '갖고 싶은 게 있으면 말만 해요. 세상 끝에서라도 찾아올게요.', no: () => { const w = peek().want; return w && S().day < w.day + 7 ? '구하러 다니는 중' : ''; } },
     guest1: { name: '물고기빵 굽기', perk: '빵이 있으면 하루에 한 번, 시간이 그대로예요', pic: 'bobread', go: '굽기', say: '너한테만 화덕을 맡겨 보마. 노릇할 때 꺼내는 거란다.', no: () => later('guest1') },
     guest2: { name: '베타 초상화', perk: '내 베타를 그림으로 남겨요', pic: 'boframe', go: '그리기', say: '당신 베타를 그리고 싶어요. 마지막 색은 같이 칠해요.', no: () => later('guest2') },
     guest3: { name: '보물찾기', perk: '꼬마가 숨긴 보물을 찾아요', pic: 'boflag', go: '찾으러 가기', say: '내가 보물 숨겨 놨다! 지도 보여 줄 테니까 같이 찾자!', no: () => later('guest3') },
     guest4: { name: '빈 의자', perk: '함께 앉아 쉬면 베타들도 기운이 나요', pic: 'bench', go: '앉기', say: '자네 자리는 늘 비워 두지. 가만히 앉아 있으면 손님들이 온다네.', no: () => later('guest4', 4) } };
+  // 현미경: 끝까지 볼 때마다 새 변이의 확률이 SCOPE만큼, SCOPES번까지 쌓인다. 본 횟수로 세므로 예전에 본 것도 친다
+  const SCOPE = .005, SCOPES = 10, scoped = () => Math.min(SCOPES, of('doctor').n || 0) * SCOPE, scopeLeft = () => SCOPES - Math.min(SCOPES, of('doctor').n || 0), percent = v => `${Math.round(v * 1000) / 10}%`;
+  const scopeBar = () => el('span', { class: 'meter', role: 'img', 'aria-label': `현미경 ${SCOPES - scopeLeft()} / ${SCOPES}` }, el('i', { style: `width:${(SCOPES - scopeLeft()) / SCOPES * 100}%` }));
   const on = id => !!LIST[id] && ((S().bond || {})[id] || {}).told >= 2, pig = () => of('sis').seen || of('sis').n ? peek().pig : 0, can = id => on(id) && !LIST[id].no();
   const used = id => { const u = B().use; u[id] = { ...(u[id] || {}), n: (u[id] ? u[id].n || 0 : 0) + 1, day: S().day, seen: 1 }; S().vital += 1; };
   const start = id => { if (can(id)) BoonPlay[id](); };
@@ -52,7 +55,7 @@ const Boon = (() => {
   function row(id, close) {
     const x = LIST[id]; if (!x || S().act < 2) return null; const open = on(id), no = open ? x.no() : '';
     const line = open ? x.perk : '사연 둘을 들으면 함께해요', more = !open ? null : id === 'guest2' && peek().art.length ? btn('그림', () => showArt(), 'sub mini') : null;
-    return el('div', { class: 'note boonrow' + (open ? '' : ' yet') }, pic(x.pic, 50), el('div', { class: 'grow' }, el('b', {}, x.name), more ? null : el('small', {}, line), id === 'boat' && open ? el('span', { class: 'meter', role: 'img', 'aria-label': `별빛 ${peek().star} / ${JAR}` }, el('i', { style: `width:${peek().star / JAR * 100}%` })) : null, id === 'guest1' && peek().bread ? el('small', { class: 'row' }, pic('bobread', 22), `${peek().bread}개 남음`) : null), more,
+    return el('div', { class: 'note boonrow' + (open ? '' : ' yet') }, pic(x.pic, 50), el('div', { class: 'grow' }, el('b', {}, x.name), more ? null : el('small', {}, line), id === 'boat' && open ? el('span', { class: 'meter', role: 'img', 'aria-label': `별빛 ${peek().star} / ${JAR}` }, el('i', { style: `width:${peek().star / JAR * 100}%` })) : null, id === 'doctor' && open ? [el('small', {}, `지금 ${percent(Core.novelOdds())}`), scopeBar()] : null, id === 'guest1' && peek().bread ? el('small', { class: 'row' }, pic('bobread', 22), `${peek().bread}개 남음`) : null), more,
       !open ? el('span', { class: 'told2', role: 'img', 'aria-label': `사연 ${heard(id)}/2` }, '♥'.repeat(heard(id)) + '♡'.repeat(2 - heard(id))) : no ? el('span', { class: 'wait' }, no) : btn(id === 'peddler' && peek().want ? '받기' : x.go, () => { close(); start(id); }));
   }
   // 처음 열릴 때 한 번 소개한다
@@ -94,5 +97,5 @@ const Boon = (() => {
     const draw = () => { const a = portrait(); p.fill(el('div', { class: 'boonart' }, framed(a, Math.min(330, innerWidth - 60))), el('p', { class: 'center' }, el('b', {}, nameOfFish(a.f)), ` ${a.day}일째`), b.art.length > 1 ? el('div', { class: 'boonarts' }, b.art.map((x, i) => el('button', { type: 'button', 'aria-pressed': String(x === a), 'aria-label': `${nameOfFish(x.f)} ${x.day}일째`, onclick: () => { Sound.tap(); b.hang = i; Core.save(); draw(); } }, framed(x, 84)))) : null); }; draw(); return p;
   }
   function paint(f, bg) { const b = B(); b.art.push({ f: Core.slim(f), day: S().day, bg }); if (b.art.length > ARTS) b.art.shift(); b.hang = b.art.length - 1; }
-  return { LIST, CARVES, JAR, PIG, WOOD, WOODS, SEATS, B, peek, of, on, can, used, start, row, hello, todo, spend, nibble, brood, wood, pic, canvasOf, frame, framed, portrait, showArt, paint };
+  return { LIST, CARVES, JAR, PIG, WOOD, WOODS, SEATS, SCOPE, scoped, scopeLeft, percent, scopeBar, B, peek, of, on, can, used, start, row, hello, todo, spend, nibble, brood, wood, pic, canvasOf, frame, framed, portrait, showArt, paint };
 })();
