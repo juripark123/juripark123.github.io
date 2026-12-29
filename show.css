@@ -40,6 +40,7 @@
 .two2{flex-wrap:nowrap}.two2 .btn{flex:1}
 .showcard.grand{grid-column:1/-1;box-shadow:0 0 0 2.5px #e8b43c}
 .showrow .meter{display:block;margin-top:4px}
+.soloscore{display:flex;align-items:center;gap:12px;width:100%;max-width:360px;margin:0 auto}.soloscore .grow{flex:1;min-width:0;display:grid;gap:6px}.soloscore .grow>span{display:flex;align-items:baseline;gap:4px}.soloscore .grow .pt{font-size:30px;line-height:1;color:var(--coral)}.soloscore small{color:var(--soft)}.soloscore .tier{margin-left:auto}
 .showown{justify-content:center;gap:14px}.showown span{display:flex;align-items:center;gap:4px;font-weight:700}
 .lineup{position:relative;height:104px;flex:none;width:min(100%,calc(var(--n)*96px));margin:0 auto}
 .seat{position:absolute;left:0;top:6px;width:calc(100%/var(--n));padding:0 3px;transition:transform .5s cubic-bezier(.3,1.3,.5,1);display:grid;gap:3px}

@@ -36,7 +36,7 @@ const Play = (() => {
   // where: 0 집에 필요한 것, 1 지금 고른 베타, 2 다음 새끼. give(더 줄 양, 별, 베타)는 [그림, 이름, 숫자]들을 돌려준다
   const least = L => [...L].sort((a, b) => Feed.count(a.id) - Feed.count(b.id)), matsNow = () => ITEMS.filter(i => i.season == null || i.season === Core.season());
   const GAIN = {
-    tower: { where: 0, ic: 'coin', name: '코인', n: [25, 40, 60], use: '가게에서 써요', give: d => { S().coin += d; return [['coin', '코인', d]]; } },
+    tower: { where: 0, ic: 'coin', name: '코인', n: [25, 40, 60], give: d => { S().coin += d; return [['coin', '코인', d]]; } },
     hunt: { where: 0, ic: 'feed', name: '먹이', n: [1, 2, 3], pics: () => [FeedUI.pic(least(FOODS.filter(x => x.trip))[0].id, 40)], use: '밥 줄 때 골라 줘요', give: d => { const x = least(FOODS.filter(x => x.trip))[0]; Feed.add(x.id, d); return [[FeedUI.pic(x.id, 40), x.name, d]]; } },
     trio: { where: 0, ic: 'bag', name: '재료', n: [1, 2, 3], use: '장식을 만들거나 선물해요', give: d => { const o = {}; for (let i = 0; i < d; i++) { const it = pick(matsNow()); S().mats[it.id] = (S().mats[it.id] || 0) + 1; o[it.id] = (o[it.id] || 0) + 1; } return Object.entries(o).map(([id, n]) => [World.pic(id, 40, 'item'), ITEMS.find(i => i.id === id).name, n]); } },
     sort: { where: 0, ic: 'vigor', name: '영양제', n: [1, 2, 3], each: 1, pics: () => least(SUPPS).map(x => FeedUI.pic(x.id, 40)), use: '밥에 섞으면 윤기와 활력이 올라요', give: d => least(SUPPS).slice(0, d).map(x => { Feed.add(x.id, 1); return [FeedUI.pic(x.id, 40), x.name, 1]; }) },
@@ -66,7 +66,7 @@ const Play = (() => {
   const spent = (k, f) => k === 'foam' ? Foam.eggs(f) >= 3 && 'foam' : k === 'trick' ? Tricks.spent(f) && 'all' : !!(GAIN[k] || {}).n && +S().today[k] >= 3 && 'all';
   function gotRow(extra) {                                         // 결과 창: 무엇을 얻었고 어디에 쓰는지
     const z = prize; prize = null; if (!z) return null; const g = GAIN[z.k]; if (!g.n) return null; if (!z.L.length && z.best) return spentRow('all', 0, extra); if (!z.L.length) z.star = +S().today[z.k]; const more = z.star >= 3 ? SPENT.all[0] : z.star < 3 && g.n && !z.best ? z.k === 'slide' ? '오늘 점수를 더 올리면 더 받아요' : /sort|trio/.test(z.k) ? `오늘 ${DAY3[z.star]}판을 깨면 더 받아요` : `별 ${z.star + 1}개면 더 받아요` : '';
-    if (!z.L.length) return more ? el('div', { class: 'pgain' }, el('small', { class: 'pmore1' }, more)) : null; return el('div', { class: 'pgain' }, el('div', { class: 'row' }, z.L.map(([ic, name, n], i) => el('span', { class: 'pgot1', style: `animation-delay:${.35 + i * .15}s` }, typeof ic === 'string' ? pict(ic) : ic, el('b', {}, n ? `${name} +${n}` : name)))), el('small', {}, g.use), more ? el('small', { class: 'pmore1' }, more) : null);
+    if (!z.L.length) return more ? el('div', { class: 'pgain' }, el('small', { class: 'pmore1' }, more)) : null; return el('div', { class: 'pgain' }, el('div', { class: 'row' }, z.L.map(([ic, name, n], i) => el('span', { class: 'pgot1', style: `animation-delay:${.35 + i * .15}s` }, typeof ic === 'string' ? pict(ic) : ic, el('b', {}, n ? `${name} +${n}` : name)))), g.use ? el('small', {}, g.use) : null, more ? el('small', { class: 'pmore1' }, more) : null);
   }
   // 다음 별까지, 별이 셋이면 최고 기록까지 얼마나 남았는지. goal: [이번 점수, [별 둘, 별 셋], 단위]
   function near(goal, star, best) {

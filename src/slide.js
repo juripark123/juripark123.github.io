@@ -1,11 +1,11 @@
-// 밀어서 꾸미기. 상하좌우로 밀면 타일이 모두 그쪽으로 미끄러지고, 같은 것 둘이 만나면 다음 단계가 된다: 수초 셋, 돌 넷, 장식 다섯
-// 단계마다 타일의 색과 물건의 윤곽이 다르다(12-29 주리: 네모 어항만 이어져 구분이 어렵다). 그림은 art/flow/{wc,px}-slide.webp(합치기/밀어서꾸미기/bake2.py)
+// 밀어서 꾸미기. 상하좌우로 밀면 타일이 모두 그쪽으로 미끄러지고, 같은 것 둘이 만나면 다음 단계가 된다: 조약돌에서 돌탑, 집, 성까지
+// 단계마다 칠해진 넓이가 1.25배로 커지고, 타일은 밝은 크림에서 짙은 남색으로 진해진다(12-29 주리: 모양 크기가 확실히 티가 나야 한다). 그림은 art/flow/{wc,px}-slide.webp(합치기/조약돌에서성/bake4.py)
 // S.tile = { p: 모은 꾸미기 조각, got: { 처음 만들어 장식을 받은 단계: 1 }, pick: 고르는 중인 셋 }
 // S.slide = { t: [[칸, 줄, 단계]…], score, top, undo, day, base } 기록 도전에서 하던 판. base는 오늘 처음 열었을 때의 점수(오늘 몫은 오늘 늘린 점수로 센다)
 const Slide = (() => {
   const S = () => Core.S, TAU = Math.PI * 2, px = () => View.style === 'px', N = 4, MARK = { t: [450, 900], r: [1500, 4000] }, SPAN = 90, LOSE = 5, UNDO = 3, NEED = 12, GIFT = { 8: 'balloon', 10: 'carousel', 12: 'castle' };
-  // 단계: 이름, 그림판의 자리 [x,y,w,h], 타일에 견준 크기
-  const STEP = [['이끼 공', [0, 828, 254, 242], 0.6], ['노을잎 수초', [300, 828, 290, 280], 0.74], ['연꽃', [600, 828, 290, 261], 0.8], ['흰 조약돌', [900, 828, 290, 208], 0.82], ['고리 화산석', [0, 1128, 290, 282], 0.78], ['황호석', [300, 1128, 213, 290], 0.86], ['보랏빛 수정', [600, 1128, 246, 290], 0.88], ['꼬마 열기구', [900, 1128, 183, 290], 0.92], ['작은 잠수함', [0, 1428, 290, 197], 0.94], ['회전목마', [300, 1428, 211, 290], 0.96], ['등대', [600, 1428, 127, 290], 0.98], ['하얀 성', [900, 1428, 246, 290], 1]], TOP = STEP.length, BOARD = [0, 1728, 778, 663], TH = 269 / 300, FIT = .84;
+  // 단계: 이름, 그림판의 자리 [x,y,w,h], 칠해진 넓이(점)
+  const STEP = [['조약돌', [0, 828, 63, 35], 1628], ['돌 두 개', [300, 828, 90, 64], 4055], ['돌탑', [600, 828, 107, 119], 8143], ['초가집', [900, 828, 143, 152], 13711], ['작은 돌집', [0, 1128, 165, 151], 17697], ['이층집', [300, 1128, 290, 250], 54921], ['탑 있는 집', [600, 1128, 187, 228], 27939], ['풍차', [900, 1128, 179, 231], 20277], ['성문', [0, 1428, 290, 188], 43596], ['작은 성', [300, 1428, 290, 229], 41484], ['큰 성', [600, 1428, 290, 203], 33885], ['하얀 성', [900, 1428, 246, 290], 35713]], TOP = STEP.length, BOARD = [0, 1728, 778, 663], TH = 269 / 300, AREA = lv => .05 * 12 ** ((lv - 1) / 11);
 
   // ---------- 보상 ----------
   // 8, 10, 12단계를 처음 만들면 받는 장식. 사거나 만들 수 없다
@@ -59,14 +59,14 @@ const Slide = (() => {
   }
   // 타일 하나와 그 위의 물건. (x, y)는 타일의 아래 가운데, w는 타일의 폭, lag는 밀릴 때 물건이 기우는 만큼
   function tile(g, lv, x, y, w, lag = 0) {
-    const [, R, z] = STEP[lv - 1], i = lv - 1, h = w * TH, k = Math.min(w * FIT / R[2], h * .92 / R[3]) * z, iw = R[2] * k, ih = R[3] * k, by = y - h * .5 + Math.min(h * .33, ih * .5);
+    const [, R, a] = STEP[lv - 1], i = lv - 1, h = w * TH, k = Math.min(w * Math.sqrt(AREA(lv) / a), w * 1.22 / R[2], w * 1.2 / R[3]), iw = R[2] * k, ih = R[3] * k, by = y - h * .5 + Math.min(h * .36, ih * .5);
     g.fillStyle = px() ? 'rgba(24,44,60,.34)' : 'rgba(50,36,24,.3)'; g.beginPath(); px() ? g.rect(x - w * .46, y - h * .5, w, h * .55) : g.roundRect(x - w * .47, y - h * .5, w, h * .55, w * .1); g.fill(); put(g, [i % 4 * 304, (i >> 2) * 276, 300, 269], x - w / 2, y - h, w, h);
     g.fillStyle = 'rgba(30,24,40,.26)'; g.beginPath(); g.ellipse(x + w * .03, by - w * .03, iw * .48, w * .07, 0, 0, TAU); g.fill(); g.save(); g.translate(x, by); g.rotate(-lag * .12); put(g, R, -iw / 2, -ih, iw, ih); g.restore();
   }
   // 단계 숫자. 늘 타일의 왼쪽 아래, 뒤의 줄에 가리지 않는 자리
   function tag(g, lv, x, y, w) { const r = w * .165, a = x - w * .5 + r * 1.02, b = y - r * 1.12, d = lv > 9 ? r * .56 : 0; g.fillStyle = '#fffaf0'; g.strokeStyle = px() ? '#22303f' : '#4a3423'; g.lineWidth = Math.max(1.2, r * .13); g.beginPath(); px() ? g.rect(a - r, b - r, r * 2 + d, r * 2) : g.roundRect(a - r, b - r, r * 2 + d, r * 2, r); g.fill(); g.stroke(); g.fillStyle = '#3a2718'; g.font = `700 ${r * 1.6}px ${Juice.face()}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(lv, a + d / 2, b + r * .1); g.textBaseline = 'alphabetic'; }
   // 꾸미기 조각: 빈 타일 하나
-  const chip = (n = 40) => Scenes.late(el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px;flex:none` }), g => { g.scale(2, 2); [[.36, .62, 3], [.64, .9, 11]].forEach(([x, y, i]) => put(g, [i % 4 * 304, (i >> 2) * 276, 300, 269], n * (x - .3), n * (y - .54), n * .6, n * .54)); });
+  const chip = (n = 40) => Scenes.late(el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px;flex:none` }), g => { g.scale(2, 2); [[.36, .62, 4], [.64, .9, 9]].forEach(([x, y, i]) => put(g, [i % 4 * 304, (i >> 2) * 276, 300, 269], n * (x - .3), n * (y - .54), n * .6, n * .54)); });
   // 나무 정자 뒤의 바탕. 넓은 창에서는 거울처럼 이어 붙인다
   function hall(g, W, H) { const im = Across.image('aquahall'); g.fillStyle = '#e4eee4'; g.fillRect(0, 0, W, H); if (!im.ok) { Scenes.miss++; return false; } const w0 = im.naturalWidth, h0 = im.naturalHeight, k = W > H ? Math.max(H / h0, 560 / w0) : Math.max(W / w0, H / h0), w = w0 * k, h = h0 * k, n = Math.ceil((W / w - 1) / 2); g.imageSmoothingEnabled = !px(); for (let i = -n; i <= n; i++) { g.save(); g.translate(W / 2 + i * w, H - h); if (i & 1) g.scale(-1, 1); g.drawImage(im, -w / 2 - .5, 0, w + 1, h); g.restore(); } return true; }
   const back = () => { const paint = (g, W, H) => { if (!hall(g, W, H)) setTimeout(() => stage.paint === paint && stage.backdrop(), 250); }; return paint; };
@@ -88,7 +88,7 @@ const Slide = (() => {
     const tools = () => { back1.classList.toggle('off', !undo || !past); back1.querySelector('em').textContent = undo; };
     back1.onclick = () => { if (!undo || !past || over) return Sound.tap(); L = []; past.t.forEach(q => { make(...q); L[L.length - 1].age = 1; }); score = past.score; top = past.top; past = null; undo--; Sound.pop(); store(); bars(); tools(); };
     again1.onclick = () => { if (over) return; if (stage.t - sure > 3 || !sure) { sure = stage.t || .01; Sound.tap(); Juice.say('한 번 더 누르면 새 판', W / 2, H * .5, { z: 1.2, t: 2.2, up: 4 }); return; } sure = 0; if (score) Play.keep('slide', 'r', score, rank(score, M)); fresh(); Sound.dash(); Core.save(); bars(); tools(); };
-    bar.append(back1, ...(long ? [again1] : [])); $('#ui').append(bar); bars(); tools(); if (!score) Play.tip('slide', '밀어 보세요. 같은 것 둘이 만나면 다음 단계가 돼요', 'side'); const say1 = $('#ui .psay'); if (say1) say1.style.top = '168px';
+    bar.append(back1, ...(long ? [again1] : [])); $('#ui').append(bar); bars(); tools(); if (!score) Play.tip('slide', '밀어 보세요. 같은 것 둘이 만나면 다음 단계가 돼요', 'side'); const say1 = $('#ui .psay');
 
     function push(dx, dy) {
       if (over) return; const was = { t: cells(), score, top }; for (const t of L) if (!t.into) { t.x = t.c; t.y = t.r; } const lv0 = new Map(L.map(t => [t, t.lv])), o = shift(L, dx, dy);
@@ -101,9 +101,11 @@ const Slide = (() => {
     }
 
     // ---------- 자리 ----------
-    const wide = Math.min(W, 520), stripW = wide - 20, stripY = 104, B = (() => { const foot = 88, up = stripY + 62, k = Math.min((wide - 8) / 778, (H - foot - up - 10) / 700), w = 778 * k, h = 663 * k, y = H - foot - h - Math.max(0, Math.min(20, (H - foot - up - h) * .1)), gap = y - up; return { k, w, h, x: (W - w) / 2, y, show: gap > 140 ? Math.min(230, gap - 8) : 0, say: gap > 140 ? up + 62 : y + 30 }; })();
+    const wide = Math.min(W, 520), stripW = wide - 20, stripY = (() => { const b = stage.box.getBoundingClientRect(), low = Math.max(...['.pmid', '.pleft'].map(q => $('#ui .phud ' + q)).filter(Boolean).map(e => e.getBoundingClientRect().bottom)); return Math.max(104, Math.round((low - b.top) * W / (b.width || W)) + 7); })(),   /* 폰 위쪽 여백만큼 내려온 별과 새 기록의 아래 */
+      B = (() => { const foot = 88, up = stripY + 62, k = Math.min((wide - 8) / 778, (H - foot - up - 10) / 700), w = 778 * k, h = 663 * k, y = H - foot - h - Math.max(0, Math.min(20, (H - foot - up - h) * .1)), gap = y - up; return { k, w, h, x: (W - w) / 2, y, show: gap > 140 ? Math.min(230, gap - 8) : 0, say: gap > 140 ? up + 62 : y + 30 }; })();
     function spot(c, r) { const w0 = P.x0[1] - P.x0[0], w3 = P.x3[1] - P.x3[0], t = r / 3, s = t / w3 / ((1 - t) / w0 + t / w3), a = P.x0[0] + (P.x3[0] - P.x0[0]) * s, b = P.x0[1] + (P.x3[1] - P.x0[1]) * s; return [B.x + (a + (b - a) * c / 3) * B.k, B.y + (P.y0 + (P.y3 - P.y0) * s) * B.k, (b - a) / w0 * B.k]; }
 
+    if (say1) say1.style.top = stripY + 64 + 'px';
     function step(dt) {
       for (const i of [0, 1]) { tv[i] += ((nudge[i] - tilt[i]) * 420 - tv[i] * 26) * dt; tilt[i] += tv[i] * dt; nudge[i] *= Math.exp(-14 * dt); } fest = Math.max(0, fest - dt / 1.5);
       for (const q of L) {
@@ -118,22 +120,23 @@ const Slide = (() => {
       draw: g => {
         g.save(); strip(g); if (B.show) hero(g);
         g.translate(tilt[0] * 7, tilt[1] * 6); g.fillStyle = 'rgba(60,40,24,.28)'; g.beginPath(); g.ellipse(W / 2, B.y + B.h - 6, B.w * .5, 16 * B.k * 2, 0, 0, TAU); g.fill(); put(g, BOARD, B.x, B.y, B.w, B.h);
-        for (const q of [...L].sort((a, b) => a.y - b.y || (a.into ? -1 : 0) - (b.into ? -1 : 0))) {
-          if (q.age < 0) continue; const [x, y, s] = spot(q.x, q.y), born = calm ? 1 : Math.min(1, q.age / .18), z = (born < 1 ? .3 + .7 * Math.sin(born * 1.9) / Math.sin(1.9) : 1) * (q.pop >= 0 ? pop(q.pop) : 1), lv = q.lv0 || q.lv, w = 115 * s; g.save(); g.translate(x, y); g.scale(z, z); g.translate(0, w * TH / 2 + s); tile(g, lv, 0, 0, w, q.lag); tag(g, lv, 0, 0, w); g.restore();
-        } g.restore();
+        const tags = []; for (const q of [...L].sort((a, b) => a.y - b.y || (a.into ? -1 : 0) - (b.into ? -1 : 0))) {
+          if (q.age < 0) continue; const [x, y, s] = spot(q.x, q.y), born = calm ? 1 : Math.min(1, q.age / .18), z = (born < 1 ? .3 + .7 * Math.sin(born * 1.9) / Math.sin(1.9) : 1) * (q.pop >= 0 ? pop(q.pop) : 1), lv = q.lv0 || q.lv, w = 115 * s; g.save(); g.translate(x, y); g.scale(z, z); g.translate(0, w * TH / 2 + s); tile(g, lv, 0, 0, w, q.lag); g.restore(); tags.push([lv, x, y, z, w, s]);
+        }
+        for (const [lv, x, y, z, w, s] of tags) { g.save(); g.translate(x, y); g.scale(z, z); g.translate(0, w * TH / 2 + s); tag(g, lv, 0, 0, w); g.restore(); } g.restore();   /* 앞줄의 큰 건물이 뒷줄 숫자를 가리지 않게 맨 나중에 */
       } };
     // 자라는 차례. 아직 못 본 단계는 물음표
     function strip(g) {
       const x0 = (W - stripW) / 2, y = stripY, q = stripW / TOP, box = (x, y, w, h, r) => { g.beginPath(); px() ? g.rect(x, y, w, h) : g.roundRect(x, y, w, h, r); }; g.fillStyle = 'rgba(255,248,232,.92)'; g.strokeStyle = px() ? '#22303f' : '#8a6342'; g.lineWidth = px() ? 3 : 1.5; box(x0, y, stripW, 54, 12); g.fill(); g.stroke(); g.textAlign = 'center';
-      STEP.forEach((s, i) => { const x = x0 + q * (i + .5); if (i === top - 1) { g.fillStyle = '#ffdf8a'; box(x - q / 2 + 1, y + 3, q - 2, 48, 8); g.fill(); } g.font = `700 14px ${Juice.face()}`; g.fillStyle = '#4a3423'; g.fillText(i + 1, x, y + 48); if (i < Math.max(top, 2)) tile(g, i + 1, x, y + 32, Math.min(33, q * .96)); else { g.fillStyle = '#9a7d62'; g.fillText('?', x, y + 28); } });
+      STEP.forEach((s, i) => { const x = x0 + q * (i + .5); if (i === top - 1) { g.fillStyle = '#ffdf8a'; box(x - q / 2 + 1, y + 3, q - 2, 48, 8); g.fill(); } g.font = `700 14px ${Juice.face()}`; g.fillStyle = '#4a3423'; g.fillText(i + 1, x, y + 48); if (i < Math.max(top, 2)) tile(g, i + 1, x, y + 33, Math.min(30, q * .92)); else { g.fillStyle = '#9a7d62'; g.fillText('?', x, y + 28); } });
     }
     // 가장 높이 간 단계를 크게
-    function hero(g) { const w = Math.min(B.show * .9, 190), x = W / 2, y = B.y + 8 * B.k, z = calm || !fest ? 1 : pop(Math.min(1, (1 - fest) * 3)), q = g.createRadialGradient(x, y - w * .5, w * .2, x, y - w * .5, w * 1.05); q.addColorStop(0, fest ? 'rgba(255,226,130,.95)' : 'rgba(255,250,232,.75)'); q.addColorStop(1, 'rgba(255,250,232,0)'); g.fillStyle = q; g.fillRect(x - w * 1.1, y - w * 1.6, w * 2.2, w * 2.2); g.save(); g.translate(x, y); g.scale(z, z); tile(g, top, 0, 0, w, tilt[0] * .4); tag(g, top, 0, 0, w); g.restore(); }
+    function hero(g) { const w = Math.min(B.show * .74, 190), x = W / 2, y = B.y + 8 * B.k, z = calm || !fest ? 1 : pop(Math.min(1, (1 - fest) * 3)), q = g.createRadialGradient(x, y - w * .5, w * .2, x, y - w * .5, w * 1.05); q.addColorStop(0, fest ? 'rgba(255,226,130,.95)' : 'rgba(255,250,232,.75)'); q.addColorStop(1, 'rgba(255,250,232,0)'); g.fillStyle = q; g.fillRect(x - w * 1.1, y - w * 1.6, w * 2.2, w * 2.2); g.save(); g.translate(x, y); g.scale(z, z); tile(g, top, 0, 0, w, tilt[0] * .4); tag(g, top, 0, 0, w); g.restore(); }
 
     // done: 판이 끝났다. 아니면 기록 도전에서 하던 판을 그대로 두고 나왔다
     function finish(done) {
       if (over) return; over = true; clean(); const s = S(), day = score - base, star = rank(score, M), best = Play.keep('slide', mode, score, star), high = Play.best('slide', mode).best; Play.pay('slide', rank(day, M)); Core.love(Home.cur(), 1); if (long) { base = score; done ? delete s.slide : s.slide = { t: cells(), score, top, undo, day: s.day, base: s.slide.base }; } Core.save();
-      const lv = Math.max(...L.filter(t => !t.into).map(t => t.lv)), c = Scenes.late(el('canvas', { width: 660, height: 400, style: 'width:100%;display:block' }), g => { g.save(); g.translate(0, -60); hall(g, 660, 640); g.restore(); tile(g, lv, 330, innerHeight < 780 ? 314 : 366, innerHeight < 780 ? 252 : 320); tag(g, lv, 330, innerHeight < 780 ? 314 : 366, innerHeight < 780 ? 252 : 320); });
+      const lv = Math.max(...L.filter(t => !t.into).map(t => t.lv)), c = Scenes.late(el('canvas', { width: 660, height: 400, style: 'width:100%;display:block' }), g => { g.save(); g.translate(0, -60); hall(g, 660, 640); g.restore(); const y = innerHeight < 780 ? 314 : 370, w = innerHeight < 780 ? 190 : 270; tile(g, lv, 330, y, w); tag(g, lv, 330, y, w); });
       Home.enter(); Play.result({ name: '밀어서 꾸미기', pic: c, star, big: score + '점', best, top: high + '점', goal: [score, M, '점', high], line: row(done || !long ? '' : '하던 판은 그대로 두었어요'), again: play }); if (won.length) prize(won);
     }
   }

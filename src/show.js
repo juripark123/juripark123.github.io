@@ -107,7 +107,9 @@ const Contest = (() => {
     if (d.id === 'grand') { if (!rank) (D.crown = D.crown || []).push({ year: yearOf(s.day) + 1, id: f.id, name: f.name || Core.breedName(f) }); out.lead = league()[0].who === 'me'; if (out.lead) s.decor.crown = (s.decor.crown || 0) + 1; }
     out.coin = pay[rank]; s.coin += out.coin; s.vital += 2; s.today.show = 1; Core.save(); return out;
   }
+  // 연습 기록: 베타와 부문마다 [지난 점수, 가장 높은 점수]. 최근에 연습한 마흔만 둔다
+  function rehearse(d, f, marks) { const P = data().prac = data().prac || {}, k = `${d.id}/${f.id}`, old = P[k], n = total(marks); delete P[k]; P[k] = [n, Math.max(n, old ? old[1] : n)]; const K = Object.keys(P); if (K.length > 40) delete P[K[0]]; return { n, last: old ? old[0] : null, best: old ? old[1] : null }; }
   const ribbons = f => data().log.filter(x => x.id === f.id), crowned = f => (data().crown || []).filter(x => x.id === f.id);
-  return { TRICK, PAIR, GRAND, KIND, WHO, BENCH, bench, nth, kinds, last, yearOf, proud, ready, pep, light, pts, total, betta, league, prize, crowned, champs, house, lines, date, DIVS, COIN, RIBBON, LEVEL, MIRROR, ODDS, div, data, isDay, next, today, can, close, novice, needs, hearts, trust, sick, level, swim, flare, care, sum, mirror, hold, LOOK, rivals, table, finish, ribbons };
+  return { TRICK, PAIR, GRAND, KIND, WHO, BENCH, bench, nth, kinds, last, yearOf, proud, ready, pep, light, pts, total, betta, league, prize, crowned, champs, house, lines, date, DIVS, COIN, RIBBON, LEVEL, MIRROR, ODDS, div, data, isDay, next, today, can, close, novice, needs, hearts, trust, sick, level, swim, flare, care, sum, mirror, hold, LOOK, rivals, table, finish, rehearse, ribbons };
 })();
 if (typeof module !== 'undefined') module.exports = Contest;
