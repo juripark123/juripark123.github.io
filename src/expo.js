@@ -122,6 +122,7 @@ const Expo = (() => {
   function shapeMark(p, w, h) { const c = el('canvas', { width: w * 2, height: h * 2, style: `width:${w}px;height:${h}px` }), top = u => aim(p, u) * (h - 6) * 1.9; return Scenes.late(c, g => { g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = !px(); for (let i = 0; i < 7; i++) { const u = (i + .5) / 7; g.save(); g.translate(3 + u * (w - 6), h - 2); g.scale(i % 2 ? -1 : 1, 1); Scenes.decor(g, 'vallis', Math.max(5, top(u)) / Decorate.tall('vallis'), { style: View.style }); g.restore(); } g.beginPath(); for (let i = 0; i <= 24; i++) g.lineTo(3 + i / 24 * (w - 6), h - 3 - top(i / 24)); g.setLineDash([4, 3]); g.lineWidth = 2; g.strokeStyle = '#4a3a30'; g.stroke(); }); }
 
   // ---------- 꾸미기 ----------
+  let hold = 0;                                                    // 구슬을 세는 동안에는 받을 코인을 위쪽 줄에 미리 보이지 않는다
   let live = null;                                                 // 지금 전시 어항 앞에 있는가 { p, T, f }
   function enter(f, T) {
     while (sheets.length) { const q = sheets.at(-1); q.close(); if (sheets.at(-1) === q) break; }
@@ -196,7 +197,7 @@ const Expo = (() => {
     if (g && e.pt >= g[0]) { e.gift++; gift = g[1]; s.decor[gift] = (s.decor[gift] || 0) + 1; } Core.save(); return { ...v, R, coin, gift, plea: plea ? a : null, full, star, T: copy };
   }
   function finish(p, T, f, j, h) {
-    const r = settle(p, T, f, j, h); out(); const wide = Fit.wide, low = !wide && innerHeight < 640, W = wide ? 610 : 340, H = wide ? 448 : low ? 340 : 440, c = el('canvas', { width: W * 2, height: H * 2, class: 'exvote', style: `max-width:${Math.round((innerHeight - (low ? 130 : 210)) * W / H)}px`, role: 'img', 'aria-label': '마을 사람들이 마음에 드는 어항에 구슬을 넣어요' }), g = c.getContext('2d'); let over = false;
+    const r = settle(p, T, f, j, h); hold = r.coin; out(); const wide = Fit.wide, low = !wide && innerHeight < 640, W = wide ? 610 : 340, H = wide ? 448 : low ? 340 : 440, c = el('canvas', { width: W * 2, height: H * 2, class: 'exvote', style: `max-width:${Math.round((innerHeight - (low ? 130 : 210)) * W / H)}px`, role: 'img', 'aria-label': '마을 사람들이 마음에 드는 어항에 구슬을 넣어요' }), g = c.getContext('2d'); let over = false;
     const all = [r.R[0], { me: 1, T: r.T, f }, r.R[1], r.R[2]], num = [r.n[1], r.n[0], r.n[2], r.n[3]], cw = W / 4, tw = wide ? 138 : 76, th = wide ? 104 : low ? 62 : 92, y0 = wide ? 40 : low ? 12 : 34, yj = H - (low ? 116 : wide ? 138 : 146), tall = low ? 118 : wide ? 144 : 152, plate = tw - 2, y1 = y0 + th + (wide ? 5 : 0), tiles = all.map(a => pic(a.T, a.f, tw, th)), balls = [], who = mix(VILLAGERS.map(v => v.id)); let order = mix(num.flatMap((n, i) => Array(n).fill(i)));
     if (r.place === 1) { const i = order.lastIndexOf(1); order.push(...order.splice(i, 1)); } const rnd = seeded(p.w), cnt = [0, 0, 0, 0], STEP = .62; let t = -.6, fast = 1, n = 0, end = 0;
     const box = sheet('마음에 드는 어항에 구슬 하나', [el('div', { class: 'tank fairbox' }, c)], { onclose: () => { if (!over) { over = true; result(p, r, f, j, h); } } }); c.onpointerdown = () => { fast = 3; };
@@ -221,7 +222,7 @@ const Expo = (() => {
     const st = View.style + '-expo-hall' + (W > H ? '-wide' : ''), im = halls[st] ||= Object.assign(new Image(), { src: `art/flow/${st}.webp` }); if (im.naturalWidth) { g.imageSmoothingEnabled = !px(); const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = W / k, h = H / k; return g.drawImage(im, (im.naturalWidth - w) / 2, (im.naturalHeight - h) * .5, w, h, 0, 0, W, H); }
     g.fillStyle = '#5a3b34'; g.fillRect(0, 0, W, H);   // 그림을 읽는 동안의 바탕색
   }
-  function result(p, r, f, j, got) {
+  function result(p, r, f, j, got) { hold = 0;
     Sound.win(r.place === 1 ? 3 : r.place < 4 ? 2 : 1); const h = innerHeight < 500 ? 132 : innerHeight < 640 ? 180 : 250, w = span(r.T, h, Fit.wide ? 400 : 300); sheet(r.place < 4 ? `${PLACE[r.place]} 리본을 받았어요!` : '전시회를 마쳤어요', [el('div', { class: 'exhero' }, pic(r.T, f, w, h), el('span', { class: 'exrib pop' }, ribbon(r.place, 78))), el('p', { class: 'center' }, `손님 ${got}명이 좋아했고, 구슬 ${r.n[0]}개를 받았어요`), el('div', { class: 'exgauge big' }, [['모양', j.a], ['주제', j.b], ['베타', j.c]].map(([n, v]) => el('span', {}, el('b', {}, n), stars(v)))), r.full ? null : el('p', { class: 'center muted' }, `다음에는 : ${[[j.b, '주제에 맞는 장식을 더 놓아 봐요'], [j.a, '점선에 더 가깝게 쌓아 봐요'], [j.c, '숨을 곳, 쉴 잎, 헤엄칠 자리를 챙겨요'], [2.5, '손님이 찾는 장식을 더 빨리 비춰요']].sort((x, y) => x[0] - y[0])[0][1]}`), el('div', { class: 'tiles c3 mid' }, Easy.loot('coin', null, `+${r.coin}`), r.plea ? Easy.loot(World.pic('gold', 44, 'item'), '부탁 점수', '+1') : null, r.star ? Easy.loot('star', '완벽한 전시') : null, r.gift ? Easy.loot(Easy.decor(r.gift, 58), info(r.gift).name, '선물', 1) : null)], { ic: 'tank', tap: 1, onclose: () => { World.village('plaza'); if (E().pick) choose(); } });
   }
 
@@ -239,5 +240,5 @@ const Expo = (() => {
   function todo() { if (!on() || !mate()) return null; const e = E(); if (e.done || e.seen === e.w && S().today.expo !== 1 && left() < EVERY && !(e.T && e.T.items.length)) return null; if (left() < EVERY - 2 && !(e.T && e.T.items.length)) return null; return { pic: World.pic('gold', 40, 'item'), name: `어항 전시회. 이번 주제는 ${now().th.name}`, fn: open, why: 'plant', fresh: left() === EVERY }; }   // fresh: 문을 연 첫날에는 매일 있는 일에 밀려나지 않는다
   const row = make => on() ? make('어항 전시회', E().done ? `다녀왔어요. 다음 주제까지 ${left()}일` : `이번 주제는 ${now().th.name}. ${left()}일 남았어요`, open) : null;
   const _ = { ASKS, asked, choose, goal, plan, now, E, judge, build, rivals, votes, strength, settle, finish, welcome, week, left, aim, total, reg, std, pic, measure };
-  return { THEMES, SHAPES, GIFT, on, open, edit, todo, row, pages, dressed, count: () => ((S().expo || {}).pics || []).length, get live() { return live; }, _ };
+  return { THEMES, SHAPES, GIFT, on, open, edit, todo, row, pages, dressed, count: () => ((S().expo || {}).pics || []).length, get live() { return live; }, get hold() { return hold; }, _ };
 })();

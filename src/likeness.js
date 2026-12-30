@@ -102,7 +102,7 @@ const Likeness = (() => {
 
   // ---------- 찾기 ----------
   // 드물거나 눈으로 가리기 어려운 특징은 뚜렷하게 더 닮을 때만 고른다
-  const COST = { tone: .7, met: .8, face: .5, scale: .8, body: 1.2 }, PATCOST = { solid: 0, marble: 1.3, koi: 1.1, star: 1, dragon: 1.1, samurai: 1.4, tancho: 1.2, native: 2, grizzle: 2.7 }, FINCOST = { solid: 0, edge: .6, fly: .5, tint: .7, ray: .6, patch: .6, dalm: .7, flag: .9, clear: .7 };
+  const COST = { tone: .7, met: .8, face: .5, scale: .8, body: 1.2 }, PATCOST = { solid: 0, marble: 1.3, koi: 1.1, star: 1, dragon: 1.1, samurai: 1.4, tancho: 1.2, native: 2, grizzle: 2.7 }, FINCOST = { solid: 0, edge: .6, fly: .5, tint: .7, ray: .6, patch: .6, dalm: .7, flag: .9, clear: .7, stail: .6 };
   const dup = f => ({ ...f, g: { ...f.g }, pt: { ...f.pt, v: [...f.pt.v], col: [...f.pt.col] } }), set = (f, o) => { const n = dup(f); for (const [k, v] of Object.entries(o)) n.g[k] = Array.isArray(v) ? v : [v, v]; return n; };
   const SI = [['s', 's'], ['S', 's'], ['S', 'S']], BL = [['b', 'b'], ['B', 'b'], ['B', 'B']];
   const make = o => { const f = plain(); f.g.tail = ['hmpk', 'hmpk']; for (const k of ['pat', 'pig', 'tone', 'finc', 'finp']) if (o[k]) f.g[k] = [o[k], o[k]]; f.g.si = SI[o.si || 0]; f.g.bl = BL[o.bl ?? 1]; f.pt = { ...Genes.pattern(o.seed || 5), col: o.col || [-1, -1, -1] }; if (o.fs) f.seed = o.fs; return f; };
@@ -116,7 +116,7 @@ const Likeness = (() => {
     for (const p of pig) { for (const c of [-1, 0, 2, 3]) for (const seed of S(4)) B.push({ pat: 'marble', pig: p, col: [-1, c, c === 3 ? 0 : -1], seed }); for (const c of [-1, 1, 3]) for (const seed of S(3)) B.push({ pat: 'dragon', pig: p, col: [-1, c, -1], seed }); for (const bl of [0, 1, 2]) { for (const seed of S(3)) B.push({ pat: 'star', pig: p, bl, col: [-1, -1, 1], seed }); for (const si of [0, 1]) B.push({ pat: 'grizzle', pig: p, bl, si }); } }
     for (const p of ['red', 'black']) for (const bl of [0, 1, 2]) for (const c of [-1, 0, 2]) for (const seed of S(5)) B.push({ pat: 'marble', pig: p, si: 2, bl, col: [-1, c, -1], seed });
     for (const bl of [0, 1, 2]) for (const c of [-1, 1]) B.push({ pat: 'samurai', pig: 'black', bl, col: [-1, c, -1] }); for (const p of ['red', 'orange']) for (const seed of S(6)) B.push({ pat: 'tancho', pig: p, seed }); for (const bl of [0, 1, 2]) B.push({ pat: 'native', pig: 'choco', bl });
-    for (const finc of ['blue', 'red', 'yellow', 'white', 'black', 'cello']) for (const finp of ['solid', 'edge', 'fly', 'tint', 'ray', 'patch', 'dalm', 'flag', 'clear']) for (const bl of [0, 1, 2]) for (const si of finc === 'blue' ? [1] : [0, 2]) F.push({ pig: 'black', finc, finp, si, bl });
+    for (const finc of ['blue', 'red', 'yellow', 'white', 'black', 'cello']) for (const finp of ['solid', 'edge', 'fly', 'tint', 'ray', 'patch', 'dalm', 'flag', 'clear', 'stail']) for (const bl of [0, 1, 2]) for (const si of finc === 'blue' ? [1] : [0, 2]) F.push({ pig: 'black', finc, finp, si, bl });
     for (const fs of [66, 59, 3, 50, 12, 91]) for (const bl of [0, 1, 2]) F.push({ pig: 'black', finc: 'black', finp: 'patch', col: [-1, -1, 14], bl, fs });   // 까만 지느러미에 흰 조각과 푸른 조각
     return { B, F };
   }
@@ -152,7 +152,7 @@ const Likeness = (() => {
       // 지느러미: 목록에서 앞선 것과, 몸 색 그대로인 것
       const was = x.f; x.e = fins(was); const fin = f => { if (late((i + 1) / top.length)) return; const e = fins(f); if (e < x.e - .02) { x.f = f; x.e = e; } };
       for (const o of own) { const f = set(was, { finc: o.f.g.finc[0], finp: o.f.g.finp[0] }); if (o.f.pt.col[2] === 14) { f.pt.col[2] = 14; f.seed = o.f.seed; } fin(f); await at(.7); }
-      for (const p of ['edge', 'fly', 'patch', 'ray', 'tint']) { fin(set(was, { finp: p })); await at(.9); } x.all = x.d + x.e * .75; step(.05 + .93 * (i + 1) / top.length, top.map(now), i);
+      for (const p of ['edge', 'fly', 'patch', 'ray', 'tint', 'stail']) { fin(set(was, { finp: p })); await at(.9); } x.all = x.d + x.e * .75; step(.05 + .93 * (i + 1) / top.length, top.map(now), i);
     }
     top.sort((a, b) => a.all - b.all); step(1); return Object.assign(top.map(now), { count, tails, P });
   }

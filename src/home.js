@@ -26,7 +26,7 @@ const Home = (() => {
     const s = S();
     return el('div', { class: 'top' },
       el('button', { class: 'chip clock', onclick: dayOpen, 'aria-label': `하루 보기. ${Core.SEASONS[Core.season()]} ${(Core.yearDay() - 1) % 14 + 1}일 ${Core.SLOTS[s.slot]}${Weather.name() ? ', ' + Weather.name() : ''}` }, Easy.date(), Easy.clock(), Weather.name() ? pict(/눈/.test(Weather.name()) ? 'snow' : 'rain') : null),
-      S().act > 1 || S().kept ? Tanks.chip() : null, Full.back(), el('div', { class: 'chip coin' }, el('i', {}), s.coin.toLocaleString()));
+      S().act > 1 || S().kept ? Tanks.chip() : null, Full.back(), el('div', { class: 'chip coin' }, el('i', {}), (s.coin - Expo.hold).toLocaleString()));
   }
   const newBook = () => S().newStamp || Diary.fresh();
   const babies = () => Core.stage() === 3 || S().opened;
@@ -195,7 +195,7 @@ const Home = (() => {
       const b = p.el.querySelector('footer .btn'); if (trying) { b.disabled = !ok; b.setAttribute('aria-pressed', String(kept())); b.replaceChildren(icon('heart'), kept() ? '찜한 짝이에요' : '이 짝 찜하기'); BookArt.watch(p.box); return; } if (away()) { b.disabled = false; b.replaceChildren(`${nameOfFish(away())} 집으로 데려오기`); BookArt.watch(p.box); return; } b.disabled = !!no; b.replaceChildren(no || (s.broods === 0 ? '첫 교배하기' : s.coin >= Core.fee() ? won(`교배하기 · ${Core.fee()}코인`) : '할머니의 도움으로 교배하기')); BookArt.watch(p.box);
     };
     const danceChip = () => Dance.chip(pickM, pickF, () => { Sound.tap(); dance(); });
-    function dance() { const no = Core.whyNot(pickM, pickF); if (no) return toast(no); p.close(); Vow.play(pickM, pickF, 'meet', () => Dance.play(pickM, pickF, (ok, who) => { S().dance = Math.max(S().dance || 0, ok); go(ok, 1, who); }), Vow.seen()); }
+    function dance() { const no = Core.whyNot(pickM, pickF); if (no) return toast(no); p.close(); Vow.play(pickM, pickF, 'meet', () => Dance.play(pickM, pickF, (ok, who) => { if (ok < 0) { const m = pickM, f = pickF; enter(); return breedOpen({ m, f }); } S().dance = Math.max(S().dance || 0, ok); go(ok, 1, who); }), Vow.seen()); }
     function go(ok, danced, who) { const no = Core.mate(pickM, pickF); if (no) { if (danced) enter(); return toast(no); } if (kept()) s.wish2 = null; p.close(); for (const f of [pickM, pickF]) if (folk.includes(f)) { const h = Birthday.hostName(f); Birthday.thank(f); toast(el('span', { class: 'tell' }, pict('breed'), el('b', {}, `${josa(h, '이', '가')} 새끼 소식에 기뻐해요`)), 3200); } const born = Core.newest; const plus = Dance.gain(Math.max(ok, S().dance || 0)), nest = S().broods > 1 ? Foam.use(pickM.sex === 'm' ? pickM : pickF) : 0; if (nest) { born.crowd += nest; Core.save(); toast(`거품집 덕분에 고를 새끼가 ${born.kids.length}마리예요`, 3600); } if (danced && ok) { Dance.bless(born, pickM, pickF, ok, who); Core.save(); } if (plus) { born.crowd += plus; Core.save(); if (!danced) toast(`익힌 춤 덕분에 치어가 ${plus}마리 더 태어나요`, 3600); } Vow.play(pickM, pickF, danced ? 'hug' : 'both', () => { enter(); Sound.big(); if (S().broods === 1) { toast('첫 새끼들은 바로 자랐어요'); Nursery.reveal(); } else { ui(); Couple.offer(pickM, () => Nursery.open(born)); } }, Vow.seen()); }
     draw();
   }

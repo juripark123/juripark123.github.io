@@ -31,10 +31,10 @@ const Night = (() => {
     const H = S().fish, f = l.day % (H.length > 6 ? 4 : 2) && H.length > 1 ? H[(H.length > 6 ? l.day * 5 : l.day >> 1) % H.length] : Home.cur(); return f ? [View.picture(f, 300, 150), `${josa(nameOfFish(f), '이', '가')} ${(q => q[(l.day * 7 + 3) % q.length])(restOf(f))}`] : null;
   }
   function got(l) {
-    const L = []; if (l.coin > 0) L.push(['coin', '', '+' + l.coin]); for (const [k, n] of l.mats.slice(0, 4)) L.push([World.pic(k, 40, 'item'), '', '+' + n]);
+    const L = []; if (l.coin > 0) L.push(['coin', '', '+' + l.coin]); const at = L.length;
     for (const [k, n] of (l.decor || []).slice(0, 2)) L.push([Easy.decor(k, 42), '', '+' + n]);
     if (l.cards.length) L.push(['card', '새 카드', '+' + l.cards.length]); if (l.bits) L.push([Album.bit(40), '사진 조각', '+' + l.bits]); if (l.stamps.length) L.push(['book', '새 형질', '+' + l.stamps.length]); if (l.pages > 0) L.push(['piece', '카드 조각', '+' + l.pages]); if (l.show) { const w = (Contest.data().log || []).filter(x => x.day === l.day).sort((a, b) => a.rank - b.rank)[0]; L.push(w ? [Show.ribbon(w.rank, 42), ['금 리본', '은 리본', '동 리본'][w.rank] || '참가 리본', null] : ['show', '', null]); }   // 그날 받은 리본의 색 그대로
-    for (const k of l.who.slice(0, 3)) L.push([Easy.face(k, 42), '', el('i', { class: 'h on' }, icon('heart'))]); return L.slice(0, 8);
+    for (const k of l.who.slice(0, 3)) L.push([Easy.face(k, 42), '', el('i', { class: 'h on' }, icon('heart'))]); L.splice(at, 0, ...l.mats.slice(0, Math.max(1, Math.min(4, 8 - L.length))).map(([k, n]) => [World.pic(k, 40, 'item'), '', '+' + n])); return L.slice(0, 8);   // 자리가 모자라면 재료부터 줄인다. 친해진 사람이 빠지지 않게
   }
   // 새 날의 특별한 일. [그림, 짧은 말]
   function ahead() {

@@ -488,3 +488,5 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .lamppick{display:flex;align-items:center;margin:0}.lamppick .pict.pict{width:28px;height:28px}
 .lampor{color:var(--soft);font-size:14px;text-align:center}.goalbox>p,.goalbox~p{text-wrap:balance;word-break:keep-all}
 .row.cardin{gap:6px;font-size:15px;color:var(--ink)}.cardin .pict{width:26px;height:26px}.swapwild .cardin{font-size:14px;justify-content:center}
+/* 모험 길 아래의 베타 칸: 긴 이름이 읽히는 크기로 */
+.bar.wbar>.tank{width:82px!important;border-radius:11px}.bar.wbar>.tank canvas{display:block;width:66px!important;height:auto!important;margin:0 auto}.bar.wbar .tank .who{gap:1px;padding:1px 3px 4px}.bar.wbar .tank .who .sx{font-size:11px}.px .bar.wbar>.tank{border-radius:0}

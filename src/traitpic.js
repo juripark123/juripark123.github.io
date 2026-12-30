@@ -7,7 +7,7 @@ const TraitPic = (() => {
     'finp:tint finp:edge finp:fly finp:clear finp:patch finp:dalm finp:flag pig:red pig:black pig:orange pig:yellow pig:clear pig:choco',
     'pig:violet pig:melano bl:0 bl:1 bl:2 met:gold met:plat met:m finc:blue finc:red finc:yellow finc:white finc:black',
     'tone:pale tone:deep tone:milk si:0 si:1 si:2 scale:pine finc:violet finc:choco',
-    'eyes:big iris:button iris:ring iris:gold iris:blue iris:speck iris:speckY iris:speckB iris:speckG iris:odd iris:albino'].join(' ').split(' '), COL = 8, ROWS = Math.ceil(AT.length / COL);
+    'eyes:big iris:button iris:ring iris:gold iris:blue iris:speck iris:speckY iris:speckB iris:speckG iris:odd iris:albino finp:stail'].join(' ').split(' '), COL = 8, ROWS = Math.ceil(AT.length / COL);
   const METAL = { clear: 'met:plat', yellow: 'met:gold' };          // 금속광은 바탕색에 따라 플래티넘, 골드, 코퍼로 보인다
   const at = id => { const i = AT.indexOf(id); return i < 0 ? null : el('i', { class: 'ticon', style: `background-position:${i % COL / (COL - 1) * 100}% ${Math.floor(i / COL) / (ROWS - 1) * 100}%` }); };
   // 유전자 자리 k의 모습 v 하나. pig: 금속광의 빛을 정할 바탕색

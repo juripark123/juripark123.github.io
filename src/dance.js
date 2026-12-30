@@ -37,7 +37,7 @@ const Dance = (() => {
     let i = -1, ok = 0, sum = 0, got = 0, over = false, love = [], dots = [], pose = 0, t = 0, long = 0, wait = false, fan = 0, turn = 1, chain = 0, rest = 0, born = 0, path = [], full = null, side = 1;
     stage.me.x = W * .24; stage.me.y = cy; stage.other = { f: b, x: W * .72, y: cy, vx: 0, vy: 0, face: -1, near: 1, flare: 0, full: .2, ph: 4, tagUp: 1 }; stage.brisk = 1;
     const up = ladder(few), say = el('div', { class: 'psay dancesay' }, '하트를 따라 끌어요'), hand = el('img', { class: 'dancehand', src: `art/ui/${View.style}-hand.webp`, alt: '', draggable: 'false', 'aria-hidden': 'true' });
-    const clean = () => { stage.on = {}; stage.other = null; stage.me.tagUp = 0; stage.goal = null; stage.flaring = 0; stage.brisk = 0; spot = null; say.remove(); hand.remove(); }, quit = () => { if (over) return; over = true; clean(); done(0); };
+    const clean = () => { stage.on = {}; stage.other = null; stage.me.tagUp = 0; stage.goal = null; stage.flaring = 0; stage.brisk = 0; spot = null; say.remove(); hand.remove(); }, quit = async () => { if (over) return; over = true; clean(); done(await ask('춤을 그만둘까요?', '춤 없이도 교배할 수 있어요.', '춤 없이 교배하기', '교배 안 하기') ? 0 : -1); };
     $('#ui').replaceChildren(el('div', { class: 'phud dancehud' }, up.el, el('button', { class: 'round', 'aria-label': '그만하기', onclick: quit }, icon('x'))), say, hand);
     const at = u => { const p = WAY[M.go[i]](u, turn); return [cx + p[0] * rx, cy + p[1] * ry]; };
     // 길을 같은 간격으로 나눠 하트 자리를 정한다. [길에서의 때, x, y]
