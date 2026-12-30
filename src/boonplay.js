@@ -40,7 +40,7 @@ const BoonPlay = (() => {
 
   // ---------- 할머니: 떼에서 바라는 모습의 치어를 뜬다 ----------
   // 새로 만들지 않는다. 떼에는 고를 새끼 8마리 말고도 형제가 수십 마리 있고, 할머니가 그 가운데서 바라는 모습을 찾아 바꿔 넣는다. 그래서 그 짝에게서 나올 수 있는 모습만 나온다
-  const SEEK = ['tail', 'pat', 'pig', 'finc', 'finp', 'dbl', 'si', 'met', 'body', 'face', 'tone'], shows = (f, k) => String(Genes.traits(f)[k]);
+  const SEEK = ['tail', 'pat', 'pig', 'finc', 'finp', 'dbl', 'si', 'met', 'body', 'face', 'tone'], shows = (f, k) => Genes.twin(k, ...f.g[k]) || String(Genes.traits(f)[k]);
   function sibling(n, k, id, tries = 90) {
     const a = Core.byId(n.a), b = Core.byId(n.b), A = Core.awake(a), Z = Core.awake(b), odd = Genes.KEYS.filter(q => A.g[q].join() !== a.g[q].join() || Z.g[q].join() !== b.g[q].join());
     for (let i = 0; i < tries; i++) { const c = Genes.breed(A, Z, R); if (shows(c, k) !== String(id)) continue; const x = {}; for (const w of ['wild', 'nov']) x[w] = [a, b].map(p => (p.x ? p.x[w] : [0, 0])[R() < .5 ? 0 : 1]); if (odd.length) c.odd = [...new Set([...(c.odd || []), ...odd])]; return Core.dress(c, { x, gen: Math.max(a.gen, b.gen) + 1, muts: c.muts, parents: c.parents }); } return null;

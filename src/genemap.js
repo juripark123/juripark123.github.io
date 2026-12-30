@@ -6,7 +6,7 @@ const GeneMap = (() => {
   const genesOf = k => Genes.order(k).filter(id => L[k].a.find(x => x[0] === id)[2] > 0);   // 우성부터. 콤테일처럼 섞여야만 나오는 모습은 유전자가 아니라 뺀다
   const pure = (k, id) => COD[k] ? id === L[k].a[0][0] ? 2 : 0 : id;                       // 그 유전자가 둘일 때의 겉모습
   const show = (k, x, y) => COD[k] ? [x, y].filter(z => z === L[k].a[0][0]).length : Genes.clue(k, x, y);
-  const lookOf = (f, k) => k === 'met' && Genes.semi(f) ? 'nm' : Genes.traits(f)[k];
+  const lookOf = (f, k) => k === 'met' && Genes.semi(f) ? 'nm' : k === 'finp' && Genes.duo(f) ? Genes.twin(k, ...f.g[k]) : Genes.traits(f)[k];
   const cell = (k, v, name, cls = '', ...more) => el('div', { class: 'trait ' + cls }, Easy.trait(k, v), more, el('span', { class: 'nm' }, name || Easy.called(k, v)));
   const isNew = () => el('b', { class: 'new' }, 'NEW');
   const stampName = key => { const x = Core.ALL_STAMPS.find(s => s.key === key); return !x ? key : /^(tail|pat|ear|size|len|iris|snout|brow|eyes)/.test(key) && x.name !== '보통' ? x.name : `${{ '지느러미 색': '지느러미', 색: '몸', '몸 비침': '몸' }[x.group] || x.group} ${x.name}`; };
@@ -63,8 +63,9 @@ const GeneMap = (() => {
   }
   // 겉에 보이는 둘 가운데 우성인 쪽. 'a', 'b', 섞이면 'mix', 같으면 ''
   function winner(a, b, k) {
-    const va = lookOf(a, k), vb = lookOf(b, k); if (va === vb) return ''; if (COD[k] || k === 'met') return 'mix';
+    const va = lookOf(a, k), vb = lookOf(b, k); if (va === vb) return ''; if (COD[k] || k === 'met' || Genes.twin(k, Genes.lead(a, k), Genes.lead(b, k))) return 'mix';
     const x = Genes.lead(a, k), y = Genes.lead(b, k), o = Genes.over(k, x, y); if (va !== x || vb !== y || ![x, y].includes(o)) return 'mix';
+    if (k === 'finp' && odds(a, b, k).find(q => q.v === o).lo < .5) return '';   // 짝이 숨긴 무늬와 함께 보일 수 있어 절반이 안 된다
     return odds(a, b, k).find(q => q.v === o).hi < .5 ? 'mix' : o === x ? 'a' : 'b';   // 짝이 크라운을 숨기고 있으면 우성인 꼬리도 섞여 버린다
   }
   const pc = p => Math.round(p * 100), say = o => o.lo === o.hi ? `${pc(o.lo)}%` : `${pc(o.lo)}~${pc(o.hi)}%`;
@@ -110,7 +111,7 @@ const GeneMap = (() => {
     if (COD[k] || k === 'met') return [el('p', {}, '둘이 만나면 섞여요'), sum(k, x, y)];
     if (G.length === 2) return [el('p', {}, el('b', { class: 'dom' }, '우성'), ` ${josa(Genes.nameOf(k, x), '은', '는')} 하나만 있어도 보여요`), sum(k, x, y), el('p', {}, `${josa(Genes.nameOf(k, y), '은', '는')} 둘이 모여야 보여요`), sum(k, y, y)];
     return [el('p', {}, '둘이 만나면 작은 번호가 겉에 보여요'), k === 'tail' ? sum(k, 'veil', G[G.length - 1]) : sum(k, x, y), el('div', { class: 'traits grid4 gladder' }, G.map((id, i) => { const c = cell(k, id, null, mine.includes(id) ? 'strong' : ''); if (k === 'tail') Alike.link(c, id); c.append(el('b', { class: 'badge num' }, i + 1)); return c; })),
-      k === 'tail' ? [el('p', { class: 'muted center' }, '꼬리를 누르면 비슷한 꼬리와 견줘 볼 수 있어요'), el('p', {}, '크라운테일만은 번호와 다르게 섞이기도 해요'), sum(k, 'crown', 'half'), sum(k, 'crown', 'veil')] : null];
+      k === 'tail' ? [el('p', { class: 'muted center' }, '꼬리를 누르면 비슷한 꼬리와 견줘 볼 수 있어요'), el('p', {}, '크라운테일만은 번호와 다르게 섞이기도 해요'), sum(k, 'crown', 'half'), sum(k, 'crown', 'veil')] : k === 'finp' ? [el('p', {}, '이 짝들은 한 마리에 두 무늬가 함께 보여요'), el('div', { class: 'traits' }, Genes.DUO.map(d => cell(k, d.join('+'))))] : null];
   }
   const DEMO = { tail: ['ear', 'n', 'd'], shape: ['size', 'G', 'n'], color: ['pig', 'red', 'yellow'], shine: ['bl', 'B', 'b'], pattern: ['pat', 'solid', 'koi'] };
   function family(id) {                                           // 같은 것을 숨긴 부모와 새끼 넷

@@ -22,8 +22,8 @@ const Craft = (() => {
   // 고를 수 있는 모습들: [이름, 베타를 바꾸는 함수, 지금 이 모습인가]
   function choices(k, f) {
     if (DOSE[k]) return DOSE[k][1](f).map(([n, g]) => [n, x => { x.g[k] = [...g]; }, x => [...x.g[k]].sort().join() === [...g].sort().join()]);
-    const own = x => Genes.over(k, ...x.g[k]);
-    return L[k].a.flatMap(([v, n]) => (KIND[k + ':' + v] || [[n, () => {}, () => true]]).map(([m, set, is]) => [m, x => { x.g[k] = two(v); set(x); }, x => own(x) === v && is(x), v]));
+    const own = x => Genes.twin(k, ...x.g[k]) || Genes.over(k, ...x.g[k]);
+    return L[k].a.flatMap(([v, n]) => (KIND[k + ':' + v] || [[n, () => {}, () => true]]).map(([m, set, is]) => [m, x => { x.g[k] = two(v); set(x); }, x => own(x) === v && is(x), v])).concat(k === 'finp' ? Genes.DUO.map(d => [d.map(v => Genes.nameOf(k, v)).join(' + '), x => { x.g[k] = [...d]; }, x => own(x) === d.join('+')]) : []);
   }
   const label = k => DOSE[k] ? DOSE[k][0] : k === 'len' ? '몸 길이' : L[k].label;
   function start() {

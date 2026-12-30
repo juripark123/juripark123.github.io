@@ -21,7 +21,7 @@ const TraitPic = (() => {
     const tail = t.tail === 'crown' ? t.dbl === '2' ? Genes.crownName(f).replace('더블 레이 ', '') : Genes.crownName(f) : t.tail === 'half' && Genes.wideOpen(f) ? '오버하프문' : t.tail === 'rose' && Genes.plumed(f) ? '페더테일' : Genes.nameOf('tail', t.tail);
     const NAME = { pig: Genes.nameOf('pig', t.pig), bl: (Genes.semi(f) ? '메탈릭 ' : '') + Genes.COD.bl[t.bl], met: Genes.metalOf(t.pig), finc: t.finc === 'cello' ? '셀로판' : Genes.nameOf('finc', t.finc) + ' 지느러미', tail, ear: t.ear === 'd' ? Genes.earName(f) : '' };
     const skip = { pig: tancho || t.si === 2, bl: !shiny || metal, met: !shiny || !metal };
-    for (const k of ORDER) { if (skip[k]) continue; const e = icon(k, t[k], t.pig); if (e) L.push(cell(e, NAME[k] || Genes.nameOf(k, t[k]))); }
+    for (const k of ORDER) { if (skip[k]) continue; const e = icon(k, t[k], t.pig); if (e) L.push(cell(e, NAME[k] || Genes.nameOf(k, t[k]))); if (k === 'finp' && t.finq) { const e = icon(k, t.finq); if (e) L.push(cell(e, Genes.nameOf(k, t.finq))); } }
     const words = WORDS.filter(k => t[k] !== 'n').map(k => Genes.nameOf(k, t[k])); if (Genes.dwarf(f) && t.size !== 'G') words.unshift('드워프'); if (Genes.blueRim(t)) words.push('블루림');
     const name = Core.breedName(f), own = name !== Genes.name(f) || Genes.species(f);   // 따로 지은 이름이나 야생 종의 이름은 그림으로 말할 수 없다
     return el('div', { class: 'tlook', role: 'group', 'aria-label': name }, own ? el('p', { class: 'muted' }, name) : null, el('div', { class: 'tcells' }, L), words.length ? el('div', { class: 'twords' }, words.map(w => el('span', {}, w))) : null);

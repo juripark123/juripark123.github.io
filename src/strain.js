@@ -9,7 +9,7 @@ const Strain = (() => {
   const looks = f => { const t = Genes.traits(f); return ['cb', 'cf'].flatMap(k => { const v = See.main(f, k); return v && See.clear(f, k, v) ? [[k, v]] : []; }).concat(KEYS.filter(k => !SKIP.includes(t[k])).map(k => [k, t[k]])); };
   // 빛깔은 유전자가 아니라 눈에 보이는 색으로 본다(see.js). 그림을 재는 일이라 한 아이에 한 번만 하고 적어 둔다
   const hue = k => k === 'cb' || k === 'cf', seen = (f, k, v, x) => { if (!x) return See.has(f, k, v); const id = root(f.id) + k; if (x.v[id] == null) x.v[id] = See.has(f, k, v) ? 1 : 0; return !!x.v[id]; };
-  const fits = (f, need, x) => { const t = Genes.traits(f), L = Object.entries(need); return L.every(([k, v]) => hue(k) || t[k] === v) && L.every(([k, v]) => !hue(k) || seen(f, k, v, x)); };
+  const fits = (f, need, x) => { const t = Genes.traits(f), L = Object.entries(need); return L.every(([k, v]) => hue(k) || Genes.shows(t, k, v)) && L.every(([k, v]) => !hue(k) || seen(f, k, v, x)); };
   const slack = n => n < 6 ? 0 : n < 9 ? 1 : n < 12 ? 2 : 3;                    // 여러 배를 이었으면 몇 마리는 달라도 된다. 끝없이 막히지 않게
   const root = id => String(id).split('.')[0], genOf = (f, x = now()) => { if (!x || !f) return -1; const g = x.m[root(f.id)]; return g == null ? -1 : g; }, home = () => [...S().fish, ...(S().aqua ? Aqua.all() : [])], kin = () => home().filter(f => genOf(f) >= 0);
   const free = f => !f.family && !Health.sick(f), able = () => S().fish.filter(f => !f.family);

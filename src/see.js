@@ -26,7 +26,7 @@ const See = (() => {
   const keep = (key, out) => { if (memo.size > 400) memo.delete(memo.keys().next().value); memo.set(key, out); return out; };
   function mapOf(f) {
     const well = wellOf(f), m = { ...well, id: 'map:' + f.id }, lk = View.lookOf(m), A = [1, 0, 0], B = [0, 0, 1];   // 몸은 빨강, 지느러미는 파랑으로 칠한 같은 그림으로 자리를 가린다
-    Object.assign(lk, { pig: A, irid: A, finc: B, ink1: B, ink2: B, edgec: B, dots: B, shine: 0, finShine: 0, metal: 0, pat: 0, finp: 0, face: 0, pine: 0, cello: false, glass: false, solid: 1, coat: [...A, 1, ...A, 0, ...A, 0] });
+    Object.assign(lk, { pig: A, irid: A, finc: B, ink1: B, ink2: B, edgec: B, dots: B, shine: 0, finShine: 0, metal: 0, pat: 0, finp: 0, finq: 0, face: 0, pine: 0, cello: false, glass: false, solid: 1, coat: [...A, 1, ...A, 0, ...A, 0] });
     return View.snap(m, W, H);
   }
   function tally(real, map) {

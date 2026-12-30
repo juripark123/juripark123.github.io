@@ -7,7 +7,7 @@ const BookArt = (() => {
   const SHOW = {
     // 무늬는 몸이 크게 보이게 짧은 꼬리로. 밝은 비늘이 흩어지는 무늬(갤럭시, 그리즐)는 까만 몸에서 보인다
     pat: { pig: 'clear', tail: 'plakat' }, 'pat:star': { pig: 'black', si: 1, bl: 0, tail: 'plakat' }, 'pat:grizzle': { pig: 'black', si: 1, bl: 0, tail: 'plakat' }, 'pat:koi': { pig: 'clear', bl: 0, tail: 'plakat' }, 'pat:dragon': { pig: 'black', tail: 'plakat' }, 'pat:samurai': { pig: 'black', tail: 'plakat' }, 'pat:tancho': { pig: 'red', tail: 'plakat' }, 'pat:native': { pig: 'black', bl: 2, tail: 'plakat' },
-    finp: { pig: 'clear' }, 'finp:tint': { pig: 'yellow' }, 'finp:fly': { pig: 'orange' }, 'finp:stail': { pig: 'red', tail: 'hmpk' }, 'finp:clear': { pig: 'black' }, tail: { pig: 'clear' }, body: { pig: 'red', tail: 'plakat' }, scale: { pig: 'yellow' },
+    finp: { pig: 'clear' }, 'finp:tint': { pig: 'yellow' }, 'finp:fly': { pig: 'orange' }, 'finp:stail': { pig: 'red', tail: 'hmpk' }, 'finp:clear': { pig: 'black' }, 'finp:stail+fly': { pig: 'red' }, 'finp:ray+fly': { pig: 'red' }, 'finp:tint+fly': { pig: 'yellow' }, 'finp:patch+edge': { pig: 'yellow' }, 'finp:dalm+clear': { pig: 'orange' }, tail: { pig: 'clear' }, body: { pig: 'red', tail: 'plakat' }, scale: { pig: 'yellow' },
     // 얼굴 셋은 몸 비늘이 모두 같은 회색이고(sameBody) 머리만 다르다: 보통은 까만 머리, 풀마스크는 몸과 같은 빛, 흰얼굴은 흰 머리
     face: { pig: 'black', si: 0, bl: 0, pat: 'dragon', tail: 'plakat' }, snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, 'iris:albino': { pig: 'clear' }, 'iris:ring': { pig: 'black' }, 'iris:gold': { pig: 'black' }, 'iris:blue': { pig: 'black' }, 'iris:odd': { pig: 'clear' }, 'iris:speck': { pig: 'clear' }, 'iris:speckY': { pig: 'clear' }, 'iris:speckB': { pig: 'clear' }, 'iris:speckG': { pig: 'clear' }, size: { tail: 'plakat', pig: 'yellow' }, len: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
   };
@@ -15,7 +15,7 @@ const BookArt = (() => {
   const HEAD = { l: 585, r: 775, up: 72, dn: 72 }, ZOOM = { face: { l: 400, r: 780, up: 132, dn: 150 }, 'pat:native': { l: 400, r: 780, up: 132, dn: 150 }, body: { l: 330, r: 780, up: 162, dn: 172 }, snout: HEAD, brow: HEAD, eyes: HEAD, iris: HEAD, ear: { l: 330, r: 780, up: 155, dn: 180 }, scale: { l: 400, r: 690, up: 108, dn: 110 }, size: { l: 45, r: 875, up: 305, dn: 318, same: 1 } };
   const L = Genes.LOCI, num = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
   // 겉모습 값 -> 유전자 두 개
-  const pair = (k, v) => { if (v === 'nm') return ['n', 'm']; if (!Genes.COD[k]) return [v, v]; const [a, b] = L[k].a.map(x => x[0]); return [v > 0 ? a : b, v > 1 ? a : b]; };
+  const pair = (k, v) => { if (v === 'nm') return ['n', 'm']; if (k === 'finp' && String(v).includes('+')) return v.split('+'); if (!Genes.COD[k]) return [v, v]; const [a, b] = L[k].a.map(x => x[0]); return [v > 0 ? a : b, v > 1 ? a : b]; };
   function make(id, want, x) {
     const g = {}; for (const k of Genes.KEYS) g[k] = Genes.COD[k] ? pair(k, 0) : [Genes.plain(k), Genes.plain(k)];
     for (const [k, v] of Object.entries({ ...BASE, ...want })) if (L[k]) g[k] = pair(k, [].concat(v)[0]);
@@ -60,7 +60,7 @@ const BookArt = (() => {
   function maskOf(kind, f, w, h, o) {
     if (Array.isArray(kind)) { const c = document.createElement('canvas'), [x, y, a, b] = kind; return (W, H) => { c.width = W; c.height = H; return clear(c, 'source-over', g => { g.scale(W, H); g.translate(x, y); g.scale(a, b); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, '#fff'); r.addColorStop(View.style === 'px' ? .99 : .72, '#fff'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(-9, -9, 18, 18); }); }; }
     const it = { ...f }, lk = View.lookOf(it), O = [0, 0, 0], I = [1, 1, 1], tail = kind === 'tail', pec = kind === 'pec';
-    Object.assign(lk, { pig: O, irid: O, edgec: O, finc: tail ? O : I, ink1: pec ? O : I, ink2: pec ? O : I, finp: tail || pec ? 5 : 0, shine: 0, finShine: 0, metal: 0, pat: 0, face: 0, pine: 0, glass: false, cello: false, iris: 1 });
+    Object.assign(lk, { pig: O, irid: O, edgec: O, finc: tail ? O : I, ink1: pec ? O : I, ink2: pec ? O : I, finp: tail || pec ? 5 : 0, finq: 0, shine: 0, finShine: 0, metal: 0, pat: 0, face: 0, pine: 0, glass: false, cello: false, iris: 1 });
     if (pec && lk.dumbo) lk.dumbo = .3;                            // 크기는 덤보 그대로 두고, 끝을 다른 색으로 칠하는 것만 끈다(셰이더는 .5를 넘을 때만 칠한다)
     const c = View.snap(it, w, h, { ...o, part: tail ? { fins: .02 } : {} }), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), q = d.data, back = kind === 'body';
     let end = c.width; if (tail) { const e = View.extent(f, 3); end = c.width * (.5 + (335 - (e.l + e.r) / 2) * Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) / w); }   // 배지느러미는 꼬리가 아니다

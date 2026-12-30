@@ -35,7 +35,7 @@ const Core = (() => {
   const stampsOf = f => {
     if (f.myth) return [];                                       // 환상의 베타는 진짜 형질이 아니라 도장을 찍지 않는다
     const t = Genes.traits(f);
-    return ['color:' + colorName(f), 'pat:' + t.pat, 'finc:' + t.finc, 'body:' + t.body, 'finp:' + t.finp, 'tail:' + t.tail + t.dbl, 'ear:' + (t.ear === 'd' && Genes.bigEar(f) ? 'big' : t.ear), ...NEW.map(k => k + ':' + (k === 'size' && Genes.dwarf(f) ? 'dwarf' : t[k]))];
+    return ['color:' + colorName(f), 'pat:' + t.pat, 'finc:' + t.finc, 'body:' + t.body, 'finp:' + t.finp, ...(t.finq ? ['finp:' + t.finq] : []), 'tail:' + t.tail + t.dbl, 'ear:' + (t.ear === 'd' && Genes.bigEar(f) ? 'big' : t.ear), ...NEW.map(k => k + ':' + (k === 'size' && Genes.dwarf(f) ? 'dwarf' : t[k]))];
   };
   const ALL_STAMPS = (() => {
     const L = Genes.LOCI, sh = ['스틸', '로얄블루', '터콰이즈', '코퍼'], out = [];
@@ -52,7 +52,7 @@ const Core = (() => {
     for (const k of NEW) (k === 'size' ? [['n', '보통'], ['G', '자이언트'], ['dwarf', '드워프']] : L[k].a).forEach(p => add(L[k].label, k + ':' + p[0], p[1]));
     return out;
   })();
-  const matches = (f, need) => { if (f.myth) return false; const t = Genes.traits(f); return Object.entries(need).every(([k, v]) => [].concat(v).includes(t[k])); };
+  const matches = (f, need) => { if (f.myth) return false; const t = Genes.traits(f); return Object.entries(need).every(([k, v]) => [].concat(v).some(x => Genes.shows(t, k, x))); };
 
   // ---------- 알아낸 유전자 ----------
   // poss[k] = 숨은 자리 후보(순위 목록). 하나로 좁혀지면 알아낸 것이다.
@@ -60,6 +60,7 @@ const Core = (() => {
     if (f.poss[k]) return f.poss[k];
     if (k === 'met') return [rank(k, hiddenOf(f, k))];   // 하나만 있어도 은은하게 보이므로 눈으로 안다
     if (k === 'tail' && f.tail0) { const O = Genes.order(k); return O.slice(O.indexOf(f.tail0)).map(id => rank(k, id)); }
+    if (k === 'finp' && f.finp0) { const O = Genes.order(k); return O.slice(O.indexOf(f.finp0)).map(id => rank(k, id)); }
     const m = Genes.main(k, ...f.g[k]), see = Genes.clue(k, ...f.g[k]); return Genes.order(k).filter(id => Genes.clue(k, m, id) === see && Genes.main(k, m, id) === m).map(id => rank(k, id));
   }
   const knows = (f, k) => COD[k] || candidates(f, k).length === 1 || studyLevel(topicOf(k)) >= 4;
@@ -249,7 +250,7 @@ const Core = (() => {
     if (a && b) out.found = deduce(a, b, n.kids);
     if (a && b && S.broods === 1 && n.kids.some(k => Genes.traits(k).tail === 'half' && !k.odd.includes('tail'))) for (const f of [a, b]) if (hiddenOf(f, 'tail') === 'half' && candidates(f, 'tail').length > 1) { f.poss.tail = [rank('tail', 'half')]; out.found.push({ f, k: 'tail', id: 'half' }); }
     if (S.guess) {
-      const hit = n.kids.some(c => Genes.traits(c)[S.guess.k] === S.guess.id), up = learn(S.guess.topic, hit ? 3 : 1);
+      const hit = n.kids.some(c => Genes.shows(Genes.traits(c), S.guess.k, S.guess.id)), up = learn(S.guess.topic, hit ? 3 : 1);
       out.guess = { ...S.guess, hit, up }; S.guess = null;
     }
     S.opened = n; S.nursery = null; line(broodsNow());
@@ -267,7 +268,7 @@ const Core = (() => {
   function record(f) {
     const out = { stamps: [], cards: [], coin: 0 };
     if (f.family || f.myth) return out;
-    for (const k of Genes.KEYS) for (const id of COD[k] ? f.g[k] : [Genes.traits(f)[k]]) S.seenGenes[k + id] = 1;
+    for (const k of Genes.KEYS) for (const id of COD[k] ? f.g[k] : [Genes.traits(f)[k], ...(k === 'finp' && Genes.traits(f).finq ? [Genes.traits(f).finq] : [])]) S.seenGenes[k + id] = 1;
     S.seenGenes.blB = S.seenGenes.blb = S.seenGenes.siS = S.seenGenes.sis = 1;
     for (const k of stampsOf(f)) if (!S.stamps[k]) { S.stamps[k] = S.day; out.stamps.push(k); out.coin += 20; }
     { const k = 'wild:' + Genes.species(f); if (k.length > 5 && !S.stamps[k]) { S.stamps[k] = S.day; out.stamps.push(k); out.coin += 20; } }
@@ -278,7 +279,7 @@ const Core = (() => {
     if (typeof DECOR !== 'undefined') { const L = DECOR.filter(d => d.craft && !d.fresh); out.cards.forEach(c => { const d = c.decor = L[BREEDS.indexOf(c) % L.length].id; S.decor[d] = (S.decor[d] || 0) + 1; }); }   // 카드마다 장식 하나
     S.coin += out.coin; return out;
   }
-  const slim = f => ({ ...(f.myth ? { myth: f.myth } : {}), ...(f.ear != null ? { ear: f.ear } : {}), ...(f.bulk != null ? { bulk: f.bulk } : {}), ...(f.kin ? { kin: f.kin } : {}), ...(f.turn ? { turn: f.turn } : {}), ...(f.tail0 ? { tail0: f.tail0 } : {}), ...(f.was ? { was: f.was } : {}), ...(f.pat0 ? { pat0: f.pat0 } : {}), id: f.id, name: f.name, g: f.g, sex: f.sex, seed: f.seed, fin: f.fin, tint: f.tint, pt: f.pt, x: f.x, parents: f.parents, gen: f.gen });
+  const slim = f => ({ ...(f.myth ? { myth: f.myth } : {}), ...(f.ear != null ? { ear: f.ear } : {}), ...(f.bulk != null ? { bulk: f.bulk } : {}), ...(f.kin ? { kin: f.kin } : {}), ...(f.turn ? { turn: f.turn } : {}), ...(f.tail0 ? { tail0: f.tail0 } : {}), ...(f.finp0 ? { finp0: f.finp0 } : {}), ...(f.was ? { was: f.was } : {}), ...(f.pat0 ? { pat0: f.pat0 } : {}), id: f.id, name: f.name, g: f.g, sex: f.sex, seed: f.seed, fin: f.fin, tint: f.tint, pt: f.pt, x: f.x, parents: f.parents, gen: f.gen });
   const stampCount = () => Object.keys(S.stamps).filter(k => !k.startsWith('wild')).length;
 
   // ---------- 어항: 한 어항에 한 마리 ----------
@@ -619,7 +620,7 @@ const Core = (() => {
     const k = pick(see ? ['tail', 'pat', 'finp'] : ['finc', 'tail', 'pat', 'finp']), P = Genes.chances(k), L = Genes.LOCI[k].a.filter((x, i) => P[i] >= .0045 && x[0] !== 'match' && x[0] !== 'solid'), a = pick(L);   // 너무 드문 모습은 의뢰하지 않는다
     S.order = { k, id: a[0], text: { finc: `${a[1]} 지느러미`, tail: a[1], pat: `${a[1]} 무늬`, finp: `${a[1]} 지느러미` }[k] };
   }
-  const fits = (f, o) => o.k === 'cb' || o.k === 'cf' ? typeof See !== 'undefined' && See.has(f, o.k, o.id) : Genes.traits(f)[o.k] === o.id;   // 빛깔은 눈에 보이는 대로
+  const fits = (f, o) => o.k === 'cb' || o.k === 'cf' ? typeof See !== 'undefined' && See.has(f, o.k, o.id) : Genes.shows(Genes.traits(f), o.k, o.id);   // 빛깔은 눈에 보이는 대로
   function fillOrder(f) { if (!S.order || f.family || !fits(f, S.order)) return 0; const c = adopt(f, 2); if (c) { S.order.done = 1; S.vital += 3; save(); } return c; }
   function refillQuests() {
     if (S.act < 2 || typeof QUESTS === 'undefined') return;
@@ -675,7 +676,7 @@ const Core = (() => {
   // ---------- 저장 ----------
   function fresh(mode = 'story') {
     mine = false;
-    S = { v: 1, law: 9, mode, day: 1, slot: 0, coin: 60, act: 3, fish: [], cur: 0, cap: 2, racks: 0, nursery: null, opened: null, jar: null, past: {}, stamps: {}, cards: {}, seenGenes: {}, novel: {}, novelSeen: {}, breedNames: {}, hall: [], photos: [],
+    S = { v: 1, law: 10, mode, day: 1, slot: 0, coin: 60, act: 3, fish: [], cur: 0, cap: 2, racks: 0, nursery: null, opened: null, jar: null, past: {}, stamps: {}, cards: {}, seenGenes: {}, novel: {}, novelSeen: {}, breedNames: {}, hall: [], photos: [],
       study: {}, guess: null, mats: {}, decor: { fern: 1, pebble: 1 }, tanks: {}, stand: [null, null, null], lanterns: [0, 0, 0, 0], invites: 0, vital: 0, order: null, quests: [], questLog: [], questDone: 0, friend: {}, critters: {},
       wildPop: KEYSW(), wildChild: 0, noMate: 0, broods: 0, kept: 0, sold: 0, helpDay: 0, fedClean: [0, 0], today: {}, wish: null, wishDone: [], last: now(), stock: { open: {}, fresh: {} }, tips: {}, set: { style: 'wc', sound: 1, music: 1, buzz: 1 } };
     const g = o => Object.assign(Object.fromEntries(Genes.KEYS.map(k => [k, [COMMON[k], COMMON[k]]])), o);
@@ -768,7 +769,8 @@ const Core = (() => {
     if (!(o.law >= 8)) {                                          // 등급이 품종 카드의 별에서 나온다(genes.js의 near). 처음 열 때 한 번 알리고, 이미 키우는 아이로 새 카드를 채운다(Cards.regrade)
       if (o.fish.length) o.regrade = 1; for (const x of (o.show || {}).log || []) if (!x.rank) for (const y of (o.strain || {}).done || []) if (y.m && y.m.includes(String(x.id).split('.')[0])) y.gold ||= x.day;
     }
-    o.law = 9;                                                    // 이 저장은 새 우열과 새 비율로 옮겼다
+    if (!(o.law >= 10)) { const keep = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.finp) Genes.settleFin(x); Object.values(x).forEach(keep); }; keep(o); }   // 지느러미 무늬 둘이 함께 보이는 규칙. 그 전부터 있던 베타와 카드, 사진은 모습을 그대로 지킨다
+    o.law = 10;                                                    // 이 저장은 새 우열과 새 비율로 옮겼다
     if (!old) return;
     for (const k of Genes.KEYS) {                                 // 야생의 비율은 새 비율에 그동안 변한 만큼을 곱해 옮긴다
       const was = o.wildPop[k], base = Genes.RATE3[k], a = Genes.LOCI[k].a.map(x => { const i = base ? base.findIndex(y => y[0] === x[0]) : -1; return x[2] * (step && was && was.length === (base || []).length && i >= 0 ? clamp(was[i] / base[i][1], .4, 3) : 1); }), s = a.reduce((x, y) => x + y, 0);

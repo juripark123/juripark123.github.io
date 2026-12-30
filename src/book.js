@@ -16,7 +16,7 @@ const Book = (() => {
   // 겉에 보일 확률. 유전자 빈도와 우열로 세므로 값이 바뀌거나 새 형질이 생기면 차례도 저절로 맞는다
   function oddsOf(k) {
     if (odds[k] || !Genes.LOCI[k]) return odds[k] || {}; const A = Genes.LOCI[k].a, o = odds[k] = {};
-    for (const x of A) for (const y of A) { const v = Genes.COD[k] ? (x === A[0]) + (y === A[0]) : Genes.over(k, x[0], y[0]); o[v] = (o[v] || 0) + x[2] * y[2]; } return o;
+    for (const x of A) for (const y of A) { const v = Genes.COD[k] ? (x === A[0]) + (y === A[0]) : Genes.over(k, x[0], y[0]); o[v] = (o[v] || 0) + x[2] * y[2]; if (Genes.twin(k, x[0], y[0])) { const w = v === x[0] ? y[0] : x[0]; o[w] = (o[w] || 0) + x[2] * y[2]; } } return o;
   }
   const common = (k, val) => { const o = oddsOf(k), plain = Genes.LOCI[k] ? Genes.COD[k] ? '0' : Genes.plain(k) : '', p = x => { const v = val(x); return v === plain ? 9 : o[v] || 0; }; return (a, b) => p(b) - p(a); };
   // 한 갈래의 도장을 [작은 제목, 도장들]로 나눈다. 작은 제목이 없으면 한 줄로 이어진다
@@ -51,7 +51,7 @@ const Book = (() => {
     const stampBox = (key, name, hint, group) => { const on = s.stamps[key]; return el('button', { type: 'button', class: 'stamp has' + (on ? ' on' : ''), onclick: () => { Sound.tap(); stampOpen(key, on ? name : hint, group); } }, BookArt.stamp(key, !on, name), on ? name : hint); };
     function stampOpen(key, name, group) {                          // 도장을 누르면 크게 본다
       const on = s.stamps[key], mine = on ? [...s.fish, ...Core.pondAll()].filter(f => key === 'wild:moss' ? Core.shown(f, 'wild') : /^wild:/.test(key) ? Genes.species(f) === key.slice(5) : Core.stampsOf(f).includes(key)) : [];
-      const q = sheet(name, [BookArt.stamp(key, !on, name, 320, 240), el('p', { class: 'muted' }, group + (on ? ` · ${on}일째에 처음 찾았어요` : ' · 아직 못 만났어요')), on && called(key) ? el('p', { class: 'muted' }, called(key)) : null, mine.length ? el('p', {}, '함께 사는 베타: ' + mine.slice(0, 3).map(nameOfFish).join(', ') + (mine.length > 3 ? ` 외 ${mine.length - 3}마리` : '')) : null, on && group === '꼬리' && Alike.of(key.slice(5, -1)) ? btn('비슷한 꼬리와 견주기', () => Alike.open(key.slice(5, -1)), 'sub wide') : null], { onclose: () => BookArt.watch(p.box) }); BookArt.watch(q.box);
+      const q = sheet(name, [BookArt.stamp(key, !on, name, 320, 240), el('p', { class: 'muted' }, group + (on ? ` · ${on}일째에 처음 찾았어요` : ' · 아직 못 만났어요')), on && called(key) ? el('p', { class: 'muted' }, called(key)) : null, (D => on && D.length ? el('p', {}, '한 마리에 함께 보이기도 해요: ' + D.map(x => Genes.nameOf('finp', x)).join(', ')) : null)(Genes.DUO.filter(d => d.includes(key.slice(5)) && key.startsWith('finp:')).map(d => d[0] === key.slice(5) ? d[1] : d[0])), mine.length ? el('p', {}, '함께 사는 베타: ' + mine.slice(0, 3).map(nameOfFish).join(', ') + (mine.length > 3 ? ` 외 ${mine.length - 3}마리` : '')) : null, on && group === '꼬리' && Alike.of(key.slice(5, -1)) ? btn('비슷한 꼬리와 견주기', () => Alike.open(key.slice(5, -1)), 'sub wide') : null], { onclose: () => BookArt.watch(p.box) }); BookArt.watch(q.box);
     }
     // 야생 종을 진짜 비율로 나란히. 작은 종부터
     function sizes() {
