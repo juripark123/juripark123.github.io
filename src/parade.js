@@ -51,7 +51,10 @@ const Parade = (() => {
   const order = () => Object.entries(hung()).filter(([p]) => pigs().includes(p)).sort((a, b) => a[1].day - b[1].day);
   // 축제 밤의 행렬. 건 등불이 없으면 지나간다
   function march() { const L = order(); if (!L.length) return null; const c = el('canvas', { width: 700, height: 640, style: 'width:100%;display:block;border-radius:var(--r)', role: 'img', 'aria-label': `우리 집 초롱 ${L.length}개가 물 위를 흘러가요. ${L.map(([, r]) => r.name).join(', ')}` }); Games.run(c, (dt, t) => night(c.getContext('2d'), 700, 640, t, L)); return c; }
-  function choose(p, done) { const L = fits(p); if (L.length === 1) return hang(L[0], done); World.pickFish('누구의 초롱을 걸까요', L, f => hang(f, done), f => Genes.nameOf('pig', hue(f)) + ' 초롱'); }
+  // 초롱은 바탕색으로 건다. 강철빛이나 하얀 비늘에 덮여 그 빛깔이 안 보이는 아이는 "레드 초롱" 대신 "바탕색 레드"라고 말한다
+  const SHOWN = { red: ['red', 'pink'], black: ['black'], orange: ['orange'], yellow: ['yellow'], clear: ['white', 'pink'], choco: ['brown'], violet: ['violet'], melano: ['black'] };
+  const called = f => { const k = hue(f), n = Genes.nameOf('pig', k); return (SHOWN[k] || []).some(v => See.share(f, 'cb', v) >= .12) || !SHOWN[k] ? n + ' 초롱' : '바탕색 ' + n; };
+  function choose(p, done) { const L = fits(p); if (L.length === 1) return hang(L[0], done); World.pickFish('누구의 초롱을 걸까요', L, f => hang(f, done), called); }
   function open() {
     const s = S(), p = sheet('빛깔 초롱 줄', [], { ic: 'lantern' }), again = () => { if (p.el.isConnected) draw(); };
     const tap = k => { if (hung()[k]) return toast(`${hung()[k].name}의 초롱`); if (s.today.paper) return toast('내일 또 하나 걸 수 있어요'); if (fits(k).length) return choose(k, again); toast(`${Genes.nameOf('pig', k)} 베타가 오면 걸 수 있어요`); };

@@ -192,7 +192,7 @@ input[type=text],textarea{width:100%;min-height:48px;font-size:16px;padding:10px
 .haul{justify-content:center;gap:8px;font-size:24px}.haul .h{color:color-mix(in srgb,var(--line) 70%,transparent)}.haul .h.on{color:var(--coral)}.haul .h svg{width:34px;height:34px;fill:currentColor}
 .queue{display:flex}
 .dusk{background:linear-gradient(#0d1a33,#2a3a63)!important;opacity:.96;display:grid;place-items:center}.dusk .pict{width:96px;height:96px;animation:rise 1s ease-out}#sheets:has(.sheet.night) .dusk .pict{opacity:0;transition:opacity .25s}
-.nightcap{display:grid;gap:7px;text-align:center}.nightcap .tank{width:100%;max-width:300px;margin:0 auto}.gotten .face{aspect-ratio:1/.8}.gotten .badge .h{color:#ff9d8b;display:block}.gotten .badge .h svg{width:14px;height:14px;fill:currentColor;display:block}
+.nightcap{display:grid;gap:7px;text-align:center}.nightcap .tank{width:100%;max-width:300px;margin:0 auto}.nightcap:has(+.gotsay+.gotten>:nth-child(5)) .tank{max-width:228px}.gotten .face{aspect-ratio:1/.8}.gotten .badge .h{color:#ff9d8b;display:block}.gotten .badge .h svg{width:14px;height:14px;fill:currentColor;display:block}
 .ahead{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,#f4c86a 34%,var(--paper));justify-content:space-between}.come{display:grid;justify-items:center;gap:3px}.come .face{width:46px;height:46px;display:grid;place-items:center;overflow:hidden}.come .pict{width:40px;height:40px}.come small{font-size:13px;white-space:nowrap}
 .come.soon{opacity:.62}
 .plan .mats{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;font-size:13px;color:var(--soft)}.plan .mats>span{display:inline-flex;align-items:center;gap:2px}.plan .mats .ok{color:var(--teal);font-weight:700}

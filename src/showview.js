@@ -39,7 +39,7 @@ const Show = (() => {
   function shyOf(f, d) {
     const pet = left(f) > 0, play = !pet && (S().today.rhythm || 0) < 3, name = nameOfFish(f), go = then => { p.close(); S().today.want = [f.id, d.id]; Core.save(); Tanks.visit(f); then(); };
     const p = sheet('조금 더 친해져요', [el('div', { class: 'tank' }, View.picture(f, 300, 170)), el('div', { class: 'row warmrow' }, icon('heart'), warmth(f, d), needRow(d)), el('p', { class: 'center' }, pet ? `${josa(name, '을', '를')} 쓰다듬으면 하트가 차요` : play ? '오늘은 실컷 쓰다듬었어요. 리듬 헤엄을 하면 하트가 더 차요' : '오늘은 많이 친해졌어요. 다음 쇼에서 만나요')],
-      { foot: [btn('연습하기', () => { p.close(); start(d, f, true); }, pet || play ? 'sub' : 'wide'), pet ? btn('쓰다듬으러 가기', () => go(() => toast(`${josa(name, '을', '를')} 톡톡 쓰다듬어 주세요`))) : play ? btn('리듬 헤엄 하러 가기', () => go(Home.playOpen)) : null].filter(Boolean) });
+      { foot: [btn('연습하기', () => { sheets.slice().forEach(q => q.close()); start(d, f, true); }, pet || play ? 'sub' : 'wide'), pet ? btn('쓰다듬으러 가기', () => go(() => toast(`${josa(name, '을', '를')} 톡톡 쓰다듬어 주세요`))) : play ? btn('리듬 헤엄 하러 가기', () => go(Home.playOpen)) : null].filter(Boolean) });
   }
   // 친해지러 간 어항 위의 알림: 얼마나 남았는지, 다 차면 바로 쇼로
   function chip(f) {

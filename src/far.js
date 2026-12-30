@@ -67,7 +67,7 @@ const Far = (() => {
     const up = L.find(f => f.up > 0); if (up) { up.up += dt; if (up.up < 2.2) bubble(g, up); else { up.up = 0; up.pop = 6 + Math.random() * 9; } } else for (const f of L) if (!f.road && (f.pop -= dt) < 0) { f.up = .01; break; }
   }
   function talk(f) {
-    const s = S(), M = s.far = s.far || {}, first = !M[f.id], n = hash(s.day, f.id, 'say'), k = f.why === 'stand' && !Keep.shown().length ? 'plaza' : f.why, fish = Keep.shown(), line = first || n % 3 === 0 ? SAY[k](fish[n % (fish.length || 1)], IDS.indexOf(f.id)) : f.say[(n >> 3) % f.say.length], it = ITEMS.find(i => i.id === f.gift);
+    const s = S(), M = s.far = s.far || {}, first = !M[f.id], n = hash(s.day, f.id, 'say'), k = f.why === 'stand' && !Keep.shown().length ? 'plaza' : f.why, fish = Keep.shown(), line = first || n % 3 === 0 ? SAY[k](fish[n % (fish.length || 1)], IDS.indexOf(f.id)) : f.say[(n >>> 3) % f.say.length], it = ITEMS.find(i => i.id === f.gift);
     if (first) { M[f.id] = s.day; Core.give(f.gift, 1); Core.save(); Sound.good(); }
     return sheet(f.name, [World.portrait(f.id, line), first ? el('p', { class: 'center' }, '고향에서 가져온 선물을 주었어요') : null, first ? el('div', { class: 'tiles c3 mid' }, Easy.loot(World.pic(f.gift, 60, 'item'), it.name, '+1')) : null], { onclose: () => { f.stop = 0; } });
   }
