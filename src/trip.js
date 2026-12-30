@@ -88,7 +88,7 @@ const Swim = (() => {
     // 반짝임 여덟: 지나가면 줍는다. 깊은 곳은 잠수할 수 있을 때만 쓴다
     const hides = Array.from({ length: ALL }, (_, i) => ({ x: W * (.07 + .12 * i + Math.random() * .05), y: i % 2 ? sk.dive ? H * (.8 + Math.random() * .08) : H * (.6 + Math.random() * .11) : H * (.2 + Math.random() * .3), deep: sk.dive && i % 2 }));
     const put = (kind, x, y) => stage.drop(kind, Math.max(30, Math.min(W - 30, x)), y), add = () => {                                            // 먹이는 떼로 온다
-      const kind = pick(sk.jump ? ['flea', 'larva', 'shrimp', 'fly'] : ['flea', 'larva', 'shrimp']), x = 60 + Math.random() * (W - 120), y = H * (.18 + Math.random() * .4), dir = x < W / 2 ? 1 : -1; if (kind === 'fly' || kind === 'shrimp') return put(kind, x, kind === 'fly' ? H * .045 : stage.floor - 10);
+      const kind = pick(sk.jump && !(typeof Winter !== 'undefined' && Winter.frozen(T.land)) /* 언 물 위에는 날벌레가 없다 */ ? ['flea', 'larva', 'shrimp', 'fly'] : ['flea', 'larva', 'shrimp']), x = 60 + Math.random() * (W - 120), y = H * (.18 + Math.random() * .4), dir = x < W / 2 ? 1 : -1; if (kind === 'fly' || kind === 'shrimp') return put(kind, x, kind === 'fly' ? H * .045 : stage.floor - 10);
       for (let i = 0; i < 5; i++) put(kind, x + dir * i * 30 * k, y + Math.sin(i * .9) * 26 * k); }; while (stage.foods.length < 24) add();
     let turfAt = Turf.due(T) ? 5 : 0;   // 그곳에 사는 수컷이 길을 막는다 (turf.js)
     let bigAt = !T.big && T.n && Math.random() < .55 ? 7 + Math.random() * 5 : 0;
@@ -104,7 +104,7 @@ const Swim = (() => {
     const low = ['falls', 'nipa', 'lotus', 'ruins'].includes(T.land), back = g => Wander.back(g, T, hides, found, H, W, k);   // 물살은 먹이 뒤에 그린다
     stage.on = { hides, under: g => { if (low) back(g); }, eat: () => { if (met < max && !stage.other && !Lurk.on) { meal++; bar.set(meal / FULL); if (meal >= FULL) { meal = 0; met++; encounter(T, met); } } },
       tick: dt => {
-        if (ended) return; if (turfAt && !stage.other && !Lurk.on && (turfAt -= dt) <= 0) { turfAt = 0; say(''); return Turf.meet(T, low ? null : back); } if (bigAt && !stage.other && (bigAt -= dt) <= 0) { bigAt = 0; T.big = 1; Lurk.start(T, say); } Lurk.tick(dt); if (stage.foods.length < 22) add(); const m = stage.me, o = stage.mouth(); if (stage.goal) Play.pull(dt, 42 * k, 220 * k); if (!stage.other && !Lurk.on) Wander.push(T, dt, H, W, k);
+        if (ended) return; if (turfAt && !stage.other && !Lurk.on && (turfAt -= dt) <= 0) { turfAt = 0; say(''); return Turf.meet(T, low ? null : back); } if (bigAt && !stage.other && (bigAt -= dt) <= 0) { bigAt = 0; T.big = 1; Lurk.start(T, say); } Lurk.tick(dt); stage.on.idle = Lurk.on ? false : undefined; /* 숨어 있는 동안에는 저 혼자 물풀 밖으로 나가지 않는다 */ if (stage.foods.length < 22) add(); const m = stage.me, o = stage.mouth(); if (stage.goal) Play.pull(dt, 42 * k, 220 * k); if (!stage.other && !Lurk.on) Wander.push(T, dt, H, W, k);
         for (const h of hides) if (!h.done && Math.min(Math.hypot(h.x - o[0], h.y - o[1]), Math.hypot(h.x - m.x, h.y - m.y)) < 36 * k) take(h);
         if (!stage.other && !Lurk.on) { if (sayFor > 0) sayFor -= dt; else say(''); if (met < max) bar.set(meal / FULL); else bar.box.parentNode.style.visibility = 'hidden'; }
         if (sk.jump) { stage.fly = m.y < surf ? 1 : 0; if (m.y < surf) { m.vy += 900 * k * dt; if (wet) { wet = false; stage.splash(m.x, surf, 14); Sound.splash(); } } else if (!wet) { wet = true; stage.splash(m.x, surf, 18); Sound.plop(); } else if (m.y < surf + 34 * k && m.vy < -60 * k && stage.goal && stage.toWorld(stage.goal)[1] < surf) m.vy = Math.min(m.vy, -330 * k); }

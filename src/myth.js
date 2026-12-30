@@ -39,7 +39,8 @@ const Myth = (() => {
     stage.wander = true; stage.home = [cx, cy]; Object.assign(stage.me, { x: cx, y: cy, vx: 0, vy: 0 });
     const v = veil(id, W, H), N = 9, seen = new Set(), bits = motes(id, 26); let open = 0, over = false, last = null, clear = 0;
     const pad = el('div', { style: 'position:absolute;inset:0;touch-action:none' }), tip = el('div', { class: 'swimsay' }, K.tip), quit = el('button', { class: 'chip', style: 'margin-left:auto', onclick: () => { $('#ui').querySelectorAll('.hand').forEach(h => h.remove()); reveal(); } }, '바로 만나기');
-    $('#ui').replaceChildren(pad, el('div', { class: 'top' }, el('div', { class: 'chip' }, K.title), quit), tip); if (K.mote) K.hand && Easy.hand(...K.hand); else if (id !== 'drop') Easy.hand(id === 'moon' ? [.5, .30] : [.5, .44], 'drag'); if (ice || id === 'drop') Sound.good(); else Sound.ambient('field'); const way = KIND[id].scene, game = way && way({ W, H, k, cx, cy, v, reveal: () => reveal(), tip });
+    $('#ui').replaceChildren(pad, el('div', { class: 'top' }, el('div', { class: 'chip' }, K.title), quit), tip); const span = id === 'bow' ? Math.min(W, H * .95) : /^(candy|glass|fold)$/.test(id) ? Math.min(W, 390 * k) : W;   // 넓은 화면에서 가운데에 모인 그림은 손가락도 그 폭 안에서 가리킨다
+    if (K.mote) K.hand && Easy.hand([.5 + (K.hand[0][0] - .5) * span / W, K.hand[0][1]], ...K.hand.slice(1)); else if (id !== 'drop') Easy.hand(id === 'moon' ? [.5, .30] : [.5, .44], 'drag'); if (ice || id === 'drop') Sound.good(); else Sound.ambient('field'); const way = KIND[id].scene, game = way && way({ W, H, k, cx, cy, v, reveal: () => reveal(), tip });
     Myth.kit.cast = null; Myth.kit.ink = ink((DIM[id] || K.veil.cols)[2]); stage.hideMe = 0;   // 그림자로 어른거리는 동안에는 진짜 몸을 감춘다. 지워진 물 사이로 둘이 보이지 않게
     const cells = []; for (let i = 0; i < N * N; i++) { const a = (i % N + .5) / N * 2 - 1, b = ((i / N | 0) + .5) / N * 2 - 1; if (a * a + b * b < 1) cells.push([cx + a * rx, cy + b * ry]); }
     function rub(e) {

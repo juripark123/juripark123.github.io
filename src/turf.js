@@ -46,9 +46,10 @@ const Turf = (() => {
     const s = S(), f = trip.f, ui = $('#ui'), was = { on: stage.on, foods: stage.foods, ui: [...ui.childNodes] }, m = stage.me, k = (stage.u || stage.w) / 390, wide = Math.min(stage.w, 560 * k), foe = Object.assign(Core.wildKin('sp', 'm'), { name: '논 주인' }), D = s.turf = s.turf || { day: 0, n: 0, w: 0 }; D.day = s.day; Core.save(); live = 1;
     const cx = clamp(m.x + 100 * k, stage.w / 2, stage.W - stage.w / 2), cy = clamp(m.y, stage.H * .1 + 215 * k, Math.max(stage.H * .1 + 215 * k, (stage.floor || stage.H * .8) - 95 * k)), cam = [cx - stage.w / 2, clamp(cy - stage.h * .47, -(stage.head || 0), stage.H - stage.h)];
     const o = stage.other = { f: foe, x: cx + stage.w * .75, y: cy, vx: 0, vy: 0, face: -1, near: 1, flare: 0, full: 0, ph: 3, shadow: true, a: .7, cover: 0 }, say = el('div', { class: 'swimsay turfsay', role: 'status' }), talk = t => { if (say.textContent !== t) say.textContent = t; };
-    let phase = 'come', q = null, e = 0, want = 'up', glow = 0, shown = '', rings = [], pops = [], done = false; stage.goal = null; stage.foods = []; stage.wander = false; Sound.good();
+    const eye = [...stage.cam], zoom = stage.zoom, slim = stage.w < 480 * k ? 1 : 0;   // 좁은 화면에서는 둘 다 끝까지 보이게 조금 작게 본다
+     let phase = 'come', q = null, e = 0, want = 'up', glow = 0, shown = '', rings = [], pops = [], done = false; stage.goal = null; stage.foods = []; stage.wander = false; Sound.good();
     const mine = { p: 'up', lift: 0, dx: 0 }, his = { p: 'up', lift: 0, dx: 0 };
-    const leave = () => { if (done) return; done = true; live = 0; off(); stage.other = null; stage.rest = null; stage.wander = false; stage.flaring = 0; m.fan = 0; m.gape = 0; stage.on = was.on; stage.foods = was.foods; ui.replaceChildren(...was.ui); };
+    const leave = () => { if (done) return; done = true; live = 0; off(); stage.other = null; stage.zoom = zoom; stage.rest = null; stage.wander = false; stage.flaring = 0; m.fan = 0; m.gape = 0; stage.on = was.on; stage.foods = was.foods; ui.replaceChildren(...was.ui); };
     const pass = () => { phase = 'go'; e = 0; ui.replaceChildren(say); talk('조용히 비켜 갔어요'); };
     // ----- 단추 -----
     const held = new Map(), sync = () => { want = [...held.values()].pop() || 'up'; for (const b of ui.querySelectorAll('.turfkey')) b.classList.toggle('on', b.dataset.k === want); };
@@ -74,11 +75,12 @@ const Turf = (() => {
     // ----- 몸짓. lift는 물 위로 올라간 정도 -----
     const act = (z, p, dt, calm) => { const a = 1 - Math.exp(-dt * 7); z.p = p; z.lift += ((p === 'up' ? 1 : 0) - z.lift) * a; z.dx += ((p === 'push' ? 17 : p === 'hold' ? -4 : -14) - z.dx) * a; z.open = (z.open || 0) + ((p === 'up' ? .06 : 1) - (z.open || 0)) * (1 - Math.exp(-dt * 9)); z.gill = (z.gill || 0) + ((p === 'push' ? 1 : 0) - (z.gill || 0)) * (1 - Math.exp(-dt * 11)); z.beat = (z.beat || 0) + dt; };
     const wear = (b, z, x, y, face, dt) => { const bx = b.x, by = b.y, a = 1 - Math.exp(-dt * 9), quiet = stage.calm; b.x += (x + face * (z.dx + (z.p === 'push' && !quiet ? 5 * Math.sin(z.beat * 9) : 0)) * k - b.x) * a; b.y += (y - z.lift * 88 * k - b.y) * a; b.vx = (b.x - bx) / dt * .5; b.vy = (b.y - by) / dt * .5; b.face = face; b.flare = z.open; b.cover = z.open > .05 ? clamp(z.gill / z.open, 0, 1) : 0; b.lean = z.p === 'push' ? .07 : z.p === 'up' ? -.24 : 0; b.sweep = quiet ? 0 : z.p === 'hold' ? .95 * Math.sin(z.beat * 5) : z.p === 'push' ? .3 * Math.sin(z.beat * 7) : 0; b.gape = z.p === 'up' && z.lift > .7 ? .5 * Math.max(0, Math.sin(z.beat * 7)) : 0; b.fan = 0; b.puff = 0; if (z.p === 'up' && z.lift > .6 && Math.random() < dt * 7) stage.bits.push({ x: b.x + face * 58 * k, y: b.y - 8 * k, vx: 0, vy: -50 * k, r: 2 + Math.random() * 3, life: .8, k: .9, up: 1 }); };
-    const X = () => cx + (clamp(q ? q.line : .5, 0, 1) - .5) * wide * .34;
+    const X = () => cx + slim * 16 * k + (clamp(q ? q.line : .5, 0, 1) - .5) * wide * (slim ? .24 : .34);
     const TELL = { push: '상대가 밀어와요', hold: '상대가 버텨요', up: '상대가 숨 쉬러 가요' }, DO = { push: '밀기를 꾹!', hold: '버티기를 꾹!', up: '손을 떼고 숨쉬기' };
     stage.on = { idle: false, down: () => true, tap: () => true, under: g => { back && back(g); water(g); },
       tick: dt => {
-        if (done || !(dt > 0)) return; e += dt; const a = 1 - Math.exp(-dt * 5); stage.goal = null; stage.cam[0] += (cam[0] - stage.cam[0]) * a; stage.cam[1] += (cam[1] - stage.cam[1]) * a; let line = X(), mx = line - 104 * k, ox = line + 86 * k;
+        if (done || !(dt > 0)) return; e += dt; const a = 1 - Math.exp(-dt * 5); stage.goal = null; eye[0] += (cam[0] - eye[0]) * a; eye[1] += (cam[1] - eye[1]) * a; stage.cam[0] = eye[0]; stage.cam[1] = eye[1];   // 화면이 내 베타를 따라가 상대가 옆으로 밀려나지 않게 둘 사이에 멈춰 둔다
+        let line = X(), mx = line - (slim ? 92 : 104) * k, ox = line + (slim ? 76 : 86) * k; stage.zoom += (zoom * (slim ? .88 : 1) - stage.zoom) * a;
         if (phase === 'come') { act(mine, 'rest', dt); mine.open = Math.min(mine.open, .3); act(his, 'rest', dt); his.open = .3; mine.gill = his.gill = 0; if (e > 1.3) ask(); }
         else if (phase === 'ask') { act(mine, 'hold', dt); mine.open = Math.min(mine.open, .45); act(his, Math.sin(e * 1.6) > 0 ? 'push' : 'hold', dt); }
         else if (phase === 'go') { act(mine, 'rest', dt); mine.open = .2; act(his, 'hold', dt); ox += e * 260 * k; o.a = clamp(1 - e, 0, 1); if (e > 1.1) return leave(); }

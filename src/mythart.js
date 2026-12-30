@@ -25,7 +25,7 @@ const MythArt = (() => {
   const under = (g, x, y, w, a, col = '#0c3a44') => pic(g, 'dab', x, y, w, { a, tint: col, sy: .28 });
   // 오로라 한 폭: 붓으로 내려 그은 빛의 결에서 세로로 한 조각을 잘라 드리운다. 위는 보랏빛, 아래는 옥빛
   let silk = null; function curtain(g, u, du, x, y, w, h, a) { if (!silk) { const c = tinted('scene', BOX, 'aurora', '#fff'); if (!c) return; silk = sheet([c.width, c.height]); const q = silk.getContext('2d'), o = q.createLinearGradient(0, 0, 0, c.height); [[0, '#a86fe0'], [.45, '#9a86ea'], [.72, '#5fd2d4'], [1, '#a8f7d4']].forEach(p => o.addColorStop(...p)); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = o; q.fillRect(0, 0, c.width, c.height); }
-    g.save(); g.globalAlpha = Math.min(1, a); g.drawImage(silk, u * silk.width, 0, Math.min(du * 1.5, 1 - u) * silk.width, silk.height, x, y, w, h); g.restore(); }
+    g.save(); g.globalAlpha = Math.min(1, a); g.drawImage(silk, u * silk.width, 0, Math.min(du, 1 - u) * silk.width, silk.height, x, y, w, h); g.restore(); }
   // 위에서 아래로 내려오는 색 빛줄기: 같은 붓결을 뒤집어 쓴다
   function beam(g, x, y, w, h, lean, col, a) { const c = tinted('scene', BOX, 'aurora', col); if (!c || a <= .01) return; g.save(); g.globalAlpha = Math.min(1, a); g.transform(1, 0, lean / h, 1, x, y); g.scale(1, -1); g.drawImage(c, c.width * .28, 0, c.width * .3, c.height * .80, -w / 2, -h, w, h); g.restore(); }
   // 여기를 만지라는 붓 동그라미. 밝은 배경에서는 짙은 색으로 그린다

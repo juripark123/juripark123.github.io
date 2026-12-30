@@ -27,14 +27,14 @@
   // 무지개: 비 갠 하늘의 희미한 활을 손으로 이어 긋는다. 왼쪽이든 오른쪽이든 먼저 짚은 쪽에서 시작한다
   const BOW = ['#e8505a', '#f59a40', '#ffdd55', '#5fc87a', '#4db4e6', '#5a72dc', '#9a6cd2'];
   function arch({ W, H, k, cx, v, reveal }) {
-    const r = W * .33, R1 = W * .485, y0 = H * .56; let u = 0, dir = 0, said = 0; stage.home = [cx, H * .52];
+    const w0 = Math.min(W, H * .95) /* 넓은 화면에서 무지개 꼭대기가 잘리지 않게 */, r = w0 * .33, R1 = w0 * .485, y0 = H * .56; let u = 0, dir = 0, said = 0; stage.home = [cx, H * .52];
     const P = (t, r) => { const a = Math.PI * (1 + (dir < 0 ? 1 - t : t)); return [cx + Math.cos(a) * r, y0 + Math.sin(a) * r]; };
     const go = (x, y) => { const d = Math.hypot(x - cx, y - y0); if (d < r * .52 || d > r * 1.5) return; let q = y > y0 ? (x < cx ? 0 : 1) : (Math.atan2(y - y0, x - cx) + Math.PI) / Math.PI; if (!dir || u < .02) dir = q > .5 ? -1 : 1; if (dir < 0) q = 1 - q; if (q > u && q < u + .22) { u = q; const p = P(u, r); v.wipe(p[0], p[1], 58 * k); const z = u * 7 | 0; if (z > said) { said = z; Sound.glow(z + 1); Sound.buzz(8); } if (u > .96) { u = 1; reveal(); } } };
     return { down: go, move: go, tick() {},
       draw(g, dt, open, clear) { const A = fade(open, clear * .7), t = stage.t; if (A <= 0) return; if (!open) shadow(g, stage.me.x, stage.me.y, 140 * k, .22 + .4 * u, stage.me.face); put(g, g => {
         const bow = a => pic(g, 'rainbow', cx, y0, R1 * 2, { a, ay: 1 }); bow(A * .20);
         if (u > 0) { g.save(); g.beginPath(); g.moveTo(cx, y0 + 2); dir < 0 ? g.arc(cx, y0 + 2, R1 * 1.2, TAU - Math.PI * u, TAU) : g.arc(cx, y0 + 2, R1 * 1.2, Math.PI, Math.PI * (1 + u)); g.clip(); bow(A * .96); g.restore(); }
-        for (let i = 0; i < 14; i++) { const q = (i + .5) / 14, p = P(q, r + (h1(i) - .5) * W * .26); if (q > u) bit(g, 'bubble', p[0], p[1], (7 + h1(i + 9) * 8) * k, A * (.4 + .4 * Math.sin(t * 2.4 + i * 2))); }
+        for (let i = 0; i < 14; i++) { const q = (i + .5) / 14, p = P(q, r + (h1(i) - .5) * w0 * .26); if (q > u) bit(g, 'bubble', p[0], p[1], (7 + h1(i + 9) * 8) * k, A * (.4 + .4 * Math.sin(t * 2.4 + i * 2))); }
         if (!open) for (const p of u > 0 ? [P(u, r)] : [P(0, r), P(1, r)]) here(g, p[0], p[1], 34 * k, A, t);
       }); } };
   }
@@ -161,7 +161,7 @@
   const K = {
     leaf: { scene: buds, when: T => se() === 0 && S().slot === 0 && Land.trips() >= 3, rate: n => .05 + .03 * n, get title() { return se() === 0 ? '가지 끝에 봄이 왔어요' : '가지에 잎눈이 돋았어요'; }, tip: '잎눈을 톡톡 눌러요', hand: [[.33, .40], 'tap'], hint: '봄 아침의 물가', now: '봄 아침에만 만나요', text: '지느러미가 갓 돋은 잎 같아요. 배지느러미 끝은 덩굴손처럼 말려 있어요.', back: '새순이 돋는 물가로 돌아가요.',
       water: ['rgba(196,222,160,.50)', 'rgba(92,140,96,.62)', 'rgba(34,74,58,.80)'], veil: { cols: ['#d6e6bc', '#a3c596', '#64917a'], line: ['#f4fbe2', '#4f7f5e'] }, mote: leafy, fall: 1 },
-    bow: { scene: arch, first: 1, when: T => S().day > 1 && Weather.of(S().day - 1) === 'rain' && !Weather.now() && S().slot < 3 && thaw(T), rate: n => .16 * (n + 1), title: '비가 갠 물 위예요', tip: '무지개를 따라 그어요', hand: [[.12, .56], 'tap'], hint: '비가 온 다음 날', now: '비가 갠 날에만 만나요', text: '꼬리에 일곱 빛깔이 둥글게 떠요. 옆구리에도 무지개가 한 줄 흘러요.', back: '비가 갠 물가로 돌아가요.',
+    bow: { scene: arch, first: 1, when: T => S().day > 1 && Weather.of(S().day - 1) === 'rain' && !Weather.now() && S().slot < 3 && thaw(T), rate: n => .16 * (n + 1), title: '비가 갠 물 위예요', tip: '무지개를 따라 그어요', hand: [[.17, .56], 'tap'], hint: '비가 온 다음 날', now: '비가 갠 날에만 만나요', text: '꼬리에 일곱 빛깔이 둥글게 떠요. 옆구리에도 무지개가 한 줄 흘러요.', back: '비가 갠 물가로 돌아가요.',
       water: ['rgba(214,232,246,.55)', 'rgba(128,172,206,.62)', 'rgba(56,96,140,.76)'], veil: { cols: ['#dfeaf2', '#b4cddf', '#7fa3c0'], line: ['#ffffff', '#6f94b4'] }, mote: bead(BOW), fall: -1 },
     melon: { scene: slice, when: T => se() === 1 && S().slot === 1 && at(T, 'wash', 'farm', 'field', 'lotus'), rate: n => .07 + .04 * n, get title() { return se() === 1 ? '수박이 둥둥 떠 있어요' : '여름이 두고 간 수박이에요'; }, tip: '수박을 톡톡 두드려요', hand: [[.5, .44], 'tap'], hint: '여름 낮, 마을 가까운 물가', now: '여름 낮, 마을 가까운 물가에서만 만나요', text: '줄무늬 껍질을 입었고, 지느러미를 펴면 잘 익은 수박 한 조각이에요.', back: '시원한 여름 물가로 돌아가요.',
       water: ['rgba(150,222,226,.50)', 'rgba(52,150,168,.62)', 'rgba(16,84,108,.80)'], veil: { cols: ['#a4dede', '#5fb6c2', '#2f8197'], line: ['#eaffff', '#257086'] }, mote: petal(['#2a1718', '#ee5a52', '#2a1718'], 1.5), fall: -1 },
