@@ -15,7 +15,6 @@
 .dvcheer.full{animation:dvup .4s 3 alternate}@keyframes dvup{to{transform:scale(1.1)}}.top:has(.dvcheer)>button{margin-left:0!important}
 .dvencore{display:grid;gap:4px}.dvencore b{font-size:28px}.dvencore span{font-size:18px}
 .showcard .showplay{font-size:13px;color:var(--soft);line-height:1.25;word-break:keep-all}
-.px .dvpad,.px .dvdots i,.px .dvsteps i,.px .dvmany button,.px .dvpat .one b{border-radius:0}
 .showbox:has(.dvdots,.dvpad,.dvbtn)>*{width:100%;max-width:560px;margin-inline:auto;flex-shrink:0}.showbox>.dvpad{flex-shrink:1}
 .dvmany canvas{max-height:100%;object-fit:contain}
 @media(min-width:900px){.showbox>.dvpad{max-height:84px}}

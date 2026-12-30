@@ -29,12 +29,12 @@ const Isle = (() => {
   Myth.add('shell', { isle: 1, when: () => false, title: '모래 속에서 무언가 반짝여요', tip: '물을 문질러 맑게 해요', hand: [[.5, .44], 'drag'], hint: '물길 끝 섬', text: '조가비를 두른 아이예요. 지느러미가 부채처럼 퍼져요.', back: '섬의 모래톱으로 돌아가요.',
     water: ['rgba(206,234,226,.40)', 'rgba(112,184,184,.52)', 'rgba(44,104,120,.70)'], veil: { cols: ['#cfe8df', '#9fcfca', '#e2cfa4'], line: ['#ffffff', '#7a5a40'] }, mote: MythArt.bits('bubble', ['#ffffff', '#fff0dc', '#dff4f0']), fall: -1 });
   function shine() {
-    let go = 0; const c = document.createElement('div'); c.className = 'islegem'; if (View.style === 'px') { const im = new Image(), m = el('canvas', { width: 112, height: 62 }); im.onload = () => { const h = im.width * 62 / 112; m.getContext('2d').drawImage(im, 0, (im.height - h) * .97, im.width, h, 0, 0, 112, 62); }; im.src = 'art/myth-bg-9.webp'; c.append(m); } const p = sheet('못가 모래가 반짝여요', [c, World.portrait('boat', '"저건 나도 처음 본다. 가까이 가 봐라."')], { foot: [btn('살펴보기', () => { go = 1; p.close(); }, 'wide')], onclose: () => { if (!go) return; while (sheets.length) { const q = sheets.at(-1); q.close(); if (sheets.at(-1) === q) break; } MythWay.meet('shell', 'nipa', () => { delete I().gem; I().miss = 0; Core.save(); open(); }); } }); test.gem = p; return p;
+    let go = 0; const c = document.createElement('div'); c.className = 'islegem'; const p = sheet('못가 모래가 반짝여요', [c, World.portrait('boat', '"저건 나도 처음 본다. 가까이 가 봐라."')], { foot: [btn('살펴보기', () => { go = 1; p.close(); }, 'wide')], onclose: () => { if (!go) return; while (sheets.length) { const q = sheets.at(-1); q.close(); if (sheets.at(-1) === q) break; } MythWay.meet('shell', 'nipa', () => { delete I().gem; I().miss = 0; Core.save(); open(); }); } }); test.gem = p; return p;
   }
   const test = {};
   function open() {
     if (!on()) return; if (left()) return toast(`${left()}일 뒤에 다시 배가 떠요`); for (const L of [gift()]) if (L.length) return sheet('뱃사공이 챙겨 줬어요', [World.portrait('boat', '"밤 물에서 건진 별빛이다. 가져가라."'), el('div', { class: 'tiles c3 mid' }, L)], { tap: 1, onclose: open });
-    const K = three(), v = I(); if (v.gem) { if (!Core.mythOf('shell')) return shine(); delete v.gem; } const b = BoonPlay.board('물길 끝 섬', 'boat', { bg: 'isle', year: 1, tip: '못에 누가 있는지 눌러 보세요', ic: 'boat', color: '#b9d3cf', sound: 'water', at: .85 }), g = b.g, px = View.style === 'px'; b.p.el.classList.add('isleplay');
+    const K = three(), v = I(); if (v.gem) { if (!Core.mythOf('shell')) return shine(); delete v.gem; } const b = BoonPlay.board('물길 끝 섬', 'boat', { bg: 'isle', year: 1, tip: '못에 누가 있는지 눌러 보세요', ic: 'boat', color: '#b9d3cf', sound: 'water', at: .85 }), g = b.g; b.p.el.classList.add('isleplay');
     const P = K.map((k, i) => { const two = ['m', 'f'].map(s => Core.wildKin(k, s)), label = el('span', {}), e = el('button', { type: 'button', class: 'islespot', onclick: () => { Sound.drip && Sound.drip(); o.ring = .001; meet(o); } }, label), o = { k, i, two, e, label, t: R() * 9, ring: 0 }; b.top.parentNode.append(e); return o; });
     const tag = () => P.forEach(o => { const s = v.seen.includes(o.k); o.label.textContent = s || known(o.k) ? name(o.k) : '처음 보는 종'; o.e.classList.toggle('new', !known(o.k)); o.e.setAttribute('aria-label', o.label.textContent + ' 만나 보기'); }); tag();
     function meet(o) {
@@ -55,7 +55,7 @@ const Isle = (() => {
       P.forEach((o, i) => {
         o.t += dt; const X = mid + [-off, off, off * .12][i], Y = y0 + (y1 - y0) * [.2, .3, .76][i], s = v.seen && v.seen.includes(o.k) || known(o.k); Object.assign(o.e.style, { left: X - n * .62 + 'px', top: Y - n * .42 + 'px', width: n * 1.24 + 'px', height: n * .98 + 'px' });
         o.two.forEach((f, j) => { const c = look(f, !s), a = o.t * .55 + j * Math.PI, x = X + Math.cos(a) * n * .2, y = Y + Math.sin(a) * n * .13 + (j ? n * .08 : -n * .08), w = n * .8, h = w * .75, dir = -Math.sin(a) > 0 ? 1 : -1, turn = clamp(Math.abs(Math.sin(a)) * 3, .34, 1);
-          g.save(); g.globalAlpha = s ? .86 : .5; g.translate(x, y); g.scale(dir * turn, 1 + Math.sin(o.t * 5 + j) * .015); g.imageSmoothingEnabled = !px; g.drawImage(c, -w / 2, -h / 2, w, h); g.restore(); });
+          g.save(); g.globalAlpha = s ? .86 : .5; g.translate(x, y); g.scale(dir * turn, 1 + Math.sin(o.t * 5 + j) * .015); g.imageSmoothingEnabled = true; g.drawImage(c, -w / 2, -h / 2, w, h); g.restore(); });
         g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1.6; for (let q = 0; q < 2; q++) { const e = (o.t * .22 + q / 2 + i * .3) % 1; g.globalAlpha = (1 - e) * .55; g.beginPath(); g.ellipse(X, Y + n * .04, n * (.3 + e * .34), n * (.12 + e * .14), 0, 0, TAU); g.stroke(); } g.globalAlpha = 1;
       });
     });

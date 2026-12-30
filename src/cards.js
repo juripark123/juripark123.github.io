@@ -1,6 +1,6 @@
 // 도감의 카드책: 할머니의 카드, 베타 카드, 환상의 카드, 내 카드. 카드 한 장의 모습과 크게 보기, 뒤집히는 장면
 // 책은 담을 것이 생긴 날부터 하나씩 꽂힌다. 한 권뿐이면 표지를 거치지 않고 바로 펼친다
-// 틀 그림: art/ui/{wc,px}-cards.webp (한 줄에 넷, 두 줄. 차례는 FRAME). 표지와 카드 조각: {wc,px}-covers.webp. 만드는 법: 합치기/수집카드/원본/자르기.py
+// 틀 그림: art/ui/wc-cards.webp (한 줄에 넷, 두 줄. 차례는 FRAME). 표지와 카드 조각: wc-covers.webp. 만드는 법: 합치기/수집카드/원본/자르기.py
 // S.cards, S.diary, S.myth, S.strain, S.novelSeen, S.breedNames를 그대로 읽는다. 내가 만들고 꾸민 카드만 S.deck에 있다(cardkit.js)
 const Cards = (() => {
   const S = () => Core.S, FRAME = ['t1', 't2', 't3', 't4', 'granny', 'myth', 'back', 'gback'], thaw = g => Core.dress({ ...g }, { x: g.x || { wild: [0, 0], nov: [0, 0] }, cared: S().day, name: g.name });

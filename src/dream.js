@@ -3,7 +3,7 @@
 // S.annex.doze = { day: 꿈값을 받은 날, got: { 꿈 이름: { f: 베타의 그때 모습, day, n: 맞춘 횟수, st: { 조각 수: 별 } } }, all: 열두 장면 선물을 받은 날 }
 const Dream = (() => {
   // ---------- 규칙 (화면 없이도 돈다. test/dream.test.js) ----------
-  // at: 그림에서 베타가 헤엄치는 자리 [가운데 x, 가운데 y, 베타 너비], 그림 한 장의 가로와 세로를 1로 본다. 차례는 art/flow/{wc,px}-dream.webp의 칸과 같다
+  // at: 그림에서 베타가 헤엄치는 자리 [가운데 x, 가운데 y, 베타 너비], 그림 한 장의 가로와 세로를 1로 본다. 차례는 art/flow/wc-dream.webp의 칸과 같다
   const SCENE = [
     { id: 'moon', name: '달 속 호수', temper: 'calm', at: [.6, .42, .62] }, { id: 'cloud', name: '구름 바다', temper: 'calm', at: [.46, .47, .64] },
     { id: 'book', name: '책 숲', temper: 'curious', at: [.52, .44, .56] }, { id: 'cup', name: '커다란 찻잔', temper: 'curious', at: [.42, .4, .5] },
@@ -26,7 +26,7 @@ const Dream = (() => {
   }
 
   // ---------- 기록 ----------
-  const S = () => Core.S, px = () => View.style === 'px', A = () => S().annex || {}, V = () => ({ day: 0, got: {}, all: 0, ...(A().doze || {}) }), W = () => A().doze = A().doze || { day: 0, got: {}, all: 0 };
+  const S = () => Core.S, A = () => S().annex || {}, V = () => ({ day: 0, got: {}, all: 0, ...(A().doze || {}) }), W = () => A().doze = A().doze || { day: 0, got: {}, all: 0 };
   const open1 = () => Annex.built('myroom'), sleeper = () => { const t = open1() && Annex.tankOf('myroom'); return t && t.fish ? Core.byId(t.fish) : null; }, count = () => Object.keys(V().got).length, seen = id => !!V().got[id];
   // 오늘 밤의 꿈: 아직 못 본 것이 먼저, 다 봤으면 날마다 바뀐다
   function tonight(f) { const L = SCENE.filter(x => fits(x, f)), N = L.filter(x => !seen(x.id)); return N[0] || L[S().day % L.length]; }
@@ -43,19 +43,19 @@ const Dream = (() => {
   // 장면 한 장을 w x h 칸에 꽉 채운다. 넘치는 쪽은 베타가 있는 높이에 맞춰 자른다. 돌려주는 것은 [그림이 놓인 x, y, 너비, 높이]
   function scene(g, x, X, Y, w, h) {
     const im = sheetOf(); if (!im.ok) { Scenes.miss++; return null; } const i = SCENE.indexOf(x), cw = im.naturalWidth / 4, ch = im.naturalHeight / 3, k = Math.max(w / cw, h / ch), W = cw * k, H = ch * k, oy = Math.max(h - H, Math.min(0, h / 2 - x.at[1] * H)), ox = (w - W) / 2;
-    g.save(); g.beginPath(); g.rect(X, Y, w, h); g.clip(); g.imageSmoothingEnabled = !px(); g.imageSmoothingQuality = 'high'; g.drawImage(im, i % 4 * cw + .5, Math.floor(i / 4) * ch + .5, cw - 1, ch - 1, X + ox, Y + oy, W, H); g.restore(); return [X + ox, Y + oy, W, H];
+    g.save(); g.beginPath(); g.rect(X, Y, w, h); g.clip(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, i % 4 * cw + .5, Math.floor(i / 4) * ch + .5, cw - 1, ch - 1, X + ox, Y + oy, W, H); g.restore(); return [X + ox, Y + oy, W, H];
   }
   // 옆모습을 세로로 잘라 꼬리 쪽이 물결치게 그린다. 눌러 뒤집지 않는다
   function swim(g, f, x, y, w, t, flare = .75) {
-    const s = View.snap(f, 300, 225, { flare, gill: 0 }), n = 26, h = w * .75, sw = s.width / n; g.save(); g.imageSmoothingEnabled = !px(); for (let i = 0; i < n; i++) { const u = 1 - (i + .5) / n; g.drawImage(s, i * sw, 0, Math.min(sw + 1, s.width - i * sw), s.height, x - w / 2 + i * w / n, y - h / 2 + Math.sin(t * 2.6 - u * 3.6) * w * .035 * u * u, w / n + .5, h); } g.restore();
+    const s = View.snap(f, 300, 225, { flare, gill: 0 }), n = 26, h = w * .75, sw = s.width / n; g.save(); g.imageSmoothingEnabled = true; for (let i = 0; i < n; i++) { const u = 1 - (i + .5) / n; g.drawImage(s, i * sw, 0, Math.min(sw + 1, s.width - i * sw), s.height, x - w / 2 + i * w / n, y - h / 2 + Math.sin(t * 2.6 - u * 3.6) * w * .035 * u * u, w / n + .5, h); } g.restore();
   }
   // 벽에 거는 그림(boon.js의 canvasOf)과 앨범의 작은 그림
-  function paint(g, id, f, w, h) { const x = of(id), b = scene(g, x, 0, 0, w, h); if (!b) return false; const m = Math.min(b[2] * x.at[2], h * .95), s = View.snap(f, 300, 225, { flare: .8, gill: 0 }); g.save(); g.imageSmoothingEnabled = !px(); g.imageSmoothingQuality = 'high'; g.drawImage(s, b[0] + x.at[0] * b[2] - m / 2, b[1] + x.at[1] * b[3] - m * .375, m, m * .75); g.restore(); return true; }
+  function paint(g, id, f, w, h) { const x = of(id), b = scene(g, x, 0, 0, w, h); if (!b) return false; const m = Math.min(b[2] * x.at[2], h * .95), s = View.snap(f, 300, 225, { flare: .8, gill: 0 }); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(s, b[0] + x.at[0] * b[2] - m / 2, b[1] + x.at[1] * b[3] - m * .375, m, m * .75); g.restore(); return true; }
   const still = (id, f, w, h, dim) => Scenes.late(el('canvas', { width: w * 2, height: h * 2, class: dim ? 'dim' : null, 'aria-hidden': 'true' }), g => { g.scale(2, 2); f ? paint(g, id, f, w, h) : scene(g, of(id), 0, 0, w, h); });
   // 벽에 걸 수 있는 꿈들
   const hangs = () => SCENE.filter(x => seen(x.id)).map(x => ({ f: V().got[x.id].f, day: V().got[x.id].day, dm: x.id }));
   // 열두 장면을 다 모으면 저녁부터 내 방 벽 위쪽에 별빛이 돈다. 방 그림을 390 x 844로 본 자리
-  function sky(g, k) { if (!V().all || S().slot < 2) return; g.save(); for (let i = 0; i < 34; i++) { const a = Math.sin(i * 12.9898) * 43758.5453, b = Math.sin(i * 78.233) * 24634.6345, x = (a - Math.floor(a)) * 380 + 5, y = 96 + (b - Math.floor(b)) * 150, r = 1 + i % 3 * .7; g.globalAlpha = (.45 + i % 4 * .14) * k; g.fillStyle = i % 5 ? '#fff3bf' : '#cfe4ff'; if (px()) g.fillRect(Math.round(x / 2) * 2, Math.round(y / 2) * 2, i % 4 ? 2 : 4, i % 4 ? 2 : 4); else { g.beginPath(); g.moveTo(x, y - r * 2); g.quadraticCurveTo(x, y, x + r * 2, y); g.quadraticCurveTo(x, y, x, y + r * 2); g.quadraticCurveTo(x, y, x - r * 2, y); g.quadraticCurveTo(x, y, x, y - r * 2); g.fill(); } } g.restore(); }
+  function sky(g, k) { if (!V().all || S().slot < 2) return; g.save(); for (let i = 0; i < 34; i++) { const a = Math.sin(i * 12.9898) * 43758.5453, b = Math.sin(i * 78.233) * 24634.6345, x = (a - Math.floor(a)) * 380 + 5, y = 96 + (b - Math.floor(b)) * 150, r = 1 + i % 3 * .7; g.globalAlpha = (.45 + i % 4 * .14) * k; g.fillStyle = i % 5 ? '#fff3bf' : '#cfe4ff'; g.beginPath(); g.moveTo(x, y - r * 2); g.quadraticCurveTo(x, y, x + r * 2, y); g.quadraticCurveTo(x, y, x, y + r * 2); g.quadraticCurveTo(x, y, x - r * 2, y); g.quadraticCurveTo(x, y, x, y - r * 2); g.fill(); } g.restore(); }
 
   // ---------- 창 ----------
   const pips = (g, n = 3) => el('span', { class: 'drstars', role: 'img', 'aria-label': `별 ${g} / ${n}` }, Array.from({ length: n }, (_, i) => el('i', { class: 'pict p-star' + (i < g ? '' : ' no') })));
@@ -95,14 +95,14 @@ const Dream = (() => {
     b.up = () => { if (!held) return; const o = held; if (o.moved) { const j = hit(o.x, o.y); if (j >= 0 && j !== o.i && !q.on(j)) swap(o.i, j); else { fly[o.i] = { x: o.x - cell(o.i)[2] / 2, y: o.y - cell(o.i)[3] / 2, t: 0 }; pick = -1; } } else if (o.again) pick = -1; held = null; };
     b.p.el.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cw, ArrowDown: cw }[e.key]; if (d == null && e.key !== 'Enter' && e.key !== ' ' || e.target.closest('button') || end) return; e.preventDefault(); e.stopPropagation(); if (d != null) { cur = Math.max(0, Math.min(n - 1, cur + d)); return; } if (q.on(cur)) return; pick >= 0 && pick !== cur ? swap(pick, cur) : pick = pick === cur ? -1 : cur; }); let cur = -1;
     b.run(dt => {
-      t += dt; idle += dt; const [X, Y, w, h] = area(), D = g.getTransform().a; g.fillStyle = px() ? '#2c2f56' : (z => { z.addColorStop(0, '#23264a'); z.addColorStop(1, '#4b4a7c'); return z; })(g.createLinearGradient(0, 0, 0, b.H)); g.fillRect(0, 0, b.W, b.H);
+      t += dt; idle += dt; const [X, Y, w, h] = area(), D = g.getTransform().a; g.fillStyle = (z => { z.addColorStop(0, '#23264a'); z.addColorStop(1, '#4b4a7c'); return z; })(g.createLinearGradient(0, 0, 0, b.H)); g.fillRect(0, 0, b.W, b.H);
       for (let i = 0; i < 40; i++) { const u = Math.sin(i * 12.99) * 43758.5, v = Math.sin(i * 78.2) * 24634.6; g.globalAlpha = .25 + .35 * Math.abs(Math.sin(t * .8 + i)); g.fillStyle = '#fff3bf'; g.fillRect((u - Math.floor(u)) * b.W, (v - Math.floor(v)) * b.H, 2, 2); } g.globalAlpha = 1;
       const aw = Math.round(w * D), ah = Math.round(h * D); if (art.width !== aw || art.height !== ah) { art.width = aw; art.height = ah; } a.setTransform(D, 0, 0, D, 0, 0); const m = scene(a, x, 0, 0, w, h); if (!m) return;
       const e = Math.min(1, end * 1.6), [ax, ay, as] = x.at, fx = ax * w + Math.sin(t * .55) * w * .07 * (1 - e), fy = ay * h + Math.sin(t * .8 + 1) * h * .025; swim(a, f, fx, fy, as * w * (1 + e * .12), t, end > .3 ? 1 : .75);
       for (let i = 0; i < 7; i++) { const z = (t * .12 + i / 7) % 1; a.globalAlpha = Math.sin(z * Math.PI) * .7; a.fillStyle = '#fffbe6'; a.beginPath(); a.arc(w * (.12 + i * .127) + Math.sin(t + i) * 6, h * (1 - z), 1.6 + i % 3, 0, TAU); a.fill(); } a.globalAlpha = 1;
-      const tile = (i, dx, dy, z = 1) => { const v = q.at[i], cwp = aw / cw, chp = ah / ch, W1 = w / cw * z, H1 = h / ch * z; g.imageSmoothingEnabled = !px(); g.drawImage(art, v % cw * cwp, Math.floor(v / cw) * chp, cwp, chp, dx - (W1 - w / cw) / 2, dy - (H1 - h / ch) / 2, W1, H1); return [dx - (W1 - w / cw) / 2, dy - (H1 - h / ch) / 2, W1, H1]; }, rim = (r, c, l) => { g.strokeStyle = c; g.lineWidth = l; g.strokeRect(r[0] + l / 2, r[1] + l / 2, r[2] - l, r[3] - l); };
+      const tile = (i, dx, dy, z = 1) => { const v = q.at[i], cwp = aw / cw, chp = ah / ch, W1 = w / cw * z, H1 = h / ch * z; g.imageSmoothingEnabled = true; g.drawImage(art, v % cw * cwp, Math.floor(v / cw) * chp, cwp, chp, dx - (W1 - w / cw) / 2, dy - (H1 - h / ch) / 2, W1, H1); return [dx - (W1 - w / cw) / 2, dy - (H1 - h / ch) / 2, W1, H1]; }, rim = (r, c, l) => { g.strokeStyle = c; g.lineWidth = l; g.strokeRect(r[0] + l / 2, r[1] + l / 2, r[2] - l, r[3] - l); };
       g.fillStyle = 'rgba(10,12,34,.5)'; g.fillRect(X - 5, Y - 5, w + 10, h + 10); const top = [];
-      for (let i = 0; i < n; i++) { const [cx, cy, W1, H1] = cell(i), F = fly[i]; if (F) { F.t += dt / .2; if (F.t >= 1) fly[i] = null; } if (held && held.i === i && held.moved || fly[i]) { top.push(i); g.fillStyle = 'rgba(20,24,60,.75)'; g.fillRect(cx, cy, W1, H1); continue; } if (i === pick) { top.push(i); continue; } const r = tile(i, cx, cy); if (!q.on(i)) rim(r, px() ? '#20224a' : 'rgba(255,250,232,.85)', px() ? 2 : 1.5); if (glow[i] > 0) { glow[i] = Math.max(0, glow[i] - dt * 1.5); g.fillStyle = `rgba(255,246,206,${glow[i] * .6})`; g.fillRect(...r); } if (i === cur && !end) rim(r, '#ffd34d', 3); }
+      for (let i = 0; i < n; i++) { const [cx, cy, W1, H1] = cell(i), F = fly[i]; if (F) { F.t += dt / .2; if (F.t >= 1) fly[i] = null; } if (held && held.i === i && held.moved || fly[i]) { top.push(i); g.fillStyle = 'rgba(20,24,60,.75)'; g.fillRect(cx, cy, W1, H1); continue; } if (i === pick) { top.push(i); continue; } const r = tile(i, cx, cy); if (!q.on(i)) rim(r, 'rgba(255,250,232,.85)', 1.5); if (glow[i] > 0) { glow[i] = Math.max(0, glow[i] - dt * 1.5); g.fillStyle = `rgba(255,246,206,${glow[i] * .6})`; g.fillRect(...r); } if (i === cur && !end) rim(r, '#ffd34d', 3); }
       for (const i of top) { const [cx, cy, W1, H1] = cell(i), F = fly[i]; let r; if (F) { const u = 1 - (1 - F.t) ** 3; r = tile(i, F.x + (cx - F.x) * u, F.y + (cy - F.y) * u, 1.04); } else if (held && held.i === i && held.moved) r = tile(i, held.x - W1 / 2, held.y - H1 / 2, 1.1); else r = tile(i, cx, cy, 1.06); rim(r, '#ffd34d', 3); }
       // 오래 멈춰 있으면 바꿀 두 자리를 살짝 비춘다
       if (idle > 12 && !end && pick < 0) { const i = q.at.findIndex((v, i) => v !== i), k = Math.abs(Math.sin(t * 3)); if (i >= 0) for (const j of [i, q.at[i]]) rim(cell(j), `rgba(255,211,77,${k})`, 4); }

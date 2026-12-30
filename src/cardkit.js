@@ -1,5 +1,5 @@
 // 내 카드 꾸미기: 틀, 배경, 모습, 스티커, 글을 골라 내 카드를 직접 디자인한다. 재료는 게임 코인으로 사고, 한 번 사면 계속 쓴다. 뽑기는 없다
-// 재료 그림: art/ui/{wc,px}-cardframes.webp(3x2), -cardbacks.webp(4x2), -cardstick.webp(9x3). 만드는 법: 합치기/카드꾸미기/원본/자르기.py
+// 재료 그림: art/ui/wc-cardframes.webp(3x2), -cardbacks.webp(4x2), -cardstick.webp(9x3). 만드는 법: 합치기/카드꾸미기/원본/자르기.py
 // 저장: S.deck = { own: { 산 재료: 1 }, seen: { 본 재료: 1 }, mine: [{ id, g, name, day }], n: 다음 번호, card: { 카드 열쇠: { fr: 틀, bg: 배경, ps: 자세, fl: 반대로, nm: 이름, tx: 한 줄, st: [[스티커, 가로, 세로, 크기, 기울기]] } } }
 const Kit = (() => {
   const S = () => Core.S, D = () => { const d = S().deck ||= {}; for (const k of ['own', 'seen', 'card']) d[k] ||= {}; d.mine ||= []; d.n ||= 1; return d; }, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), MOST = 12, FULL = 24;

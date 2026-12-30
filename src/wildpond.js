@@ -13,7 +13,7 @@ const WildPond = (() => {
   const pics = {}, came = new Set(); function image(st = View.style) { if (pics[st]) return pics[st]; const i = pics[st] = new Image(); i.onload = () => { i.ok = 1; came.forEach(f => f()); }; i.onerror = () => setTimeout(() => { delete pics[st]; if (came.size) image(st); }, 6000); i.src = `art/flow/${st}-wildpond.webp`; return i; }
   function backdrop(g, W, H) {
     const im = image(), c = g.createLinearGradient(0, 0, 0, H); [['#e6ebc4', 0], ['#cfd3a0', .5], ['#a8a37a', 1]].forEach(([a, b]) => c.addColorStop(b, a)); g.fillStyle = c; g.fillRect(0, 0, W, H); if (!im.ok) return;
-    const a = im.naturalWidth, b = im.naturalHeight, s = Math.max(W / a, H / b); g.imageSmoothingEnabled = View.style !== 'px'; g.imageSmoothingQuality = 'high'; g.drawImage(im, (W - a * s) / 2, (H - b * s) * (W > H ? .8 : 1), a * s, b * s);
+    const a = im.naturalWidth, b = im.naturalHeight, s = Math.max(W / a, H / b); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, (W - a * s) / 2, (H - b * s) * (W > H ? .8 : 1), a * s, b * s);
     const dim = { 2: 'rgba(226,128,70,.16)', 3: 'rgba(22,38,84,.4)' }[S().slot]; if (dim) { g.fillStyle = dim; g.fillRect(0, 0, W, H); }
   }
 
@@ -22,10 +22,10 @@ const WildPond = (() => {
   function open(after) {
     if (!on()) return toast('야생 베타를 만나면 갈 수 있어요'); const first = Core.pondOpen();
     const c = el('canvas', { class: 'dreamsea', role: 'img' }), goal = el('button', { type: 'button', class: 'dreamgoal', onclick: () => { Sound.page(); list(); } }), say = el('div', { class: 'dreamsay', 'aria-live': 'polite' }), pick = el('div', { class: 'dreampick' }), box = el('div', { class: 'dreambox pondbox' }, c, goal, say);
-    const p = sheet('야생 물터', [box, pick], { full: true, onclose: () => { came.delete(repaint); alive = null; after ? after() : (Home.ui(), sheets.length && BookArt.watch(sheets.at(-1).box)); } }); p.el.classList.add('dream'); const life = alive = {}, Z = MythGarden.school, px = View.style === 'px';
+    const p = sheet('야생 물터', [box, pick], { full: true, onclose: () => { came.delete(repaint); alive = null; after ? after() : (Home.ui(), sheets.length && BookArt.watch(sheets.at(-1).box)); } }); p.el.classList.add('dream'); const life = alive = {}, Z = MythGarden.school;
     let W = 0, H = 0, d = 1, P = [], bg = null, stale = 1, told = 0, turn = 18; const g = c.getContext('2d'), rings = [], repaint = () => { stale = 1; }; came.add(repaint); image(); Sound.ambient && Sound.hold && Sound.hold('water', p.el);
     const len = f => clamp(Math.min(W * .34, H * (W > H ? .3 : .24)), 88, 210) * clamp(Math.sqrt((Genes.CM[kin(f)] || 7) / 7), .72, 1.2), live = () => P.filter(q => !q.out);
-    const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h || w === W && h === H) return; const k = W ? [w / W, h / H] : [1, 1]; W = w; H = h; d = px ? 1 : Math.min(2, devicePixelRatio || 1); c.width = Math.round(W * d); c.height = Math.round(H * d); for (const q of P) { q.x *= k[0]; q.y *= k[1]; q.gx = q.x; q.gy = q.y; Z.measure(q, len(q.f)); } stale = 1; };
+    const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h || w === W && h === H) return; const k = W ? [w / W, h / H] : [1, 1]; W = w; H = h; d = Math.min(2, devicePixelRatio || 1); c.width = Math.round(W * d); c.height = Math.round(H * d); for (const q of P) { q.x *= k[0]; q.y *= k[1]; q.gx = q.x; q.gy = q.y; Z.measure(q, len(q.f)); } stale = 1; };
     function add(f, from) { const L = len(f), q = Z.shoal({ id: f.id, f, x: from ? (R() < .5 ? -L * .4 : W + L * .4) : rnd(L * .6, W - L * .6), y: rnd(H * .22, H * .55), face: R() < .5 ? 1 : -1 }); if (from) q.face = q.want = q.x < 0 ? 1 : -1; Z.measure(q, L); q.gx = clamp(q.x, L * .7, W - L * .7); q.wait = from ? 1.5 : 0; P.push(q); return q; }
     // 자리만큼만 나와 논다. 짝은 함께 나온다. now: 꼭 보일 아이
     function sync(now) {
@@ -47,11 +47,11 @@ const WildPond = (() => {
     size(); sync(); tray();
     if (first) setTimeout(() => { if (alive !== life) return; const n = homely().length, q = sheet('나루터 옆 야생 물터', [el('div', { class: 'center' }, token(92)), el('p', { class: 'center' }, '야생 베타들이 사는 물이에요. 한 종에 암수 한 마리씩 살아요.'), el('p', { class: 'muted center' }, '어항이 없어도 되고, 언제든 집으로 데려올 수 있어요.')], { foot: n ? [btn('둘러보기', () => q.close(), 'sub'), btn('집에서 보내기', () => { q.close(); send(() => again()); })] : [btn('좋아요', () => q.close(), 'wide')] }); BookArt.watch(q.box); }, 500);
     Games.run(c, dt => {
-      if (alive !== life) return; size(); if (!W) return; const top = sheets.at(-1) === p; if (!top && !stale) return; if (px !== (View.style === 'px')) return p.close();
+      if (alive !== life) return; size(); if (!W) return; const top = sheets.at(-1) === p; if (!top && !stale) return; 
       const T0 = performance.now(); while (Z.bake(P) && performance.now() - T0 < 7); if (stale) { stale = 0; bg = bg || document.createElement('canvas'); bg.width = c.width; bg.height = c.height; const x = bg.getContext('2d'); x.scale(d, d); backdrop(x, W, H); }
       for (const q of live()) { const was = q.wait; Z.swim(q, live(), dt, W, H, 0); if (q.wait > was && R() < .55) { const m = live().find(o => o !== q && kin(o.f) === kin(q.f)); if (m) { q.gx = clamp(m.x + (m.x < W / 2 ? 1 : -1) * q.L * .95, q.L * .5, W - q.L * .5); q.gy = clamp(m.y + rnd(-.3, .3) * q.L, H * .17, H * .62); } } } P.filter(q => q.out).forEach(q => Z.swim(q, [], dt, W, H, 0));
       P = P.filter(q => !q.out || q.a > 0 || (q.swim.concat(q.spin).forEach(i => { i.width = 0; }), false)); if (all().length > MOST && top && (turn -= dt) < 0) { turn = 18; const o = live().find(q => !(q.look > 0)); if (o) { const f = all().filter(f => !live().some(q => q.f === f)); o.out = 1; add(f[R() * f.length | 0], 1); } }
-      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = !px; g.drawImage(bg, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); [...P].sort((a, b) => a.near - b.near || a.L - b.L).forEach(q => Z.put(g, q, px));
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.drawImage(bg, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); [...P].sort((a, b) => a.near - b.near || a.L - b.L).forEach(q => Z.put(g, q));
       for (let i = rings.length; i--;) { const o = rings[i]; if ((o.t += dt * 1.5) > 1) { rings.splice(i, 1); continue; } g.globalAlpha = (1 - o.t) * .8; g.strokeStyle = '#fffdf0'; g.lineWidth = 2; g.beginPath(); g.ellipse(o.x, o.y, 40 * o.t, 17 * o.t, 0, 0, TAU); g.stroke(); } g.globalAlpha = 1;
       if (told > 0 && (told -= dt) <= 0) say.textContent = '';
     });

@@ -37,10 +37,10 @@ const Girls = (() => {
 
   // 베타마다 아래에 ♀ 이름. 그림판에 바로 그려서 떼와 함께 움직인다
   function names(g, P, w, h, W, H) {
-    const css = getComputedStyle($('#ui')), v = k => css.getPropertyValue(k).trim(), px = View.style === 'px', font = `700 12px ${v('--body') || 'sans-serif'}`; g.save(); g.textBaseline = 'middle'; g.textAlign = 'left';
+    const css = getComputedStyle($('#ui')), v = k => css.getPropertyValue(k).trim(), font = `700 12px ${v('--body') || 'sans-serif'}`; g.save(); g.textBaseline = 'middle'; g.textAlign = 'left';
     for (const p of P) {
       if (!p.side) continue; const t = nameOfFish(p.f); if (p.tw == null || p.tn !== t + font) { g.font = font; p.tw = g.measureText(t).width; p.tn = t + font; }
-      const n = p.tw + 25, x = Math.max(3, Math.min(W - n - 3, p.x - n / 2)), y = Math.max(3, Math.min(H - 21, p.y + (p.low || h * .36))); p.tag = [x, y, n]; g.globalAlpha = .9; g.fillStyle = v('--paper'); g.beginPath(); px ? g.rect(x, y, n, 18) : g.roundRect(x, y, n, 18, 9); g.fill(); if (p.on) { g.strokeStyle = v('--teal'); g.lineWidth = 1.5; g.stroke(); } else if (px) { g.strokeStyle = v('--ink'); g.lineWidth = 1; g.strokeRect(x, y, n, 18); }
+      const n = p.tw + 25, x = Math.max(3, Math.min(W - n - 3, p.x - n / 2)), y = Math.max(3, Math.min(H - 21, p.y + (p.low || h * .36))); p.tag = [x, y, n]; g.globalAlpha = .9; g.fillStyle = v('--paper'); g.beginPath(); g.roundRect(x, y, n, 18, 9); g.fill(); if (p.on) { g.strokeStyle = v('--teal'); g.lineWidth = 1.5; g.stroke(); }
       g.globalAlpha = 1; const boy = p.f.sex === 'm'; g.fillStyle = boy ? '#2f6f95' : '#b8405c'; g.font = '700 13px sans-serif'; g.fillText(boy ? '♂' : '♀', x + 5, y + 9.5); g.fillStyle = v('--ink'); g.font = font; g.fillText(t, x + 18, y + 9.5);
     }
     g.restore();
@@ -48,11 +48,11 @@ const Girls = (() => {
 
   // ---------- 암컷 어항 창 ----------
   function open(after) {
-    if (!T()) return offer(after); const W = 340, H = Math.round(Math.max(180, Math.min(290, $('#app').clientHeight * .38))), d = Math.min(2, devicePixelRatio || 1), px = View.style === 'px', solo = () => Core.bigSolo(), w = solo() ? 190 : 104, h = solo() ? 144 : 79;
+    if (!T()) return offer(after); const W = 340, H = Math.round(Math.max(180, Math.min(290, $('#app').clientHeight * .38))), d = Math.min(2, devicePixelRatio || 1), solo = () => Core.bigSolo(), w = solo() ? 190 : 104, h = solo() ? 144 : 79;
     const mk = () => { const c = document.createElement('canvas'); c.width = W * d; c.height = H * d; const g = c.getContext('2d'); g.scale(d, d); return [c, g]; }, c = el('canvas', { width: W * d, height: H * d, role: 'img', style: 'width:100%;display:block;touch-action:manipulation' }), g = c.getContext('2d'); g.scale(d, d);
     const [back, gb] = mk(), [fore, gf] = mk(), scene = () => { gb.clearRect(0, 0, W, H); gf.clearRect(0, 0, W, H); Decorate.mini(gb, T(), W, H, 'back'); Decorate.mini(gf, T(), W, H, 'front'); }; let P = spread(list().map(f => mate(f, W, H)), W, w, h, H * .16, H * .8), late = .6;
     const p = sheet(called(), [], { full: true, onclose: () => { after ? after() : Home.ui(); } });
-    Games.run(c, dt => { if (sheets[sheets.length - 1] !== p) return; if (late > 0 && (late -= dt) <= 0) scene(); ready(P, w, h, 1); g.imageSmoothingEnabled = !px; g.drawImage(back, 0, 0, W, H); swim(P, dt, W, H, w, Core.girlMood() !== 'meet'); [...P].sort((a, b) => a.y - b.y).forEach(q => put(g, q, w, h)); g.drawImage(fore, 0, 0, W, H); names(g, P, w, h, W, H); });
+    Games.run(c, dt => { if (sheets[sheets.length - 1] !== p) return; if (late > 0 && (late -= dt) <= 0) scene(); ready(P, w, h, 1); g.imageSmoothingEnabled = true; g.drawImage(back, 0, 0, W, H); swim(P, dt, W, H, w, Core.girlMood() !== 'meet'); [...P].sort((a, b) => a.y - b.y).forEach(q => put(g, q, w, h)); g.drawImage(fore, 0, 0, W, H); names(g, P, w, h, W, H); });
     c.onclick = e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, q = P.map(q => [Math.hypot(q.x - x, q.y - y), q]).sort((a, b) => a[0] - b[0])[0]; if (q && q[0] < 52) who(q[1].f); };
     const visit = f => { S().cur = S().fish.indexOf(f); while (sheets.length) { const x = sheets[sheets.length - 1]; if (x.lock) break; x.close(); } World.stageFull(); Home.enter(); if (together(f)) { chosen = f.id; Home.ui(); } };
     function who(f) {
@@ -123,9 +123,9 @@ const Girls = (() => {
   const some = f => open1(f) ? [f, ...list().filter(x => x !== f)] : [f];
   function friends(f) {
     const L = list(); if (layer) { layer.remove(); tags.remove(); layer = null; } if (!together(f)) { crew = null; chosen = ''; return; }
-    const c = layer = el('canvas', { class: 'fx girls', 'aria-hidden': 'true' }); stage.box.insertBefore(c, stage.mateC); const n = tags = el('canvas', { class: 'fx girls', 'aria-hidden': 'true' }); stage.box.append(n); const W = stage.w, H = stage.h, d = View.style === 'px' ? 1 : Math.min(1.5, devicePixelRatio || 1), was = crew, look = x => [x.id, View.style, S().day, x.ill ? x.ill.id + x.ill.phase : '', Core.dull(x)].join(), P = L.filter(x => x !== f).map(x => {
+    const c = layer = el('canvas', { class: 'fx girls', 'aria-hidden': 'true' }); stage.box.insertBefore(c, stage.mateC); const n = tags = el('canvas', { class: 'fx girls', 'aria-hidden': 'true' }); stage.box.append(n); const W = stage.w, H = stage.h, d = Math.min(1.5, devicePixelRatio || 1), was = crew, look = x => [x.id, View.style, S().day, x.ill ? x.ill.id + x.ill.phase : '', Core.dull(x)].join(), P = L.filter(x => x !== f).map(x => {
       const p = measure(mate(x, W, H), W), o = was && (was.P.find(o => o.f === x) || was.me && was.me.f === x && was.me); p.look = look(x); if (!o) return p; p.kept = 1; p.x = o.x * W / was.W; p.y = o.y * H / was.H + (o === was.me ? p.mid : 0); p.dir = o.dir; if (o.look === p.look && Math.abs(o.w - p.w) < 1) { p.side = o.side; p.front = o.front; } return p; }), w = P.reduce((a, p) => a + p.w, 0) / P.length, h = w * .76; c.width = n.width = W * d; c.height = n.height = H * d; const gn = n.getContext('2d'); gn.scale(d, d);
-    const g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = View.style !== 'px'; let odd = 0, sum = 0, late = 0; crew = { P, W, H }; const lo = Math.min(H * .4, 112 + h * .42), hi = H * .8, mine = { f, side: 1 }; crew.mine = mine; spread(P, W, w, h, lo, hi, stage.me);
+    const g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = true; let odd = 0, sum = 0, late = 0; crew = { P, W, H }; const lo = Math.min(H * .4, 112 + h * .42), hi = H * .8, mine = { f, side: 1 }; crew.mine = mine; spread(P, W, w, h, lo, hi, stage.me);
     Games.run(c, dt => { if (layer !== c || window.place !== 'tank' || stage.f !== f) { c.remove(); n.remove(); if (layer === c) layer = null; return; } if (stage.w !== W || stage.h !== H) { if ((late += dt) > .3 && !stage.on.drop) { stage.zoom = zoom(f); friends(f); } return; } sum += dt; if ((odd ^= 1) || stage.paused) return; const hush = Decorate.editing || Home.mode === 'mirror'; ready(P, w, h); if (!stage.calm) swim(P, sum, W, H, w, true, stage.me, h, lo, hi); sum = 0; g.clearRect(0, 0, W, H); gn.clearRect(0, 0, W, H); if (!hush) { P.forEach(q => put(g, q, w, h)); const m = stage.me; Object.assign(mine, { x: m.x - stage.cam[0], y: m.y - stage.cam[1], low: View.extent(f, 3).dn * stage.scaleOf() * View.bigOf(f), on: chosen === f.id }); names(gn, stage.hideMe || m.strike ? P : [...P, mine], w, h, W, H); } });
   }
   return { open, tile, friends, list, zoom, WHY, called, together, pick, label, choose, meet, one, some };

@@ -64,14 +64,14 @@ const Plants = (() => {
   function hello() { const p = P(); if (p.met) return; p.met = 1; Core.save(); World.talk('sis', [], '어서 와! 수초를 심으면 베타가 숨고 쉴 곳이 생겨. 여기 있는 건 다 내가 골랐어.'); }
   // 문을 여는 날 아침
   function news() {
-    const a = (DECOR_ART[View.style] || {}).plantshop, c = el('canvas', { width: 440, height: 400, class: 'pnew', role: 'img', 'aria-label': '수초 가게' }), im = new Image(); im.onload = () => { const g = c.getContext('2d'), k = Math.min(430 / a[2], 390 / a[3]); g.imageSmoothingEnabled = View.style !== 'px'; g.drawImage(im, a[0], a[1], a[2], a[3], 220 - a[2] * k / 2, 396 - a[3] * k, a[2] * k, a[3] * k); }; if (a) im.src = `art/flow/${View.style}-decor3.webp`;
+    const a = (DECOR_ART[View.style] || {}).plantshop, c = el('canvas', { width: 440, height: 400, class: 'pnew', role: 'img', 'aria-label': '수초 가게' }), im = new Image(); im.onload = () => { const g = c.getContext('2d'), k = Math.min(430 / a[2], 390 / a[3]); g.imageSmoothingEnabled = true; g.drawImage(im, a[0], a[1], a[2], a[3], 220 - a[2] * k / 2, 396 - a[3] * k, a[2] * k, a[3] * k); }; if (a) im.src = `art/flow/${View.style}-decor3.webp`;
     Sound.good(); return new Promise(ok => { const p = sheet('수초 가게가 문을 열었어요', [c, World.portrait('sis', '"드디어 내 가게야! 잡화점은 오빠한테 맡겼어. 놀러 와."')], { ic: 'plant', foot: [btn('나중에', () => p.close(), 'sub'), btn('가 보기', () => { p.close(); World.enter('plants'); })], onclose: ok }); });
   }
 
   // ---------- 마을 지도의 가게 건물 ----------
   const pics = {}; function build(g, scene, night, cold) {
     if (!on()) return; const st = View.style, art = (DECOR_ART[st] || {}).plantshop, B = scene.map.shop; if (!art || !B) return; const im = pics[st] ||= Object.assign(new Image(), { onload: () => World.arrived(scene.art, st), src: `art/flow/${st}-decor3.webp` }); if (!im.naturalWidth) return;
-    const [x, y, w] = B, W = w * scene.W, H = W * art[3] / art[2], X = x * scene.W, Y = scene.map.y + y * scene.map.h; g.save(); g.fillStyle = 'rgba(60,70,40,.2)'; g.beginPath(); g.ellipse(X, Y - H * .07, W * .5, H * .1, 0, 0, 7); g.fill(); g.filter = night || 'none'; g.imageSmoothingEnabled = st !== 'px'; g.imageSmoothingQuality = 'high'; g.drawImage(im, art[0], art[1], art[2], art[3], X - W / 2, Y - H, W, H); g.filter = 'none';
+    const [x, y, w] = B, W = w * scene.W, H = W * art[3] / art[2], X = x * scene.W, Y = scene.map.y + y * scene.map.h; g.save(); g.fillStyle = 'rgba(60,70,40,.2)'; g.beginPath(); g.ellipse(X, Y - H * .07, W * .5, H * .1, 0, 0, 7); g.fill(); g.filter = night || 'none'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, art[0], art[1], art[2], art[3], X - W / 2, Y - H, W, H); g.filter = 'none';
     if (S().slot > 1) { g.globalCompositeOperation = 'lighter'; const r = W * .6, q = g.createRadialGradient(X, Y - H * .45, 0, X, Y - H * .45, r); q.addColorStop(0, `rgba(255,206,120,${S().slot === 3 ? .5 : .28})`); q.addColorStop(1, 'rgba(255,206,120,0)'); g.fillStyle = q; g.fillRect(X - r, Y - H * .45 - r, r * 2, r * 2); } g.restore();
   }
   return { JOB, EVERY, NEED, OPEN, on, opened, news, legend, chip, job, jobs, cozy, planted, cozies, list, buy, wait, kinds, ready, split, how, morning, rest, check, shop, divide, board, hello, build };

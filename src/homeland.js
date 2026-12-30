@@ -84,7 +84,7 @@ const Native = (() => {
   // 반짝이는 말풍선과 물에 떨어진 벌레. 다른 그리기가 있으면 이어서 그린다
   function glow(f, also) {
     $('#app').classList.remove('natshow'); if (!kin(f)) return also; let on = 0;
-    return (g, dt) => { also && also(g, dt); const a = stage.me && stage.me.act, k = (stage.u || stage.w) / 390; if (a && a.k === 'native' && a.fly) drawFood(g, a.fly, stage.t, k * 1.25, View.style === 'px'); on += ((!sheets.length && showing(f) ? 1 : 0) - on) * Math.min(1, dt * 6); $('#app').classList.toggle('natshow', on > .03); if (on > .03 && !hush) Long.star(g, f, on); };
+    return (g, dt) => { also && also(g, dt); const a = stage.me && stage.me.act, k = (stage.u || stage.w) / 390; if (a && a.k === 'native' && a.fly) drawFood(g, a.fly, stage.t, k * 1.25, false); on += ((!sheets.length && showing(f) ? 1 : 0) - on) * Math.min(1, dt * 6); $('#app').classList.toggle('natshow', on > .03); if (on > .03 && !hush) Long.star(g, f, on); };
   }
 
   // ---------- 그림 ----------

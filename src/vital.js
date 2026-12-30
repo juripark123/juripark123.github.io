@@ -5,7 +5,7 @@ const Vital = (() => {
   const STEP = [null, null, { art: ['pot', 'flowers'], see: '꽃이 피어요', get: '마을에 떨어진 물건 +1', ic: 'bag' }, { art: ['barrel', 'flowers'], see: '꽃이 더 많아져요', get: '가게 손님마다 +3코인', ic: 'stand' }, { art: ['bunting', 'bench'], see: '깃발이 걸려요', get: '떠돌이 상인의 희귀한 물건 +1', ic: 'star' }, { art: ['koi', 'arch'], see: '잉어 깃발과 꽃문이 서요', get: '부탁마다 +10코인', ic: 'note' }];
   const sheetOf = {}; function art(id, n = 52) {
     const st = View.style, [x, y, w, h] = World.BLOOM[st][id], k = n / Math.max(w, h), c = el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px`, 'aria-hidden': 'true' }), im = sheetOf[st] ||= Object.assign(new Image(), { src: `art/flow/${st}-bloom.webp` });
-    const go = () => { const g = c.getContext('2d'); g.imageSmoothingEnabled = st !== 'px'; g.imageSmoothingQuality = 'high'; g.drawImage(im, x, y, w, h, n - w * k, 2 * n - h * k * 2, w * k * 2, h * k * 2); }; if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, { once: true }); return c;
+    const go = () => { const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, x, y, w, h, n - w * k, 2 * n - h * k * 2, w * k * 2, h * k * 2); }; if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, { once: true }); return c;
   }
   const next = () => level() < 5 ? level() + 1 : 0, part = () => { const n = level(); return n > 4 ? 1 : (S().vital - NEED[n - 1]) / (NEED[n] - NEED[n - 1]); };
   // 활기 막대. 누르면 단계마다 무엇이 달라지는지 보인다

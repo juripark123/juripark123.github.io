@@ -33,7 +33,7 @@ const Dance = (() => {
   // 첫 줄은 미리 놓여 있고 손을 댈 때까지 기다린다. 그림 손이 그 길을 따라가 보여 준다
   const DOTS = 9, BIG = 2, FILL = 8, LIFE = 1.9, OPEN = .5;                                                  // 한 춤사위의 하트, 마지막 큰 하트의 몫, 한 칸을 채우는 수, 하트가 떠 있는 초, 피는 데 걸리는 초(바로 뒤에 붙지 않고 조금 떨어져 따라가게)
   function play(a, b, done) {
-    Home.arena(a, .4); const W = stage.W, H = stage.H, k = (stage.u || stage.w) / 390, px = View.style === 'px', cx = W / 2, cy = H * .57, rx = Math.min(W * .33, 230 * k), ry = Math.min(H * .23, 190 * k), M = mood(b), few = Genes.frail(a) || Genes.frail(b), lv = Math.min(TOP, D().lv || 0), R = 25 * k, life = LIFE * (1 - lv * .05);
+    Home.arena(a, .4); const W = stage.W, H = stage.H, k = (stage.u || stage.w) / 390, cx = W / 2, cy = H * .57, rx = Math.min(W * .33, 230 * k), ry = Math.min(H * .23, 190 * k), M = mood(b), few = Genes.frail(a) || Genes.frail(b), lv = Math.min(TOP, D().lv || 0), R = 25 * k, life = LIFE * (1 - lv * .05);
     let i = -1, ok = 0, sum = 0, got = 0, over = false, love = [], dots = [], pose = 0, t = 0, long = 0, wait = false, fan = 0, turn = 1, chain = 0, rest = 0, born = 0, path = [], full = null, side = 1;
     stage.me.x = W * .24; stage.me.y = cy; stage.other = { f: b, x: W * .72, y: cy, vx: 0, vy: 0, face: -1, near: 1, flare: 0, full: .2, ph: 4, tagUp: 1 }; stage.brisk = 1;
     const up = ladder(few), say = el('div', { class: 'psay dancesay' }, '하트를 따라 끌어요'), hand = el('img', { class: 'dancehand', src: `art/ui/${View.style}-hand.webp`, alt: '', draggable: 'false', 'aria-hidden': 'true' });
@@ -69,7 +69,7 @@ const Dance = (() => {
         if (u >= 1 && born >= DOTS && !dots.length) { if (got >= DOTS - 1 + BIG) { fan = .7; puff(8); Sound.good(); } say.classList.add('off'); rest = .35; }
       },
       draw: (g, dt) => {
-        for (const d of dots) { const z = (.3 + .7 * d.s * d.s) * (d.n > 1 ? 1.5 : .86) * (1 + .06 * Math.sin(stage.t * 5 + d.x)); g.save(); g.globalAlpha = Math.min(1, d.a * 1.4) * (d.s < 1 ? .55 : 1); g.fillStyle = px ? 'rgba(255,255,255,.55)' : 'rgba(255,250,235,.5)'; g.beginPath(); g.arc(d.x, d.y, 17 * k * z, 0, TAU); g.fill(); heart(g, d.x, d.y, z); g.restore(); }
+        for (const d of dots) { const z = (.3 + .7 * d.s * d.s) * (d.n > 1 ? 1.5 : .86) * (1 + .06 * Math.sin(stage.t * 5 + d.x)); g.save(); g.globalAlpha = Math.min(1, d.a * 1.4) * (d.s < 1 ? .55 : 1); g.fillStyle = 'rgba(255,250,235,.5)'; g.beginPath(); g.arc(d.x, d.y, 17 * k * z, 0, TAU); g.fill(); heart(g, d.x, d.y, z); g.restore(); }
         if (wait && path.length) { const q = stage.t * .42 % 1, c = Math.min(1, q * 1.25) * (DOTS - 1), j = Math.min(DOTS - 2, c | 0), f = c - j, x = path[j][1] + (path[j + 1][1] - path[j][1]) * f, y = path[j][2] + (path[j + 1][2] - path[j][2]) * f; hand.style.transform = `translate(${x - stage.cam[0]}px,${y - stage.cam[1]}px)`; hand.style.opacity = q < .06 ? q / .06 : q > .9 ? (1 - q) / .1 : 1; }
         for (const h of love) { h.y -= h.v * dt; h.x += Math.sin(stage.t * 3 + h.p) * 12 * dt; h.a -= dt * .8; if (h.a <= 0) continue; g.save(); g.globalAlpha = Math.min(1, h.a * 1.5); heart(g, h.x, h.y, h.s); g.restore(); } love = love.filter(h => h.a > 0);
       } };
@@ -79,7 +79,7 @@ const Dance = (() => {
 
   // 둘이 함께 잡은 마무리 자세. 수컷은 오른쪽을, 암컷은 왼쪽을 본다
   function duo(a, b, id, w = 330, h = 170) {
-    const d = Math.min(2, window.devicePixelRatio || 1), c = el('canvas', { class: 'pic', width: w * d, height: h * d, role: 'img', 'aria-label': `${nameOfFish(a)}, ${nameOfFish(b)}의 ${Strike.POSE[id].name}` }), g = c.getContext('2d'); g.scale(d, d); Strike.cloth(a)(g, w, h); g.imageSmoothingEnabled = View.style !== 'px';
+    const d = Math.min(2, window.devicePixelRatio || 1), c = el('canvas', { class: 'pic', width: w * d, height: h * d, role: 'img', 'aria-label': `${nameOfFish(a)}, ${nameOfFish(b)}의 ${Strike.POSE[id].name}` }), g = c.getContext('2d'); g.scale(d, d); Strike.cloth(a)(g, w, h); g.imageSmoothingEnabled = true;
     const q = w * .54; g.drawImage(View.posed(a, q, h - 8, id, 1, { dir: 1 }), 2, 4, q, h - 8); g.drawImage(View.posed(b, q * .9, h - 34, id, 1, { dir: -1 }), w - q * .9 - 2, 22, q * .9, h - 34); return c;
   }
   // 춤이 끝난 뒤. 배운 자세와 받을 것을 보이고, 하트 여섯이면 닮을 부모를 고른다

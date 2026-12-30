@@ -6,7 +6,6 @@
 .wide #sheets{position:fixed;z-index:5}
 /* 아래 단추 줄은 가운데에 떠 있는 판 */
 .wide .bar{left:50%;right:auto;translate:-50%;bottom:14px;width:min(560px,100%);padding:7px 9px;border-radius:20px;box-shadow:0 3px 14px rgba(20,40,40,.35)}
-.wide #app.px .bar{border-radius:0;box-shadow:0 0 0 3px var(--ink)}
 .wide .bar button{flex-direction:row;gap:6px;min-height:46px;font-size:15px}.wide .bar button .dot{top:2px;right:8px}.wide .bar button:hover{background:var(--paper2)}
 .wide button{cursor:pointer}.wide .bar:not(:has(button,.tank,canvas,img,.pict,b)){visibility:hidden}
 .wide.roomy .top{padding:14px 20px 0}
@@ -15,13 +14,11 @@
 /* 창은 가운데에 뜬다 */
 .wide .sheet:not(.full):not(.nook){left:50%;right:auto;bottom:50%;width:min(560px,92vw);max-height:86vh;translate:-50% 50%}
 .wide .sheet.full{left:50%;right:auto;top:max(16px,3vh);bottom:max(16px,3vh);width:min(1240px,95vw);translate:-50%;border-radius:22px;overflow:hidden;box-shadow:0 14px 50px rgba(10,24,26,.5)}
-.wide #app.px .sheet.full{border-radius:0;box-shadow:0 0 0 4px var(--ink)}
 .wide #sheets:has(>.sheet.full){background:rgba(20,40,44,.5);pointer-events:auto}
 /* 어항: 왼쪽이 어항, 오른쪽이 정보 */
 .wide.roomy #app.tanked #stage{right:404px;bottom:96px;left:24px;top:14px}
-.wide.roomy #app.tanked #scene{background:url(img/tanks/wc-desk.webp) center bottom/auto 150px repeat-x,linear-gradient(rgba(70,52,36,.28),rgba(70,52,36,.28)),url(art/flow/wc-wide-home.webp) center/cover}.wide.roomy #app.px.tanked #scene{background-image:url(img/tanks/px-desk.webp),linear-gradient(rgba(70,52,36,.28),rgba(70,52,36,.28)),url(art/flow/px-wide-home.webp)}
+.wide.roomy #app.tanked #scene{background:url(img/tanks/wc-desk.webp) center bottom/auto 150px repeat-x,linear-gradient(rgba(70,52,36,.28),rgba(70,52,36,.28)),url(art/flow/wc-wide-home.webp) center/cover}
 .pcside{position:absolute;right:16px;top:74px;bottom:16px;width:372px;padding:18px;border-radius:22px;background:var(--paper);box-shadow:0 3px 16px rgba(20,40,40,.3);display:flex;flex-direction:column;gap:12px;overflow-y:auto}
-.px .pcside{border-radius:0;box-shadow:0 0 0 3px var(--ink)}
 .pcside>*{flex:none}.pcside header{display:flex;align-items:center;gap:8px}.pcside header>div:first-child{flex:1;min-width:0}.pcside header p{margin:3px 0 0;font-size:14px}.pcside .snapper{position:static;flex:none;background:var(--paper2);box-shadow:none}.pcside h2{font-size:21px;display:flex;gap:5px;align-items:center}.pcside h3{font-size:15px;margin:2px 0 -4px}
 .pcside .tray{position:static;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pcside .tray button{flex-direction:column;gap:3px;border-radius:14px;padding:9px 4px;background:var(--paper2);box-shadow:none;font-size:14px;position:relative}.pcside .tray button:hover{outline:2px solid var(--teal)}
 .wcards{display:grid;gap:10px}.wcards .note{padding:12px 14px;display:block}
@@ -37,7 +34,6 @@
 .wide .bar>button::after{content:counter(k)}
 .wide .pcside .tray>button::after{position:absolute;left:6px;top:6px}
 .wide .pcside .tray>button:nth-of-type(1)::after{content:'Q'}.wide .pcside .tray>button:nth-of-type(2)::after{content:'W'}.wide .pcside .tray>button:nth-of-type(3)::after{content:'E'}.wide .pcside .tray>button:nth-of-type(4)::after{content:'R'}.wide .pcside .tray>button:nth-of-type(5)::after{content:'T'}.wide .pcside .tray>button:nth-of-type(6)::after{content:'Y'}.wide .pcside .tray>button:nth-of-type(7)::after{content:'U'}
-.wide .px .bar>button::after,.wide .px .pcside .tray>button::after{border-radius:0}
 .keys{list-style:none;margin:0;padding:0;display:grid;gap:12px}.keys li{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:14px}.keys li span{display:flex;gap:5px;flex-wrap:wrap}.keys kbd{font-size:15px;line-height:28px;min-width:30px;padding:0 9px;box-shadow:0 2px 0 rgba(60,48,34,.25)}
 .keydot{position:fixed;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--coral),inset 0 0 0 2px var(--coral);pointer-events:none;z-index:9}.keydot.on{background:rgba(255,255,255,.45)}
 /* 집의 오늘 할 일은 왼쪽 벽 안에서 줄을 바꾼다. 달력과 겹치지 않게 */
@@ -45,7 +41,7 @@
 /* 베타를 고르는 창은 한 줄에 더 많이 */
 .wide .sheet.full .two:has(>.fishcard:nth-child(3)){grid-template-columns:repeat(5,minmax(0,1fr))}.wide .sheet.full .two.many{grid-template-columns:repeat(6,minmax(0,1fr))}
 /* 어항 꾸미기: 서랍이 오른쪽 칸에 선다 */
-.wide.roomy .deco-drawer{left:auto;right:16px;top:74px;bottom:16px;width:372px;border-radius:22px;padding:16px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 16px rgba(20,40,40,.3)}.wide.roomy .px .deco-drawer{border-radius:0;box-shadow:0 0 0 3px var(--ink)}
+.wide.roomy .deco-drawer{left:auto;right:16px;top:74px;bottom:16px;width:372px;border-radius:22px;padding:16px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 16px rgba(20,40,40,.3)}
 .wide.roomy .deco-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0;flex:none}
 .wide.roomy .deco-list{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:104px;align-content:start;overflow:hidden auto;padding:4px}.wide.roomy .deco-item{width:auto;height:auto;touch-action:none}.wide.roomy .deco-list>p{grid-column:1/-1}
 .wide.roomy .deco-tools{translate:24px 14px}.wide.roomy .deco-tools button:hover{background:var(--paper2)}

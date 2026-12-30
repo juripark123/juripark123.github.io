@@ -55,7 +55,7 @@ const Crowd = (() => {
   }
 
   // ---------- 화면 ----------
-  const px = () => View.style === 'px', on = () => Across.has('aqua'), count = () => Object.keys(V().found).length, pots = () => 1 + (count() >= PERK[0][0]) + (count() >= PERK[1][0]), got = () => V().day === S().day ? V().got : 0;
+  const on = () => Across.has('aqua'), count = () => Object.keys(V().found).length, pots = () => 1 + (count() >= PERK[0][0]) + (count() >= PERK[1][0]), got = () => V().day === S().day ? V().got : 0;
   const art = (id, w, h = w) => Scenes.late(el('canvas', { width: w * 2, height: h * 2, style: `width:${w}px;height:${h}px;display:block` }), g => { g.scale(2, 2); Pics.fit(g, id, w / 2, h / 2, w, h); });
   const save = o => { const d = S().gather = S().gather || { lv: 0, got: {}, prize: 0, now: null }; d.crowd = { ...V(), ...o }; Core.save(); };
   const say = m => m.tea ? '차 한 잔에 어디든 좋아요' : { none: '아무 데나 좋아요', any: '누구 옆이든 좋아요', many: '곁에 둘은 있어야 좋아요', quiet: '곁에 한 명까지만 좋아요', gap: '곁에 빈자리가 있으면 좋아요', side: '양쪽 끝 줄이 좋아요', front: '유리 바로 앞줄이 좋아요', back: '맨 뒷줄이 좋아요', with: `${CALL[m.of]} 곁이 좋아요`, away: `${josa(CALL[m.of] || '', '과', '와')} 떨어질래요` }[m.wish];
@@ -69,7 +69,7 @@ const Crowd = (() => {
   // 수족관 큰 유리와 마룻바닥. 그림의 유리 아래쪽만 크게 쓰고, G가 유리와 마루의 경계
   function hall(g, W, H, G) {
     const im = Across.image('aquahall'); if (!im.ok) { g.fillStyle = '#dfe6cf'; g.fillRect(0, 0, W, H); return false; }
-    const w = im.naturalWidth, h = im.naturalHeight, tall = W < H * .8, x = tall ? w * .125 : 0, sw = w - x * 2, k = W / sw, cut = h * .708, up = Math.min(cut, G / k); g.imageSmoothingEnabled = !px(); g.drawImage(im, x, cut - up, sw, up, 0, G - up * k, W, up * k); if (up * k < G) g.drawImage(im, x, 0, sw, 4, 0, 0, W, G - up * k); g.drawImage(im, x, cut, sw, h - cut, 0, G, W, H - G); return true;
+    const w = im.naturalWidth, h = im.naturalHeight, tall = W < H * .8, x = tall ? w * .125 : 0, sw = w - x * 2, k = W / sw, cut = h * .708, up = Math.min(cut, G / k); g.imageSmoothingEnabled = true; g.drawImage(im, x, cut - up, sw, up, 0, G - up * k, W, up * k); if (up * k < G) g.drawImage(im, x, 0, sw, 4, 0, 0, W, G - up * k); g.drawImage(im, x, cut, sw, h - cut, 0, G, W, H - G); return true;
   }
   // 네 사람의 사진. shot = { who: [넷], fish: 함께 찍힌 베타의 id 또는 '' }
   function photo(shot, W = 300, H = 190) {

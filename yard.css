@@ -37,9 +37,8 @@
 .yhop{animation:yhop .5s}@keyframes yhop{40%{transform:translateY(-9px) rotate(-9deg)}}
 .ybasket{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:18px;background:var(--coral);color:var(--coral-ink);font-size:18px;box-shadow:0 3px 0 rgba(60,30,20,.35);touch-action:none;position:relative}.ybasket .pict{width:42px;height:42px}.ybasket:active{transform:translateY(2px)}.yno{animation:yno .3s}@keyframes yno{25%{translate:-6px}75%{translate:6px}}
 .yroom{display:grid;place-content:center;justify-items:center;border-radius:14px;background:var(--paper);font-size:13px;line-height:1.1}.yroom .pict{width:32px;height:32px}
-.px .ycount,.px .ysay,.px .yview2,.px .ybar,.px .yorder,.px .ygrid,.px .ycell,.px .ypiece:before,.px .yinfo,.px .ypet,.px .yfill,.px .ybasket,.px .yroom,.px .ytoss,.px .yline span,.px .yfresh b,.px .yorder.ok .ypay b{border-radius:0}
 @media(max-height:620px){.yorder{min-height:62px}.yneed>span{flex-basis:34px}.yinfo{height:36px}.ydock{height:52px}.yplay>header{padding-top:6px}}
 @media(prefers-reduced-motion:reduce){.ygo,.yview2.ok,.ypet.ok,.nudge>canvas,.yfresh,.yspark i{animation-duration:.01s;animation-iteration-count:1}}
 .yhand{position:absolute;left:0;top:0;z-index:12;width:44px;height:44px;pointer-events:none;animation:none!important}
-.ynext>canvas.yspot{width:64px;height:64px;border-radius:14px;box-shadow:0 0 0 2px var(--line)}.px .ynext>canvas.yspot{border-radius:0}
+.ynext>canvas.yspot{width:64px;height:64px;border-radius:14px;box-shadow:0 0 0 2px var(--line)}
 .place .cluemark{position:absolute;right:6px;top:6px;z-index:2;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--paper);box-shadow:0 0 0 2px var(--coral)}.place .cluemark .pict{width:24px;height:24px}.place:has(>.cluemark)>.lampy{top:43px;right:3px;width:27px;height:27px}.place:has(>.cluemark)>.lampy .pict.pict{width:19px;height:19px}

@@ -11,13 +11,10 @@
 .teach.pop{position:absolute;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;padding:0 6px 0 8px;border-radius:var(--r);box-shadow:0 4px 16px rgba(10,20,40,.35);animation:tin .3s both}
 .teach.at-village{bottom:calc(172px + env(safe-area-inset-bottom))}
 .teach.at-shop{bottom:auto;top:calc(66px + env(safe-area-inset-top))}
-.px .teach{border-radius:0;box-shadow:0 0 0 2px var(--ink)}
-.px .teach p,.px .tends button{font-size:15px}
 /* 말하는 자리만 밝히는 막. 구멍의 그림자가 나머지를 덮는다 */
 .tspot{position:absolute;inset:0;overflow:hidden;border-radius:inherit;z-index:4;animation:tdim .25s both}
 .tspot[hidden]{display:none}
 .tspot>i{position:absolute;border-radius:22px;box-shadow:0 0 0 2px rgba(255,236,190,.9),0 0 0 2400px rgba(26,20,16,.62)}
-.px .tspot>i{border-radius:0}
 .teach{z-index:5}.teach.inrow{position:relative}
 .sheet:has(>.tspot) .hand{display:none}
 .tring{animation:tring 1.3s ease-in-out infinite!important}

@@ -1,5 +1,5 @@
 // 눈에 띄는 형질(꼬리, 몸, 색, 무늬)의 작은 아이콘. 카드책의 카드 밑, 크게 본 카드의 조건, 베타 정보 창이 쓴다
-// 그림: art/ui/{wc,px}-trait.webp (한 줄에 여덟). 만드는 법과 그림의 차례: 합치기/형질아이콘/자르기.py
+// 그림: art/ui/wc-trait.webp (한 줄에 여덟). 만드는 법과 그림의 차례: 합치기/형질아이콘/자르기.py
 // 얼굴과 눈처럼 작게 줄이면 구별되지 않는 형질은 아이콘이 없다. 그 자리는 icon()이 null이고 부르는 쪽이 글이나 예전 그림을 쓴다
 const TraitPic = (() => {
   const AT = ['tail:veil tail:plakat tail:hmpk tail:delta tail:half tail:round tail:spade tail:crown tail:comb tail:sun tail:rose dbl:2 ear:d',

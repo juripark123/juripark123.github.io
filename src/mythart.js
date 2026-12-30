@@ -41,10 +41,10 @@ const MythArt = (() => {
   function scene(g, id, W, H) { const im = get(file(id)); if (!ok(im)) return false; const N = im.naturalWidth > im.naturalHeight ? 4 : 1, iw = im.naturalWidth / N, ih = im.naturalHeight, [p, q] = AT[id] || [.5, .5], s = Math.max(W / iw, H * q / (p * ih), H * (1 - q) / ((1 - p) * ih)), w = W / s, h = H / s; g.drawImage(im, BG.indexOf(id) % N * iw + (iw - w) / 2, p * ih - q * h, w, h, 0, 0, W, H); return true; }
   // 가려진 물속. 밝은 배경은 물빛으로 깊게, 어두운 배경은 조금 밝게 물들인다
   const DEEP = { drop: '#7fb2b6', leaf: '#8dbb8b', bow: '#8fb4d2', melon: '#6fb9c4', coral: '#5fb3b8', maple: '#a07a5c', ink: '#b3ab9c', jade: '#6ba898', peony: '#c98a9c', lotus: '#83b3a2', candy: '#a5a8dc', honey: '#d3a05c', knit: '#b58f86', puff: '#8fb7bb', fold: '#8497b8', silk: '#84b3a4', song: '#c9a878', wave: '#5ba5bd', mist: '#93a5b4', dragon: '#6fb0a8', angel: '#a9bfd6', shell: '#7fbcb6' }, LIT = { glow: '#28505a', moon: '#3a4688', bolt: '#454e8e', dusk: '#6a3a62', fire: '#6b3226', moss: '#33583f', pearl: '#3f4474', glass: '#3d4470', lamp: '#4a3f80', gear: '#54381f', aurora: '#1f5a68', comet: '#343f86', devil: '#6d2630' };
-  function below(g, id, W, H, px) {
-    const from = id === 'dusk' ? 'duskb' : id; if (!ok(get(file(from)))) return false; const z = px ? 1 / 4 : 1, c = sheet([Math.ceil(W * z), Math.ceil(H * z)]), q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; scene(q, from, c.width, c.height);
+  function below(g, id, W, H) {
+    const from = id === 'dusk' ? 'duskb' : id; if (!ok(get(file(from)))) return false; const z = 1, c = sheet([Math.ceil(W * z), Math.ceil(H * z)]), q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; scene(q, from, c.width, c.height);
     q.globalCompositeOperation = DEEP[id] ? 'multiply' : 'screen'; const o = q.createLinearGradient(0, 0, 0, c.height), col = DEEP[id] || LIT[id]; q.globalAlpha = .82; o.addColorStop(0, col + (DEEP[id] ? 'b0' : 'e0')); o.addColorStop(1, col); q.fillStyle = o; q.fillRect(0, 0, c.width, c.height);
-    g.save(); g.imageSmoothingEnabled = !px; g.drawImage(c, 0, 0, W, H); g.restore(); return true;
+    g.save(); g.imageSmoothingEnabled = true; g.drawImage(c, 0, 0, W, H); g.restore(); return true;
   }
   // 가리개 지우기: 물감이 번진 가장자리로 지운다. 그림이 아직 없으면 false
   let blot = null; function wash(g, x, y, a, b, all) {
@@ -55,19 +55,16 @@ const MythArt = (() => {
   const ready = id => { get('scene'); get('mote'); get(file(id)); if (id === 'dusk') get(file('duskb')); if (Myth.kit.load) Myth.kit.load(); };
 
   // ---------- 떠다니는 작은 것(만나는 물속, 어항, 환상의 정원에서 같이 쓴다) ----------
-  // 픽셀은 아주 작게 줄인 뒤 큰 점으로 늘린다
-  const PX = 3; const tiny = (name, col, n) => { const key = 'px' + name + col + n; if (cut[key]) return cut[key]; const c0 = tinted('mote', BIT, name, col); if (!c0) return null; const s = n / Math.max(c0.width, c0.height), w = Math.max(2, Math.round(c0.width * s)), h = Math.max(2, Math.round(c0.height * s)), c = sheet([w, h]), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c0, 0, 0, w, h); const d = g.getImageData(0, 0, w, h); let top = 0; for (let i = 3; i < d.data.length; i += 4) top = Math.max(top, d.data[i]); for (let i = 3; i < d.data.length; i += 4) { const x = Math.abs((i >> 2) % w - (w - 1) / 2), y = Math.abs((i >> 2) / w | 0) - (h - 1) / 2; d.data[i] = d.data[i] > top * .42 && (name !== 'flake' || x < 1 || Math.abs(y) < 1 || x === Math.abs(y)) ? 255 : 0; } g.putImageData(d, 0, 0); return cut[key] = c; };
-  const THIN = ['flake', 'twig', 'seed', 'strand', 'bolt'];
-  function bit(g, name, x, y, size, a, rot = 0, px = 0, col = '', sx = 1) {
-    if (a <= .01) return; if (px) { const c = tiny(name, col, Math.max(name === 'flake' ? 7 : THIN.includes(name) ? 5 : 3, Math.min(12, Math.round(size / PX)))); if (!c) return; g.save(); g.globalAlpha = Math.min(1, a); g.imageSmoothingEnabled = false; g.drawImage(c, Math.round((x - c.width * PX / 2) / PX) * PX, Math.round((y - c.height * PX / 2) / PX) * PX, c.width * PX, c.height * PX); g.restore(); return; }
+  function bit(g, name, x, y, size, a, rot = 0, col = '', sx = 1) {
+    if (a <= .01) return; 
     const c = tinted('mote', BIT, name, col); if (!c) { g.save(); g.globalAlpha = Math.min(1, a) * .6; g.fillStyle = col || '#fff'; g.beginPath(); g.arc(x, y, size * .3, 0, TAU); g.fill(); g.restore(); return; } const s = size / Math.max(c.width, c.height); g.save(); g.globalAlpha = Math.min(1, a); g.translate(x, y); g.rotate(rot); g.scale(sx, 1); g.drawImage(c, -c.width * s / 2, -c.height * s / 2, c.width * s, c.height * s); g.restore();
   }
   const one = (L, z) => L[(z * 7 | 0) % L.length];
-  // (그리개, x, y, 크기, 진하기, 픽셀인지, 저마다의 수 0~9, 시각)을 받는 그리개를 만든다
-  const bits = (name, cols, k = 4, turn = .5) => (g, x, y, r, a, px, z, t) => bit(g, name, x, y, r * k, a, z + t * turn, px, one(cols, z), name === 'petal1' || name === 'leaf1' ? .45 + .55 * Math.abs(Math.sin(t * 1.2 + z)) : 1);
-  const light = (c, core) => (g, x, y, r, a, px, z, t) => { a *= .55 + .45 * Math.sin(t * 2 + z * 2); if (px) return bit(g, 'dab', x, y, r * 3, a, 0, px, core); bit(g, 'bloom', x, y, r * 8, a * .5, 0, 0, c); bit(g, 'dab', x, y, r * 2.6, a, z, 0, core); };
-  const zap = (g, x, y, r, a, px, z, t) => bit(g, 'bolt', x, y, r * 8, a * Math.max(0, Math.sin(t * 1.6 + z * 3)), 0, px, '#ffe45a');
-  const maple = (g, x, y, r, a, px, z, t) => bit(g, 'maple' + (1 + (z * 7 | 0) % 3), x, y, r * 6, a, z + Math.sin(t + z) * .6, px);
-  const flake = (g, x, y, r, a, px, rot = 0) => bit(g, 'flake', x, y, r * 2.6, a, rot, px, '#ffffff');
+  // (그리개, x, y, 크기, 진하기, 저마다의 수 0~9, 시각)을 받는 그리개를 만든다
+  const bits = (name, cols, k = 4, turn = .5) => (g, x, y, r, a, z, t) => bit(g, name, x, y, r * k, a, z + t * turn, one(cols, z), name === 'petal1' || name === 'leaf1' ? .45 + .55 * Math.abs(Math.sin(t * 1.2 + z)) : 1);
+  const light = (c, core) => (g, x, y, r, a, z, t) => { a *= .55 + .45 * Math.sin(t * 2 + z * 2); bit(g, 'bloom', x, y, r * 8, a * .5, 0, c); bit(g, 'dab', x, y, r * 2.6, a, z, core); };
+  const zap = (g, x, y, r, a, z, t) => bit(g, 'bolt', x, y, r * 8, a * Math.max(0, Math.sin(t * 1.6 + z * 3)), 0, '#ffe45a');
+  const maple = (g, x, y, r, a, z, t) => bit(g, 'maple' + (1 + (z * 7 | 0) % 3), x, y, r * 6, a, z + Math.sin(t + z) * .6);
+  const flake = (g, x, y, r, a, rot = 0) => bit(g, 'flake', x, y, r * 2.6, a, rot, '#ffffff');
   return { BOX, BG, pic, curtain, beam, strip, tex, under, here, tone, back, scene, below, wash, ready, bit, bits, light, zap, maple, flake };
 })();

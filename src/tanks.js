@@ -8,8 +8,8 @@ const Tanks = (() => {
 
   // 작은 어항 그림: 물과 뒤 장식, 베타, 앞 장식을 겹친다. 베타만 살랑살랑 움직인다
   function tile(t, w, h, still) {
-    const px = View.style === 'px', d = px ? 1 : Math.min(2, window.devicePixelRatio || 1), f = t.f || t.fish && Core.byId(t.fish), box = el('div', { class: 'tk', style: `aspect-ratio:${w}/${h}` });
-    const lay = (cls, fn) => { const c = el('canvas', { class: cls, width: Math.round(w * d), height: Math.round(h * d) }), g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = !px; try { fn(g); } catch (e) {} box.append(c); return c; };
+    const d = Math.min(2, window.devicePixelRatio || 1), f = t.f || t.fish && Core.byId(t.fish), box = el('div', { class: 'tk', style: `aspect-ratio:${w}/${h}` });
+    const lay = (cls, fn) => { const c = el('canvas', { class: cls, width: Math.round(w * d), height: Math.round(h * d) }), g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = true; try { fn(g); } catch (e) {} box.append(c); return c; };
     const mini = typeof Decorate !== 'undefined' && Decorate.mini, dress = 1;
     lay('', g => { if (mini && dress) mini(g, t, w, h, t.fore ? '' : 'back'); else View.water('tank')(g, w, h); if (Core.S.slot === 3) { g.fillStyle = 'rgba(18,28,74,.3)'; g.fillRect(0, 0, w, h); } });
     const duo = f && (t.with || !t.f && t.mate && Core.byId(t.mate)); if (duo) [f, duo].forEach((x, i) => { const k = Math.min(.7, h * .95 / w), a = w * k, b = a * .76, s = View.snap(x, Math.round(a), Math.round(b), { flare: .1 }), c = el('canvas', { class: 'swim' + (still ? ' still' : ''), width: s.width, height: s.height, style: `width:${k * 100}%;left:${i ? (1 - k) * 86 : (1 - k) * 14}%;top:${(i ? 54 : 25) - b / h * 50}%;animation-duration:${5 + (t.n + i) * 1.7 % 3}s;animation-delay:-${(t.n + i * 2) * 1.3 % 5}s` }); c.getContext('2d').drawImage(s, 0, 0); box.append(c); });

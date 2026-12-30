@@ -1,11 +1,10 @@
 /* 내 품종 */
 .stnow{display:grid;gap:10px}.stnow .traits{justify-content:center}.stname{font-size:20px;text-align:center}.stnow .stname{text-align:left}
 .stgens{display:grid;gap:6px}.stgen{flex-wrap:nowrap;padding:5px 10px;border-radius:12px;background:var(--paper)}.stgen.all{background:color-mix(in srgb,#ffe08a 55%,var(--paper))}.stgen b{white-space:nowrap;font-size:14px}
-.stfry{display:flex;gap:1px;justify-content:center;min-width:0}.stfry .pict,.px .stfry .pict{width:26px;height:26px;flex:0 1 26px;min-width:0}.stfry .no{opacity:.25;filter:grayscale(1)}
-.stpath{justify-content:center}.stpath .pict,.px .stpath .pict{width:38px;height:38px}.stpath .icon{width:18px;height:18px}
+.stfry{display:flex;gap:1px;justify-content:center;min-width:0}.stfry .pict{width:26px;height:26px;flex:0 1 26px;min-width:0}.stfry .no{opacity:.25;filter:grayscale(1)}
+.stpath{justify-content:center}.stpath .pict{width:38px;height:38px}.stpath .icon{width:18px;height:18px}
 .stline{flex-wrap:nowrap}.stline>button.grow{display:grid;gap:2px;text-align:left}.stline>.btn{width:auto;flex:none}.stline>.icon{width:24px;height:24px;color:var(--teal)}
 .galbumlike{width:100%;text-align:left}.galbumlike .pict{width:30px;height:30px}.galbumlike>.icon{width:18px;height:18px}
 .lampy.stmark{left:auto;right:4px;top:4px;bottom:auto;width:28px;height:28px}.lampy.stmark .pict.pict{width:20px;height:20px}
-.px .stgen{border-radius:0}
 /* 빛깔 보기 그림은 실제 베타가 아니라 암수를 붙이지 않는다 */
 .trait .who{display:none}

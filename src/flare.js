@@ -35,9 +35,9 @@ const Flaunt = (() => {
   }
   // 손잡이 없는 거울테. 그림의 위쪽 절반을 아래로 뒤집어 잇는다. rx, ry는 유리의 반지름, a는 진하기
   function frame(g, x, y, rx, ry, a = 1) {
-    if (a < .01) return; const P = View.style === 'px', A = Pics.art('mirror'), w = rx * 2.84, h = ry * 1.249, half = A ? Math.round(A.h * .345) : 0; g.save(); g.globalAlpha *= a; g.translate(x, y);
-    if (A) { g.imageSmoothingEnabled = !P; for (const s of [1, -1]) { g.save(); g.scale(1, s); g.drawImage(A.im, A.x, A.y, A.w, half, -w / 2, -h, w, h + .4); g.restore(); } }
-    else if (A === null) for (const [c, q] of [[P ? '#22303f' : 'rgba(74,52,26,.8)', .21], ['#d9a75e', .13]]) { g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.strokeStyle = c; g.lineWidth = q * ry; g.stroke(); }
+    if (a < .01) return; const A = Pics.art('mirror'), w = rx * 2.84, h = ry * 1.249, half = A ? Math.round(A.h * .345) : 0; g.save(); g.globalAlpha *= a; g.translate(x, y);
+    if (A) { g.imageSmoothingEnabled = true; for (const s of [1, -1]) { g.save(); g.scale(1, s); g.drawImage(A.im, A.x, A.y, A.w, half, -w / 2, -h, w, h + .4); g.restore(); } }
+    else if (A === null) for (const [c, q] of [['rgba(74,52,26,.8)', .21], ['#d9a75e', .13]]) { g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.strokeStyle = c; g.lineWidth = q * ry; g.stroke(); }
     g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = ry * .08; g.beginPath(); g.ellipse(0, 0, rx * .74, ry * .78, 0, 3.5, 4.3); g.stroke(); g.restore();
   }
   return { at, show, frame, WAY };

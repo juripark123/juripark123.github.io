@@ -7,7 +7,7 @@ const Tricks = (() => {
     { id: 'spin', name: '빙글 돌기', like: ['calm', 'shy'], text: '빛 구슬을 차례로 따라가며 한 바퀴 돌아요', how: '구슬을 따라가요', show: '빙글 돌았어요' },
     { id: 'hoop', name: '고리 통과', like: ['curious'], text: '물속에 뜬 고리 사이를 쏙 빠져나가요', how: '고리를 쏙!', show: '고리를 쏙 지나갔어요' },
     { id: 'bell', name: '종 울리기', like: ['brave', 'glut'], text: '물 위의 종을 코로 톡 쳐서 울려요', how: '종 아래에서 톡!', show: '종을 울렸어요' }];
-  const px = () => View.style === 'px', of = id => LIST.find(t => t.id === id), at = (f, id) => (f.trk && f.trk[id] || [0, 0])[0], knows = (f, id) => at(f, id) >= NEED, known = f => LIST.filter(t => knows(f, t.id)), point = (f, id) => Math.min(3, at(f, id) >> 1), sum = f => LIST.reduce((a, t) => a + point(f, t.id), 0), best = f => Math.max(0, ...LIST.map(t => point(f, t.id)));   // 별 0~3
+  const of = id => LIST.find(t => t.id === id), at = (f, id) => (f.trk && f.trk[id] || [0, 0])[0], knows = (f, id) => at(f, id) >= NEED, known = f => LIST.filter(t => knows(f, t.id)), point = (f, id) => Math.min(3, at(f, id) >> 1), sum = f => LIST.reduce((a, t) => a + point(f, t.id), 0), best = f => Math.max(0, ...LIST.map(t => point(f, t.id)));   // 별 0~3
   // 오늘 늘 연습을 다 했는지(셋 다 최고면 하루 몫이 따로 없다)
   const spent = f => !f.family && sum(f) < 9 && LIST.every(t => at(f, t.id) >= FULL || (f.trk && f.trk[t.id] || [])[1] === S().day);
   let backC = null;
@@ -17,14 +17,14 @@ const Tricks = (() => {
     const w = Math.round(stage.w), h = Math.round(stage.h); if (backC.width !== w || backC.height !== h) { backC.width = w; backC.height = h; } const g = backC.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); return g;
   }
   const wipe = () => { if (backC) { backC.remove(); backC = null; } };
-  function line(g, col, w, path) { g.lineCap = 'round'; g.strokeStyle = px() ? '#22303f' : 'rgba(74,52,26,.75)'; g.lineWidth = w + (px() ? 5 : 3); g.beginPath(); path(); g.stroke(); g.strokeStyle = col; g.lineWidth = w; g.beginPath(); path(); g.stroke(); }
+  function line(g, col, w, path) { g.lineCap = 'round'; g.strokeStyle = 'rgba(74,52,26,.75)'; g.lineWidth = w + 3; g.beginPath(); path(); g.stroke(); g.strokeStyle = col; g.lineWidth = w; g.beginPath(); path(); g.stroke(); }
   function hoop(g, o, front) { if (!Pics.ring(g, o.x, o.y, o.ry, front, .32)) line(g, front ? '#f2c14e' : '#c98f2f', 8, () => g.ellipse(o.x, o.y, o.ry * .3, o.ry, 0, front ? -Math.PI / 2 : Math.PI / 2, front ? Math.PI / 2 : Math.PI * 1.5)); if (front && o.lit > 0) { g.save(); g.globalAlpha = o.lit; line(g, '#fff6cf', 5, () => g.ellipse(o.x, o.y, o.ry * .3, o.ry, 0, 0, TAU)); g.restore(); } }
   function bell(g, o) {
     g.save(); g.translate(o.x, o.top); line(g, '#a9825a', 3, () => { g.moveTo(0, -60); g.lineTo(0, 4); }); g.rotate(Math.sin(o.t * 11) * o.sway * .5); const r = o.r; g.save(); g.translate(0, r * .72); const art = Pics.draw(g, 'bell', r * 2.7); g.restore(); if (art) return g.restore();
-    g.beginPath(); g.moveTo(-r * .32, r * .12); g.bezierCurveTo(-r * .78, r * .2, -r * .62, r * 1.05, -r, r * 1.42); g.lineTo(r, r * 1.42); g.bezierCurveTo(r * .62, r * 1.05, r * .78, r * .2, r * .32, r * .12); g.closePath(); g.fillStyle = '#efbf55'; g.fill(); g.lineWidth = px() ? 4 : 2.2; g.strokeStyle = px() ? '#22303f' : '#7b5a22'; g.stroke();
+    g.beginPath(); g.moveTo(-r * .32, r * .12); g.bezierCurveTo(-r * .78, r * .2, -r * .62, r * 1.05, -r, r * 1.42); g.lineTo(r, r * 1.42); g.bezierCurveTo(r * .62, r * 1.05, r * .78, r * .2, r * .32, r * .12); g.closePath(); g.fillStyle = '#efbf55'; g.fill(); g.lineWidth = 2.2; g.strokeStyle = '#7b5a22'; g.stroke();
     g.fillStyle = '#c98f2f'; g.beginPath(); g.arc(Math.sin(o.t * 11 - 1) * o.sway * r * .5, r * 1.52, r * .24, 0, TAU); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-r * .42, r * .5, r * .14, r * .6); g.restore();
   }
-  function pearl(g, x, y, r, now, done) { g.save(); g.globalAlpha = now ? 1 : done ? .2 : .6; g.save(); g.translate(x, y); const art = Pics.draw(g, 'pearl', r * 2.4); g.restore(); if (!art) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = now ? '#ffdf7a' : '#fff6da'; g.fill(); g.lineWidth = px() ? 4 : 2; g.strokeStyle = px() ? '#22303f' : 'rgba(110,80,30,.7)'; g.stroke(); } if (now) { g.globalAlpha = .35 + .25 * Math.sin(stage.t * 6); g.beginPath(); g.arc(x, y, r * 1.7, 0, TAU); g.lineWidth = 3; g.strokeStyle = '#ffdf7a'; g.stroke(); } g.restore(); }
+  function pearl(g, x, y, r, now, done) { g.save(); g.globalAlpha = now ? 1 : done ? .2 : .6; g.save(); g.translate(x, y); const art = Pics.draw(g, 'pearl', r * 2.4); g.restore(); if (!art) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = now ? '#ffdf7a' : '#fff6da'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(110,80,30,.7)'; g.stroke(); } if (now) { g.globalAlpha = .35 + .25 * Math.sin(stage.t * 6); g.beginPath(); g.arc(x, y, r * 1.7, 0, TAU); g.lineWidth = 3; g.strokeStyle = '#ffdf7a'; g.stroke(); } g.restore(); }
 
   // 공연에 나오는 것 하나. update가 해냈으면 1, 아주 잘했으면 2를 돌려준다. n: 지금까지 해낸 수(뒤로 갈수록 고리가 오르내린다)
   function make(id, n, k, HD = 0) {
@@ -79,7 +79,7 @@ const Tricks = (() => {
   }
   // 재주 그림: 베타와 구슬 길, 고리, 종
   function art(f, id) {
-    const W = 200, H = 150, c = el('canvas', { width: W, height: H }), g = c.getContext('2d'), fish = (x, y, w, turn = 0) => { g.save(); g.translate(x, y); g.rotate(turn); g.drawImage(View.snap(f, 180, 135), -w / 2, -w * .375, w, w * .75); g.restore(); }; g.imageSmoothingEnabled = !px();
+    const W = 200, H = 150, c = el('canvas', { width: W, height: H }), g = c.getContext('2d'), fish = (x, y, w, turn = 0) => { g.save(); g.translate(x, y); g.rotate(turn); g.drawImage(View.snap(f, 180, 135), -w / 2, -w * .375, w, w * .75); g.restore(); }; g.imageSmoothingEnabled = true;
     if (id === 'spin') { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; pearl(g, W / 2 + Math.cos(a) * 80, H / 2 + Math.sin(a) * 58, 8, false, false); } fish(W / 2, H / 2, 112, -.2); }
     if (id === 'hoop') { const o = { x: W / 2 + 14, y: H / 2, ry: 58, lit: 0 }; hoop(g, o, false); fish(W / 2, H / 2, 128); hoop(g, o, true); }
     if (id === 'bell') { fish(W / 2 - 14, H * .68, 118, -.5); bell(g, { x: W / 2 + 34, top: 8, r: 24, t: .1, sway: .8 }); }

@@ -63,8 +63,8 @@ const Long = (() => {
     };
   }
   function star(g, f, on) {
-    const m = stage.me, k = (stage.u || stage.w) / 390, P = View.style === 'px', R = 17 * k * on, t = stage.t, x = Math.max(stage.cam[0] + 26 * k, Math.min(stage.cam[0] + stage.w - 26 * k, m.x + m.face * 34 * k)), y = Math.max(stage.cam[1] + 130, m.y - Math.min(150, View.extent(f, 3).up) * stage.scaleOf() * View.bigOf(f) - 24 * k) + Math.sin(t * 4) * 3 * k; g.save(); g.globalAlpha = on;
-    g.fillStyle = P ? '#f4ecd2' : '#fffaf0'; g.strokeStyle = P ? '#22303f' : 'rgba(90,80,60,.55)'; g.lineWidth = P ? 3 : 1.4; if (P) { g.fillRect(x - R, y - R, R * 2, R * 2); g.strokeRect(x - R, y - R, R * 2, R * 2); } else { g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.stroke(); }
+    const m = stage.me, k = (stage.u || stage.w) / 390, R = 17 * k * on, t = stage.t, x = Math.max(stage.cam[0] + 26 * k, Math.min(stage.cam[0] + stage.w - 26 * k, m.x + m.face * 34 * k)), y = Math.max(stage.cam[1] + 130, m.y - Math.min(150, View.extent(f, 3).up) * stage.scaleOf() * View.bigOf(f) - 24 * k) + Math.sin(t * 4) * 3 * k; g.save(); g.globalAlpha = on;
+    g.fillStyle = '#fffaf0'; g.strokeStyle = 'rgba(90,80,60,.55)'; g.lineWidth = 1.4; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.stroke();
     const s = R * (.62 + .1 * Math.sin(t * 7)); g.beginPath(); for (let i = 0; i < 8; i++) { const q = i / 8 * TAU - TAU / 4, r = i % 2 ? s * .34 : s; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(q) * r, y + Math.sin(q) * r); } g.closePath(); g.fillStyle = '#e9a92f'; g.fill(); g.restore();
   }
   // 어항을 열었을 때: 함께한 마디를 지났으면 한 번 축하한다. 한 번에 하나, 다른 일이 없을 때만

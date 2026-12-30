@@ -20,36 +20,36 @@ const Nursery = (() => {
     young: { fill: 'rgba(214,194,156,.96)', thick: .17, fin: .14, band: .75, eye: .045 },
     teen: { fill: 'rgba(196,174,140,.98)', thick: .19, fin: .24, band: .38, eye: .038 } };
   const BODY = { larva: ['larva', .95, .1], fry: ['fry', 1, .09], young: ['young', 1.12, .08], teen: ['teenm', 1.16, .075] };   // 그림, 몸길이의 몇 배로 그릴지, 꼬리가 흔들리는 폭
-  function drawYoung(g, s, kind, t, px, long = 1) {               // 원점이 몸 가운데, 머리가 오른쪽
+  function drawYoung(g, s, kind, t, long = 1) {               // 원점이 몸 가운데, 머리가 오른쪽
     { const [a, k, amp] = BODY[kind], id = a === 'teenm' && long < 1 ? 'teenf' : a, L = s * (id === 'teenf' ? 1.04 : k); g.save(); g.translate(s * .5 - L / 2, 0); const ok = Pics.wave(g, id, L, t, amp); g.restore(); if (ok) return; }
-    const o = LOOK[kind], h = o.thick * s, w = Math.sin(t) * .07 * s, fin = o.fin * s * long, ink = px ? '#4a3a2c' : 'rgba(74,58,44,.75)';
-    g.lineJoin = 'round'; g.lineWidth = px ? Math.max(1.5, s * .035) : Math.max(.6, s * .018); g.strokeStyle = ink;
+    const o = LOOK[kind], h = o.thick * s, w = Math.sin(t) * .07 * s, fin = o.fin * s * long, ink = 'rgba(74,58,44,.75)';
+    g.lineJoin = 'round'; g.lineWidth = Math.max(.6, s * .018); g.strokeStyle = ink;
     if (fin) {
       g.fillStyle = 'rgba(224,206,170,.62)';
       g.beginPath(); g.moveTo(-.3 * s, w * .5 - h * .45); g.quadraticCurveTo(-.42 * s - fin * .4, w - h * .7 - fin * .5, -.42 * s - fin * 1.05, w * 1.9 - fin * .35); g.quadraticCurveTo(-.45 * s - fin * 1.2, w * 1.9, -.42 * s - fin * 1.05, w * 1.9 + fin * .4); g.quadraticCurveTo(-.42 * s - fin * .4, w + h * .7 + fin * .5, -.3 * s, w * .5 + h * .45); g.fill(); g.stroke();
       if (kind !== 'fry') { g.beginPath(); g.moveTo(.02 * s, -h * .7); g.quadraticCurveTo(-.1 * s, -h - fin * .8, -.24 * s, -h * .6 - fin * .55 + w * .3); g.lineTo(-.2 * s, -h * .45); g.fill(); g.stroke(); g.beginPath(); g.moveTo(.1 * s, h * .75); g.quadraticCurveTo(-.08 * s, h + fin * .75, -.3 * s, h * .5 + fin * .8 + w * .4); g.lineTo(-.3 * s, h * .3); g.fill(); g.stroke(); }
     }
     g.fillStyle = o.fill; g.beginPath(); g.moveTo(.5 * s, 0); g.bezierCurveTo(.42 * s, -h * .95, .12 * s, -h * 1.1, -.08 * s, -h * .75 + w * .1); g.quadraticCurveTo(-.26 * s, -h * .5 + w * .4, -.42 * s, -h * .22 + w); g.lineTo(-.42 * s, h * .22 + w); g.quadraticCurveTo(-.26 * s, h * .5 + w * .4, -.08 * s, h * .8 + w * .1); g.bezierCurveTo(.12 * s, h * 1.15, .42 * s, h * .95, .5 * s, 0); g.fill(); g.stroke();
-    if (o.band) { g.strokeStyle = `rgba(82,62,46,${o.band})`; g.lineWidth = Math.max(px ? 1.6 : .8, h * .2); for (const y of [-.38, .3]) { g.beginPath(); g.moveTo(.33 * s, y * h * .7); g.quadraticCurveTo(-.05 * s, y * h * 1.1, -.38 * s, y * h * .5 + w * .9); g.stroke(); } }
+    if (o.band) { g.strokeStyle = `rgba(82,62,46,${o.band})`; g.lineWidth = Math.max(.8, h * .2); for (const y of [-.38, .3]) { g.beginPath(); g.moveTo(.33 * s, y * h * .7); g.quadraticCurveTo(-.05 * s, y * h * 1.1, -.38 * s, y * h * .5 + w * .9); g.stroke(); } }
     if (o.yolk) { g.fillStyle = 'rgba(233,180,86,.92)'; g.beginPath(); g.ellipse(.2 * s, h * .95, .16 * s, .12 * s, 0, 0, 7); g.fill(); g.stroke(); }
     if (o.gut) { g.fillStyle = 'rgba(210,140,86,.7)'; g.beginPath(); g.ellipse(.16 * s, h * .32, .12 * s, h * .4, 0, 0, 7); g.fill(); }
     g.fillStyle = '#1c2026'; g.beginPath(); g.arc(.35 * s, -h * .12, o.eye * s + .4, 0, 7); g.fill();
   }
-  function drawFront(g, s, kind, px) {                            // 돌 때 잠깐 보이는 앞모습
-    if (px) g.imageSmoothingEnabled = true; { const a = Pics.art('front'); if (a) { const h = s * { larva: .34, fry: .4, young: .5, teen: .58 }[kind], w = h * a.w / a.h; return g.drawImage(a.im, a.x, a.y, a.w, a.h, -w / 2, -h / 2, w, h); } if (a === 0) return; }
-    const o = LOOK[kind], h = o.thick * s * 1.15; g.fillStyle = o.fill; g.strokeStyle = px ? '#4a3a2c' : 'rgba(74,58,44,.75)'; g.lineWidth = px ? 1.6 : .8;
+  function drawFront(g, s, kind) {                            // 돌 때 잠깐 보이는 앞모습
+    { const a = Pics.art('front'); if (a) { const h = s * { larva: .34, fry: .4, young: .5, teen: .58 }[kind], w = h * a.w / a.h; return g.drawImage(a.im, a.x, a.y, a.w, a.h, -w / 2, -h / 2, w, h); } if (a === 0) return; }
+    const o = LOOK[kind], h = o.thick * s * 1.15; g.fillStyle = o.fill; g.strokeStyle = 'rgba(74,58,44,.75)'; g.lineWidth = .8;
     if (o.fin) { g.beginPath(); g.moveTo(0, -h * .8); g.lineTo(0, -h - o.fin * s * .7); g.moveTo(0, h * .8); g.lineTo(0, h + o.fin * s * .7); g.stroke(); }
     g.beginPath(); g.ellipse(0, 0, h * .68, h, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#1c2026'; for (const x of [-.56, .56]) { g.beginPath(); g.arc(x * h, -h * .15, o.eye * s + .3, 0, 7); g.fill(); }
   }
   const sprites = new Map(), BEAT = 8;
   function young(kind, s, d, long = 1) {                          // 한 번 그려 두고 떼 전체가 같이 쓴다
-    const px = View.style === 'px', key = [View.style, kind, s, d, long].join(); if (sprites.has(key)) return sprites.get(key);
-    const k = px ? .5 : d, w = s * 1.7, h = s * 1.2, mk = f => { const c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); const g = c.getContext('2d'); g.scale(k, k); g.translate(w * .55, h / 2); f(g); if (px) Pics.hard(c); return c; }, was = Scenes.miss;
-    const o = { w, h, beat: Array.from({ length: BEAT }, (_, i) => mk(g => drawYoung(g, s, kind, i / BEAT * Math.PI * 2, px, long))), front: mk(g => drawFront(g, s, kind, px)) };
+    const key = [View.style, kind, s, d, long].join(); if (sprites.has(key)) return sprites.get(key);
+    const k = d, w = s * 1.7, h = s * 1.2, mk = f => { const c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); const g = c.getContext('2d'); g.scale(k, k); g.translate(w * .55, h / 2); f(g); return c; }, was = Scenes.miss;
+    const o = { w, h, beat: Array.from({ length: BEAT }, (_, i) => mk(g => drawYoung(g, s, kind, i / BEAT * Math.PI * 2, long))), front: mk(g => drawFront(g, s, kind)) };
     if (sprites.size > 24) sprites.clear(); if (Scenes.miss === was) sprites.set(key, o); return o;
   }
   // 베타 정보의 "자란 모습"에 쓰는 그림
-  function pic(n, f) { const c = el('canvas', { width: 220, height: 168, class: 'pic', style: 'width:100%', role: 'img', 'aria-label': n === 1 ? '치어 때 모습' : '어릴 때 모습' }); return Scenes.late(c, g => { g.imageSmoothingEnabled = View.style !== 'px'; g.scale(2, 2); g.translate(58, 42); drawYoung(g, n === 1 ? 46 : 74, n === 1 ? 'fry' : 'teen', .8, View.style === 'px', f && f.sex === 'f' ? .75 : 1); }); }
+  function pic(n, f) { const c = el('canvas', { width: 220, height: 168, class: 'pic', style: 'width:100%', role: 'img', 'aria-label': n === 1 ? '치어 때 모습' : '어릴 때 모습' }); return Scenes.late(c, g => { g.imageSmoothingEnabled = true; g.scale(2, 2); g.translate(58, 42); drawYoung(g, n === 1 ? 46 : 74, n === 1 ? 'fry' : 'teen', .8, f && f.sex === 'f' ? .75 : 1); }); }
 
   // ---------- 떼 ----------
   function put(g, im, p, w, h, ox = .5) { g.save(); g.translate(p.x, p.y); if (p.a) g.rotate(p.a); g.scale((p.dir < 0 ? -1 : 1) * p.z, p.z); g.drawImage(im, -w * ox, -h / 2, w, h); g.restore(); }
@@ -76,10 +76,10 @@ const Nursery = (() => {
   const back = (H, d) => layer(H, d, g => { View.water('tank')(g, W, H); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, W, H); });
   // 거품집. 알이나 갓 깬 새끼가 매달릴 자리도 함께 정한다
   function nest(d, seed, eggs) {
-    const px = View.style === 'px', spots = [], NH = 90, c = Scenes.late(layer(NH, d, () => {}), g => {
-      const r = dice(seed); spots.length = 0; g.scale(d, d); g.imageSmoothingEnabled = !px;
-      for (let i = 0; i < 230; i++) { const a = r() * Math.PI * 2, q = Math.sqrt(r()), x = W / 2 + Math.cos(a) * q * 118, y = 10 + Math.abs(Math.sin(a)) * q * 46 * (1 - Math.abs(x - W / 2) / 260); g.save(); g.translate(x, y); const R = 4 + r() * 3.4; if (!Pics.draw(g, 'bubble', R * 2.15)) bubble(g, x, y, R, px); g.restore(); if (y > 14 && spots.length < 170) spots.push([x, y]); }
-      if (eggs) for (const [x, y] of spots) { g.save(); g.translate(x, y); const art = Pics.draw(g, 'egg', 7.4); g.restore(); if (art) continue; g.fillStyle = 'rgba(250,240,214,.96)'; g.strokeStyle = 'rgba(120,96,70,.75)'; g.lineWidth = .8; if (px) { g.fillRect(x - 2.5, y - 2.5, 5, 5); g.fillStyle = '#6b5440'; g.fillRect(x - 1, y - 1, 2, 2); } else { g.beginPath(); g.arc(x, y, 2.7, 0, 7); g.fill(); g.stroke(); g.fillStyle = 'rgba(70,52,40,.8)'; g.beginPath(); g.arc(x + .6, y + .3, 1, 0, 7); g.fill(); } }
+    const spots = [], NH = 90, c = Scenes.late(layer(NH, d, () => {}), g => {
+      const r = dice(seed); spots.length = 0; g.scale(d, d); g.imageSmoothingEnabled = true;
+      for (let i = 0; i < 230; i++) { const a = r() * Math.PI * 2, q = Math.sqrt(r()), x = W / 2 + Math.cos(a) * q * 118, y = 10 + Math.abs(Math.sin(a)) * q * 46 * (1 - Math.abs(x - W / 2) / 260); g.save(); g.translate(x, y); const R = 4 + r() * 3.4; if (!Pics.draw(g, 'bubble', R * 2.15)) bubble(g, x, y, R); g.restore(); if (y > 14 && spots.length < 170) spots.push([x, y]); }
+      if (eggs) for (const [x, y] of spots) { g.save(); g.translate(x, y); const art = Pics.draw(g, 'egg', 7.4); g.restore(); if (art) continue; g.fillStyle = 'rgba(250,240,214,.96)'; g.strokeStyle = 'rgba(120,96,70,.75)'; g.lineWidth = .8; g.beginPath(); g.arc(x, y, 2.7, 0, 7); g.fill(); g.stroke(); g.fillStyle = 'rgba(70,52,40,.8)'; g.beginPath(); g.arc(x + .6, y + .3, 1, 0, 7); g.fill(); }
     }); return { c, NH, spots };
   }
 
@@ -99,12 +99,12 @@ const Nursery = (() => {
   const growing = n => mouthy(n) && n.step < 2 ? MOUTH(Genes.farOf(n.kids[0]))[n.step] : GROWING[Math.min(5, n.step)];
   function open(which) {
     const n = Core.broodsNow().includes(which) && which.step < Core.GROW ? which : S().nursery; if (!n) return Home.breedOpen(); if (n.step >= Core.GROW) return reveal();
-    const H = fit($('#app').clientHeight * .12 + 284 + (mumdad(n) ? 78 : 0), 48, 130, mumdad(n) ? 220 : 280), G = growing(n), px = View.style === 'px', { c, g, d } = board(H, '치어장: ' + G[2]), bg = back(H, d), seed = parseInt(n.kids[0].id.slice(0, 6), 36) | 0, st = Math.min(5, n.step), calf = mouthy(n) && st < 2, hasNest = st < 2 && !calf, N = hasNest ? nest(d, seed, st === 0) : null, foods = [];
+    const H = fit($('#app').clientHeight * .12 + 284 + (mumdad(n) ? 78 : 0), 48, 130, mumdad(n) ? 220 : 280), G = growing(n), { c, g, d } = board(H, '치어장: ' + G[2]), bg = back(H, d), seed = parseInt(n.kids[0].id.slice(0, 6), 36) | 0, st = Math.min(5, n.step), calf = mouthy(n) && st < 2, hasNest = st < 2 && !calf, N = hasNest ? nest(d, seed, st === 0) : null, foods = [];
     const long = i => st === 5 && i % 2 ? .7 : 1, P = Array.from({ length: st && !calf ? crowdOf(n) : 0 }, (_, i) => Object.assign(one(H, 40), { i, long: long(i) }));
     if (st === 1) P.forEach((p, i) => { const q = N.spots[i * 3 % N.spots.length]; p.hx = q[0]; p.hy = q[1] + 14; p.x = p.hx; p.y = p.hy; });
     const dad = st < 2 && [n.a, n.b].map(Core.byId).find(f => f && f.sex === 'm'), D = { x: W * .4, y: Math.min(170, H - 50), dir: 1, a: 0, z: 1, egg: 0, t: 0 }, pop = dad && View.snap(dad, 104, 78), popF = dad && View.snap(dad, 104, 78, { front: true }); let egg = null, wait = 1.4;
     Games.run(c, (dt, t) => {
-      g.imageSmoothingEnabled = !px; g.drawImage(bg, 0, 0, W, H);
+      g.imageSmoothingEnabled = true; g.drawImage(bg, 0, 0, W, H);
       const bob = Math.sin(t * 1.3) * 1.3; if (N) g.drawImage(N.c, 0, bob, W, N.NH);
       if (dad) {                                                  // 떨어진 알(새끼)을 물어다 다시 올리는 수컷
         if (!egg && !calf && (wait -= dt) < 0) egg = { x: rnd(W * .3, W * .7), y: 52, held: 0 };
@@ -112,12 +112,12 @@ const Nursery = (() => {
         if (egg && !egg.held) { egg.y = Math.min(H - 26, egg.y + dt * 13); if (Math.hypot(dx, dy) < 9) { egg.held = 1; egg.hx = rnd(W * .35, W * .65); } } else if (egg && Math.hypot(dx, dy) < 11) { egg = null; wait = rnd(2, 4.5); }
         D.turn = Math.max(0, (D.turn || 0) - dt); if (Math.abs(tx - D.x) > 16 && Math.sign(tx - D.x) !== D.dir && !D.turn) { D.dir = Math.sign(tx - D.x); D.turn = .22; }
         D.x = Math.max(46, Math.min(W - 46, D.x + dx * k)); D.y += dy * k; D.a = Math.max(-.45, Math.min(.45, dy * .008)) * D.dir;
-        put(g, D.turn ? popF : pop, D, 104, 78); if (egg) { if (egg.held) { egg.x = D.x + D.dir * 42; egg.y = D.y; } if (st) { g.save(); g.translate(egg.x, egg.y); g.rotate(-1.2); drawYoung(g, 15, 'larva', t * 16, px); g.restore(); } else { g.save(); g.translate(egg.x, egg.y); Pics.draw(g, 'egg', 9); g.restore(); } }
+        put(g, D.turn ? popF : pop, D, 104, 78); if (egg) { if (egg.held) { egg.x = D.x + D.dir * 42; egg.y = D.y; } if (st) { g.save(); g.translate(egg.x, egg.y); g.rotate(-1.2); drawYoung(g, 15, 'larva', t * 16); g.restore(); } else { g.save(); g.translate(egg.x, egg.y); Pics.draw(g, 'egg', 9); g.restore(); } }
       }
       if (!st) return;
       if (st === 1) for (const p of P) { p.t += dt * 6; const jig = Math.max(0, Math.sin(t * .7 + p.i * 2.4) - .93) * 60; p.x = p.hx + Math.sin(p.t * .3) * .8; p.y = p.hy + bob + jig * 3; p.a = -Math.PI / 2 + Math.sin(p.t * .5 + p.i) * .15; p.dir = 1; }
       else swim(P, dt, t, H, { v: st === 2 ? 17 : 22, top: 26, foods, room: 14 + st * 4 });
-      for (const f of foods) { f.y += dt * f.sink; f.x += f.live ? Math.sin(t * 9 + f.x) * 26 * dt : 0; { g.save(); g.translate(f.x, f.y); const art = Pics.draw(g, f.live ? 'naup' : 'pellet1', f.live ? 8.5 : 4.5, { turn: f.live ? Math.sin(t * 9 + f.x) * .5 : 0 }); g.restore(); if (art) continue; } g.fillStyle = f.live ? '#e8763c' : '#a9825a'; if (px) g.fillRect(f.x - 1.5, f.y - 1.5, 3, 3); else { g.beginPath(); g.arc(f.x, f.y, f.live ? 1.7 : 1.4, 0, 7); g.fill(); } }
+      for (const f of foods) { f.y += dt * f.sink; f.x += f.live ? Math.sin(t * 9 + f.x) * 26 * dt : 0; { g.save(); g.translate(f.x, f.y); const art = Pics.draw(g, f.live ? 'naup' : 'pellet1', f.live ? 8.5 : 4.5, { turn: f.live ? Math.sin(t * 9 + f.x) * .5 : 0 }); g.restore(); if (art) continue; } g.fillStyle = f.live ? '#e8763c' : '#a9825a'; g.beginPath(); g.arc(f.x, f.y, f.live ? 1.7 : 1.4, 0, 7); g.fill(); }
       for (let i = foods.length; i--;) if (foods[i].eaten || foods[i].y > H - 8) foods.splice(i, 1);
       for (const p of P) { const o = young(G[0], G[1], d, p.long); put(g, p.turn ? o.front : o.beat[(p.t / 6.283 * BEAT | 0) % BEAT], p, o.w, o.h, .55); }
     });
@@ -167,13 +167,13 @@ const Nursery = (() => {
     const o = s.opened, ST = o.st || (o.st = {}), SEEN = o.seen || (o.seen = {});
     if (!o.many) { const m = families(o); o.many = o.kids.map(k => m.get(k.id)); Core.save(); }
     if (!o.lit && o.kids.some(k => SEEN[k.id])) { o.lit = 1; o.kids.forEach(k => { if (!surprise(k)) SEEN[k.id] = 1; }); }   // 예전 방식으로 몇 마리만 열어 둔 저장
-    const total = o.many.reduce((a, b) => a + b, 0), H = fit(mumdad(o) ? 292 : 230, 40, 200, 330), px = View.style === 'px', { c, g, d } = board(H, `다 자란 새끼 ${total}마리`), bg = back(H, d), FW = 72, FH = 54;
+    const total = o.many.reduce((a, b) => a + b, 0), H = fit(mumdad(o) ? 292 : 230, 40, 200, 330), { c, g, d } = board(H, `다 자란 새끼 ${total}마리`), bg = back(H, d), FW = 72, FH = 54;
     const p = sheet('새끼 만나기', [], { full: true, onclose: () => { Home.ui(); World.lit(Core.checkGoals()); if (S().opened) setTimeout(() => Rival.check(), 500); } });
     const P = o.kids.flatMap((k, i) => Array.from({ length: o.many[i] }, (_, j) => Object.assign(one(H, 40), { i, j: j % 3, own: j < 3, f: j < 3 ? twin(k, j) : k, on: !!SEEN[k.id], im: null, star: surprise(k), long: k.sex === 'f' ? .7 : 1 })));
     const fronts = o.kids.map(() => null), pops = []; let wave = null, next = 0, brought = 0;
     const first = o.kids.map((k, i) => P.findIndex(q => q.i === i)), kid = q => o.kids[q.i], gone = q => ST[kid(q).id];
     Games.run(c, (dt, t) => {
-      if (stageHidden()) return; g.imageSmoothingEnabled = !px; g.drawImage(bg, 0, 0, W, H);
+      if (stageHidden()) return; g.imageSmoothingEnabled = true; g.drawImage(bg, 0, 0, W, H);
       if (wave) { wave.r += dt * (s.broods > 1 ? 480 : 210); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 5; g.beginPath(); g.arc(wave.x, wave.y, wave.r, 0, 7); g.stroke(); let done = true; for (const q of P) if (!q.on && !q.star) { if (Math.hypot(q.x - wave.x, q.y - wave.y) < wave.r) { q.on = true; pops.push({ x: q.x, y: q.y, t: 0 }); } else done = false; } if (done) { wave = null; Sound.good(); draw(); } }
       if (t > next) {                                             // 무리마다 세 가지 모습을 돌려 쓴다. 갈색 떼가 헤엄치는 동안 한 마리씩 미리 그려 두어 색이 번질 때 멈칫하지 않게 한다
         next = t + .07; const i = fronts.indexOf(null), q = P.find(q => q.own && !q.im && !q.j) || (i < 0 ? P.find(q => q.own && !q.im) : null);
@@ -256,13 +256,13 @@ const Nursery = (() => {
   // 어항 방에 놓이는 치어장. 진짜 떼가 자란 만큼의 모습으로 보인다. n이 없으면 빈 치어장, n.many면 다 자라 고르기를 기다리는 떼
   const STAGE = ['알', '갓 깬 새끼', '치어', '치어', '어린 베타', '어린 베타'];
   function tile(n, w, h) {
-    const px = View.style === 'px', d = px ? 1 : Math.min(2, window.devicePixelRatio || 1), grown = n && (n.many || n.step >= Core.GROW), st = n ? Math.min(5, n.step || 0) : 0, open = grown && n.lit, box = el('div', { class: 'tk', style: `aspect-ratio:${w}/${h}` }), r = dice(n ? parseInt(n.kids[0].id.slice(0, 6), 36) | 0 : 7);
-    const lay = (cls, fn, late) => { const c = el('canvas', { class: cls, width: Math.round(w * d), height: Math.round(h * d) }), g = c.getContext('2d'), go = g => { g.imageSmoothingEnabled = !px; fn(g); }; if (late) Scenes.late(c, g => { g.save(); g.scale(d, d); go(g); g.restore(); }); else { g.scale(d, d); go(g); } box.append(c); return c; };
+    const d = Math.min(2, window.devicePixelRatio || 1), grown = n && (n.many || n.step >= Core.GROW), st = n ? Math.min(5, n.step || 0) : 0, open = grown && n.lit, box = el('div', { class: 'tk', style: `aspect-ratio:${w}/${h}` }), r = dice(n ? parseInt(n.kids[0].id.slice(0, 6), 36) | 0 : 7);
+    const lay = (cls, fn, late) => { const c = el('canvas', { class: cls, width: Math.round(w * d), height: Math.round(h * d) }), g = c.getContext('2d'), go = g => { g.imageSmoothingEnabled = true; fn(g); }; if (late) Scenes.late(c, g => { g.save(); g.scale(d, d); go(g); g.restore(); }); else { g.scale(d, d); go(g); } box.append(c); return c; };
     lay('', g => { View.water('tank')(g, w, h); g.fillStyle = S().slot === 3 ? 'rgba(18,28,74,.3)' : 'rgba(255,255,255,.12)'; g.fillRect(0, 0, w, h); }); if (!n) return box;
     if (!grown && st < 2 && mouthy(n)) lay('', g => { const d = [n.a, n.b].map(Core.byId).find(f => f && f.sex === 'm') || Genes.wildKin(Genes.farOf(n.kids[0]), () => .42, 'm'), z = Math.min(w * .7, h * 1.3); g.drawImage(View.snap(d, z, z * .74), (w - z) / 2, (h - z * .74) / 2, z, z * .74); }, 1);   // 알을 문 아빠
     else if (!grown && st < 2) lay('', g => {                     // 거품집과 알, 매달린 새끼
-      const wide = Math.min(w * .8, 200), top = h * .06; for (let i = 0; i < wide * .7; i++) { const x = w / 2 + (r() - .5) * wide, y = top + r() * h * .2 * (1.1 - Math.abs(x - w / 2) / wide * 1.6), R = 2.6 + r() * 2.4; g.save(); g.translate(x, y); if (!Pics.draw(g, 'bubble', R * 2.15)) bubble(g, 0, 0, R, px); g.restore(); }
-      for (let i = 0, N = Math.round(wide / 7); i < N; i++) { const x = w / 2 + (i / (N - 1) - .5) * wide * .8, y = top + h * (.2 + r() * .09); g.save(); g.translate(x, y); if (st) { g.rotate(-1.4); drawYoung(g, 13, 'larva', i, px); } else if (!Pics.draw(g, 'egg', 7)) { g.fillStyle = '#f6ecd2'; g.beginPath(); g.arc(0, 0, 2.8, 0, 7); g.fill(); } g.restore(); }
+      const wide = Math.min(w * .8, 200), top = h * .06; for (let i = 0; i < wide * .7; i++) { const x = w / 2 + (r() - .5) * wide, y = top + r() * h * .2 * (1.1 - Math.abs(x - w / 2) / wide * 1.6), R = 2.6 + r() * 2.4; g.save(); g.translate(x, y); if (!Pics.draw(g, 'bubble', R * 2.15)) bubble(g, 0, 0, R); g.restore(); }
+      for (let i = 0, N = Math.round(wide / 7); i < N; i++) { const x = w / 2 + (i / (N - 1) - .5) * wide * .8, y = top + h * (.2 + r() * .09); g.save(); g.translate(x, y); if (st) { g.rotate(-1.4); drawYoung(g, 13, 'larva', i); } else if (!Pics.draw(g, 'egg', 7)) { g.fillStyle = '#f6ecd2'; g.beginPath(); g.arc(0, 0, 2.8, 0, 7); g.fill(); } g.restore(); }
     }, 1);
     else {                                                        // 헤엄치는 떼. 세 겹이 따로 움직인다
       const G = growing(n), size = grown ? 34 : Math.min(G[1] * .8, 30), N = Math.max(6, Math.min(26, Math.round(w * h / (size * size * (open ? 2.6 : 2.1))))), kids = open ? n.kids.filter(k => !(n.st || {})[k.id]) : [], pics = kids.map(k => View.snap(k, 46, 35));

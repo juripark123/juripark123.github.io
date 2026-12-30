@@ -34,9 +34,9 @@ const Lily = (() => {
   }
   // 온실 가운데 연못: 피워 본 수련이 떠 있고 우리 집 베타 그림자가 지나간다
   function pond() {
-    const W = 360, H = 170, c = el('canvas', { width: W * 2, height: H * 2, class: 'lilypond', role: 'img', 'aria-label': '수련이 뜬 연못' }), g = c.getContext('2d'), K = IDS.filter(id => L().seen[id]), f = S().fish[S().day % S().fish.length], px = View.style === 'px';
+    const W = 360, H = 170, c = el('canvas', { width: W * 2, height: H * 2, class: 'lilypond', role: 'img', 'aria-label': '수련이 뜬 연못' }), g = c.getContext('2d'), K = IDS.filter(id => L().seen[id]), f = S().fish[S().day % S().fish.length];
     Games.run(c, (dt, t) => { g.setTransform(2, 0, 0, 2, 0, 0); const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#9fcfca'); q.addColorStop(1, '#4f8f97'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1.4; for (let i = 0; i < 9; i++) { const y = 14 + i * 18, x = (i * 71 + t * 7) % (W + 80) - 60; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 16, y - 4, x + 34, y); g.stroke(); }
-      const k = t * .09 % 2, dir = k < 1 ? 1 : -1, x = (dir > 0 ? k : 2 - k) * (W + 160) - 80, s = View.snap(f, 120, 90); g.save(); g.globalAlpha = .8; g.imageSmoothingEnabled = !px; g.translate(x, H * .56 + Math.sin(t * .8) * 12); g.scale(dir, 1); g.drawImage(s, -58, -43, 116, 87); g.restore();
+      const k = t * .09 % 2, dir = k < 1 ? 1 : -1, x = (dir > 0 ? k : 2 - k) * (W + 160) - 80, s = View.snap(f, 120, 90); g.save(); g.globalAlpha = .8; g.imageSmoothingEnabled = true; g.translate(x, H * .56 + Math.sin(t * .8) * 12); g.scale(dir, 1); g.drawImage(s, -58, -43, 116, 87); g.restore();
       K.forEach((id, i) => { const r = i % 2, n = Math.ceil(K.length / 2), y = r ? .76 : .27; Across.draw(g, id, W * ((i >> 1) + .5 + (r ? .18 : -.04)) / n + Math.sin(t * .5 + i) * 3, H * y + Math.sin(t * .9 + i * 2) * 2, Math.min(82, W / n * .92)); }); LilyWave.kin(g, W, H, t); }); return el('div', { class: 'pondbox' }, c, nameTag(f));
   }
   return { IDS, NAME, MIX, GROW, has, L, cross, pickUp, order, deliver, stock, ripe, pic, todo, dot, open };

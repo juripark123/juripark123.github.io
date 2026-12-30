@@ -15,7 +15,7 @@ const Pace = {
   tick(gap) {
     if (gap > 250) return this.rest(); if (this.skip-- > 0) return; this.gaps.push(gap); if (this.gaps.length < 50) return;
     const mid = this.gaps.sort((a, b) => a - b)[25], slow = mid > 21, last = this.STEPS.length - 1; this.gaps = []; this.fps = Math.round(1000 / mid);
-    if (this.lock || View.style === 'px') return; if (!slow) this.stuck = 0; if (this.stuck) return;
+    if (this.lock) return; if (!slow) this.stuck = 0; if (this.stuck) return;
     if (slow && this.at < last) { if (!this.at) this.first = mid; this.at++; this.calm = 0; this.rest(); }
     else if (slow && mid > this.first * .92) { this.at = 0; this.stuck = 1; this.rest(); }
     else if (!slow && this.at && !this.tried && ++this.calm > 40) { this.tried = 1; this.at--; this.rest(); }    // 잠깐 느렸던 것일 수 있으니 한 번은 다시 올려 본다
@@ -54,8 +54,8 @@ class Stage {
     if (this.me) { this.me.x = Math.min(this.W * .95, Math.max(this.W * .05, this.me.x)); this.me.y = Math.min(this.H * .92, Math.max(this.H * .1, this.me.y)); }
   }
   backdrop() {                                                    // 배경은 바뀔 때 한 번만 그린다
-    if (!View.art) return; const px = View.style === 'px', d = px ? 1 : Math.min(1.5, devicePixelRatio || 1), c = this.bg, big = this.kx > 1 || this.ky > 1; const k = big ? Math.min(d, 1) : d, up = this.roof || 0;
-    c.width = Math.round(this.W * k); c.height = Math.round((this.H + up) * k); c.style.width = this.W + 'px'; c.style.height = this.H + up + 'px'; const g = c.getContext('2d'); g.scale(k, k); g.translate(0, up); g.imageSmoothingEnabled = !px;
+    if (!View.art) return; const d = Math.min(1.5, devicePixelRatio || 1), c = this.bg, big = this.kx > 1 || this.ky > 1; const k = big ? Math.min(d, 1) : d, up = this.roof || 0;
+    c.width = Math.round(this.W * k); c.height = Math.round((this.H + up) * k); c.style.width = this.W + 'px'; c.style.height = this.H + up + 'px'; const g = c.getContext('2d'); g.scale(k, k); g.translate(0, up); g.imageSmoothingEnabled = true;
     const im = View.art.bg, iw = im.naturalWidth, ih = im.naturalHeight, m = 14;                             // 캡처한 그림의 둥근 모서리는 잘라 낸다
     const tank = Decorate.pane(this, !big && !this.paint);          // 집 어항이면 유리 상자 안에 배경지와 바닥을 넣는다
     if (this.paint) this.paint(g, this.W, this.H); else if (tank) Decorate.tank(this, g); else if (View.art.water.tank || big) View.water(big ? 'field' : 'tank')(g, this.W, this.H);
@@ -165,8 +165,8 @@ class Stage {
     this.splash(f.x, f.y, 9); Sound.bite(m.combo); Sound.buzz(18); this.on.eat && this.on.eat(f, m.combo);
   }
   show(dt) {
-    const m = this.me, s = this.scaleOf(), px = View.style === 'px', d = View.density(s) * (px ? 1 : Pace.k), t = this.t;
-    this.bg.style.transform = `translate3d(${-this.cam[0]}px,${-this.cam[1] - (this.roof || 0)}px,0)`; this.box.classList.toggle('px', px);
+    const m = this.me, s = this.scaleOf(), d = View.density(s) * Pace.k, t = this.t;
+    this.bg.style.transform = `translate3d(${-this.cam[0]}px,${-this.cam[1] - (this.roof || 0)}px,0)`; 
     const paintFish = (view, f, q, stage) => {
       view.size(this.w, this.h, d); const r = view.ready(), head = Math.cos(r.yaw(MID, t)), v = Math.hypot(q.vx, q.vy), e = View.extent(f, stage), mid = (500 - (e.l + e.r) / 2) * s;
       const dash = q.dash && t - q.dash.t0 > .13 ? 1 : 0, coil = q.dash && !dash ? 1 : 0; q.sq = (q.sq || 0) + ((dash ? 1 : coil ? -.6 : 0) - (q.sq || 0)) * Math.min(1, dt * 14);
@@ -185,27 +185,26 @@ class Stage {
     const cl = this.over && this.over.part && this.over.clip, cs = cl ? cl[1] > 0 ? `inset(0 0 0 ${Math.max(0, cl[0]).toFixed(1)}px)` : `inset(0 ${Math.max(0, this.w - cl[0]).toFixed(1)}px 0 0)` : ''; if (this.clipped !== cs) this.fishC.style.clipPath = this.clipped = cs;   // 항아리 안에 든 몸이 뒤로 삐져나오지 않게
     Decorate.paint(this, dt);
     // 먹이, 거품, 물방울
-    const c = this.fx, fd = px ? 1 / 2.4 : Math.min(2, devicePixelRatio || 1), cw = Math.round(this.w * fd), ch = Math.round(this.h * fd); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+    const c = this.fx, fd = Math.min(2, devicePixelRatio || 1), cw = Math.round(this.w * fd), ch = Math.round(this.h * fd); if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
     const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.setTransform(fd, 0, 0, fd, -this.cam[0] * fd, -this.cam[1] * fd);
-    this.on.under && this.on.under(g); Tea.draw(this, g, dt); Idle.draw(this, g, px); this.foods.forEach(f => drawFood(g, f, t, (this.u || this.w) / 390, px));
+    this.on.under && this.on.under(g); Tea.draw(this, g, dt); Idle.draw(this, g); this.foods.forEach(f => drawFood(g, f, t, (this.u || this.w) / 390));
     if (!this.calm && !this.on.dry && Math.random() < dt * .9) this.bits.push({ x: this.cam[0] + Math.random() * this.w, y: this.cam[1] + this.h * (.7 + Math.random() * .3), vx: 0, vy: -26 - Math.random() * 22, r: 1.5 + Math.random() * 3.5, life: 1, k: .13, up: 1 });
     g.lineWidth = 1.2;
-    for (const b of this.bits) { if (this.ebb && b.up && b.y < this.ebb) b.life = 0; b.life -= dt * b.k; b.x += (b.vx + (b.up ? Math.sin(t * 2 + b.r * 9) * 8 : 0)) * dt; b.y += b.vy * dt; if (!b.up) { b.vx *= .96; b.vy = b.vy * .96 - 30 * dt; } if (b.life <= 0) continue; g.globalAlpha = Math.min(1, b.life * 1.6) * .75; bubble(g, b.x, b.y, b.r, px, b.col); }
+    for (const b of this.bits) { if (this.ebb && b.up && b.y < this.ebb) b.life = 0; b.life -= dt * b.k; b.x += (b.vx + (b.up ? Math.sin(t * 2 + b.r * 9) * 8 : 0)) * dt; b.y += b.vy * dt; if (!b.up) { b.vx *= .96; b.vy = b.vy * .96 - 30 * dt; } if (b.life <= 0) continue; g.globalAlpha = Math.min(1, b.life * 1.6) * .75; bubble(g, b.x, b.y, b.r, b.col); }
     g.globalAlpha = 1; this.bits = this.bits.filter(b => b.life > 0); this.on.draw && this.on.draw(g, dt); Juice.draw(g, dt);
   }
 }
-function bubble(g, x, y, r, px, col) {
-  if (px) { r = Math.max(2.4, r); g.fillStyle = col || 'rgba(214,247,250,.85)'; g.fillRect(x - r, y - r / 2, r * 2, r); g.fillRect(x - r / 2, y - r, r, r * 2); return; }
+function bubble(g, x, y, r, col) {
   g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = col || 'rgba(255,255,255,.35)'; g.fill(); if (!col) { g.strokeStyle = 'rgba(70,120,125,.55)'; g.stroke(); g.beginPath(); g.arc(x - r * .3, y - r * .35, r * .25, 0, 7); g.fillStyle = '#fff'; g.fill(); }
 }
-function drawFood(g, f, t, k, px) {
-  g.save(); g.translate(f.x, f.y); g.scale(k * 1.25, k * 1.25); const ink = px ? '#3b2418' : 'rgba(70,45,35,.8)';
-  g.strokeStyle = ink; g.lineWidth = px ? 2.4 : 1; g.lineCap = 'round'; if (FeedUI.draw(g, f, t, px)) return g.restore();
+function drawFood(g, f, t, k) {
+  g.save(); g.translate(f.x, f.y); g.scale(k * 1.25, k * 1.25); const ink = 'rgba(70,45,35,.8)';
+  g.strokeStyle = ink; g.lineWidth = 1; g.lineCap = 'round'; if (FeedUI.draw(g, f, t)) return g.restore();
   { const p = f.ph || 0, a = f.kind === 'pellet' ? Pics.draw(g, 'pellet1', 10) : f.kind === 'flea' ? Pics.draw(g, 'flea1', 17, { turn: Math.sin(t * 7 + p) * .16 }) : f.kind === 'larva' ? Pics.wave(g, 'larva1', 27, t * 7 + p, .12, 10) : f.kind === 'fly' ? Pics.draw(g, 'fly1', 19, { turn: Math.sin(t * 26) * .07 }) : false; if (a) return g.restore(); }
   if (f.kind === 'pellet') { g.fillStyle = '#c2693a'; g.beginPath(); g.arc(0, 0, 4.2, 0, 7); g.fill(); g.stroke(); }
   if (f.kind === 'flea') { const h = Math.sin(t * 14 + f.ph) * 2; g.fillStyle = '#e8a06a'; g.beginPath(); g.ellipse(0, 0, 3.6, 5, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-1, -4); g.lineTo(-6, -7 + h); g.moveTo(1, -4); g.lineTo(6, -7 + h); g.stroke(); g.fillStyle = '#2b1a1a'; g.beginPath(); g.arc(0, -2, 1.2, 0, 7); g.fill(); }
   if (f.kind === 'larva') { g.strokeStyle = ink; g.lineWidth = 5; const p = () => { g.beginPath(); for (let i = 0; i <= 8; i++) g.lineTo((i - 4) * 2.4, Math.sin(t * 9 + i * .8 + f.ph) * 3); g.stroke(); }; p(); g.strokeStyle = '#d0524a'; g.lineWidth = 3.2; p(); }
   if (f.kind === 'fly') { const h = Math.sin(t * 40) * 3; g.fillStyle = 'rgba(255,255,255,.8)'; for (const q of [-1, 1]) { g.beginPath(); g.ellipse(q * 5, -4 + h * q * .4, 6, 2.6, q * .5, 0, 7); g.fill(); g.stroke(); } g.fillStyle = '#4f7d5b'; g.beginPath(); g.ellipse(0, 0, 2.6, 6, 0, 0, 7); g.fill(); g.stroke(); }
-  if (f.kind === 'shrimp') { const dir = f.vx < 0 ? -1 : 1; g.scale(dir, 1); if (Pics.draw(g, 'shrimp', 30, { turn: Math.sin(t * 5) * .08 })) return g.restore(); g.fillStyle = '#f0a58e'; g.beginPath(); g.moveTo(9, -2); g.quadraticCurveTo(3, -8, -5, -3); g.quadraticCurveTo(-10, 1, -8, 6); g.quadraticCurveTo(-5, 2, 0, 3); g.quadraticCurveTo(6, 4, 9, -2); g.fill(); g.lineWidth = px ? 2 : .9; g.stroke(); g.beginPath(); g.moveTo(8, -3); g.lineTo(15, -8 + Math.sin(t * 5)); g.moveTo(8, -2); g.lineTo(16, -3); for (let i = 0; i < 4; i++) { g.moveTo(-3 + i * 3, 3); g.lineTo(-4 + i * 3, 7 + Math.sin(t * 9 + i)); } g.stroke(); g.fillStyle = '#251a20'; g.beginPath(); g.arc(6.5, -3, 1.3, 0, 7); g.fill(); }
+  if (f.kind === 'shrimp') { const dir = f.vx < 0 ? -1 : 1; g.scale(dir, 1); if (Pics.draw(g, 'shrimp', 30, { turn: Math.sin(t * 5) * .08 })) return g.restore(); g.fillStyle = '#f0a58e'; g.beginPath(); g.moveTo(9, -2); g.quadraticCurveTo(3, -8, -5, -3); g.quadraticCurveTo(-10, 1, -8, 6); g.quadraticCurveTo(-5, 2, 0, 3); g.quadraticCurveTo(6, 4, 9, -2); g.fill(); g.lineWidth = .9; g.stroke(); g.beginPath(); g.moveTo(8, -3); g.lineTo(15, -8 + Math.sin(t * 5)); g.moveTo(8, -2); g.lineTo(16, -3); for (let i = 0; i < 4; i++) { g.moveTo(-3 + i * 3, 3); g.lineTo(-4 + i * 3, 7 + Math.sin(t * 9 + i)); } g.stroke(); g.fillStyle = '#251a20'; g.beginPath(); g.arc(6.5, -3, 1.3, 0, 7); g.fill(); }
   g.restore();
 }

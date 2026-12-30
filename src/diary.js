@@ -25,9 +25,9 @@ const Diary = (() => {
   // 전설 베타 둘레의 빛: 달빛 알갱이, 꽃잎, 별
   function aura(f) {
     const l = legendOf(f); if (!l || !S().diary || !D().made[l.id]) return null; const P = Array.from({ length: 16 }, (_, i) => ({ a: i / 16 * TAU, r: .5 + Math.random() * .5, s: .2 + Math.random() * .3, z: Math.random() * 9 }));
-    return (g, dt) => { const m = stage.me, w = stage.w * .36, h = stage.w * .25, px = View.style === 'px'; g.save(); for (const p of P) { p.a += dt * p.s; const x = m.x + Math.cos(p.a) * w * p.r * 1.2, y = m.y + Math.sin(p.a * 1.3 + p.z) * h * p.r * 1.2, k = .5 + .5 * Math.sin(stage.t * 2 + p.z); g.globalAlpha = .35 + .6 * k;
-      if (l.id === 'petal') { g.fillStyle = '#f6b9c6'; if (px) g.fillRect(x - 3, y - 2, 7, 5); else { g.save(); g.translate(x, y); g.rotate(p.a * 3); g.beginPath(); g.ellipse(0, 0, 5.5, 3.2, 0, 0, TAU); g.fill(); g.restore(); } }
-      else if (l.id === 'moon') { g.fillStyle = '#fffbe0'; if (px) g.fillRect(x - 2, y - 2, 4 + k * 2, 4 + k * 2); else { g.beginPath(); g.arc(x, y, 1.6 + k * 2, 0, TAU); g.fill(); g.globalAlpha *= .3; g.beginPath(); g.arc(x, y, 6 + k * 4, 0, TAU); g.fill(); } }
+    return (g, dt) => { const m = stage.me, w = stage.w * .36, h = stage.w * .25; g.save(); for (const p of P) { p.a += dt * p.s; const x = m.x + Math.cos(p.a) * w * p.r * 1.2, y = m.y + Math.sin(p.a * 1.3 + p.z) * h * p.r * 1.2, k = .5 + .5 * Math.sin(stage.t * 2 + p.z); g.globalAlpha = .35 + .6 * k;
+      if (l.id === 'petal') { g.fillStyle = '#f6b9c6'; g.save(); g.translate(x, y); g.rotate(p.a * 3); g.beginPath(); g.ellipse(0, 0, 5.5, 3.2, 0, 0, TAU); g.fill(); g.restore(); }
+      else if (l.id === 'moon') { g.fillStyle = '#fffbe0'; g.beginPath(); g.arc(x, y, 1.6 + k * 2, 0, TAU); g.fill(); g.globalAlpha *= .3; g.beginPath(); g.arc(x, y, 6 + k * 4, 0, TAU); g.fill(); }
       else { const r = 2.5 + k * 4; g.fillStyle = ['#ffe59a', '#cfe4ff', '#ffffff'][p.z * 3 % 3 | 0]; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * .28, y - r * .28); g.lineTo(x + r, y); g.lineTo(x + r * .28, y + r * .28); g.lineTo(x, y + r); g.lineTo(x - r * .28, y + r * .28); g.lineTo(x - r, y); g.lineTo(x - r * .28, y - r * .28); g.closePath(); g.fill(); } } g.restore(); };
   }
   const card = f => { const l = legendOf(f); return l && S().diary && D().made[l.id] ? el('p', {}, el('b', {}, `전설의 ${l.name}`)) : null; };

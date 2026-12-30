@@ -1,8 +1,8 @@
 // 손맛. 놀이마다 함께 쓰는 반짝임, 퍼지는 고리, 튀어나오는 글자, 화면 떨림, 아주 짧은 멈춤, 끝나는 순간
 // 좌표는 stage의 세상 좌표. 움직임을 줄이도록 해 둔 폰에서는 떨림과 멈춤이 없고, 느린 폰에서는 알갱이를 덜 뿌린다
 const Juice = (() => {
-  const TAU = Math.PI * 2, px = () => View.style === 'px', k = () => (stage.u || stage.w) / 390, GOLD = ['#ffe48a', '#ffd23e', '#fff6cf'], FEST = ['#ffd23e', '#ff9d7a', '#8fe0d4', '#c9b1f2', '#fff6cf'], MOST = 150;
-  let bits = [], rings = [], words = [], quake = 0, still = 0, moved = false, font = '', fontOf = '';
+  const TAU = Math.PI * 2, k = () => (stage.u || stage.w) / 390, GOLD = ['#ffe48a', '#ffd23e', '#fff6cf'], FEST = ['#ffd23e', '#ff9d7a', '#8fe0d4', '#c9b1f2', '#fff6cf'], MOST = 150;
+  let bits = [], rings = [], words = [], quake = 0, still = 0, moved = false, font = '';
   const clear = () => { bits = []; rings = []; words = []; quake = still = 0; calmDown(); }, calmDown = () => { if (moved) { stage.box.style.transform = ''; moved = false; } };
   // 별과 꽃가루. kind: star 네모별, dot 물방울 점, leaf 팔랑이는 꽃잎
   function burst(x, y, n = 10, { kind = 'star', col = GOLD, v = 190, up = 40, r = 7, life = .75, fall = 160 } = {}) {
@@ -20,7 +20,7 @@ const Juice = (() => {
   // 멈춤: 화면의 시간만 잠깐 느려진다. 소리의 시간으로 도는 리듬 놀이는 쓰지 않는다
   const rate = dt => { if (still <= 0) return 1; still -= dt; return .08; };
   function star4(g, r) { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, q = i % 2 ? r * .36 : r; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); }
-  function face() { const f = px() ? 'px' : 'wc'; if (f !== fontOf) { fontOf = f; font = getComputedStyle(document.querySelector('#app')).getPropertyValue('--title') || 'sans-serif'; } return font; }
+  function face() { if (!font) font = getComputedStyle(document.querySelector('#app')).getPropertyValue('--title') || 'sans-serif'; return font; }
   // 글자가 화면 밖으로 잘리지 않는 자리. 옆은 글자의 폭만큼, 위는 점수 줄 아래로 당긴다. 화면보다 넓은 글은 줄인다
   function inside(g, s, x, y, size, top = 84) {
     const [cx, cy] = stage.cam, room = stage.w - 16; g.font = `700 ${size}px ${face()}`; let w = g.measureText(s).width + size * .22; if (w > room) { size *= room / w; w = room; } const h = w / 2 + 8;
@@ -29,11 +29,10 @@ const Juice = (() => {
   function text(g, s, x, y, size, c, a = 1) { g.globalAlpha = a; g.textAlign = 'center'; g.lineJoin = 'round'; g.font = `700 ${size}px ${face()}`; const wide = g.measureText(s).width + size * .22, room = stage.w - 16; if (wide > room) { size *= room / wide; g.font = `700 ${size}px ${face()}`; } g.lineWidth = Math.max(4, size * .22); g.strokeStyle = 'rgba(28,58,68,.88)'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
   function draw(g, dt) {
     if (quake > .01) { quake = Math.max(0, quake - dt * 3.2); const a = quake * quake * 7, t = stage.t * 60 + quake * 40; stage.box.style.transform = `translate(${(Math.sin(t * 1.3) * a).toFixed(1)}px,${(Math.cos(t * 1.7) * a).toFixed(1)}px) scale(${(1 + a * .006).toFixed(3)})`; moved = true; } else calmDown();
-    if (!bits.length && !rings.length && !words.length) return; g.save(); const P = px();
-    for (const q of rings) { q.t -= dt * 2.4; if (q.t <= 0) continue; const e = 1 - q.t * q.t; g.globalAlpha = q.t; g.lineWidth = Math.max(P ? 3 : 1, q.w * q.t); g.strokeStyle = q.col; g.beginPath(); g.arc(q.x, q.y, q.r * (.25 + e * .75), 0, TAU); g.stroke(); }
+    if (!bits.length && !rings.length && !words.length) return; g.save(); 
+    for (const q of rings) { q.t -= dt * 2.4; if (q.t <= 0) continue; const e = 1 - q.t * q.t; g.globalAlpha = q.t; g.lineWidth = Math.max(1, q.w * q.t); g.strokeStyle = q.col; g.beginPath(); g.arc(q.x, q.y, q.r * (.25 + e * .75), 0, TAU); g.stroke(); }
     for (const b of bits) {
       b.t -= dt / b.d; if (b.t <= 0) continue; const s = Math.exp(-3 * dt); b.vx *= s; b.vy = b.vy * s + b.fall * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt; const r = b.r * Math.min(1, b.t * 2); g.globalAlpha = Math.min(1, b.t * 2.2); g.fillStyle = b.c;
-      if (P) { const q = Math.max(2.4, Math.round(r / 2.4) * 1.2); if (b.kind === 'star') { g.fillRect(b.x - q * 1.5, b.y - q / 2, q * 3, q); g.fillRect(b.x - q / 2, b.y - q * 1.5, q, q * 3); } else g.fillRect(b.x - q, b.y - q, q * 2, q * 2); continue; }
       g.save(); g.translate(b.x, b.y); g.rotate(b.a); if (b.kind === 'star') star4(g, r); else if (b.kind === 'leaf') { g.scale(1, .35 + Math.abs(Math.sin(b.a * 1.4)) * .6); g.beginPath(); g.ellipse(0, 0, r, r * .55, 0, 0, TAU); g.fill(); } else { g.beginPath(); g.arc(0, 0, r * .5, 0, TAU); g.fill(); } g.restore();
     }
     for (const q of words) { q.t -= dt; q.e += dt; if (q.t <= 0) continue; const u = Math.min(1, q.e / .16), z = u < 1 ? .4 + 1.0 * Math.sin(u * 1.9) : 1; q.y -= q.up * dt * (q.e > .16 ? 1 : 0); const [x, y, size] = inside(g, q.s, q.at ? stage.cam[0] + q.x : q.x, q.at ? stage.cam[1] + q.y : q.y, 23 * k() * q.z); text(g, q.s, x, y, size * Math.min(z, 1.12), q.c, Math.min(1, q.t * 4)); }

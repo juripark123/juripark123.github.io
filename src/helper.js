@@ -13,7 +13,7 @@ const Helper = (() => {
     if (n) s.today.helped = n; return n;
   }
   const did = () => S().today.helped || 0, face = n => Easy.face('guest3', n);
-  // 그림은 art/ui/{wc,px}-aid.webp의 세 칸: kid 양동이를 든 꼬마, food 먹이 병을 든 꼬마, filter 스펀지 여과기
+  // 그림은 art/ui/wc-aid.webp의 세 칸: kid 양동이를 든 꼬마, food 먹이 병을 든 꼬마, filter 스펀지 여과기
   const art = (id, w) => el('i', { class: 'pict p-aid aid-' + id, style: `width:${w}px;height:${w}px`, 'aria-hidden': 'true' }), aidpic = w => art('kid', w), pic = (w = 60) => art('filter', w);
   function open() {
     const p = sheet('돌보기 도우미', []);

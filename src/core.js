@@ -794,7 +794,7 @@ const Core = (() => {
       rescued = ''; j = got(SAVE()); const r = j && load(j); if (r) { mine = true; return r; } const d = got(DAY()); if (!d) { if (j) put(BAD(), j); return null; }
       if (j) put(BAD(), j); const q = load(d); if (q) { rescued = 'day'; mine = true; save(); } return q;
     }
-    try { const o = JSON.parse(j); if (o.v !== 1 || !Array.isArray(o.fish) || !o.fish.length) return null; grow(o); const base = fresh(); S = Object.assign(base, { tanks: {}, racks: 0, giftDay: 0, couples: 0 }, o); for (const f of [...S.fish, ...myths()]) if (f.myth) Genes.fixMyth(f); settle(); if (S.act < 3) S.act = 3; late = false; try { today(); } catch (e) { late = true; } if (typeof Long !== 'undefined') Long.mark(); return S; } catch (e) { S = null; return null; }
+    try { const o = JSON.parse(j); if (o.v !== 1 || !Array.isArray(o.fish) || !o.fish.length) return null; grow(o); const base = fresh(); S = Object.assign(base, { tanks: {}, racks: 0, giftDay: 0, couples: 0 }, o); S.set.style = 'wc'; for (const f of [...S.fish, ...myths()]) if (f.myth) Genes.fixMyth(f); settle(); if (S.act < 3) S.act = 3; late = false; try { today(); } catch (e) { late = true; } if (typeof Long !== 'undefined') Long.mark(); return S; } catch (e) { S = null; return null; }
   }
   function importText(t) { const old = S; if (load(t)) { mine = false; save(); return true; } S = old; return false; }
   const exportCode = () => btoa(unescape(encodeURIComponent(thin(S))));

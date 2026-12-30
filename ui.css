@@ -1,32 +1,30 @@
 /* Flow로 만든 창과 버튼. 그림이 없으면 style.css의 모양이 그대로 보인다 */
 #app{--panel:url(art/ui/wc-panel.webp);--button:url(art/ui/wc-button.webp);--coin:url(art/ui/wc-coin.webp)}
-#app.px{--panel:url(art/ui/px-panel.webp);--button:url(art/ui/px-button.webp);--coin:url(art/ui/px-coin.webp)}
 .sheet:not(.full){background:var(--paper) padding-box;border:18px solid transparent;border-image:var(--panel) 24 fill/18px stretch;border-radius:0;box-shadow:none}
 .sheet:not(.full)>header{padding:2px 0 6px 6px}
 .sheet:not(.full)>.in{padding:4px 6px 12px}
 .sheet:not(.full)>.in:last-child,.sheet:not(.full)>.in:has(+.below:last-child){padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 .sheet:not(.full)>footer{padding:8px 2px calc(2px + env(safe-area-inset-bottom));background:none}
 .btn:not(.sub){border:13px solid transparent;border-image:var(--button) 24 fill/13px stretch;background:none;border-radius:0;box-shadow:none;padding:0 8px}
-.coin i,.px .coin i{width:21px;height:21px;border-radius:0;background:var(--coin) center/contain no-repeat;box-shadow:none}
+.coin i{width:21px;height:21px;border-radius:0;background:var(--coin) center/contain no-repeat;box-shadow:none}
 /* 테두리만큼 좁아진 320폭 폰: 버튼 글이 한 줄에 들어가게 */
 @media(max-width:340px){.sheet:not(.full)>footer{gap:4px}.sheet:not(.full)>footer>.btn.sub{flex:1.25;padding:0 4px;font-size:14px}}
 /* 그림 아이콘 */
 .pict{display:block;flex:none;width:30px;height:30px;background:center/contain no-repeat}
-.px .pict{width:32px;height:32px}
-.p-home{background-image:url(art/ui/wc-home.webp)}.px .p-home{background-image:url(art/ui/px-home.webp)}
-.p-village{background-image:url(art/ui/wc-village.webp)}.px .p-village{background-image:url(art/ui/px-village.webp)}
-.p-more{background-image:url(art/ui/wc-more.webp)}.px .p-more{background-image:url(art/ui/px-more.webp)}
-.p-feed{background-image:url(art/ui/wc-feed.webp)}.px .p-feed{background-image:url(art/ui/px-feed.webp)}
-.p-water{background-image:url(art/ui/wc-water.webp)}.px .p-water{background-image:url(art/ui/px-water.webp)}
-.p-play{background-image:url(art/ui/wc-play.webp)}.px .p-play{background-image:url(art/ui/px-play.webp)}
-.p-breed{background-image:url(art/ui/wc-breed.webp)}.px .p-breed{background-image:url(art/ui/px-breed.webp)}
-.p-care{background-image:url(art/ui/wc-care.webp)}.px .p-care{background-image:url(art/ui/px-care.webp)}
-.p-book{background-image:url(art/ui/wc-book.webp)}.px .p-book{background-image:url(art/ui/px-book.webp)}
-.p-plant{background-image:url(art/ui/wc-plant.webp)}.px .p-plant{background-image:url(art/ui/px-plant.webp)}
-.p-mirror{background-image:url(art/ui/wc-mirror.webp)}.px .p-mirror{background-image:url(art/ui/px-mirror.webp)}
+.p-home{background-image:url(art/ui/wc-home.webp)}
+.p-village{background-image:url(art/ui/wc-village.webp)}
+.p-more{background-image:url(art/ui/wc-more.webp)}
+.p-feed{background-image:url(art/ui/wc-feed.webp)}
+.p-water{background-image:url(art/ui/wc-water.webp)}
+.p-play{background-image:url(art/ui/wc-play.webp)}
+.p-breed{background-image:url(art/ui/wc-breed.webp)}
+.p-care{background-image:url(art/ui/wc-care.webp)}
+.p-book{background-image:url(art/ui/wc-book.webp)}
+.p-plant{background-image:url(art/ui/wc-plant.webp)}
+.p-mirror{background-image:url(art/ui/wc-mirror.webp)}
 /* 전체 화면 */
-#veil{align-content:center;gap:22px}#veil .tapfull{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.5);font-size:16px}.px #veil .tapfull{border-radius:0;background:rgba(0,0,0,.22)}
-.p-full{background-image:url(art/ui/wc-full.webp)}.px .p-full{background-image:url(art/ui/px-full.webp)}
+#veil{align-content:center;gap:22px}#veil .tapfull{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.5);font-size:16px}
+.p-full{background-image:url(art/ui/wc-full.webp)}
 .top .fullbtn{margin-left:auto;padding:5px 9px}.top .fullbtn+.coin{margin-left:0}.top:has(.fullbtn){gap:6px}.top:has(.fullbtn) .suns .pict:not(.now){display:none}
 .tray button{padding:7px 14px 7px 10px}.tray button.done .pict{opacity:.55}
 @media(max-width:410px){.tray{gap:6px}.tray button{padding:7px 11px 7px 7px;gap:5px;font-size:14px}.tray .pict{width:25px;height:25px}}

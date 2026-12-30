@@ -51,7 +51,7 @@ const Album = (() => {
   // 물가에 선 사람과 어항 속 베타. 옛 사진은 갈색으로 바랜다
   const alive = f => Core.dress({ ...f }, { x: f.x, temper: f.temper || 'calm' });
   function photo(c, folk, f, old) {
-    const W = c.width, H = c.height, g = c.getContext('2d'), px = View.style === 'px'; g.save(); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = !px;
+    const W = c.width, H = c.height, g = c.getContext('2d'); g.save(); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = true;
     View.water('tank')(g, W, H); g.fillStyle = 'rgba(255,246,222,.28)'; g.fillRect(0, 0, W, H);
     const n = folk.length, tall = n > 1 ? H * .6 : H * .9; folk.forEach((id, i) => World.put(g, id, n > 1 ? W * (i + .6) / (n + .2) : W * .2, H * 1.03, tall, 0, n > 1 && i > n / 2 ? -1 : 1));
     if (f) { const w = Math.round(n > 1 ? W * .46 : W * .6), h = Math.round(w * .76); g.drawImage(View.snap(alive(f), w, h, { flare: .8 }), n > 1 ? (W - w) / 2 : W * .37, n > 1 ? -H * .04 : H * .08, w, h); }

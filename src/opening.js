@@ -1,9 +1,9 @@
 // 오프닝: 새 게임을 시작할 때 나오는 여덟 장면. 이야기는 짧게, 장면마다 손으로 한 가지를 한다
-//   Opening.play({ style })      새 게임. 꾸미기(Maker)와 두 마리 뽑기(Starter), 이름 짓기를 사이에 끼운다
+//   Opening.play()      새 게임. 꾸미기(Maker)와 두 마리 뽑기(Starter), 이름 짓기를 사이에 끼운다
 //   Opening.again()              더보기에서 다시 보기. 고르는 장면은 건너뛰고 기록은 바꾸지 않는다
 // 순서: 빛나던 밤 → 꺼진 빛 → 편지 → 물에 비친 나 → 다시 켠 불 → 첫 두 마리와 이름 → 첫 먹이 → 물빛 마을
 const Opening = (() => {
-  const S = () => Core.S, calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches, px = () => View.style === 'px';
+  const S = () => Core.S, calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   const wait = (ms, live) => new Promise(ok => setTimeout(() => live() && ok(), ms));
   const WATER = .57;                                              // 마을 장면에서 물이 시작되는 높이
   const LIT = [[.058, .615], [.119, .615], [.091, .47], [.296, .61]];   // 불이 켜지는 창: 우리 집 셋과 할머니 집
@@ -11,7 +11,7 @@ const Opening = (() => {
 
   // ---------- 그림 ----------
   const pics = {}, image = (name, dir = '') => { const src = `art/flow/${dir}${View.style}-${name}.webp`; return pics[src] = pics[src] || new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete pics[src]; ok(null); }; i.src = src; }); };
-  function paper(fn) { const W = box.clientWidth, H = box.clientHeight, d = Math.min(2, devicePixelRatio || 1), c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), 'aria-hidden': 'true' }), g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = !px(); fn(g, W, H); return c; }
+  function paper(fn) { const W = box.clientWidth, H = box.clientHeight, d = Math.min(2, devicePixelRatio || 1), c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), 'aria-hidden': 'true' }), g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = true; fn(g, W, H); return c; }
   const cover = (g, im, W, H, zoom = 1, y = .5) => { if (!im) return; const k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * zoom, w = im.naturalWidth * k, h = im.naturalHeight * k; g.drawImage(im, (W - w) / 2, (H - h) * y, w, h); };
   const glow = (g, x, y, r, c) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
   // 가운데가 비치는 빛무리. 베타의 색을 덮지 않는다
@@ -51,7 +51,7 @@ const Opening = (() => {
     stage.on.draw = (g, dt) => {
       g.save(); g.globalCompositeOperation = 'lighter'; const r = (70 + 60 * full) * k();
       if (power) for (const q of [stage.me, stage.other]) if (q && !stage.hideMe) halo(g, q.x, q.y, r * 1.5, '70,220,210', (.2 + .22 * full) * power);
-      for (const p of L) { p.t -= dt * p.s; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985; p.vy *= .985; if (p.t <= 0) continue; const a = Math.min(1, p.t * 1.7) * power; if (px()) { g.fillStyle = `rgba(190,255,240,${a})`; const s = Math.max(3, Math.round(p.r)); g.fillRect(p.x - s / 2, p.y - s / 2, s, s); } else { g.fillStyle = `rgba(120,240,225,${a * .3})`; g.beginPath(); g.arc(p.x, p.y, p.r * 3, 0, 7); g.fill(); g.fillStyle = `rgba(235,255,250,${a})`; g.beginPath(); g.arc(p.x, p.y, p.r * .8, 0, 7); g.fill(); } }
+      for (const p of L) { p.t -= dt * p.s; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985; p.vy *= .985; if (p.t <= 0) continue; const a = Math.min(1, p.t * 1.7) * power; g.fillStyle = `rgba(120,240,225,${a * .3})`; g.beginPath(); g.arc(p.x, p.y, p.r * 3, 0, 7); g.fill(); g.fillStyle = `rgba(235,255,250,${a})`; g.beginPath(); g.arc(p.x, p.y, p.r * .8, 0, 7); g.fill(); }
       g.restore(); L = L.filter(p => p.t > 0); if (power && !calm() && Math.random() < dt * 9) add(Math.random() * stage.W, stage.H * (.15 + Math.random() * .8), 1);
     };
     return { get full() { return full; }, add, burst: (x, y) => { for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283, q = (90 + Math.random() * 60) * k(); add(x + Math.cos(a) * q, y + Math.sin(a) * q * .7, 1); } }, set power(v) { power = v; } };
@@ -71,23 +71,23 @@ const Opening = (() => {
     };
     const t0 = performance.now(), watch = setInterval(() => { if (!live() || done) return clearInterval(watch); if (sp.full > .12) h.remove(); if (sp.full >= 1) { clearInterval(watch); Sound.glow(); setTimeout(off, 900); } else if (performance.now() - t0 > 3200 && !box.querySelector('.opnext')) next('다음', off); }, 120);
   }
-  // 편지 봉투와 열쇠는 둘레의 그림과 결이 같게 손으로 그린 듯 그린다: 번진 물감과 흔들리는 먹선. 픽셀에서는 작게 그려 크게 늘린다
-  const craft = (cls, w, h, draw) => { const d = px() ? .5 : 2, c = el('canvas', { class: cls, width: Math.round(w * d), height: Math.round(h * d), 'aria-hidden': 'true' }), g = c.getContext('2d'); g.scale(d, d); g.lineJoin = g.lineCap = 'round'; draw(g); return c; };
+  // 편지 봉투와 열쇠는 둘레의 그림과 결이 같게 손으로 그린 듯 그린다: 번진 물감과 흔들리는 먹선.
+  const craft = (cls, w, h, draw) => { const d = 2, c = el('canvas', { class: cls, width: Math.round(w * d), height: Math.round(h * d), 'aria-hidden': 'true' }), g = c.getContext('2d'); g.scale(d, d); g.lineJoin = g.lineCap = 'round'; draw(g); return c; };
   const dice = n => () => { n = n * 16807 % 2147483647; return n / 2147483647; }, trace = (g, L) => { g.beginPath(); L.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); };
   function ink(g, L, shut) {                                      // 굵기와 자리가 조금씩 흔들리는 선
-    const R = dice(77 + L.length), P = shut ? [...L, L[0]] : L, soft = px();
-    for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], n = soft ? 1 : Math.max(2, Math.hypot(c - a, d - b) / 16 | 0); let x = a, y = b; for (let k = 1; k <= n; k++) { const j = soft || k === n ? 0 : 1.1, u = a + (c - a) * k / n + (R() - .5) * j, v = b + (d - b) * k / n + (R() - .5) * j; g.strokeStyle = `rgba(92,62,34,${soft ? 1 : .62 + R() * .3})`; g.lineWidth = soft ? 2.4 : 1.3 + R() * 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.stroke(); x = u; y = v; } }
+    const R = dice(77 + L.length), P = shut ? [...L, L[0]] : L;
+    for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], n = Math.max(2, Math.hypot(c - a, d - b) / 16 | 0); let x = a, y = b; for (let k = 1; k <= n; k++) { const j = k === n ? 0 : 1.1, u = a + (c - a) * k / n + (R() - .5) * j, v = b + (d - b) * k / n + (R() - .5) * j; g.strokeStyle = `rgba(92,62,34,${.62 + R() * .3})`; g.lineWidth = 1.3 + R() * 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.stroke(); x = u; y = v; } }
   }
   function sheetOf(g, color, L, seed) {                           // 종이 한 장: 바탕, 물감 얼룩, 가장자리에 고인 색, 먹선
     const R = dice(seed * 991), xs = L.map(p => p[0]), ys = L.map(p => p[1]), W = Math.max(...xs), H = Math.max(...ys); g.save(); trace(g, L); g.closePath(); g.fillStyle = color; g.fill(); g.clip();
-    for (let i = 0; i < 26; i++) { const x = R() * W, y = R() * H, r = 16 + R() * 58, dark = R() < .55, a = px() ? .1 : .16; glow(g, x, y, r, dark ? `rgba(150,98,48,${a})` : `rgba(255,244,214,${a * 1.5})`); }
-    if (!px()) for (let i = 0; i < 260; i++) { g.fillStyle = R() < .5 ? 'rgba(110,72,36,.12)' : 'rgba(255,250,232,.2)'; g.fillRect(R() * W, R() * H, .6 + R() * 1.6, .6 + R()); }
+    for (let i = 0; i < 26; i++) { const x = R() * W, y = R() * H, r = 16 + R() * 58, dark = R() < .55, a = .16; glow(g, x, y, r, dark ? `rgba(150,98,48,${a})` : `rgba(255,244,214,${a * 1.5})`); }
+    for (let i = 0; i < 260; i++) { g.fillStyle = R() < .5 ? 'rgba(110,72,36,.12)' : 'rgba(255,250,232,.2)'; g.fillRect(R() * W, R() * H, .6 + R() * 1.6, .6 + R()); }
     trace(g, L); g.closePath(); for (const [w, a] of [[16, .07], [8, .1], [4, .12]]) { g.strokeStyle = `rgba(122,76,34,${a})`; g.lineWidth = w; g.stroke(); } g.restore(); ink(g, L, 1);
   }
   function seal(g) {                                              // 밀랍 봉인. 가운데에 물방울을 찍었다
     const R = dice(5), P = Array.from({ length: 18 }, (_, i) => { const a = i / 18 * 6.283, r = 18.5 + R() * 3; return [24 + Math.cos(a) * r, 24 + Math.sin(a) * r]; }), blob = () => { g.beginPath(); P.forEach(([x, y], i) => { const [u, v] = P[(i + 1) % 18]; i ? g.quadraticCurveTo(x, y, (x + u) / 2, (y + v) / 2) : g.moveTo((x + u) / 2, (y + v) / 2); }); g.quadraticCurveTo(P[0][0], P[0][1], (P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2); };
-    blob(); g.fillStyle = '#a8432f'; g.fill(); g.save(); g.clip(); glow(g, 16, 14, 18, 'rgba(240,150,120,.6)'); glow(g, 33, 36, 20, 'rgba(84,22,14,.5)'); g.restore(); blob(); g.strokeStyle = '#5e2016'; g.lineWidth = px() ? 2.4 : 1.6; g.stroke();
-    g.beginPath(); g.arc(24, 24, 12.5, 0, 7); g.strokeStyle = 'rgba(94,32,22,.7)'; g.lineWidth = px() ? 2 : 1.4; g.stroke(); g.beginPath(); g.moveTo(24, 15); g.quadraticCurveTo(33, 26, 24, 31); g.quadraticCurveTo(15, 26, 24, 15); g.fillStyle = 'rgba(94,32,22,.6)'; g.fill(); g.strokeStyle = 'rgba(248,178,150,.55)'; g.lineWidth = 1; g.stroke();
+    blob(); g.fillStyle = '#a8432f'; g.fill(); g.save(); g.clip(); glow(g, 16, 14, 18, 'rgba(240,150,120,.6)'); glow(g, 33, 36, 20, 'rgba(84,22,14,.5)'); g.restore(); blob(); g.strokeStyle = '#5e2016'; g.lineWidth = 1.6; g.stroke();
+    g.beginPath(); g.arc(24, 24, 12.5, 0, 7); g.strokeStyle = 'rgba(94,32,22,.7)'; g.lineWidth = 1.4; g.stroke(); g.beginPath(); g.moveTo(24, 15); g.quadraticCurveTo(33, 26, 24, 31); g.quadraticCurveTo(15, 26, 24, 15); g.fillStyle = 'rgba(94,32,22,.6)'; g.fill(); g.strokeStyle = 'rgba(248,178,150,.55)'; g.lineWidth = 1; g.stroke();
   }
   function key(g) {
     const body = () => { g.beginPath(); g.arc(34, 28, 19, 0, 7); g.moveTo(34, 48); g.lineTo(34, 136); g.moveTo(34, 112); g.lineTo(54, 112); g.moveTo(34, 132); g.lineTo(60, 132); g.stroke(); };
@@ -148,7 +148,7 @@ const Opening = (() => {
     const me = ++run, live = () => me === run; clear(); skip(title); Sound.ambient('tank'); water(0, ['rgba(16,78,112,.34)', 'rgba(8,44,84,.56)']); const f = S().fish[0]; stage.zoom = .74; stage.put(f); stay(); stage.me.y = stage.H * .52; stage.wander = true; stage.home = [stage.W / 2, stage.H * .5];
     const sp = sparks(0); let given = 0, lit = 0; say(`${josa(f.name || Core.breedName(f), '이', '가')} 배고픈가 봐요\n물을 톡 눌러 먹이를 주세요`, 'low'); const h = hand(50, 24, 'tap'); let ring = 0; const draw = stage.on.draw, tick = stage.on.tick;
     stage.on.tick = dt => { tick(dt); if (lit) ring += dt; };
-    stage.on.under = g => { if (!lit) return; const m = stage.me, a = Math.max(0, 1 - ring / 3.2), k = (stage.u || stage.w) / 390; g.save(); g.globalCompositeOperation = 'lighter'; halo(g, m.x, m.y, (170 + 260 * Math.min(1, ring)) * k, '90,235,220', .5 * a); g.strokeStyle = `rgba(225,255,248,${.8 * a})`; g.lineWidth = (px() ? 5 : 2.5) * k; for (let i = 0; i < 3; i++) { const r = (ring * 150 - i * 46) * k; if (r > 8) { g.beginPath(); g.arc(m.x, m.y, r, 0, 7); g.stroke(); } } g.restore(); };
+    stage.on.under = g => { if (!lit) return; const m = stage.me, a = Math.max(0, 1 - ring / 3.2), k = (stage.u || stage.w) / 390; g.save(); g.globalCompositeOperation = 'lighter'; halo(g, m.x, m.y, (170 + 260 * Math.min(1, ring)) * k, '90,235,220', .5 * a); g.strokeStyle = `rgba(225,255,248,${.8 * a})`; g.lineWidth = 2.5 * k; for (let i = 0; i < 3; i++) { const r = (ring * 150 - i * 46) * k; if (r > 8) { g.beginPath(); g.arc(m.x, m.y, r, 0, 7); g.stroke(); } } g.restore(); };
     stage.on.tap = (x, y) => { if (lit) return true; h.remove(); given++; stage.hungry = 1; Sound.plop(); if (fresh) S().today.meal = { eaten: { pellet: 1 }, full: 1 }; const top = Math.max(stage.H * .14, Math.min(stage.H * .5, y)); for (let i = 0; i < 3; i++) stage.drop('pellet', Math.max(40, Math.min(stage.W - 40, x + (i - 1) * 22)), top + i * 5); return true; };
     stage.on.eat = async () => { if (lit) return; lit = 1; sp.power = 1; sp.burst(stage.me.x, stage.me.y); Sound.glow(); Sound.buzz([20, 60, 40]); skipless(); box.classList.add('hush'); say('방금, 물이\n빛난 것 같아요', 'low'); await wait(2600, live); stage.on.tap = null; next('다음', title); };
   }
@@ -163,7 +163,7 @@ const Opening = (() => {
   function finish(mode, diff) { const s = S(); s.mode = mode; s.diff = diff; s.friend.metgranny = 1; Teach.start(); delete s.raw; run++; Core.save(); Sound.big(); Home.enter(); World.room(true); }
   function leave() { run++; Home.enter(); World.room(); }
 
-  function play({ style }) { fresh = true; const s = Core.fresh('story'); s.set.style = style; s.raw = 1; window.place = ''; glowing(); }
+  function play() { fresh = true; const s = Core.fresh('story'); s.raw = 1; window.place = ''; glowing(); }
   function again() { fresh = false; window.place = ''; glowing(); }
   return { play, again, get on() { return !!(box && box.isConnected); } };
 })();

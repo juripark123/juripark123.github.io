@@ -27,9 +27,9 @@ const Turf = (() => {
   }
   const won = q => q.line > .52, best = d => ({ push: 'hold', hold: 'up', up: 'push' })[d];
 
-  // ---------- 기념 장식. 여기서 이긴 수로만 얻는다. 그림은 art/flow/{wc,px}-turf.webp (합치기/텃세겨루기/bake.py) ----------
+  // ---------- 기념 장식. 여기서 이긴 수로만 얻는다. 그림은 art/flow/wc-turf.webp (합치기/텃세겨루기/bake.py) ----------
   const PRIZE = [[1, 'strawman', 'tfstraw'], [5, 'paddylord', 'tfstone']], after = d => PRIZE.find(x => !(d.got || []).includes(x[1])) || null, prize = d => { const x = after(d); return x && d.w >= x[0] ? x : null; };   // 장식이 없던 첫 판에서 이미 이긴 저장은 다음에 이길 때 받는다
-  const PLACE = /*PLACE*/{"wc": {"tfstraw": [0, 0, 314, 400, 41], "tfstone": [316, 0, 293, 400, 41]}, "px": {"tfstraw": [0, 0, 88, 112, 41], "tfstone": [90, 0, 82, 112, 41]}}/*PLACE*/;
+  const PLACE = /*PLACE*/{"wc": {"tfstraw": [0, 0, 314, 400, 41], "tfstone": [316, 0, 293, 400, 41]}}/*PLACE*/;
   if (typeof DECOR !== 'undefined' && typeof Scenes !== 'undefined') {
     for (const st in PLACE) Object.assign(THINGS[st], PLACE[st]);
     DECOR.push({ id: 'strawman', name: '꼬마 허수아비', cat: 'deco', size: .36, use: 'around', price: null, craft: null, mood: ['warm'], text: '초록 논에서 처음 이긴 날의 기념이에요.' },
@@ -96,9 +96,9 @@ const Turf = (() => {
       draw: (g, dt) => { for (const r of rings) r.t += dt * 1.6; rings = rings.filter(r => r.t < 1); } };
     // 물결 선. 내 쪽은 따뜻한 빛, 상대 쪽은 푸른 빛
     function water(g) {
-      if (phase !== 'duel' && !(phase === 'end' && e < .8)) return; const px = View.style === 'px', x = X(), top = stage.cam[1], H = stage.h, L = stage.cam[0], R = L + stage.w, fade = phase === 'end' ? 1 - e / .8 : Math.min(1, e * 2), wave = (y, p) => x + p + Math.sin(y / (26 * k) + stage.t * 4) * 5 * k; g.save();
+      if (phase !== 'duel' && !(phase === 'end' && e < .8)) return; const x = X(), top = stage.cam[1], H = stage.h, L = stage.cam[0], R = L + stage.w, fade = phase === 'end' ? 1 - e / .8 : Math.min(1, e * 2), wave = (y, p) => x + p + Math.sin(y / (26 * k) + stage.t * 4) * 5 * k; g.save();
       for (const [a, b, c] of [[L, x, '255,214,140'], [x, R, '120,190,235']]) { const d = g.createLinearGradient(a === L ? x : x, 0, a === L ? Math.max(L, x - 150 * k) : Math.min(R, x + 150 * k), 0); d.addColorStop(0, `rgba(${c},${.24 * fade})`); d.addColorStop(1, `rgba(${c},${.07 * fade})`); g.fillStyle = d; g.fillRect(a, top, b - a, H); }
-      const draw = (p, w, c) => { g.beginPath(); for (let y = top; y <= top + H; y += px ? 8 : 6) { const xx = wave(y, p); g.lineTo(px ? Math.round(xx / 4) * 4 : xx, y); } g.lineWidth = w; g.strokeStyle = c; g.stroke(); };
+      const draw = (p, w, c) => { g.beginPath(); for (let y = top; y <= top + H; y += 6) { const xx = wave(y, p); g.lineTo(xx, y); } g.lineWidth = w; g.strokeStyle = c; g.stroke(); };
       draw(0, 9 * k, glow > 0 ? `rgba(255,222,130,${.55 * fade})` : glow < 0 ? `rgba(130,200,245,${.55 * fade})` : `rgba(255,255,255,${.35 * fade})`); draw(0, 3 * k, `rgba(255,255,255,${.9 * fade})`); for (const r of rings) draw(r.d * r.t * 70 * k, 2.4 * k, `rgba(255,255,255,${(1 - r.t) * .6 * fade})`); g.restore();
     }
     Turf.now = { get q() { return q; }, get phase() { return phase; }, duel, hold: x => { x ? held.set('t', x) : held.delete('t'); sync(); }, leave };

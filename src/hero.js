@@ -46,9 +46,9 @@ const Hero = (() => {
     palm: [400, 228, 44, 78, 1014, 437],
     fist: [429, 640, 57, 67, 218, 304],
     pack: [225, 0, 206, 225, 132, 231] };
-  // 앉기, 집에서 하는 일, 뜰채질, 만세, 손 흔들기의 팔(N 가까운 쪽, F 먼 쪽), 물건 위로 나오는 손가락(T), 손에 든 것(P), 앉은 다리(leg). Flow 그림에서 떼어 낸 것(art/hero/{wc,px}-poses.webp). 머리와 몸통은 언제나 부품이다. -zone은 색을 바꿀 자리(빨강 값 = 번호 x 20)
+  // 앉기, 집에서 하는 일, 뜰채질, 만세, 손 흔들기의 팔(N 가까운 쪽, F 먼 쪽), 물건 위로 나오는 손가락(T), 손에 든 것(P), 앉은 다리(leg). Flow 그림에서 떼어 낸 것(art/hero/wc-poses.webp). 머리와 몸통은 언제나 부품이다. -zone은 색을 바꿀 자리(빨강 값 = 번호 x 20)
   // [그림에서 x, y, 너비, 높이, 원래 몸 그림에서의 왼쪽, 위, 너비, 높이]. 합치기/팔만움직이게/cut.py가 만든 표
-  const BODY = {"wc":{"size":[900,605],"sitN":[141,462,94,75,71,175,94,75],"readN":[253,544,89,53,65,136,89,53],"noteN":[612,462,100,68,59,121,100,68],"teaN":[515,462,93,69,72,92,93,69],"sipN":[183,335,74,120,86,21,74,120],"helloN":[716,462,93,62,55,198,93,62],"waveN":[239,462,47,75,24,233,47,75],"wipeN":[90,462,47,76,24,254,47,76],"joyN":[345,335,84,119,0,1,84,119],"liftN":[346,544,91,48,62,230,91,48],"dipN":[360,462,80,70,105,155,80,70],"sitF":[444,462,67,70,174,167,67,70],"noteF":[479,544,58,33,167,138,58,33],"sipF":[502,335,38,113,174,17,38,113],"helloF":[433,335,65,119,211,0,65,119],"waveF":[544,335,68,112,217,1,68,112],"wipeF":[677,335,60,104,251,17,60,104],"joyF":[261,335,80,120,329,0,80,120],"liftF":[741,335,44,100,179,131,44,100],"dipF":[842,335,54,82,176,166,54,82],"readT":[441,544,34,40,226,132,34,40],"teaT":[224,544,25,57,177,92,25,57],"legN":[270,0,182,262,20,186,182,262],"legF":[456,0,170,251,96,179,170,251],"wipeT":[789,335,49,87,262,17,49,87],"liftT":[176,544,44,60,179,131,44,60],"dipT":[541,544,41,28,186,221,41,28],"readP":[0,335,179,123,102,89,179,123],"noteP":[0,544,172,61,73,154,172,61],"teaP":[0,462,86,78,126,68,86,78],"sipP":[290,462,66,71,122,2,66,71],"wipeP":[616,335,57,105,274,0,57,105],"liftP":[0,0,266,331,65,0,266,331],"dipP":[630,0,263,209,115,183,263,209]},"px":{"size":[226,154],"sitN":[38,117,23,18,72,176,92,72],"readN":[57,139,22,13,64,136,88,52],"noteN":[90,117,24,17,60,120,96,68],"teaN":[116,117,23,17,72,92,92,68],"sipN":[69,85,18,29,88,24,72,116],"helloN":[198,117,23,15,56,200,92,60],"waveN":[63,117,12,18,24,236,48,72],"wipeN":[77,117,11,18,24,256,44,72],"joyN":[0,85,21,30,0,0,84,120],"liftN":[88,139,22,11,64,232,88,44],"dipN":[141,117,19,17,108,156,76,68],"sitF":[162,117,16,17,176,168,64,68],"noteF":[122,139,14,7,168,140,56,28],"sipF":[107,85,9,28,176,16,36,112],"helloF":[89,85,16,29,212,0,64,116],"waveF":[118,85,17,28,216,0,68,112],"wipeF":[175,85,14,25,252,20,56,100],"joyF":[137,85,19,28,332,4,76,112],"liftF":[191,85,11,24,180,132,44,96],"dipF":[0,117,13,20,176,168,52,80],"readT":[112,139,8,9,228,136,32,36],"teaT":[81,139,5,13,180,96,20,52],"legN":[68,0,45,65,20,188,180,260],"legF":[115,0,42,62,96,180,168,248],"wipeT":[204,85,11,21,264,20,44,84],"liftT":[0,139,11,15,180,132,44,60],"dipT":[138,139,10,7,184,220,40,28],"readP":[23,85,44,30,104,92,176,120],"noteP":[13,139,42,15,76,156,168,60],"teaP":[15,117,21,19,128,68,84,76],"sipP":[180,117,16,17,124,4,64,68],"wipeP":[158,85,15,26,272,0,60,104],"liftP":[0,0,66,83,68,0,264,332],"dipP":[159,0,65,52,116,184,260,208]}};
+  const BODY = {"wc":{"size":[900,605],"sitN":[141,462,94,75,71,175,94,75],"readN":[253,544,89,53,65,136,89,53],"noteN":[612,462,100,68,59,121,100,68],"teaN":[515,462,93,69,72,92,93,69],"sipN":[183,335,74,120,86,21,74,120],"helloN":[716,462,93,62,55,198,93,62],"waveN":[239,462,47,75,24,233,47,75],"wipeN":[90,462,47,76,24,254,47,76],"joyN":[345,335,84,119,0,1,84,119],"liftN":[346,544,91,48,62,230,91,48],"dipN":[360,462,80,70,105,155,80,70],"sitF":[444,462,67,70,174,167,67,70],"noteF":[479,544,58,33,167,138,58,33],"sipF":[502,335,38,113,174,17,38,113],"helloF":[433,335,65,119,211,0,65,119],"waveF":[544,335,68,112,217,1,68,112],"wipeF":[677,335,60,104,251,17,60,104],"joyF":[261,335,80,120,329,0,80,120],"liftF":[741,335,44,100,179,131,44,100],"dipF":[842,335,54,82,176,166,54,82],"readT":[441,544,34,40,226,132,34,40],"teaT":[224,544,25,57,177,92,25,57],"legN":[270,0,182,262,20,186,182,262],"legF":[456,0,170,251,96,179,170,251],"wipeT":[789,335,49,87,262,17,49,87],"liftT":[176,544,44,60,179,131,44,60],"dipT":[541,544,41,28,186,221,41,28],"readP":[0,335,179,123,102,89,179,123],"noteP":[0,544,172,61,73,154,172,61],"teaP":[0,462,86,78,126,68,86,78],"sipP":[290,462,66,71,122,2,66,71],"wipeP":[616,335,57,105,274,0,57,105],"liftP":[0,0,266,331,65,0,266,331],"dipP":[630,0,263,209,115,183,263,209]}};
   // 떼어 내기 전 몸 그림에서의 마디 자리: 가까운 쪽 [어깨, 팔꿈치, 손목, 손끝 쪽], 먼 쪽 [어깨, 팔꿈치, 손목, 손끝 쪽]
   const JOINT = {"sit":[[40,58],[38,138],[88,186],[140,225],[158,55],[180,128],[196,178],[222,222]],"read":[[38,60],[26,142],[74,166],[135,166],[156,50],[182,134],[190,144],[212,152]],"note":[[32,60],[28,140],[74,164],[130,168],[148,55],[172,125],[182,150],[205,158]],"tea":[[34,65],[30,142],[84,134],[135,112],[160,60],[195,164],[193,144],[166,122]],"sip":[[36,85],[50,165],[100,112],[138,48],[160,75],[199,164],[190,110],[196,45]],"hello":[[28,85],[30,165],[74,210],[125,232],[152,72],[196,145],[232,92],[240,40]],"wave":[[32,85],[28,160],[44,238],[52,285],[162,75],[204,145],[236,90],[248,45]],"wipe":[[30,105],[30,180],[44,258],[52,305],[164,95],[214,140],[266,95],[290,45]],"joy":[[142,190],[100,145],[66,98],[38,45],[268,185],[318,140],[346,96],[372,45]],"lift":[[34,145],[24,232],[82,248],[128,254],[168,140],[216,224],[194,198],[202,155]],"dip":[[74,50],[88,130],[126,172],[160,202],[184,55],[192,125],[196,178],[208,225]]};
   const LEG = { legN: [[40, 222], [136, 246], [128, 388], [180, 438]], legF: [[100, 215], [208, 240], [200, 371], [252, 421]] };
@@ -62,11 +62,11 @@ const Hero = (() => {
   const VIEW = { x: -90, y: -70, w: 800, h: 800 };                  // 그리는 창(그림 단위). 뜰채와 뛰는 높이까지 들어간다
 
   // ---------- 옷 갈아입기 ----------
-  // 옷 한 벌은 art/hero/{wc,px}-wear.webp의 한 칸(580x504, 두 칸씩)이다. 몸통, 소매, 허리, 선 다리, 앉은 다리만 바꾸고 뼈대와 움직임은 그대로 쓴다. 만드는 법은 합치기/새옷/wear.py
+  // 옷 한 벌은 art/hero/wc-wear.webp의 한 칸(580x504, 두 칸씩)이다. 몸통, 소매, 허리, 선 다리, 앉은 다리만 바꾸고 뼈대와 움직임은 그대로 쓴다. 만드는 법은 합치기/새옷/wear.py
   const WEAR = ['rain', 'knit', 'overall', 'sailor', 'coat', 'hanbok'], CELL = { plain: [0, 0, 160, 224], sleeve: [162, 0, 79, 187], hips: [243, 0, 149, 99], legN: [0, 226, 112, 277], legF: [114, 226, 109, 273], seatN: [225, 226, 182, 262], seatF: [409, 226, 170, 251], strap: [394, 0, 160, 224] };
   const wearing = look => WEAR.indexOf(look.wear), cloth = {};
   function wardrobe(style) { return cloth[style] ||= new Promise((ok, no) => { const im = new Image(); im.onload = () => { cloth[style].im = im; ok(im); }; im.onerror = () => { delete cloth[style]; no(); }; im.src = `art/hero/${style}-wear.webp`; }); }
-  const cut = (g, style, i, n, x, y, w, h) => { const im = cloth[style].im, k = im.naturalWidth / 1160, c = CELL[n]; g.imageSmoothingEnabled = style !== 'px'; g.drawImage(im, (i % 2 * 580 + c[0]) * k, ((i >> 1) * 504 + c[1]) * k, c[2] * k, c[3] * k, x, y, w ?? c[2], h ?? c[3]); };
+  const cut = (g, style, i, n, x, y, w, h) => { const im = cloth[style].im, k = im.naturalWidth / 1160, c = CELL[n]; g.imageSmoothingEnabled = true; g.drawImage(im, (i % 2 * 580 + c[0]) * k, ((i >> 1) * 504 + c[1]) * k, c[2] * k, c[3] * k, x, y, w ?? c[2], h ?? c[3]); };
   function dress(g, style, i) {   // 부품 그림에서 옷 자리를 새 옷으로 바꿔 그린다
     for (const n of ['sleeve', 'hips', 'legN', 'legF', 'plain', 'body']) { const a = ART[n]; g.clearRect(a[0], a[1], a[2], a[3]); g.save(); g.beginPath(); g.rect(a[0], a[1], a[2], a[3]); g.clip(); cut(g, style, i, n === 'body' ? 'plain' : n, a[0], a[1]); if (n === 'body') cut(g, style, 0, 'strap', a[0], a[1]); g.restore(); }
     const k = ART.neck; g.clearRect(k[0] + 297 - k[4], k[1], k[2], k[3]);   // 스카프가 가려 주던 목 뒤쪽 조각
@@ -82,7 +82,7 @@ const Hero = (() => {
     if (n === 'sleeve') return 'shirt'; if (n === 'hips') return 'pants'; if (n === 'legF' || n === 'legN') return y > 622 ? 'boots' : 'pants'; if (n === 'pack') return 'pack'; if (/^[eb][01]$|^eye/.test(n)) return r > 150 && r - b > 40 ? 'skin' : null; return null;
   }
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-  const ARM = { wc: { sleeve: [1.02, 1, .97], hand: [.985, .975, .965], palm: [.985, .975, .965], fist: [.985, .975, .965] }, px: { sleeve: [1.04, 1.01, .92], hand: [1, .96, .89], palm: [1, .96, .89], fist: [1, .96, .89] } };   // 부품 소매와 손의 색을 떼어 낸 팔에 맞춘다
+  const ARM = { wc: { sleeve: [1.02, 1, .97], hand: [.985, .975, .965], palm: [.985, .975, .965], fist: [.985, .975, .965] } };   // 부품 소매와 손의 색을 떼어 낸 팔에 맞춘다
   const CLOTHES = new Set(['plain', 'body', 'cape', 'cap', 'sleeve', 'hips', 'legN', 'legF']);
   function dye(im, look, style) {
     const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
@@ -105,26 +105,25 @@ const Hero = (() => {
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, `#version 300 es
 in vec4 p; in float l; uniform vec4 v; out vec2 uv; out float sh, al; void main(){ uv = p.zw / vec2(${TW}., ${TH}.); float n = floor(l / 2.); sh = l - 2. * n; al = 1. - n / 64.; vec2 q = (p.xy - v.xy) / v.zw * 2. - 1.; gl_Position = vec4(q.x, -q.y, 0, 1); }`));
     gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#version 300 es
-precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; uniform float px; out vec4 o; void main(){ vec4 c = texture(t, uv); if (px > .5) { if (c.a < .5) discard; c = vec4(c.rgb / c.a, 1.); } o = vec4(c.rgb * sh, c.a) * al; }`));
+precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; out vec4 o; void main(){ vec4 c = texture(t, uv); o = vec4(c.rgb * sh, c.a) * al; }`));
     gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; dead = true; return false; }
-    gl.useProgram(prog); vb = gl.createBuffer(); ib = gl.createBuffer(); uni = { v: gl.getUniformLocation(prog, 'v'), px: gl.getUniformLocation(prog, 'px') }; gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.useProgram(prog); vb = gl.createBuffer(); ib = gl.createBuffer(); uni = { v: gl.getUniformLocation(prog, 'v') }; gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     const p = gl.getAttribLocation(prog, 'p'), l = gl.getAttribLocation(prog, 'l'); gl.enableVertexAttribArray(p); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(p, 4, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(l, 1, gl.FLOAT, false, 20, 16); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true;
   }
-  const TONE = { 3: [.93, .99, 1.06], 5: [.9, .97, 1.03], 6: [.99, 1.08, 1.18] };   // 픽셀 몸 그림의 조끼, 바지, 신발을 걷는 몸의 색에 맞춘다
   // 몸 그림의 색 바꾸기. 자리는 -zone 그림이 알려 준다
-  function dyeBody(b, look, tone, style) {
-    const w = b.im.naturalWidth, h = b.im.naturalHeight, get = im => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return g; }, Z = ['', 'skin', 'scarf', 'vest', 'shirt', 'pants', 'boots']; W = wearing(look); if (W >= 0) Z.length = 2; if (W < 0 && !tone && !Z.some(k => k && look[k])) return b.im;
-    const g = get(b.im); if (W >= 0) { tone = null; for (const n of ['legN', 'legF']) { const r = BODY[style][n]; g.clearRect(r[0], r[1], r[2], r[3]); cut(g, style, W, n === 'legN' ? 'seatN' : 'seatF', r[0], r[1], r[2], r[3]); } }
+  function dyeBody(b, look, style) {
+    const w = b.im.naturalWidth, h = b.im.naturalHeight, get = im => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return g; }, Z = ['', 'skin', 'scarf', 'vest', 'shirt', 'pants', 'boots']; W = wearing(look); if (W >= 0) Z.length = 2; if (W < 0 && true && !Z.some(k => k && look[k])) return b.im;
+    const g = get(b.im); if (W >= 0) { for (const n of ['legN', 'legF']) { const r = BODY[style][n]; g.clearRect(r[0], r[1], r[2], r[3]); cut(g, style, W, n === 'legN' ? 'seatN' : 'seatF', r[0], r[1], r[2], r[3]); } }
     const d = g.getImageData(0, 0, w, h), p = d.data, z = get(b.zone).getImageData(0, 0, w, h).data, lum = c => c[0] * .3 + c[1] * .59 + c[2] * .11, C = Z.map(k => k && look[k] ? { t: rgb(look[k]), b: BASE[k], l: lum(BASE[k]) } : null);
-    for (let i = 0; i < p.length; i += 4) { const n = Math.round(z[i] / 20), e = tone && p[i + 3] && tone[n]; if (e) for (let k = 0; k < 3; k++) p[i + k] *= e[k]; const q = p[i + 3] && C[n]; if (!q) continue; const l = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / q.l; for (let k = 0; k < 3; k++) { const v = l < 1 ? q.t[k] * l : q.t[k] + (255 - q.t[k]) * Math.min(.6, (l - 1) * .55), o = Math.min(255, p[i + k] * q.t[k] / q.b[k]); p[i + k] = v * .75 + o * .25; } }
+    for (let i = 0; i < p.length; i += 4) { const n = Math.round(z[i] / 20); const q = p[i + 3] && C[n]; if (!q) continue; const l = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / q.l; for (let k = 0; k < 3; k++) { const v = l < 1 ? q.t[k] * l : q.t[k] + (255 - q.t[k]) * Math.min(.6, (l - 1) * .55), o = Math.min(255, p[i + k] * q.t[k] / q.b[k]); p[i + k] = v * .75 + o * .25; } }
     g.putImageData(d, 0, 0); return g.canvas;
   }
   function sheet(style, look, body) {
     if (look.wear && !(wearing(look) >= 0 && cloth[style]?.im)) { if (wearing(look) >= 0) wardrobe(style).catch(() => {}); look = { ...look }; delete look.wear; }   // 옷 그림이 아직 안 왔으면 원래 옷으로 먼저 보인다
     const k = (body ? 'body' : '') + style + JSON.stringify(look); if (sheets.has(k)) { const t = sheets.get(k); sheets.delete(k); sheets.set(k, t); return t; } const im = pics[style] && pics[style].im, own = body && bodies[style]; if (!im) { load(style).catch(() => {}); return null; } if (body && !(own && own.n > 1)) return null;
     if (sheets.size > 8) { const [o, t] = sheets.entries().next().value; gl.deleteTexture(t); sheets.delete(o); }
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, own ? dyeBody(own, look, style === 'px' && TONE, style) : dye(im, look, style)); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, style === 'px' ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, style === 'px' ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR); sheets.set(k, t); return t;
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, own ? dyeBody(own, look, style) : dye(im, look, style)); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); sheets.set(k, t); return t;
   }
 
   // ---------- 자세 ----------
@@ -174,7 +173,7 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
     pick: { len: 2.1, at: t => track([[0, {}], [.5, { ...LOW, nsh: 14, nel: 2, fsh: -14, fel: 20, gaze: 1 }], [.75, { ...LOW, dy: 66, nsh: 20, nel: 4, fsh: -14, fel: 20, gaze: 1 }], [1.2, { nsh: 40, nel: 88, head: 6, lean: 2, gaze: 1 }], [1.75, { nsh: 42, nel: 90, head: 7, gaze: 1 }], [2.1, {}]], t) },
     // 손 흔들어 인사
     wave: { len: 1.5, body: 'wave', fast: 1, rub: t => sin(t * 15), at: t => { const k = ease(t / .28) * ease((1.5 - t) / .3); return { fsh: 30 * k + 6, fel: 60 * k + 12, head: 4 * k, lean: 2 * k }; } },
-    // ---- 집에서 하는 일. 의자(art/hero/{wc,px}-stool.webp)에 앉아서 하고, 그만두라고 할 때까지 이어진다 (자리는 world.js의 atHome) ----
+    // ---- 집에서 하는 일. 의자(art/hero/wc-stool.webp)에 앉아서 하고, 그만두라고 할 때까지 이어진다 (자리는 world.js의 atHome) ----
     sit: { loop: true, sit: true, body: 'sit', at: t => ({ ...SIT, head: sin(t * .5) * 2, ffr: Math.max(0, sin(t * 3.1)) * 9 * ease(sin(t * .4) * 3) }) },
     hello: { len: 1.7, sit: true, body: 'hello', fast: 1, rub: t => sin(t * 15), at: t => { const k = ease(t / .3) * ease((1.7 - t) / .35); return { ...SIT, head: 4 * k }; } },
     // 어항 쪽으로 몸을 기울여 베타를 눈으로 따라간다. 가끔 손을 들어 가리킨다
@@ -240,9 +239,9 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
     const put = (n, c, f, l, cut) => { use(0); mesh(n, c, (x, y) => side(n)(f(x, y)), l, cut); };
     const S = BODY[h.style].size, piece = (n, c, f, l = 1, ok) => { use(1); const r = BODY[h.style][n], nx = Math.max(1, Math.round(r[6] / c)), ny = Math.max(1, Math.round(r[7] / c)), b = nv, at = (i, j) => [r[4] + r[6] * i / nx, r[5] + r[7] * j / ny]; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const p = side(n)(f(...at(i, j))), o = nv++ * 5; V[o] = p[0]; V[o + 1] = p[1]; V[o + 2] = (r[0] + r[2] * i / nx) * TW / S[0]; V[o + 3] = (r[1] + r[3] * j / ny) * TH / S[1]; V[o + 4] = l; } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (ok && ok(...at(i + .5, j + .5)) < .5) continue; const p = b + j * (nx + 1) + i, q = p + nx + 1; I[ni++] = p; I[ni++] = p + 1; I[ni++] = q; I[ni++] = p + 1; I[ni++] = q + 1; I[ni++] = q; } };
     function head() {
-      const keep = (v, c, R) => { const d = v - c; return c + d * mix(1 / HEAD, 1, ease(Math.abs(d) / R)); }, lip = (x, y) => h.style === 'px' && Math.abs(x - 302) < 34 && Math.abs(y - 220) < 16 ? [keep(x, 302, 34), keep(y, 220, 16)] : [x, y];
-      put(boy(look) && ART.bareB ? 'bareB' : 'bare', h.style === 'px' ? 4 : 12, (x, y) => H(...lip(...under(x, y)))); const blink = h.blink, glad = h.glad;
-      if (glad > .5) put('glad', 12, H); else if (blink > .75) put('shut', 12, H); else for (const n of h.style === 'px' ? ['eye0', 'eye1'] : boy(look) && ART.b0 ? ['b0', 'b1'] : ['e0', 'e1']) put(n, 10, (x, y) => { const k = 1 - blink * .75, e = h.style === 'px' ? 1 / HEAD : 1, c = ART[n][4] + ART[n][2] / 2; return H(c + (x - c) * e + q.gaze * 2, 187 + (y - 187) * k * e); });
+      const lip = (x, y) => [x, y];
+      put(boy(look) && ART.bareB ? 'bareB' : 'bare', 12, (x, y) => H(...lip(...under(x, y)))); const blink = h.blink, glad = h.glad;
+      if (glad > .5) put('glad', 12, H); else if (blink > .75) put('shut', 12, H); else for (const n of boy(look) && ART.b0 ? ['b0', 'b1'] : ['e0', 'e1']) put(n, 10, (x, y) => { const k = 1 - blink * .75, e = 1, c = ART[n][4] + ART[n][2] / 2; return H(c + (x - c) * e + q.gaze * 2, 187 + (y - 187) * k * e); });
       if (glad > .5) put('mouth', 12, H);
       if (wig(look)) put(wig(look), 12, lock); if (!off.includes('hat')) put('hat', 18, leaf);
     }
@@ -276,14 +275,13 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
   }
 
   // 찻잔에서 오르는 김
-  function drawSteam(g, h, px) { const [x, y] = h.cup; g.save(); for (let i = 0; i < 2; i++) { const k = (h.t * .45 + i * .5) % 1; g.globalAlpha *= sin(k * Math.PI) * (px ? .85 : .55); g.strokeStyle = '#fffdf4'; g.lineCap = 'round'; g.lineWidth = px ? 5 : 6; g.beginPath(); for (let j = 0; j <= 6; j++) g.lineTo(x - 9 + i * 18 + sin(h.t * 2 + j * .9 + i) * 5, y - 8 - k * 26 - j * 5); g.stroke(); } g.restore(); }
+  function drawSteam(g, h) { const [x, y] = h.cup; g.save(); for (let i = 0; i < 2; i++) { const k = (h.t * .45 + i * .5) % 1; g.globalAlpha *= sin(k * Math.PI) * .55; g.strokeStyle = '#fffdf4'; g.lineCap = 'round'; g.lineWidth = 6; g.beginPath(); for (let j = 0; j <= 6; j++) g.lineTo(x - 9 + i * 18 + sin(h.t * 2 + j * .9 + i) * 5, y - 8 - k * 26 - j * 5); g.stroke(); } g.restore(); }
   // 졸 때 머리 위로 떠오르는 z
-  function drawZ(g, h, px) {
-    const s = h.F < 0 ? -1 : 1; g.save(); g.lineJoin = g.lineCap = px ? 'butt' : 'round'; for (let i = 0; i < 3; i++) { const k = (h.t * .28 + i / 3) % 1, r = 8 + k * 13, x = CX + s * (78 + k * 46 + sin(k * 7 + i) * 7), y = 205 - k * 120; g.globalAlpha = px ? (k < .88 ? 1 : 0) : sin(k * Math.PI) ** .7; for (const [c, w] of [['rgba(60,44,40,.9)', px ? 13 : 10], ['#fff6da', px ? 5 : 4.5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y - r); g.lineTo(x - r, y + r); g.lineTo(x + r, y + r); g.stroke(); } } g.restore();
+  function drawZ(g, h) {
+    const s = h.F < 0 ? -1 : 1; g.save(); g.lineJoin = g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const k = (h.t * .28 + i / 3) % 1, r = 8 + k * 13, x = CX + s * (78 + k * 46 + sin(k * 7 + i) * 7), y = 205 - k * 120; g.globalAlpha = sin(k * Math.PI) ** .7; for (const [c, w] of [['rgba(60,44,40,.9)', 10], ['#fff6da', 4.5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y - r); g.lineTo(x - r, y + r); g.lineTo(x + r, y + r); g.stroke(); } } g.restore();
   }
 
   // ---------- 한 사람 ----------
-  let tmp = null;
   function create(o = {}) {
     const h = { style: o.style || 'wc', look: o.look || {}, F: o.face || 1, HF: o.face || 1, want: o.face || 1, ph: 0, t: Math.random() * 9, blink: 0, glad: 0, bt: 1.5, gt: 4, gl: 0, act: null, still: !!o.still, has: { book: 0, note: 0, cup: 0, sponge: 0, net: 0 }, art: null, was: null, mix: 1, goal: null, kk: 1, len: .3, look1: 0 };
     const vel = {}; let act = null, at = 0, done = null, tag = 'idle', last = null, off = null, ot = 0, q = { ...REST }, sp = 0, crumbs = []; const N = n => act && act.n === n;
@@ -316,22 +314,20 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
       for (const c of crumbs) { c.vy += 700 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.a -= dt * 1.9; } crumbs = crumbs.filter(c => c.a > 0); return h;
     };
     h.draw = (g, x, y, tall) => {
-      if (!setup()) return false; const tex = sheet(h.style, h.look); if (!tex) return false; const px = h.style === 'px', m = g.getTransform(), k = Math.hypot(m.a, m.b) || 1, u = tall / TALL;
-      // 픽셀은 원래 그림의 점 크기로 작게 그린 뒤 키운다
-      const res = px ? 1 / PIX : clamp(u * k, .1, 1.5), W = Math.ceil(VIEW.w * res), H = Math.ceil(VIEW.h * res); if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W); cv.height = Math.max(cv.height, H); }
+      if (!setup()) return false; const tex = sheet(h.style, h.look); if (!tex) return false; const m = g.getTransform(), k = Math.hypot(m.a, m.b) || 1, u = tall / TALL;
+      const res = clamp(u * k, .1, 1.5), W = Math.ceil(VIEW.w * res), H = Math.ceil(VIEW.h * res); if (cv.width < W || cv.height < H) { cv.width = Math.max(cv.width, W); cv.height = Math.max(cv.height, H); }
       const own2 = h.goal || h.art || q.seat > .4 || Object.values(h.has).some(e => e) ? sheet(h.style, h.look, 1) : null, HF = h.HF; h.bare = !own2;
       const make = () => { if (h.HF === h.want && !h.goal) h.HF = h.want * (1 - h.look1); build(h, q, h.look); h.HF = HF; gl.bufferData(gl.ARRAY_BUFFER, V.subarray(0, nv * 5), gl.STREAM_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I.subarray(0, ni), gl.STREAM_DRAW); };
-      gl.viewport(0, cv.height - H, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform4f(uni.v, VIEW.x, VIEW.y, W / res, H / res); gl.uniform1f(uni.px, px ? 1 : 0);
-      let c = g, bx = x - CX * u, by = y - GROUND * u, s = u; if (px) { tmp ||= document.createElement('canvas'); if (tmp.width !== W || tmp.height !== H) { tmp.width = W; tmp.height = H; } c = tmp.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false; s = res; bx = -VIEW.x * res; by = -VIEW.y * res; } else { g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }
-      const blit = () => px ? c.drawImage(cv, 0, 0, W, H, 0, 0, W, H) : c.drawImage(cv, 0, 0, W, H, bx + VIEW.x * s, by + VIEW.y * s, W / res * s, H / res * s), own = f => { c.save(); c.translate(bx, by); c.scale(s, s); f(); c.restore(); };
-      make(); gl.clear(gl.COLOR_BUFFER_BIT); h.segs.forEach(([i, b], n) => { const j = n + 1 < h.segs.length ? h.segs[n + 1][0] : ni; if (j > i) { gl.bindTexture(gl.TEXTURE_2D, b ? own2 : tex); gl.drawElements(gl.TRIANGLES, j - i, gl.UNSIGNED_SHORT, i * 2); } }); blit(); if (h.cup) own(() => drawSteam(c, h, px));
-      if (h.z) own(() => drawZ(c, h, px));
-      if (crumbs.length) own(() => { for (const p of crumbs) { c.globalAlpha = px ? 1 : Math.min(1, p.a * 2); c.fillStyle = '#a5552f'; const r = px ? PIX / 2 : p.r; px ? c.fillRect(Math.round(p.x / PIX) * PIX, Math.round(p.y / PIX) * PIX, PIX, PIX) : (c.beginPath(), c.arc(p.x, p.y, r, 0, TAU), c.fill()); } });
-      if (px) { g.save(); const near = u * k * PIX; g.imageSmoothingEnabled = near < 1.9; g.imageSmoothingQuality = 'high'; g.drawImage(tmp, x + (VIEW.x - CX) * u, y + (VIEW.y - GROUND) * u, W / res * u, H / res * u); } g.restore(); return true;
+      gl.viewport(0, cv.height - H, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform4f(uni.v, VIEW.x, VIEW.y, W / res, H / res);
+      let c = g, bx = x - CX * u, by = y - GROUND * u, s = u; g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      const blit = () => c.drawImage(cv, 0, 0, W, H, bx + VIEW.x * s, by + VIEW.y * s, W / res * s, H / res * s), own = f => { c.save(); c.translate(bx, by); c.scale(s, s); f(); c.restore(); };
+      make(); gl.clear(gl.COLOR_BUFFER_BIT); h.segs.forEach(([i, b], n) => { const j = n + 1 < h.segs.length ? h.segs[n + 1][0] : ni; if (j > i) { gl.bindTexture(gl.TEXTURE_2D, b ? own2 : tex); gl.drawElements(gl.TRIANGLES, j - i, gl.UNSIGNED_SHORT, i * 2); } }); blit(); if (h.cup) own(() => drawSteam(c, h));
+      if (h.z) own(() => drawZ(c, h));
+      if (crumbs.length) own(() => { for (const p of crumbs) { c.globalAlpha = Math.min(1, p.a * 2); c.fillStyle = '#a5552f'; const r = p.r; (c.beginPath(), c.arc(p.x, p.y, r, 0, TAU), c.fill()); } });
+      g.restore(); return true;
     };
     return h;
   }
-  const PIX = 4;
 
   // 창 안에 넣는 작은 화면. act를 바꾸려면 돌려받은 캔버스의 hero.act(...)
   function view({ w = 120, h = 140, act, face = 1, style, look, tall, drop = 0 } = {}) {   // drop: 발을 칸 아래로 내려 얼굴과 어깨만 보이게 한다
@@ -346,7 +342,7 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
   // 고르는 단추에 넣는 얼굴: 그림 부품을 그대로 겹친다(색은 원래 색)
   function face(cut, who, size = 56, style = 'wc') {
     const c = document.createElement('canvas'), d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = size * d; c.style.cssText = `width:${size}px;height:${size}px;display:block`; const B = boy({ who }) && ART.bareB, n = wig({ cut, who });
-    load(style).then(im => { const g = c.getContext('2d'), k = c.width / 212; g.imageSmoothingEnabled = style !== 'px'; g.imageSmoothingQuality = 'high'; for (const p of [B ? 'bareB' : 'bare', ...(style === 'px' ? ['eye0', 'eye1'] : B ? ['b0', 'b1'] : ['e0', 'e1']), n]) if (p) { const a = ART[p]; g.drawImage(im, a[0], a[1], a[2], a[3], (a[4] - 168) * k, (a[5] - 84) * k, a[2] * k, a[3] * k); } }, () => {}); return c;
+    load(style).then(im => { const g = c.getContext('2d'), k = c.width / 212; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; for (const p of [B ? 'bareB' : 'bare', ...(B ? ['b0', 'b1'] : ['e0', 'e1']), n]) if (p) { const a = ART[p]; g.drawImage(im, a[0], a[1], a[2], a[3], (a[4] - 168) * k, (a[5] - 84) * k, a[2] * k, a[3] * k); } }, () => {}); return c;
   }
   return { SIZE, load, create, view, face, outfit, WEAR, ACTS: Object.keys(ACTS), COLORS: Object.keys(BASE), get ok() { return !dead; } };
 })();

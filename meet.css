@@ -1,12 +1,12 @@
 /* 이웃과 베타의 만남, 옛 사진처럼 찍기, 오늘 할 일 모두 보기 */
-.mtbox{position:relative;width:100%;max-width:440px;margin:0 auto;overflow:hidden}.mtbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.mtbox .mtfish{pointer-events:none}.mtbox .mtfish.px{image-rendering:pixelated}
+.mtbox{position:relative;width:100%;max-width:440px;margin:0 auto;overflow:hidden}.mtbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.mtbox .mtfish{pointer-events:none}
 .mtscene{display:grid;gap:6px}.mtscene p{margin:0}
 .mtview{max-width:440px;width:100%;margin:0 auto;padding:9px 9px 24px;background:#fffdf6;box-shadow:0 2px 9px rgba(60,40,20,.34)}
 .mtold{width:min(62%,230px);margin:0 auto}.mtflash{position:absolute;inset:0;background:#fff;animation:mtflash .7s ease-out forwards;pointer-events:none}@keyframes mtflash{to{opacity:0}}
-.allday .tile{position:relative}.allday .face{width:100%;height:58px;display:grid;place-items:center}.allday .face canvas{max-width:54px;max-height:54px}.allday .face>.pict,.px .allday .face>.pict{width:46px;height:46px}.allday .nm{white-space:normal;text-align:center;font-size:14px;line-height:1.3;word-break:keep-all}
+.allday .tile{position:relative}.allday .face{width:100%;height:58px;display:grid;place-items:center}.allday .face canvas{max-width:54px;max-height:54px}.allday .face>.pict{width:46px;height:46px}.allday .nm{white-space:normal;text-align:center;font-size:14px;line-height:1.3;word-break:keep-all}
 .tray.few{flex-wrap:nowrap}.tray.few .today{flex:none}
 @media(max-height:620px){.mtold{width:118px}.mtold .shot{padding:4px 4px 10px}.mtview{max-width:300px;padding:6px 6px 14px}}
-.tray.few{gap:7px;left:10px;right:10px}.tray.few>button{flex:none;width:48px;height:48px;min-height:48px;padding:0;justify-content:center}.tray.few>button .pict,.px .tray.few>button .pict{width:32px;height:32px}.tray.few>button>b{position:absolute;right:-3px;top:-6px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--paper);font-size:12px;line-height:17px}.px .tray.few>button>b{border-radius:0}
+.tray.few{gap:7px;left:10px;right:10px}.tray.few>button{flex:none;width:48px;height:48px;min-height:48px;padding:0;justify-content:center}.tray.few>button .pict{width:32px;height:32px}.tray.few>button>b{position:absolute;right:-3px;top:-6px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--paper);font-size:12px;line-height:17px}
 .tray.few .tag2{top:calc(100% - 8px)!important;padding:0 4px;font-size:11px!important;line-height:14px}.tray.few .why{display:none}
 @media(max-width:350px){.tray.few{gap:4px}.tray.few>button,.tray.few .today .todo:not(.bed){width:43px;height:43px;min-height:43px}.tray.few .today{gap:4px}}
 .allbtn .plus{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -15,8 +15,8 @@
 /* 쉬어 가는 손님: 무엇이 차는지, 무엇을 고르는지 */
 .restback{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px}.restback .pips{flex:none}
 .restask{display:block;text-align:center;font-size:17px;margin-top:2px}
-.restdo .face{background:#fffdf6;box-shadow:inset 0 0 0 2px var(--coral),0 3px 0 rgba(120,80,40,.28)}.px .restdo .face{box-shadow:inset 0 0 0 2px var(--coral),0 4px 0 rgba(20,32,44,.35)}.restdo .nm{font-weight:700}
-.restgain{display:flex}.tile .restgain .pict,.px .tile .restgain .pict{width:20px;height:20px}
+.restdo .face{background:#fffdf6;box-shadow:inset 0 0 0 2px var(--coral),0 3px 0 rgba(120,80,40,.28)}.restdo .nm{font-weight:700}
+.restgain{display:flex}.tile .restgain .pict{width:20px;height:20px}
 @media(max-height:620px){.restdo .face{aspect-ratio:1/.6}.restask{font-size:16px;margin:0}.restback .pips .pict{width:26px;height:26px}}
 /* 첫인사: 지금 누를 곳 */
-.hicue{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 20px);padding:7px 16px 7px 10px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:17px;opacity:0;transition:opacity .25s;pointer-events:none}.hicue.on{opacity:1}.hicue .pict{width:30px;height:30px;flex:none}.px .hicue{border-radius:0}
+.hicue{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 20px);padding:7px 16px 7px 10px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:17px;opacity:0;transition:opacity .25s;pointer-events:none}.hicue.on{opacity:1}.hicue .pict{width:30px;height:30px;flex:none}

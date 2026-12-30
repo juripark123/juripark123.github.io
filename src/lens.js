@@ -3,7 +3,7 @@
 // 헷갈리는 것(cls가 겹치는 것)은 한 문제에 같이 내지 않는다. 오래 못 찾으면 아닌 것이 하나씩 흐려진다
 // 두 방식: 시간 안에(SPAN초), 기록 도전(하트 셋, 시간 없음). 최고 기록은 따로(Play.best)
 const Lens = (() => {
-  const S = () => Core.S, px = () => View.style === 'px', R = Math.random, pick = L => L[R() * L.length | 0], mix = L => [...L].sort(() => R() - .5);
+  const S = () => Core.S, R = Math.random, pick = L => L[R() * L.length | 0], mix = L => [...L].sort(() => R() - .5);
   const SPAN = 40, MARK = { t: [90, 220], r: [120, 320] };
   const TAIL = { l: -20, r: 440, up: 275, dn: 275, same: 1 }, HEAD = { l: 560, r: 800, up: 100, dn: 92, same: 1 }, SIDE = { l: 270, r: 855, up: 262, dn: 250, same: 1 }, FULL = { l: 85, r: 855, up: 283, dn: 295, same: 1 };
   // [도장, 다른 점, 헷갈리는 무리]. 같은 무리는 함께 내지 않는다. 다섯째가 1이면 견줄 짝이 있어야 알 수 있어 하나만 보여 주고 묻지 않는다. 여섯째는 작은 차이라 서로 맞대어서만 낸다
@@ -45,9 +45,9 @@ const Lens = (() => {
     }
     const again = [];
     // ---------- 그리기 ----------
-    function critter(id, w, h2) { const d = px() ? 1 : Math.min(2, window.devicePixelRatio || 1), e = el('canvas', { width: Math.round(w * d), height: Math.round(h2 * d) }), g = e.getContext('2d'); g.scale(d, d); g.translate(w / 2, h2 / 2); Scenes.critter(g, id, Math.min(w, h2) * .86, { style: View.style, px: 2 }); return e; }
+    function critter(id, w, h2) { const d = Math.min(2, window.devicePixelRatio || 1), e = el('canvas', { width: Math.round(w * d), height: Math.round(h2 * d) }), g = e.getContext('2d'); g.scale(d, d); g.translate(w / 2, h2 / 2); Scenes.critter(g, id, Math.min(w, h2) * .86, { style: View.style, px: 2 }); return e; }
     function art(c, w, h2, shade) {
-      const s = c.f.critter ? critter(c.f.critter, w, h2) : View.snap(c.f, Math.round(w), Math.round(h2), { flare: 1, ...(c.zoom ? { zoom: c.zoom } : {}) }), e = el('canvas', { width: s.width, height: s.height }), g = e.getContext('2d'); g.imageSmoothingEnabled = !px(); if (c.flip) { g.translate(s.width, 0); g.scale(-1, 1); } g.drawImage(s, 0, 0); if (c.zoom === HEAD || c.zoom === SIDE) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; const d = Math.round(s.height * .07); for (const [a, b] of [[0, d], [s.height, s.height - d]]) { const G = g.createLinearGradient(0, a, 0, b); G.addColorStop(0, '#000'); G.addColorStop(1, 'transparent'); g.fillStyle = G; g.fillRect(0, Math.min(a, b), s.width, d); } }   /* 잘린 자리가 칼로 자른 듯 보이지 않게 */ if (shade) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#29434d'; g.fillRect(0, 0, s.width, s.height); } return e;
+      const s = c.f.critter ? critter(c.f.critter, w, h2) : View.snap(c.f, Math.round(w), Math.round(h2), { flare: 1, ...(c.zoom ? { zoom: c.zoom } : {}) }), e = el('canvas', { width: s.width, height: s.height }), g = e.getContext('2d'); g.imageSmoothingEnabled = true; if (c.flip) { g.translate(s.width, 0); g.scale(-1, 1); } g.drawImage(s, 0, 0); if (c.zoom === HEAD || c.zoom === SIDE) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; const d = Math.round(s.height * .07); for (const [a, b] of [[0, d], [s.height, s.height - d]]) { const G = g.createLinearGradient(0, a, 0, b); G.addColorStop(0, '#000'); G.addColorStop(1, 'transparent'); g.fillStyle = G; g.fillRect(0, Math.min(a, b), s.width, d); } }   /* 잘린 자리가 칼로 자른 듯 보이지 않게 */ if (shade) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#29434d'; g.fillRect(0, 0, s.width, s.height); } return e;
     }
     function show() {
       Q = make(); q++; age = 0; hints = 0; const big = Q.kind === 'who' || Q.kind === 'lamp', n = Q.C.length, bw = box.clientWidth, bh = box.clientHeight - 58; ask.replaceChildren(...(Q.kind === 'say' ? [el('b', {}, Q.ask), el('span', {}, Q.name)] : [el('b', {}, Q.ask)])); ask.classList.remove('pop'); void ask.offsetWidth; ask.classList.add('pop');
@@ -86,7 +86,7 @@ const Lens = (() => {
   function close(id, { mode, M, LV, score, big, end }) {
     end(); if (!score) { Home.enter(); return; }   // 하나도 못 하면 하루의 칸을 쓰지 않는다
     const info = STUDY.find(t => t.id === id), s = S(), star = score >= M[1] ? 3 : score >= M[0] ? 2 : 1, best = Play.keep(id, mode, score, star), top1 = Play.best(id, mode).best, first = !s.today['find-' + id], was = Core.studyLevel(id), up = first ? Core.learn(id, 1 + star) : 0, lv = Core.studyLevel(id); s.today['find-' + id] = 1; Core.save(); Home.enter(); if (up) setTimeout(() => Sound.learn(), 500);
-    const c = el('canvas', { width: 660, height: 300, style: 'width:100%;display:block' }), g = c.getContext('2d'); g.imageSmoothingEnabled = !px(); View.water('field')(g, 660, 300); GAMES[id].show().forEach((im, i) => g.drawImage(im, 15 + i * 213, 66, 208, 156));
+    const c = el('canvas', { width: 660, height: 300, style: 'width:100%;display:block' }), g = c.getContext('2d'); g.imageSmoothingEnabled = true; View.water('field')(g, 660, 300); GAMES[id].show().forEach((im, i) => g.drawImage(im, 15 + i * 213, 66, 208, 156));
     Play.result({ name: GAMES[id].name, lv: LV, pic: c, star, big: `${big} · ${score}점`, best, top: top1 + '점', goal: [score, M, '점', top1], paid: up || first && was < 4, again: () => start(id), done: () => first && was < 4 && Home.spend(1), spent: was >= 4 ? 'learned' : 'all', line: Play.pips(lv, up), more: up ? el('details', { class: 'pmore' }, el('summary', {}, `새로 알게 된 것${!info.keys.length ? '' : up === 4 ? ' · 숨은 유전자가 보여요' : up === 3 ? ' · 새끼 확률이 보여요' : ''}`), info.levels.slice(was, up).map(x => el('p', {}, x))) : null });
   }
   // 헤엄치는 그림. 흐린 그림은 결이 겹쳐 줄이 보이므로 물결 없이 그린다
@@ -141,7 +141,7 @@ const Lens = (() => {
       draw: g => { g.save(); for (const q of L) { if (q.d > 0) continue; const a = Math.max(-.5, Math.min(.5, q.vy / (700 * k))) * q.face * .8, z = q.got ? 1 - q.got * .8 : 1; g.save(); g.translate(q.x, q.y); g.rotate(a); swim(g, q.im, 0, 0, size * z, q.face, stage.t * 1.6 + q.ph, q.got ? 1 - q.got : q.bad ? .45 : 1); g.restore(); }
         if (trail.length > 1) { g.lineCap = g.lineJoin = 'round'; for (let i = 1; i < trail.length; i++) { const [x, y, t] = trail[i], [a, b] = trail[i - 1]; g.globalAlpha = t * .8; g.lineWidth = 16 * k * t; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(a, b); g.lineTo(x, y); g.stroke(); } g.globalAlpha = 1; } if (pen) hoop(g, pen[0], pen[1], 27 * k); g.restore(); } };
   }
-  function hoop(g, x, y, r) { g.save(); g.translate(x, y); g.lineWidth = r * .1; g.strokeStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.save(); g.clip(); for (let i = -2; i < 3; i++) { g.moveTo(i * r * .4, -r); g.lineTo(i * r * .4, r); g.moveTo(-r, i * r * .4); g.lineTo(r, i * r * .4); } g.stroke(); g.restore(); g.lineWidth = r * .2; g.strokeStyle = px() ? '#7a5433' : '#a97c4f'; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.moveTo(r * .7, r * .7); g.lineTo(r * 1.8, r * 1.8); g.stroke(); g.restore(); }
+  function hoop(g, x, y, r) { g.save(); g.translate(x, y); g.lineWidth = r * .1; g.strokeStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.save(); g.clip(); for (let i = -2; i < 3; i++) { g.moveTo(i * r * .4, -r); g.lineTo(i * r * .4, r); g.moveTo(-r, i * r * .4); g.lineTo(r, i * r * .4); } g.stroke(); g.restore(); g.lineWidth = r * .2; g.strokeStyle = '#a97c4f'; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.moveTo(r * .7, r * .7); g.lineTo(r * 1.8, r * 1.8); g.stroke(); g.restore(); }
 
   // ---------- 몸: 찰칵! 부탁받은 사진. 쪽지에 적힌 몸의 아이가 사진틀에 들어왔을 때만 톡. 다른 아이는 그냥 보낸다. 한 판의 아이들은 색과 꼬리가 같아 몸만 보면 된다 ----------
   // [도장, 만드는 법, 함께 안 낼 것, 크기]. 앞은 온몸 사진, 뒤는 얼굴 사진
@@ -166,11 +166,11 @@ const Lens = (() => {
     next(); Z.tip = Play.tip('gphoto2', '쪽지의 아이만 찰칵! 다른 아이는 보내 주세요', 'tap');
     stage.on = { idle: false, tap: () => true, down: () => { shoot(); return true; }, get game() { return { Z, q, cx, k, shoot, nm, want, face }; },
       tick: dt => { flash = Math.max(0, flash - dt * 3); for (const a of album) a.t = Math.min(1, a.t + dt * 1.5); if (Z.clock(dt)) return; if (hold > 0) { hold -= dt; return; } if (!q) { if ((rest -= dt) <= 0) send(); return; } q.t += dt; q.x += q.dir * q.v * dt; q.y = cy + Math.sin(q.t * 5) * q.wave; if ((q.x - cx) * q.dir > W / 2 + 110 * k) { const out = q.yes && !q.miss && Z.begun; q = null; rest = .12; if (out) { perfect = 0; Z.mode === 'r' ? Z.bad(cx, cy, 0, '지나갔어요') : (Z.run = 0, Juice.say('지나갔어요', cx, cy, { c: '#fff', z: .9, t: .8 })); } } },
-      draw: g => { g.save(); const X = px(), fish = (q, im, x, y, w, t) => { const o = q.off * w * q.dir; swim(g, im, x - o, y, w, q.dir, t); };
-        const card = (x, y, w, a, q) => { const h = w * .88; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#fffaf0'; g.shadowColor = 'rgba(20,50,60,.4)'; g.shadowBlur = X ? 0 : 8; g.fillRect(-w / 2, -h / 2, w, h); g.shadowBlur = 0; g.lineWidth = X ? 3 : 1; g.strokeStyle = X ? '#22303f' : 'rgba(60,70,60,.3)'; g.strokeRect(-w / 2, -h / 2, w, h); g.fillStyle = '#4a3a30'; g.font = `700 ${w * .125}px ${Juice.face()}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.name, 0, h * .4, w * .92); const iw = w * .9, ih = h * .72; g.beginPath(); g.rect(-iw / 2, -h * .45, iw, ih); g.fillStyle = '#cfe6dc'; g.fill(); g.clip(); fish(q, q.im, q.dx * iw, -h * .45 + ih / 2 + q.dy * ih, iw * q.w / fw, 0); g.restore(); };
+      draw: g => { g.save(); const fish = (q, im, x, y, w, t) => { const o = q.off * w * q.dir; swim(g, im, x - o, y, w, q.dir, t); };
+        const card = (x, y, w, a, q) => { const h = w * .88; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#fffaf0'; g.shadowColor = 'rgba(20,50,60,.4)'; g.shadowBlur = 8; g.fillRect(-w / 2, -h / 2, w, h); g.shadowBlur = 0; g.lineWidth = 1; g.strokeStyle = 'rgba(60,70,60,.3)'; g.strokeRect(-w / 2, -h / 2, w, h); g.fillStyle = '#4a3a30'; g.font = `700 ${w * .125}px ${Juice.face()}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.name, 0, h * .4, w * .92); const iw = w * .9, ih = h * .72; g.beginPath(); g.rect(-iw / 2, -h * .45, iw, ih); g.fillStyle = '#cfe6dc'; g.fill(); g.clip(); fish(q, q.im, q.dx * iw, -h * .45 + ih / 2 + q.dy * ih, iw * q.w / fw, 0); g.restore(); };
         album.forEach((a, i) => { const w = 108 * k, x = W / 2 + (i - (album.length - 1) / 2) * 118 * k, y = H - 62 * k, u0 = i ? 1 : Math.max(0, a.t * 1.6 - .6), u = u0 * u0 * (3 - 2 * u0); card(cx + (x - cx) * u, cy + (y - cy) * u, fw - (fw - w) * u, a.a * u, a); });
         if (q) fish(q, art(q.c), q.x, q.y, q.w, stage.t * 1.8);
-        const near = q && Math.hypot(q.x - cx, (q.y - cy) * 1.4) / k < 40, L = 34 * k, x0 = cx - fw / 2, y0 = cy - fh / 2; for (const [c, w] of [[X ? '#22303f' : 'rgba(28,58,68,.75)', 9], [near ? '#ffd23e' : '#fff', 5]]) { g.strokeStyle = c; g.lineWidth = w * k; g.lineCap = X ? 'butt' : 'round'; g.lineJoin = 'round'; for (const [a, b, d, e] of [[x0, y0, 1, 1], [x0 + fw, y0, -1, 1], [x0, y0 + fh, 1, -1], [x0 + fw, y0 + fh, -1, -1]]) { g.beginPath(); g.moveTo(a + L * d, b); g.lineTo(a, b); g.lineTo(a, b + L * e); g.stroke(); } }
+        const near = q && Math.hypot(q.x - cx, (q.y - cy) * 1.4) / k < 40, L = 34 * k, x0 = cx - fw / 2, y0 = cy - fh / 2; for (const [c, w] of [['rgba(28,58,68,.75)', 9], [near ? '#ffd23e' : '#fff', 5]]) { g.strokeStyle = c; g.lineWidth = w * k; g.lineCap = 'round'; g.lineJoin = 'round'; for (const [a, b, d, e] of [[x0, y0, 1, 1], [x0 + fw, y0, -1, 1], [x0, y0 + fh, 1, -1], [x0 + fw, y0 + fh, -1, -1]]) { g.beginPath(); g.moveTo(a + L * d, b); g.lineTo(a, b); g.lineTo(a, b + L * e); g.stroke(); } }
         if (flash > 0) { g.globalAlpha = flash * .7; g.fillStyle = '#fff'; g.fillRect(x0, y0, fw, fh); } g.restore(); } };
   }
 
@@ -234,7 +234,7 @@ const Lens = (() => {
   // turn: 1에서 0으로 줄며 돌아선다. 아직 다 그리지 못했으면 첫 그림이 가만히 떠 있다
   function show(g, q, m, z = 1, a = 1) {
     if (a <= 0) return; const im = m.turn > 0 && q.spin.length === SPINS ? q.spin[Math.min(SPINS - 1, (1 - m.turn) * SPINS | 0)] : q.swim[q.swim.length < SWIM ? 0 : (m.beat % LOOP) / LOOP * SWIM | 0], flip = m.face < 0;
-    g.save(); g.globalAlpha *= a; g.translate(m.x, m.y); g.rotate(m.nod * (flip ? -1 : 1)); g.scale(flip ? -z : z, z); g.imageSmoothingEnabled = q.style !== 'px'; g.drawImage(im, -q.w / 2 + q.mid + im.at, -q.h / 2, im.wide, q.h); g.restore();
+    g.save(); g.globalAlpha *= a; g.translate(m.x, m.y); g.rotate(m.nod * (flip ? -1 : 1)); g.scale(flip ? -z : z, z); g.imageSmoothingEnabled = true; g.drawImage(im, -q.w / 2 + q.mid + im.at, -q.h / 2, im.wide, q.h); g.restore();
   }
   // 베타 한 마리의 하루: 몇 번 저어 나아가고, 미끄러지다 멈춰 떠 있고, 갈 곳이 뒤면 먼저 몸을 돌린다. 옆이나 뒤로 밀려가지 않는다
   // m.pick(): 다음에 갈 자리와 머물 시간 [x, y, 초]. L은 몸길이

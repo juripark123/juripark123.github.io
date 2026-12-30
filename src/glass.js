@@ -3,7 +3,7 @@
 //       S.town.regs = { 모양 번호: { day, f } }는 단골. 찻집에서 만난 단골도 같은 번호라 그대로 이어진다
 // 장식 id는 gl0~gl11. 모양마다 하나이고, 새로 만들어 바꾸면 어항에 놓은 것도 새 빛깔이 된다
 const Glass = (() => {
-  const S = () => Core.S, T = () => S().town = S().town || {}, peek = () => (S().town || {}).glass || {}, regs = () => (S().town || {}).regs || {}, px = () => View.style === 'px';
+  const S = () => Core.S, T = () => S().town = S().town || {}, peek = () => (S().town || {}).glass || {}, regs = () => (S().town || {}).regs || {};
   const TRIES = 3, FIRST = 3, COUNT = 12, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CLEAR = ['#dfe9ea', '#cfdee2', '#f4f8f8'];
   // [이름, 단골, 단골의 말]. 번호는 찻집 단골의 번호와 같다. 여는 차례는 ORDER
   const LIST = [
@@ -14,9 +14,9 @@ const Glass = (() => {
   const ORDER = [6, 8, 4, 2, 7, 1, 10, 0, 11, 3, 9, 5], id = i => 'gl' + i, made = () => ORDER.filter(i => peek()[i]).length, left = () => Math.max(0, TRIES - (S().today.glass || 0));
   const open1 = i => !!peek()[i] || ORDER.indexOf(i) < FIRST + Math.max(made(), Object.keys(regs()).length);
 
-  // ---------- 그림: art/flow/{wc,px}-glass.webp (합치기/유리공방/bake.py) ----------
-  const PLACE = /*PLACE*/{"wc": {"gl2": [0, 0, 205, 288, 22], "gl0": [207, 0, 239, 268, 22], "gl4": [448, 0, 224, 267, 22], "gl9": [674, 0, 126, 260, 22], "gl8": [802, 0, 268, 258, 22], "gl6": [1072, 0, 238, 256, 22], "gl1": [0, 290, 278, 256, 22], "glstand": [280, 290, 218, 238, 22], "gl7": [500, 290, 292, 232, 22], "gl10": [794, 290, 281, 232, 22], "gl11": [0, 548, 292, 228, 22], "glball": [294, 548, 221, 221, 22], "gl5": [517, 548, 295, 196, 22], "glfish": [814, 548, 230, 193, 22], "gl3": [1046, 548, 244, 182, 22], "glpipe": [0, 778, 349, 36, 22]}, "px": {"glball": [0, 0, 100, 100, 22], "gl6": [102, 0, 82, 88, 22], "gl4": [186, 0, 74, 88, 22], "gl2": [262, 0, 63, 88, 22], "gl0": [0, 102, 78, 88, 22], "gl9": [80, 102, 43, 88, 22], "gl8": [125, 102, 88, 85, 22], "gl1": [215, 102, 88, 81, 22], "glstand": [305, 102, 70, 76, 22], "glfish": [0, 192, 88, 74, 22], "gl10": [90, 192, 88, 73, 22], "gl7": [180, 192, 88, 70, 22], "gl11": [270, 192, 88, 69, 22], "gl3": [0, 268, 88, 66, 22], "gl5": [90, 268, 88, 58, 22], "glpipe": [0, 336, 220, 23, 22]}}/*PLACE*/;
-  for (const st of ['wc', 'px']) Object.assign(THINGS[st], PLACE[st]);
+  // ---------- 그림: art/flow/wc-glass.webp (합치기/유리공방/bake.py) ----------
+  const PLACE = /*PLACE*/{"wc": {"gl2": [0, 0, 205, 288, 22], "gl0": [207, 0, 239, 268, 22], "gl4": [448, 0, 224, 267, 22], "gl9": [674, 0, 126, 260, 22], "gl8": [802, 0, 268, 258, 22], "gl6": [1072, 0, 238, 256, 22], "gl1": [0, 290, 278, 256, 22], "glstand": [280, 290, 218, 238, 22], "gl7": [500, 290, 292, 232, 22], "gl10": [794, 290, 281, 232, 22], "gl11": [0, 548, 292, 228, 22], "glball": [294, 548, 221, 221, 22], "gl5": [517, 548, 295, 196, 22], "glfish": [814, 548, 230, 193, 22], "gl3": [1046, 548, 244, 182, 22], "glpipe": [0, 778, 349, 36, 22]}}/*PLACE*/;
+  for (const st of ['wc']) Object.assign(THINGS[st], PLACE[st]);
   DECOR.push(...LIST.map(([name], i) => ({ id: id(i), name, cat: 'deco', size: .28, use: 'around', price: null, craft: null, mood: ['light'], text: '유리 공방에서 내 베타의 빛깔로 불었어요.' })));
   // 색 없는 유리 그림에 빛깔을 곱한다. 몸 빛깔과 지느러미 빛깔이 물결처럼 섞이고, 밝은 빛과 가는 선은 남는다. n은 섞인 빛깔의 수(부는 동안 하나씩 는다)
   const baked = new Map(), rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), ease = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
@@ -32,7 +32,7 @@ const Glass = (() => {
     g.putImageData(m, 0, 0); if (baked.size > 60) baked.clear(); baked.set(key, c); return c;
   }
   function put(g, part, cols, x, y, size, { st = View.style, n = 3, foot = 0, turn = 0, sx = 1, sy = 1 } = {}) {
-    const c = tint(part, cols, st, n); if (!c) return false; const k = size / Math.max(c.width, c.height); g.save(); g.translate(x, y); if (turn) g.rotate(turn); g.scale(sx, sy); g.imageSmoothingEnabled = st !== 'px'; g.imageSmoothingQuality = 'high'; g.drawImage(c, -c.width * k / 2, foot ? -c.height * k : -c.height * k / 2, c.width * k, c.height * k); g.restore(); return true;
+    const c = tint(part, cols, st, n); if (!c) return false; const k = size / Math.max(c.width, c.height); g.save(); g.translate(x, y); if (turn) g.rotate(turn); g.scale(sx, sy); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, -c.width * k / 2, foot ? -c.height * k : -c.height * k / 2, c.width * k, c.height * k); g.restore(); return true;
   }
   { const old = Scenes.decor; Scenes.decor = (g, k, size, o = {}) => { if (!/^gl\d+$/.test(k)) return old(g, k, size, o); const i = +k.slice(2); put(g, k, (peek()[i] || {}).c || CLEAR, 0, 0, size, { st: o.style || 'wc', foot: 1 }); }; }
   const pic = (i, n, cols) => Scenes.late(el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px;max-width:100%` }), g => { g.scale(2, 2); put(g, id(i), cols || CLEAR, n / 2, n / 2, n * .9); });
@@ -94,7 +94,7 @@ const Glass = (() => {
       if (morph < .5) { const w = Math.max(260 * k, y + 60); g.save(); g.translate(x, y - R * .9 - w / 2); g.rotate(Math.PI / 2); Pics.draw(g, 'glpipe', w); g.restore(); }
       glow(x, y, R * 2.3, hot * .42);
       if (morph < .5) { put(g, 'glball', cols, x, y, R * 2, { n: step, sx: sq, sy: 2 - sq }); if (hot > 0) { g.save(); const q = g.createRadialGradient(x, y + R * .2, 0, x, y, R); q.addColorStop(0, `rgba(255,176,70,${hot * .42})`); q.addColorStop(1, `rgba(${HEAT},${hot * .12})`); g.fillStyle = q; g.beginPath(); g.arc(x, y, R * .97, 0, 7); g.fill(); g.restore(); } }
-      if (step < 3 && !(rest > .35 && step)) { const q = ring() * k, near = Math.abs(r - ring()) <= GOOD; g.save(); g.lineWidth = px() ? 4 : 3.5; g.setLineDash([9 * k, 8 * k]); g.lineDashOffset = -t * 14; g.strokeStyle = 'rgba(48,28,18,.55)'; g.beginPath(); g.arc(x, y + 1.5, q, 0, 7); g.stroke(); g.strokeStyle = near ? '#ffe27a' : '#fffaf0'; g.beginPath(); g.arc(x, y, q, 0, 7); g.stroke(); g.restore(); }
+      if (step < 3 && !(rest > .35 && step)) { const q = ring() * k, near = Math.abs(r - ring()) <= GOOD; g.save(); g.lineWidth = 3.5; g.setLineDash([9 * k, 8 * k]); g.lineDashOffset = -t * 14; g.strokeStyle = 'rgba(48,28,18,.55)'; g.beginPath(); g.arc(x, y + 1.5, q, 0, 7); g.stroke(); g.strokeStyle = near ? '#ffe27a' : '#fffaf0'; g.beginPath(); g.arc(x, y, q, 0, 7); g.stroke(); g.restore(); }
       if (flash && step < 3) { g.strokeStyle = `rgba(255,248,214,${flash})`; g.lineWidth = 6 * flash; g.beginPath(); g.arc(x, y, R * (1 + (1 - flash) * .6), 0, 7); g.stroke(); }
       if (morph) {
         const was = morph; morph += dt; const e = clamp((morph - .5) / .45, 0, 1), z = 1 + Math.sin(Math.min(1, e) * Math.PI) * .16, n = Math.min(250 * k, b.W * .7); if (was < .5 && morph >= .5) { Sound.reveal(); Sound.buzz(30); b.burst(x, y, 40, [...cols, '#ffffff'], 260); }

@@ -2,7 +2,7 @@
 // S.rival = { card, start, win, lose, next, end: '' | 'win' | 'lose', f: 솔이의 베타 }
 const Rival = (() => {
   const S = () => Core.S, DAYS = 14, R = Math.random, pick = a => a[R() * a.length | 0];
-  // 솔이의 네 자세(art/flow/people/{wc,px}-sol.webp 안의 자리). dare: 도전, pout: 분함, give: 베타가 든 상자를 건넴, walk: 걷기
+  // 솔이의 네 자세(art/flow/people/wc-sol.webp 안의 자리). dare: 도전, pout: 분함, give: 베타가 든 상자를 건넴, walk: 걷기
   const POSE = { dare: [0, 0, 224, 486], pout: [230, 0, 143, 486], give: [379, 2, 213, 484], walk: [598, 7, 227, 479] }, pics = {};
   const pic = () => { const st = View.style, n = pics[st]; if (n && !n.bad) return n; const im = pics[st] = new Image(); im.onerror = () => im.bad = 1; im.src = `art/flow/people/${st}-sol.webp`; return im; };
   function sol(pose, tall) {

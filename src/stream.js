@@ -2,7 +2,7 @@
 // 고리를 이어 지날수록 빨라지고, 부딪혀도 잠깐 느려질 뿐이다
 // S.stream = { 물길: { v: 2, best: 가장 빠른 때(초), star: 가장 많이 받은 별, run: 그때 지나온 자리, was: 옆으로 달리던 예전 길의 기록 } }
 const Stream = (() => {
-  const S = () => Core.S, TAU = Math.PI * 2, px = () => View.style === 'px';
+  const S = () => Core.S, TAU = Math.PI * 2;
   // slow에서 시작해 끝으로 갈수록 most까지 빨라진다. two: 두 칸을 옮기는 고리가 나올 몫, bar: 돌이 나올 몫, shut: 있던 길까지 막을 몫
   const COURSE = [
     { id: 'brook', name: '봄 시냇물', text: '넓은 물길이에요. 고리를 따라 미끄러져요', len: 9200, gap: 440, slow: 300, most: 420, two: 0, bar: .45, shut: 0, rocks: ['pad1', 'pad3', 'pad2'], seed: 11 },
@@ -38,8 +38,8 @@ const Stream = (() => {
     const L = lay(c), all = L.filter(o => o.k === 'ring').length, [bg, back] = ['fx', 'fx'].map((n, i) => { const e = document.createElement('canvas'); e.className = n; stage.box.insertBefore(e, i ? stage.mateC : stage.decoB); return e; }); let bw = 0, bh = 0, long = 0, cell = 1, press = null;
     const k = () => (stage.u || stage.w) / 390, LX = n => stage.w * .5 + (n - 1) * Math.min(stage.w * .3, 150 * k()), LINE = .56, X = o => LX(o.lane), Y = o => stage.h * LINE - (o.x - d) * k(), RR = () => 60 * k(), ROCK = () => 92 * k(), HIT = () => 37 * k();
     const scene = () => {
-      const a = Pics.art('top-river'); if (!a) return; bw = stage.w; bh = stage.h; const D = Math.min(1.5, devicePixelRatio || 1); long = Math.round(bw * a.h / a.w) * 2; bg.width = Math.round(bw * D); bg.height = Math.round((bh + long) * D); bg.style.width = bw + 'px'; bg.style.height = bh + long + 'px'; const g = bg.getContext('2d'); g.scale(D, D); g.imageSmoothingEnabled = !px(); const th = long / 2;
-      const one = document.createElement('canvas'); one.width = Math.round(bw * D); one.height = Math.round(th * D); const q = one.getContext('2d'); q.imageSmoothingEnabled = !px(); q.drawImage(a.im, a.x, a.y, a.w, a.h, 0, 0, one.width, one.height); if (sea !== 'field' && !(c.dark && sea === 'lake')) Land.grade(q, one.width, one.height, sea, true); river(g, bw, bh + long, { im: one, x: 0, y: 0, w: one.width, h: one.height }, (g, w, h) => { g.fillStyle = 'rgba(18,74,88,.2)'; g.fillRect(0, 0, w, h); });   // 물을 조금 가라앉혀 베타와 고리가 또렷하게 보이게 한다
+      const a = Pics.art('top-river'); if (!a) return; bw = stage.w; bh = stage.h; const D = Math.min(1.5, devicePixelRatio || 1); long = Math.round(bw * a.h / a.w) * 2; bg.width = Math.round(bw * D); bg.height = Math.round((bh + long) * D); bg.style.width = bw + 'px'; bg.style.height = bh + long + 'px'; const g = bg.getContext('2d'); g.scale(D, D); g.imageSmoothingEnabled = true; const th = long / 2;
+      const one = document.createElement('canvas'); one.width = Math.round(bw * D); one.height = Math.round(th * D); const q = one.getContext('2d'); q.imageSmoothingEnabled = true; q.drawImage(a.im, a.x, a.y, a.w, a.h, 0, 0, one.width, one.height); if (sea !== 'field' && !(c.dark && sea === 'lake')) Land.grade(q, one.width, one.height, sea, true); river(g, bw, bh + long, { im: one, x: 0, y: 0, w: one.width, h: one.height }, (g, w, h) => { g.fillStyle = 'rgba(18,74,88,.2)'; g.fillRect(0, 0, w, h); });   // 물을 조금 가라앉혀 베타와 고리가 또렷하게 보이게 한다
     };
     const top = new Above(f), SZ = () => .27 * k(), seen = top.paint(document.createElement('canvas').getContext('2d'), 0, 0, SZ()), nose = () => seen ? top.noseAt(SZ()) : Idle.snout(stage); stage.hideMe = seen ? 1 : 0;   /* 그래픽 연결을 하나 더 못 여는 폰에서는 예전 모습 그대로 */
     app.classList.add('upstream'); m.x = LX(1); m.y = stage.h * .62; m.face = 1; scene();
@@ -77,9 +77,9 @@ const Stream = (() => {
       },
       under: () => {
         if (gone) return; if (long) bg.style.transform = `translate3d(0,${(d * k()) % long - long}px,0)`;
-        const w = Math.round(stage.w), h = Math.round(stage.h), D = Math.min(2, devicePixelRatio || 1), g = back.getContext('2d'); if (back.width !== Math.round(w * D) || back.height !== Math.round(h * D)) { back.width = Math.round(w * D); back.height = Math.round(h * D); back.style.width = w + 'px'; back.style.height = h + 'px'; } g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = !px();
+        const w = Math.round(stage.w), h = Math.round(stage.h), D = Math.min(2, devicePixelRatio || 1), g = back.getContext('2d'); if (back.width !== Math.round(w * D) || back.height !== Math.round(h * D)) { back.width = Math.round(w * D); back.height = Math.round(h * D); back.style.width = w + 'px'; back.style.height = h + 'px'; } g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = true;
         // 물살 줄기: 빠를수록 길다
-        g.strokeStyle = px() ? 'rgba(214,247,250,.4)' : 'rgba(255,255,255,.5)'; g.lineCap = px() ? 'butt' : 'round'; for (let i = 0; i < 14; i++) { const y = (d * k() * (1.1 + i % 3 * .25) + i * 97) % (h + 160) - 160, x = w * (.08 + (i * .37 % 1) * .84); g.lineWidth = 1.5 + i % 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + v * .26); g.stroke(); }
+        g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineCap = 'round'; for (let i = 0; i < 14; i++) { const y = (d * k() * (1.1 + i % 3 * .25) + i * 97) % (h + 160) - 160, x = w * (.08 + (i * .37 % 1) * .84); g.lineWidth = 1.5 + i % 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + v * .26); g.stroke(); }
         if (d > c.len - 900) { const y = h * LINE - (c.len - d) * k(), z = w / 16; for (let j = 0; j < 16; j++) for (let i = 0; i < 2; i++) { g.fillStyle = (i + j) % 2 ? '#fff8e4' : '#c8493f'; g.fillRect(j * z, y + i * 11, z + .5, 11); } }
         for (const o of L) { const y = Y(o); if (y < -120 || y > h + 120) continue; if (o.k === 'ring') ring(g, o, false); if (o.k === 'rock' && !c.dark) rock(g, o); }
         echo(g); if (seen) top.paint(g, m.x, m.y, SZ(), { shadow: 9 * k() }); Land.air(g, w, h, sea, t);
@@ -106,7 +106,7 @@ const Stream = (() => {
   function open() {
     const f = Home.cur(); if (Health.sick(f)) return toast('나을 때까지는 푹 쉬어요. 다른 베타와 놀아요');
     if (!can(1)) return run(f, COURSE[0]);                         // 처음에는 고를 것 없이 바로 달린다
-    const p = sheet('물길 달리기', el('div', { class: 'pgrid' }, COURSE.map((c, i) => { const r = rec()[c.id], q = el('canvas', { width: 300, height: 190 }); Scenes.late(q, g => { g.imageSmoothingEnabled = !px(); View.water('field')(g, 300, 190); card(g, 300, 190, c); if (c.dark || !can(i)) { g.fillStyle = 'rgba(8,16,40,.6)'; g.fillRect(0, 0, 300, 190); } }); return el('button', { class: 'pcard', disabled: can(i) ? null : '', onclick: () => { Sound.tap(); p.close(); run(f, c); } }, q, el('b', {}, c.name), r ? Play.badge(Play.now(r), Play.chooser(me(c), '초', () => { p.close(); run(f, c); })) : el('small', can(i) ? {} : { class: 'why' }, can(i) ? '' : `${COURSE[i - 1].name}에서 별을 받으면 열려요`)); })));
+    const p = sheet('물길 달리기', el('div', { class: 'pgrid' }, COURSE.map((c, i) => { const r = rec()[c.id], q = el('canvas', { width: 300, height: 190 }); Scenes.late(q, g => { g.imageSmoothingEnabled = true; View.water('field')(g, 300, 190); card(g, 300, 190, c); if (c.dark || !can(i)) { g.fillStyle = 'rgba(8,16,40,.6)'; g.fillRect(0, 0, 300, 190); } }); return el('button', { class: 'pcard', disabled: can(i) ? null : '', onclick: () => { Sound.tap(); p.close(); run(f, c); } }, q, el('b', {}, c.name), r ? Play.badge(Play.now(r), Play.chooser(me(c), '초', () => { p.close(); run(f, c); })) : el('small', can(i) ? {} : { class: 'why' }, can(i) ? '' : `${COURSE[i - 1].name}에서 별을 받으면 열려요`)); })));
   }
   return { open, run, lay, card, COURSE };
 })();

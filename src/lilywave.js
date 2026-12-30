@@ -2,7 +2,7 @@
 // 단마다 피워 본 수련 가운데 하나를 골라 띄우고, 꽃마다 다른 힘이 쌓인다. 베타가 숨 쉬러 오르는 때(실제 베타는 물 위 공기도 마신다)에 맞추면 물결이 하나 더
 // S.lily.wave = { best: 가장 높이 깬 단, n: 한 판 수, day: 날, got: 그날 받은 송이, kin: 연못에 온 식구 수 }. 없어도 열린다
 const LilyWave = (() => {
-  const S = () => Core.S, V = () => ({ best: 0, n: 0, day: 0, got: 0, kin: 0, ...(Lily.L().wave || {}) }), px = () => View.style === 'px', TAU = Math.PI * 2;
+  const S = () => Core.S, V = () => ({ best: 0, n: 0, day: 0, got: 0, kin: 0, ...(Lily.L().wave || {}) }), TAU = Math.PI * 2;
   // 꽃의 힘: 이름과 한 줄 설명
   const POWER = { l1: ['넓은 물결', '물결이 더 멀리'], l2: ['긴 물결', '물결이 더 오래'], l3: ['봉오리 셋', '봉오리가 셋 더'], l4: ['두 번 출렁', '핀 꽃이 가끔 또 출렁'], l5: ['다시 한 번', '모자랄 때 물결 하나 더'], l6: ['베타 물결', '베타의 숨이 더 크게'], l7: ['모여라', '봉오리가 다가와요'], l8: ['톡톡 별', '먼 봉오리도 깨워요'], l9: ['물방울', '물방울 하나 더'] };
   const GIVE = [3, 6, 10], STAR = [7, 14], KIN = [[5, 'treefrog', '청개구리', 60], [9, 'duckling', '새끼 오리', 100], [13, 'clayboat', '꽃배', 150], [18, 'lotuslamp', '연꽃 등불', 250]];
@@ -91,10 +91,10 @@ const LilyWave = (() => {
         rest -= dt; if (rest > 0) return; rest = 0; if (q.done > 0) next(); else if (lives > 0) begin(); else { over = true; const good = was && cleared > was; Juice.end(good ? '새 기록!' : '끝!', finish, { time: .9, good }); }
       },
       draw: g => {
-        water(g, W, H); if (!q) return; const P = px(), u = q.u; g.save();
-        for (const o of q.waves) { const a = Math.min(1, o.r / o.max); g.globalAlpha = a; g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(o.x, o.y, o.r, 0, TAU); g.fill(); g.lineWidth = P ? 3 : 2.2; g.strokeStyle = 'rgba(255,255,255,.92)'; g.stroke(); g.globalAlpha = a * .5; g.beginPath(); g.arc(o.x, o.y, o.r * (.55 + .25 * Math.sin(o.t * 5)), 0, TAU); g.stroke(); } g.globalAlpha = 1;
+        water(g, W, H); if (!q) return; const u = q.u; g.save();
+        for (const o of q.waves) { const a = Math.min(1, o.r / o.max); g.globalAlpha = a; g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(o.x, o.y, o.r, 0, TAU); g.fill(); g.lineWidth = 2.2; g.strokeStyle = 'rgba(255,255,255,.92)'; g.stroke(); g.globalAlpha = a * .5; g.beginPath(); g.arc(o.x, o.y, o.r * (.55 + .25 * Math.sin(o.t * 5)), 0, TAU); g.stroke(); } g.globalAlpha = 1;
         const F = q.fish; if (F && f) {                                // 물속의 우리 베타. 오르기 전에 고리가 좁아진다
-          const s = View.snap(f, 132, 99), z = u * (.8 + F.up * .22); g.save(); g.globalAlpha = .62 + F.up * .38; g.imageSmoothingEnabled = true; g.translate(F.x, F.y); g.save(); g.scale(F.dir * z, z); g.drawImage(s, -58, -43, 116, 87); g.restore(); if (F.left < 1.6) { g.globalAlpha = 1 - F.left / 1.8; g.lineWidth = P ? 3 : 2.6; g.strokeStyle = '#ffe48a'; g.beginPath(); g.arc(0, 0, (24 + F.left * 34) * u, 0, TAU); g.stroke(); } g.restore();
+          const s = View.snap(f, 132, 99), z = u * (.8 + F.up * .22); g.save(); g.globalAlpha = .62 + F.up * .38; g.imageSmoothingEnabled = true; g.translate(F.x, F.y); g.save(); g.scale(F.dir * z, z); g.drawImage(s, -58, -43, 116, 87); g.restore(); if (F.left < 1.6) { g.globalAlpha = 1 - F.left / 1.8; g.lineWidth = 2.6; g.strokeStyle = '#ffe48a'; g.beginPath(); g.arc(0, 0, (24 + F.left * 34) * u, 0, TAU); g.stroke(); } g.restore();
         }
         for (const p of puffs) { g.globalAlpha = 1 - p.t / .8; g.lineWidth = 2; g.strokeStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, (8 + p.t * 40) * u, 0, TAU); g.stroke(); } g.globalAlpha = 1;
         for (const b of q.buds) { if (b.in <= 0) continue; const bob = Math.sin(stage.t * 2 + b.ph) * 1.6 * u; g.save(); g.translate(b.x, b.y + bob); if (b.on) { const e = b.pop, z = .55 + .6 * Math.sin(Math.min(1, e) * 2.05); Pics.draw(g, b.id, q.size * 2.7 * z); } else { g.globalAlpha = b.in; Pics.draw(g, 'lotusbud', q.size * 2.35); } g.restore(); }

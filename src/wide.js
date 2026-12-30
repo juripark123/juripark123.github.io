@@ -13,10 +13,9 @@ const Wide = (() => {
     roomy(has(name)); if (!has(name)) return null; const a = ART[base(name)], flip = base(name) !== name, s = Math.max(W / a.w, H / a.h) * (a.over || 1), w = a.cw * s, h = w * 844 / 390, L = (W - a.w * s) / 2, T = (H - a.h * s) * (a === LAND ? .7 : .6);
     return { w, h, x: L + (flip ? a.w - a.x - a.cw : a.x) * s, y: T - a.sy * h, L, T, aw: a.w * s, ah: a.h * s };
   }
-  // 논 다섯의 픽셀 그림은 수채화와 따로 그린 것이라 빛깔이 달라서, 넓은 그림만 쓴다(자리는 같다)
   // 넓은 그림을 깔고, 원래 그림을 가장자리만 흐리게 하여 얹는다. 끝나면 g의 원점은 원래 그림의 왼쪽 위다
   function paint(g, f, name, look, d, more) {
-    g.setTransform(d, 0, 0, d, 0, 0); Scenes.paint(g, 'wide-' + name, f.aw, f.ah, look); if (more) Nook.wide(g, name, ART[name]); if (look.style === 'px' && /^field/.test(name)) { g.translate(f.x - f.L, f.y - f.T); return; } const c = document.createElement('canvas'), q = look.style === 'px' ? 1 : d; c.width = Math.round(f.w * q); c.height = Math.round(f.h * q); const x = c.getContext('2d'); x.scale(q, q); x.imageSmoothingEnabled = look.style !== 'px';
+    g.setTransform(d, 0, 0, d, 0, 0); Scenes.paint(g, 'wide-' + name, f.aw, f.ah, look); if (more) Nook.wide(g, name, ART[name]); const c = document.createElement('canvas'), q = d; c.width = Math.round(f.w * q); c.height = Math.round(f.h * q); const x = c.getContext('2d'); x.scale(q, q); x.imageSmoothingEnabled = true;
     Scenes.paint(x, name, f.w, f.h, look); if (more) more(x, f.w, f.h, more.split); const e = Math.min(26, f.w * .05) / f.w, m = x.createLinearGradient(0, 0, f.w, 0); m.addColorStop(0, '#0000'); m.addColorStop(e, '#000'); m.addColorStop(1 - e, '#000'); m.addColorStop(1, '#0000'); x.globalCompositeOperation = 'destination-in'; x.fillStyle = m; x.fillRect(0, 0, f.w, f.h);
     g.translate(f.x - f.L, f.y - f.T); g.drawImage(c, 0, 0, f.w, f.h); if (more && more.split) more(g, f.w, f.h, 2);
   }
@@ -39,15 +38,15 @@ const Wide = (() => {
   // 쇼 어항: 가운데에 두고 베타가 크게 보이는 너비까지만
   const showtank = (W, H) => { if (!Fit.wide) return null; const h = Math.round(H * .345), w = Math.round(Math.min(W * .91, h * 3.3)); return { x: Math.round((W - w) / 2), y: Math.round(H * .385), w, h }; };
   // 어항 쌓기의 땅: 세로 그림을 늘리지 않고 거울처럼 옆으로 잇는다
-  function tile(g, im, land, W, H, cam, P) { const w = Math.round(H * .62), lh = land.naturalHeight * w / land.naturalWidth, y = H - lh + cam * .8 + lh * .27; if (y >= H) return; g.imageSmoothingEnabled = !P; const n = Math.ceil((W / w - 1) / 2); for (let i = -n; i <= n; i++) { g.save(); g.translate(Math.round(W / 2 + i * w), y); if (i % 2) g.scale(-1, 1); g.drawImage(im, -w / 2 - .5, 0, w + 1, lh * .73); g.restore(); } }
+  function tile(g, im, land, W, H, cam) { const w = Math.round(H * .62), lh = land.naturalHeight * w / land.naturalWidth, y = H - lh + cam * .8 + lh * .27; if (y >= H) return; g.imageSmoothingEnabled = true; const n = Math.ceil((W / w - 1) / 2); for (let i = -n; i <= n; i++) { g.save(); g.translate(Math.round(W / 2 + i * w), y); if (i % 2) g.scale(-1, 1); g.drawImage(im, -w / 2 - .5, 0, w + 1, lh * .73); g.restore(); } }
   // 셋 모으기의 뜰
   function yard(g, id, W, H) { const miss = Scenes.miss, s = Math.max(W / 1376, H / 768), w = 1376 * s, h = 768 * s; g.save(); g.translate((W - w) / 2, (H - h) * .7); Scenes.paint(g, 'wide-' + id, w, h, World.look()); g.restore(); g.fillStyle = 'rgba(24,44,38,.3)'; g.fillRect(0, 0, W, H); if (Scenes.miss !== miss) { const was = stage.paint; Scenes.load(View.style, id).then(() => { if (stage.paint === was) stage.backdrop(); }).catch(() => {}); } }
 
   // 넓은 어항의 유리 너머: 이어 그린 방의 왼쪽(화분과 문)을 작게 줄였다 늘려 흐릿하게
   const soft = {}; function beyond(g, x, y, w, h, pic) {
-    if (!Fit.wide || w < h * 1.15 || w < innerWidth * .45) return false; const st = View.style, im = pic('wide-home'); if (!im) return false; const P = st === 'px';
-    if (!soft[st]) { const c = soft[st] = document.createElement('canvas'); c.width = P ? 150 : 200; c.height = P ? 100 : 133; const b = c.getContext('2d'); b.imageSmoothingQuality = 'high'; b.drawImage(im, 60, 70, 500, 333, 0, 0, c.width, c.height); b.fillStyle = 'rgba(255,250,236,.2)'; b.fillRect(0, 0, c.width, c.height); }
-    const c = soft[st], k = Math.max(w / c.width, h / c.height), sw = w / k, sh = h / k; g.save(); g.imageSmoothingEnabled = !P; g.imageSmoothingQuality = 'high'; g.drawImage(c, (c.width - sw) / 2, 0, sw, sh, x, y, w, h); g.restore(); return true;
+    if (!Fit.wide || w < h * 1.15 || w < innerWidth * .45) return false; const st = View.style, im = pic('wide-home'); if (!im) return false; 
+    if (!soft[st]) { const c = soft[st] = document.createElement('canvas'); c.width = 200; c.height = 133; const b = c.getContext('2d'); b.imageSmoothingQuality = 'high'; b.drawImage(im, 60, 70, 500, 333, 0, 0, c.width, c.height); b.fillStyle = 'rgba(255,250,236,.2)'; b.fillRect(0, 0, c.width, c.height); }
+    const c = soft[st], k = Math.max(w / c.width, h / c.height), sw = w / k, sh = h / k; g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, (c.width - sw) / 2, 0, sw, sh, x, y, w, h); g.restore(); return true;
   }
 
   // 어항 화면의 오른쪽 칸: 지금 보는 아이, 돌보기, 다른 어항

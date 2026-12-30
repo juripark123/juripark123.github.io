@@ -2,7 +2,7 @@
 // 모습은 lib/genes.js의 MYTH와 옷 그림(art/myth-wc-3~6.webp), 소품은 art/myth-prop.webp. 여기는 언제 만나는지와 만남 장면을 맡는다
 // 장면은 mythten.js와 같은 꼴 { down, move, up, tick, draw }. 시간 제한이나 실패가 없고, 틀려도 잃는 것이 없다
 (() => {
-  const { pixel, shadow, dot, line, glowAt, fade, petal, lamp, bead, leafMote, at, thaw, se } = Myth.kit;
+  const { put, shadow, dot, line, glowAt, fade, petal, lamp, bead, leafMote, at, thaw, se } = Myth.kit;
   const { pic: art, strip, tex, under, tone, bit, bits } = MythArt;   // art/myth-scene.webp의 그림
   const S = () => Core.S, R = Math.random, TAU = Math.PI * 2, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => 1 - (1 - t) ** 3, hyp = Math.hypot;
   // ---------- 소품 ----------
@@ -17,8 +17,8 @@
   const here = (g, x, y, r, A, t, c = '255,250,214') => { glowAt(g, x, y, r * (1.5 + .2 * Math.sin(t * 3)), c, .45 * A); MythArt.here(g, x, y, r, A * .8, t); };
 
   // 모란: 겹겹이 오므린 꽃잎을 한 장씩 바깥으로 밀어 연다
-  function petals({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), y0 = H * .45, L = []; for (let i = 0; i < 9; i++) { const inn = i > 4, a = inn ? (i - 5) * TAU / 4 + .5 : i * TAU / 5 - .3; L.push({ a, r: (inn ? 30 : 58) * k, s: (inn ? 128 : 158) * k, dx: 0, dy: 0, off: 0, vx: 0, vy: 0 }); } let hold = null, n = 0, wait = .4;
+  function petals({ H, k, cx, v, reveal }) {
+    const y0 = H * .45, L = []; for (let i = 0; i < 9; i++) { const inn = i > 4, a = inn ? (i - 5) * TAU / 4 + .5 : i * TAU / 5 - .3; L.push({ a, r: (inn ? 30 : 58) * k, s: (inn ? 128 : 158) * k, dx: 0, dy: 0, off: 0, vx: 0, vy: 0 }); } let hold = null, n = 0, wait = .4;
     const mid = p => [cx + Math.cos(p.a) * (p.r + p.s * .36) + p.dx, y0 + Math.sin(p.a) * (p.r + p.s * .36) + p.dy];
     return {
       down(x, y) { const q = L.filter(p => !p.off).map(p => [p, hyp(mid(p)[0] - x, mid(p)[1] - y)]).sort((a, b) => a[1] - b[1])[0]; if (q && q[1] < 96 * k) { hold = { p: q[0], x, y }; Sound.tap(); } },
@@ -28,8 +28,8 @@
   }
 
   // 연꽃: 연잎을 좌우로 옮겨 떨어지는 이슬을 받는다. 다섯 방울이면 꽃이 핀다. 놓친 이슬은 그냥 물에 떨어진다
-  function dew({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), y0 = H * .64, w = 176 * k, D = [], pop = []; let x = cx, want = cx, n = 0, next = .3, wait = 1, shine = 0; stage.home = [cx, H * .74];
+  function dew({ W, H, k, cx, v, reveal }) {
+    const y0 = H * .64, w = 176 * k, D = [], pop = []; let x = cx, want = cx, n = 0, next = .3, wait = 1, shine = 0; stage.home = [cx, H * .74];
     return { down(a) { want = clamp(a, w * .4, W - w * .4); }, move(a) { want = clamp(a, w * .4, W - w * .4); },
       tick(dt) { x += (want - x) * Math.min(1, dt * 10); shine = Math.max(0, shine - dt * 2); if (n < 5) { if ((next -= dt) < 0 && D.length < 2) { next = 1.5; D.push({ x: clamp(x + (R() - .5) * W * .75, W * .16, W * .84), y: H * .16, vy: 30 * k }); } } else if ((wait -= dt) < 0) reveal();
         for (let i = D.length; i--;) { const d = D[i]; d.vy = Math.min(d.vy + 120 * k * dt, 190 * k); d.y += d.vy * dt; if (d.y > y0 - 8 * k && d.y < y0 + 30 * k && Math.abs(d.x - x) < w * .52) { D.splice(i, 1); n++; shine = 1; note(n * 2 - 1); v.wipe(x, y0 - 40 * k, (40 + n * 14) * k); } else if (d.y > H * .78) { pop.push({ x: d.x, y: d.y, t: 0 }); D.splice(i, 1); Sound.drip && Sound.drip(); } } },
@@ -41,8 +41,8 @@
   }
 
   // 이끼: 바위 뒤에 숨은 아이의 꼬리가 보인다. 꼬리가 보이는 바위를 누른다. 세 번이면 나온다
-  function peek({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), K = [['rock', .24, .40, 150], ['stone', .72, .36, 142], ['stone', .30, .68, 150], ['rock', .76, .66, 156]].map(([n, x, y, s]) => ({ n, x: x * W, y: y * H, s: s * k, w: 0 })); let c = 0, n = 0, side = 1, u = 0, run = null; stage.home = [cx, H * .52];
+  function peek({ W, H, k, cx, v, reveal }) {
+    const K = [['rock', .24, .40, 150], ['stone', .72, .36, 142], ['stone', .30, .68, 150], ['rock', .76, .66, 156]].map(([n, x, y, s]) => ({ n, x: x * W, y: y * H, s: s * k, w: 0 })); let c = 0, n = 0, side = 1, u = 0, run = null; stage.home = [cx, H * .52];
     const place = () => { const p = c; do c = R() * 4 | 0; while (c === p); side = K[c].x < cx ? 1 : -1; u = 0; }; place();
     return { down(x, y) { if (n > 2 || run) return; const i = K.findIndex(q => hyp(q.x - x, q.y - y) < q.s * .56), tail = hyp(K[c].x + side * K[c].s * .5 - x, K[c].y - y) < 60 * k; if (tail || i === c) { n++; note(n * 3); K[c].w = 1; v.wipe(K[c].x, K[c].y, 90 * k); const f = [K[c].x, K[c].y]; if (n === 3) { run = { f, t: 0, end: 1, to: [cx, H * .44] }; return; } place(); run = { f, t: 0, to: [K[c].x, K[c].y] }; } else if (i >= 0) { K[i].w = .6; Sound.tap(); } else Sound.drip && Sound.drip(); },
       tick(dt) { for (const q of K) q.w = Math.max(0, q.w - dt * 1.6); u += dt; if (run && (run.t += dt * 1.5) >= 1) { const e = run.end; run = null; u = 0; if (e) reveal(); } },
@@ -51,8 +51,8 @@
   }
 
   // 솜사탕: 손가락으로 둥글게 저으면 솜사탕이 감긴다. 어느 쪽으로 돌려도 된다
-  function swirl({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), y0 = H * .44, T = []; let u = 0, a0 = null, spin = 0, said = 0; stage.home = [cx, y0];
+  function swirl({ H, k, cx, v, reveal }) {
+    const y0 = H * .44, T = []; let u = 0, a0 = null, spin = 0, said = 0; stage.home = [cx, y0];
     const go = (x, y) => { const a = Math.atan2(y - y0, x - cx); if (a0 != null && hyp(x - cx, y - y0) > 16 * k) { let d = a - a0; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 1.6) { u = Math.min(1, u + Math.abs(d) / (TAU * 4.2)); spin += d; } } a0 = a; T.push({ x, y, t: 1 }); if (T.length > 26) T.shift(); const q = u * 7 | 0; if (q > said) { said = q; note(q); v.wipe(cx, y0, (40 + q * 12) * k); } if (u >= 1) reveal(); };
     return { down(x, y) { a0 = null; go(x, y); }, move: go, up() { a0 = null; }, tick() {},
       draw(g, dt, open, clear) { const A = fade(open, clear), t = stage.t; for (const p of T) p.t = Math.max(0, p.t - dt * 1.3); if (A <= 0) return; put(g, g => {
@@ -62,8 +62,8 @@
   }
 
   // 꿀: 막대에 묻은 꿀을 손으로 죽 끌어내려 병에 담는다. 세 번이면 병이 찬다. 놓치면 꿀이 도로 올라간다
-  function pour({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), a = [cx, H * .37], j = [cx, H * .66], s = 190 * k, mouth = j[1] - s * .34; let f = null, back = null, n = 0, fill = 0, wait = .9; stage.home = [cx, H * .68];
+  function pour({ H, k, cx, v, reveal }) {
+    const a = [cx, H * .37], j = [cx, H * .66], s = 190 * k, mouth = j[1] - s * .34; let f = null, back = null, n = 0, fill = 0, wait = .9; stage.home = [cx, H * .68];
     return { down(x, y) { if (n < 3 && hyp(x - a[0], y - H * .27) < 110 * k) { f = [x, y]; Sound.tap(); } }, move(x, y) { if (!f) return; f = [x, y]; if (y > mouth && Math.abs(x - j[0]) < s * .42) { f = null; n++; note(n * 3 - 1); v.wipe(j[0], j[1], (54 + n * 16) * k); } }, up() { if (f) { back = [...f, 1]; f = null; } },
       tick(dt) { fill += (n / 3 - fill) * Math.min(1, dt * 3); if (back && (back[2] -= dt * 3) <= 0) back = null; if (n === 3 && (wait -= dt) < 0) reveal(); },
       draw(g, dt, open, clear) { const A = fade(open, clear * .8), t = stage.t; if (A <= 0) return; put(g, g => {
@@ -74,8 +74,8 @@
   }
 
   // 뜨개: 왼쪽 오른쪽을 번갈아 눌러 목도리를 뜬다. 같은 쪽을 또 눌러도 풀리지 않는다
-  function knit({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), y0 = H * .32, w = 168 * k, h = 25 * k; let n = 0, side = 0, u = 1, wait = .5; stage.home = [cx, H * .62];
+  function knit({ W, H, k, cx, v, reveal }) {
+    const y0 = H * .32, w = 168 * k, h = 25 * k; let n = 0, side = 0, u = 1, wait = .5; stage.home = [cx, H * .62];
     return { down(x) { const s = x < cx ? 0 : 1; if (n > 9) return; if (s !== side) return Sound.tap(); side = 1 - side; n++; u = 0; note(n % 2 ? n : n - 1); v.wipe(cx, y0 + n * h, 66 * k); }, tick(dt) { u = Math.min(1, u + dt * 6); if (n === 10 && (wait -= dt) < 0) reveal(); },
       draw(g, dt, open, clear) { const A = fade(open, clear), t = stage.t; if (A <= 0) return; put(g, g => {
         // 목도리 그림을 아래쪽부터 한 단씩 드러낸다. 술은 늘 맨 아래에 있다
@@ -85,8 +85,8 @@
   }
 
   // 민들레: 꽃씨를 쓸어 날린다. 날아간 씨앗이 물에 내려앉는다
-  function blow({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), P = [[.20, .66, 200], [.52, .58, 236], [.80, .68, 192]].map(([x, y, s]) => ({ x: x * W, y: y * H, s: s * k, on: 1 })), B = []; let last = null, n = 0, wait = 1.1; stage.home = [cx, H * .60]; const head = p => [p.x, p.y - p.s * .78];
+  function blow({ W, H, k, cx, v, reveal }) {
+    const P = [[.20, .66, 200], [.52, .58, 236], [.80, .68, 192]].map(([x, y, s]) => ({ x: x * W, y: y * H, s: s * k, on: 1 })), B = []; let last = null, n = 0, wait = 1.1; stage.home = [cx, H * .60]; const head = p => [p.x, p.y - p.s * .78];
     return { down(x, y) { last = [x, y]; }, up() { last = null; }, move(x, y) { if (!last) return; const dx = x - last[0], dy = y - last[1], d = hyp(dx, dy); if (d < 14 * k) return; for (const p of P) { const h = head(p); if (!p.on || hyp(h[0] - (x + last[0]) / 2, h[1] - (y + last[1]) / 2) > 66 * k) continue; p.on = 0; n++; note(n * 3 - 1); v.wipe(h[0], h[1], 80 * k); for (let i = 0; i < 13; i++) B.push({ x: h[0] + (R() - .5) * 60 * k, y: h[1] + (R() - .5) * 60 * k, vx: dx / d * (60 + R() * 120) * k, vy: dy / d * 60 * k - (20 + R() * 60) * k, z: R() * 6, t: 3.4, s: (34 + R() * 16) * k }); } last = [x, y]; },
       tick(dt) { if (n === 3 && (wait -= dt) < 0) reveal(); },
       draw(g, dt, open, clear) { const A = fade(open, clear * .7), t = stage.t; if (!open) shadow(g, stage.me.x, stage.me.y, 130 * k, .12 + .2 * n, stage.me.face); put(g, g => { if (A > 0) for (const p of P) { const r = Math.sin(t * 1.3 + p.x) * .04; if (p.on) pic(g, 'puff', p.x, p.y, p.s, { a: A, ax: .51, ay: 1, rot: r }); else art(g, 'stalk', p.x, p.y, p.s * .84, { a: A, ay: 1, rot: r }); }
@@ -94,8 +94,8 @@
   }
 
   // 자개: 조개 하나에 그림자가 숨는다. 조개들이 자리를 바꾼 뒤 어디에 있는지 맞힌다. 틀리면 천천히 다시 보여 준다
-  function shells({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), P = [[cx - W * .29, H * .40], [cx + W * .29, H * .40], [cx, H * .64]], L = [0, 1, 2].map(i => ({ p: i, x: P[i][0], y: P[i][1], o: 0, w: 0 })); let c = R() * 3 | 0, n = 0, st = 'show', u = 0, left = 3, slow = 1, sw = null, wait = 0; stage.home = [cx, H * .5];
+  function shells({ W, H, k, cx, v, reveal }) {
+    const P = [[cx - W * .29, H * .40], [cx + W * .29, H * .40], [cx, H * .64]], L = [0, 1, 2].map(i => ({ p: i, x: P[i][0], y: P[i][1], o: 0, w: 0 })); let c = R() * 3 | 0, n = 0, st = 'show', u = 0, left = 3, slow = 1, sw = null, wait = 0; stage.home = [cx, H * .5];
     const mixUp = () => { const a = R() * 3 | 0, b = (a + 1 + (R() * 2 | 0)) % 3; sw = { a: L.find(q => q.p === a), b: L.find(q => q.p === b), pa: P[a], pb: P[b], ia: a, ib: b, t: 0 }; Sound.tap(); };
     return { down(x, y) { if (st !== 'ask') return; const i = L.findIndex(q => hyp(q.x - x, q.y - y) < 74 * k); if (i < 0) return; if (i === c) { n++; note(n * 4); v.wipe(L[i].x, L[i].y, 96 * k); st = n === 2 ? 'end' : 'show'; u = 0; left = 4; slow = 1; if (n < 2) c = i; } else { L[i].w = 1; Sound.drip && Sound.drip(); st = 'show'; u = 0; left = 2; slow = 1.5; } },
       tick(dt) { u += dt; for (const q of L) q.w = Math.max(0, q.w - dt * 1.6); const op = st === 'end' || st === 'show' && u < 1.5; L.forEach((q, i) => q.o = clamp(q.o + (op && i === c ? 1 : -1) * dt * 3.4, 0, 1)); if (st === 'show' && u > 2) { st = 'mix'; mixUp(); } else if (st === 'mix' && sw) { sw.t += dt / (.62 * slow); const e = Math.min(1, sw.t), z = e * e * (3 - 2 * e), f = (q, A, B, s) => { q.x = mix(A[0], B[0], z) + Math.sin(z * Math.PI) * s * (B[1] - A[1]) * .3; q.y = mix(A[1], B[1], z) + Math.sin(z * Math.PI) * s * 44 * k; }; f(sw.a, sw.pa, sw.pb, 1); f(sw.b, sw.pb, sw.pa, -1); if (e >= 1) { sw.a.p = sw.ib; sw.b.p = sw.ia; sw = null; if (--left > 0) mixUp(); else st = 'ask'; } } else if (st === 'end' && u > .8) reveal(); },
@@ -103,8 +103,8 @@
   }
 
   // 색유리: 어긋난 둥근 창을 돌려 맞춘다. 납선이 이어지면 빛이 물속까지 내려온다
-  function rose({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), y0 = H * .42, r = Math.min(150 * k, W * .40), Q = [{ a: .42, r0: .57, r1: 1.02 }, { a: -.36, r0: .27, r1: .57 }]; let hold = null, n = 0, wait = 1; stage.home = [cx, H * .70]; const off = q => { const s = TAU / 8; return q.a - Math.round(q.a / s) * s; };
+  function rose({ W, H, k, cx, v, reveal }) {
+    const y0 = H * .42, r = Math.min(150 * k, W * .40), Q = [{ a: .42, r0: .57, r1: 1.02 }, { a: -.36, r0: .27, r1: .57 }]; let hold = null, n = 0, wait = 1; stage.home = [cx, H * .70]; const off = q => { const s = TAU / 8; return q.a - Math.round(q.a / s) * s; };
     return { down(x, y) { const d = hyp(x - cx, y - y0) / r; if (d > 1.35 || d < .1) return; const i = d > .57 ? 0 : 1, q = Q[Q[i].ok ? 1 - i : i]; if (q.ok) return; hold = { q, a: Math.atan2(y - y0, x - cx) }; Sound.tap(); },
       move(x, y) { if (!hold) return; const a = Math.atan2(y - y0, x - cx), d = Math.atan2(Math.sin(a - hold.a), Math.cos(a - hold.a)); hold.q.a += d; hold.a = a; }, up() { if (hold && Math.abs(off(hold.q)) < .13) { hold.q.a -= off(hold.q); hold.q.ok = 1; n++; note(n * 4); v.wipe(cx, H * .70, (70 + 30 * n) * k); } hold = null; },
       tick(dt) { if (n === 2 && (wait -= dt) < 0) reveal(); },
@@ -116,8 +116,8 @@
   }
 
   // 종이접기: 네 모서리를 가운데로 끌어 접는다. 다 접으면 종이 물고기가 된다
-  function fold({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), y0 = H * .45, s = Math.min(W * .37, 145 * k), C = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(d => ({ d, t: 0, ok: 0 })); let hold = null, n = 0, wait = 1.2;
+  function fold({ W, H, k, cx, v, reveal }) {
+    const y0 = H * .45, s = Math.min(W * .37, 145 * k), C = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(d => ({ d, t: 0, ok: 0 })); let hold = null, n = 0, wait = 1.2;
     return { down(x, y) { const q = C.filter(c => !c.ok).map(c => [c, hyp(cx + c.d[0] * s * (1 - c.t) - x, y0 + c.d[1] * s * (1 - c.t) - y)]).sort((a, b) => a[1] - b[1])[0]; if (q && q[1] < 80 * k) { hold = q[0]; Sound.tap(); } },
       move(x, y) { if (!hold) return; const c = hold; c.t = clamp(1 - ((x - cx) * c.d[0] + (y - y0) * c.d[1]) / (2 * s), 0, 1); if (c.t > .84) { c.t = 1; c.ok = 1; hold = null; n++; note(n * 2); v.wipe(cx + c.d[0] * s * .7, y0 + c.d[1] * s * .7, 66 * k); } }, up() { hold = null; },
       tick(dt) { for (const c of C) if (!c.ok && c !== hold) c.t = Math.max(0, c.t - dt * 2.4); if (n === 4 && (wait -= dt) < 0) reveal(); },
@@ -132,17 +132,17 @@
   }
 
   // 자수: 빛나는 자리를 차례로 눌러 매화를 수놓는다
-  function stitch({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), y0 = H * .43, r = Math.min(158 * k, W * .42), P = Array.from({ length: 11 }, (_, i) => { const a = -Math.PI / 2 + i * TAU / 10, q = i % 2 ? .24 : .62; return [cx + Math.cos(a) * r * q, y0 + r * .05 + Math.sin(a) * r * q]; }), nd = { x: P[0][0] + 30 * k, y: P[0][1] - 20 * k }; let n = 0, wait = 1; stage.home = [cx, H * .70];
+  function stitch({ W, H, k, cx, v, reveal }) {
+    const y0 = H * .43, r = Math.min(158 * k, W * .42), P = Array.from({ length: 11 }, (_, i) => { const a = -Math.PI / 2 + i * TAU / 10, q = i % 2 ? .24 : .62; return [cx + Math.cos(a) * r * q, y0 + r * .05 + Math.sin(a) * r * q]; }), nd = { x: P[0][0] + 30 * k, y: P[0][1] - 20 * k }; let n = 0, wait = 1; stage.home = [cx, H * .70];
     return { down(x, y) { if (n > 10) return; const p = P[n]; if (hyp(p[0] - x, p[1] - y) < 50 * k) { n++; note(n - 1); v.wipe(p[0], p[1], 44 * k); } else Sound.tap(); }, tick(dt) { const p = P[Math.max(0, Math.min(10, n - 1))], e = Math.min(1, dt * 11); if (n) { nd.x += (p[0] - nd.x) * e; nd.y += (p[1] - nd.y) * e; } if (n === 11 && (wait -= dt) < 0) reveal(); },
-      draw(g, dt, open, clear) { const A = fade(open, clear * .9), t = stage.t, e = n > 10 ? ease(clamp((1 - wait) * 1.7, 0, 1)) : 0; if (A <= 0) return; put(g, g => { pic(g, 'hoop', cx, y0, r * 2.24, { a: A }); g.lineCap = g.lineJoin = 'round'; if (e < 1) for (let i = Math.max(0, n - 1); i < 10; i++) for (let j = 1; j < 5; j++) bit(g, 'dab', mix(P[i][0], P[i + 1][0], j / 5), mix(P[i][1], P[i + 1][1], j / 5), 6 * k, A * .6 * (1 - e), 0, 0, '#4f8a86');
+      draw(g, dt, open, clear) { const A = fade(open, clear * .9), t = stage.t, e = n > 10 ? ease(clamp((1 - wait) * 1.7, 0, 1)) : 0; if (A <= 0) return; put(g, g => { pic(g, 'hoop', cx, y0, r * 2.24, { a: A }); g.lineCap = g.lineJoin = 'round'; if (e < 1) for (let i = Math.max(0, n - 1); i < 10; i++) for (let j = 1; j < 5; j++) bit(g, 'dab', mix(P[i][0], P[i + 1][0], j / 5), mix(P[i][1], P[i + 1][1], j / 5), 6 * k, A * .6 * (1 - e), 0, '#4f8a86');
         if (n > 1) for (const [c, w] of [['#a8783a', 8.6], [tex(g, 'silk'), 7]]) { g.globalAlpha = A * (1 - e); g.strokeStyle = c; g.lineWidth = w * k; line(g, P.slice(0, n)); g.stroke(); } if (e) pic(g, 'plum', cx, y0 + r * .05, r * 1.46 * (.8 + .2 * e), { a: A * e });
         if (n < 11 && !open) { here(g, ...P[n], 26 * k, A, t); art(g, 'knot', ...P[n], (22 + 3 * Math.sin(t * 4)) * k, { a: A }); } if (e < .5) pic(g, 'needle', nd.x, nd.y, 130 * k, { a: A * (1 - e * 2), ax: .01, ay: .99 }); }); if (!open) shadow(g, stage.me.x, Math.max(H * .70, stage.me.y), 120 * k, .05 * n, stage.me.face); } };
   }
 
   // 등불: 켜진 등에서 불을 옮겨 물 위의 등을 모두 밝힌다. 꺼지는 등은 없다
-  function lights({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), L = [[.50, .70], [.20, .58], [.80, .55], [.33, .37], [.70, .32]].map(([x, y], i) => ({ x: x * W, y: y * H, on: i ? 0 : 1, u: i ? 0 : 1, z: i * 1.7 })); let f = null, n = 1, wait = .8; stage.home = [cx, H * .5]; const pos = l => [l.x + Math.sin(stage.t * .6 + l.z) * 8 * k, l.y + Math.sin(stage.t * 1.3 + l.z) * 4 * k];
+  function lights({ W, H, k, cx, v, reveal }) {
+    const L = [[.50, .70], [.20, .58], [.80, .55], [.33, .37], [.70, .32]].map(([x, y], i) => ({ x: x * W, y: y * H, on: i ? 0 : 1, u: i ? 0 : 1, z: i * 1.7 })); let f = null, n = 1, wait = .8; stage.home = [cx, H * .5]; const pos = l => [l.x + Math.sin(stage.t * .6 + l.z) * 8 * k, l.y + Math.sin(stage.t * 1.3 + l.z) * 4 * k];
     return { down(x, y) { if (L.some(l => l.on && hyp(pos(l)[0] - x, pos(l)[1] - y) < 62 * k)) { f = [x, y]; Sound.tap(); } }, move(x, y) { if (!f) return; f = [x, y]; for (const l of L) if (!l.on && hyp(pos(l)[0] - x, pos(l)[1] - y) < 48 * k) { l.on = 1; n++; note(n * 2 - 2); v.wipe(l.x, l.y, 80 * k); } }, up() { f = null; },
       tick(dt) { for (const l of L) if (l.on) l.u = Math.min(1, l.u + dt * 2.4); if (n === 5 && (wait -= dt) < 0) reveal(); },
       draw(g, dt, open, clear) { const A = fade(open, clear * .7), t = stage.t; if (A <= 0) return; if (!open) shadow(g, stage.me.x, stage.me.y, 130 * k, .10 + .14 * (n - 1), stage.me.face); put(g, g => { for (const l of [...L].sort((a, b) => a.y - b.y)) { const [x, y] = pos(l), s = (92 + 34 * (l.y / H)) * k; if (l.u) { glowAt(g, x, y - s * .1, s * 1.15, '255,176,84', .55 * l.u * A * (1 + .08 * Math.sin(t * 5 + l.z))); art(g, 'glint', x + Math.sin(t * 1.6 + l.z) * 3 * k, y + s * .42, s * .86, { a: A * .7 * l.u, ay: 0, tint: '#ffb765' }); } pic(g, 'lampoff', x, y, s, { a: A * (1 - l.u) }); pic(g, 'lampon', x, y, s, { a: A * l.u }); }
@@ -150,8 +150,8 @@
   }
 
   // 악보: 하프가 들려주는 가락을 따라 줄을 뜯는다. 틀리면 다음 줄이 빛나며 알려 준다
-  function harp({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), s = Math.min(330 * k, H * .56, W * 1.02), b = PROP.harp, hw = s * b[2] / b[3], x0 = cx - hw / 2, y0 = H * .45 - s / 2, N = [.27, .385, .50, .615, .73].map((f, i) => ({ x: x0 + f * hw, a: y0 + [.135, .18, .225, .235, .20][i] * s, b: y0 + [.92, .84, .70, .56, .42][i] * s, w: 0 })), M = [0, 2, 1, 3, 4, 2].map((q, i) => i && R() < .4 ? (q + 1 + (R() * 3 | 0)) % 5 : q); let at = -1, t0 = .9, n = 0, help = 0, wait = .7; stage.home = [cx, H * .70]; const pluck = i => { N[i].w = 1; Sound.glow([0, 2, 4, 5, 7][i]); };
+  function harp({ W, H, k, cx, v, reveal }) {
+    const s = Math.min(330 * k, H * .56, W * 1.02), b = PROP.harp, hw = s * b[2] / b[3], x0 = cx - hw / 2, y0 = H * .45 - s / 2, N = [.27, .385, .50, .615, .73].map((f, i) => ({ x: x0 + f * hw, a: y0 + [.135, .18, .225, .235, .20][i] * s, b: y0 + [.92, .84, .70, .56, .42][i] * s, w: 0 })), M = [0, 2, 1, 3, 4, 2].map((q, i) => i && R() < .4 ? (q + 1 + (R() * 3 | 0)) % 5 : q); let at = -1, t0 = .9, n = 0, help = 0, wait = .7; stage.home = [cx, H * .70]; const pluck = i => { N[i].w = 1; Sound.glow([0, 2, 4, 5, 7][i]); };
     return { down(x, y) { if (at < M.length || n >= M.length || y < y0 || y > y0 + s) return; let i = 0; N.forEach((q, j) => { if (Math.abs(q.x - x) < Math.abs(N[i].x - x)) i = j; }); if (Math.abs(N[i].x - x) > 40 * k) return; pluck(i); if (i === M[n]) { n++; help = 0; Sound.buzz(10); v.wipe(N[i].x, H * .46, 54 * k); } else help = 1; },
       tick(dt) { for (const q of N) q.w = Math.max(0, q.w - dt * 1.5); if (at < M.length && (t0 -= dt) < 0) { t0 = .5; if (++at < M.length) pluck(M[at]); } if (n === M.length && (wait -= dt) < 0) reveal(); },
       draw(g, dt, open, clear) { const A = fade(open, clear), t = stage.t; if (A <= 0) return; if (!open) shadow(g, stage.me.x, stage.me.y, 126 * k, .10 + .10 * n, stage.me.face); put(g, g => { g.lineCap = 'round'; const mine = at >= M.length && !open; N.forEach((q, i) => { const lit = mine && n < M.length && M[n] === i && (help || n === 0 && t % 2 < 2), y = (q.a + q.b) / 2, z = q.w * Math.sin(t * 60) * 7 * k; if (q.w > .05) glowAt(g, q.x, y, 60 * k, '255,226,140', .7 * q.w * A); else if (lit) here(g, q.x, y, 34 * k, A, t); g.globalAlpha = A; for (const [c, w] of [['#7a5a34', 5], [q.w > .05 || lit ? '#ffe79a' : tex(g, 'silk'), 3.4]]) { g.strokeStyle = c; g.lineWidth = w * k; g.beginPath(); g.moveTo(q.x, q.a); g.quadraticCurveTo(q.x + z, y, q.x, q.b); g.stroke(); } }); pic(g, 'harp', cx, y0 + s / 2, s, { a: A });
@@ -159,8 +159,8 @@
   }
 
   // 태엽: 빠진 톱니바퀴를 맞는 자리에 끼운다. 맞물리면 다 함께 돈다
-  function gears({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), q = Math.min(k, W / 400), Z = [['gear1', 12, 78], ['gear2', 12, 71], ['gear3', 8, 55]], P = [[cx - 78 * q, H * .34], [cx + 58 * q, H * .38], [cx - 10 * q, H * .53]], G = Z.map(([n, t, r], i) => ({ n, t, r: r * q, x: 0, y: 0, on: 0, i })); [[.80, .70], [.20, .69], [.50, .72]].forEach(([x, y], i) => { G[i].x = G[i].hx = x * W; G[i].y = G[i].hy = y * H; }); let hold = null, n = 0, a = 0, sp = 0, wait = 1.4; stage.home = [cx, H * .6];
+  function gears({ W, H, k, cx, v, reveal }) {
+    const q = Math.min(k, W / 400), Z = [['gear1', 12, 78], ['gear2', 12, 71], ['gear3', 8, 55]], P = [[cx - 78 * q, H * .34], [cx + 58 * q, H * .38], [cx - 10 * q, H * .53]], G = Z.map(([n, t, r], i) => ({ n, t, r: r * q, x: 0, y: 0, on: 0, i })); [[.80, .70], [.20, .69], [.50, .72]].forEach(([x, y], i) => { G[i].x = G[i].hx = x * W; G[i].y = G[i].hy = y * H; }); let hold = null, n = 0, a = 0, sp = 0, wait = 1.4; stage.home = [cx, H * .6];
     return { down(x, y) { const c = G.filter(o => !o.on).map(o => [o, hyp(o.x - x, o.y - y)]).sort((a, b) => a[1] - b[1])[0]; if (c && c[1] < 74 * k) { hold = { o: c[0], dx: c[0].x - x, dy: c[0].y - y }; Sound.tap(); } }, move(x, y) { if (!hold) return; const o = hold.o; o.x = x + hold.dx; o.y = y + hold.dy; if (hyp(o.x - P[o.i][0], o.y - P[o.i][1]) < 34 * k) { [o.x, o.y] = P[o.i]; o.on = 1; hold = null; n++; note(n * 3 - 1); v.wipe(o.x, o.y, 72 * k); } }, up() { hold = null; },
       tick(dt) { for (const o of G) if (!o.on && !(hold && hold.o === o)) { o.x += (o.hx - o.x) * Math.min(1, dt * 7); o.y += (o.hy - o.y) * Math.min(1, dt * 7); } sp += ((n === 3 ? 1.5 : 0) - sp) * Math.min(1, dt * 2); a += sp * dt; if (n === 3 && (wait -= dt) < 0) reveal(); },
       draw(g, dt, open, clear) { const A = fade(open, clear * .8), t = stage.t; if (A <= 0) return; if (!open) shadow(g, stage.me.x, stage.me.y, 130 * k, .12 + .2 * n, stage.me.face); put(g, g => { P.forEach((p, i) => { if (G[i].on) return; art(g, 'brushring', ...p, G[i].r * 2.1, { a: A * .8, rot: i + t * .15, tint: '#ffe0a4' }); art(g, 'socket', ...p, G[i].r * .95, { a: A }); });
@@ -168,8 +168,8 @@
   }
 
   // 파도: 파도가 동그라미에 닿을 때 톡 눌러 올라탄다. 놓쳐도 다음 파도가 온다
-  function surf({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), y0 = H * .52, L = []; let next = 0, n = 0, ride = null, wait = 0, hop = 0; stage.home = [cx, y0 + 60 * k];
+  function surf({ W, H, k, cx, v, reveal }) {
+    const y0 = H * .52, L = []; let next = 0, n = 0, ride = null, wait = 0, hop = 0; stage.home = [cx, y0 + 60 * k];
     return { down() { if (n > 2 || ride) return; const w = L.find(w => !w.hit && Math.abs(w.x - cx) < 72 * k); hop = 1; if (!w) return Sound.drip && Sound.drip(); w.hit = 1; n++; ride = { w, t: 0 }; note(n * 3); Sound.splash(); v.wipe(cx, y0 - 10 * k, (70 + n * 14) * k); },
       tick(dt) { hop = Math.max(0, hop - dt * 3); if ((next -= dt) < 0) { next = 2.5; L.push({ x: -130 * k, s: (170 + R() * 30) * k, hit: 0 }); } for (let i = L.length; i--;) { L[i].x += 132 * k * dt; if (L[i].x > W + 160 * k) L.splice(i, 1); } if (ride && (ride.t += dt) > 1.1) { ride = null; if (n === 3) wait = .01; } if (wait) reveal(); },
       draw(g, dt, open, clear) { const A = fade(open, clear * .8), t = stage.t; if (A <= 0) return; put(g, g => { for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const L = W * .52, x = ((i * L * .8 + j * L * .37 + t * (16 + j * 5) * k) % (L * 3.2)) - L * .6; art(g, 'stroke', x, y0 + (64 + j * 34) * k + Math.sin(x * .02 + t * 1.5 + j) * 6 * k, L, { a: A * .42, sy: .34, tint: ['#ffffff', '#8fcfdc', '#5fb0c6', '#3d8ba4'][j] }); }
@@ -178,8 +178,8 @@
   }
 
   // 안개: 겹겹이 드리운 안개를 위로 걷어 올린다. 한 겹 걷을 때마다 아침빛이 들어온다
-  function lift({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), L = [0, 1, 2, 3].map(i => ({ y: 0, off: 0, z: i * 1.9 })); let hold = null, n = 0, wait = .7; stage.home = [cx, H * .54]; const top = () => [...L].reverse().find(l => !l.off);
+  function lift({ W, H, k, cx, v, reveal }) {
+    const L = [0, 1, 2, 3].map(i => ({ y: 0, off: 0, z: i * 1.9 })); let hold = null, n = 0, wait = .7; stage.home = [cx, H * .54]; const top = () => [...L].reverse().find(l => !l.off);
     return { down(x, y) { const l = top(); if (l) hold = { l, y, b: l.y }; }, move(x, y) { if (!hold) return; hold.l.y = Math.min(0, hold.b + y - hold.y); if (hold.l.y < -92 * k) { hold.l.off = .01; hold = null; n++; note(n * 2); v.wipe(cx + (R() - .5) * W * .3, H * .5, (70 + n * 14) * k); } }, up() { hold = null; },
       tick(dt) { for (const l of L) if (l.off) { l.off += dt; l.y -= 260 * k * dt; } else if (!hold || hold.l !== l) l.y += (0 - l.y) * Math.min(1, dt * 4); if (n === 4 && (wait -= dt) < 0) reveal(); },
       draw(g, dt, open, clear) { const A = fade(open, clear * .8), t = stage.t; if (A <= 0) return; put(g, g => { glowAt(g, W * .70, H * .24, 150 * k, '255,226,204', (.12 + .16 * n) * A); pic(g, 'reeds', W * .10, H * .76, 170 * k, { a: A * .9, ay: 1, rot: Math.sin(t) * .02 }); pic(g, 'reeds', W * .92, H * .78, 190 * k, { a: A * .9, ay: 1, sx: -1, rot: Math.sin(t + 1) * .02 }); });
@@ -187,18 +187,18 @@
   }
 
   // 오로라: 하늘을 손으로 쓸면 빛의 띠가 드리운다. 끝에서 끝까지 이으면 물빛이 물든다
-  function veilOfLight({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), N = 30, Y = Array(N).fill(0), U = Array(N).fill(0); let last = null, n = 0, said = 0, wait = .5; stage.home = [cx, H * .66];
+  function veilOfLight({ W, H, k, cx, v, reveal }) {
+    const N = 30, Y = Array(N).fill(0), U = Array(N).fill(0); let last = null, n = 0, said = 0, wait = .5; stage.home = [cx, H * .66];
     const go = (x, y) => { y = clamp(y, H * .20, H * .52); const f = last || [x, y], m = Math.max(1, Math.ceil(Math.abs(x - f[0]) / (W / N / 2))); for (let i = 0; i <= m; i++) { const a = mix(f[0], x, i / m), b = mix(f[1], y, i / m), c = clamp(a / W * N | 0, 0, N - 1); if (!Y[c]) n++; Y[c] = Y[c] ? mix(Y[c], b, .4) : b; } last = [x, y]; const q = n / N * 7 | 0; if (q > said) { said = q; note(q); v.wipe(x, H * .62, 64 * k); } };
     return { down(x, y) { last = null; go(x, y); }, move: go, up() { last = null; }, tick(dt) { for (let i = 0; i < N; i++) if (Y[i]) U[i] = Math.min(1, U[i] + dt * 1.8); if (n >= N * .93 && (wait -= dt) < 0) reveal(); },
-      draw(g, dt, open, clear) { const A = fade(open, clear * .6), t = stage.t; if (A <= 0) return; put(g, g => { if (!open) for (let i = 0; i < N; i++) if (!Y[i]) if (i % 2) bit(g, 'dab', (i + .5) * W / N, H * (.36 + .05 * Math.sin(i * .45)), 12 * k, A * (.34 + .16 * Math.sin(t * 2 + i * .5)), i, 0, '#bfe8ea');
+      draw(g, dt, open, clear) { const A = fade(open, clear * .6), t = stage.t; if (A <= 0) return; put(g, g => { if (!open) for (let i = 0; i < N; i++) if (!Y[i]) if (i % 2) bit(g, 'dab', (i + .5) * W / N, H * (.36 + .05 * Math.sin(i * .45)), 12 * k, A * (.34 + .16 * Math.sin(t * 2 + i * .5)), i, '#bfe8ea');
         const w = W / N; for (let i = 0; i < N; i++) { if (!U[i]) continue; const x = i * w + Math.sin(t * .9 + i * .35) * 7 * k, y = (Y[i] + (Y[i - 1] || Y[i]) + (Y[i + 1] || Y[i])) / 3 + Math.sin(t * 1.1 + i * .5) * 8 * k, h = (210 + 34 * Math.sin(i * .8 + t * .7)) * k * ease(U[i]); MythArt.curtain(g, i / N, 1 / N, x - w * .25, y - h * .74, w * 1.5, h, A * (.8 + .2 * Math.sin(i * 1.3 + t * 1.6))); } });
         if (!open) shadow(g, stage.me.x, Math.max(H * .60, stage.me.y), 130 * k, .08 + .6 * n / N, stage.me.face); } };
   }
 
   // 별똥별: 떨어지는 별을 톡 건드려 물에 담는다. 다섯이면 된다. 놓친 별 대신 또 떨어진다
-  function wishes({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), L = [], IN = []; let next = .2, n = 0, wait = .9; stage.home = [cx, H * .66];
+  function wishes({ W, H, k, cx, v, reveal }) {
+    const L = [], IN = []; let next = .2, n = 0, wait = .9; stage.home = [cx, H * .66];
     return { down(x, y) { const i = L.findIndex(s => hyp(s.x - x, s.y - y) < 62 * k); if (i < 0 || n > 4) return; const s = L.splice(i, 1)[0]; IN.push({ x: s.x, y: s.y, tx: cx + (n - 2) * 46 * k, ty: H * (.72 + .02 * Math.abs(n - 2)), t: 0 }); n++; note(n * 2 - 1); v.wipe(cx + (n - 3) * 46 * k, H * .62, 62 * k); },
       tick(dt) { if (n < 5 && (next -= dt) < 0 && L.length < 3) { next = 1; const l = R() < .5; L.push({ x: W * (l ? R() * .5 : .5 + R() * .5), y: H * .10, vx: (l ? 1 : -1) * (40 + R() * 30) * k, vy: (92 + R() * 34) * k, z: R() * 6, tr: [] }); } for (let i = L.length; i--;) { const s = L[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.tr.push([s.x, s.y]); if (s.tr.length > 26) s.tr.shift(); if (s.y > H * .60) L.splice(i, 1); } for (const s of IN) s.t = Math.min(1, s.t + dt * 1.7); if (n === 5 && (wait -= dt) < 0) reveal(); },
       draw(g, dt, open, clear) { const A = fade(open, clear), t = stage.t; if (A <= 0) return; put(g, g => { g.lineCap = 'round'; for (const s of L) { const a = A * clamp((H * .60 - s.y) / (50 * k), 0, 1); art(g, 'comet', s.x, s.y, 150 * k * Math.min(1, s.tr.length / 20), { a: a * .95, ax: .90, rot: Math.atan2(s.vy, s.vx), tint: '#ffe49a', sy: 1.2 }); glowAt(g, s.x, s.y, 54 * k, '255,236,170', .5 * a); pic(g, 'star', s.x, s.y, 58 * k, { a, rot: s.z + t * .8 }); }
@@ -206,8 +206,8 @@
   }
 
   // 용: 폭포를 거슬러 오르는 아이를 위로 쓸어 응원한다. 네 단을 오르면 용이 된다. 떨어지지는 않는다
-  function leap({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), P = [[.30, .74], [.68, .62], [.32, .49], [.66, .36], [.50, .22]].map(([x, y]) => [x * W, y * H]), B = []; let n = 0, j = 0, sy = null, puff = 0; stage.home = P[0];
+  function leap({ W, H, k, cx, v, reveal }) {
+    const P = [[.30, .74], [.68, .62], [.32, .49], [.66, .36], [.50, .22]].map(([x, y]) => [x * W, y * H]), B = []; let n = 0, j = 0, sy = null, puff = 0; stage.home = P[0];
     const go = () => { if (j || n > 3) return; j = .001; note(n * 2 + 1); Sound.splash(); for (let i = 0; i < 14; i++) B.push({ x: P[n][0], y: P[n][1], vx: (R() - .5) * 190 * k, vy: -(60 + R() * 170) * k, t: .8, r: (2 + R() * 4) * k }); };
     return { down(x, y) { sy = y; }, move(x, y) { if (sy == null) return; if (sy - y > 42 * k) { sy = null; go(); } else if (y > sy) sy = y; }, up() { sy = null; },
       tick(dt) { if (j && (j += dt * 1.35) >= 1) { j = 0; n++; v.wipe(...P[n], 80 * k); if (n === 4) reveal(); } },
@@ -219,8 +219,8 @@
   }
 
   // 천사: 가라앉는 깃털을 톡 쳐서 위로 올려 보낸다. 넷이 고리의 빛에 닿으면 모습을 드러낸다. 가라앉아도 바닥에서 기다린다
-  function lift4({ W, H, k, cx, px, v, reveal }) {
-    const put = pixel(W, H, px), yh = H * .24, F = [.18, .40, .62, .83].map((x, i) => ({ x: x * W, y: H * (.40 + .09 * (i % 3)), vy: 0, vx: 0, on: 0, u: 0, z: i * 1.9 })); let n = 0, wait = .9; stage.home = [cx, H * .60];
+  function lift4({ W, H, k, cx, v, reveal }) {
+    const yh = H * .24, F = [.18, .40, .62, .83].map((x, i) => ({ x: x * W, y: H * (.40 + .09 * (i % 3)), vy: 0, vx: 0, on: 0, u: 0, z: i * 1.9 })); let n = 0, wait = .9; stage.home = [cx, H * .60];
     return { down(x, y) { const q = F.filter(f => !f.on).map(f => [f, hyp(f.x - x, f.y - y)]).sort((a, b) => a[1] - b[1])[0]; if (!q || q[1] > 74 * k) return; const f = q[0]; f.vy = -330 * k; f.vx = (cx - f.x) * .9; Sound.tap(); Sound.buzz(8); },
       tick(dt) { for (const f of F) { if (f.on) { f.u = Math.min(1, f.u + dt * 1.5); continue; } f.vy += (26 * k - f.vy) * Math.min(1, dt * 1.15); f.vx *= Math.exp(-dt * 1.4); f.x += (f.vx + Math.sin(stage.t * 1.3 + f.z) * 16 * k) * dt; f.y = Math.min(H * .70, f.y + f.vy * dt); if (f.y < yh + 58 * k) { f.on = 1; f.x0 = f.x; f.y0 = f.y; n++; note(n * 2 + 1); v.wipe(cx, H * .46, (46 + n * 18) * k); } } if (n === 4 && (wait -= dt) < 0) reveal(); },
       draw(g, dt, open, clear) { const A = fade(open, clear * .8), t = stage.t; if (A <= 0) return; if (!open) shadow(g, stage.me.x, Math.max(H * .52, stage.me.y), 130 * k, .08 + .17 * n, stage.me.face); put(g, g => {
@@ -230,8 +230,8 @@
   }
 
   // 악마: 장난꾸러기가 꼬리를 살랑이며 달아난다. 손끝으로 따라가 세 번 잡는다. 오래 달아나면 지쳐서 느려진다
-  function chase({ W, H, k, cx, px, v, reveal, tip }) {
-    const put = pixel(W, H, px), p = { x: W * .72, y: H * .58, vx: 0, vy: 0, f: 1 }, B = []; let q = null, n = 0, tired = 0, hide = 0, wait = .7, turn = 0, go = [W * .3, H * .4]; stage.home = [cx, H * .5];
+  function chase({ W, H, k, cx, v, reveal, tip }) {
+    const p = { x: W * .72, y: H * .58, vx: 0, vy: 0, f: 1 }, B = []; let q = null, n = 0, tired = 0, hide = 0, wait = .7, turn = 0, go = [W * .3, H * .4]; stage.home = [cx, H * .5];
     const spots = [[.24, .32], [.76, .34], [.25, .66], [.75, .66]], far = () => spots.map(([x, y]) => [x * W, y * H]).sort((a, b) => hyp(b[0] - p.x, b[1] - p.y) - hyp(a[0] - p.x, a[1] - p.y))[0];
     const seek = (x, y) => { q = [x, y]; if (hide || n > 2 || hyp(p.x - x, p.y - y) > 50 * k) return; n++; note(n * 3 - 1); if (tip) tip.textContent = ['', '잡았어요! 두 번 더', '잡았어요! 한 번 더', '다 잡았어요!'][n]; v.wipe(p.x, p.y, 84 * k); for (let i = 0; i < 12; i++) B.push({ x: p.x, y: p.y, vx: (R() - .5) * 200 * k, vy: (R() - .6) * 170 * k, r: (4 + R() * 7) * k, t: .8 }); hide = .55; tired = 0; const s = far(); p.x = s[0]; p.y = s[1]; p.vx = p.vy = 0; };
     return { down: seek, move: seek, up() { q = null; },
@@ -243,7 +243,7 @@
 
   // ---------- 언제, 어디서 ----------
   const yr = () => Core.year(), met = () => Object.keys((S().myth || {}).met || {}).length, fine = () => !Weather.now(), r1 = n => .06 + .04 * n, r2 = n => .09 + .05 * n;
-  const seedMote = (g, x, y, r, a, px, z, t) => bit(g, 'seed', x, y, r * 7, a, Math.sin(t * .9 + z) * .4, px), wisp = (g, x, y, r, a, px, z, t) => bit(g, 'wisp', x, y, r * 11, a * .6, Math.sin(t * .5 + z) * .25, px, '#ffffff', z > 4.5 ? 1 : -1);
+  const seedMote = (g, x, y, r, a, z, t) => bit(g, 'seed', x, y, r * 7, a, Math.sin(t * .9 + z) * .4), wisp = (g, x, y, r, a, z, t) => bit(g, 'wisp', x, y, r * 11, a * .6, Math.sin(t * .5 + z) * .25, '#ffffff', z > 4.5 ? 1 : -1);
   const pane = bits('shard', ['#e0565a', '#f2b23c', '#5a88dc'], 4.4), paper = bits('shard', ['#33457c', '#c9b48a', '#c9392f'], 4), wool = bits('strand', ['#d9c39a', '#b9463a', '#dba63c'], 6.5);
   const K = {
     // 둘째 해

@@ -1,7 +1,7 @@
 // 베타 쇼의 마지막 심사: 부문마다 다른 놀이 여덟. 자유와 야생 부문은 예전 놀이 그대로다(showview.js, wildshow.js)
 // 놀이는 모두 평균 v(0~1)를 내고 Contest.flare가 점수로 바꾼다. lv(0~2)는 그 부문에서 받은 금 리본만큼 오른다. 처음은 아주 쉽게 시작한다
 const DivShow = (() => {
-  const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wait = ms => new Promise(r => setTimeout(r, ms)), px = () => View.style === 'px', avg = L => L.reduce((a, x) => a + x, 0) / L.length, k = () => (stage.u || stage.w) / 390, pick = L => L[Math.random() * L.length | 0];
+  const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wait = ms => new Promise(r => setTimeout(r, ms)), avg = L => L.reduce((a, x) => a + x, 0) / L.length, k = () => (stage.u || stage.w) / 390, pick = L => L[Math.random() * L.length | 0];
   let K = null;                                                    // showview.js가 빌려주는 것
   // ---------- 함께 쓰는 것 ----------
   const lap = () => K.gone(K.G) || K.paused(), kind = g => g.pep * .03 + .06 * Contest.trust(g.f);   // kind: 오늘 돌본 만큼, 친한 만큼 너그럽다

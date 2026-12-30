@@ -2,7 +2,7 @@
 // 첫날부터 언제든 이어서 한다. 하루의 칸도, 횟수 제한도 없고 판이 끝나지도 않는다
 // S.yard = { b: [칸마다 '' 또는 'g3'(갈래 g, 3단계) 또는 'j1'(무지개 방울)], c: [칸마다 덮인 낙엽 수], q: [부탁 { who, need, pay }], pt: 꽃잎, n: 되살린 것, m: 방울까지 합친 수, done: 들어준 부탁, top: { 갈래: 만들어 본 단계 }, gift: 다 되살린 뒤 받은 선물, hint: 쪽지나 단서를 받은 뜰 수, clue: { 모험 장소: 1 } 야생 베타가 와 있는 곳 }
 const Yard = (() => {
-  const S = () => Core.S, COLS = 6, ROWS = 7, N = COLS * ROWS, MAX = 8, FULL = 14, px = () => View.style === 'px', rnd = n => Math.random() * n | 0, pick = L => L[rnd(L.length)];
+  const S = () => Core.S, COLS = 6, ROWS = 7, N = COLS * ROWS, MAX = 8, FULL = 14, rnd = n => Math.random() * n | 0, pick = L => L[rnd(L.length)];
   // 갈래마다 여덟 단계. 앞의 i, d는 그림이 있는 곳(재료와 소품 모음, 어항 장식)
   const LINE = {
     g: { name: '풀', tint: '#cfe6b4', from: 0, art: ['i:weed', 'd:moss', 'd:grass', 'd:fern', 'd:anubias', 'd:redleaf', 'd:lily', 'd:bonsai'] },
@@ -10,7 +10,7 @@ const Yard = (() => {
     w: { name: '나무', tint: '#ecd2ab', from: 2, art: ['i:straw', 'i:wood', 'd:nest', 'd:drift', 'd:stump', 'd:bridge', 'd:house', 'd:pavilion'] },
     l: { name: '불빛', tint: '#f7e3a0', from: 6, art: ['i:firefly', 'i:lamp', 'i:paper', 'd:shroom', 'd:lantern', 'i:glow', 'd:stars', 'i:moon'] } };
   const NAME = { grass: '잔디', fern: '고사리', anubias: '넓은잎 풀', redleaf: '붉은 풀', firefly: '반딧불', lamp: '호롱', paper: '종이등', glow: '반딧불 풀숲', moon: '보름달', pearl: '진주', lantern: '돌등', pavilion: '정자', shroom: '푸른 버섯', boat: '나룻배', bonsai: '큰 나무', lily: '연꽃', bench: '평상', tank: '베타 자리', cart: '꽃수레', fount: '분수', plinth: '돌받침', bunting: '깃발 줄', tea: '찻상', maple: '단풍나무', bell: '풍경', bush: '풀숲' };
-  // 뜰 셋. 그림은 art/flow/{wc,px}-yard-이름(되살린 뜰)과 이름0(묵은 뜰) 한 쌍이고 구도가 같다. set은 [무엇, 그림(752x1340)에서 차지하는 자리 왼쪽, 위, 오른쪽, 아래]. 자리의 모양은 yard-map.png에 있다(합치기/뜰그림/yards.py)
+  // 뜰 셋. 그림은 art/flow/wc-yard-이름(되살린 뜰)과 이름0(묵은 뜰) 한 쌍이고 구도가 같다. set은 [무엇, 그림(752x1340)에서 차지하는 자리 왼쪽, 위, 오른쪽, 아래]. 자리의 모양은 yard-map.png에 있다(합치기/뜰그림/yards.py)
   // bg는 닮은 모험 장소, tank는 베타가 헤엄치는 곳 [가운데 x, y, 헤엄치는 폭, 이름표 y], lit은 불빛 [몇 번째 것, x, y, 크기]
   const YARDS = [
     { name: '숲속 뜰', bg: 'forest', gift: 'stars', tank: [378, 838, 46, 1012], lit: [[4, 526, 657, 74], ...[[145, 197], [188, 151], [232, 168], [281, 180], [328, 189], [378, 190], [430, 187], [481, 180], [526, 167], [569, 150]].map(a => [11, ...a, 26])], set: [['d:grass', 470, 1090, 752, 1340], ['d:cairn', 35, 640, 215, 845], ['tank', 220, 740, 535, 1000], ['d:fern', 0, 865, 215, 1115], ['d:lantern', 465, 530, 583, 770], ['d:stump', 485, 880, 752, 1100], ['d:bridge', 100, 480, 355, 615], ['i:tea', 170, 1105, 380, 1310], ['d:anubias', 540, 370, 752, 640], ['d:nest', 190, 627, 345, 760], ['d:pavilion', 300, 224, 665, 515], ['d:stars', 270, 110, 490, 230]] },
@@ -83,25 +83,25 @@ const Yard = (() => {
   // 되살린 그림에서 보일 곳. 하늘과 먼 나무(0번)는 되살린 만큼 서서히 밝아진다. 수채화는 경계를 번지게 한다
   function mask(yi, n) {
     const c = board2d(MW, MH), g = c.getContext('2d'), im = g.createImageData(MW, MH), all = YARDS[yi].set.length; let a = new Float32Array(MW * MH); for (let i = 0; i < a.length; i++) { const v = Math.round(cells[i * 4 + yi] / 20); a[i] = v ? v <= n ? 1 : 0 : n / all; }
-    if (!px()) for (let k = 0; k < 2; k++) for (const [d, w] of [[1, MW], [MW, MH]]) { const b = new Float32Array(a.length); for (let i = 0; i < a.length; i++) { const p = d === 1 ? i % MW : i / MW | 0; b[i] = (a[p ? i - d : i] + a[i] + a[p < w - 1 ? i + d : i]) / 3; } a = b; }
+    for (let k = 0; k < 2; k++) for (const [d, w] of [[1, MW], [MW, MH]]) { const b = new Float32Array(a.length); for (let i = 0; i < a.length; i++) { const p = d === 1 ? i % MW : i / MW | 0; b[i] = (a[p ? i - d : i] + a[i] + a[p < w - 1 ? i + d : i]) / 3; } a = b; }
     for (let i = 0; i < a.length; i++) im.data[i * 4 + 3] = Math.round(a[i] * 255); g.putImageData(im, 0, 0); return c;
   }
   // n개를 되살린 뜰 한 장(752x1340). 그림이 오는 중이면 null
   function painted(yi, n) {
     const all = YARDS[yi].set.length, name = 'yard-' + YARDS[yi].bg, neu = Across.image(name); if (n >= all && neu.ok) return neu; const old = Across.image(name + '0'); if (!neu.ok || !old.ok || !mapped()) return null;
     if (!n) return old; const key = View.style + yi + '-' + n; let c = made.get(key); if (c) return c;
-    c = board2d(BW, BH); const g = c.getContext('2d'), t = board2d(BW, BH), q = t.getContext('2d'); q.drawImage(neu, 0, 0, BW, BH); q.globalCompositeOperation = 'destination-in'; q.imageSmoothingEnabled = !px(); q.drawImage(mask(yi, n), 0, 0, BW, BH); g.drawImage(old, 0, 0, BW, BH); g.drawImage(t, 0, 0); if (made.size > 3) made.delete(made.keys().next().value); made.set(key, c); return c;
+    c = board2d(BW, BH); const g = c.getContext('2d'), t = board2d(BW, BH), q = t.getContext('2d'); q.drawImage(neu, 0, 0, BW, BH); q.globalCompositeOperation = 'destination-in'; q.imageSmoothingEnabled = true; q.drawImage(mask(yi, n), 0, 0, BW, BH); g.drawImage(old, 0, 0, BW, BH); g.drawImage(t, 0, 0); if (made.size > 3) made.delete(made.keys().next().value); made.set(key, c); return c;
   }
   // 화면을 꽉 채운다. 넘치는 쪽은 볼 곳(그림의 y)이 가운데 오게 자른다
   const frame = (W, H, y) => { const k = Math.max(W / BW, H / BH); return { k, x: (W - BW * k) / 2, y: Math.max(H - BH * k, Math.min(0, H / 2 - y * k)) }; };
   // 되살릴 것의 그림. 되살린 뜰에서 그 자리를 오려 낸다
-  const spotPic = (x, n) => Scenes.late(el('canvas', { width: n * 2, height: n * 2, class: 'yspot', style: `width:${n}px;height:${n}px` }), g => { const im = Across.image('yard-' + YARDS[x.y].bg); if (!im.ok) { Scenes.miss++; return; } const [a, b, c, d] = x.at, z = Math.min(BW, Math.max(c - a, d - b)), at = (p, q, m) => Math.max(0, Math.min(m - z, (p + q - z) / 2)); g.imageSmoothingEnabled = !px(); g.imageSmoothingQuality = 'high'; g.drawImage(im, at(a, c, BW), at(b, d, BH), z, z, 0, 0, n * 2, n * 2); });
+  const spotPic = (x, n) => Scenes.late(el('canvas', { width: n * 2, height: n * 2, class: 'yspot', style: `width:${n}px;height:${n}px` }), g => { const im = Across.image('yard-' + YARDS[x.y].bg); if (!im.ok) { Scenes.miss++; return; } const [a, b, c, d] = x.at, z = Math.min(BW, Math.max(c - a, d - b)), at = (p, q, m) => Math.max(0, Math.min(m - z, (p + q - z) / 2)); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, at(a, c, BW), at(b, d, BH), z, z, 0, 0, n * 2, n * 2); });
   const spark = (g, x, y, r, a) => { g.globalAlpha = a; g.fillStyle = '#fff3b0'; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i * Math.PI / 4, z = i % 2 ? r * .3 : r; g.lineTo(x + Math.sin(q) * z, y - Math.cos(q) * z); } g.fill(); };
   // 뜰 한 장. n: 그 뜰에서 되살린 수, pop: 방금 되살린 자리가 번져 가는 정도(0~1), look: 볼 곳(그림의 y), next: 다음 자리를 반짝인다
   function scene(g, W, H, yi, n, t, fish, pop, look, next) {
     const y = YARDS[yi], all = y.set.length, last = MID(y.set[Math.max(0, n - 1)]), im = painted(yi, n), was = pop != null && pop < 1 && n ? painted(yi, n - 1) : null, v = frame(W, H, look == null ? BH / 2 : look), k = v.k;
     g.save(); if (!im) { Scenes.miss++; g.fillStyle = yi === 1 ? '#4a5a72' : '#cdd6b8'; g.fillRect(0, 0, W, H); g.restore(); return v; }
-    g.translate(v.x, v.y); g.scale(k, k); g.imageSmoothingEnabled = !px(); g.imageSmoothingQuality = 'high'; g.drawImage(was || im, 0, 0, BW, BH);
+    g.translate(v.x, v.y); g.scale(k, k); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(was || im, 0, 0, BW, BH);
     if (was) { g.save(); g.beginPath(); g.arc(last[0], last[1], 30 + (1 - (1 - pop) ** 2) * BH, 0, 7); g.clip(); g.globalAlpha = Math.min(1, pop * 3); g.drawImage(im, 0, 0, BW, BH); g.restore(); }
     y.lit.forEach(([i, x, b, r], j) => { if (i >= n) return; const a = (yi === 1 ? .34 : .26) + Math.sin(t * 1.7 + j * 2.3) * .13, q = g.createRadialGradient(x, b, 0, x, b, r); q.addColorStop(0, i === 1 ? `rgba(130,215,255,${a})` : `rgba(255,232,150,${a})`); q.addColorStop(1, i === 1 ? 'rgba(130,215,255,0)' : 'rgba(255,226,130,0)'); g.fillStyle = q; g.fillRect(x - r, b - r, r * 2, r * 2); });
     if (fish && tankAt(yi) < n && !(was && tankAt(yi) === n - 1 && pop < .35)) { const [x, b, far] = y.tank, u = Math.sin(t * .5), z = 112; g.save(); g.translate(x + u * far, b + Math.sin(t * 1.3) * 5); g.scale(Math.cos(t * .5) < 0 ? -1 : 1, 1); g.drawImage(fish, -z / 2, -z * .37, z, z * .74); g.restore(); }
@@ -203,7 +203,7 @@ const Yard = (() => {
   const open2 = () => { const d = S().yard; !d || canBuild() || !d.n && !d.done && !d.m ? garden() : board(); };
   // 놀이 창의 맨 위 그림
   function card(go) {
-    const d = S().yard, n = d ? d.n : 0, yi = spotOf(n), f = mine(), done = d ? inYard(d, yi) : 0, fish = View.snap(f, 150, 111), c = Scenes.late(el('canvas', { width: 640, height: 210 }), g => { g.imageSmoothingEnabled = !px(); scene(g, 640, 210, yi, done || YARDS[yi].set.length, 1, fish, null, MID(YARDS[yi].set[done ? done - 1 : tankAt(yi)])[1]); });
+    const d = S().yard, n = d ? d.n : 0, yi = spotOf(n), f = mine(), done = d ? inYard(d, yi) : 0, fish = View.snap(f, 150, 111), c = Scenes.late(el('canvas', { width: 640, height: 210 }), g => { g.imageSmoothingEnabled = true; scene(g, 640, 210, yi, done || YARDS[yi].set.length, 1, fish, null, MID(YARDS[yi].set[done ? done - 1 : tankAt(yi)])[1]); });
     return el('button', { type: 'button', class: 'pcard ycard', 'aria-label': `할머니의 뜰. 되살린 것 ${n}/${PLAN.length}`, onclick: () => { Sound.tap(); go(); open2(); } }, c, el('b', {}, '할머니의 뜰'), el('small', {}, `${n}/${PLAN.length}`), canBuild() ? el('i', { class: 'dot' }) : null);
   }
   // 오늘 줄: 아직 모르는 사람에게 한 번, 그 뒤에는 놓을 수 있을 때만

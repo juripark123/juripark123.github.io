@@ -4,10 +4,10 @@ const View = (() => {
   let style = 'wc'; const wilds = {}, arts = {}, snaps = new Map(), looks = new WeakMap();
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('그림을 불러오지 못했어요: ' + src)); i.src = src; });
   // 야생 종의 그림 모음. 키우는 야생 종의 것은 다 받을 때까지 기다리고, 나머지는 틈이 날 때 한 장씩 받는다
-  const wildArt = (s, n) => wilds[s + n] ??= load(n[0] === 'm' ? `art/myth-${s}-${n.slice(1)}.webp` : `art/wild-${s}${s === 'px' ? '' : '-' + n}.webp`).then(i => { ((PaintedBetta.wild ??= {})[s] ??= [])[n] = i; }, () => { delete wilds[s + n]; });
-  let asked = ''; const wildRest = async s => { for (const n of new Set(Object.keys(SUIT).map(k => suitSheet(k, s)))) if (asked === s) await wildArt(s, n); };
+  const wildArt = (s, n) => wilds[s + n] ??= load(n[0] === 'm' ? `art/myth-${s}-${n.slice(1)}.webp` : `art/wild-${s}${'-' + n}.webp`).then(i => { ((PaintedBetta.wild ??= {})[s] ??= [])[n] = i; }, () => { delete wilds[s + n]; });
+  let asked = ''; const wildRest = async s => { for (const n of new Set(Object.keys(SUIT).map(k => suitSheet(k)))) if (asked === s) await wildArt(s, n); };
   async function use(s) {
-    asked = s; await Promise.all([...new Set((Core.S && Core.S.fish || []).map(suitName).filter(Boolean).map(k => suitSheet(k, s)))].map(n => wildArt(s, n))); setTimeout(() => wildRest(s), 1500);
+    asked = s; await Promise.all([...new Set((Core.S && Core.S.fish || []).map(suitName).filter(Boolean).map(k => suitSheet(k)))].map(n => wildArt(s, n))); setTimeout(() => wildRest(s), 1500);
     if (!arts[s]) { const water = {}, bg = new Image(), quill = load('art/flow/quill.webp').then(i => { PaintedBetta.quill = i; }, () => {}), more = () => { bg.src ||= `img/bg-${s}.webp`; }, [fish, face] = await Promise.all([...['fish', 'face'].map(n => load(`img/${n}-${s}.webp`)), ...WATER.map(n => load(`art/flow/${s}-water-${n}.webp`).then(i => water[n] = i, () => {}))]); await quill; if (!water.tank) { more(); await bg.decode().catch(() => {}); } arts[s] = { fish, face, bg, water }; setTimeout(async () => { more(); for (const n of LATER) await load(`art/flow/${s}-water-${n}.webp`).then(i => { water[n] = i; if (style === s && window.stage) stage.backdrop(); }, () => {}); }, 2500); }
     style = s; snaps.clear(); try { if (studio) studio.ready(); } catch (e) {}   // 다른 그림을 기다리는 동안 베타 그릴 준비를 마친다
   }
@@ -73,7 +73,7 @@ const View = (() => {
     }
     clear() { this.c.getContext('2d').clearRect(0, 0, this.c.width, this.c.height); }
   }
-  const density = scale => style === 'px' ? 1 / (scale * 4.4) : Math.min(2, window.devicePixelRatio || 1);   // 픽셀은 진짜 낮은 해상도로 그린다
+  const density = () => Math.min(2, window.devicePixelRatio || 1);
 
   // 작은 그림을 그리는 숨은 화면. 폰이 그래픽 연결을 끊으면 그 화면은 빈칸만 내놓으니, 끊긴 것을 알면 버리고 새로 만든다
   let studio = null, round = 0; const gone = () => !!(studio && studio.r && studio.r.gl.isContextLost());
@@ -88,7 +88,7 @@ const View = (() => {
   const baker = () => atelier().ready();   // 색은 늘 여기서 굽는다
   // 켜자마자, 그림을 받는 동안 베타 그릴 준비를 먼저 시작한다. 저장에 적힌 그림체를 따른다
   const first = document.createElement('canvas'); let ready = null;
-  try { let k = 'wc'; try { k = JSON.parse(localStorage.getItem(Core.SAVE)).set.style === 'px' ? 'px' : 'wc'; } catch (e) {} studio = new Fish(document.createElement('canvas')); PaintedBetta.early(studio.c, k, ['skin', 'bake', 'body', 'part']); PaintedBetta.early(first, k, ['skin', 'body', 'part']); ready = first; } catch (e) { studio = null; }
+  try { studio = new Fish(document.createElement('canvas')); PaintedBetta.early(studio.c, ['skin', 'bake', 'body', 'part']); PaintedBetta.early(first, ['skin', 'body', 'part']); ready = first; } catch (e) { studio = null; }
   const myCanvas = () => { const c = ready || document.createElement('canvas'); ready = null; return c; };   // 내 베타를 그릴 화면
   // 기억해 둔 그림의 점 수를 모두 더해 most를 넘으면 오래 안 쓴 것부터 버린다. 700만 점이면 28MB
   function trim(M, most) { let n = 0; for (const c of M.values()) n += c.width * c.height; for (const [k, c] of M) { if (n <= most || M.size < 2) break; n -= c.width * c.height; M.delete(k); } }
@@ -110,7 +110,7 @@ const View = (() => {
 
     const key = [Health.sig(f), style, suitOf(f), Long.stamp(f), f.id, Object.values(f.g).join(), f.pt.seed, f.turn || 0, Core.dull(f).toFixed(1), Feed.level(f), Feed.power(f), w, h, stage, front, flare, gill, room].join('|');
     if (!zoom && !part && snaps.has(key)) { const c = snaps.get(key); snaps.delete(key); snaps.set(key, c); return c; }
-    const e = zoom ? { ...zoom } : extent(f, stage); if (room && !zoom) { e.up = e.up * 1.12 + 12; e.dn = e.dn * 1.08 + 8; } const big = bigOf(f, stage), scale = zoom ? Math.min(w / (e.r - e.l), h / (e.up + e.dn)) / (zoom.same ? 1 : big) : Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) * (['ma', 'an', 'pa', 'be', 'un', 'wa', 'so'].includes(Genes.farOf(f)) ? .76 : Genes.dwarf(f) ? .68 : Genes.giant(f) ? 1 : .9) / big, d = density(scale) * (style === 'px' ? 1 : 1);
+    const e = zoom ? { ...zoom } : extent(f, stage); if (room && !zoom) { e.up = e.up * 1.12 + 12; e.dn = e.dn * 1.08 + 8; } const big = bigOf(f, stage), scale = zoom ? Math.min(w / (e.r - e.l), h / (e.up + e.dn)) / (zoom.same ? 1 : big) : Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) * (['ma', 'an', 'pa', 'be', 'un', 'wa', 'so'].includes(Genes.farOf(f)) ? .76 : Genes.dwarf(f) ? .68 : Genes.giant(f) ? 1 : .9) / big, d = density(scale) * 1;
     atelier().size(w, h, d);
     const r = studio.ready(); r.turn = front ? { from: 0, to: Math.PI / 2, t0: -9 } : { from: 0, to: 0, t0: -9 }; r.curl = front ? -1 : 0;
     const cx = front ? 500 : (e.l + e.r) / 2, cy = 275 + (e.dn - e.up) / 2;
@@ -140,13 +140,13 @@ const View = (() => {
     c.className = 'pic'; c.style.width = '100%'; c.style.aspectRatio = w + '/' + h; c.setAttribute('role', 'img'); c.setAttribute('aria-label', (f.name || Core.breedName(f)) + (f.sex === 'm' ? ' 수컷' : f.sex ? ' 암컷' : '')); if (!/^(ill|kid:|card:|odd:|find:)/.test(f.id)) c.who = f; c.span = w; c.redo = () => { const s = snap(f, w, h, o), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); c.width = s.width; c.height = s.height; g.drawImage(s, 0, 0); }; return c;
   }
   // 물속 배경. Flow 그림이 있으면 쓰고, 없으면 가진 그림을 이어 붙인다
-  const strip = (im, m) => (g, W, H) => { const iw = im.naturalWidth - 2 * m, ih = im.naturalHeight - 2 * m, tw = H * iw / ih, n = Math.max(1, Math.round(W / tw)), w = W / n; g.imageSmoothingEnabled = style !== 'px'; for (let i = 0; i < n; i++) { g.save(); g.translate(i * w, 0); if (i % 2) { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(im, m, m, iw, ih, 0, 0, w + .6, H); g.restore(); } };
-  const cover = im => (g, W, H) => { const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = W / k, h = H / k; g.imageSmoothingEnabled = style !== 'px'; g.drawImage(im, (im.naturalWidth - w) / 2, (im.naturalHeight - h) / 2, w, h, 0, 0, W, H); };
+  const strip = (im, m) => (g, W, H) => { const iw = im.naturalWidth - 2 * m, ih = im.naturalHeight - 2 * m, tw = H * iw / ih, n = Math.max(1, Math.round(W / tw)), w = W / n; g.imageSmoothingEnabled = true; for (let i = 0; i < n; i++) { g.save(); g.translate(i * w, 0); if (i % 2) { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(im, m, m, iw, ih, 0, 0, w + .6, H); g.restore(); } };
+  const cover = im => (g, W, H) => { const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = W / k, h = H / k; g.imageSmoothingEnabled = true; g.drawImage(im, (im.naturalWidth - w) / 2, (im.naturalHeight - h) / 2, w, h, 0, 0, W, H); };
   function water(name) {
     const a = arts[style], f = a.water[name]; if (f) return cover(f); if (a.water.tank) return (g, W, H) => cover(a.water[name] || a.water.tank)(g, W, H);   /* 늦게 오는 물속 그림 대신 어항 물을 보여 준다 */ if (name !== 'canal') return strip(a.bg, 14);
-    return (g, W, H) => { Scenes.paint(document.createElement('canvas').getContext('2d'), 'canal', 39, 84, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const h = H / Scenes.SPOTS.canal.water[3], w = h * 390 / 844, c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); Scenes.paint(c.getContext('2d'), 'canal', c.width, c.height, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const [sx, sy, sw, sh] = Scenes.SPOTS.canal.water, x = c.width * sx, cw = c.width * sw, n = Math.ceil(W / cw), q = W / n; g.imageSmoothingEnabled = style !== 'px'; for (let i = 0; i < n; i++) { g.save(); g.translate(i * q, 0); if (i % 2) { g.translate(q, 0); g.scale(-1, 1); } g.drawImage(c, x, c.height * sy, cw, c.height * sh, 0, 0, q + .6, H); g.restore(); } };
+    return (g, W, H) => { Scenes.paint(document.createElement('canvas').getContext('2d'), 'canal', 39, 84, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const h = H / Scenes.SPOTS.canal.water[3], w = h * 390 / 844, c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); Scenes.paint(c.getContext('2d'), 'canal', c.width, c.height, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const [sx, sy, sw, sh] = Scenes.SPOTS.canal.water, x = c.width * sx, cw = c.width * sw, n = Math.ceil(W / cw), q = W / n; g.imageSmoothingEnabled = true; for (let i = 0; i < n; i++) { g.save(); g.translate(i * q, 0); if (i % 2) { g.translate(q, 0); g.scale(-1, 1); } g.drawImage(c, x, c.height * sy, cw, c.height * sh, 0, 0, q + .6, H); g.restore(); } };
   }
-  const dress = f => { const k = suitName(f); return k ? wildArt(style, suitSheet(k, style)) : Promise.resolve(); };   // 곧 만날 아이의 옷 그림을 먼저 받아 둔다
+  const dress = f => { const k = suitName(f); return k ? wildArt(style, suitSheet(k)) : Promise.resolve(); };   // 곧 만날 아이의 옷 그림을 먼저 받아 둔다
   return { use, dress, water, myCanvas, get round() { return round; }, get style() { return style; }, get art() { return arts[style]; }, Fish, Guest, density, snap, posed, poseBox, picture, soon, trim, extent, shape, lookOf, bigOf };
 })();
 
@@ -157,8 +157,8 @@ const Above = (() => {
   const VS = `#version 300 es
 in vec2 p, t; in vec3 q; uniform vec2 view, off; uniform float zoom; out vec2 uv; out vec3 k; void main(){ uv=t; k=q; gl_Position=vec4((p*zoom+off)/view*vec2(2.,-2.),0.,1.); }`,
     FS = `#version 300 es
-precision highp float; in vec2 uv; in vec3 k; out vec4 o; uniform sampler2D tex; uniform float shade, hard; void main(){ vec4 c=texture(tex,uv); c*=k.y; float g=dot(c.rgb,vec3(.3,.6,.1)); c.rgb=clamp(mix(vec3(g),c.rgb,1.18),0.,c.a); if(hard>.5) c*=step(.5,c.a)/max(c.a,.001); if(shade>0.){ o=vec4(.02,.07,.09,1.)*c.a*shade; return; }
-  float l=hard>.5?floor(k.x*7.+.5)/7.:k.x; vec3 w=l>1.?mix(c.rgb,vec3(c.a),(l-1.)*.55):c.rgb*l; if(k.z>0.) w=mix(w,vec3(c.a),k.z); o=vec4(w,c.a); }`;
+precision highp float; in vec2 uv; in vec3 k; out vec4 o; uniform sampler2D tex; uniform float shade; void main(){ vec4 c=texture(tex,uv); c*=k.y; float g=dot(c.rgb,vec3(.3,.6,.1)); c.rgb=clamp(mix(vec3(g),c.rgb,1.18),0.,c.a); if(shade>0.){ o=vec4(.02,.07,.09,1.)*c.a*shade; return; }
+  float l=k.x; vec3 w=l>1.?mix(c.rgb,vec3(c.a),(l-1.)*.55):c.rgb*l; if(k.z>0.) w=mix(w,vec3(c.a),k.z); o=vec4(w,c.a); }`;
   let G = null;                                                    // 그래픽 연결은 하나만 두고 돌려 쓴다
   function make() {
     const c = document.createElement('canvas'), gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true }); if (!gl) return null; const pr = gl.createProgram();
@@ -170,10 +170,10 @@ precision highp float; in vec2 uv; in vec3 k; out vec4 o; uniform sampler2D tex;
   const AW = 560, AH = 400;                                         // 그림 한 장의 크기. 몸, 꼬리, 등과 뒷지느러미를 위아래로 셋 쌓는다
   class Above {
     constructor(f, stage = 3) {
-      this.f = f; this.t = f.pt ? f.pt.seed % 7 : 0; this.trail = []; this.a = null; this.v = 0; this.lean = 1; const px = View.style === 'px', lk = View.lookOf(f, stage), s = View.shape(f, stage), big = View.bigOf(f, stage), e0 = View.extent(f, stage), Q = lk.suit && SUIT[lk.suit], P = STYLES[View.style];
+      this.f = f; this.t = f.pt ? f.pt.seed % 7 : 0; this.trail = []; this.a = null; this.v = 0; this.lean = 1; const lk = View.lookOf(f, stage), s = View.shape(f, stage), big = View.bigOf(f, stage), e0 = View.extent(f, stage), Q = lk.suit && SUIT[lk.suit], P = STYLES[View.style];
       const e = { l: e0.l - 24, r: e0.r + 18, up: Math.max(e0.up, e0.dn) * 1.16 + 14 }; e.dn = e.up; const snap = (part, flare) => View.snap(f, AW, AH, { stage, flare, gill: 0, zoom: e, part }); this.art = [snap({ fins: .01, len: .02 }, .4), snap({ fins: .01 }, .95), snap({ len: .02 }, .8)];
       const k = Math.min(AW / (e.r - e.l), AH / (e.up + e.dn)), m = k * s.size / big, x0 = AW / 2 + (500 - (e.l + e.r) / 2) * k, y0 = AH / 2 + (275 - 275 - (e.dn - e.up) / 2) * k; this.U = (n, X, Y) => [clamp((x0 + (X - 500) * m) / AW, 0, 1), (n + clamp((y0 + (Y - 275) * m) / AH, .004, .996)) / 3];
-      const short = lk.short || 0, snout = { long: 1, stub: -1 }[Genes.traits(f).snout] || 0; this.nose = 500 + (Q ? 236 : snoutLen(short, snout)); this.root = 500 - (Q ? 180 : tailLen(short) - 12); this.size = s.size; this.px = px; this.lk = lk;
+      const short = lk.short || 0, snout = { long: 1, stub: -1 }[Genes.traits(f).snout] || 0; this.nose = 500 + (Q ? 236 : snoutLen(short, snout)); this.root = 500 - (Q ? 180 : tailLen(short) - 12); this.size = s.size; this.lk = lk;
       const top = P.top || P.solidTop, bot = P.bot || P.solidBot, edge = (X, d) => Q ? (d ? Q.bot : Q.top)[clamp(Math.round((X - 300) / 8), 0, 54)] : at(d ? bot : top, X), was = W => W > 500 ? 500 + (W - 500) * 236 / (this.nose - 500) : 500 - (500 - W) * 180 / (500 - this.root), fat = 1 + .16 * (short - (lk.thin || 0)); this.eye = Q ? Q.eye : P.eye; this.jaw = (Q ? Q.jaw : P.jaw)[3]; this.wide0 = X => (Q ? Q.wide || 46 : 50) * (.10 + .90 * S01(290, 520, X)) * Math.sqrt(Math.max(0, 1 - Math.max(0, (X - 580) / 158) ** 2.6)) * fat;
       this.body = Array.from({ length: 31 }, (_, i) => { const W = this.nose - 1 - (this.nose - 1 - this.root + 6) * (1 - cos(Math.PI * Math.min(1, i / 30) / 2)), X = was(W), a = edge(X, 0), b = edge(X, 1); return [W, this.wide0(X), (a + b) / 2, (b - a) / 2 - 3]; });
       this.now = W => { const X = was(W); return this.wide0(X); }; this.unX = X => X > 500 ? 500 + (X - 500) * (this.nose - 500) / 236 : 500 - (500 - X) * (500 - this.root) / 180;
@@ -219,10 +219,10 @@ precision highp float; in vec2 uv; in vec3 k; out vec4 o; uniform sampler2D tex;
     }
     // 몸 가운데가 x, y에 오게 그린다. size: 그림 단위 1이 화면에서 몇 픽셀인지(몸 크기 유전은 따로 곱한다). shadow: 바닥 그림자까지의 거리
     paint(g, x, y, size, { shadow = 0 } = {}) {
-      if (!this.trail.length) this.swim(.016, -Math.PI / 2); if (!G || G.gl.isContextLost()) { G = make(); if (!G) return false; } const { gl, c } = G, z = size * this.size, D = this.px ? 1 / (size * 4.4) : Math.min(2, window.devicePixelRatio || 1), n = Math.max(8, Math.ceil(this.reach * 2 * z * D)); if (c.width !== n || c.height !== n) c.width = c.height = n;
-      if (G.of !== this) { G.of = this; const w = this.art[0].width, h = this.art[0].height, a = document.createElement('canvas'), q = a.getContext('2d'); a.width = w; a.height = h * 3; this.art.forEach((im, i) => q.drawImage(im, 0, i * h)); gl.bindTexture(gl.TEXTURE_2D, G.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, a); const f = this.px ? gl.NEAREST : gl.LINEAR; if (!this.px) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, this.px ? f : gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.I, gl.STATIC_DRAW); }
-      this.build(); gl.viewport(0, 0, n, n); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bufferData(gl.ARRAY_BUFFER, this.V, gl.DYNAMIC_DRAW); gl.uniform2f(G.u('view'), n, n); gl.uniform1f(G.u('zoom'), z * D); gl.uniform1f(G.u('hard'), this.px ? 1 : 0); gl.uniform2f(G.u('off'), 0, 0); gl.uniform1f(G.u('shade'), 0);
-      gl.drawElements(gl.TRIANGLES, this.I.length, gl.UNSIGNED_SHORT, 0); const w = n / D; g.save(); g.imageSmoothingEnabled = !this.px; if (shadow) { g.filter = 'none'; if (!this.dim || this.dim.width !== c.width) { this.dim = document.createElement('canvas'); this.dim.width = this.dim.height = n; } const q = this.dim.getContext('2d'); q.globalCompositeOperation = 'copy'; q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#0a2430'; q.fillRect(0, 0, n, n); g.globalAlpha = .3; g.drawImage(this.dim, x - w / 2 + shadow, y - w / 2 + shadow * 1.3, w, w); g.globalAlpha = 1; } g.drawImage(c, x - w / 2, y - w / 2, w, w); g.restore(); return true;
+      if (!this.trail.length) this.swim(.016, -Math.PI / 2); if (!G || G.gl.isContextLost()) { G = make(); if (!G) return false; } const { gl, c } = G, z = size * this.size, D = Math.min(2, window.devicePixelRatio || 1), n = Math.max(8, Math.ceil(this.reach * 2 * z * D)); if (c.width !== n || c.height !== n) c.width = c.height = n;
+      if (G.of !== this) { G.of = this; const w = this.art[0].width, h = this.art[0].height, a = document.createElement('canvas'), q = a.getContext('2d'); a.width = w; a.height = h * 3; this.art.forEach((im, i) => q.drawImage(im, 0, i * h)); gl.bindTexture(gl.TEXTURE_2D, G.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, a); const f = gl.LINEAR; gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.I, gl.STATIC_DRAW); }
+      this.build(); gl.viewport(0, 0, n, n); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bufferData(gl.ARRAY_BUFFER, this.V, gl.DYNAMIC_DRAW); gl.uniform2f(G.u('view'), n, n); gl.uniform1f(G.u('zoom'), z * D); gl.uniform2f(G.u('off'), 0, 0); gl.uniform1f(G.u('shade'), 0);
+      gl.drawElements(gl.TRIANGLES, this.I.length, gl.UNSIGNED_SHORT, 0); const w = n / D; g.save(); g.imageSmoothingEnabled = true; if (shadow) { g.filter = 'none'; if (!this.dim || this.dim.width !== c.width) { this.dim = document.createElement('canvas'); this.dim.width = this.dim.height = n; } const q = this.dim.getContext('2d'); q.globalCompositeOperation = 'copy'; q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#0a2430'; q.fillRect(0, 0, n, n); g.globalAlpha = .3; g.drawImage(this.dim, x - w / 2 + shadow, y - w / 2 + shadow * 1.3, w, w); g.globalAlpha = 1; } g.drawImage(c, x - w / 2, y - w / 2, w, w); g.restore(); return true;
     }
     done() { if (G && G.of === this) G.of = null; this.art = []; }
     noseAt(size) { return (this.nose - 500) * size * this.size; }

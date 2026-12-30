@@ -27,35 +27,35 @@ const FeedUI = (() => {
   const curve = (g, n, fx, fy) => { g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(fx(i / n), fy(i / n)); g.stroke(); };
   const twice = (g, ink, w, col, wide, fn) => { g.strokeStyle = ink; g.lineWidth = w; fn(); g.strokeStyle = col; g.lineWidth = wide; fn(); };
   // 원점은 이미 먹이 자리로 옮겨져 있다
-  function draw(g, f, t, px) {
-    if (!mine[f.kind]) return false; const ink = px ? '#3b2418' : 'rgba(90,45,35,.75)'; g.lineJoin = 'round';
+  function draw(g, f, t) {
+    if (!mine[f.kind]) return false; const ink = 'rgba(90,45,35,.75)'; g.lineJoin = 'round';
     { const p = f.ph || 0, k = f.kind, up = f.dive > 0 || f.vy < 0; let ok = false; g.save();
       if (k === 'naup') ok = Pics.draw(g, 'naup', 11.5, { turn: Math.sin(t * 9 + p) * .5 });
       if (k === 'worm') { const hp = f.hp == null ? 3 : f.hp; g.translate(0, 5); g.transform(1, 0, Math.sin(t * 2.4 + p) * .16, 1, 0, 0); ok = hp > 0 ? Pics.draw(g, 'worms', 15 + hp * 5, { foot: 1 }) : true; }
       if (k === 'blood') ok = Pics.draw(g, 'blood1', 16 + Math.sin(t * 6 + p), { turn: t * 1.1 + p });
       if (k === 'mosq') { g.translate(0, 6); ok = Pics.draw(g, 'mosq1', 22, { turn: Math.sin(t * (up ? 13 : 4) + p) * (up ? .38 : .14) }); }
       g.restore(); if (ok) return true; }
-    if (f.kind === 'naup') { const r = px ? 2.6 : 2.1, h = Math.sin(t * 16 + f.ph) * 1.6; g.strokeStyle = px ? '#a34a1c' : 'rgba(170,80,35,.8)'; g.lineWidth = px ? 1.6 : .8; g.beginPath(); g.moveTo(-4, -1 + h); g.lineTo(0, 0); g.lineTo(4, -1 + h); g.stroke(); g.fillStyle = '#f08a3c'; g.beginPath(); g.ellipse(0, .8, r * .8, r * 1.2, 0, 0, TAU); g.fill(); }
-    if (f.kind === 'worm') { const n = [0, 5, 9, 14][f.hp == null ? 3 : f.hp]; for (let i = 0; i < n; i++) { const b = (i - (n - 1) / 2) * (n > 5 ? 1.7 : 2.4), L = 13 + (i * 7 % 5) * 2.4, w = p => b + b * p * .5 + Math.sin(t * 2.6 + i * 1.3 + p * 3.2) * 4.5 * p, y = p => 2 - L * p; if (i % 2 || px) twice(g, ink, px ? 3.6 : 2.6, ['#c8564c', '#b3423f', '#d87668'][i % 3], px ? 2.2 : 1.6, () => curve(g, 6, w, y)); else { g.strokeStyle = '#d06a5e'; g.lineWidth = 1.6; curve(g, 6, w, y); } } }
-    if (f.kind === 'blood') { const a = t * 1.1 + f.ph; g.rotate(a); twice(g, ink, px ? 6 : 5, '#c22f35', px ? 3.6 : 3.4, () => curve(g, 8, p => Math.cos(p * 4 - 2) * 7 - 3, p => Math.sin(p * 4 - 2) * 7)); g.strokeStyle = '#ef8a80'; g.lineWidth = 1; curve(g, 8, p => Math.cos(p * 3 - 1.5) * 6.4 - 3, p => Math.sin(p * 3 - 1.5) * 6.4); }
-    if (f.kind === 'mosq') { const s = f.dive > 0 || f.vy < 0 ? 1 : .25, X = p => Math.sin(t * 13 * s + p * 4) * 4.5 * (.2 + s) * p, Y = p => p * 15 - 1; twice(g, ink, px ? 5 : 4, '#8d7a5b', px ? 2.8 : 2.5, () => curve(g, 7, X, Y)); g.fillStyle = '#6d5a40'; g.beginPath(); g.arc(X(1), Y(1), 3.2, 0, TAU); g.fill(); g.strokeStyle = ink; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -1); g.lineTo(-2, -5); g.moveTo(0, -1); g.lineTo(2, -5); g.stroke(); }
+    if (f.kind === 'naup') { const r = 2.1, h = Math.sin(t * 16 + f.ph) * 1.6; g.strokeStyle = 'rgba(170,80,35,.8)'; g.lineWidth = .8; g.beginPath(); g.moveTo(-4, -1 + h); g.lineTo(0, 0); g.lineTo(4, -1 + h); g.stroke(); g.fillStyle = '#f08a3c'; g.beginPath(); g.ellipse(0, .8, r * .8, r * 1.2, 0, 0, TAU); g.fill(); }
+    if (f.kind === 'worm') { const n = [0, 5, 9, 14][f.hp == null ? 3 : f.hp]; for (let i = 0; i < n; i++) { const b = (i - (n - 1) / 2) * (n > 5 ? 1.7 : 2.4), L = 13 + (i * 7 % 5) * 2.4, w = p => b + b * p * .5 + Math.sin(t * 2.6 + i * 1.3 + p * 3.2) * 4.5 * p, y = p => 2 - L * p; if (i % 2) twice(g, ink, 2.6, ['#c8564c', '#b3423f', '#d87668'][i % 3], 1.6, () => curve(g, 6, w, y)); else { g.strokeStyle = '#d06a5e'; g.lineWidth = 1.6; curve(g, 6, w, y); } } }
+    if (f.kind === 'blood') { const a = t * 1.1 + f.ph; g.rotate(a); twice(g, ink, 5, '#c22f35', 3.4, () => curve(g, 8, p => Math.cos(p * 4 - 2) * 7 - 3, p => Math.sin(p * 4 - 2) * 7)); g.strokeStyle = '#ef8a80'; g.lineWidth = 1; curve(g, 8, p => Math.cos(p * 3 - 1.5) * 6.4 - 3, p => Math.sin(p * 3 - 1.5) * 6.4); }
+    if (f.kind === 'mosq') { const s = f.dive > 0 || f.vy < 0 ? 1 : .25, X = p => Math.sin(t * 13 * s + p * 4) * 4.5 * (.2 + s) * p, Y = p => p * 15 - 1; twice(g, ink, 4, '#8d7a5b', 2.5, () => curve(g, 7, X, Y)); g.fillStyle = '#6d5a40'; g.beginPath(); g.arc(X(1), Y(1), 3.2, 0, TAU); g.fill(); g.strokeStyle = ink; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -1); g.lineTo(-2, -5); g.moveTo(0, -1); g.lineTo(2, -5); g.stroke(); }
     return true;
   }
   // 후루룩: 입가에 남은 실지렁이가 짧아진다
   function trail(st, g) {
-    if (!slurp) return; const p = (st.t - slurp.t0) / .75; if (p >= 1 || p < 0) { slurp = null; return; } const k = (st.u || st.w) / 390, o = st.mouth(), px = View.style === 'px', L = 20 * (1 - p) * k;
-    g.save(); g.translate(o[0], o[1]); g.lineCap = 'round'; for (let i = 0; i < 2; i++) twice(g, px ? '#3b2418' : 'rgba(90,45,35,.7)', 3.4 * k, '#c8564c', 2 * k, () => curve(g, 5, q => (i ? 1 : -1) * q * 4 * k + Math.sin(st.t * 15 + q * 4 + i) * 3 * q * k, q => q * L)); g.restore();
+    if (!slurp) return; const p = (st.t - slurp.t0) / .75; if (p >= 1 || p < 0) { slurp = null; return; } const k = (st.u || st.w) / 390, o = st.mouth(), L = 20 * (1 - p) * k;
+    g.save(); g.translate(o[0], o[1]); g.lineCap = 'round'; for (let i = 0; i < 2; i++) twice(g, 'rgba(90,45,35,.7)', 3.4 * k, '#c8564c', 2 * k, () => curve(g, 5, q => (i ? 1 : -1) * q * 4 * k + Math.sin(st.t * 15 + q * 4 + i) * 3 * q * k, q => q * L)); g.restore();
   }
 
   // ---------- 작은 그림 ----------
   function pic(id, n = 48) {
-    const c = el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px`, 'aria-hidden': 'true' }), g = c.getContext('2d'), px = View.style === 'px', x = Feed.food(id), s = Feed.supp(id) || Feed.kit(id); if (THINGS.wc[id] && !(Pics.load(View.style).bad)) return Scenes.late(c, g => { g.translate(n, n); Pics.draw(g, id, n * 1.9); }); g.scale(n / 24, n / 24); g.translate(24, 24);
+    const c = el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px`, 'aria-hidden': 'true' }), g = c.getContext('2d'), x = Feed.food(id), s = Feed.supp(id) || Feed.kit(id); if (THINGS.wc[id] && !(Pics.load(View.style).bad)) return Scenes.late(c, g => { g.translate(n, n); Pics.draw(g, id, n * 1.9); }); g.scale(n / 24, n / 24); g.translate(24, 24);
     if (s) {
-      const r = px ? 0 : 4; g.strokeStyle = px ? '#3b2418' : '#5a4636'; g.lineWidth = px ? 2.4 : 1.4; const box = (a, b, w, h, col, q = r) => { g.fillStyle = col; g.beginPath(); g.roundRect(a, b, w, h, q); g.fill(); g.stroke(); };
-      box(-4, -19, 8, 9, '#6b5748', px ? 0 : 3); box(-10, -10, 20, 28, 'rgba(255,255,255,.85)'); g.fillStyle = s.color; g.fillRect(-8, -1, 16, 17); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(-5, 3, 10, 7); return c;
+      const r = 4; g.strokeStyle = '#5a4636'; g.lineWidth = 1.4; const box = (a, b, w, h, col, q = r) => { g.fillStyle = col; g.beginPath(); g.roundRect(a, b, w, h, q); g.fill(); g.stroke(); };
+      box(-4, -19, 8, 9, '#6b5748', 3); box(-10, -10, 20, 28, 'rgba(255,255,255,.85)'); g.fillStyle = s.color; g.fillRect(-8, -1, 16, 17); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(-5, 3, 10, 7); return c;
     }
-    const kind = x ? x.kind : 'dust', put = (a, b, q, o = {}) => drawFood(g, { kind, x: a, y: b, ph: a * 1.7 + b, vx: 1, vy: 0, ...o }, a, q, px);
-    if (kind === 'dust') { g.fillStyle = '#b98246'; for (let i = 0; i < 22; i++) { const a = i * 2.4, r = Math.sqrt(i) * 3.2; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, px ? 1.8 : 1.4, 0, TAU); g.fill(); } }
+    const kind = x ? x.kind : 'dust', put = (a, b, q, o = {}) => drawFood(g, { kind, x: a, y: b, ph: a * 1.7 + b, vx: 1, vy: 0, ...o }, a, q);
+    if (kind === 'dust') { g.fillStyle = '#b98246'; for (let i = 0; i < 22; i++) { const a = i * 2.4, r = Math.sqrt(i) * 3.2; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 1.4, 0, TAU); g.fill(); } }
     else if (kind === 'naup') for (let i = 0; i < 9; i++) put(Math.cos(i * 2.4) * Math.sqrt(i) * 5.4, Math.sin(i * 2.4) * Math.sqrt(i) * 5.4, 1); else if (kind === 'worm') put(0, 9, 1.25); else if (kind === 'pellet') [[-8, 4], [7, 6], [0, -7]].forEach(p => put(...p, 1.25)); else if (kind === 'flea') [[-8, 6], [8, -4]].forEach(p => put(...p, 1.2)); else put(0, kind === 'mosq' ? -9 : 0, 1.5);
     return c;
   }

@@ -35,7 +35,7 @@ const Chime = (() => {
   }
 
   // ---------- 기록과 받는 것 ----------
-  const S = () => Core.S, V = () => ({ best: 0, n: 0, day: 0, got: 0, hue: {}, ...((S().town || {}).chime || {}) }), px = () => View.style === 'px', TAU = Math.PI * 2, ease = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+  const S = () => Core.S, V = () => ({ best: 0, n: 0, day: 0, got: 0, hue: {}, ...((S().town || {}).chime || {}) }), TAU = Math.PI * 2, ease = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
   const GIVE = [[10, 20], [20, 30], [35, 40]], STAR = [20, 40], HUNG = 15, NEW = 50, ALL = 300, KEEP = 60, got = () => V().day === S().day ? V().got : 0;
   const huesOf = f => [...new Set([See.main(f, 'cb'), See.main(f, 'cf')])].filter(Boolean), hung = v => ((V().hue[v] || {}).n || 0) >= HUNG, count = () => See.KEYS.filter(hung).length;
   const note = r => clamp(9 - Math.round((r - 34) / 7), 0, 9), mix = (c, i) => i % 3 === 1 ? [c[1], c[0], c[2]] : i % 3 === 2 ? [c[0], c[2], c[1]] : c;
@@ -121,9 +121,9 @@ const Chime = (() => {
   }
   const glow = (g, x, y, R, a) => { const q = g.createRadialGradient(x, y, 0, x, y, R); q.addColorStop(0, `rgba(255,150,50,${clamp(a, 0, 1)})`); q.addColorStop(1, 'rgba(255,150,50,0)'); g.fillStyle = q; g.fillRect(x - R, y - R, R * 2, R * 2); };
   const glassIm = {}; function drawTank(g, f, o, x, foot, w, h, t, near, wide) {
-    const k = View.style, im = glassIm[k] || (() => { const i = glassIm[k] = new Image(); i.onload = () => { i.ok = 1; }; i.onerror = () => setTimeout(() => delete glassIm[k], 9000); i.src = `art/flow/${k}-smalltank.webp`; return i; })(); if (!im.ok) return; const l = x - w / 2, y = foot - h, a = im.width / 2; g.save(); g.imageSmoothingEnabled = !px(); g.drawImage(im, 0, 0, a, im.height, l, y, w, h);
+    const k = View.style, im = glassIm[k] || (() => { const i = glassIm[k] = new Image(); i.onload = () => { i.ok = 1; }; i.onerror = () => setTimeout(() => delete glassIm[k], 9000); i.src = `art/flow/${k}-smalltank.webp`; return i; })(); if (!im.ok) return; const l = x - w / 2, y = foot - h, a = im.width / 2; g.save(); g.imageSmoothingEnabled = true; g.drawImage(im, 0, 0, a, im.height, l, y, w, h);
     const s = View.snap(f, 132, 99, { flare: wide ? 1 : .35 }), z = w * (.62 + near * .22), sx = Math.sin(t * .7) * w * .13 * (1 - near) - near * w * .02, sy = Math.sin(t * 1.3) * h * .035 - near * h * .03, dir = near > .5 ? 1 : Math.cos(t * .7) > 0 ? -1 : 1;
-    o.d = (o.d == null ? dir : o.d + (dir - o.d) * .12); g.imageSmoothingEnabled = true; g.save(); g.beginPath(); g.rect(l + 3, y + h * .12, w - 6, h * .84); g.clip(); g.translate(l + w / 2 + sx, y + h * .52 + sy); g.scale(dir, 1); g.drawImage(s, -z / 2, -z * .375, z, z * .75); g.restore(); g.imageSmoothingEnabled = !px(); g.drawImage(im, a, 0, a, im.height, l, y, w, h); if (near > .05) { g.globalAlpha = near * (.6 + .3 * Math.sin(t * 7)); g.lineWidth = 3; g.strokeStyle = '#ffe27a'; g.strokeRect(l - 2, y - 2, w + 4, h + 4); } g.restore();
+    o.d = (o.d == null ? dir : o.d + (dir - o.d) * .12); g.imageSmoothingEnabled = true; g.save(); g.beginPath(); g.rect(l + 3, y + h * .12, w - 6, h * .84); g.clip(); g.translate(l + w / 2 + sx, y + h * .52 + sy); g.scale(dir, 1); g.drawImage(s, -z / 2, -z * .375, z, z * .75); g.restore(); g.imageSmoothingEnabled = true; g.drawImage(im, a, 0, a, im.height, l, y, w, h); if (near > .05) { g.globalAlpha = near * (.6 + .3 * Math.sin(t * 7)); g.lineWidth = 3; g.strokeStyle = '#ffe27a'; g.strokeRect(l - 2, y - 2, w + 4, h + 4); } g.restore();
   }
 
   // ---------- 끝 ----------

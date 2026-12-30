@@ -6,9 +6,9 @@ const Boon = (() => {
   const B = () => { const s = S(); return s.boon = s.boon || NEW(); }, peek = () => S().boon || NEW(), of = id => peek().use[id] || { n: 0, day: -99 };
   const CARVES = 6, JAR = 60, PIG = 50, ARTS = 12, WOOD = ['bofish', 'bosnail', 'botower'], WOODS = ['물고기', '달팽이', '작은 탑'], SEATS = ['sparrow', 'squirrel', 'duck', 'dragonfly', 'bfly', 'treefrog', 'leapfish', 'snail'];
 
-  // ---------- 그림: art/flow/{wc,px}-boon.webp (합치기/이웃보답/bake.py) ----------
-  const PLACE = /*PLACE*/{"wc": {"bolog": [0, 0, 400, 398, 21], "boeye": [402, 0, 394, 394, 21], "boprow": [0, 400, 440, 376, 21], "bowash0": [442, 400, 400, 320, 21], "bowash1": [0, 778, 400, 320, 21], "bowash2": [402, 778, 400, 320, 21], "bowash3": [0, 1100, 400, 320, 21], "boscope": [402, 1100, 159, 300, 21], "bojar": [563, 1100, 138, 291, 21], "botower": [703, 1100, 134, 280, 21], "bobrush": [839, 1100, 20, 260, 21], "boflag": [861, 1100, 300, 251, 21], "boframe": [0, 1422, 280, 230, 21], "bopig": [282, 1422, 270, 214, 21], "bobread": [554, 1422, 300, 187, 21], "bosnail": [856, 1422, 262, 186, 21], "bofish": [0, 1654, 284, 171, 21], "bohole": [286, 1654, 120, 72, 21]}, "px": {"boeye": [0, 0, 150, 150, 21], "bolog": [152, 0, 120, 119, 21], "boprow": [0, 152, 120, 102, 21], "bowash0": [122, 152, 120, 96, 21], "bowash1": [0, 256, 120, 96, 21], "bowash2": [122, 256, 120, 96, 21], "bowash3": [0, 354, 120, 96, 21], "boframe": [122, 354, 116, 95, 21], "botower": [240, 354, 40, 84, 21], "bojar": [282, 354, 40, 84, 21], "boscope": [0, 452, 45, 84, 21], "bopig": [47, 452, 104, 82, 21], "bobrush": [153, 452, 6, 76, 21], "boflag": [161, 452, 84, 70, 21], "bosnail": [247, 452, 84, 60, 21], "bobread": [0, 538, 84, 52, 21], "bofish": [86, 538, 84, 51, 21], "bohole": [172, 538, 34, 20, 21]}}/*PLACE*/;
-  for (const st of ['wc', 'px']) Object.assign(THINGS[st], PLACE[st]);
+  // ---------- 그림: art/flow/wc-boon.webp (합치기/이웃보답/bake.py) ----------
+  const PLACE = /*PLACE*/{"wc": {"bolog": [0, 0, 400, 398, 21], "boeye": [402, 0, 394, 394, 21], "boprow": [0, 400, 440, 376, 21], "bowash0": [442, 400, 400, 320, 21], "bowash1": [0, 778, 400, 320, 21], "bowash2": [402, 778, 400, 320, 21], "bowash3": [0, 1100, 400, 320, 21], "boscope": [402, 1100, 159, 300, 21], "bojar": [563, 1100, 138, 291, 21], "botower": [703, 1100, 134, 280, 21], "bobrush": [839, 1100, 20, 260, 21], "boflag": [861, 1100, 300, 251, 21], "boframe": [0, 1422, 280, 230, 21], "bopig": [282, 1422, 270, 214, 21], "bobread": [554, 1422, 300, 187, 21], "bosnail": [856, 1422, 262, 186, 21], "bofish": [0, 1654, 284, 171, 21], "bohole": [286, 1654, 120, 72, 21]}}/*PLACE*/;
+  for (const st of ['wc']) Object.assign(THINGS[st], PLACE[st]);
   // 이웃 장식. 어디서도 사거나 만들 수 없다. 깎은 장식은 여섯 개까지 번호로 저장한다
   DECOR.push(
     { id: 'starjar', name: '별빛 유리병', cat: 'home', size: .3, use: 'glow', glow: [0, -.42], tint: '255,226,140', price: null, craft: null, mood: ['light', 'cool'], text: '뱃사공이 밤 물에서 건진 별빛이 들어 있어요.' },
@@ -26,7 +26,7 @@ const Boon = (() => {
   { const old = Scenes.decor; Scenes.decor = (g, id, size, o = {}) => {
     if (ART[id]) { if (!Pics.draw(g, ART[id], size, { style: o.style || 'wc', foot: 1 })) old(g, 'pebble', size, o); return; }
     if (!/^carve\d$/.test(id)) return old(g, id, size, o); const v = peek().cv[+id.slice(5)] || { p: 0, c: '' }, c = wood(WOOD[v.p], v.c, o.style || 'wc'); if (!c) return;
-    const k = size / Math.max(c.width, c.height); g.save(); g.imageSmoothingEnabled = o.style !== 'px'; g.imageSmoothingQuality = 'high'; g.drawImage(c, -c.width * k / 2, -c.height * k, c.width * k, c.height * k); g.restore();
+    const k = size / Math.max(c.width, c.height); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, -c.width * k / 2, -c.height * k, c.width * k, c.height * k); g.restore();
   }; }
   // 작은 그림 한 칸
   const pic = (id, n = 56) => Scenes.late(el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px;flex:none` }), g => { g.scale(2, 2); g.translate(n / 2, n / 2); Pics.draw(g, id, n * .94); });
@@ -81,14 +81,14 @@ const Boon = (() => {
   // 화가가 깔아 둔 수채화 바탕 위의 베타. 액자는 따로 얹는다. 바탕 그림이 아직이면 null
   function canvasOf(a, w, h) {
     if (a.dm) { const c = document.createElement('canvas'); c.width = w; c.height = h; return Dream.paint(c.getContext('2d'), a.dm, a.f, w, h) ? c : null; }   // 내 방에서 들여다본 꿈
-    if (a.bg == null) { if (!Pics.art('boframe')) return null; const c = document.createElement('canvas'), g = c.getContext('2d'), sky = (c.width = w, c.height = h, g.createLinearGradient(0, 0, 0, h)); sky.addColorStop(0, '#e4f0ec'); sky.addColorStop(1, '#a9ccd0'); g.fillStyle = View.style === 'px' ? '#bfdcdc' : sky; g.fillRect(0, 0, w, h); g.imageSmoothingEnabled = View.style !== 'px'; g.drawImage(View.snap(a.f, w * .45, h * .45, { flare: .9, gill: 0 }), w * .05, h * .05, w * .9, h * .9); return c; }   // 화가가 아니라 내가 골라 건 베타
-    const W = Pics.art('bowash' + a.bg % BG); if (!W) return null; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = View.style !== 'px'; g.imageSmoothingQuality = 'high'; const k = Math.max(w / W.w, h / W.h), x = w / k, y = h / k; g.drawImage(W.im, W.x + (W.w - x) / 2, W.y + (W.h - y) / 2, x, y, 0, 0, w, h);
+    if (a.bg == null) { if (!Pics.art('boframe')) return null; const c = document.createElement('canvas'), g = c.getContext('2d'), sky = (c.width = w, c.height = h, g.createLinearGradient(0, 0, 0, h)); sky.addColorStop(0, '#e4f0ec'); sky.addColorStop(1, '#a9ccd0'); g.fillStyle = sky; g.fillRect(0, 0, w, h); g.imageSmoothingEnabled = true; g.drawImage(View.snap(a.f, w * .45, h * .45, { flare: .9, gill: 0 }), w * .05, h * .05, w * .9, h * .9); return c; }   // 화가가 아니라 내가 골라 건 베타
+    const W = Pics.art('bowash' + a.bg % BG); if (!W) return null; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; const k = Math.max(w / W.w, h / W.h), x = w / k, y = h / k; g.drawImage(W.im, W.x + (W.w - x) / 2, W.y + (W.h - y) / 2, x, y, 0, 0, w, h);
     const s = View.snap(a.f, w * .9 / 2, h * .9 / 2, { flare: .9, gill: 0 }); g.drawImage(s, w * .05, h * .05, w * .9, h * .9); return c;
   }
   const done = new Map();
   function frame(g, x, y, w, a = portrait()) {
     if (!a) return false; const h = w * .8, key = [View.style, a.f.id, a.day, a.bg, a.dm].join(); let c = done.get(key); if (!c) { c = canvasOf(a, 480, 384); if (!c) return false; if (done.size > 14) done.clear(); done.set(key, c); }
-    const F = Pics.art('boframe'); g.save(); g.imageSmoothingEnabled = View.style !== 'px'; g.imageSmoothingQuality = 'high'; g.drawImage(c, x - w * .43, y - h * .41, w * .86, h * .82);
+    const F = Pics.art('boframe'); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, x - w * .43, y - h * .41, w * .86, h * .82);
     if (F) g.drawImage(F.im, F.x, F.y, F.w, F.h, x - w / 2, y - h / 2, w, h); g.restore(); return true;
   }
   const framed = (a, n) => Scenes.late(el('canvas', { width: n * 2, height: Math.round(n * 1.6), style: `width:${n}px;height:${Math.round(n * .8)}px;max-width:100%`, role: 'img', 'aria-label': `${nameOfFish(a.f)}의 초상화` }), g => { g.scale(2, 2); frame(g, n / 2, n * .4, n, a); });

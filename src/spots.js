@@ -1,9 +1,9 @@
 // 새 장소 넷의 대표 놀이. 틀과 보상은 scenic.js의 것을 그대로 쓰고 놀이만 LIST에 더한다
 // 빨래터: 빨래 방망이(박자에 톡). 물레방앗간: 물레 돌리기(빙글빙글 끌기). 옛 양어장: 물 맞추기(누르고 있다 떼기). 검은 물 숲: 등불로 찾기(비추기)
 (() => {
-  const R = Math.random, TAU = Math.PI * 2, px = () => View.style === 'px', pick = a => a[R() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = L => [...L].sort(() => R() - .5);
+  const R = Math.random, TAU = Math.PI * 2, pick = a => a[R() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = L => [...L].sort(() => R() - .5);
   const glow = (g, x, y, r, c) => { const s = g.createRadialGradient(x, y, 1, x, y, r); s.addColorStop(0, c); s.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2); };
-  const box = (g, x, y, w, h, r) => { g.beginPath(); px() ? g.rect(x, y, w, h) : g.roundRect(x, y, w, h, r); };
+  const box = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
   const shadow = (g, x, y, a) => { g.fillStyle = 'rgba(40,50,40,.24)'; g.beginPath(); g.ellipse(x, y, a, a * .26, 0, 0, TAU); g.fill(); };
 
   // ---------- 빨래터: 방망이 두드리기. 줄어드는 고리가 빨래에 닿을 때 톡 ----------
@@ -46,7 +46,7 @@
         if (R() < w * dt * .5) Sound.drip && Sound.drip(); for (const d of drops) { d.v += 700 * k * dt; d.y += d.v * dt; } drops = drops.filter(d => d.y < H * .84); C.set(bags, 1 - t / TIME); if (t >= TIME) C.end(star());
       },
       draw(g) {
-        g.save(); g.translate(X, Y); g.rotate(a); Pics.draw(g, 'wheel', S); g.restore(); g.fillStyle = px() ? '#cdeef6' : 'rgba(226,246,252,.85)'; for (let i = 0; i < 16; i++) { const u = (C.t * (.6 + w * .09) + i / 16) % 1, q = -1.1 + u * 2.6, r = S * (.5 + .02 * Math.sin(i * 7)); if (w < .6) break; const x = X + Math.sin(q) * r, y = Y - Math.cos(q) * r + u * u * 26 * k; g.globalAlpha = Math.min(1, (1 - u) * 2) * Math.min(1, w / 3); g.fillRect(x - 2 * k, y - 2 * k, 4 * k, (4 + w) * k); } g.globalAlpha = 1;
+        g.save(); g.translate(X, Y); g.rotate(a); Pics.draw(g, 'wheel', S); g.restore(); g.fillStyle = 'rgba(226,246,252,.85)'; for (let i = 0; i < 16; i++) { const u = (C.t * (.6 + w * .09) + i / 16) % 1, q = -1.1 + u * 2.6, r = S * (.5 + .02 * Math.sin(i * 7)); if (w < .6) break; const x = X + Math.sin(q) * r, y = Y - Math.cos(q) * r + u * u * 26 * k; g.globalAlpha = Math.min(1, (1 - u) * 2) * Math.min(1, w / 3); g.fillRect(x - 2 * k, y - 2 * k, 4 * k, (4 + w) * k); } g.globalAlpha = 1;
         // 빠르기 자: 초록 칸 안에 바늘을 둔다
         const L = W * .74, x0 = X - L / 2, y0 = Y + S * .5 + 26 * k, at = v => x0 + clamp(v / MAX, 0, 1) * L, m = mid(); g.fillStyle = 'rgba(24,44,52,.78)'; box(g, x0 - 5 * k, y0 - 5 * k, L + 10 * k, 26 * k, 13 * k); g.fill(); g.fillStyle = ok() ? '#8be06a' : '#5fae55'; box(g, at(m - WIDE), y0, at(m + WIDE) - at(m - WIDE), 16 * k, 8 * k); g.fill(); g.fillStyle = '#fff8e4'; g.strokeStyle = '#2b3a40'; g.lineWidth = 2 * k; box(g, at(w) - 5 * k, y0 - 9 * k, 10 * k, 34 * k, 5 * k); g.fill(); g.stroke();
         g.fillStyle = '#f2dfa8'; for (const d of drops) g.fillRect(d.x - 2.5 * k, d.y - 2.5 * k, 5 * k, 5 * k);
@@ -69,13 +69,13 @@
         slide = Math.max(0, slide - dt * 3.2); if (wait) { if ((wait -= dt) <= 0) { wait = 0; if (++no >= N) { if (star() === 3) C.hero.act('joy'); return C.end(star()); } next(); } } else { t += dt; if (on) { v = Math.min(1.7, v + dt * 1.6); lv0 += speed * (.45 + v * .55) * dt; if (R() < dt * 9) Sound.drip && Sound.drip(); if (lv0 >= 1.03) stop(); } else if (t > 9) stop(); } C.set(n, 1 - no / N);
       },
       draw(g) {
-        g.save(); g.translate(slide * slide * W * 1.1 - (wait && wait < .25 ? (1 - wait / .25) ** 2 * W * 1.1 : 0), 0); shadow(g, X, Y - 2 * k, w * .52); C.pic(g, 'ctank', X, Y, w, { foot: 1 }); const y = at(clamp(lv0, 0, 1.02)), P = px();
-        g.fillStyle = P ? 'rgba(52,64,62,.62)' : 'rgba(66,74,70,.16)'; g.fillRect(L, T0 - h * .02, RR - L, y - T0 + h * .02);                // 아직 빈 자리는 어둡게
-        if (lv0 > .01) { const q = g.createLinearGradient(0, y, 0, B); q.addColorStop(0, P ? 'rgba(110,205,225,.75)' : 'rgba(140,214,228,.7)'); q.addColorStop(1, P ? 'rgba(40,130,165,.75)' : 'rgba(62,146,172,.66)'); g.fillStyle = q; g.beginPath(); g.moveTo(L, B); for (let i = 0; i <= 14; i++) g.lineTo(L + (RR - L) * i / 14, y + Math.sin(C.t * 7 + i * .9) * (on ? 4 : 1.4) * k); g.lineTo(RR, B); g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2.5 * k; g.beginPath(); for (let i = 0; i <= 14; i++) g.lineTo(L + (RR - L) * i / 14, y + Math.sin(C.t * 7 + i * .9) * (on ? 4 : 1.4) * k); g.stroke(); }
+        g.save(); g.translate(slide * slide * W * 1.1 - (wait && wait < .25 ? (1 - wait / .25) ** 2 * W * 1.1 : 0), 0); shadow(g, X, Y - 2 * k, w * .52); C.pic(g, 'ctank', X, Y, w, { foot: 1 }); const y = at(clamp(lv0, 0, 1.02));
+        g.fillStyle = 'rgba(66,74,70,.16)'; g.fillRect(L, T0 - h * .02, RR - L, y - T0 + h * .02);                // 아직 빈 자리는 어둡게
+        if (lv0 > .01) { const q = g.createLinearGradient(0, y, 0, B); q.addColorStop(0, 'rgba(140,214,228,.7)'); q.addColorStop(1, 'rgba(62,146,172,.66)'); g.fillStyle = q; g.beginPath(); g.moveTo(L, B); for (let i = 0; i <= 14; i++) g.lineTo(L + (RR - L) * i / 14, y + Math.sin(C.t * 7 + i * .9) * (on ? 4 : 1.4) * k); g.lineTo(RR, B); g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2.5 * k; g.beginPath(); for (let i = 0; i <= 14; i++) g.lineTo(L + (RR - L) * i / 14, y + Math.sin(C.t * 7 + i * .9) * (on ? 4 : 1.4) * k); g.stroke(); }
         const gy = at(goal), hit = best > 1; g.strokeStyle = hit ? '#ffe27a' : '#ff6a4d'; g.lineWidth = 5 * k; g.setLineDash([13 * k, 8 * k]); g.beginPath(); g.moveTo(L + 4 * k, gy); g.lineTo(RR - 4 * k, gy); g.stroke(); g.setLineDash([]); g.fillStyle = hit ? '#ffe27a' : '#ff6a4d'; for (const [x, s] of [[L - 15 * k, 1], [RR + 15 * k, -1]]) { g.beginPath(); g.moveTo(x + s * 12 * k, gy); g.lineTo(x - s * 6 * k, gy - 11 * k); g.lineTo(x - s * 6 * k, gy + 11 * k); g.fill(); }
         if (best) C.fish(g, X + Math.sin(C.t * 2) * w * .12, (y + B) / 2, w * .34, Math.cos(C.t * 2) > 0 ? 1 : -1); g.restore();
         // 꼭지와 물줄기
-        const vx = X - w * .02, vy = Y - h - 74 * k; if (on) { g.fillStyle = P ? '#8fdcec' : 'rgba(176,230,240,.9)'; const x = vx + 45 * k, q = 7 * k + Math.sin(C.t * 30) * 1.5 * k; g.fillRect(x - q, vy + 40 * k, q * 2, Math.max(0, at(lv0) - vy - 40 * k)); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x - q * .3, vy + 40 * k, q * .5, Math.max(0, at(lv0) - vy - 40 * k)); if (R() < .4) C.spark(x, at(lv0), '#eafaff', 1); } g.save(); g.translate(vx, vy); if (on) g.translate(Math.sin(C.t * 40) * 1, 0); Pics.draw(g, 'valve', 118 * k); g.restore();
+        const vx = X - w * .02, vy = Y - h - 74 * k; if (on) { g.fillStyle = 'rgba(176,230,240,.9)'; const x = vx + 45 * k, q = 7 * k + Math.sin(C.t * 30) * 1.5 * k; g.fillRect(x - q, vy + 40 * k, q * 2, Math.max(0, at(lv0) - vy - 40 * k)); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x - q * .3, vy + 40 * k, q * .5, Math.max(0, at(lv0) - vy - 40 * k)); if (R() < .4) C.spark(x, at(lv0), '#eafaff', 1); } g.save(); g.translate(vx, vy); if (on) g.translate(Math.sin(C.t * 40) * 1, 0); Pics.draw(g, 'valve', 118 * k); g.restore();
       } };
   }
 
@@ -93,11 +93,11 @@
         for (let i = F.length; i--;) if (F[i].gone > 1.1) { F.splice(i, 1); add(); } C.set(n, 1 - t / TIME); if (t >= TIME) C.end(star());
       },
       draw(g) {
-        { const q = g.createLinearGradient(0, top - 60 * k, 0, top + 30 * k), c = px() ? '92,60,34' : '104,70,42'; q.addColorStop(0, `rgba(${c},0)`); q.addColorStop(1, `rgba(${c},.94)`); g.fillStyle = q; g.fillRect(0, 0, W, H); }   // 앞쪽은 온통 검붉은 물
+        { const q = g.createLinearGradient(0, top - 60 * k, 0, top + 30 * k), c = '104,70,42'; q.addColorStop(0, `rgba(${c},0)`); q.addColorStop(1, `rgba(${c},.94)`); g.fillStyle = q; g.fillRect(0, 0, W, H); }   // 앞쪽은 온통 검붉은 물
         g.strokeStyle = 'rgba(236,206,150,.32)'; g.lineWidth = 2 * k; for (let i = 0; i < 12; i++) { const a = (i * 97.3) % W, b = top + (i * 61.7) % (low - top), w = (22 + i % 4 * 10) * k, s = Math.sin(C.t + i) * 3 * k; g.beginPath(); g.moveTo(a - w, b + s); g.quadraticCurveTo(a, b - 5 * k + s, a + w, b + s); g.stroke(); }
         const draw = f => { const z = 84 * k, c = f.pic = f.pic || View.snap(f.f, 132, 99, { flare: .3 }); g.save(); if (f.gone) g.globalAlpha = clamp(1.1 - f.gone, 0, 1); Play.wave(g, c, f.x, f.y, z, f.face, f.p); g.restore(); if (f.lit > 0 && !f.gone) { g.strokeStyle = '#ffe27a'; g.lineWidth = 5 * k; g.lineCap = 'round'; g.beginPath(); g.arc(f.x, f.y, 44 * k, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, f.lit)); g.stroke(); } };
         for (const f of F) if (!f.gone) draw(f); for (const b of B) C.pic(g, b.id, b.x, b.y, b.s, { flip: b.flip }); for (const f of F) if (f.gone) draw(f);
-        const D = 4, w = Math.ceil(W / D), h = Math.ceil(H / D); if (!mask || mask.width !== w || mask.height !== h) mask = el('canvas', { width: w, height: h }); const q = mask.getContext('2d'), r = RAD * (1.28 + .03 * Math.sin(C.t * 7)); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, w, h); q.fillStyle = 'rgba(14,9,6,.9)'; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'destination-out'; const s = q.createRadialGradient(x / D, y / D, r / D * .35, x / D, y / D, r / D); s.addColorStop(0, '#000'); s.addColorStop(.6, 'rgba(0,0,0,.8)'); s.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = s; q.fillRect(0, 0, w, h); g.imageSmoothingEnabled = !px(); g.drawImage(mask, 0, 0, W, H);
+        const D = 4, w = Math.ceil(W / D), h = Math.ceil(H / D); if (!mask || mask.width !== w || mask.height !== h) mask = el('canvas', { width: w, height: h }); const q = mask.getContext('2d'), r = RAD * (1.28 + .03 * Math.sin(C.t * 7)); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, w, h); q.fillStyle = 'rgba(14,9,6,.9)'; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'destination-out'; const s = q.createRadialGradient(x / D, y / D, r / D * .35, x / D, y / D, r / D); s.addColorStop(0, '#000'); s.addColorStop(.6, 'rgba(0,0,0,.8)'); s.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = s; q.fillRect(0, 0, w, h); g.imageSmoothingEnabled = true; g.drawImage(mask, 0, 0, W, H);
         glow(g, x, y, r, 'rgba(255,206,110,.32)'); g.fillStyle = '#ffe9a8'; for (const f of F) if (!f.gone && f.blink < 0 && Math.hypot(f.x - x, f.y - y) > RAD) { g.globalAlpha = Math.sin(clamp(-f.blink / .5, 0, 1) * Math.PI); for (const d of [0, 11]) { g.beginPath(); g.arc(f.x + f.face * (20 - d) * k, f.y - 4 * k, 3.2 * k, 0, TAU); g.fill(); } g.globalAlpha = 1; }   // 어둠 속에서 눈이 깜빡인다
       },
       over(q) { q.save(); q.translate(x + RAD * .6, y - RAD * .62); q.rotate(Math.sin(C.t * 2) * .06); Pics.draw(q, 'lantern2', 74 * k); q.restore(); } };
@@ -115,7 +115,7 @@
 // 겨울 모험. 바깥 물가는 얼어 베타를 만나지 않고, 얼음 구멍을 들여다보고 눈더미를 파고 눈 속 보물을 찾는다
 // 따뜻한 남쪽(야자 숲, 붉은 습지, 검은 물 숲)은 얼지 않아 겨울에도 야생 베타를 만난다
 const Winter = (() => {
-  const R = Math.random, TAU = Math.PI * 2, px = () => View.style === 'px', pick = a => a[R() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const R = Math.random, TAU = Math.PI * 2, pick = a => a[R() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ICE = ['wash', 'lotus', 'mill', 'field', 'farm', 'forest', 'ruins', 'falls', 'lake', 'reed', 'maple'], GIFT = ['frost', 'frost', 'relic', 'marble', 'stone'];
   const frozen = id => !!Core.S && Core.season() === 3 && ICE.includes(id), key = T => frozen(T.land) ? 'snow' : T.land, gift = () => pick(GIFT);
 
@@ -134,7 +134,7 @@ const Winter = (() => {
     if (Z.luck > 0 && R() < .55) { Z.luck--; setTimeout(() => { if (Walk.W !== w) return; const c = R() < .5 ? Trip.meet('mid') || Trip.meet('floor') : null; if (c) { w.pops.push({ x: A.X(a), y: A.Y(b) - 16, c: c.id, s: c.name, t: 2.2 }); Sound.good(); } else A.gain({ x: a, y: b }, 'frost'); }, 520); }
   }
   function holes(g, A, dt) {
-    for (const h of A.Z.holes || []) { h.t += dt; const x = A.X(h.x), y = A.Y(h.y), r = Math.max(20, A.tall(h.y) * A.sc.h * .3) * Math.min(1, h.t * 5), rim = clamp((9 - h.t) / 2, 0, 1); if (r <= 0 || !rim) continue; g.save(); g.globalAlpha = rim; g.beginPath(); g.ellipse(x, y, r, r * .56, 0, 0, TAU); g.save(); g.clip(); const q = g.createRadialGradient(x, y, r * .1, x, y, r); q.addColorStop(0, '#2f6b80'); q.addColorStop(.75, '#5f9db0'); q.addColorStop(1, '#cfe8f1'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = rim * .85; g.translate(x + Math.sin(h.t * .9 + h.p) * r * .8, y + Math.sin(h.t * 1.7) * r * .1); g.scale(Math.cos(h.t * .9 + h.p) < 0 ? -1 : 1, 1); Pics.draw(g, 'minnow', r * .8); g.restore(); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = px() ? 4 : 3; g.stroke(); g.restore(); }
+    for (const h of A.Z.holes || []) { h.t += dt; const x = A.X(h.x), y = A.Y(h.y), r = Math.max(20, A.tall(h.y) * A.sc.h * .3) * Math.min(1, h.t * 5), rim = clamp((9 - h.t) / 2, 0, 1); if (r <= 0 || !rim) continue; g.save(); g.globalAlpha = rim; g.beginPath(); g.ellipse(x, y, r, r * .56, 0, 0, TAU); g.save(); g.clip(); const q = g.createRadialGradient(x, y, r * .1, x, y, r); q.addColorStop(0, '#2f6b80'); q.addColorStop(.75, '#5f9db0'); q.addColorStop(1, '#cfe8f1'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = rim * .85; g.translate(x + Math.sin(h.t * .9 + h.p) * r * .8, y + Math.sin(h.t * 1.7) * r * .1); g.scale(Math.cos(h.t * .9 + h.p) < 0 ? -1 : 1, 1); Pics.draw(g, 'minnow', r * .8); g.restore(); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3; g.stroke(); g.restore(); }
     A.Z.holes = (A.Z.holes || []).filter(h => h.t < 9);
   }
   function mound(g, x, y, h) { const s = Math.max(30, h * .5); g.save(); g.translate(x, y + s * .14); const ok = Pics.draw(g, 'snowpile', s, { foot: 1 }); g.restore(); return ok; }
@@ -153,7 +153,7 @@ const Winter = (() => {
       },
       tick(dt) { for (const a of cell) if (a.open) a.open += dt; C.set(n, left / DIG); if (over && (over += dt) > 1.1 && !C.fin) { C.fin = 1; C.end(star()); } },
       draw(g) {
-        const pad = 8 * k; g.fillStyle = px() ? '#a9bfcc' : 'rgba(150,176,194,.6)'; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3 * k; g.beginPath(); px() ? g.rect(X0 - pad, Y0 - pad, s * N + pad * 2, s * M + pad * 2) : g.roundRect(X0 - pad, Y0 - pad, s * N + pad * 2, s * M + pad * 2, 16 * k); g.fill(); g.stroke();
+        const pad = 8 * k; g.fillStyle = 'rgba(150,176,194,.6)'; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3 * k; g.beginPath(); g.roundRect(X0 - pad, Y0 - pad, s * N + pad * 2, s * M + pad * 2, 16 * k); g.fill(); g.stroke();
         for (const a of cell) {
           g.fillStyle = (a.c + a.r) % 2 ? 'rgba(120,98,78,.34)' : 'rgba(120,98,78,.24)'; if (a.open || over) { g.fillRect(a.x - s / 2 + 2, a.y - s / 2 + 2, s - 4, s - 4); }
           if (!a.open && !(over && a.has)) { g.save(); g.globalAlpha = over ? .55 : 1; g.translate(a.x, a.y + s * .4); g.scale(1 + a.j, 1); Pics.draw(g, 'snowpile', s * 1.02, { foot: 1 }); g.restore(); continue; }
@@ -180,10 +180,10 @@ const Winter = (() => {
 // 가을의 부들 늪과 단풍 정원 연못, 겨울의 온천과 공장 옆 따뜻한 물길의 대표 놀이. 틀과 보상은 scenic.js의 것을 그대로 쓴다
 // 부들 늪: 부들 숨바꼭질(눈으로 쫓기). 단풍 연못: 단풍잎 잇기(끌어서 잇기). 온천: 온천 달걀(때 맞춰 여럿 건지기). 따뜻한 물길: 살얼음 깨기(톡톡 지키기)
 (() => {
-  const R = Math.random, TAU = Math.PI * 2, px = () => View.style === 'px', pick = a => a[R() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = L => [...L].sort(() => R() - .5), ease = u => u * u * (3 - 2 * u);
+  const R = Math.random, TAU = Math.PI * 2, pick = a => a[R() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = L => [...L].sort(() => R() - .5), ease = u => u * u * (3 - 2 * u);
   // 앞쪽에 물을 채운다. 위는 풍경으로 옅게 풀린다
   function pond(g, C, top, a, b) {
-    const { W, H, k } = C, q = g.createLinearGradient(0, top - 50 * k, 0, H); q.addColorStop(0, `rgba(${a},0)`); q.addColorStop(.14, `rgba(${a},.9)`); q.addColorStop(1, `rgba(${b},.96)`); g.fillStyle = q; g.fillRect(0, top - 50 * k, W, H - top + 50 * k); g.strokeStyle = 'rgba(255,255,255,.34)'; g.lineWidth = (px() ? 3 : 2) * k; g.lineCap = 'round'; g.beginPath();
+    const { W, H, k } = C, q = g.createLinearGradient(0, top - 50 * k, 0, H); q.addColorStop(0, `rgba(${a},0)`); q.addColorStop(.14, `rgba(${a},.9)`); q.addColorStop(1, `rgba(${b},.96)`); g.fillStyle = q; g.fillRect(0, top - 50 * k, W, H - top + 50 * k); g.strokeStyle = 'rgba(255,255,255,.34)'; g.lineWidth = 2 * k; g.lineCap = 'round'; g.beginPath();
     for (let i = 0; i < 14; i++) { const x = (i * 97.3 + C.t * 7) % (W + 80) - 40, y = top + 14 * k + (i * 61.7) % (H - top - 24 * k), w = (16 + i % 4 * 9) * k; g.moveTo(x - w, y); g.quadraticCurveTo(x, y - 5 * k, x + w, y); } g.stroke();
   }
   const ripple = (g, x, y, r, a, k) => { g.globalAlpha = a; g.strokeStyle = '#fff'; g.lineWidth = 2 * k; g.beginPath(); g.ellipse(x, y, r, r * .3, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; };
@@ -206,7 +206,7 @@ const Winter = (() => {
         C.set(n, 1 - no / N);
       },
       draw(g) {
-        pond(g, C, top, px() ? '196,186,132' : '206,198,152', px() ? '92,120,104' : '112,142,130'); const z = size();
+        pond(g, C, top, '206,198,152', '112,142,130'); const z = size();
         const fish = q => { if (!pic) pic = View.snap(f, 132, 99, { flare: .3 }); const lift = mode === 'show' ? clamp(1 - (t - (no ? .7 : 1.2)) / .4, 0, 1) : ease(q.up); if (lift <= 0) return; g.save(); g.globalAlpha = Math.min(1, lift * 2); Play.wave(g, pic, q.x + (mode === 'open' ? z * .1 : 0), Y - z * (.12 + .5 * lift), z * .72, 1, C.t); g.restore(); };
         for (const q of [...L].sort((a, b) => a.z - b.z)) {
           const y = Y + q.z * 40 * k; ripple(g, q.x, y, z * (.36 + .03 * Math.sin(C.t * 2 + q.p)), .55, k); g.save(); g.translate(q.x - q.up * z * .22, y + 8 * k); g.rotate(Math.sin(C.t * 1.6 + q.p) * .03 - q.up * .5); const s = z * (1 + q.z * .1); Pics.draw(g, q.id, s, { foot: 1 }); g.restore(); if (q.has && (mode === 'show' || mode === 'open' && q.up)) fish(q);
@@ -237,7 +237,7 @@ const Winter = (() => {
     return { star, score: () => n, rise: 1, find, xy, part: q => clamp(q === 3 ? (n / GOAL - .52) / .48 : q === 2 ? n / GOAL / .52 : n / 3, 0, 1), down(x, y) { chain = []; at = [x, y]; touch(x, y); }, move(x, y) { if (!at) return; const [a, b] = at, m = Math.ceil(Math.hypot(x - a, y - b) / (s * .25)) || 1; for (let i = 1; i <= m; i++) touch(a + (x - a) * i / m, b + (y - b) * i / m); at = [x, y]; }, up: done,
       tick(dt) { t += dt; if (!at && (idle += dt) > 3.2 && !hint) hint = find(); for (const G of grid) for (const a of G) if (a.dy < 0) a.dy = Math.min(0, a.dy + dt * (5 + Math.abs(a.dy) * 5)); C.set(n, 1 - t / TIME); if (t >= TIME) { if (chain.length > 2) done(); C.end(star()); } },
       draw(g) {
-        const pad = 7 * k; g.save(); g.beginPath(); px() ? g.rect(X0 - pad, Y0 - pad, s * N + pad * 2, s * M + pad * 2) : g.roundRect(X0 - pad, Y0 - pad, s * N + pad * 2, s * M + pad * 2, 20 * k); const q = g.createLinearGradient(0, Y0, 0, Y0 + s * M); q.addColorStop(0, px() ? '#a9c9c9' : 'rgba(186,214,214,.94)'); q.addColorStop(1, px() ? '#5f8f9a' : 'rgba(104,150,160,.95)'); g.fillStyle = q; g.fill(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3 * k; g.stroke(); g.clip();
+        const pad = 7 * k; g.save(); g.beginPath(); g.roundRect(X0 - pad, Y0 - pad, s * N + pad * 2, s * M + pad * 2, 20 * k); const q = g.createLinearGradient(0, Y0, 0, Y0 + s * M); q.addColorStop(0, 'rgba(186,214,214,.94)'); q.addColorStop(1, 'rgba(104,150,160,.95)'); g.fillStyle = q; g.fill(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3 * k; g.stroke(); g.clip();
         for (let c = 0; c < N; c++) for (let r = 0; r < M; r++) { const a = grid[c][r], [x, y0] = xy(c, r), y = y0 + a.dy * s, on = chain.some(b => b[0] === c && b[1] === r), tip = hint && hint.slice(0, 3).some(b => b[0] === c && b[1] === r); if (y < Y0 - s) continue; if (on || tip) { g.fillStyle = on ? 'rgba(255,246,190,.85)' : `rgba(255,246,190,${.35 + .3 * Math.sin(C.t * 6)})`; g.beginPath(); g.arc(x, y, s * .46, 0, TAU); g.fill(); } g.save(); g.translate(x, y + Math.sin(C.t * 1.4 + a.p) * 1.5 * k); g.rotate(a.r + Math.sin(C.t + a.p) * .06); Pics.draw(g, a.id, s * (on ? .92 : .78)); g.restore(); }
         if (chain.length) { g.strokeStyle = '#fffaf0'; g.lineWidth = 6 * k; g.lineCap = g.lineJoin = 'round'; g.globalAlpha = .85; g.beginPath(); chain.forEach((a, i) => g[i ? 'lineTo' : 'moveTo'](...xy(...a))); if (at) g.lineTo(...at); g.stroke(); g.globalAlpha = 1; } g.restore();
         if (chain.length > 1) { const [x, y] = xy(...chain.at(-1)); g.font = `700 ${24 * k}px sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5 * k; g.strokeStyle = 'rgba(40,40,34,.85)'; g.fillStyle = chain.length > 4 ? '#ffd84f' : '#fff'; g.strokeText(chain.length, x, y - s * .56); g.fillText(chain.length, x, y - s * .56); }
@@ -260,7 +260,7 @@ const Winter = (() => {
         C.set(n, 1 - t / TIME); if (t >= TIME) C.end(star());
       },
       draw(g) {
-        const cx = W / 2, cy = (top + low) / 2, a = W * .485, b = (low - top) * .56, P = px(); g.save(); g.beginPath(); g.ellipse(cx, cy, a, b, 0, 0, TAU); const q = g.createLinearGradient(0, cy - b, 0, cy + b); q.addColorStop(0, P ? '#b5e2d8' : 'rgba(186,228,218,.97)'); q.addColorStop(1, P ? '#5fb0ac' : 'rgba(104,184,180,.97)'); g.fillStyle = q; g.fill(); g.clip(); g.lineWidth = 2 * k; for (let i = 0; i < 5; i++) ripple(g, cx + Math.sin(i * 2.4) * a * .5, cy + Math.cos(i * 1.9) * b * .6, ((C.t * 26 + i * 40) % 130) * k, .5 * (1 - ((C.t * 26 + i * 40) % 130) / 130), k); g.restore();
+        const cx = W / 2, cy = (top + low) / 2, a = W * .485, b = (low - top) * .56; g.save(); g.beginPath(); g.ellipse(cx, cy, a, b, 0, 0, TAU); const q = g.createLinearGradient(0, cy - b, 0, cy + b); q.addColorStop(0, 'rgba(186,228,218,.97)'); q.addColorStop(1, 'rgba(104,184,180,.97)'); g.fillStyle = q; g.fill(); g.clip(); g.lineWidth = 2 * k; for (let i = 0; i < 5; i++) ripple(g, cx + Math.sin(i * 2.4) * a * .5, cy + Math.cos(i * 1.9) * b * .6, ((C.t * 26 + i * 40) % 130) * k, .5 * (1 - ((C.t * 26 + i * 40) % 130) / 130), k); g.restore();
         const m = Math.max(12, Math.round((a + b) * 3.1 / (56 * k))); for (let i = 0; i < m; i++) { const u = i / m * TAU - Math.PI / 2; C.pic(g, 'hotrock', cx + Math.cos(u) * a, cy + Math.sin(u) * b, (58 + i * 7 % 3 * 9) * k, { flip: i % 2 }); }
         for (const e of E) {
           if (e.t < 0 && !e.out) continue; const u = e.out, up = u ? ease(Math.min(1, u / .3)) : 0, hot = ripe(e), r = S * .5, wob = hot ? Math.sin(C.t * 26) * 2.4 * k : Math.sin(C.t * 2 + e.p) * 1.5 * k, pop = Math.min(1, e.t * 5);
@@ -292,7 +292,7 @@ const Winter = (() => {
         C.set(n, 1 - t / TIME); if (t >= TIME) C.end(star());
       },
       draw(g) {
-        const P = px(), pad = 7 * k, bx = X0 - pad, by = Y0 - pad, bw = s * N + pad * 2, bh = s * M + pad * 2; g.save(); g.beginPath(); P ? g.rect(bx, by, bw, bh) : g.roundRect(bx, by, bw, bh, 22 * k); const q = g.createLinearGradient(0, by, 0, by + bh); q.addColorStop(0, P ? '#6fb0a8' : 'rgba(126,184,174,.97)'); q.addColorStop(1, P ? '#2f6f78' : 'rgba(62,122,130,.97)'); g.fillStyle = q; g.fill(); g.strokeStyle = '#f4f8fb'; g.lineWidth = 5 * k; g.stroke(); g.clip();
+        const pad = 7 * k, bx = X0 - pad, by = Y0 - pad, bw = s * N + pad * 2, bh = s * M + pad * 2; g.save(); g.beginPath(); g.roundRect(bx, by, bw, bh, 22 * k); const q = g.createLinearGradient(0, by, 0, by + bh); q.addColorStop(0, 'rgba(126,184,174,.97)'); q.addColorStop(1, 'rgba(62,122,130,.97)'); g.fillStyle = q; g.fill(); g.strokeStyle = '#f4f8fb'; g.lineWidth = 5 * k; g.stroke(); g.clip();
         g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 2.5 * k; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i < 12; i++) { const x = bx + (i * .618 % 1) * bw, y = by + (((i * .37 + C.t * .16) % 1.1) - .05) * bh, z = (14 + i % 3 * 8) * k; g.moveTo(x, y - z); g.quadraticCurveTo(x + 6 * k, y, x, y + z); } g.stroke();
         if (!pic) pic = View.snap(f, 132, 99, { flare: .3 }); Play.wave(g, pic, fish.x, fish.y, 96 * k, fish.face, C.t);
         if (gush) { const u = 1 - gush / 1.1; g.fillStyle = `rgba(255,232,190,${.55 * Math.sin(u * Math.PI)})`; g.fillRect(bx, by + bh * (1 - u * 1.4), bw, bh * 1.4); }

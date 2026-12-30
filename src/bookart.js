@@ -58,7 +58,7 @@ const BookArt = (() => {
   const clear = (c, op, draw) => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = op; draw(g); g.globalCompositeOperation = 'source-over'; return c; };
   // 부위 가리개: 같은 베타를 그 부위만 희고 나머지는 검게 한 번 더 그려 밝은 곳만 남긴다
   function maskOf(kind, f, w, h, o) {
-    if (Array.isArray(kind)) { const c = document.createElement('canvas'), [x, y, a, b] = kind; return (W, H) => { c.width = W; c.height = H; return clear(c, 'source-over', g => { g.scale(W, H); g.translate(x, y); g.scale(a, b); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, '#fff'); r.addColorStop(View.style === 'px' ? .99 : .72, '#fff'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(-9, -9, 18, 18); }); }; }
+    if (Array.isArray(kind)) { const c = document.createElement('canvas'), [x, y, a, b] = kind; return (W, H) => { c.width = W; c.height = H; return clear(c, 'source-over', g => { g.scale(W, H); g.translate(x, y); g.scale(a, b); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, '#fff'); r.addColorStop(.72, '#fff'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(-9, -9, 18, 18); }); }; }
     const it = { ...f }, lk = View.lookOf(it), O = [0, 0, 0], I = [1, 1, 1], tail = kind === 'tail', pec = kind === 'pec';
     Object.assign(lk, { pig: O, irid: O, edgec: O, finc: tail ? O : I, ink1: pec ? O : I, ink2: pec ? O : I, finp: tail || pec ? 5 : 0, finq: 0, shine: 0, finShine: 0, metal: 0, pat: 0, face: 0, pine: 0, glass: false, cello: false, iris: 1 });
     if (pec && lk.dumbo) lk.dumbo = .3;                            // 크기는 덤보 그대로 두고, 끝을 다른 색으로 칠하는 것만 끈다(셰이더는 .5를 넘을 때만 칠한다)
@@ -87,7 +87,7 @@ const BookArt = (() => {
 
   // ---------- 화면에 보이는 것부터 한 번에 하나씩 그린다 ----------
   const done = new Map(); let style = '', wait = [], busy = 0; const eyes = new Map();
-  const shade = c => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = View.style === 'px' ? '#1b566b' : '#7fa5a6'; g.fillRect(0, 0, c.width, c.height); return c; };
+  const shade = c => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#7fa5a6'; g.fillRect(0, 0, c.width, c.height); return c; };
   function fresh() { const v = View.style + (typeof PaintedBetta !== 'undefined' && PaintedBetta.wild && PaintedBetta.wild[View.style] || []).filter(Boolean).length + '/' + View.round; if (style !== v) { style = v; done.clear(); } }   // 야생 종의 그림이 더 오면 새로 그린다
   const copy = s => { const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
   function put(slot, c, w, h) { if (c.parentNode) c = copy(c); c.className = 'pic'; c.style.cssText = `width:100%;aspect-ratio:${w}/${h}`; slot.prepend(c); slot.job = null; }
@@ -123,7 +123,7 @@ const BookArt = (() => {
     const e = slot('span:' + k, W, Math.round(W * ratio), () => { const c = trim(View.snap(sample('wild:' + k), 260, 190, { flare: .55, gill: 0 })); return hide ? shade(c) : c; }, hide, name), job = e.job, fit = () => { const c = e.querySelector('canvas'); if (c) e.style.aspectRatio = c.style.aspectRatio = c.width + '/' + c.height; };
     e.className = 'art span'; e.style.width = W + 'px'; if (job) e.job = () => { job(); fit(); }; else fit(); return tardy(e, 'wild:' + k);
   };
-  const critter = (c, hide, w = 160, h = 118) => slot('life:' + c.id + w, w, h, () => { const px = View.style === 'px', d = px ? 1 : Math.min(2, window.devicePixelRatio || 1), k = document.createElement('canvas'); k.width = w * d; k.height = h * d; const g = k.getContext('2d'); g.scale(d, d); g.translate(w / 2, h / 2); Scenes.critter(g, c.id, h * .84, { style: View.style, px: 2 }); return hide ? shade(k) : k; }, hide, c.name);
+  const critter = (c, hide, w = 160, h = 118) => slot('life:' + c.id + w, w, h, () => { const d = Math.min(2, window.devicePixelRatio || 1), k = document.createElement('canvas'); k.width = w * d; k.height = h * d; const g = k.getContext('2d'); g.scale(d, d); g.translate(w / 2, h / 2); Scenes.critter(g, c.id, h * .84, { style: View.style, px: 2 }); return hide ? shade(k) : k; }, hide, c.name);
   function step() {
     busy = 0; let e; while ((e = wait.shift()) && !(e.job && e.isConnected && e.near)); if (!e) return;
     try { e.job(); } catch (err) { e.job = null; console.warn(err); } go();

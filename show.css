@@ -7,7 +7,6 @@
 .gaze.look{background:var(--coral);color:var(--coral-ink)}
 .judge:first-child .gaze,.judge:nth-child(2) .gaze{left:62%}
 .judge:nth-child(4) .gaze{left:38%}
-.px .gaze{border-radius:0;box-shadow:0 0 0 2px var(--ink)}
 .showbox{position:absolute;left:16px;right:16px;top:75.5%;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:10px;max-height:190px}
 .showbox p{text-align:center;font-size:15px;line-height:1.35}
 .showbox .meter i{transition:none}
@@ -19,7 +18,6 @@
 .swatch{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;border-radius:12px;background:var(--paper)}
 .swatch i{width:30px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px rgba(40,40,40,.35)}
 .swatch[aria-pressed=true]{box-shadow:0 0 0 3px var(--coral)}
-.px .swatch,.px .swatch i{border-radius:0}
 .rib{flex:none;display:block}
 .showpick{display:flex;flex-direction:row;align-items:center;gap:12px;text-align:left}
 .showpick>span{flex:1;display:grid;gap:2px}
@@ -33,7 +31,6 @@
 .showhouse{display:flex;align-items:center;justify-content:center;gap:4px;margin:8px 0}.showhouse>span{display:grid;justify-items:center;gap:2px;min-width:0}.showhouse .tank{position:relative;width:72px;height:54px;margin:0;overflow:visible}.showhouse .tank canvas{width:72px;height:54px}.showhouse .tank .who{display:none}.showhouse i{position:absolute;right:-6px;top:-7px}.showhouse small{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.showhouse svg{flex:none;width:14px;height:14px;color:var(--soft)}
 .heir{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;white-space:nowrap}.heir.yet{color:var(--coral)}.showheir{flex-wrap:nowrap}
 .showrow.me{box-shadow:0 0 0 2px var(--coral)}
-.px .showrow{border-radius:0}
 .showrow .tank{width:74px;flex:none}.showrow .grow{flex:1;display:grid}.showrow small{color:var(--soft)}
 .showkinds{gap:6px;flex-wrap:wrap;justify-content:center}.showkinds small{white-space:nowrap}.showkinds .chip.chip{min-height:0;background:none;box-shadow:inset 0 0 0 1px rgba(90,70,40,.3);padding:5px 9px;white-space:nowrap;font-size:14px}
 .showpep{margin-left:auto;display:flex;align-items:center;gap:4px}.showpep .pict{width:23px;height:23px}.showpep .no{opacity:.3;filter:grayscale(1)}
@@ -48,7 +45,6 @@
 .seat .by{display:flex;align-items:center;justify-content:center;gap:4px}
 .pt{font-size:18px;font-variant-numeric:tabular-nums}
 .seat.first .pt{color:var(--coral)}
-.px .seat .tank{border-radius:0}
 .showbox .meter.thin{height:5px;min-height:0}
 .film{display:flex;gap:8px;justify-content:center}
 .film .shot{width:84px;height:70px;background:#fffdf6;border-radius:4px;box-shadow:0 1px 4px rgba(40,30,20,.35);padding:4px;display:flex;flex-direction:column;align-items:center;overflow:hidden}

@@ -2,7 +2,7 @@
 // 규칙은 글로 적지 않고 손 그림이 한 번 보여 준다. 첫날부터 모두 열려 있고, 놀이는 하루의 칸을 쓰지 않는다. 코인은 놀이마다 하루 한 번
 // S.play = { hunt: { best, star }, tail: {…}, … }
 const Play = (() => {
-  const S = () => Core.S, TAU = Math.PI * 2, px = () => View.style === 'px', rec = () => S().play = S().play || {}, pick = L => L[Math.random() * L.length | 0], stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+  const S = () => Core.S, TAU = Math.PI * 2, rec = () => S().play = S().play || {}, pick = L => L[Math.random() * L.length | 0], stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 
   // ---------- 공통 화면 ----------
   let H = null;
@@ -134,8 +134,8 @@ const Play = (() => {
   }
 
   // ---------- 고르는 창: 그림만 보고 고른다 ----------
-  function thumb(draw) { const c = el('canvas', { width: 300, height: 190 }); return View.soon(c, () => Scenes.late(c, g => { g.imageSmoothingEnabled = !px(); try { View.water('field')(g, 300, 190); } catch (e) {} g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, 300, 190); draw(g); })); }
-  const put = (g, f, x, y, w, a = 0, flip) => { const s = View.snap(f, 150, 112); g.save(); g.translate(x, y); g.rotate(a); if (flip) g.scale(-1, 1); g.imageSmoothingEnabled = !px(); g.drawImage(s, -w / 2, -w * .373, w, w * .747); g.restore(); };
+  function thumb(draw) { const c = el('canvas', { width: 300, height: 190 }); return View.soon(c, () => Scenes.late(c, g => { g.imageSmoothingEnabled = true; try { View.water('field')(g, 300, 190); } catch (e) {} g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, 300, 190); draw(g); })); }
+  const put = (g, f, x, y, w, a = 0, flip) => { const s = View.snap(f, 150, 112); g.save(); g.translate(x, y); g.rotate(a); if (flip) g.scale(-1, 1); g.imageSmoothingEnabled = true; g.drawImage(s, -w / 2, -w * .373, w, w * .747); g.restore(); };
   function ring(g, x, y, r, back) { if (Pics.ring(g, x, y, r, !back)) return; g.lineWidth = 9; g.strokeStyle = back ? '#c98f2f' : '#f2c14e'; g.beginPath(); g.ellipse(x, y, r * .32, r, 0, back ? Math.PI / 2 : -Math.PI / 2, back ? Math.PI * 1.5 : Math.PI / 2); g.stroke(); }
   // 필요한 순간에만 붙는 짧은 까닭. 없으면 빈 글
   function why(k) {
@@ -178,7 +178,7 @@ const Play = (() => {
   function fromTop(g, f, x, y, len) { try { const t = new Above(f), z = len / (t.nose - t.root + t.tail.R); for (let i = 0; i < 24; i++) t.swim(1 / 30, -Math.PI / 2 + Math.sin(i * .28) * .22, .6); const ok = t.paint(g, x, y, z); t.done(); return !!ok; } catch (e) { return false; } }
   // 물 위의 하늘. 어항 쌓기의 낮 하늘과 노을 그림에서 구름이 있는 가운데만 쓴다
   const SKY = {}, skyOf = (i, again) => { const id = `${View.style}-sky${i}`; let m = SKY[id]; if (!m) { m = SKY[id] = new Image(); m.src = `art/flow/${id}.webp`; } if (m.complete && m.naturalWidth) return m; if (again) m.addEventListener('load', again, { once: true }); return null; };
-  function skyTo(g, i, W, y, again) { const m = skyOf(i, again); g.fillStyle = i > 1 ? '#f3d3b8' : '#dcecee'; g.fillRect(0, 0, W, y); if (!m) return; const w = m.naturalWidth, h = m.naturalHeight, z = Math.max(W / w, y / (h * .44)), sw = W / z, sh = y / z; g.save(); g.imageSmoothingEnabled = !px(); g.drawImage(m, (w - sw) / 2, h * .74 - sh, sw, sh, 0, 0, W, y); g.restore(); }
+  function skyTo(g, i, W, y, again) { const m = skyOf(i, again); g.fillStyle = i > 1 ? '#f3d3b8' : '#dcecee'; g.fillRect(0, 0, W, y); if (!m) return; const w = m.naturalWidth, h = m.naturalHeight, z = Math.max(W / w, y / (h * .44)), sw = W / z, sh = y / z; g.save(); g.imageSmoothingEnabled = true; g.drawImage(m, (w - sw) / 2, h * .74 - sh, sw, sh, 0, 0, W, y); g.restore(); }
   const SPAN = 45, SNAP = { t: [60, 150], r: [90, 240] }, BUG = [['fly1', 38], ['fly1', 38], ['dragonfly', 58], ['strider', 52]], LEAF = [['maple', 46], ['petal', 38]];
   function hunt() {
     const f = Home.cur(); if (tired(f)) return; Home.arena(f, .42); Sound.ambient('play'); stage.hideMe = 0; const no = round('hunt'), sea = water(no), dusk = no % 3 === 2 ? 2 : 1; let SH = 0;
@@ -233,7 +233,7 @@ const Play = (() => {
   // ---------- 베타 공부(놀이는 lens.js) ----------
   const kindOf = key => key.split(':')[0], W0 = 132, H0 = 99;
   function swim(g, im, x, y, w, face, t, a = 1, bend = 1) {                 // 그림 한 장을 세로로 잘라 물결치게 그린다
-    const N = 11, h = w * H0 / W0, sw = im.width / N, dw = w / N; g.save(); g.translate(x, y); g.scale(face, 1); g.globalAlpha *= a; g.imageSmoothingEnabled = !px(); for (let i = 0; i < N; i++) { const q = 1 - i / N, o = Math.sin(t * 9 + i * .55) * w * .035 * q * q * bend; g.drawImage(im, i * sw, 0, sw, im.height, -w / 2 + i * dw, -h / 2 + o, dw + .7, h); } g.restore();
+    const N = 11, h = w * H0 / W0, sw = im.width / N, dw = w / N; g.save(); g.translate(x, y); g.scale(face, 1); g.globalAlpha *= a; g.imageSmoothingEnabled = true; for (let i = 0; i < N; i++) { const q = 1 - i / N, o = Math.sin(t * 9 + i * .55) * w * .035 * q * q * bend; g.drawImage(im, i * sw, 0, sw, im.height, -w / 2 + i * dw, -h / 2 + o, dw + .7, h); } g.restore();
   }
   const find = id => Lens.play(id);
   const pips = (n, up) => el('div', { class: 'ppips', role: 'img', 'aria-label': `${n} / 4단계` }, [0, 1, 2, 3].map(i => el('i', { class: (i < n ? 'on' : '') + (up && i === n - 1 ? ' lit' : '') })));

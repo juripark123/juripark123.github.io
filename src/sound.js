@@ -5,7 +5,7 @@ const Sound = (() => {
   let ac = null, out, music, sfx, room, noise, timer = 0, touched = false, want = '', held = null, song = null, bed = null, soon = 0, heard = '';
   const set = () => (typeof Core !== 'undefined' && Core.S && Core.S.set) || null, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   const sfxOn = () => { const s = set(); return !!(s && s.sound); }, musicOn = () => { const s = set(); return !!(s && (s.music == null ? s.sound : s.music)); };
-  const slot = () => (Core.S && Core.S.slot) || 0, pixel = () => typeof View !== 'undefined' && View.style === 'px';
+  const slot = () => (Core.S && Core.S.slot) || 0;
   const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, hz = n => { const m = /^([A-G])([#b]?)(\d)$/.exec(n); return 440 * 2 ** ((NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] + 1) * 12 - 69) / 12); };
 
   // ---------- 소리 장치 ----------
@@ -50,7 +50,6 @@ const Sound = (() => {
       v *= .52; const t = Math.max(.3, d), g = ac.createGain(), o = ac.createOscillator(), o2 = ac.createOscillator(), l = ac.createOscillator(), lg = gain(f * .006); o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f; l.frequency.value = 4.6; l.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency); const h = gain(.35, g); o.connect(g); o2.connect(h);
       g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v * .8, at + .09); g.gain.setValueAtTime(v * .8, at + t * .75); g.gain.linearRampToValueAtTime(0, at + t + .22); g.connect(to); for (const x of [o, o2, l]) { x.start(at); x.stop(at + t + .25); }
     },
-    chip(to, f, at, d, v) { const b = filter('lowpass', 2200, to); osc(b, 'square', f, at, .3 + d * .7, v * .45, .004); },                                                 // 픽셀 그림일 때의 게임기 소리
     pad(to, f, at, d, v) { for (const c of [.997, 1.003]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f * c; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v * .5, at + d * .35); g.gain.setValueAtTime(v * .5, at + d * .7); g.gain.linearRampToValueAtTime(0, at + d + .7); o.connect(g); g.connect(to); o.start(at); o.stop(at + d + .75); } },
     bass(to, f, at, d, v) { osc(to, 'sine', f, at, d + .3, v, .02); osc(to, 'triangle', f, at, d * .6, v * .25, .02); },
   };
@@ -137,13 +136,13 @@ const Sound = (() => {
   }
   // 하루의 시간과 비, 눈에는 음악이 달라지지 않는다. 가락 말고 또렷한 음을 더 얹지 않는다. 메아리와 빗방울 음을 넣었더니 음악 두 개가 겹친 것처럼 들렸다
   function step(q, t) {
-    const s = q.s, total = s.chords.length * s.n, k = q.i % total, bar = k / s.n | 0, b = k % s.n, pass = q.i / total | 0, c = s.chords[bar], px = pixel();
+    const s = q.s, total = s.chords.length * s.n, k = q.i % total, bar = k / s.n | 0, b = k % s.n, pass = q.i / total | 0, c = s.chords[bar];
     const h = () => t + rnd(0, .012), len = s.step * s.n;
     if (!b) { INS.bass(q.g, c.bass < 60 ? c.bass * 2 : c.bass, t, len * .8, .2); if (!(bar % (s.hold || 1))) for (const f of c.notes) INS.pad(q.g, f, t, len * (s.hold || 1), s.pad); }
-    const a = s.arp[b]; if (a != null) for (const f of s.both ? c.notes : [c.notes[a % c.notes.length]]) (px ? INS.chip : INS.keys)(q.g, f, h(), s.step, (s.both ? .06 : .09));
+    const a = s.arp[b]; if (a != null) for (const f of s.both ? c.notes : [c.notes[a % c.notes.length]]) INS.keys(q.g, f, h(), s.step, (s.both ? .06 : .09));
     const m = s.tune[k], sing = pass % 3 !== 2;                       // 세 번째마다 가락을 쉬어 덜 질리게 한다
-    if (m && (q.mute ? q.auto.has(k) && !pass : sing)) { INS[px ? 'chip' : s.lead](q.g, m.f, h(), m.d * s.step, b ? .19 : .22); }
-    if (Math.random() < (sing && s.tune.length ? 0 : s.free || .13)) INS[px ? 'chip' : 'box'](q.g, pick(c.notes) * pick([2, 2, 4]), h(), s.step * 2, rnd(.06, .13));
+    if (m && (q.mute ? q.auto.has(k) && !pass : sing)) { INS[s.lead](q.g, m.f, h(), m.d * s.step, b ? .19 : .22); }
+    if (Math.random() < (sing && s.tune.length ? 0 : s.free || .13)) INS['box'](q.g, pick(c.notes) * pick([2, 2, 4]), h(), s.step * 2, rnd(.06, .13));
     if (q.kit) {                                                     // 리듬 헤엄의 북: 큰북, 손뼉, 신나는 시간에는 찰랑이
       const w = s.n === 6, big = w ? !(b % 3) : !(b % 4), clap = w ? b === 3 : b % 4 === 2; if (big && !(s.drum && !w)) osc(q.g, 'sine', b ? 130 : 105, t, .2, b ? .2 : .28, .003, 48); if (clap) hiss(q.g, t, .07, 1500, 2400, .22, 1); if (q.kit > 1) hiss(q.g, t, .035, 6500, 8000, b % 2 ? .1 : .16, 1);
     }
@@ -160,7 +159,7 @@ const Sound = (() => {
     if (o.fill && !o.echo) for (let i = notes.length - 1; i > 0; i--) { const a = notes[i - 1], n = Math.round((notes[i].at - a.at) / s.step), half = n >> 1; if (n * s.step > o.fill) { notes.splice(i, 0, { at: a.at + half * s.step, f: a.f, d: Math.min(2, n - half) }); a.d = Math.min(a.d, half); i += 2; } }
     want = kind; const live = ac && ac.state === 'running' && musicOn(), LEAD = 1.8; let t = -LEAD, start = 0, mine = null;   // 첫 방울이 화면 오른쪽 끝에서 입까지 오는 만큼만 기다린다
     if (live) { apply(); play(kind); start = ac.currentTime + LEAD; mine = Object.assign(song, { s, i: i0, next: start, mute: 1, auto, kit: 1 }); }
-    const ring = (f, d, v) => { if (!ac || ac.state !== 'running' || !sfxOn() && !musicOn()) return; const g = gain(.62 * MIX[kind][0], out); INS[pixel() ? 'chip' : s.lead](g, f, ac.currentTime + .004, d * s.step, v); setTimeout(() => g.disconnect(), 4000); };
+    const ring = (f, d, v) => { if (!ac || ac.state !== 'running' || !sfxOn() && !musicOn()) return; const g = gain(.62 * MIX[kind][0], out); INS[s.lead](g, f, ac.currentTime + .004, d * s.step, v); setTimeout(() => g.disconnect(), 4000); };
     return { notes, call, step: s.step, beat: s.n === 6 ? 3 : 2, len: (i1 - i0) * s.step, now: dt => live ? t = Math.max(t, ac.currentTime - start - (ac.outputLatency || 0)) : t += dt, stop: () => { want = 'tank'; if (song && song.mute) play(null); later(); },
       hit: n => ring(n.f, n.d, .24), pluck: (f, v = .15) => ring(f, 1, v), kit: n => { if (mine) mine.kit = n; },              // kit: 1 북, 2 찰랑이까지(신나는 시간)
       dull: () => { if (!mine || song !== mine) return; const q = mine.soft.frequency, n = ac.currentTime; q.cancelScheduledValues(n); q.setValueAtTime(700, n); q.linearRampToValueAtTime(6000, n + .7); } };   // 놓치면 음악이 잠깐 먹먹해진다
@@ -222,7 +221,7 @@ const Sound = (() => {
   function hiss(to, t, d, f0, f1, v, q = 1) { f0 *= wob; f1 *= wob; const n = ac.createBufferSource(), b = filter('bandpass', f0, to, q), g = ac.createGain(); b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + d); n.buffer = noise; n.connect(g); g.connect(b); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * .15); g.gain.exponentialRampToValueAtTime(.0005, t + d); n.start(t, Math.random() * 4); n.stop(t + d + .02); }
   // 축하 소리를 지금 흐르는 곡의 조로 옮긴다. base는 그 소리를 적은 조(다장조 0). 음악과 어긋난 음이 부딪치지 않는다
   const inKey = (base = 0) => { if (!song || !musicOn()) return 1; const n = ((MIX[song.kind][1] - base) % 12 + 12) % 12; return 2 ** ((n > 5 ? n - 12 : n) / 12); };
-  const chime = (to, t, list, gap, v, base) => { const k = inKey(base); list.forEach((n, i) => (pixel() ? INS.chip : INS.box)(to, hz(n) * k, t + i * gap, .3, v)); };
+  const chime = (to, t, list, gap, v, base) => { const k = inKey(base); list.forEach((n, i) => INS.box(to, hz(n) * k, t + i * gap, .3, v)); };
   // 축하 소리가 묻히지 않게 음악을 잠깐 낮춘다
   function duck(s) { if (!musicOn()) return; const g = music.gain, n = ac.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(.35, n + .12); g.setValueAtTime(.35, n + s); g.linearRampToValueAtTime(1, n + s + .9); }
   const S = {
@@ -272,7 +271,7 @@ const Sound = (() => {
     flap: fx('flap', 200, t => { for (let i = 0; i < 9; i++) hiss(sfx, t + i * .05, .045, 1400 + i * 120, 900, .75 * (1 - i / 11), .9); for (let i = 0; i < 4; i++) osc(sfx, 'sine', rnd(2700, 3500), t + .04 + i * .09, .07, .04, .01, rnd(3000, 4200)); }), // 참새 떼
     chit: fx('chit', 200, t => { for (let i = 0; i < 5; i++) osc(sfx, 'triangle', rnd(1500, 1900), t + i * .06, .04, .07, .004, 2300); }),                                 // 다람쥐
     quack: fx('quack', 90, (t, i = 0) => { const f = i ? 520 + i * 60 : 300, b = filter('bandpass', f * 3.2, sfx, 1.8); for (const d of i ? [0] : [0, .16]) osc(b, 'sawtooth', f, t + d, .13, .34, .012, f * .72); }), // 오리. 새끼는 높게
-    glow: fx('glow', 60, (t, i = 0) => { const n = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6', 'G6', 'A6'][Math.max(0, Math.min(9, i | 0))]; (pixel() ? INS.chip : INS.box)(wet(.5), hz(n) * inKey(), t, .2, .17); }), // 모을수록 한 음씩 올라간다
+    glow: fx('glow', 60, (t, i = 0) => { const n = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6', 'G6', 'A6'][Math.max(0, Math.min(9, i | 0))]; INS.box(wet(.5), hz(n) * inKey(), t, .2, .17); }), // 모을수록 한 음씩 올라간다
     star: fx('star', 400, t => { const g = wet(.7); osc(g, 'sine', 2600, t, .95, .09, .15, 620); for (let i = 0; i < 8; i++) osc(g, 'sine', rnd(2400, 4200), t + i * .1, .22, .025, .004); }), // 별똥별
     bell: fx('bell', 200, t => { const g = wet(.4); for (const [f, d, v] of [[1319, 0, .13], [1760, .1, .11]]) { osc(g, 'sine', f, t + d, .9, v, .003); osc(g, 'sine', f * 2.76, t + d, .3, v * .3, .002); } }), // 가게 문 종
     hmm: fx('hmm', 120, (t, n = 0) => { const f = [330, 300, 262][n] || 262; osc(sfx, 'triangle', f, t, .13, .15, .02, f * 1.08); osc(sfx, 'triangle', f * (n > 1 ? .9 : 1.12), t + .15, .16, .15, .02); }),  // 손님의 망설임
@@ -289,7 +288,7 @@ const Sound = (() => {
     season: fx('season', 500, (t, n = 0) => { duck(1.8); const L = [['C5', 'D5', 'E5', 'G5', 'A5', 'C6'], ['D5', 'F#5', 'A5', 'B5', 'D6', 'F#6'], ['A4', 'C5', 'E5', 'G5', 'A5', 'C6'], ['E5', 'B5', 'G#5', 'E6', 'B5', 'E6']][n] || []; chime(wet(.7), t, L, .13, .15, [0, 2, 0, 4][n]); }), // 계절이 바뀜
     party: fx('party', 500, t => { duck(2); chime(wet(.5), t, ['G4', 'C5', 'E5', 'C5', 'G5', 'E5', 'C6'], .15, .17); for (let i = 0; i < 6; i++) hiss(sfx, t + 1 + i * .07, .05, rnd(1800, 3200), 1400, .5, 1); }),      // 생일
     heat: v => { hot = Math.max(0, Math.min(1, v || 0)); },
-    snap: fx('snap', 60, (t, n = 0) => { const g = wet(.5), f = inKey() * hz('C5') * 2 ** (Math.min(12, n * 2) / 12); osc(sfx, 'triangle', 150, t, .1, .3, .002, 60); (pixel() ? INS.chip : INS.box)(g, f, t, .2, .17); (pixel() ? INS.chip : INS.box)(g, f * 1.5, t + .05, .25, .13); hiss(sfx, t, .05, 3200, 5200, .4, 1); }), // 딱 맞음
+    snap: fx('snap', 60, (t, n = 0) => { const g = wet(.5), f = inKey() * hz('C5') * 2 ** (Math.min(12, n * 2) / 12); osc(sfx, 'triangle', 150, t, .1, .3, .002, 60); INS.box(g, f, t, .2, .17); INS.box(g, f * 1.5, t + .05, .25, .13); hiss(sfx, t, .05, 3200, 5200, .4, 1); }), // 딱 맞음
     cork: fx('cork', 90, t => { osc(sfx, 'sine', 260, t, .07, .32, .002, 620); hiss(sfx, t, .03, 1400, 700, .7, 1.2); osc(sfx, 'triangle', 140, t + .09, .06, .2, .002, 90); }),  // 마개를 꼭
     heart: fx('heart', 200, t => { osc(sfx, 'sine', 82, t, .13, .34, .006, 52); osc(sfx, 'sine', 74, t + .15, .13, .24, .006, 48); }),                                 // 조마조마
     clock: fx('clock', 200, (t, n = 0) => { osc(sfx, 'triangle', n % 2 ? 880 : 1175, t, .05, .13, .002); osc(sfx, 'sine', 2350, t, .025, .04, .002); }),               // 마지막 몇 초

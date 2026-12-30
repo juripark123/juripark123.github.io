@@ -17,11 +17,11 @@ const Imagine = (() => {
   }
   function open() {
     const c = el('canvas', { class: 'dreamsea', role: 'img' }), say = el('div', { class: 'dreamsay', 'aria-live': 'polite' }), none = el('div', { class: 'imnone' }, el('b', {}, '어떤 베타를 상상하나요?'), el('span', {}, '만들면 이 어항에서 헤엄쳐요')), pick = el('div', { class: 'dreampick' });
-    const shot = el('button', { type: 'button', class: 'dreamgoal', onclick: () => { const o = document.createElement('canvas'), k = Math.min(1, 720 / c.width); o.width = c.width * k; o.height = c.height * k; const x = o.getContext('2d'); x.imageSmoothingEnabled = !px; x.drawImage(c, 0, 0, o.width, o.height); Book.keep(o, '상상한 베타'); } }, icon('camera'), el('b', {}, '사진')), box = el('div', { class: 'dreambox' }, c, shot, none, say);
-    const p = sheet(NAME, [box, pick], { full: true, foot: [btn('베타 만들기', () => make(null, again), 'wide')], onclose: () => { alive = null; P.forEach(free); if (!sheets.length) Home.ui(); } }); p.el.classList.add('dream', 'imagine'); const life = alive = {}, Z = MythGarden.school, px = View.style === 'px', g = c.getContext('2d');
+    const shot = el('button', { type: 'button', class: 'dreamgoal', onclick: () => { const o = document.createElement('canvas'), k = Math.min(1, 720 / c.width); o.width = c.width * k; o.height = c.height * k; const x = o.getContext('2d'); x.imageSmoothingEnabled = true; x.drawImage(c, 0, 0, o.width, o.height); Book.keep(o, '상상한 베타'); } }, icon('camera'), el('b', {}, '사진')), box = el('div', { class: 'dreambox' }, c, shot, none, say);
+    const p = sheet(NAME, [box, pick], { full: true, foot: [btn('베타 만들기', () => make(null, again), 'wide')], onclose: () => { alive = null; P.forEach(free); if (!sheets.length) Home.ui(); } }); p.el.classList.add('dream', 'imagine'); const life = alive = {}, Z = MythGarden.school, g = c.getContext('2d');
     let W = 0, H = 0, d = 1, P = [], bg = null, stale = 1, told = 0, turn = 18;
     const len = () => clamp(Math.min(W * .4, H * (W > H ? .34 : .28)), 84, 230), live = () => P.filter(q => !q.out), free = q => q.swim.concat(q.spin).forEach(i => { i.width = 0; });
-    const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h || w === W && h === H) return; const k = W ? [w / W, h / H] : [1, 1]; W = w; H = h; d = px ? 1 : Math.min(2, devicePixelRatio || 1); c.width = Math.round(W * d); c.height = Math.round(H * d); for (const q of P) { q.x *= k[0]; q.y *= k[1]; q.gx = q.x; q.gy = q.y; Z.measure(q, len()); } stale = 1; };
+    const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h || w === W && h === H) return; const k = W ? [w / W, h / H] : [1, 1]; W = w; H = h; d = Math.min(2, devicePixelRatio || 1); c.width = Math.round(W * d); c.height = Math.round(H * d); for (const q of P) { q.x *= k[0]; q.y *= k[1]; q.gx = q.x; q.gy = q.y; Z.measure(q, len()); } stale = 1; };
     function add(o, from) { const L = len(), f = body(o), q = Z.shoal({ id: f.id, f, x: from ? (R() < .5 ? -L * .4 : W + L * .4) : rnd(L * .6, W - L * .6), y: rnd(H * .22, H * .55), face: R() < .5 ? 1 : -1 }); q.o = o; q.was = JSON.stringify(o.fish); if (from) q.face = q.want = q.x < 0 ? 1 : -1; Z.measure(q, L); q.gx = clamp(q.x, L * .7, W - L * .7); q.wait = from ? 1.5 : 0; P.push(q); return q; }
     // now: 꼭 보일 아이. 방금 만들거나 고친 아이가 헤엄쳐 들어온다
     function sync(now) {
@@ -40,11 +40,11 @@ const Imagine = (() => {
     }
     size(); sync(); tray();
     Games.run(c, dt => {
-      if (alive !== life) return; size(); if (!W) return; if (sheets.at(-1) !== p && !stale) return; if (px !== (View.style === 'px')) return p.close();
+      if (alive !== life) return; size(); if (!W) return; if (sheets.at(-1) !== p && !stale) return; 
       const T0 = performance.now(); while (Z.bake(P) && performance.now() - T0 < 7); if (stale) { stale = 0; bg = bg || document.createElement('canvas'); bg.width = c.width; bg.height = c.height; View.water('tank')(bg.getContext('2d'), c.width, c.height); }
       live().forEach(q => Z.swim(q, live(), dt, W, H, 0)); P.filter(q => q.out).forEach(q => Z.swim(q, [], dt, W, H, 0)); P = P.filter(q => !q.out || q.a > 0 || (free(q), false));
       if (list().length > MOST && (turn -= dt) < 0) { turn = 18; const o = live().find(q => !(q.look > 0)); if (o) { const L = list().filter(x => !live().some(q => q.o === x)); o.out = 1; add(L[R() * L.length | 0], 1); } }
-      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = !px; g.drawImage(bg, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); [...P].sort((a, b) => a.near - b.near || a.L - b.L).forEach(q => Z.put(g, q, px));
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.drawImage(bg, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); [...P].sort((a, b) => a.near - b.near || a.L - b.L).forEach(q => Z.put(g, q));
       if (told > 0 && (told -= dt) <= 0) say.textContent = '';
     });
     return p;

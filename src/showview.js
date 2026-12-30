@@ -1,7 +1,7 @@
 // 베타 쇼 화면. 색, 몸가짐, 지느러미 세 심사를 직접 하고 리본을 받는다. 심사마다 놀이가 둘이고(show.js KINDS) 쇼마다 바뀐다. 규칙은 show.js
 const Show = (() => {
-  const S = () => Core.S, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), px = () => View.style === 'px', wait = ms => new Promise(r => setTimeout(r, ms));
-  // 심사위원: 이름과 한마디 셋(훌륭할 때, 괜찮을 때, 아쉬울 때). 그림은 art/flow/people/{wc,px}-이름.webp
+  const S = () => Core.S, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wait = ms => new Promise(r => setTimeout(r, ms));
+  // 심사위원: 이름과 한마디 셋(훌륭할 때, 괜찮을 때, 아쉬울 때). 그림은 art/flow/people/wc-이름.webp
   const JUDGE = {
     doctor: ['', '흠잡을 데 없군!', '꽤 좋군', '다음을 기대하지'], granny: ['', '어쩜 이리 고울까', '보기 좋구나', '천천히 하렴'], boat: ['', '이야, 시원하군!', '제법인데', '한 번 더 해 보게'],
     tea: ['연꽃 마을 찻집 어른', '차향처럼 그윽하오', '은은하니 좋소', '서두르지 마시오'], photo: ['떠돌이 사진가', '완벽한 한 장!', '예쁘게 나왔어요', '앗, 살짝 아쉽다'], diver: ['바닷마을 해녀', '물을 아는 아이네!', '잘한다, 잘해', '숨 한번 고르자'],
@@ -68,13 +68,13 @@ const Show = (() => {
   function houseNote() { const L = Contest.lines()[0]; return L ? el('div', { class: 'note' }, el('div', { class: 'row' }, el('b', { class: 'grow' }, '금 리본 집안'), el('b', {}, `${L.length}대째`)), family(L), el('small', { class: 'muted' }, '금 리본을 받은 아이의 새끼도 금 리본을 받으면 대가 이어져요')) : null; }
   // 리본. rank 0 금, 1 은, 2 동, 3 참가, -1 아직 없음
   function ribbon(rank, n) {
-    const P = px(), q = P ? 32 : n * 2, c = el('canvas', { width: q, height: q, class: 'rib', style: `width:${n}px;height:${n}px`, role: 'img', 'aria-label': rank < 0 ? '아직 받지 않은 리본' : Contest.RIBBON[rank] + ' 리본' }), g = c.getContext('2d'), u = q / 100, [a, b] = [['#e8b43c', '#b47a16'], ['#c9d2d6', '#8b989f'], ['#cf8a55', '#97562c'], ['#86b9a4', '#4b806c']][rank] || ['#e6dec9', '#c4baa0'], ink = P ? '#22303f' : 'rgba(70,52,38,.7)';
+    const q = n * 2, c = el('canvas', { width: q, height: q, class: 'rib', style: `width:${n}px;height:${n}px`, role: 'img', 'aria-label': rank < 0 ? '아직 받지 않은 리본' : Contest.RIBBON[rank] + ' 리본' }), g = c.getContext('2d'), u = q / 100, [a, b] = [['#e8b43c', '#b47a16'], ['#c9d2d6', '#8b989f'], ['#cf8a55', '#97562c'], ['#86b9a4', '#4b806c']][rank] || ['#e6dec9', '#c4baa0'], ink = 'rgba(70,52,38,.7)';
     if (rank >= 0 && !Pics.load(View.style).bad) { c.width = c.height = n * 2; return Scenes.late(c, g => { g.translate(n, n); Pics.draw(g, ['gold', 'silver', 'bronze', 'plain'][rank], n * 1.94); }); }
-    g.scale(u, u); g.lineJoin = 'round'; g.lineWidth = P ? 5 : 2; g.strokeStyle = ink; g.fillStyle = b;
+    g.scale(u, u); g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = ink; g.fillStyle = b;
     for (const s of [-1, 1]) { g.beginPath(); g.moveTo(50 + s * 4, 52); g.lineTo(50 + s * 30, 92); g.lineTo(50 + s * 17, 88); g.lineTo(50 + s * 10, 98); g.lineTo(50 - s * 6, 60); g.closePath(); g.fill(); g.stroke(); }
     g.beginPath(); for (let i = 0; i <= 96; i++) { const t = i / 96 * TAU, r = 35 + 3.5 * Math.cos(t * 12); g.lineTo(50 + Math.cos(t) * r, 40 + Math.sin(t) * r); } g.closePath(); g.fillStyle = a; g.fill(); g.stroke();
-    if (!P) { g.lineWidth = 1; g.strokeStyle = b; for (let i = 0; i < 24; i++) { const t = i / 24 * TAU; g.beginPath(); g.moveTo(50 + Math.cos(t) * 23, 40 + Math.sin(t) * 23); g.lineTo(50 + Math.cos(t) * 33, 40 + Math.sin(t) * 33); g.stroke(); } }
-    g.beginPath(); g.arc(50, 40, 21, 0, TAU); g.fillStyle = '#fff8e8'; g.fill(); g.lineWidth = P ? 4 : 1.6; g.strokeStyle = b; g.stroke();
+    g.lineWidth = 1; g.strokeStyle = b; for (let i = 0; i < 24; i++) { const t = i / 24 * TAU; g.beginPath(); g.moveTo(50 + Math.cos(t) * 23, 40 + Math.sin(t) * 23); g.lineTo(50 + Math.cos(t) * 33, 40 + Math.sin(t) * 33); g.stroke(); }
+    g.beginPath(); g.arc(50, 40, 21, 0, TAU); g.fillStyle = '#fff8e8'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = b; g.stroke();
     if (rank >= 0) { g.fillStyle = b; g.beginPath(); g.ellipse(54, 40, 9, 5.5, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(47, 40); g.quadraticCurveTo(38, 29, 35, 36); g.lineTo(35, 45); g.quadraticCurveTo(39, 51, 47, 40); g.fill(); } return c;
   }
 
@@ -87,11 +87,11 @@ const Show = (() => {
     layout(); stage.me.x = stage.w * .5; stage.me.y = stage.h * .5; Sound.ambient(G.place === 3 ? 'festival' : 'show'); Sound.good(); opening();
   }
   function layout() {
-    const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, k = Math.min(1.5, devicePixelRatio || 1), P = px(), d = P ? 1 : k, t = G.t = Wide.showtank(W, H) || { x: Math.round(W * .045), y: Math.round(H * .385), w: Math.round(W * .91), h: Math.round(H * .345) }, c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), style: `width:${W}px;height:${H}px` }); G.size = W + 'x' + H;
-    Scenes.late(c, g => { g.scale(d, d); venue(g, W, H, G ? G.place : 0, P); bunting(g, W, H, P); });
+    const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, k = Math.min(1.5, devicePixelRatio || 1), d = k, t = G.t = Wide.showtank(W, H) || { x: Math.round(W * .045), y: Math.round(H * .385), w: Math.round(W * .91), h: Math.round(H * .345) }, c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), style: `width:${W}px;height:${H}px` }); G.size = W + 'x' + H;
+    Scenes.late(c, g => { g.scale(d, d); venue(g, W, H, G ? G.place : 0); bunting(g, W, H); });
     box.replaceChildren(c);
     G.judges = G.bench.map((id, i) => { const jh = Math.round(H * .31), jw = Math.round(jh * .594), im = judgePic(id, i), say = el('span', { class: 'gaze' }), e = el('div', { class: 'judge', style: `left:${Math.round((Fit.wide ? t.x + t.w * (.17 + i * .33) : W * (.18 + i * .3)) - jw / 2)}px;top:${Math.round(t.y - jh * .72)}px;width:${jw}px;height:${jh}px` }, im, say); box.append(e); return { e, say, id }; });
-    const b = el('canvas', { width: Math.round(W * d), height: Math.round((H - t.y) * d), style: `width:${W}px;height:${H - t.y}px;top:${t.y}px` }), q = b.getContext('2d'); Scenes.late(b, g => { g.save(); g.scale(d, d); table(g, W, H - t.y, t, P); g.restore(); }); box.append(b);
+    const b = el('canvas', { width: Math.round(W * d), height: Math.round((H - t.y) * d), style: `width:${W}px;height:${H - t.y}px;top:${t.y}px` }), q = b.getContext('2d'); Scenes.late(b, g => { g.save(); g.scale(d, d); table(g, W, H - t.y, t); g.restore(); }); box.append(b);
     Object.assign($('#stage').style, { transition: '', inset: 'auto', left: t.x + 'px', top: t.y + 'px', width: t.w + 'px', height: t.h + 'px', pointerEvents: '' }); drape(G.cloth); beside(t);
   }
   // 짝은 바로 옆 작은 어항에서 함께 나온다
@@ -100,23 +100,23 @@ const Show = (() => {
   const PLACE = ['village', 'lotus', 'aquahall', 'lake'], HALL = {}, warm = i => i === 2 ? hall() : Scenes.load(View.style, PLACE[i]);
   // 전시관 그림은 장면 목록에 없는 한 장이라 따로 읽는다
   function hall() { const st = View.style; if (HALL[st]) return HALL[st]; const im = HALL[st] = new Image(); im.onload = () => { im.ok = 1; Scenes.arrive(); }; im.onerror = () => { im.bad = 1; Scenes.arrive(); }; im.src = `art/flow/${st}-aquahall.webp`; return im; }
-  function venue(g, W, H, i, P, pale = 1) {
-    if (i === 2) { const im = hall(); if (im.ok) { const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.save(); g.imageSmoothingEnabled = !P; g.drawImage(im, (W - w) / 2, (H - h) * .2, w, h); g.restore(); return; } if (!im.bad) { Scenes.miss++; g.fillStyle = '#e9dcc4'; return g.fillRect(0, 0, W, H); } i = 0; }
+  function venue(g, W, H, i, pale = 1) {
+    if (i === 2) { const im = hall(); if (im.ok) { const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.save(); g.imageSmoothingEnabled = true; g.drawImage(im, (W - w) / 2, (H - h) * .2, w, h); g.restore(); return; } if (!im.bad) { Scenes.miss++; g.fillStyle = '#e9dcc4'; return g.fillRect(0, 0, W, H); } i = 0; }
     g.save(); if (!i) { const h = H * 1.02, w = h * 2.4; g.translate(-(w * .605 - W / 2), 0); Scenes.paint(g, 'village', w, h, { ...World.look() }); }   // 광장: 마을 그림에서 큰 나무가 있는 곳
     else { const h = Math.max(H, W * 844 / 390), w = h * 390 / 844; g.translate((W - w) / 2, -(h - H) * .2); Scenes.paint(g, PLACE[i], w, h, { ...World.look(), phase: 1 }); }
-    g.restore(); if (i < 2) { g.fillStyle = P ? `rgba(244,236,210,${.22 * pale})` : `rgba(251,246,234,${.34 * pale})`; g.fillRect(0, 0, W, H); }
+    g.restore(); if (i < 2) { g.fillStyle = `rgba(251,246,234,${.34 * pale})`; g.fillRect(0, 0, W, H); }
   }
-  function bunting(g, W, H, P) {
+  function bunting(g, W, H) {
     if (Pics.ready(View.style)) { for (let i = 0; i < 3; i++) Pics.fit(g, 'bunting', W * (i + .5) / 3, H * .165, W / 3 + 4, H * .085); return; }
-    const y0 = H * .135, sag = H * .035, C = ['#c9604b', '#e9b95a', '#6f9c8c', '#f2e6cc', '#6f8fb3'], n = 11; g.strokeStyle = P ? '#22303f' : '#7a5b40'; g.lineWidth = P ? 3 : 1.6; const at = x => y0 + Math.sin(x / W * Math.PI) * sag; g.beginPath(); for (let x = 0; x <= W; x += 6) g.lineTo(x, at(x)); g.stroke();
-    for (let i = 0; i < n; i++) { const x = (i + .5) * W / n, y = at(x), w = W / n * .4, h = w * 1.9; g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + w, y); g.lineTo(x, y + h); g.closePath(); g.fillStyle = C[i % 5]; g.globalAlpha = P ? 1 : .92; g.fill(); g.globalAlpha = 1; g.lineWidth = P ? 2 : 1; g.stroke(); }
+    const y0 = H * .135, sag = H * .035, C = ['#c9604b', '#e9b95a', '#6f9c8c', '#f2e6cc', '#6f8fb3'], n = 11; g.strokeStyle = '#7a5b40'; g.lineWidth = 1.6; const at = x => y0 + Math.sin(x / W * Math.PI) * sag; g.beginPath(); for (let x = 0; x <= W; x += 6) g.lineTo(x, at(x)); g.stroke();
+    for (let i = 0; i < n; i++) { const x = (i + .5) * W / n, y = at(x), w = W / n * .4, h = w * 1.9; g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + w, y); g.lineTo(x, y + h); g.closePath(); g.fillStyle = C[i % 5]; g.globalAlpha = .92; g.fill(); g.globalAlpha = 1; g.lineWidth = 1; g.stroke(); }
   }
-  function table(g, W, H, t, P) {                                 // 어항을 올려 둔 긴 탁자와 천
+  function table(g, W, H, t) {                                 // 어항을 올려 둔 긴 탁자와 천
     const y = t.h - H * .02, T = Pics.art('showtable'); if (T === 0) return;
-    if (T) { const w = W * 1.06, x = (W - w) / 2, k = w / T.w, cut = Math.round(T.h * .33), y0 = y - cut * k * .55, y1 = y0 + cut * k; g.save(); g.imageSmoothingEnabled = !P; g.drawImage(T.im, T.x, T.y + cut, T.w, T.h - cut, x, y1 - .5, w, Math.max((T.h - cut) * k, H - y1 + (T.h - cut) * k * .1)); g.drawImage(T.im, T.x, T.y, T.w, cut, x, y0, w, cut * k); g.restore(); g.fillStyle = 'rgba(40,30,20,.22)'; g.beginPath(); g.ellipse(W / 2, y + H * .006, t.w * .5, 7, 0, 0, TAU); return g.fill(); }
-    g.fillStyle = P ? '#8a5a38' : '#a9794f'; g.fillRect(0, y - H * .05, W, H * .09); g.fillStyle = 'rgba(255,240,210,.25)'; g.fillRect(0, y - H * .05, W, 3); g.fillStyle = P ? '#efe3c2' : '#f7efdc'; g.fillRect(0, y + H * .035, W, H); g.fillStyle = P ? '#a13829' : 'rgba(171,71,52,.75)'; g.fillRect(0, y + H * .035, W, P ? 6 : 5);
+    if (T) { const w = W * 1.06, x = (W - w) / 2, k = w / T.w, cut = Math.round(T.h * .33), y0 = y - cut * k * .55, y1 = y0 + cut * k; g.save(); g.imageSmoothingEnabled = true; g.drawImage(T.im, T.x, T.y + cut, T.w, T.h - cut, x, y1 - .5, w, Math.max((T.h - cut) * k, H - y1 + (T.h - cut) * k * .1)); g.drawImage(T.im, T.x, T.y, T.w, cut, x, y0, w, cut * k); g.restore(); g.fillStyle = 'rgba(40,30,20,.22)'; g.beginPath(); g.ellipse(W / 2, y + H * .006, t.w * .5, 7, 0, 0, TAU); return g.fill(); }
+    g.fillStyle = '#a9794f'; g.fillRect(0, y - H * .05, W, H * .09); g.fillStyle = 'rgba(255,240,210,.25)'; g.fillRect(0, y - H * .05, W, 3); g.fillStyle = '#f7efdc'; g.fillRect(0, y + H * .035, W, H); g.fillStyle = 'rgba(171,71,52,.75)'; g.fillRect(0, y + H * .035, W, 5);
     const hang = Pics.art('cloth'); if (hang) { const y1 = y + H * .035 + 5; g.save(); g.globalCompositeOperation = 'multiply'; for (let x = 0; x < W; x += (H - y1) * 1.6) g.drawImage(hang.im, hang.x, hang.y, hang.w, hang.h, x, y1, (H - y1) * 1.6 + 1, H - y1); g.restore(); }
-    for (let i = hang ? 9 : 0; i < 9; i++) { const x = (i + .5) * W / 9, l = g.createLinearGradient(x - 16, 0, x + 16, 0); l.addColorStop(0, 'rgba(120,95,60,0)'); l.addColorStop(.5, `rgba(120,95,60,${P ? .1 : .13})`); l.addColorStop(1, 'rgba(120,95,60,0)'); g.fillStyle = l; g.fillRect(x - 16, y + H * .05, 32, H); }
+    for (let i = hang ? 9 : 0; i < 9; i++) { const x = (i + .5) * W / 9, l = g.createLinearGradient(x - 16, 0, x + 16, 0); l.addColorStop(0, 'rgba(120,95,60,0)'); l.addColorStop(.5, `rgba(120,95,60,${.13})`); l.addColorStop(1, 'rgba(120,95,60,0)'); g.fillStyle = l; g.fillRect(x - 16, y + H * .05, 32, H); }
     g.fillStyle = 'rgba(40,30,20,.22)'; g.beginPath(); g.ellipse(W / 2, y + H * .012, t.w * .51, 8, 0, 0, TAU); g.fill();
   }
   // 어항 뒤에 거는 천. 물속이라 조금 푸르게 비친다
@@ -126,11 +126,11 @@ const Show = (() => {
   const back = (g, col) => g.nature ? WildShow.water(g.nature) : curtain(col);   // 야생 부문은 천 대신 물가
   Pics.came.push(() => { if (window.stage && stage.paint) stage.backdrop(); });   // 천 그림이 늦게 오면 다시 건다
   function curtain(col) {
-    const c = rgb(col), P = px(); return (g, W, H) => {
+    const c = rgb(col); return (g, W, H) => {
       const css = (k, a = 1) => `rgba(${c.map(x => Math.round(clamp(x * k, 0, 1) * 255)).join()},${a})`; g.fillStyle = css(1); g.fillRect(0, 0, W, H); const hang = Pics.art('cloth'); if (hang) { g.drawImage(hang.im, hang.x, hang.y, hang.w, hang.h, 0, 0, W, H); g.globalCompositeOperation = 'multiply'; g.fillStyle = css(1); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
-      for (let i = hang ? 10 : 0; i < 10; i++) { const x = (i + .35 + .25 * Math.sin(i * 2.3)) * W / 10, w = W / 22; if (P) { g.fillStyle = css(.86); g.fillRect(Math.round(x), 0, Math.round(w * .8), H); g.fillStyle = css(1.1); g.fillRect(Math.round(x + w), 0, 4, H); } else { const l = g.createLinearGradient(x - w, 0, x + w, 0); l.addColorStop(0, css(1.12, 0)); l.addColorStop(.35, css(1.14, .7)); l.addColorStop(.6, css(.8, .55)); l.addColorStop(1, css(.8, 0)); g.fillStyle = l; g.fillRect(x - w, 0, w * 2, H); } }
+      for (let i = hang ? 10 : 0; i < 10; i++) { const x = (i + .35 + .25 * Math.sin(i * 2.3)) * W / 10, w = W / 22; { const l = g.createLinearGradient(x - w, 0, x + w, 0); l.addColorStop(0, css(1.12, 0)); l.addColorStop(.35, css(1.14, .7)); l.addColorStop(.6, css(.8, .55)); l.addColorStop(1, css(.8, 0)); g.fillStyle = l; g.fillRect(x - w, 0, w * 2, H); } }
       const l = g.createLinearGradient(0, 0, 0, H); l.addColorStop(0, 'rgba(255,255,255,.2)'); l.addColorStop(.2, 'rgba(150,205,205,.10)'); l.addColorStop(1, 'rgba(20,60,70,.24)'); g.fillStyle = l; g.fillRect(0, 0, W, H);
-      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, H * .055); g.lineTo(W, H * .055); g.stroke(); g.strokeStyle = P ? '#22303f' : '#6f9a99'; g.lineWidth = P ? 6 : 5; g.strokeRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(W * .03, H * .12, 5, H * .5);
+      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, H * .055); g.lineTo(W, H * .055); g.stroke(); g.strokeStyle = '#6f9a99'; g.lineWidth = 5; g.strokeRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(W * .03, H * .12, 5, H * .5);
     };
   }
   function hud(title, ...body) {
@@ -201,7 +201,7 @@ const Show = (() => {
     const k = stage.w / 350, R = stage.w * [.2, .175, .155][g.lv], fast = [105, 145, 190][g.lv] * k, m = stage.me; let L = null, left = GLOW, on = 0, all = 0, to = null, turn = 0, dark = 0, over = 0, was = false; stage.goal = null; stage.wander = false; stage.rest = null;
     const next = () => { const b = stage.limits(1), x = m.x > stage.w / 2 ? b.l + Math.random() * stage.w * .15 : b.r - Math.random() * stage.w * .15; to = { x, y: b.t + Math.random() * (b.b - b.t), v: fast * (.75 + Math.random() * .6) }; turn = .25 + Math.random() * .4; }; next(); Play.hand('drag'); g.lamp = () => [m.x, m.y];
     const end = async () => { over = 1; stage.on = { idle: false, draw: q => shade(q, dark = Math.max(0, dark - .05)) }; g.marks.color = Contest.light(on / all); g.lit = on / all; if (await verdict(0, 'color')) { stage.on = {}; posture(); } };
-    const shade = (q, a) => { if (a <= 0) return; q.save(); q.beginPath(); q.rect(-4, -4, stage.w + 8, stage.h + 8); if (L) { q.moveTo(L[0] + R, L[1]); q.arc(L[0], L[1], R, 0, TAU, true); } q.fillStyle = `rgba(16,26,48,${a * [.74, .8, .85][g.lv]})`; q.fill(); if (L) { const l = q.createRadialGradient(L[0], L[1], R * .3, L[0], L[1], R); l.addColorStop(0, 'rgba(255,225,140,0)'); l.addColorStop(1, `rgba(255,214,120,${a * .42})`); q.fillStyle = l; q.beginPath(); q.arc(L[0], L[1], R, 0, TAU); q.fill(); q.lineWidth = px() ? 5 : 3; q.strokeStyle = `rgba(255,226,150,${a})`; q.stroke(); } q.restore(); };
+    const shade = (q, a) => { if (a <= 0) return; q.save(); q.beginPath(); q.rect(-4, -4, stage.w + 8, stage.h + 8); if (L) { q.moveTo(L[0] + R, L[1]); q.arc(L[0], L[1], R, 0, TAU, true); } q.fillStyle = `rgba(16,26,48,${a * [.74, .8, .85][g.lv]})`; q.fill(); if (L) { const l = q.createRadialGradient(L[0], L[1], R * .3, L[0], L[1], R); l.addColorStop(0, 'rgba(255,225,140,0)'); l.addColorStop(1, `rgba(255,214,120,${a * .42})`); q.fillStyle = l; q.beginPath(); q.arc(L[0], L[1], R, 0, TAU); q.fill(); q.lineWidth = 3; q.strokeStyle = `rgba(255,226,150,${a})`; q.stroke(); } q.restore(); };
     stage.on = { idle: false, down: (x, y) => { L = [x, y]; return true; }, drag: (x, y) => { L = [x, y]; }, tick: dt => {
       if (gone(g) || over || paused()) return; dark = Math.min(1, dark + dt * 2.5); if (turn > 0) turn -= dt; else { const dx = to.x - m.x, dy = to.y - m.y, d = Math.hypot(dx, dy) || 1, q = Math.min(1, dt * 5), v = Math.min(to.v, d * 3 + 20); m.vx += (dx / d * v - m.vx) * q; m.vy += (dy / d * v - m.vy) * q; if (Math.abs(dx) > 14) m.face = Math.sign(dx); if (d < stage.w * .09) next(); }
       if (!L) return; left -= dt; all += dt; const hit = Math.hypot(L[0] - m.x, L[1] - m.y) < R * .92; if (hit) on += dt; if (hit !== was) { was = hit; if (hit) Sound.tap(); } bar.style.width = on / GLOW * 100 + '%'; clock.style.width = clamp(left / GLOW, 0, 1) * 100 + '%'; if (left <= 0) end(); },
@@ -234,7 +234,7 @@ const Show = (() => {
       if (state === 'write') { state = 'soon'; t = [.75, .6, .45][g.lv]; face('soon', '고개를 들어요'); Sound.tap(); } else if (state === 'soon') { state = 'look'; t = 1.15 + Math.random() * .5; seen = caught = 0; face('look', '멈춰요!'); } else { state = 'write'; t = 1.3 + Math.random() * 1.5; if (!caught) { stage.splash(m.x, m.y - 20, 4, '#ffd966'); Sound.good(); } face('', ''); } },
       draw: (q, dt) => { for (const p of pop) { p.a -= dt * 2.2; if (p.a > 0) halo(q, p.x, p.y, r * (1.9 - p.a * .9), p.a); } pop = pop.filter(p => p.a > 0); if (ring) halo(q, ring.x, ring.y, r * (1 + .06 * Math.sin(stage.t * 5)), state === 'look' ? .3 : Math.min(1, .35 + ring.t * 4 + (begun ? 0 : 1))); if (state === 'look') { q.save(); q.lineWidth = 10; q.strokeStyle = 'rgba(201,75,58,.55)'; q.strokeRect(3, 3, stage.w - 6, stage.h - 6); q.restore(); } } };
   }
-  function halo(g, x, y, r, a) { g.save(); g.globalAlpha = a; g.strokeStyle = px() ? '#22303f' : 'rgba(70,50,20,.55)'; g.lineWidth = px() ? 9 : 7.5; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.strokeStyle = '#ffd966'; g.lineWidth = px() ? 5 : 4.5; g.stroke(); g.globalAlpha = a * .25; g.fillStyle = '#fff3c0'; g.fill(); g.restore(); }
+  function halo(g, x, y, r, a) { g.save(); g.globalAlpha = a; g.strokeStyle = 'rgba(70,50,20,.55)'; g.lineWidth = 7.5; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); g.strokeStyle = '#ffd966'; g.lineWidth = 4.5; g.stroke(); g.globalAlpha = a * .25; g.fillStyle = '#fff3c0'; g.fill(); g.restore(); }
 
   // ---------- 3. 거울: 심사위원이 고개를 들 때 맞춰 지느러미를 편다 ----------
   function mirror() {
@@ -272,8 +272,8 @@ const Show = (() => {
       draw: q => { finder(q, dim, glow); if (flash > 0) { q.save(); q.fillStyle = `rgba(255,255,255,${flash * .8})`; q.fillRect(0, 0, stage.w, stage.h); q.restore(); } } };
   }
   // 사진기로 들여다보는 네 귀퉁이. 다 편 순간에는 금빛으로 반짝인다
-  function finder(g, a, glow) { const w = stage.w, h = stage.h, m = 13, n = Math.min(w, h) * .1; g.save(); g.lineWidth = px() ? 5 : 3; g.strokeStyle = glow > 0 ? `rgba(255,217,102,${Math.min(1, .55 + glow)})` : `rgba(255,255,255,${.55 * a})`; for (const [x, y, u, v] of [[m, m, 1, 1], [w - m, m, -1, 1], [m, h - m, 1, -1], [w - m, h - m, -1, -1]]) { g.beginPath(); g.moveTo(x + u * n, y); g.lineTo(x, y); g.lineTo(x, y + v * n); g.stroke(); } if (glow > 0) { g.lineWidth = 8; g.globalAlpha = glow; g.strokeRect(3, 3, w - 6, h - 6); } g.restore(); }
-  function glass(g, dir, a) { const w = stage.w, h = stage.h, x = dir > 0 ? w + 34 - 62 * a : -34 + 62 * a, r = h * .23, P = px(); g.save(); g.translate(x, h * .5); g.beginPath(); g.ellipse(0, 0, r * .42, r, 0, 0, TAU); const l = g.createLinearGradient(-r * .4, -r, r * .4, r); l.addColorStop(0, '#f6fdff'); l.addColorStop(.5, '#bcdde4'); l.addColorStop(1, '#e8f7f8'); g.fillStyle = P ? '#cfeaf0' : l; g.fill(); Flaunt.frame(g, 0, 0, r * .42, r); g.restore(); }
+  function finder(g, a, glow) { const w = stage.w, h = stage.h, m = 13, n = Math.min(w, h) * .1; g.save(); g.lineWidth = 3; g.strokeStyle = glow > 0 ? `rgba(255,217,102,${Math.min(1, .55 + glow)})` : `rgba(255,255,255,${.55 * a})`; for (const [x, y, u, v] of [[m, m, 1, 1], [w - m, m, -1, 1], [m, h - m, 1, -1], [w - m, h - m, -1, -1]]) { g.beginPath(); g.moveTo(x + u * n, y); g.lineTo(x, y); g.lineTo(x, y + v * n); g.stroke(); } if (glow > 0) { g.lineWidth = 8; g.globalAlpha = glow; g.strokeRect(3, 3, w - 6, h - 6); } g.restore(); }
+  function glass(g, dir, a) { const w = stage.w, h = stage.h, x = dir > 0 ? w + 34 - 62 * a : -34 + 62 * a, r = h * .23; g.save(); g.translate(x, h * .5); g.beginPath(); g.ellipse(0, 0, r * .42, r, 0, 0, TAU); const l = g.createLinearGradient(-r * .4, -r, r * .4, r); l.addColorStop(0, '#f6fdff'); l.addColorStop(.5, '#bcdde4'); l.addColorStop(1, '#e8f7f8'); g.fillStyle = l; g.fill(); Flaunt.frame(g, 0, 0, r * .42, r); g.restore(); }
 
   // ---------- 결과 ----------
   const NEXT2 = { color: '불빛을 베타의 몸 가운데에 맞춰요', swim: '심사위원이 고개를 들면 손가락을 멈춰요', flare: '지느러미가 다 펴질 때까지 기다렸다 찍어요' };
@@ -296,19 +296,19 @@ const Show = (() => {
   }
   // 기념사진: 광장의 무대에 다 같이 모여 찍은 한 장. 화면을 옮기지 않고 새로 그린다
   function portrait(g0, r) {
-    const W = 600, H = 800, M = 20, w = W - M * 2, h = 610, P = px(), c = el('canvas', { width: W, height: H }), g = c.getContext('2d'), v = n => getComputedStyle($('#app')).getPropertyValue(n).trim(), ink = P ? '#22303f' : '#4b3a2b', win = r.rank < 3;
+    const W = 600, H = 800, M = 20, w = W - M * 2, h = 610, c = el('canvas', { width: W, height: H }), g = c.getContext('2d'), v = n => getComputedStyle($('#app')).getPropertyValue(n).trim(), ink = '#4b3a2b', win = r.rank < 3;
     g.fillStyle = '#fffdf6'; g.fillRect(0, 0, W, H); g.save(); g.translate(M, M); g.beginPath(); g.rect(0, 0, w, h); g.clip();
-    g.save(); g.translate(0, -h * .06); venue(g, w, h * 1.1, g0.place, P, .7); g.restore();
-    g.save(); g.translate(0, -h * .105); bunting(g, w, h, P); g.restore();
+    g.save(); g.translate(0, -h * .06); venue(g, w, h * 1.1, g0.place, .7); g.restore();
+    g.save(); g.translate(0, -h * .105); bunting(g, w, h); g.restore();
     const t = { x: 118, y: 232, w: 424, h: 290 }, R = n => { const x = Math.sin((n + g0.f.seed % 97) * 91.7) * 43758.5; return x - Math.floor(x); };
     if (win) for (let i = 0; i < 46; i++) { g.save(); g.translate(R(i) * w, 34 + R(i + 60) * 200); g.rotate(R(i + 120) * 6); g.fillStyle = ['#d8604a', '#f0bd4e', '#6fa58f', '#fff3d6', '#6f8fc0'][i % 5]; const q = 5 + R(i + 180) * 6; g.fillRect(-q / 2, -q / 4, q, q / 2); g.restore(); }   // 흩날리는 종이
-    g.imageSmoothingEnabled = !P; g.imageSmoothingQuality = 'high'; g0.judges.forEach((j, i) => { const im = j.e.querySelector('img'), jh = 262, jw = jh * .594; if (im && im.naturalWidth) g.drawImage(im, t.x + t.w * (.2 + i * .31) - jw / 2, t.y - 172 + (i === 1 ? 6 : 0), jw, jh); });   // 심사위원 셋이 어항 뒤에
-    const top = t.y + t.h - 8; g.fillStyle = P ? '#8a5a38' : '#a9794f'; g.fillRect(0, top, w, 30); g.fillStyle = 'rgba(255,240,210,.28)'; g.fillRect(0, top, w, 3); g.fillStyle = P ? '#efe3c2' : '#f7efdc'; g.fillRect(0, top + 26, w, h); g.fillStyle = P ? '#a13829' : 'rgba(171,71,52,.8)'; g.fillRect(0, top + 26, w, 5);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g0.judges.forEach((j, i) => { const im = j.e.querySelector('img'), jh = 262, jw = jh * .594; if (im && im.naturalWidth) g.drawImage(im, t.x + t.w * (.2 + i * .31) - jw / 2, t.y - 172 + (i === 1 ? 6 : 0), jw, jh); });   // 심사위원 셋이 어항 뒤에
+    const top = t.y + t.h - 8; g.fillStyle = '#a9794f'; g.fillRect(0, top, w, 30); g.fillStyle = 'rgba(255,240,210,.28)'; g.fillRect(0, top, w, 3); g.fillStyle = '#f7efdc'; g.fillRect(0, top + 26, w, h); g.fillStyle = 'rgba(171,71,52,.8)'; g.fillRect(0, top + 26, w, 5);
     for (let i = 0; i < 9; i++) { const x = (i + .5) * w / 9, l = g.createLinearGradient(x - 18, 0, x + 18, 0); l.addColorStop(0, 'rgba(120,95,60,0)'); l.addColorStop(.5, 'rgba(120,95,60,.13)'); l.addColorStop(1, 'rgba(120,95,60,0)'); g.fillStyle = l; g.fillRect(x - 18, top + 34, 36, h); }
     g.fillStyle = 'rgba(40,30,20,.26)'; g.beginPath(); g.ellipse(t.x + t.w / 2, t.y + t.h + 2, t.w * .53, 10, 0, 0, TAU); g.fill();
     g.save(); g.translate(t.x, t.y); g.beginPath(); g.rect(0, 0, t.w, t.h); g.clip(); back(g0, g0.cloth)(g, t.w, t.h);
     const e = g.createRadialGradient(t.w / 2, t.h * .5, 20, t.w / 2, t.h * .5, t.w * .56); e.addColorStop(0, 'rgba(255,255,255,.3)'); e.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = e; g.fillRect(0, 0, t.w, t.h);
-    g.imageSmoothingEnabled = !P; const fw = t.w - 18, fh = t.h - 26; g.drawImage(View.posed(g0.f, fw, fh, (g0.best || { id: 'skirt' }).id, 1), 9, 17, fw, fh); g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 9; i++) { const a = 2 + R(i + 9) * 3; g.beginPath(); g.arc(t.w * (.08 + R(i + 31) * .84), t.h * (.12 + R(i + 77) * .7), a, 0, TAU); g.fill(); } g.restore();
+    g.imageSmoothingEnabled = true; const fw = t.w - 18, fh = t.h - 26; g.drawImage(View.posed(g0.f, fw, fh, (g0.best || { id: 'skirt' }).id, 1), 9, 17, fw, fh); g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 9; i++) { const a = 2 + R(i + 9) * 3; g.beginPath(); g.arc(t.w * (.08 + R(i + 31) * .84), t.h * (.12 + R(i + 77) * .7), a, 0, TAU); g.fill(); } g.restore();
     const me = Hero.create({ style: View.style, look: S().look, still: true }); if (win) me.act('joy'); for (let i = 0; i < 40 && !(me.act && win && i > 13); i++) me.update(.03, {}); me.draw(g, 80, top + 92, 330);   // 나는 어항 옆에서
     g.restore(); g.strokeStyle = 'rgba(60,50,35,.25)'; g.lineWidth = 1.5; g.strokeRect(M, M, w, h);
     g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const by = M + h, d = S().day, at = `${Core.year()}년째 ${Core.SEASONS[Core.season()]} ${(d - 1) % 14 + 1}일`, what = g0.d.id === 'grand' && !r.rank ? '금 리본' : r.star ? '오늘의 최고 베타' : `${Contest.RIBBON[r.rank]} 리본`;
@@ -318,8 +318,8 @@ const Show = (() => {
   // 작품 사진: 가장 잘 나온 자세 한 장을 어두운 배경에 크게 담는다
   function artwork(g0, r) {
     const W = 600, H = 800, M = 20, w = W - M * 2, h = 640, c = el('canvas', { width: W, height: H }), g = c.getContext('2d'), v = n => getComputedStyle($('#app')).getPropertyValue(n).trim(), at = `${Core.year()}년째 ${Core.SEASONS[Core.season()]} ${(S().day - 1) % 14 + 1}일`;
-    g.fillStyle = '#fffdf6'; g.fillRect(0, 0, W, H); g.save(); g.translate(M, M); g.beginPath(); g.rect(0, 0, w, h); g.clip(); Strike.cloth(g0.f)(g, w, h); g.imageSmoothingEnabled = !px(); g.imageSmoothingQuality = 'high'; g.drawImage(View.posed(g0.f, w, h, g0.best.id, 1), 0, 0, w, h); g.restore();
-    g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = px() ? '#22303f' : '#4b3a2b'; g.font = `700 44px ${v('--title')}`; g.fillText(nameOfFish(g0.f), M + 8, M + h + 58, 400); g.fillStyle = '#7d6b57'; g.font = `24px ${v('--body')}`; g.fillText(`${Strike.POSE[g0.best.id].name} · 베타 쇼, ${at}`, M + 8, M + h + 98, 420);
+    g.fillStyle = '#fffdf6'; g.fillRect(0, 0, W, H); g.save(); g.translate(M, M); g.beginPath(); g.rect(0, 0, w, h); g.clip(); Strike.cloth(g0.f)(g, w, h); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(View.posed(g0.f, w, h, g0.best.id, 1), 0, 0, w, h); g.restore();
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#4b3a2b'; g.font = `700 44px ${v('--title')}`; g.fillText(nameOfFish(g0.f), M + 8, M + h + 58, 400); g.fillStyle = '#7d6b57'; g.font = `24px ${v('--body')}`; g.fillText(`${Strike.POSE[g0.best.id].name} · 베타 쇼, ${at}`, M + 8, M + h + 98, 420);
     if (g0.solo) return c; g.save(); g.translate(W - 80, M + h + 56); if (!Pics.load(View.style).bad) Pics.draw(g, ['gold', 'silver', 'bronze', 'plain'][r.rank], 112); else g.drawImage(ribbon(r.rank, 110), -55, -55, 110, 110); g.restore(); return c;
   }
   addEventListener('resize', () => setTimeout(() => { if (window.place !== 'show' || !G || G.dead) return; const b = $('#scene'); if (b.clientWidth + 'x' + b.clientHeight !== G.size) layout(); }, 260));

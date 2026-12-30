@@ -114,7 +114,7 @@ const Idle = (() => {
       step(st, m, a, d) {
         const b = st.limits(), s = (st.u || st.w) / 390, go = a.go ? a.t - a.go : 0, i = Math.floor(go / 1), q = go % 1; aimMouth(st, a.px + (a.go ? ((i % 3) - 1) * d.size * .16 : 0), a.py, .5, a.f); C.x = clamp(C.x, b.l, b.r); C.y = clamp(C.y, b.t, b.b); C.pull = .55; C.stop = 6;
         if (!a.go) { a.lean = .5 * ease(1 - reach(m) / (100 * s)); if (reach(m) < 16 * s || a.t > 8) a.go = a.t; return; }
-        a.lean = .42 + .16 * bump(q, .05, .4); a.gape = Math.max(bump(q, .1, .32), .7 * bump(q, .36, .55)); C.y -= 6 * bump(q, .5, 1); if (q > .24 && a.hit === i) { a.hit++; const p = lips(st, m); st.splash(p[0], p[1], 3, View.style === 'px' ? 'rgba(196,164,112,.9)' : 'rgba(170,140,95,.5)'); if (i === a.times - 1) Decorate.touch(st, d.it, a.f * .5); } return i >= a.times;
+        a.lean = .42 + .16 * bump(q, .05, .4); a.gape = Math.max(bump(q, .1, .32), .7 * bump(q, .36, .55)); C.y -= 6 * bump(q, .5, 1); if (q > .24 && a.hit === i) { a.hit++; const p = lips(st, m); st.splash(p[0], p[1], 3, 'rgba(170,140,95,.5)'); if (i === a.times - 1) Decorate.touch(st, d.it, a.f * .5); } return i >= a.times;
       },
     },
     // 뒤로 살짝 물러났다가 코로 톡. 장식이 흔들리면 신나서 지느러미를 편다
@@ -206,7 +206,7 @@ const Idle = (() => {
         const b = st.limits(), low = st.floor || st.H * (wild(st) ? .93 : .83); a.lean = .5; aimMouth(st, a.x + a.f * snout(st) * .88, low, .5, a.f); C.y = Math.min(C.y, b.b); C.pull = .55; C.stop = 8;
         if (!a.go) { a.lean = .5 * ease(1 - reach(m) / (90 * (st.u || st.w) / 390)); if (reach(m) < 20 || a.t > 8) a.go = a.t; return; }
         const e = a.t - a.go, i = Math.floor(e / 1.05), q = e % 1.05; a.gape = Math.max(bump(q, .1, .32), .7 * bump(q, .36, .55)); a.lean = .42 + .16 * bump(q, .05, .4); C.y -= 5 * bump(q, .5, 1);
-        if (q > .24 && a.hit === i) { a.hit++; const p = lips(st, m); st.splash(p[0], p[1], 3, View.style === 'px' ? 'rgba(196,164,112,.9)' : 'rgba(170,140,95,.5)'); a.x = free(st, m, m.x === a.x ? 0 : a.f * 9); }
+        if (q > .24 && a.hit === i) { a.hit++; const p = lips(st, m); st.splash(p[0], p[1], 3, 'rgba(170,140,95,.5)'); a.x = free(st, m, m.x === a.x ? 0 : a.f * 9); }
         return i >= a.n;
       },
     },
@@ -343,14 +343,14 @@ const Idle = (() => {
   }
 
   // 거품집, 물결, 잎, 잠방울. 먹이와 같은 층에 그린다
-  function draw(st, g, px) {
-    const m = st.me, k = (st.u || st.w) / 390, y = surface(st), t = st.t, ink = px ? 'rgba(40,74,92,.75)' : 'rgba(70,120,125,.6)';
+  function draw(st, g) {
+    const m = st.me, k = (st.u || st.w) / 390, y = surface(st), t = st.t, ink = 'rgba(70,120,125,.6)';
     const n = !wild(st) && window.place !== 'show' && nests.get(st.f.id); if (n && n.list.length) {   // 쇼장 어항은 잠깐 빌린 물이라 집에서 지은 거품집이 없다
       const x = clamp(n.x * st.W, 30, st.W - 30); g.lineWidth = .9; g.strokeStyle = ink;
-      for (const [dx, dy, r] of n.list) { const X = x + dx * k, Y = y + dy * k + Math.sin(t * 1.2 + dx * .1) * 1.2, R = r * k; if (px) { const q = Math.max(1, Math.round(R / 2.4)) * 2.4; g.fillStyle = '#5b93a8'; g.fillRect(X - q, Y - q, q * 2, q * 2); g.fillStyle = '#d9f3f6'; g.fillRect(X - q, Y - q, q * 2 - 2.4, q * 2 - 2.4); } else { g.beginPath(); g.arc(X, Y, R, 0, 7); g.fillStyle = 'rgba(246,252,252,.8)'; g.fill(); g.stroke(); } }
+      for (const [dx, dy, r] of n.list) { const X = x + dx * k, Y = y + dy * k + Math.sin(t * 1.2 + dx * .1) * 1.2, R = r * k; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fillStyle = 'rgba(246,252,252,.8)'; g.fill(); g.stroke(); }
     }
-    if (st.rings && st.rings.length) { g.lineWidth = px ? 2.4 : 1.4; g.strokeStyle = '#fff'; for (const r of st.rings) { const e = (t - r.t) / 1.5; g.globalAlpha = Math.max(0, 1 - e) * .8; g.beginPath(); g.ellipse(r.x, y, (8 + e * 44) * k, (2 + e * 7) * k, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; st.rings = st.rings.filter(r => t - r.t < 1.5); }
-    if (m.sleep > .5 && !st.calm) { const p = lips(st, m), e = t * 1.1, r = (2 + 5.5 * (.5 + .5 * Math.sin(e - 1.2))) * k; g.globalAlpha = (m.sleep - .5) * 1.8; const X = p[0] + m.face * (r + 1), Y = p[1] - r * .2; if (px) { const u = 2.4, q = Math.max(2, Math.round(r / u)) * u; g.fillStyle = 'rgba(40,74,92,.8)'; g.fillRect(X - q, Y - q + u, q * 2, q * 2 - u * 2); g.fillRect(X - q + u, Y - q, q * 2 - u * 2, q * 2); g.fillStyle = '#dff6f8'; g.fillRect(X - q + u, Y - q + u, q * 2 - u * 2, q * 2 - u * 2); } else bubble(g, X, Y, r, px); g.globalAlpha = 1; }
+    if (st.rings && st.rings.length) { g.lineWidth = 1.4; g.strokeStyle = '#fff'; for (const r of st.rings) { const e = (t - r.t) / 1.5; g.globalAlpha = Math.max(0, 1 - e) * .8; g.beginPath(); g.ellipse(r.x, y, (8 + e * 44) * k, (2 + e * 7) * k, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; st.rings = st.rings.filter(r => t - r.t < 1.5); }
+    if (m.sleep > .5 && !st.calm) { const p = lips(st, m), e = t * 1.1, r = (2 + 5.5 * (.5 + .5 * Math.sin(e - 1.2))) * k; g.globalAlpha = (m.sleep - .5) * 1.8; const X = p[0] + m.face * (r + 1), Y = p[1] - r * .2; bubble(g, X, Y, r); g.globalAlpha = 1; }
   }
   return { step, pose, draw, stop, next, play, surface, TOYS, snout, lips, ACTS, MIX, choose, get force() { return force; }, set force(k) { force = k; } };
 })();

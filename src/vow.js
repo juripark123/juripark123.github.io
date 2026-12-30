@@ -10,7 +10,7 @@ const Vow = (() => {
   const flow = (b, k) => { if (!b || k < .002) return b; const calm = 1 - .55 * k, ray = new Float32Array(12); for (let i = 0; i < 12; i++) ray[i] = b.ray[i] * calm + RAY[i] * k; return { ...b, ray, bend: x => b.bend(x) * calm + curl(x) * k }; };
   // 장면 하나. part: 'meet' 컵 너머 첫 만남, 'hug' 감싸 안기, 'both' 둘을 이어서. quick이면 짧게
   function play(a, b, part, done, quick) {
-    Home.arena(a, .4); const W = stage.W, H = stage.H, k = W / 390, px = View.style === 'px', top = 96, meet = part !== 'hug', hug = part !== 'meet', rate = quick ? 1.5 : 1, cx = W * .45, nx = W * .4, NW = W * .31;
+    Home.arena(a, .4); const W = stage.W, H = stage.H, k = W / 390, top = 96, meet = part !== 'hug', hug = part !== 'meet', rate = quick ? 1.5 : 1, cx = W * .45, nx = W * .4, NW = W * .31;
     const m = stage.me, cup = { x: W * .74, y: top + 118 * k, w: 158 * k, h: 176 * k, a: 1 }, foam = [], eggs = [], hearts = [], MEET = meet ? 4.6 : 0, HUG = 4.6; let t = 0, over = false, puff = 0, hit = 0, last = 0;
     const base = H * .5, nestY = top + 40 * k; for (let i = 0; i < (Genes.mouthy(a) ? 0 : 110); i++) { const q = Math.sqrt(Math.random()), n = Math.random() * Math.PI; foam.push({ x: nx + Math.cos(n) * q * NW, y: top + Math.sin(n) * q * 40 * k, r: (4.5 + Math.random() * 4.5) * k, at: i / 110, s: meet ? 0 : 1 }); }
     const hugY = Math.min(H * .5, nestY + 210 * k); m.x = W * .26; m.y = meet ? base + 60 * k : hugY; m.face = 1; m.vx = m.vy = 0;
@@ -42,9 +42,9 @@ const Vow = (() => {
       under: g => { if (meet && cup.a > 0) glass(g, 0); },
       draw: (g, dt) => {
         if (meet && cup.a > 0) glass(g, 1);
-        g.lineWidth = 1; for (const f of foam) { if (!f.s) continue; const y = f.y + Math.sin(stage.t * 1.4 + f.x) * 1.2, r = f.r * f.s; g.save(); g.translate(f.x, y); const art = Pics.draw(g, 'bubble', r * 2.1); g.restore(); if (!art) bubble(g, f.x, y, r, px); }
+        g.lineWidth = 1; for (const f of foam) { if (!f.s) continue; const y = f.y + Math.sin(stage.t * 1.4 + f.x) * 1.2, r = f.r * f.s; g.save(); g.translate(f.x, y); const art = Pics.draw(g, 'bubble', r * 2.1); g.restore(); if (!art) bubble(g, f.x, y, r); }
         for (const e of eggs) { g.globalAlpha = e.a; g.save(); g.translate(e.x, e.y); const art = Pics.draw(g, 'egg', 10 * k); g.restore(); if (!art) { g.beginPath(); g.arc(e.x, e.y, 4 * k, 0, 7); g.fillStyle = '#fbf1d8'; g.fill(); } } g.globalAlpha = 1;
-        for (const h of hearts) { h.y -= h.v * dt; h.x += Math.sin(stage.t * 3 + h.p) * 12 * dt; h.a -= dt * .6; if (h.a <= 0) continue; g.save(); g.globalAlpha = Math.min(1, h.a * 1.5); g.translate(h.x, h.y); g.scale(h.s * k, h.s * k); if (Pics.draw(g, 'heart2', 27)) { g.restore(); continue; } g.fillStyle = '#e0637a'; g.beginPath(); g.moveTo(0, 9); g.bezierCurveTo(-16, -3, -8, -14, 0, -5); g.bezierCurveTo(8, -14, 16, -3, 0, 9); g.fill(); if (px) { g.lineWidth = 2; g.strokeStyle = '#22303f'; g.stroke(); } g.restore(); }
+        for (const h of hearts) { h.y -= h.v * dt; h.x += Math.sin(stage.t * 3 + h.p) * 12 * dt; h.a -= dt * .6; if (h.a <= 0) continue; g.save(); g.globalAlpha = Math.min(1, h.a * 1.5); g.translate(h.x, h.y); g.scale(h.s * k, h.s * k); if (Pics.draw(g, 'heart2', 27)) { g.restore(); continue; } g.fillStyle = '#e0637a'; g.beginPath(); g.moveTo(0, 9); g.bezierCurveTo(-16, -3, -8, -14, 0, -5); g.bezierCurveTo(8, -14, 16, -3, 0, 9); g.fill(); g.restore(); }
       } };
     // 물에 뜬 투명한 컵. 위가 조금 넓고, 안의 물은 바깥 물과 높이가 같다. front가 1이면 베타 앞의 유리빛
     function glass(g, front) {
@@ -52,8 +52,8 @@ const Vow = (() => {
       const wall = () => { g.beginPath(); g.moveTo(x - w, y - h); g.lineTo(x - n, y + h - r); g.quadraticCurveTo(x - n, y + h, x - n + r, y + h); g.lineTo(x + n - r, y + h); g.quadraticCurveTo(x + n, y + h, x + n, y + h - r); g.lineTo(x + w, y - h); };
       const cupArt = Pics.art('cup2'); if (cupArt) { if (front) { const W = w * 2.12, H = W * cupArt.h / cupArt.w; g.drawImage(cupArt.im, cupArt.x, cupArt.y, cupArt.w, cupArt.h, x - W / 2, y + h * 1.02 - Math.min(H, h * 2.2), W, Math.min(H, h * 2.2)); } else { wall(); g.closePath(); g.fillStyle = 'rgba(255,255,255,.16)'; g.fill(); } g.restore(); return; }
       if (!front) { wall(); g.closePath(); g.fillStyle = 'rgba(255,255,255,.2)'; g.fill(); g.restore(); return; }
-      wall(); if (px) { g.lineWidth = 6; g.strokeStyle = '#22303f'; g.stroke(); wall(); g.lineWidth = 3; g.strokeStyle = '#e8fbfd'; g.stroke(); } else { g.lineWidth = 5; g.strokeStyle = 'rgba(64,112,124,.35)'; g.stroke(); wall(); g.lineWidth = 2.4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.stroke(); }
-      g.beginPath(); g.ellipse(x, y - h, w, 8 * k, 0, 0, TAU); g.lineWidth = px ? 3 : 2.4; g.strokeStyle = px ? '#22303f' : 'rgba(64,112,124,.45)'; g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill();
+      wall(); g.lineWidth = 5; g.strokeStyle = 'rgba(64,112,124,.35)'; g.stroke(); wall(); g.lineWidth = 2.4; g.strokeStyle = 'rgba(255,255,255,.9)'; g.stroke();
+      g.beginPath(); g.ellipse(x, y - h, w, 8 * k, 0, 0, TAU); g.lineWidth = 2.4; g.strokeStyle = 'rgba(64,112,124,.45)'; g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill();
       g.beginPath(); g.moveTo(x - w * .72, y - h * .62); g.lineTo(x - w * .64, y + h * .35); g.lineWidth = 6 * k; g.strokeStyle = 'rgba(255,255,255,.5)'; g.stroke(); g.restore();
     }
   }

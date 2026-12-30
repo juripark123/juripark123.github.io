@@ -52,12 +52,11 @@ const Strike = (() => {
   function cloth(f) {
     const C = dim(f) ? DAWN : NIGHT; return (g, W, H) => {
       const x = W / 2, y = H * .48, R = Math.hypot(W, H) * .56; g.fillStyle = C[4]; g.fillRect(0, 0, W, H);
-      if (View.style === 'px') { for (let i = 3; i >= 0; i--) { g.fillStyle = C[i]; g.beginPath(); g.ellipse(x, y, W * .15 * (i + 1), H * .16 * (i + 1), 0, 0, 7); g.fill(); } return; }
       const l = g.createRadialGradient(x, y, 0, x, y, R); C.forEach((c, i) => l.addColorStop(i / 4, c)); g.fillStyle = l; g.fillRect(0, 0, W, H);
     };
   }
   // 어두운 배경에 자세를 잡은 사진 한 장. v: 지느러미가 펴진 정도
-  function photo(f, w, h, id, v = 1, o) { const s = View.posed(f, w, h, id, v, o), c = document.createElement('canvas'), k = Math.min(2, window.devicePixelRatio || 1); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d'); g.scale(k, k); cloth(f)(g, w, h); g.imageSmoothingEnabled = View.style !== 'px'; g.drawImage(s, 0, 0, w, h); return c; }
+  function photo(f, w, h, id, v = 1, o) { const s = View.posed(f, w, h, id, v, o), c = document.createElement('canvas'), k = Math.min(2, window.devicePixelRatio || 1); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d'); g.scale(k, k); cloth(f)(g, w, h); g.imageSmoothingEnabled = true; g.drawImage(s, 0, 0, w, h); return c; }
   function picture(f, w, h, id, v) { const c = photo(f, w, h, id, v); c.className = 'pic'; c.style.cssText = `width:100%;aspect-ratio:${w}/${h}`; c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${f.name || Core.breedName(f)}, ${POSE[id].name}`); return c; }
   return { POSE, IDS, flow, live, ready, deck, setOf, cloth, photo, picture };
 })();

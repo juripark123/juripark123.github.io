@@ -3,7 +3,7 @@ const WildShow = (() => {
   const S = () => Core.S, KIN = Land.KIN, home = f => Land.homeId(Genes.species(f)) || 'field';
   const kin = f => '야생 ' + Genes.kinName(Genes.species(f)), owned = () => S().fish.some(f => Genes.species(f)), met = () => Object.keys(S().stamps).some(k => k.startsWith('wild:') && k !== 'wild:moss');
   // 어항 뒤에 비치는 물가. 가장자리는 물빛으로 조금 어둡게 눌러 베타가 또렷하다
-  const water = id => (g, W, H) => { Land.water(id)(g, W, H); const l = g.createLinearGradient(0, 0, 0, H); l.addColorStop(0, 'rgba(255,255,255,.12)'); l.addColorStop(1, 'rgba(10,40,50,.3)'); g.fillStyle = l; g.fillRect(0, 0, W, H); g.strokeStyle = View.style === 'px' ? '#22303f' : '#6f9a99'; g.lineWidth = 5; g.strokeRect(0, 0, W, H); };
+  const water = id => (g, W, H) => { Land.water(id)(g, W, H); const l = g.createLinearGradient(0, 0, 0, H); l.addColorStop(0, 'rgba(255,255,255,.12)'); l.addColorStop(1, 'rgba(10,40,50,.3)'); g.fillStyle = l; g.fillRect(0, 0, W, H); g.strokeStyle = '#6f9a99'; g.lineWidth = 5; g.strokeRect(0, 0, W, H); };
 
   // ---------- 짝 ----------
   // 같은 종의 다른 성별 가운데 함께 나갈 수 있는 아이들

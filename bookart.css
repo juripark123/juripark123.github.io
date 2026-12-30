@@ -2,21 +2,19 @@
 .spans{display:grid;gap:12px;overflow:hidden}.spans>div{display:grid;gap:2px;justify-items:start}.spans .art.span{position:relative;background:none}.spans .art.span>span{display:none}
 .spans p{margin:0;display:flex;gap:8px;align-items:baseline;font-size:15px}.spans p i{font-style:normal;font-size:14px;opacity:.8}.rule{position:relative;height:9px;border:2px solid currentColor;border-top:0;opacity:.6}
 .art{width:100%}.art>span:not(.who){position:absolute;inset:0;display:grid;place-items:center;font:700 26px var(--title);color:#fffdf4;text-shadow:0 1px 3px #35575c}
-.px .art>span:not(.who){text-shadow:2px 2px 0 #123d4d}
 .stamp.has{padding:4px 4px 7px;display:flex;flex-direction:column;gap:5px;min-height:0;width:100%;place-items:stretch;justify-content:flex-start}
-.stamp.has .art{border-radius:9px}.px .stamp.has .art{border-radius:0}
+.stamp.has .art{border-radius:9px}
 .stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .life .fishcard>span{font-size:14px}
-.tier.myth{background:linear-gradient(90deg,#cfe9fb,#e3f7b4);color:#1f4a57}.px .tier.myth{background:#cfeee0}
+.tier.myth{background:linear-gradient(90deg,#cfe9fb,#e3f7b4);color:#1f4a57}
 .sheet>.in>.art{aspect-ratio:auto!important;min-height:28vh}
 /* 도감의 액자: 나무는 내가 건 것, 금빛은 쇼에서 우승한 아이 */
-.pict.p-frame{background-image:url(art/ui/wc-frame-wood.webp),url(art/ui/wc-fry.webp);background-size:contain,54%;background-repeat:no-repeat;background-position:center}.px .pict.p-frame{background-image:url(art/ui/px-frame-wood.webp),url(art/ui/px-fry.webp)}
+.pict.p-frame{background-image:url(art/ui/wc-frame-wood.webp),url(art/ui/wc-fry.webp);background-size:contain,54%;background-repeat:no-repeat;background-position:center}
 .framed{position:relative;box-sizing:border-box;border:17px solid transparent;border-image:url(art/ui/wc-frame-wood.webp) 45 43 44 42 stretch;filter:drop-shadow(0 3px 3px rgba(50,35,20,.3))}.framed.gold{border-image:url(art/ui/wc-frame-gold.webp) 47 49 47 48 stretch}
-.px .framed{border-image:url(art/ui/px-frame-wood.webp) 18 18 18 17 stretch;image-rendering:pixelated;filter:none}.px .framed.gold{border-image:url(art/ui/px-frame-gold.webp) 19 20 19 19 stretch}
 .framed>.tank,.framed>img{display:block;width:calc(100% + 2px);margin:-1px;border-radius:0}.framed>.tank canvas{display:block;width:100%;height:auto}.framed.big{border-width:28px;width:min(100%,340px);margin:0 auto}
 .framed>.tank~*{position:absolute;right:-19px;bottom:-19px;z-index:1}
-.framed>.crownat{display:grid;place-items:center;padding:3px;border-radius:50%;background:var(--paper);box-shadow:0 1px 4px rgba(50,35,20,.4)}.px .framed>.crownat{border-radius:0}
+.framed>.crownat{display:grid;place-items:center;padding:3px;border-radius:50%;background:var(--paper);box-shadow:0 1px 4px rgba(50,35,20,.4)}
 .fishcard.hang{background:none;padding:2px 2px 8px;text-align:center;align-items:stretch}.fishcard.hang>b,.fishcard.hang>span{padding:0 4px}
 .shots3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;align-items:end;margin-top:12px}.shot3{display:grid;gap:4px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:13px;text-align:center;min-width:0}.shot3 .framed{border-width:12px}.shot3 img{min-height:60px;height:auto;background:#0001}.shot3>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.walltabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--paper2)}.walltabs button{min-height:44px;border-radius:12px;background:none;font-size:16px}.walltabs [aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:700}.px .walltabs,.px .walltabs button{border-radius:0}
+.walltabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--paper2)}.walltabs button{min-height:44px;border-radius:12px;background:none;font-size:16px}.walltabs [aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:700}
 @media(min-width:700px){.two:has(>.hang){grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.shots3{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
