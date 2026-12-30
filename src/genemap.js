@@ -97,7 +97,7 @@ const GeneMap = (() => {
   const rows = (a, b) => Genes.KEYS.filter(k => ['tail', 'pig'].includes(k) || [a, b].some(f => !plain(k, lookOf(f, k)) || Core.knows(f, k) && !COD[k] && Core.hiddenOf(f, k) !== Genes.lead(f, k)));   // 견줄 자리. 둘 다 보통인 것은 뺀다
   function couple(a, b, redraw) {
     const first = ['tail', 'pig'], rest = rows(a, b).filter(k => !first.includes(k)).sort((x, y) => (winner(b, a, x) ? 0 : 1) - (winner(b, a, y) ? 0 : 1));
-    const who = f => el('span', {}, sexMark(f), el('b', {}, nameOfFish(f)));
+    const who = f => el('span', {}, sexMark(f), snug(el('b', {}, nameOfFish(f))));
     const box = el('div', { class: 'gcouple' }, el('div', { class: 'gmhead' }, who(a), who(b)), first.map(k => row(a, b, k)), pale(a, b, 'pig'), first.some(k => /^[ab]$/.test(winner(a, b, k))) ? el('p', { class: 'row gsay' }, el('b', { class: 'dom' }, '우성'), '둘이 만나면 겉으로 보이는 쪽') : null,
       rest.length ? el('details', { class: 'pmore', ontoggle: () => { const v = box.closest('.in'); v && BookArt.watch(v); } }, el('summary', {}, `다른 모습 ${rest.length}가지`), el('p', { class: 'gfourhead' }, '새끼 4마리면 보통'), rest.map(k => row(a, b, k, 1))) : null, el('div', { class: 'gtests' }, [a, b].filter(f => !f.family).map(f => testBtn(f, redraw, 'sub', 1)))); return box;
   }
@@ -120,7 +120,7 @@ const GeneMap = (() => {
   function one(k, ...F) {                                         // 자리 하나의 우성 순서. 교배 창과 유전자 탭에서 누르면 열린다
     const ok = level(k) >= 2, away = () => { sheets.slice().forEach(q => q.close()); Book.study(); }, t = STUDY.find(t => t.id === Core.topicOf(k));
     const two = F.length === 2, unk = two && four(...F, k).some(g => g[0] === null);
-    const top = two ? [el('div', { class: 'gcouple' }, el('div', { class: 'gmhead' }, F.map(f => el('span', {}, sexMark(f), el('b', {}, nameOfFish(f))))), duo(...F, k)), pale(...F, k), unk ? el('p', { class: 'center' }, el('b', { class: 'gq' }, '?'), ' 부모의 숨은 모습을 알면 채워져요') : null,
+    const top = two ? [el('div', { class: 'gcouple' }, el('div', { class: 'gmhead' }, F.map(f => el('span', {}, sexMark(f), snug(el('b', {}, nameOfFish(f)))))), duo(...F, k)), pale(...F, k), unk ? el('p', { class: 'center' }, el('b', { class: 'gq' }, '?'), ' 부모의 숨은 모습을 알면 채워져요') : null,
       level(k) >= 3 ? el('p', { class: 'gkids' }, odds(...F, k).filter((o, i) => o.lo > 0 || i < 4).slice(0, 6).map(o => el('span', { class: 'gout' }, Easy.called(k, o.v), el('b', {}, say(o))))) : null, el('h3', {}, '우성 순서')] : null;
     const p = sheet(two ? L[k].label : `${L[k].label}의 우성 순서`, [top, ok ? order(k, F.map(f => Genes.lead(f, k))) : [locked(2, `${t.name}`), el('p', {}, '교배 창에서는 두 베타 가운데 우성인 쪽을 바로 볼 수 있어요. 공부하면 모든 모습의 순서가 열려요.')]], { ic: 'dna', foot: ok ? null : [btn('공부하러 가기', away)] }); BookArt.watch(p.box);
   }

@@ -202,7 +202,7 @@ const Couple = (() => {
 
   // ---------- 화면 ----------
   const names = f => both(f).map(nameOfFish).join(', ');
-  const plates = f => both(f).map(x => el('span', { class: 'cpl' }, sexMark(x), el('span', { class: 'cutname' }, nameOfFish(x))));
+  const plates = f => both(f).map(x => el('span', { class: 'cpl' }, sexMark(x), snug(el('span', { class: 'cutname' }, nameOfFish(x)))));
   const chip = f => el('button', { class: 'chip', type: 'button', 'aria-label': `${kin(f)} 한 쌍. ${names(f)}. 둘 다 보기`, onclick: () => { Sound.tap(); open(f); } }, icon('heart'), el('b', {}, `${kin(f)} 한 쌍`));
   const duet = (f, m, w = 330, h = 190) => Tanks.tile({ n: 1, f, with: m, items: (Core.tankFor(f) || {}).items || [], floor: (Core.tankFor(f) || {}).floor, water: (Core.tankFor(f) || {}).water }, w, h);
   function open(f) {

@@ -42,7 +42,7 @@
 .brood .lampy~.stmark{top:32px}.brood .lampy~.stmark~.memomark{top:64px}
 /* 표시의 뜻을 담은 작은 ?, 낮춘 부모 칸(합치기/설명줄이기.py) */
 .helpq{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;padding:0;border:0;background:none;display:grid;place-items:center;font:700 15px/1 var(--title);color:var(--teal)}.helpq::before{content:'';grid-area:1/1;width:26px;height:26px;border:2px solid currentColor;border-radius:50%}.helpq>span{grid-area:1/1}.px .helpq::before{border-radius:0}
-.mumdad .parent{min-height:44px;padding:3px 6px 3px 3px;gap:7px}.mumdad .parent>.tank{flex-basis:50px;width:50px}.mumdad .parent>.lost{height:38px}.mumdad .parent>span{font-size:13px;line-height:1.2}.mumdad .parent small{font-size:12px}.mumdad .parent b{-webkit-line-clamp:1}
+.mumdad .parent{min-height:44px;padding:3px 6px 3px 3px;gap:7px}.mumdad .parent>.tank{flex-basis:50px;width:50px}.mumdad .parent>.lost{height:38px}.mumdad .parent>span{font-size:13px;line-height:1.2}.mumdad .parent small{font-size:12px}.mumdad .parent b{-webkit-line-clamp:2;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 /* 새끼가 모두 등불에 보탬이 되면 칸마다 붙이지 않고 한 줄로 말한다 */
 .lampsay{justify-content:center;gap:6px;margin:2px 0 8px;font-weight:700}.lampall .pict.pict{width:26px;height:26px;vertical-align:middle}
 .newtrait{flex-wrap:nowrap}.newtrait>.new{flex:none}.newtrait>span b{display:block;word-break:keep-all}

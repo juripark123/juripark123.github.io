@@ -425,6 +425,8 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 .deliver>b{flex:none;white-space:nowrap}
 .rack h3{width:max-content;padding:2px 12px;border-radius:99px;background:var(--paper)}.px .rack h3{border-radius:0}
 .cutname{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.snug.snug.snug.snug{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;text-align:center;line-height:1.12;text-overflow:clip}
+.name .chip>b{min-width:0;overflow:hidden}.name .chip:has(>.snug){padding-block:4px}
 
 /* ===== 겨울 밤배와 추운 날 ===== */
 .nmarket .in{padding:0;overflow:hidden;background:#1b2f4f}

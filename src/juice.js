@@ -26,7 +26,7 @@ const Juice = (() => {
     const [cx, cy] = stage.cam, room = stage.w - 16; g.font = `700 ${size}px ${face()}`; let w = g.measureText(s).width + size * .22; if (w > room) { size *= room / w; w = room; } const h = w / 2 + 8;
     return [Math.max(cx + h, Math.min(cx + stage.w - h, x)), Math.max(cy + top + size * .8, Math.min(cy + stage.h - size * .5, y)), size];
   }
-  function text(g, s, x, y, size, c, a = 1) { g.globalAlpha = a; g.textAlign = 'center'; g.lineJoin = 'round'; g.font = `700 ${size}px ${face()}`; g.lineWidth = Math.max(4, size * .22); g.strokeStyle = 'rgba(28,58,68,.88)'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
+  function text(g, s, x, y, size, c, a = 1) { g.globalAlpha = a; g.textAlign = 'center'; g.lineJoin = 'round'; g.font = `700 ${size}px ${face()}`; const wide = g.measureText(s).width + size * .22, room = stage.w - 16; if (wide > room) { size *= room / wide; g.font = `700 ${size}px ${face()}`; } g.lineWidth = Math.max(4, size * .22); g.strokeStyle = 'rgba(28,58,68,.88)'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
   function draw(g, dt) {
     if (quake > .01) { quake = Math.max(0, quake - dt * 3.2); const a = quake * quake * 7, t = stage.t * 60 + quake * 40; stage.box.style.transform = `translate(${(Math.sin(t * 1.3) * a).toFixed(1)}px,${(Math.cos(t * 1.7) * a).toFixed(1)}px) scale(${(1 + a * .006).toFixed(3)})`; moved = true; } else calmDown();
     if (!bits.length && !rings.length && !words.length) return; g.save(); const P = px();

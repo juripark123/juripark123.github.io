@@ -34,7 +34,7 @@ const Shore = (() => {
     if (land === 'marsh') fish.forEach(o => { o.bub = 1 + R(); });
     if (land === 'lake') for (const o of fish) for (let i = 0; i < 60 && o.Q !== M.water[0]; i++) { const a = Walk.inWater(M, v); if (a && a[2] === M.water[0]) { o.x = o.tx = a[0]; o.y = o.ty = a[1]; o.Q = a[2]; } }   // 빛은 첫째 물에만 비친다. 다른 물에 있으면 영영 안 보인다
     if (land === 'falls') fish.forEach(o => { o.wait = 1 + R(); });
-    if (land === 'ruins') { const L = spots(3 + fish.length, .13); fish.forEach(o => { const a = L.shift(); if (a) { o.x = o.tx = a[0]; o.y = o.ty = a[1]; o.Q = a[2]; } o.hold = 1; o.face = R() < .5 ? 1 : -1; }); L.slice(0, 3).forEach(a => Z.o.push({ k: 'statue', x: a[0], y: a[1], p: R() * 9, face: R() < .5 ? 1 : -1 })); }
+    if (land === 'ruins') { const L = spots(3 + fish.length, .13); fish.forEach(o => { const a = L.shift(); if (a) { o.x = o.tx = a[0]; o.y = o.ty = a[1]; o.Q = a[2]; } o.hold = 1; o.face = R() < .5 ? 1 : -1; }); L.slice(0, 3).forEach(a => Z.o.push({ k: 'statue', x: a[0], y: a[1], pool: a[2], p: R() * 9, face: R() < .5 ? 1 : -1 })); }
   }
   // 물이 빠졌을 때 드러나는 자리인가
   const DRY = .5, out = (sh, M, x, y) => { const i = M.water.findIndex(Q => Walk.wet({ water: [Q] }, x, y)); if (i < 0) return false; const [a, b] = sh.mid[i]; return !Walk.wet({ water: [M.water[i]] }, a + (x - a) / DRY, b + (y - b) / DRY); };
