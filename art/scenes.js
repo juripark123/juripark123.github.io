@@ -621,7 +621,7 @@ async function load(style, now = 'home') {
 const RAMP = { 1: ['#24452f', '#5f9446', '#bcd688'], 2: ['#5c3a24', '#c98a3a', '#f3d68c'], 22: ['#5a2a24', '#c8602f', '#f2b765'], 3: ['#5b7080', '#c2d1d9', '#fcfdfc'] };
 const seasoned = new Map();
 function recolor(im, key, name, own, band) {   // band: [위, 아래] 이 높이만 칠한다. 조금만 보이는 작은 칸에 쓰고 기억하지 않는다
-  if (!se || key.endsWith('-ice') || (FLOW[name] || {}).own === se) return im; const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
+  if (!se || key.endsWith('-ice') || (FLOW[name] || {}).own === se || se === 3 && /^(wide-)?(nipa|marsh|peat)$/.test(name)) return im;   /* 따뜻한 남쪽은 겨울에도 얼지 않아 서리 빛을 입히지 않는다 */ const id = key + se; if (seasoned.has(id)) return seasoned.get(id);
   const f = own || FLOW[name], w = im.width, h = im.height, c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }), all = !INSIDE[name], bloom = f.bloom || [], areas = f.views && f.glass ? [...f.views, ...behindTank(f.glass)] : f.views || (all ? [[0, 0, 1, f.below || 1]] : []); x.drawImage(im, 0, 0);
   const snow = se === 3 && /^(home|myroom|kitchen|goods|adopt|plants)$/.test(name);   // 겨울 창밖: 옅은 나뭇잎까지 희게, 지붕과 벽에도 눈빛
   const lut = k => { const [a, b, d] = RAMP[k].map(hex); return Array.from({ length: 256 }, (_, i) => { const t = i / 127.5; return [0, 1, 2].map(n => t < 1 ? a[n] + (b[n] - a[n]) * t : b[n] + (d[n] - b[n]) * (t - 1)); }); }, A = lut(se), B = se === 2 ? lut(22) : A, st = (v, a, b) => { v = (v - a) / (b - a); return v < 0 ? 0 : v > 1 ? 1 : v; };

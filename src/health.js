@@ -56,7 +56,7 @@ const Health = (() => {
     return Math.min(.7, r.base * PUSH * all) * (h.heater ? .85 : 1) * (h.net ? .85 : 1);
   }
   function fall(f, id) {
-    const h = H(), k = of(id), like = [...k.like]; f.ill = { why: (risks(f)[0] || [''])[0], id, day: S().day, phase: 'look', seen: {}, left: k.days, tended: 0, tries: 0, pick: [id, ...(h.loupe ? like.sort(() => R() - .5).slice(0, 1) : like)].map(x => [R(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]) };
+    const h = H(), k = of(id), like = [...k.like]; f.ill = { why: (w => id === 'chill' && w === 'dirty' ? 'cold' : w)((risks(f)[0] || [''])[0]), id, day: S().day, phase: 'look', seen: {}, left: k.days, tended: 0, tries: 0, pick: [id, ...(h.loupe ? like.sort(() => R() - .5).slice(0, 1) : like)].map(x => [R(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]) };
     h.last = S().day; h.count++; return f.ill;
   }
   // 아침마다 부른다. clean: 어제 물갈이를 했는지, cared: 어제 돌보기를 마쳤는지, busy: 다른 큰 소식이 있는지

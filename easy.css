@@ -176,7 +176,7 @@
 @keyframes loot{from{transform:scale(.4);opacity:0}}
 .loot .badge{white-space:nowrap}
 .found{display:flex;align-items:center;gap:12px}.found>.tank{flex:none;width:132px}.found>div:last-child{min-width:0;display:grid;gap:5px;justify-items:start}
-.maprow{display:flex;align-items:center;justify-content:center}.maprow .pips .pict,.px .maprow .pips .pict{width:44px;height:44px}
+.maprow{display:flex;align-items:center;justify-content:center;gap:10px}.maprow .pips .pict,.px .maprow .pips .pict{width:44px;height:44px}
 .p-coin{background-image:url(art/ui/wc-coin.webp)}.px .p-coin{background-image:url(art/ui/px-coin.webp)}
 .goalbox.side{display:flex;align-items:center;justify-content:center;gap:14px}.goalbox.side>.pict{width:46px;height:46px;flex:none}.goalbox.side .trait{width:58px}.goalbox.side p{margin-top:6px}
 @media(max-height:620px){.suns.big{display:none}}

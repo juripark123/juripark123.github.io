@@ -82,7 +82,7 @@
   // ---------- 검은 물 숲: 등불로 찾기. 끌어서 비추고, 숨은 베타를 잠깐 비추고 있으면 찾는다 ----------
   function seek(C) {
     const { W, H, k, lv, man } = C, TIME = 26, top = H * .24, low = H * .93, RAD = Math.max(66, 88 - lv * 2.5) * k, kin = Land.KIN.peat.filter(x => Genes.KIN.some(y => y[0] === x)), kinds = kin.length ? kin : ['br']; let t = 0, x = W / 2, y = H * .62, tx = x, ty = y, n = 0, run = 0, mask = null; man.hide = 1;
-    const reed = Core.season() === 3 ? 'frostpandan' : 'pandan', B = mix([['roots', 0], ['stump', 0], ['mlog', 1], [reed, 0], ['roots', 1], [reed, 1]]).map(([id, flip], i) => ({ id, flip, x: W * (.17 + (i % 2) * .62 + (R() - .5) * .16), y: H * (.42 + (i >> 1) * .21 + (R() - .5) * .05), s: (id === 'mlog' ? 118 : 138) * k }));
+    const reed = 'pandan', B = mix([['roots', 0], ['stump', 0], ['mlog', 1], [reed, 0], ['roots', 1], [reed, 1]]).map(([id, flip], i) => ({ id, flip, x: W * (.17 + (i % 2) * .62 + (R() - .5) * .16), y: H * (.42 + (i >> 1) * .21 + (R() - .5) * .05), s: (id === 'mlog' ? 118 : 138) * k }));
     const F = [], body = kinds.map(q => Core.wildKin(q, 'm')), free = () => { for (let i = 0; i < 40; i++) { const a = W * (.12 + R() * .76), b = top + 44 * k + R() * (low - top - 80 * k); if (Math.hypot(a - x, b - y) > RAD * 1.5 && !F.some(f => Math.hypot(f.x - a, f.y - b) < 84 * k)) return [a, b]; } return [W * R(), H * .6]; };
     const add = () => { const [a, b] = free(); F.push({ x: a, y: b, f: pick(body), face: R() < .5 ? 1 : -1, p: R() * 9, lit: 0, blink: R() * 2.5 }); }; for (let i = 0; i < 3; i++) add(); const star = () => n >= 15 ? 3 : n >= 7 ? 2 : 1;
     return { star, score: () => n, rise: 1, F, get at() { return [x, y]; }, part: s => Math.min(s > 1 ? t / TIME / (s === 3 ? .75 : .4) : 1, clamp(s === 3 ? (n - 7) / 8 : s === 2 ? n / 7 : n, 0, 1)),
@@ -164,7 +164,16 @@ const Winter = (() => {
   }
   Scenic.LIST.snow = { name: '눈 속 보물찾기', tip: '눈을 눌러 치워요. 숫자는 둘레의 보물 수예요', art: 'field1', cold: 1, items: ['frost', 'marble', 'frost'], make: snow };
   Scenic.PIC.snow = [['snowpile', 0, .14, .9], ['frost', .02, -.2, .46]];
-  return { ICE, frozen, key, fill, quiet, glaze, peek, holes, mound, gift };
+  // 언 물가의 '길에서 생긴 일'. 떠내려가는 수건이나 꽃 속의 벌처럼 겨울과 어긋나는 이야기 대신 나온다
+  const TALES = [
+    { id: 'ducks', text: '얼음 위에서 오리가 미끄러졌어요.', options: [{ label: '가만히 지켜본다', text: '일어난 자리에 반짝이는 돌이 있었어요.', item: 'stone' }, { label: '손을 흔들어 준다', text: '꽥, 하고 대답하더니 의젓하게 걸어갔어요.' }] },
+    { id: 'snowman', text: '누가 만들었는지 눈사람 모자가 삐뚤어요.', options: [{ label: '모자를 바로 씌운다', text: '모자 속에서 볏짚이 한 줌 떨어졌어요.', item: 'straw' }, { label: '나란히 서 본다', text: '키가 비슷했어요.' }] },
+    { id: 'breath', text: '얼음 속에 하얀 방울이 층층이 쌓여 있어요.', options: [{ label: '가까이 들여다본다', text: '방울 옆에 얼음꽃이 피어 있었어요.', item: 'frost' }, { label: '숨을 호 불어 본다', text: '얼음이 뿌예졌다가 천천히 맑아졌어요.' }] },
+    { id: 'steps', text: '눈 위에 작은 발자국이 이어져 있어요.', options: [{ label: '따라가 본다', text: '발자국이 끝난 곳에 유리구슬이 있었어요.', item: 'marble' }, { label: '옆에 발자국을 남긴다', text: '큰 발자국과 작은 발자국이 나란해졌어요.' }] },
+    { id: 'icicle', text: '처마 끝처럼 가지에 고드름이 줄지어 달렸어요.', options: [{ label: '톡톡 두드려 본다', text: '맑은 소리가 나고 마른 나뭇가지가 하나 떨어졌어요.', item: 'wood' }, { label: '햇빛에 비춰 본다', text: '고드름마다 작은 무지개가 들었어요.' }] },
+    { id: 'sled', text: '아이가 썰매 줄을 놓쳐 울상이에요.', options: [{ label: '썰매를 잡아 준다', text: '고맙다며 주머니에서 유리구슬을 꺼내 주었어요.', item: 'marble' }, { label: '함께 뛰어간다', text: '썰매는 눈더미에 폭 박혀 있었어요.' }] },
+    { id: 'fire', text: '할아버지가 모닥불에 손을 녹이고 있어요.', options: [{ label: '곁에 앉는다', text: '눈을 치우다 나온 옛 물건을 보여 주셨어요. 가져가래요.', item: 'relic' }, { label: '꾸벅 인사한다', text: '"물속 아이들은 따뜻하게 해 주렴." 하셨어요.' }] }];
+  return { ICE, frozen, key, fill, quiet, glaze, peek, holes, mound, gift, TALES };
 })();
 
 // ===== 가을과 겨울의 새 장소 =====

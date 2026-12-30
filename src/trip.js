@@ -41,7 +41,7 @@ const Trip = (() => {
   function got(id, n = 1) { get(id, n); Sound.good(); return el('div', { class: 'row', style: 'flex-wrap:nowrap' }, World.pic(id, 64, 'item'), el('b', { class: 'grow' }, `${itemName(id)} ${n}개를 얻었어요`), Hero.view({ w: 84, h: 92, tall: 66, act: 'joy', style: View.style, look: S().look })); }
   const story = L => { const was = S().tales = S().tales || [], key = e => e.text.slice(0, 14), not = W => L.filter(e => !W.includes(key(e))), N = not(was), e = pick(N.length ? N : not(was.slice(-2))); was.push(key(e)); if (was.length > 14) was.shift(); return e; };
   function node(k) {
-    const foe = false, l = Land.of(T.land), e = foe ? l.foe : story((l.foe ? l.events : FIELD.events).filter(e => e.id !== 'rain' || !Weather.now())), way = e.id === 'rain' && Walk.W && T.scr && T.scr.way;
+    const foe = false, l = Land.of(T.land), e = foe ? l.foe : story((Winter.frozen(T.land) ? Winter.TALES : l.foe ? l.events : FIELD.events).filter(e => e.id !== 'rain' || !Weather.now())), way = e.id === 'rain' && Walk.W && T.scr && T.scr.way;
     if (way) way.rain = 1;   // 비가 온다고 말하는 동안에는 화면에도 내린다
     const p = box(foe ? e.name : '길에서 생긴 일', [el('p', {}, e.text), e.options.map(o => el('button', { class: 'choice', onclick: () => { Sound.tap(); p.close(); if (way) setTimeout(() => { way.rain = 0; }, 2200); if (!foe && Walk.W) { toast(o.text, 3600); if (o.item) Walk.found(o.item); return next(); } if (foe) o.ok ? Sound.good() : Sound.no(); const q = box(foe ? (o.ok ? '잘 넘겼어요' : '길을 돌아가요') : '그랬더니', [el('p', {}, o.text), o.item ? got(o.item) : null, foe && o.ok ? got(pick(['weed', 'straw'])) : null], [btn('계속 가기', () => { q.close(); next(); })]); } }, el('b', {}, o.label)))]);
   }

@@ -12,7 +12,7 @@ const Pics = (() => {
   const spot = (id, st) => THINGS[st][SAME[id] || id];
   // 푸른 벼: 누런 벼 그림의 색만 바꾼다. 붉은 습지의 풀숲과 눈 내린 풀숲도 같은 그림에 색만 입힌다
   const TINT = { ricegreen: ['rice', 'rgba(70,150,60,.5)'], leafgreen: ['mapleaf', 'rgba(104,152,70,.8)'], greenpile: ['leafpile', 'rgba(96,142,66,.62)'], redbush: ['bush', 'rgba(150,64,34,.66)'], frostbush: ['bush', 'rgba(226,236,242,.62)'], frostpandan: ['pandan', 'rgba(226,236,242,.5)'], frostfern: ['fern', 'rgba(226,236,242,.6)'], frostlily: ['l2', 'rgba(214,226,232,.55)'] };
-  const bush = land => land === 'marsh' ? 'redbush' : land !== 'nipa' && Core.S && Core.season() === 3 ? 'frostbush' : 'bush';   // 그 물가에 어울리는 풀숲
+  const bush = land => land === 'marsh' ? 'redbush' : land !== 'nipa' && land !== 'peat' && Core.S && Core.season() === 3 ? 'frostbush' : 'bush';   // 그 물가에 어울리는 풀숲
   const green = new Map(); function leafy(st, R, im, id) { let c = green.get(st + id); if (c) return c; c = document.createElement('canvas'); c.width = R[2]; c.height = R[3]; const q = c.getContext('2d'); q.drawImage(im, R[0], R[1], R[2], R[3], 0, 0, R[2], R[3]); q.globalCompositeOperation = 'source-atop'; q.fillStyle = TINT[id][1]; q.fillRect(0, 0, R[2], R[3]); green.set(st + id, c); return c; }
   // 가운데(foot이면 바닥 가운데)를 원점에 둔다. size는 긴 쪽의 길이. 그렸거나 오는 중이면 참
   function draw(g, id, size, { style = View.style, foot = 0, turn = 0 } = {}) {

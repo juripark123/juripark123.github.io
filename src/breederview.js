@@ -14,7 +14,7 @@ const BreederView = (() => {
     draw();
   }
   function one(x, i, shut) {
-    const L = news(x), line = lineOf(x), dep = B.deposit(x), can = S().coin >= x.cost, full = B.held(), go = all => { const no = B.take(i, all); if (no) return toast(no); Sound.coin(); p.close(); shut(); World.ui && window.place === 'village' && World.ui(); all ? home() : toast(`${josa(x.f.name, '을', '를')} 다음 베타 쇼까지 맡아 줄 거예요`, 3400); };
+    const L = news(x), line = lineOf(x), dep = B.deposit(x), can = S().coin >= x.cost, full = B.held(), go = all => { const no = B.take(i, all); if (no) return toast(no); Sound.coin(); p.close(); shut(); Home.ui(); all ? home() : toast(`${josa(x.f.name, '을', '를')} 다음 베타 쇼까지 맡아 줄 거예요`, 3400); };
     const p = sheet(x.f.name, [el('div', { class: 'tank' }, View.picture(x.f, 330, innerHeight < 640 ? 130 : 210, { flare: 1 })), el('div', { class: 'row' }, sexMark(x.f), el('span', { class: 'grow' }, Core.breedName(x.f)), tier(x.f)),
       L.length ? el('div', { class: 'note bfound' }, el('p', { class: 'row' }, GeneMap.isNew(), '도감에 아직 없는 형질'), el('div', { class: 'bstamps' }, L.slice(0, 4).map(k => el('span', {}, BookArt.stamp(k, false, nameOf(k), 84, 62), el('small', {}, nameOf(k))))), L.length > 4 ? el('small', {}, `그 밖에 ${L.length - 4}가지`) : null) : null,
       x.card && !S().cards[x.card] ? el('div', { class: 'bline' }, pict('card'), `새 카드 : ${[...BREEDS, ...PAST].find(b => b.id === x.card).name}`) : null, line ? el('div', { class: 'bline' }, pict('dna'), el('span', {}, el('b', {}, `숨은 유전자 : ${line}`), el('small', {}, '새끼에게서 나올 수 있어요'))) : null,
@@ -29,7 +29,7 @@ const BreederView = (() => {
   function mine() { if (!B.held()) return; const p = sheet('맡긴 아이', []); p.fill(purse(), holdCard(() => p.close()), B.left(B.held()) ? el('p', { class: 'center muted' }, '못 데려와도 예약금은 돌려받아요') : null); }
   // 어항에 들인다. 자리가 없어 그만두어도 값을 낸 아이는 기다린다
   function home() {
-    const h = B.held(); if (!h || B.left(h)) return; const f = h.f;
+    const h = B.held(); if (!h || B.left(h)) return; Home.ui(); const f = h.f;
     const went = Tanks.keep(f, r => { B.done(); Arrive.play(f, () => { Book.got(r); toast(`${josa(f.name, '이', '가')} 우리집 식구가 됐어요`); Home.ui(); }); });
     if (!went) toast('자리가 생길 때까지 브리더가 돌봐 줘요', 3400);
   }
