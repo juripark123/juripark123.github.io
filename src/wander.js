@@ -23,7 +23,7 @@ const Wander = (() => {
   function fill(T, M, v, Z) {
     const on = Z.way = {}, far = M.path.length - 1, put = (k, at, more) => { if (!at) return null; const o = { k, x: at[0], y: at[1], p: R() * 9, ...more }; Z.o.push(o); return o; };
     const spot = (lo, hi) => { for (let i = 0; i < 160; i++) { if (i === 80) { lo = .04; hi = .85; } const t = (lo + R() * (hi - lo)) * far, [x0, y] = Walk.along(M, t), x = x0 + (R() * 2 - 1) * .7 * M.path[Math.round(t)][2]; if (x > v.l && x < v.r && y < v.b - .02 && !Walk.wet(M, x, y) && !Z.o.some(o => Math.hypot(o.x - x, (o.y - y) * K) < .08)) return [x, y]; } return null; };
-    const swim = (k, more) => { const a = Walk.inWater(M, v); return a && put(k, a, { Q: a[2], tx: a[0], ty: a[1], still: .4, face: 1, ...more }); }, l = Land.of(T.land);
+    const swim = (k, more) => { const a = Walk.inWater(M, v, k === 'school'); return a && put(k, a, { Q: a[2], tx: a[0], ty: a[1], still: .4, face: 1, ...more }); }, l = Land.of(T.land);
     if (Weather.rain()) on.rain = 1;   // 달력에 비가 온다고 한 날은 물가에도 온다
     for (const e of plan(T)) {
       if (e === 'frog') put('frog', spot(.12, .3), { left: 3, j: 0 });
