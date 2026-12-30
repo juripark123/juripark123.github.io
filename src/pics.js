@@ -11,7 +11,7 @@ const Pics = (() => {
   }
   const spot = (id, st) => THINGS[st][SAME[id] || id];
   // 푸른 벼: 누런 벼 그림의 색만 바꾼다. 붉은 습지의 풀숲과 눈 내린 풀숲도 같은 그림에 색만 입힌다
-  const TINT = { ricegreen: ['rice', 'rgba(70,150,60,.5)'], leafgreen: ['mapleaf', 'rgba(104,152,70,.8)'], greenpile: ['leafpile', 'rgba(96,142,66,.62)'], redbush: ['bush', 'rgba(150,64,34,.66)'], frostbush: ['bush', 'rgba(226,236,242,.62)'], frostpandan: ['pandan', 'rgba(226,236,242,.5)'], frostfern: ['fern', 'rgba(226,236,242,.6)'], frostlily: ['l2', 'rgba(214,226,232,.55)'] };
+  const TINT = { ricegreen: ['rice', 'rgba(70,150,60,.5)'], leafgreen: ['mapleaf', 'rgba(104,152,70,.8)'], greenpile: ['leafpile', 'rgba(96,142,66,.62)'], fallbush: ['bush', 'rgba(190,112,44,.6)'], fallpad: ['pad', 'rgba(186,116,48,.62)'], redbush: ['bush', 'rgba(150,64,34,.66)'], frostbush: ['bush', 'rgba(226,236,242,.62)'], frostpandan: ['pandan', 'rgba(226,236,242,.5)'], frostfern: ['fern', 'rgba(226,236,242,.6)'], frostlily: ['l2', 'rgba(214,226,232,.55)'] };
   const bush = land => land === 'marsh' ? 'redbush' : land !== 'nipa' && land !== 'peat' && Core.S && Core.season() === 3 ? 'frostbush' : 'bush';   // 그 물가에 어울리는 풀숲
   const green = new Map(); function leafy(st, R, im, id) { let c = green.get(st + id); if (c) return c; c = document.createElement('canvas'); c.width = R[2]; c.height = R[3]; const q = c.getContext('2d'); q.drawImage(im, R[0], R[1], R[2], R[3], 0, 0, R[2], R[3]); q.globalCompositeOperation = 'source-atop'; q.fillStyle = TINT[id][1]; q.fillRect(0, 0, R[2], R[3]); green.set(st + id, c); return c; }
   // 가운데(foot이면 바닥 가운데)를 원점에 둔다. size는 긴 쪽의 길이. 그렸거나 오는 중이면 참
@@ -27,6 +27,12 @@ const Pics = (() => {
   }
   // 그림 한 조각: { im, x, y, w, h }. 오는 중이면 0(miss를 센다), 못 받았으면 null
   function art(id, style = View.style) { const R = spot(id, style); if (!R) return null; const im = sheet(style, R[4]); if (im.bad) return null; if (!im.ok) { Scenes.miss++; return 0; } return { im, x: R[0], y: R[1], w: R[2], h: R[3] }; }
+  // 가을의 풀밭: 초록만 골라 누렇게. 흙길, 돌, 꽃은 그대로 둔다
+  const FALL = new Map(); function fall(id) {
+    const a = art(id); if (!a || Core.season() !== 2) return a; let r = FALL.get(id); if (r) return r; const c = document.createElement('canvas'); c.width = a.w; c.height = a.h; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(a.im, a.x, a.y, a.w, a.h, 0, 0, a.w, a.h);
+    try { const m = q.getImageData(0, 0, a.w, a.h), d = m.data; for (let i = 0; i < d.length; i += 4) { const R = d[i], G = d[i + 1], B = d[i + 2], k = Math.max(0, Math.min(1, (G - Math.max(R * .93, B)) / 16)) * .85; if (!k) continue; const L = R * .3 + G * .59 + B * .11, t = L / 255; d[i] += (Math.min(255, L * 1.24 + 10) - R) * k; d[i + 1] += (L * (.8 + t * .16) - G) * k; d[i + 2] += (L * (.34 + t * .36) - B) * k; } q.putImageData(m, 0, 0); } catch (e) { return a; }
+    r = { im: c, x: 0, y: 0, w: a.w, h: a.h }; FALL.set(id, r); return r;
+  }
   // 가로 세로를 따로 정해 가운데에 그린다. 그렸거나 오는 중이면 참
   function fit(g, id, x, y, w, h) { const a = art(id); if (a === null) return false; if (a) { g.save(); g.imageSmoothingEnabled = true; g.drawImage(a.im, a.x, a.y, a.w, a.h, x - w / 2, y - h / 2, w, h); g.restore(); } return true; }
   // 오른쪽을 보는 물고기를 세로로 잘라 꼬리부터 물결치게 그린다. len은 머리에서 꼬리까지, t는 박자, amp는 꼬리가 흔들리는 폭
@@ -54,5 +60,5 @@ const Pics = (() => {
     P([0, 65], [9, 68], [59, 90], [143, 64], [150, 61], [150, 143], [0, 143]); g.clip(); g.drawImage(a.im, a.x, a.y, a.w, a.h, 0, 0, 150, 143); g.restore(); return true;
   }
   for (const k of ['item', 'critter']) { const old = Scenes[k]; Scenes[k] = (g, id, size, o = {}) => { if (!draw(g, id, size * .96, { style: o.style || 'wc' })) old(g, id, size, o); }; }
-  return { draw, bush, chest, art, fit, wave, ring, came, load: st => sheet(st), soak: k => { sheet(View.style, k).decode().catch(() => {}); }, ready: st => !!(sheets[st] && sheets[st].ok && sheets[st + 1] && sheets[st + 1].ok) };
+  return { draw, bush, chest, art, fall, fit, wave, ring, came, load: st => sheet(st), soak: k => { sheet(View.style, k).decode().catch(() => {}); }, ready: st => !!(sheets[st] && sheets[st].ok && sheets[st + 1] && sheets[st + 1].ok) };
 })();

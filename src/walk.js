@@ -65,12 +65,14 @@ const Walk = (() => {
   }
 
   // 조개는 바닷가가 아니면 길 한가운데가 아니라 물가에 있다. 겹쳐 놓인 것은 누를 것을 알 수 있게 떼어 놓는다
+  // 나무다리의 판자 위(장면 그림에서 위아래 몇 부분). 흙더미와 연꽃 웅덩이는 판자가 아니라 흙길에 놓는다
+  const PLANK = { lotus: [.44, .59], mill: [.435, .495], field2: [.525, .71], field4: [.575, .665] }, onPlank = (T, o) => { const b = (o.k === 'dig' || o.k === 'bud') && PLANK[place(T).replace(/2$/, m => /^field/.test(place(T)) ? m : '')]; return !!b && o.y > b[0] && o.y < b[1]; };
   function tidy(T, M, v, Z) {
     const far = M.path.length - 1, rim = M.water.flatMap(Q => Q.flatMap(([x, y], i) => { const [a, b] = Q[(i + 1) % Q.length]; return Array.from({ length: 8 }, (_, j) => [x + (a - x) * j / 8, y + (b - y) * j / 8]); })), d = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * K);
     const need = o => Math.max(.09, tall(o.y) * K * .34), gap = (p, me) => Math.min(...Z.o.map(q => q === me || q.Q ? 9 : d([q.x, q.y], p) / (q.flock ? .1 : need(q))));
-    const spot = me => { let best = null, bg = -1; for (let i = 0; i < 160 && bg < 1; i++) { const t = (.02 + R() * .88) * far, [x0, y] = along(M, t), x = x0 + (R() * 2 - 1) * .95 * M.path[Math.round(t)][2]; if (x > v.l && x < v.r && y > v.t + .03 && y < v.b - .02 && !wet(M, x, y) && near(M, x, y)[0] <= 0) { const e = Math.min(gap([x, y], me), Math.hypot(x - Z.x, (y - Z.y) * K) / .1); if (e > bg) { bg = e; best = [x, y]; } } } return best && [...best, bg]; };
+    const spot = me => { let best = null, bg = -1; for (let i = 0; i < 160 && bg < 1; i++) { const t = (.02 + R() * .88) * far, [x0, y] = along(M, t), x = x0 + (R() * 2 - 1) * .95 * M.path[Math.round(t)][2]; if (x > v.l && x < v.r && y > v.t + .03 && y < v.b - .02 && !wet(M, x, y) && near(M, x, y)[0] <= 0 && !onPlank(T, { k: me.k, y })) { const e = Math.min(gap([x, y], me), Math.hypot(x - Z.x, (y - Z.y) * K) / .1); if (e > bg) { bg = e; best = [x, y]; } } } return best && [...best, bg]; };
     if (T.land !== 'nipa') for (const o of Z.o) if (o.k === 'item' && o.id === 'shell') { let best = null, bd = 9; for (let i = 0; i < 14; i++) { const p = spot(o); if (!p) break; const e = Math.min(...rim.map(r => d(r, p))) + Math.max(0, 1 - p[2]); if (e < bd) { bd = e; best = p; } } if (best) [o.x, o.y] = best; }
-    for (const o of [...Z.o]) if (['item', 'coin', 'bush', 'dig', 'frog'].includes(o.k) && !o.row) { const g = gap([o.x, o.y], o); if (g >= 1) continue; const p = spot(o); if (p && p[2] > g) [o.x, o.y] = p; if (o.k === 'bush' && Math.max(g, p ? p[2] : 0) < .7) Z.o.splice(Z.o.indexOf(o), 1); }   // 자리가 없으면 풀숲부터 뺀다
+    for (const o of [...Z.o]) if (['item', 'coin', 'bush', 'dig', 'frog', 'bud'].includes(o.k) && !o.row) { const g = onPlank(T, o) ? -1 : gap([o.x, o.y], o); if (g >= 1 || o.k === 'bud' && g > -1) continue; const p = spot(o); if (p && p[2] > g) [o.x, o.y] = p; if (o.k === 'bush' && Math.max(g, p ? p[2] : 0) < .7) Z.o.splice(Z.o.indexOf(o), 1); }   // 자리가 없으면 풀숲부터 뺀다
   }
 
   function ground(T) {

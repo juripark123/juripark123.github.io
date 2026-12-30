@@ -29,7 +29,7 @@
         for (const b of beats) { const u = (b.at - t) / SHOW; if (b.off || u > 1 || u < -.2) continue; const r = (54 + Math.max(0, u) * 92) * k, hot = Math.abs(b.at - t) < WIN; g.globalAlpha = clamp((1 - u) * 3, 0, 1); g.strokeStyle = hot ? '#ffd84f' : 'rgba(255,255,255,.92)'; g.lineWidth = (hot ? 7 : 4) * k; g.beginPath(); g.ellipse(X, Y - 26 * k, r, r * .5, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; }
         g.strokeStyle = 'rgba(40,70,84,.55)'; g.lineWidth = 2.5 * k; g.setLineDash([6 * k, 6 * k]); g.beginPath(); g.ellipse(X, Y - 26 * k, 54 * k, 27 * k, 0, 0, TAU); g.stroke(); g.setLineDash([]);
         // 방망이: 손잡이 끝을 축으로 돌아 빨래를 친다
-        const a = -.12 - (1 - Math.cos(Math.min(1, swing * 1.5) * Math.PI)) / 2 * 1.32; g.save(); g.translate(W * .74, Y + 18 * k); g.rotate(a); g.translate(0, -92 * k); Pics.draw(g, 'bat', 190 * k); g.restore();
+        const a = -.12 - (1 - Math.cos(Math.min(1, swing * 1.5) * Math.PI)) / 2 * 1.32; g.save(); g.translate(Math.min(W * .74, X + 120 * k) /* 넓은 창에서도 방망이가 빨랫돌 곁에 */, Y + 18 * k); g.rotate(a); g.translate(0, -92 * k); Pics.draw(g, 'bat', 190 * k); g.restore();
       } };
   }
 
