@@ -469,7 +469,7 @@ const Core = (() => {
     if (typeof Mail !== 'undefined') { const m = Mail.morning(); if (m) out.news.push(m); }
     if (typeof Birthday !== 'undefined') { const m = Birthday.morning(); if (m) out.news.push(m); }
     if (typeof Fair !== 'undefined') { const m = Fair.morning(); if (m) out.news.push(m); }
-    if (typeof Rival !== 'undefined' && !out.news.length) { const m = Rival.morning(); if (m) out.news.push(m); }
+    if (typeof Rival !== 'undefined' && (!out.news.length || Rival.over() && out.news.every(n => ['show', 'peddler', 'birth', 'fair', 'sky'].includes(n)))) {   /* 겨루기가 끝난 날은 창이 안 뜨는 소식이 있어도 결과를 알린다. 그러지 않으면 '오늘까지'가 며칠씩 이어진다 */  const m = Rival.morning(); if (m) out.news.push(m); }
     if (typeof Guest !== 'undefined' && !out.news.length) { const m = Guest.morning(); if (m) out.news.push(m); }
     if (typeof Native !== 'undefined') Native.morning(); if (typeof Plants !== 'undefined') Plants.morning();   // 푹 쉬는 어항
     if (typeof MythWay !== 'undefined') { const m = MythWay.morning(); if (m) out.news.push(m); }   // 찾아오는 환상의 베타

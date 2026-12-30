@@ -28,6 +28,7 @@ const Rival = (() => {
     const able = p => L.filter(b => (odds.get(b.id) || 0) >= p && b.star <= 2 + hard), sure = able(.25), can = sure.length ? sure : able(.08), first = soon.filter(b => can.includes(b));
     r.card = pick(first.length ? first : can.length ? can : soon.length ? soon : L.map(b => [gap(b), b]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1])).id; r.start = 0; r.end = 'ask'; return 'rival';
   }
+  const over = () => on() && !d().end && gone() >= DAYS;
   const close = n => { const r = D(); r.card = ''; r.end = ''; r.f = null; r.next = S().day + n; Core.save(); };
   // 이긴 순간은 새끼를 들인 날에도 바로 알린다
   function check() { if (sheets.length || !on() || d().end || !S().cards[d().card]) return; news(); }
@@ -57,5 +58,5 @@ const Rival = (() => {
       el('p', { class: 'row muted' }, pict('cal'), n < DAYS ? `${DAYS - n}일 남음` : '오늘까지', r.win || r.lose ? ` · ${r.win}승 ${r.lose}패` : ''), Easy.breed(b)], { foot: busy ? [go('새끼 만나기', () => Home.breedOpen())] : t ? [go('어울리는 짝 보기', () => Home.breedOpen(t))] : !Core.penFree() ? [go('새끼들 보러 가기', () => Nursery.open())] : [] }); BookArt.watch(p.box);
   }
   const row = make => on() && !d().end ? make('솔이와 겨루기', `'${card().name}' 먼저 만들기 · ${gone() < DAYS ? DAYS - gone() + '일 남음' : '오늘까지'}`, open) : null;
-  return { make, on, line, morning, news, check, open, row, make, DAYS };
+  return { over, make, on, line, morning, news, check, open, row, make, DAYS };
 })();
