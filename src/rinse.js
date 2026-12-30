@@ -78,7 +78,9 @@ const Rinse = (() => {
     function finish() { if (over) return; over = true; st.ebb = 0; st.goal = null; box.remove(); if (st.pane && st.glass) Decorate.pane(st, true); o.end(phase !== 'wipe'); }
     tick(.016); return { stop: finish, tick, get phase() { return phase; } };
   }
-  return { start, patch, warm: () => sheet(View.style) };
+  // 이끼 닦는 스펀지 그림. 다른 창의 단추에서 쓴다
+  const pic = (n = 58) => { const k = n / 236; return el('i', { style: `display:block;width:${n}px;height:${Math.round(169 * k)}px;background:url(art/flow/${View.style}-rinse.webp) 0 0/${(582 * k).toFixed(1)}px auto no-repeat` }); };
+  return { start, patch, pic, warm: () => sheet(View.style) };
 })();
 
 // ===== 추운 날 어항 따뜻하게 =====

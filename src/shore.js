@@ -37,7 +37,9 @@ const Shore = (() => {
     if (land === 'ruins') { const L = spots(3 + fish.length, .13); fish.forEach(o => { const a = L.shift(); if (a) { o.x = o.tx = a[0]; o.y = o.ty = a[1]; o.Q = a[2]; } o.hold = 1; o.face = R() < .5 ? 1 : -1; }); L.slice(0, 3).forEach(a => Z.o.push({ k: 'statue', x: a[0], y: a[1], pool: a[2], p: R() * 9, face: R() < .5 ? 1 : -1 })); }
   }
   // 물이 빠졌을 때 드러나는 자리인가
-  const DRY = .5, out = (sh, M, x, y) => { const i = M.water.findIndex(Q => Walk.wet({ water: [Q] }, x, y)); if (i < 0) return false; const [a, b] = sh.mid[i]; return !Walk.wet({ water: [M.water[i]] }, a + (x - a) / DRY, b + (y - b) / DRY); };
+  // 물이 빠진 자리. 화면 옆으로 이어지는 물은 옆이 마르지 않고 길 쪽 물가와 위아래만 물러난다
+  const ebb = (Q, c, k) => Q.map(([x, y]) => [x < .02 ? -.12 : x > .98 ? 1.12 : c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k]);
+  const DRY = .5, out = (sh, M, x, y) => { const i = M.water.findIndex(Q => Walk.wet({ water: [Q] }, x, y)); if (i < 0) return false; return !Walk.wet({ water: [ebb(M.water[i], sh.mid[i], DRY)] }, x, y); };
   // 물의 높이. 1은 가득, 0은 다 빠짐. 다섯 숨쯤 가득하다가 스르르 빠져 웅덩이가 된다
   const tide = t => { const u = t % 13; return u < 4.5 ? 1 : u < 6 ? 1 - ease((u - 4.5) / 1.5) : u < 11 ? 0 : u < 12.5 ? ease((u - 11) / 1.5) : 1; }, ease = u => u * u * (3 - 2 * u);
   function under(Z, o) { const L = Z.o.filter(q => q.k === 'pad' && !q.off); if (!L.length) { o.cover = 0; return; } const near = L.filter(q => q !== o.pad), q = o.pad = pick(near.length ? near : L); o.cover = 1; o.x = o.tx = q.x; o.y = o.ty = q.y; o.still = 1e9; }
@@ -103,17 +105,17 @@ const Shore = (() => {
   }
 
   // ---------- 그리기 ----------
-  const poly = (g, A, Q, c, k) => { g.moveTo(A.X(c[0] + (Q[0][0] - c[0]) * k), A.Y(c[1] + (Q[0][1] - c[1]) * k)); const P = Q.map(p => [A.X(c[0] + (p[0] - c[0]) * k), A.Y(c[1] + (p[1] - c[1]) * k)]), n = P.length; g.moveTo((P[n - 1][0] + P[0][0]) / 2, (P[n - 1][1] + P[0][1]) / 2); for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } g.closePath(); };
+  const poly = (g, A, Q, c, k) => { const P = ebb(Q, c, k).map(p => [A.X(p[0]), A.Y(p[1])]), n = P.length; g.moveTo((P[n - 1][0] + P[0][0]) / 2, (P[n - 1][1] + P[0][1]) / 2); for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } g.closePath(); };
   let mud = null;
   function below(g, A) {                                           // 물건들 아래: 발자국, 갯벌, 달빛, 떠가는 잎
     const Z = A.Z, sh = Z.sh; if (!sh) return; const land = sh.land, t = A.w.t;
     if (land === 'nipa') { const L = tide(sh.t); if (L < .99) { const k = 1 - (1 - DRY) * (1 - L), a1 = Math.min(1, (1 - L) * 1.6), D = 4, w = Math.ceil(A.sc.W / D), hh = Math.ceil(A.sc.H / D); g.save();
       // 드러난 갯벌: 작은 그림판에 그려 키우면 물가가 칼로 자른 듯하지 않고 번진다
       if (!mud || mud.width !== w || mud.height !== hh) mud = el('canvas', { width: w, height: hh }); const m = mud.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, w, hh); m.scale(1 / D, 1 / D);
-      A.M.water.forEach((Q, i) => { const c = sh.mid[i], ring = () => { m.beginPath(); poly(m, A, Q, c, .97); poly(m, A, Q, c, k * .9); }; ring(); m.fillStyle = '#cfb283'; m.fill('evenodd'); });
+      A.M.water.forEach((Q, i) => { const c = sh.mid[i], N = 7; m.fillStyle = 'rgba(207,178,131,.3)'; for (let j = 0; j < N; j++) { const u = j / (N - 1), a = 1 - u * .11, b = k * (.8 + u * .26); if (a <= b) continue; m.beginPath(); poly(m, A, Q, c, a); poly(m, A, Q, c, b); m.fill('evenodd'); } });   // 옅은 띠를 겹쳐 물가가 붓으로 그은 줄이 아니라 젖은 흙처럼 풀린다
       // 갯벌의 결은 모래밭 그림(-play의 top-sand)으로.
       const sand = Pics.art('top-sand'); if (sand) { m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = 'source-in'; m.drawImage(sand.im, sand.x, sand.y, sand.w, sand.h, 0, 0, w, hh); m.globalCompositeOperation = 'source-atop'; m.globalCompositeOperation = 'source-over'; }
-      g.globalAlpha = a1 * .62; g.imageSmoothingEnabled = true; g.drawImage(mud, 0, 0, w * D, hh * D); g.save(); g.beginPath(); A.M.water.forEach((Q, i) => { poly(g, A, Q, sh.mid[i], .82); poly(g, A, Q, sh.mid[i], k * .93); }); g.clip('evenodd'); g.fillStyle = 'rgba(120,92,52,.75)'; g.globalAlpha = a1 * .5; for (let j = 0; j < 70; j++) { const x = A.sc.W * (j * .618 % 1), y = A.sc.H * (.12 + .8 * (j * .3819 % 1)), q = 1.2 + j % 3; (g.beginPath(), g.ellipse(x, y, q * 1.6, q * .7, 0, 0, TAU), g.fill()); } g.restore(); g.globalAlpha = 1;
+      g.globalAlpha = a1 * .72; g.imageSmoothingEnabled = true; g.drawImage(mud, 0, 0, w * D, hh * D); g.save(); g.beginPath(); A.M.water.forEach((Q, i) => { poly(g, A, Q, sh.mid[i], .82); poly(g, A, Q, sh.mid[i], k * .93); }); g.clip('evenodd'); g.fillStyle = 'rgba(120,92,52,.75)'; g.globalAlpha = a1 * .5; for (let j = 0; j < 70; j++) { const x = A.sc.W * (j * .618 % 1), y = A.sc.H * (.12 + .8 * (j * .3819 % 1)), q = 1.2 + j % 3; (g.beginPath(), g.ellipse(x, y, q * 1.6, q * .7, 0, 0, TAU), g.fill()); } g.restore(); g.globalAlpha = 1;
       if (L < .6) for (const a of sh.shells) { const x = A.X(a.x), y = A.Y(a.y), s = Math.max(22, A.tall(a.y) * A.sc.h * .26); g.globalAlpha = clamp((.6 - L) * 4, 0, 1); A.glow(g, x, y, s, 'rgba(255,246,200,.7)'); A.item(g, a.id, x, y - s * .2, s); } g.restore(); } }
     if (land === 'lake' && sh.moon) { const m = sh.moon, x = A.X(m.x), y = A.Y(m.y), r = A.sc.w * .19; g.save(); g.translate(x, y); g.scale(1, .42); const c = g.createRadialGradient(0, 0, 4, 0, 0, r); c.addColorStop(0, 'rgba(255,253,228,.92)'); c.addColorStop(.55, 'rgba(238,242,255,.5)'); c.addColorStop(1, 'rgba(210,222,255,0)'); g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.restore(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.6; for (let i = 0; i < 4; i++) { const w = r * (.25 + .12 * Math.sin(t * 2 + i * 2)); g.beginPath(); g.moveTo(x - w + i * 6 - 9, y - 12 + i * 8); g.lineTo(x + w + i * 6 - 9, y - 12 + i * 8); g.stroke(); } }
     for (const l of sh.loose) { const a = at(l.L, l.u), y = a[1] + l.w * .012, s = Math.max(11, A.tall(y) * A.sc.h * .13), e = Math.min(1, l.u * 8, (1 - l.u) * 8); g.save(); g.globalAlpha = Math.max(0, e); g.translate(A.X(a[0] + l.w * .01), A.Y(y)); g.scale(1, .6); g.rotate(t * .5 + l.w * 9); Pics.draw(g, l.id, s); g.restore(); }

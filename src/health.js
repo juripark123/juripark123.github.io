@@ -82,7 +82,16 @@ const Health = (() => {
   function recover(f, mine) { const id = f.ill.id; f.well = S().day; H().last = S().day; delete f.ill; X().clear(f); if (mine) Core.love(f, 3); return `well:${f.id}:${id}:${mine}`; }
 
   // ---------- 살피고, 맞히고, 돌보기 ----------
-  function look4(f, where) { f.ill.seen[where] = 1; Core.save(); return of(f.ill.id).clues[where]; }
+  // 그 아이의 어항에 돌, 나무, 집, 장식처럼 딱딱한 것이 있는지. 없으면 모서리나 장식 다듬기 대신 어항 벽 이야기를 한다
+  const hard = f => { const T = Core.tankFor && Core.tankFor(f); return !!(T && (T.items || []).some(i => (DECOR.find(d => d.id === i.id) || { cat: 'plant' }).cat !== 'plant')); };
+  // 살핀 곳의 글. 물은 지금 어항과 맞춘다: 장식이 없는데 모서리 이야기를 하거나, 방금 물을 갈았는데 흐리다고 하지 않게
+  function clue(f, w) {
+    const id = f.ill.id, s = of(id).clues[w]; if (w !== 'water') return s; const now = (S().fedClean || [])[1];
+    if (id === 'finrot') return (now ? '갈기 전 물이 조금 흐렸고' : '물이 조금 흐리고') + (hard(f) ? ', 장식에 까끌한 모서리가 있어요.' : ', 어항 벽이 미끈거려요.').replace('미끈거려요', now ? '미끈거렸어요' : '미끈거려요');
+    if (id === 'ammonia' && now) return '갈기 전에는 남은 먹이가 바닥에 쌓여 있었어요. 그 물은 시험지 색이 짙게 변해요.';
+    return now ? s : s.replace('물은 맑아요.', '물은 맑고, 벽에 이끼만 조금 있어요.');
+  }
+  function look4(f, where) { f.ill.seen[where] = 1; Core.save(); return clue(f, where); }
   const canGuess = f => Object.keys(f.ill.seen).length >= 2;
   function guess(f, id) {                                         // 틀려도 벌은 없고, 왜 아닌지 알려 준다
     const i = f.ill, k = of(i.id); if (id !== i.id) { i.tries++; i.pick = i.pick.filter(x => x !== id); Core.save(); return { ok: 0, why: `${of(id).name}이라면 ${of(id).key}${batchim(of(id).key) ? '이' : '가'} 보여야 해요.` }; }
@@ -108,6 +117,6 @@ const Health = (() => {
   function look(f) { if (f.sore) return f.sore; const w = typeof Warm !== 'undefined' && Warm.look(f); if (w) return w; if (!sick(f)) return X().look(f); const key = sig(f), m = memo.get(f); if (m && m.key === key) return m.o; const k = of(f.ill.id), p = f.ill.phase === 'care' ? .25 + .55 * f.ill.left / k.days : 1, o = { white: 0, gold: 0, ragged: 0, belly: 0, dark: 0, clamp: 0, slow: 0, low: 0, top: 0, tilt: 0, rub: 0, needle: 0 }; for (const x in k.look) o[x] = k.look[x] * p; memo.set(f, { key, o }); return o; }
   const sig = f => f.sore ? 'sc' + f.soreKey : sick(f) ? f.ill.id + (f.ill.phase === 'care' ? f.ill.left : 'x') : X().level(f) || '';
 
-  return { risks, risk, whyText, RATE, GOODS, diff, H, of, sick, patient, on, set, morning, fall, chance, weights, observe: look4, canGuess, guess, choices, treat, buy, look, sig, gut, set rnd(r) { R = r; } };
+  return { risks, risk, whyText, RATE, GOODS, diff, H, of, sick, patient, on, set, morning, fall, chance, weights, observe: look4, clue, hard, canGuess, guess, choices, treat, buy, look, sig, gut, set rnd(r) { R = r; } };
 })();
 if (typeof module !== 'undefined') module.exports = Health;

@@ -94,7 +94,7 @@ const BoonPlay = (() => {
     const keep = () => { const s = Boon.B(); if (s.cv.length >= Boon.CARVES) return; s.cv.push({ p: i, c: color }); Boon.used('bro'); finish('나무 깎기', 'bro', '와, 이건 진열장 맨 앞자리감인데? 네 거니까 가져가!', [deco('carve' + (s.cv.length - 1))]); };
     b.run(dt => {
       b.back(); ready = ready || block(); const n = size(), [cx, cy] = mid(); born = Math.max(0, born - dt * 3); g.fillStyle = 'rgba(80,50,24,.2)'; g.beginPath(); g.ellipse(cx, cy + n * .46, n * .46, n * .06, 0, 0, TAU); g.fill();
-      const art = Boon.wood(part, color); if (art) { const z = n * .84 * (1 + Math.sin(born * Math.PI) * .06), k = z / Math.max(art.width, art.height); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(art, cx - art.width * k / 2, cy - art.height * k / 2, art.width * k, art.height * k); }
+      const art = Boon.wood(part, color); if (art) { const z = n * .84 * (1 + Math.sin(born * Math.PI) * .06), k = z / Math.max(art.width, art.height), set = clamp(phase - 1, 0, 1), low = (n * .455 - art.height * k / 2) * set * set * (3 - 2 * set); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(art, cx - art.width * k / 2, cy - art.height * k / 2 + low, art.width * k, art.height * k); }   // 다 깎으면 작업대 위에 내려앉는다
       if (phase) phase = Math.min(2, phase + dt * 2.4); if (phase < 2) { g.globalAlpha = 1 - Math.max(0, phase - 1); g.imageSmoothingEnabled = true; g.drawImage(cover, cx - n / 2, cy - n / 2, n, n); g.globalAlpha = 1; }
     });
   }

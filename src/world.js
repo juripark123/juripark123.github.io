@@ -349,8 +349,8 @@ const World = (() => {
     if (n === 'show') Show.news(); if (n === 'peddler') toast('떠돌이 상인이 광장에 장식 수레를 폈어요', 3400); if (n === 'birth') toast(`오늘은 ${person(Birthday.today()).name}의 생일이에요`, 3400);
     if (n === 'soon') return wait(ok => { const i = Core.season(), step = Easy.wildStep(), p = sheet(`${Core.GOALS[i].name}까지 이틀`, [portrait('granny', '얘야, 늦어도 괜찮단다.'), Easy.lampCard(i)], { ic: 'lampoff', foot: i === 0 && Core.bestStand(S().fish).n > Core.GOALS[0].at() ? [btn('나중에', () => p.close(), 'sub'), btn('진열대로', () => { p.close(); toStand(); })] : step ? [btn('나중에', () => p.close(), 'sub'), btn(step.say, () => { p.close(); step.fn(); })] : [btn('좋아요', () => p.close(), 'wide')], onclose: ok }); BookArt.watch(p.box); });
     if (n === 'marble' && Core.turned) {                          // 마블의 무늬가 바뀐 아침: 어제와 오늘을 나란히
-      const { f, old } = Core.turned, one = (x, t) => el('div', { style: 'flex:1;text-align:center' }, el('div', { class: 'tank' }, View.picture(x, 150, 112)), el('small', {}, t));
-      await say(`${f.name || '마블 베타'}의 무늬가 바뀌었어요`, [el('div', { style: 'display:flex;gap:10px;align-items:center' }, one(old, '어제'), one(f, '오늘')), el('p', {}, '마블은 자라면서 얼룩이 넓어지거나 줄어들어요.')]);
+      const { f, old } = Core.turned, one = (x, t) => { const c = View.picture(x, 270, 202); c.who = null; Object.assign(c.style, { position: 'absolute', width: '180%', left: '-68%', top: '-38%' }); return el('div', { style: 'flex:1;min-width:0;text-align:center' }, el('div', { class: 'tank', style: 'position:relative;overflow:hidden;aspect-ratio:1.15' }, c), el('small', {}, t)); };   // 바뀌는 곳은 몸이라 몸을 크게 보여 준다
+      await say(`${f.name || '마블 베타'}의 무늬가 바뀌었어요`, [el('div', { style: 'display:flex;gap:10px;align-items:center' }, one(old, '어제'), one(f, '오늘')), el('p', {}, '얼룩무늬는 자라면서 넓어지거나 줄어들어요.')]);
     }
     if (n === 'festival') await Festival.play(); if (n === 'wish') await Ending.show();
   }
