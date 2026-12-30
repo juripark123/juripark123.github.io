@@ -170,7 +170,7 @@ const Fair = (() => {
     c.onpointerdown = e => { if (over) return; if (!go) { go = true; tip.remove(); } hand = true; try { c.setPointerCapture(e.pointerId); } catch (x) {} G.down(spot(e)); }; c.onpointermove = e => { if (hand && !over) G.move(spot(e)); }; c.onpointerup = c.onpointercancel = () => { if (hand && !over) G.up(); hand = false; };
     Games.run(c, dt => {
       C.t += dt; if (go && !over) G.tick(dt); g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = true; G.draw(g); const v = Math.max(0, G.score()); show(v); msg.textContent = `${G.left()}${G.unit}${G.unit === '척' ? ' 남음' : ''} · ${v}점`;
-      for (const b of bits) { b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt; g.globalAlpha = Math.max(0, b.t / .6); g.fillStyle = b.col; g.fillRect(b.x - 2.5, b.y - 2.5, 5, 5); }
+      for (const b of bits) { b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt; g.globalAlpha = Math.max(0, b.t / .6); g.fillStyle = b.col; g.beginPath(); g.arc(b.x, b.y, 2.6, 0, 7); g.fill(); }
       g.textAlign = 'center'; g.lineJoin = 'round'; for (const q of pop) { q.t -= dt * 1.1; q.y -= dt * 26; g.globalAlpha = clamp(q.t * 2, 0, 1); g.font = `700 ${q.big ? 27 : 20}px ${C.font}`; g.fillStyle = q.bad ? '#ffb7a6' : q.big ? '#ffe48a' : '#fff8e4'; g.strokeStyle = 'rgba(40,58,66,.9)'; g.lineWidth = 5; const w = g.measureText(q.s).width / 2 + 8, x = clamp(q.x, w, W - w), y = Math.max(26, q.y); g.strokeText(q.s, x, y); g.fillText(q.s, x, y); } g.globalAlpha = 1; for (const A of [pop, bits]) for (let i = A.length; i--;) if (A[i].t <= 0) A.splice(i, 1);
     });
     p.fair = { C, G }; return p;
