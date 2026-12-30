@@ -165,8 +165,7 @@ const Play = (() => {
       part(face, `${josa(nameOfFish(f), '과', '와')} 함께`,
         card('리듬 헤엄', 'rhythm', old(s.rhythm), g => { put(g, f, 84, 100, 160); [[178, 100], [214, 66], [250, 84], [282, 48]].forEach(([x, y]) => { if (Pics.fit(g, 'note1', x, y, 38, 38)) return; Foam.draw(g, x, y, 18, 2); g.fillStyle = '#3d6473'; g.beginPath(); g.ellipse(x - 3, y + 5, 5, 4, -.4, 0, TAU); g.fill(); g.fillRect(x + 1, y - 10, 2.4, 15); }); }, Rhythm.open),
         card('재주 부리기', 'trick', top('trick'), g => { ring(g, 172, 96, 66, true); put(g, f, 136, 98, 190, -.1); ring(g, 172, 96, 66); }, Tricks.open),
-        card('물길 달리기', 'stream', old(s.stream), g => Stream.card(g, 300, 190, undefined, (x, y) => put(g, f, x, y, 150, -Math.PI / 2)), Stream.open),
-        card('자유 헤엄', 'free', 0, g => { put(g, f, 150, 96, 190); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.75)'; for (const [x, y, r] of [[262, 60, 9], [276, 84, 6], [256, 100, 5]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); } }, () => hunt(true)),
+        card('물길 달리기', 'stream', old(s.stream), g => Stream.card(g, 300, 190, undefined, (x, y) => fromTop(g, f, x, y - 8, 132) || put(g, f, x, y, 150, -Math.PI / 2)), Stream.open),
         Deep.card(() => p.close())),
       part('fry', '다음 새끼 준비',
         card('거품집 짓기', 'foam', top('foam') || (mode() === 'r' && s.foam ? Foam.star(s.foam.best) : 0), g => { [[70, 40, 34, 4], [128, 34, 27, 3], [178, 40, 34, 4], [226, 30, 20, 2], [258, 52, 25, 3]].forEach(b => Foam.draw(g, b[0], b[1], b[2], b[3])); put(g, f, 70, 41, 52); put(g, BookArt.sample('color:옐로'), 178, 41, 52, 0, true); Foam.draw(g, 150, 118, 58, 5); put(g, BookArt.sample('color:오렌지'), 150, 119, 102); }, Foam.open),
@@ -176,6 +175,8 @@ const Play = (() => {
   }
 
   // ---------- 먹이 사냥: 누른 채 끌면 달려가며 줄줄이 먹는다. 빛나는 먹이를 물면 잠깐 아주 빨라진다 ----------
+  // 위에서 본 베타 한 장. 그래픽 연결이 없으면 false
+  function fromTop(g, f, x, y, len) { try { const t = new Above(f), z = len / (t.nose - t.root + t.tail.R); for (let i = 0; i < 24; i++) t.swim(1 / 30, -Math.PI / 2 + Math.sin(i * .28) * .22, .6); const ok = t.paint(g, x, y, z); t.done(); return !!ok; } catch (e) { return false; } }
   const TIME = 28, KEEP = 1.5, MIX = { field: ['flea', 'flea', 'larva', 'shrimp'], forest: ['larva', 'larva', 'flea', 'shrimp'], lake: ['flea', 'flea', 'flea', 'larva'], marsh: ['shrimp', 'shrimp', 'flea', 'larva'] };
   function hunt(free) {
     const f = Home.cur(); if (tired(f)) return; Home.arena(f, .4); if (!free) Sound.ambient('play'); stage.hideMe = 0; const no = free ? 0 : round('hunt'), sea = water(no); stage.world(2.6, 1.7, wet(sea)); const was = rec().hunt; if (was && !was.v) { was.v = 1; was.best = Math.round(was.best * .8); }   /* 한 판이 짧아져 예전 기록도 그만큼 줄인다 */ stage.me.x = stage.W / 2; stage.me.y = stage.H * .5; stage.cam = [(stage.W - stage.w) / 2, (stage.H - stage.h) / 2];
