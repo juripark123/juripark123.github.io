@@ -80,7 +80,7 @@ const Trip = (() => {
 const Swim = (() => {
   const S = () => Core.S, pick = a => a[Math.random() * a.length | 0];
   function open(f, kx, ky, paint, zoom = .44, roof = 0) {
-    Sea.end(); World.leave(); World.stageFull(); $('#stage').style.visibility = ''; window.place = 'swim'; stage.items = []; stage.shade = ''; stage.zoom = zoom; stage.rest = null; stage.wander = false; stage.home = null; stage.hungry = 0; stage.foods = []; stage.other = null; stage.goal = null; stage.flaring = 0; stage.air = 0; stage.floor = 0; stage.on = {}; stage.put(f); stage.stageOf = 3; stage.world(kx, ky, paint, roof); Sound.ambient('water');
+    Sea.end(); World.leave(); World.stageFull(); $('#stage').style.visibility = ''; window.place = 'swim'; stage.items = []; stage.shade = ''; stage.zoom = zoom; stage.rest = null; stage.hideMe = 0; stage.wander = false; stage.home = null; stage.hungry = 0; stage.foods = []; stage.other = null; stage.goal = null; stage.flaring = 0; stage.air = 0; stage.floor = 0; stage.on = {}; stage.put(f); stage.stageOf = 3; stage.world(kx, ky, paint, roof); Sound.ambient('water');
   }
   function start(T, done) {
     const f = T.f, s = S(), sk = Core.skills(); open(f, 3.2, 1.55, Land.water(T.land), .44, 130); stage.boost = .95 + .08 * Able.get(f, 'speed'); Sound.land(T.land, 1); stage.me.x = stage.W * .3; stage.me.y = stage.H * .4; stage.cam = [stage.me.x - stage.w / 2, stage.H * .15]; const W = stage.W, H = stage.H, k = (stage.u || stage.w) / 390, surf = H * .1; stage.air = sk.jump; stage.floor = sk.dive ? H * .9 : H * .74;

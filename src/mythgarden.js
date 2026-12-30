@@ -24,8 +24,8 @@ const MythGarden = (() => {
     { id: 'sea', two: ['coral', 'wave'], name: '산호 바다', keep: '산호와 조개', dance: 'side', hint: '짠물 냄새가 나요', text: '정원에 파도가 밀려왔어요.' },
     { id: 'seed', two: ['leaf', 'puff'], name: '봄바람 나들이', keep: '민들레 풀밭', dance: 'chase', hint: '봄바람을 기다려요', text: '새잎이 살랑이자 홀씨가 멀리 날아갔어요.' },
     { id: 'dusk', two: ['maple', 'dusk'], name: '단풍 지는 저녁', keep: '작은 단풍나무', dance: 'side', hint: '가을 저녁은 온통 붉어요', text: '노을빛 물 위로 단풍잎이 내려앉았어요.' },
-    { id: 'storm', two: ['bolt', 'drop'], name: '여름 소나기', keep: '종이우산', dance: 'chase', hint: '우산이 있어야 해요', text: '먼 번개를 따라 소나기가 지나갔어요.' },
-    { id: 'tide', two: ['moon', 'shell'], name: '달이 부른 바다', keep: '진주 조가비', dance: 'ring', hint: '달이 차면 바닷물도 차올라요', text: '달빛이 닿자 바닷물이 찰랑 차올랐어요.' }];
+    { id: 'storm', two: ['bolt', 'drop'], name: '여름 소나기', keep: '종이우산', dance: 'chase', up: .64, hint: '우산이 있어야 해요', text: '먼 번개를 따라 소나기가 지나갔어요.' },
+    { id: 'tide', two: ['moon', 'shell'], name: '달이 부른 바다', keep: '진주 조가비', dance: 'ring', up: .62, hint: '달이 차면 바닷물도 차올라요', text: '달빛이 닿자 바닷물이 찰랑 차올랐어요.' }];
   const ROOM = [[0, 3], [3, 4], [8, 5], [13, 6]], TIME = 8, at = id => SCENES.findIndex(x => x.id === id), of = id => SCENES.find(x => x.id === id);
 
   // ---------- 규칙 ----------
@@ -117,7 +117,7 @@ const MythGarden = (() => {
     ring: (s, u, C) => { const a = u * 1.25 + (s > 0 ? 0 : Math.PI); return [C.x + Math.cos(a) * C.L * .68, C.y + Math.sin(a) * C.L * .44, -Math.sin(a) > 0 ? 1 : -1]; },
     meet: (s, u, C) => [C.x + s * C.L * (.47 + .04 * Math.sin(u * 2)), C.y + Math.sin(u * 1.5 + s) * C.L * .06, -s],
     side: (s, u, C) => { const w = Math.min(C.W * .5 - C.L * .5, C.L * .9), a = u * .85; return [C.x + Math.sin(a) * w - Math.sign(Math.cos(a)) * s * C.L * .12, C.y + s * C.L * .3, Math.cos(a) > 0 ? 1 : -1]; },
-    chase: (s, u, C) => { const a = u * 1.05 - (s > 0 ? 1.45 : 0), w = Math.min(C.W * .5 - C.L * .5, C.L * 1.15); return [C.x + Math.sin(a) * w, C.y - Math.sin(a * 2) * C.L * .34, Math.cos(a) > 0 ? 1 : -1]; } };
+    chase: (s, u, C) => { const a = u * 1.05 - (s > 0 ? 1.45 : 0), w = Math.min(C.W * .5 - C.L * .68, C.L * 1.15); return [C.x + Math.sin(a) * w, C.y - Math.sin(a * 2) * C.L * .34, Math.cos(a) > 0 ? 1 : -1]; } };
 
   // ---------- 장면 그림. front가 거짓이면 베타 뒤, 참이면 앞에 그린다. c: { W, H, k, u 지난 시간, A 진하기, x, y 가운데, L 베타 길이 } ----------
   const kit = () => Myth.kit, P0 = (g, n, x, y, z, o) => kit().pic(g, n, x, y, z, o), h1 = i => (Math.sin(i * 127.1 + 3.7) * 43758.5453 % 1 + 1) % 1;
@@ -150,7 +150,7 @@ const MythGarden = (() => {
     sea(g, c, f) { if (!f) wash(g, c, '#2aa0b4', .2); const n = 4; for (let r = 0; r < 2; r++) { if (r !== +f) continue; const z = c.L * (f ? 1.05 : .8), y = c.y + c.L * (f ? 1.02 : .78), v = f ? 34 : -22; for (let i = -1; i <= Math.ceil(c.W / (z * .72)); i++) { const x = i * z * .72 + ((c.u * v * c.k) % (z * .72) + z * .72) % (z * .72); P0(g, 'wave', x, y + Math.sin(c.u * 1.8 + i) * 7 * c.k, z * grow(c, .4 + r * .5), { a: c.A * (f ? .95 : .75), sx: f ? 1 : -1 }); } } drift(g, c, f, n, -1, .12, (x, y, i, p, a) => P0(g, 'shell', x, y, 30 * c.k, { a, rot: Math.sin(c.u + i) * .5 })); },
     seed(g, c, f) { if (!f) { wash(g, c, '#e6f6b8', .17); P0(g, 'puff', c.W * .14, c.H * .8, c.L * 1.1, { a: c.A, rot: .12 + Math.sin(c.u * 1.8) * .07, ay: .98 }); P0(g, 'puff', c.W * .88, c.H * .82, c.L * .85, { a: c.A, rot: .1 + Math.sin(c.u * 1.8 + 1) * .07, ay: .98 }); } drift(g, c, f, 13, -1, .07, (x, y, i, p, a) => P0(g, 'seed', x, y, (30 + p * 18) * c.k, { a, rot: .45 + Math.sin(c.u * 1.5 + i) * .25 }), .1); },
     dusk(g, c, f) { if (!f) { const z = g.createLinearGradient(0, 0, 0, c.H); z.addColorStop(0, 'rgba(116,74,140,.5)'); z.addColorStop(.45, 'rgba(238,120,82,.48)'); z.addColorStop(.75, 'rgba(255,190,96,.3)'); z.addColorStop(1, 'rgba(255,190,96,0)'); g.globalAlpha = c.A; g.fillStyle = z; g.fillRect(0, 0, c.W, c.H); glow(g, c.x, c.y - c.L * .1, c.L * 1.3, '255,206,120', .6 * c.A); } drift(g, c, f, 15, 1, .09, (x, y, i, p, a) => art(g, 'leaf' + (i % 3 + 1), x, y, (24 + p * 16) * c.k, { a, rot: Math.sin(c.u * 1.3 + i * 1.7) * .9 + i }), .03); },
-    storm(g, c, f) { if (!f) { wash(g, c, '#18233e', .5); const hit = c.u > 2.4 ? (c.u - 2.4) % 2.9 : 9, b = Math.max(0, 1 - hit / .9); if (b > 0) { const n = (c.u - 2.4) / 2.9 | 0, x0 = c.W * [.28, .7, .45][n % 3]; glow(g, x0, c.H * .3, c.L * 2, '255,244,190', .36 * b * c.A); art(g, 'bolt', x0, c.H * .1, c.L * .62, { a: c.A * b, ay: 0, flip: n % 2 === 1 }); } [[.16, .11, 210], [.52, .07, 250], [.86, .12, 220]].forEach(([x, y, z], i) => P0(g, 'cloud', c.W * x + Math.sin(c.u * .5 + i) * 10 * c.k, c.H * y, z * c.k, { a: c.A })); return; } drift(g, c, 1, 22, 1, .85, (x, y, i, p, a) => P0(g, 'drop', x, y, (15 + p * 9) * c.k, { a: a * .95, rot: .14 })); } };
+    storm(g, c, f) { if (!f) { wash(g, c, '#18233e', .5); const hit = c.u > 1.9 ? (c.u - 1.9) % 1.7 : 9, b = Math.max(0, 1 - hit / .9); if (b > 0) { const n = (c.u - 1.9) / 1.7 | 0, x0 = c.W * [.28, .7, .45][n % 3]; glow(g, x0, c.H * .3, c.L * 2, '255,244,190', .36 * b * c.A); MythArt.pic(g, 'bolt', x0, c.H * .13, c.L * 1.25, { a: c.A * Math.min(1, b * 1.6), ay: 0, sx: n % 2 ? -1 : 1, tint: '#ffe88a' }); } [[.16, .11, 210], [.52, .07, 250], [.86, .12, 220]].forEach(([x, y, z], i) => P0(g, 'cloud', c.W * x + Math.sin(c.u * .5 + i) * 10 * c.k, c.H * y, z * c.k, { a: c.A * .6 })); return; } drift(g, c, 1, 22, 1, .85, (x, y, i, p, a) => P0(g, 'drop', x, y, (15 + p * 9) * c.k, { a: a * .95, rot: .14 })); } };
 
 
   // ---------- 화면 ----------
@@ -166,11 +166,11 @@ const MythGarden = (() => {
     const leave = id => { const q = P.find(q => q.id === id && !q.out); if (q) { q.out = 1; q.led = 0; } }, live = () => P.filter(q => !q.out);
     // ----- 장면 -----
     const next = () => run || drop || sheets.at(-1) !== p ? null : SCENES.find(x => !got(x.id) && both(x) && x.two.every(id => live().some(q => q.id === id && q.swim.length === N)));
-    function play(x) { const two = x.two.map(id => live().find(q => q.id === id)); if (two.some(q => !q)) return; run = { x, two, u: 0, fresh: !got(x.id), snap: null, rung: 0 }; two.sort((a, b) => a.x - b.x); two.forEach((q, i) => { q.led = i ? 1 : -1; q.look = 0; }); say.textContent = ''; bubble = null; Sound.glow(1); }
+    function play(x) { const two = x.two.map(id => live().find(q => q.id === id)); if (two.some(q => !q)) return; run = { x, two, u: 0, fresh: !got(x.id), snap: null, rung: 0 }; two.sort((a, b) => a.x - b.x); two.forEach((q, i) => { q.led = i ? 1 : -1; q.look = 0; }); say.textContent = ''; bubble = null; Sound.glow(1); if (x.id === 'storm') MythArt.ready('bolt'); }
     function finish() { const r = run; run = null; rest = rnd(22, 34); r.two.forEach(q => { q.led = 0; q.fast = 1; q.wait = 0; }); if (r.fresh && find(r.x)) reveal(r); }
     function reveal(r) {
       const x = r.x, i = at(x.id), n = count(), wider = ROOM.some(z => z[0] === n && n), last = n === SCENES.length; drop = { x, t: -1 }; Sound.win(2); Sound.buzz(20); goals();
-      const q = sheet('새 장면을 봤어요!', [r.snap ? el('div', { class: 'dreamshot' }, r.snap) : null, el('b', { class: 'center', style: 'font-size:18px' }, x.name), el('p', { class: 'center' }, x.text), el('div', { class: 'tiles c3 mid' }, Easy.loot(token(i, 62), x.keep, '+1'), wider ? Easy.loot('family', `${room()}마리까지`, '+1', 1) : null), last ? el('p', { class: 'center' }, el('b', {}, '열여덟 장면을 모두 보았어요. 정원이 다 채워졌어요!')) : null], { tap: 1, foot: [r.snap ? btn('사진첩에 넣기', () => { const pic = r.snap; q.close(); Book.keep(pic, x.name); }, 'sub') : null, btn('정원에 놓기', () => q.close(), r.snap ? '' : 'wide')].filter(Boolean), onclose: () => { drop = { x, t: 0 }; stale = 1; Sound.plop(); } });
+      const q = sheet('새 장면을 봤어요!', [r.snap ? el('div', { class: 'dreamshot' }, r.snap) : null, el('b', { class: 'center', style: 'font-size:18px' }, x.name), el('p', { class: 'center' }, x.text), el('div', { class: 'tiles c3 mid' }, Easy.loot(token(i, 62), x.keep, '+1'), wider ? Easy.loot('family', `${room()}마리까지`, '+1', 1) : null), last ? el('p', { class: 'center' }, el('b', {}, '모든 장면을 보았어요. 정원이 다 채워졌어요!')) : null], { tap: 1, foot: [r.snap ? btn('사진첩에 넣기', () => { const pic = r.snap; q.close(); Book.keep(pic, x.name); }, 'sub') : null, btn('정원에 놓기', () => q.close(), r.snap ? '' : 'wide')].filter(Boolean), onclose: () => { drop = { x, t: 0 }; stale = 1; Sound.plop(); } });
     }
     function photo() { if (!W) return; Book.keep(crop(0, 0, W, H, Math.min(720, c.width)), '환상의 정원'); }
     function crop(x, y, w, h, to) { const o = document.createElement('canvas'), k = c.width / W; o.width = Math.round(to); o.height = Math.round(to * h / w); const a = o.getContext('2d'); a.imageSmoothingEnabled = true; a.imageSmoothingQuality = 'high'; a.drawImage(c, x * k, y * k, w * k, h * k, 0, 0, o.width, o.height); return o; }
@@ -199,7 +199,7 @@ const MythGarden = (() => {
       c.setAttribute('aria-label', `환상의 정원. ${D().in.map(id => Genes.MYTH[id].name).join(', ') || '아무도 없어요'}`);
     }
     function goals() { goal.replaceChildren(pict('star'), el('b', {}, `${count()}/${SCENES.length}`)); goal.setAttribute('aria-label', `정원의 장면 ${count()} / ${SCENES.length}`); }
-    size(); D().in.forEach(id => add(id)); tray(); const hint = () => { const x = ready()[0]; if (x && !both(x)) { tell(`귀띔 : ${x.hint}`); told = 20; return 1; } }; if (hint()) rest = 14;   // 볼 수 있는 장면이 있으면 누구를 부를지 먼저 귀띔하고, 찾을 때까지 다시 알려 준다. 본 장면은 조금 뒤에 다시 한다
+    size(); D().in.forEach(id => add(id)); tray(); { const b = pick.querySelector('[aria-pressed=true]'); if (b) pick.scrollLeft += b.getBoundingClientRect().left - pick.getBoundingClientRect().left - 14; } const hint = () => { const x = ready()[0]; if (x && !both(x)) { tell(`귀띔 : ${x.hint}`); told = 20; return 1; } }; if (hint()) rest = 14;   // 볼 수 있는 장면이 있으면 누구를 부를지 먼저 귀띔하고, 찾을 때까지 다시 알려 준다. 본 장면은 조금 뒤에 다시 한다
     if (fresh) setTimeout(() => { if (alive === life) sheet('꿈속의 물 정원', [el('div', { class: 'row', style: 'justify-content:center' }, token(5, 72), token(2, 72), token(7, 72)), el('p', { class: 'center' }, '신비한 아이들은 모두 여기서 함께 살아요. 어울리는 둘이 놀면 특별한 장면이 펼쳐져요.'), el('p', { class: 'muted center' }, '어항 속 베타는 한 마리씩 살아요.')], { tap: 1, foot: [btn('좋아요', () => sheets.at(-1).close(), 'wide')] }); }, 500);
     Games.run(c, dt => {
       if (alive !== life) return; size(); if (!W) return; const top = sheets.at(-1) === p; if (!top && !stale) return; 
@@ -214,7 +214,8 @@ const MythGarden = (() => {
       // 새 기념품이 톡 내려앉는다
       if (drop && drop.t >= 0) { drop.t += dt; const [x, y, z] = place(at(drop.x.id), W, H), u = clamp(drop.t / .55, 0, 1), b = u < 1 ? 0 : Math.sin(Math.min(1, (drop.t - .55) / .35) * Math.PI) * .12; keepsake(g, at(drop.x.id), x, y - (1 - u * u) * H * .35, z, { a: u, sx: 1 + b, sy: 1 - b }); if (drop.t > .95) { drop = null; stale = 1; rest = 12; } }
       drawBubble(dt); if (told > 0 && (told -= dt) <= 0) say.textContent = ''; if (!run && !drop && top && !say.textContent) hint();
-      if (run && !run.snap && run.u > 5.2) { const w = Math.min(W, C.L * 3), h = w * .78; run.snap = crop(clamp(C.x - w / 2, 0, W - w), clamp(C.y - h * .42, 0, H - h), w, h, 660); } if (run && run.u > TIME) finish();
+      if (run && !run.snap && run.u > (/chase|side/.test(run.x.dance) ? 3.7 : 5.2)) { const w = Math.min(W, C.L * 3), h = w * .78;   // 둘이 함께 가운데에 있는 때에 찍는다
+        run.snap = crop(clamp(C.x - w / 2, 0, W - w), clamp(C.y - h * (run.x.up || .42), 0, H - h), w, h, 660); } if (run && run.u > TIME) finish();
       if (!run && top) {
         if (later) { if (later.two.every(id => live().some(q => q.id === id && q.a >= 1 && q.swim.length === N))) { const x = later; later = null; play(x); } }
         else { const x = next(); if (x) { if ((rest = Math.min(rest, 2.4) - dt) < 0) play(x); } else if ((rest -= dt) < 0) { rest = rnd(22, 34); const L = SCENES.filter(x => got(x.id) && both(x)); if (L.length) play(L[R() * L.length | 0]); } }

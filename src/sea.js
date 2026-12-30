@@ -11,18 +11,20 @@ const Sea = (() => {
     ruins: [['pillar2', .3, .5, .9, 1], ['pillar1', .78, .42, .9, 1], ['ruinstone', .62, .81, .93, .7], ['pillar1', .13, .27, .95, .4], ['pillar2', .47, .2, .95, .4, 1], ['pillar1', .93, .17, .96, .2], ['ruinstone', .28, .82, .97, .1, 1]],
     nipa: [['mangrove', .3, .52, .87, 1], ['mangrove', .64, .5, .87, 1, 1], ['palmroot', .47, .6, .9, .8, 1], ['mangrove', .88, .5, .92, .5], ['palmroot', .09, .58, .97, .3], ['mangrove', .36, .6, .97, .2, 1], ['palmroot', .71, .62, .98, .1]],
     falls: [['boulder', .34, .8, .92, .8], ['boulder', .66, .82, .92, .8, 1], ['boulder', .18, .8, .97, .2, 1], ['boulder', .5, .83, .98, .1], ['boulder', .84, .79, .97, .2]],
-    wash: [['boulder', .3, .84, .93, .8], ['tub', .68, .76, .92, .8], ['boulder', .12, .84, .97, .2, 1], ['boulder', .5, .86, .98, .1], ['tub', .9, .76, .97, .2, 1]],
+    wash: [['boulder', .3, .84, .93, .8], ['tub', .68, .82, .92, .8], ['boulder', .12, .84, .97, .2, 1], ['boulder', .5, .86, .98, .1], ['tub', .9, .82, .97, .2, 1]],
     mill: [['wheel', .5, .4, .9, 1], ['boulder', .24, .84, .94, .7], ['wheel', .82, .56, .96, .35], ['mlog', .4, .86, .97, .2], ['boulder', .1, .82, .97, .2, 1], ['mlog', .66, .87, .98, .1, 1]],
     farm: [['ctank', .28, .62, .9, .9], ['jars', .54, .78, .92, .8], ['ctank', .76, .62, .92, .7], ['jars', .14, .8, .97, .2], ['ctank', .46, .72, .98, .2], ['jars', .9, .82, .97, .2, 1]],
     peat: [['roots', .28, .5, .88, 1], ['stump', .62, .66, .9, .9], ['roots', .8, .48, .9, .8, 1], ['mlog', .46, .85, .95, .4], ['roots', .1, .56, .97, .2], ['stump', .92, .7, .97, .2, 1], ['mlog', .7, .87, .98, .1]],
     reed: [['cattail1', .26, .4, .9, 1], ['cattail3', .7, .44, .9, 1, 1], ['cattail2', .5, .5, .92, .8], ['mlog', .4, .86, .96, .4], ['cattail1', .08, .38, .97, .2, 1], ['cattail3', .92, .4, .97, .2], ['boulder', .68, .86, .98, .1]],
     maple: [['stonelamp', .3, .56, .9, .9], ['boulder', .56, .82, .92, .8], ['ruinstone', .78, .82, .93, .7], ['boulder', .12, .82, .97, .2, 1], ['stonelamp', .9, .56, .97, .2], ['ruinstone', .46, .85, .98, .1, 1]],
-    spring: [['boulder', .3, .8, .92, .8], ['hotrock', .54, .82, .92, .8], ['tub', .76, .76, .92, .8], ['hotrock', .12, .8, .97, .2, 1], ['boulder', .46, .85, .98, .1, 1], ['hotrock', .9, .8, .97, .2]],
+    spring: [['boulder', .3, .8, .92, .8], ['mlog', .54, .84, .92, .8], ['tub', .76, .82, .92, .8], ['boulder', .12, .8, .97, .2, 1], ['boulder', .46, .85, .98, .1, 1], ['boulder', .9, .8, .97, .2]],
     warm: [['pipe', .26, .6, .9, .9], ['boulder', .52, .82, .92, .8], ['pipe', .78, .58, .92, .7, 1], ['boulder', .12, .82, .97, .2, 1], ['boulder', .62, .86, .98, .1], ['pipe', .93, .66, .97, .2]] };
+  // 물 밖에 있어야 하는 윗부분은 쓰지 않는다: 부들은 이삭 아래 줄기와 잎만, 빨래통은 거품과 빨래를 빼고 엎어진 채로
+  const CUT = id => /^cattail/.test(id) ? .47 : id === 'tub' ? .5 : 0;
   // 정한 높이로 줄이고 물빛을 섞어 둔 조각. top, foot: 위와 아래가 물에 풀리는 길이
   function piece(id, h, land, far, d, top = 0, foot = 0) {
-    const a = Pics.art(id); if (!a) return null; const H = Math.max(4, Math.round(h * d)), W = Math.max(4, Math.round(H * a.w / a.h * (/^stem/.test(id) ? .55 : 1))), key = [View.style, id, H, land, far].join(); let c = kept.get(key); if (c) return c;
-    c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), [col, near, deep] = WATER[land]; g.imageSmoothingQuality = 'high'; g.imageSmoothingEnabled = true; g.drawImage(a.im, a.x, a.y, a.w, a.h, 0, 0, W, H); if (id !== 'plume') { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = near + (deep - near) * far; g.fillStyle = col; g.fillRect(0, 0, W, H); }
+    const a = Pics.art(id); if (!a) return null; const H = Math.max(4, Math.round(h * d)), cut = CUT(id), W = Math.max(4, Math.round(H * a.w / a.h * (/^stem/.test(id) ? .55 : id === 'tub' ? 1 / (1 - cut) : 1))), key = [View.style, id, H, land, far].join(); let c = kept.get(key); if (c) return c;
+    c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), [col, near, deep] = WATER[land]; g.imageSmoothingQuality = 'high'; g.imageSmoothingEnabled = true; if (id === 'tub') { g.save(); g.translate(0, H); g.scale(1, -1); } g.drawImage(a.im, a.x, a.y + a.h * cut, a.w, a.h * (1 - cut), 0, 0, W, H); if (id === 'tub') g.restore(); if (cut && id !== 'tub') top = .4; if (id !== 'plume') { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = near + (deep - near) * far; g.fillStyle = col; g.fillRect(0, 0, W, H); }
     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; for (const [n, y0, y1] of [[top, 0, H * top], [foot, H, H * (1 - foot)]]) if (n) { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); }
     if (kept.size > 60) kept.clear(); kept.set(key, c); return c;
   }

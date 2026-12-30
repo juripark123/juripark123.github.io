@@ -46,10 +46,10 @@ const MythArt = (() => {
     q.globalCompositeOperation = DEEP[id] ? 'multiply' : 'screen'; const o = q.createLinearGradient(0, 0, 0, c.height), col = DEEP[id] || LIT[id]; q.globalAlpha = .82; o.addColorStop(0, col + (DEEP[id] ? 'b0' : 'e0')); o.addColorStop(1, col); q.fillStyle = o; q.fillRect(0, 0, c.width, c.height);
     g.save(); g.imageSmoothingEnabled = true; g.drawImage(c, 0, 0, W, H); g.restore(); return true;
   }
-  // 가리개 지우기: 물감이 번진 가장자리로 지운다. 그림이 아직 없으면 false
-  let blot = null; function wash(g, x, y, a, b, all) {
+  // 가리개 지우기: 물감이 번진 가장자리로 지운다. 찍을 때마다 돌려서 톱니처럼 되풀이되지 않게 한다. 그림이 아직 없으면 false
+  let blot = null, turn = 0; function wash(g, x, y, a, b, all) {
     if (!blot) { const c = tinted('scene', BOX, 'dab', '#000'); if (!c) return false; blot = sheet([256, 256]); const q = blot.getContext('2d'); for (let i = 0; i < 5; i++) q.drawImage(c, 0, 0, 256, 256); }
-    g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = all; g.translate(x, y); g.drawImage(blot, -a * 1.04, -b * 1.04, a * 2.08, b * 2.08); g.restore(); return true;
+    g.save(); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = all; g.translate(x, y); if (a === b) g.rotate(turn += 2.4); g.drawImage(blot, -a * 1.04, -b * 1.04, a * 2.08, b * 2.08); g.restore(); return true;
   }
   // 만날 아이가 정해지면 미리 받아 둔다
   const ready = id => { get('scene'); get('mote'); get(file(id)); if (id === 'dusk') get(file('duskb')); if (Myth.kit.load) Myth.kit.load(); };

@@ -4,7 +4,8 @@
 (() => {
   const S = () => Core.S, R = Math.random, TAU = Math.PI * 2, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => 1 - (1 - t) ** 3, se = () => Core.season(), { pic, strip, tex, under, here, tone, bit } = MythArt, at = (T, ...L) => L.includes(T.land), thaw = T => !Winter.frozen(T.land);
   const put = (g, f) => { g.save(); f(g); g.restore(); };
-  function shadow(g, x, y, s, a, face = 1, rot = 0) { if (a <= .01) return; g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(face < 0 ? -1 : 1, 1); g.rotate(rot); g.drawImage(Trip.shade(View.snap(stage.f, 150, 112)), -s / 2, -s * .373, s, s * .747); g.restore(); }
+  const inks = new WeakMap(); function dark(c) { const k = Myth.kit.ink || '#15393d', h = inks.get(c); if (h && h.k === k) return h; const o = document.createElement('canvas'), g = o.getContext('2d'); o.width = c.width; o.height = c.height; o.k = k; g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = k; g.fillRect(0, 0, o.width, o.height); inks.set(c, o); return o; }
+  function shadow(g, x, y, s, a, face = 1, rot = 0) { Myth.kit.cast = [x, y]; if (a <= .01) return; g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(face < 0 ? -1 : 1, 1); g.rotate(rot); g.drawImage(dark(View.snap(stage.f, 150, 112)), -s / 2, -s * .373, s, s * .747); g.restore(); }
   const dot = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }, line = (g, L) => { g.beginPath(); L.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); };
   const glowAt = (g, x, y, r, c, a) => { const o = g.createRadialGradient(x, y, 0, x, y, r); o.addColorStop(0, `rgba(${c},${a})`); o.addColorStop(1, `rgba(${c},0)`); g.fillStyle = o; g.fillRect(x - r, y - r, r * 2, r * 2); };
   const fade = (open, clear) => open ? Math.max(0, 1 - clear * 1.2) : 1;
