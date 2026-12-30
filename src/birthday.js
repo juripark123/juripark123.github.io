@@ -20,7 +20,7 @@ const Birthday = (() => {
   // 이야기 창에 들어가는 한 줄: 생일 선물, 그리고 함께 사는 베타
   function row(id, close) {
     const h = at(id), out = []; if (h) out.push(el('div', { class: 'note found' }, el('div', { class: 'gifted' }, Tanks.tile(tank(id), 150, 124)), el('div', {}, el('b', {}, h.f.name || '선물한 베타'), el('span', { class: 'muted' }, SAY[(S().day + id.length) % SAY.length](h.f.name || '이 아이')), S().act < 2 && !S().broods ? null : (h.f.rest || 0) > S().day ? el('small', {}, '오늘은 쉬어요') : btn('짝 맞추기', () => { close(); Home.breedOpen({ guest: h.f }); }, 'sub', 'heart'))));
-    if (today() === id && !done()) out.unshift(el('div', { class: 'note bday' }, el('h3', {}, pict('gift'), '오늘 생일이에요!'), el('div', { class: 'tiles' + (h ? ' one' : '') }, h ? null : Easy.tile('tank', '베타', () => pick(id, close), { full: '베타 선물하기' }), Easy.tile('bag', '재료', () => things(id, close), { full: '재료 선물하기' }))));
+    if (today() === id && !done()) out.unshift(el('div', { class: 'note bday' }, el('h3', {}, pict('gift'), '선물을 골라 주세요'), el('div', { class: 'tiles' + (h ? ' one' : '') }, h ? null : Easy.tile('tank', '베타', () => pick(id, close), { full: '베타 선물하기' }), Easy.tile('bag', '재료', () => things(id, close), { full: '재료 선물하기' }))));
     return out;
   }
   function finish(id, text, body) { const s = S(); s.today.birth = 1; s.vital += 6; Core.save(); Sound.party(); sheet('생일 축하해요!', [World.portrait(id, text), body], { tap: 1, onclose: () => World.ui(window.place !== 'tank') }); }

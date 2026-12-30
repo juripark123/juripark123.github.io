@@ -152,7 +152,7 @@ const Easy = (() => {
     }
     return '새끼가 태어나면 진열대에 함께 놓아 봐요'; };
   // 달력의 등불에서 바로 다음 걸음으로
-  const lampGo = (at, box) => { if (at ? Core.lampNow() !== at : !Core.springOpen()) return null; const st = !at && (springMove() || !S().fish.some(f => f.parents)) ? { say: '진열대에 놓기', fn: World.toStand } : at ? wildStep() : springStep(); return st ? btn(st.say, () => { sheets.slice().forEach(p => p.close()); st.fn(); }, 'sub wide') : S().nursery ? el('p', { class: 'muted center' }, '새끼가 자라는 중이에요') : null; };
+  const lampGo = (at, box) => { if (at ? Core.lampNow() !== at : !Core.springOpen()) return null; const st = !at && (springMove() || !S().fish.some(f => f.parents)) ? { say: '진열대에 놓기', fn: World.toStand } : at ? wildStep() : springStep(); return st ? btn(st.say, () => { sheets.slice().forEach(p => p.close()); st.fn(); }, !at && Core.springOf().n < 3 && Core.springPlan().n >= 3 ? 'wide' : 'sub wide') : S().nursery ? el('p', { class: 'muted center' }, '새끼가 자라는 중이에요') : null; };
   const slotPic = f => el('div', { class: 'trait' }, f ? el('div', { class: 'tank' }, View.picture(f, 84, 62)) : el('div', { class: 'tank none' }, '?'));
   function goalArt(i) {
     const s = S(), g = Core.GOALS[i], n = Math.min(g.at(), g.n);

@@ -4,7 +4,7 @@
 const Fair = (() => {
   const S = () => Core.S, R = Math.random, TAU = Math.PI * 2, px = () => View.style === 'px', DAY = 8, LONG = 3, W = 340, H = 420, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const LIST = [
-    { name: '꽃배 축제', text: '꽃배를 밀어 연잎 한가운데로 보내요', tip: '꽃배를 뒤로 당겼다 놓아요', hand: 'drag', prize: ['lily', 'swans', 'pinkpeb', 'lotusbed'], play: boats },
+    { name: '꽃배 축제', text: '꽃배를 밀어 연잎 한가운데로 보내요', tip: '꽃배를 아래로 당겼다 놓아요', hand: 'back', prize: ['lily', 'swans', 'pinkpeb', 'lotusbed'], play: boats },
     { name: '여름 물놀이', text: '물총으로 컵을 채우면 과일이 튀어나와요', tip: '누른 채 따라가 컵을 채워요', hand: 'drag', prize: ['boat', 'corals', 'helmet', 'submarine'], play: squirt },
     { name: '단풍 축제', text: '이웃들과 한편이 되어 줄을 당겨요', tip: '상대가 숨을 고를 때 꾹 누르고, 힘줄 때 떼요', hand: 'tap', prize: ['maple', 'pumpkins', 'barrel', 'cabbage'], play: tug },
     { name: '눈꽃 축제', text: '눈덩이를 굴려 눈사람을 만들어요', tip: '눈덩이를 끌고 다니며 키워요', hand: 'drag', prize: ['lantern', 'crystal', 'whitepeb', 'ghostwood'], play: roll }];

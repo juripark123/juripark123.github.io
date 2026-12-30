@@ -410,7 +410,7 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 /* 잡화점의 새 물건 */
 .stocknext{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;padding:8px 12px;border-radius:12px;background:var(--paper2);font-size:15px;line-height:1.35}.stocknext>span{flex:1;min-width:0;word-break:keep-all}.stocknext .pict{width:28px;height:28px;flex:none}.stocknext small{color:var(--soft);white-space:nowrap}.px .stocknext{border-radius:0}
 .stocktabs{display:flex;flex-wrap:wrap;gap:6px}.stocktabs .chip{flex:1;justify-content:center;min-width:0;padding-inline:4px;white-space:nowrap}.stocktabs .chip[aria-pressed=true]{background:var(--coral);color:#fffaf0}
-.spot .sign>.new{left:auto;right:-12px;top:-11px}.goodrow{position:relative}.goodrow>.new{left:-4px;top:-6px}.fishcard>.new{left:4px;top:4px;z-index:1}.deco-item>.new{left:2px;top:28px;font-size:11px;padding:1px 5px}
+.spot .sign>.new{left:auto;right:-14px;top:-17px}.goodrow{position:relative}.goodrow>.new{left:-4px;top:-6px}.fishcard>.new{left:4px;top:4px;z-index:1}.deco-item>.new{left:2px;top:28px;font-size:11px;padding:1px 5px}
 /* 써보며고치기 */
 .coin i,.top .chip>.pict{flex:none}
 .sheetcoin{display:inline-flex;align-items:center;gap:5px;padding:4px 11px 4px 7px;border-radius:99px;background:var(--paper2);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.sheetcoin[hidden]{display:none}.px .sheetcoin{border-radius:0}.sheetcoin .pict.pict{width:21px;height:21px}
@@ -449,7 +449,7 @@ footer .btn[aria-pressed=true] .icon{fill:currentColor}
 /* 거슬리던 글자: 탁자 밑 어항 이름, 모험 칸의 이름표 */
 .under .who{left:1px;right:1px;overflow:hidden}.under .who>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .place .disc em{padding:0 4px;font-size:11.5px;letter-spacing:-.4px}
-.fryat{display:block;margin-bottom:5px;font-size:14px}
+.fryat+.pips{justify-content:flex-start}.fryat{display:block;margin-bottom:5px;font-size:14px}
 .pairing{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)}.pairing>.pict{width:32px;height:32px;position:relative;z-index:2}
 /* 탁자 밑 어항 이름: 세 자리 번호까지 들어가고, 더 길면 말줄임 */
 .under .who.who{padding:0 1px;font-size:10px;letter-spacing:-.7px}.under .who.who .sx{font-size:9px}.under .who.who>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

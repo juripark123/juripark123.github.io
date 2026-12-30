@@ -3,14 +3,15 @@
 const Night = (() => {
   const S = () => Core.S, hearts = () => { const o = {}, s = S(); for (const k of new Set([...Object.keys(s.friend || {}), ...Object.keys(s.bond || {})])) o[k] = 2 * (+s.friend[k] || 0) + ((s.bond || {})[k] ? s.bond[k].n : 0); return o; };
   const PEOPLE = ['granny', 'bro', 'sis', 'doctor', 'boat', 'peddler', 'guest1', 'guest2', 'guest3', 'guest4'];
-  const look = () => { const s = S(); return { day: s.day, coin: s.coin, mats: { ...s.mats }, fish: s.fish.map(f => f.id), heart: hearts(), pages: s.diary ? s.diary.pages.length : 0 }; };
+  const look = () => { const s = S(); return { day: s.day, coin: s.coin, mats: { ...s.mats }, decor: { ...s.decor }, fish: s.fish.map(f => f.id), heart: hearts(), pages: s.diary ? s.diary.pages.length : 0 }; };
   let last = null;                                                 // 방금 끝난 하루. 보여 줄 때까지만 들고 있다
   function dawn() { S().dawn = look(); }
   // 날이 바뀌기 바로 전에 부른다
   function dusk() {
     const s = S(), a = s.dawn, b = look(); last = null; if (!a || a.day !== s.day) return;
     const mats = Object.entries(b.mats).map(([k, n]) => [k, n - (a.mats[k] || 0)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]);
-    last = { day: s.day, coin: b.coin - a.coin, mats, fish: s.fish.filter(f => !a.fish.includes(f.id)), pages: b.pages - a.pages, who: PEOPLE.filter(k => (b.heart[k] || 0) > (a.heart[k] || 0)), stamps: Object.keys(s.stamps).filter(k => s.stamps[k] === s.day), cards: BREEDS.filter(c => s.cards[c.id] && s.cards[c.id].day === s.day), trip: s.today.trip, show: s.today.show, bits: 2 * ((s.today.albumtrip || 0) + (s.today.albumtown || 0)) };
+    const decor = a.decor ? Object.entries(b.decor).map(([k, n]) => [k, n - (a.decor[k] || 0)]).filter(x => x[1] > 0) : [];   // 오늘 받거나 산 어항 장식
+    last = { day: s.day, coin: b.coin - a.coin, mats, decor, fish: s.fish.filter(f => !a.fish.includes(f.id)), pages: b.pages - a.pages, who: PEOPLE.filter(k => (b.heart[k] || 0) > (a.heart[k] || 0)), stamps: Object.keys(s.stamps).filter(k => s.stamps[k] === s.day), cards: BREEDS.filter(c => s.cards[c.id] && s.cards[c.id].day === s.day), trip: s.today.trip, show: s.today.show, bits: 2 * ((s.today.albumtrip || 0) + (s.today.albumtown || 0)) };
   }
   const night = d => `${Core.SEASONS[Math.floor((d - 1) % Core.YEAR / 14)]} ${(d - 1) % 14 + 1}일`;
   // 어제의 한 장: 새 식구, 새 품종, 새 도장 차례로 가장 반가운 것
@@ -31,6 +32,7 @@ const Night = (() => {
   }
   function got(l) {
     const L = []; if (l.coin > 0) L.push(['coin', '', '+' + l.coin]); for (const [k, n] of l.mats.slice(0, 4)) L.push([World.pic(k, 40, 'item'), '', '+' + n]);
+    for (const [k, n] of (l.decor || []).slice(0, 2)) L.push([Easy.decor(k, 42), '', '+' + n]);
     if (l.cards.length) L.push(['card', '새 카드', '+' + l.cards.length]); if (l.bits) L.push([Album.bit(40), '사진 조각', '+' + l.bits]); if (l.stamps.length) L.push(['book', '새 형질', '+' + l.stamps.length]); if (l.pages > 0) L.push(['piece', '카드 조각', '+' + l.pages]); if (l.show) { const w = (Contest.data().log || []).filter(x => x.day === l.day).sort((a, b) => a.rank - b.rank)[0]; L.push(w ? [Show.ribbon(w.rank, 42), ['금 리본', '은 리본', '동 리본'][w.rank] || '참가 리본', null] : ['show', '', null]); }   // 그날 받은 리본의 색 그대로
     for (const k of l.who.slice(0, 3)) L.push([Easy.face(k, 42), '', el('i', { class: 'h on' }, icon('heart'))]); return L.slice(0, 8);
   }

@@ -427,6 +427,7 @@ const Core = (() => {
   const MOOD = f => { const t = Genes.traits(f), m = new Set(); if (shown(f, 'wild')) m.add('green');
     if (t.si === 2) m.add(t.met === 'm' ? t.pig === 'clear' ? 'light' : 'warm' : 'cool'); else { m.add({ red: 'warm', orange: 'warm', yellow: 'warm', black: 'dark', clear: 'light', choco: 'warm', violet: 'cool', melano: 'dark' }[t.pig]); if (t.si) m.add(t.met === 'm' ? 'warm' : 'cool'); }
     if (t.finc === 'white' || t.finc === 'cello') m.add('light'); if (t.finc === 'black') m.add('dark'); return m; };
+  const nightPrice = f => Math.round(price(f) * 1.2 * (1 + .1 * stars(f)));   // 진열대에 팔려고 내놓은 아이가 밤에 떠날 때의 값
   function stars(f) {
     const its = (tankFor(f) || { items: [] }).items, m = MOOD(f), hit = its.filter(i => (decorOf(i.id).mood || []).some(x => m.has(x))).length;
     return !its.length ? 0 : hit >= 3 ? 3 : hit >= 1 ? 2 : 1;
@@ -450,7 +451,7 @@ const Core = (() => {
     if (typeof Night !== 'undefined') Night.dusk();
     const before = season(), kept = [S.fedClean[1], S.fedClean[0] && S.fedClean[1]]; S.slot = 0; S.day++; out.days++; S.today = {}; S.fedClean = [0, 0];
     if (typeof Annex !== 'undefined') Annex.morning(out);
-    S.stand.forEach((s, i) => { if (s && s.sell) { const f = byId(s.id); if (!f || f.myth || !S.fish.includes(f) || S.fish.length <= 2) return; const c = Math.round(price(f) * 1.2 * (1 + .1 * stars(f))); S.coin += c; S.sold++; sent(f); out.sold.push({ name: f.name || breedName(f), coin: c }); if (typeof Mail !== 'undefined') Mail.sent(f); part(f); S.stand[i] = null; S.vital += 2; } });
+    S.stand.forEach((s, i) => { if (s && s.sell) { const f = byId(s.id); if (!f || f.myth || !S.fish.includes(f) || S.fish.length <= 2) return; const c = nightPrice(f); S.coin += c; S.sold++; sent(f); out.sold.push({ name: f.name || breedName(f), coin: c }); if (typeof Mail !== 'undefined') Mail.sent(f); part(f); S.stand[i] = null; S.vital += 2; } });
     for (const t of tankList()) if (t.mate) for (const f of folk(t).map(here)) if (f) love(f, 1);   // 함께 사는 짝도 날마다 조금씩 더 친해진다
     if (girlTank() && ['good', 'solo'].includes(girlMood())) for (const id of girlTank().girls) { const f = S.fish.find(f => f.id === id); if (f) love(f, 1); }   // 사이좋은 어항에서는 날마다 조금씩 더 친해진다
     if (season() !== before) driftWild();
@@ -797,6 +798,6 @@ const Core = (() => {
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, LIFE, wishOn, openWishes, ALL_STAMPS, STEPS,
     GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, able, topicOf, studyLevel, learn, novelOdds, brood, litter, freshName, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     myths, mythOf, toGarden, pondAt, pondAll, pondOpen, pondNo, toPond, fromPond, keepPair, folk, kindred, mateOf, withMate, bond, moveIn, split, leaves, CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, bigFit, keepBig, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
-    price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, warm, lampNow, springOpen, bestStand, springOf, springPlan, springFit, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
+    price, nightPrice, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, warm, lampNow, springOpen, bestStand, springOf, springPlan, springFit, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

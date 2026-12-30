@@ -18,7 +18,7 @@ const Party = (() => {
   const todo = () => { if (S().act < 2 || !can()) return null; const n = now(); return n && S().day - n.day < 3 && !n.seen ? { name: `${josa(name(n.id), '이', '가')} 놀러 오고 싶대요. 집들이 귀띔 보기`, fn: () => Nook.open() } : null; };
   // 집 꾸미기 창의 맨 위 줄. shut은 창을 닫는다
   function bar(shut) {
-    if (S().act < 2) return null; if (!can()) return el('p', { class: 'partyline' }, pict('home'), `두 테마에서 ${NEED}가지면 이웃을 초대해요`); const n = now(); if (!n) return el('p', { class: 'partyline' }, pict('home'), `다음 손님은 ${wait()}일 뒤에 와요`); if (!n.seen) { n.seen = 1; Core.save(); }
+    if (S().act < 2) return null; if (!can()) return el('p', { class: 'partyline' }, pict('home'), `두 테마를 섞어 ${NEED}가지 모으면 이웃을 초대해요`); const n = now(); if (!n) return el('p', { class: 'partyline' }, pict('home'), `다음 손님은 ${wait()}일 뒤에 와요`); if (!n.seen) { n.seen = 1; Core.save(); }
     return el('div', { class: 'partybar' }, Easy.face(n.id, 34), el('b', {}, `${name(n.id)}의 귀띔`), btn('초대', () => { shut(); start(); }), el('p', {}, n.want.map(w => el('span', {}, say(w)))));
   }
   // 그 차림의 방 그림. 780 x 1688

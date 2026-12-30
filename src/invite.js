@@ -27,7 +27,7 @@ const Invite = (() => {
     });
   }
   // 나중에 하기로 하면 어디 있는지 손가락으로 가리킨다
-  function later() { if (window.place === 'room') World.ui(); toast(el('span', { class: 'tell' }, pict('more'), el('b', {}, '더보기 → 초대에 넣어 뒀어요')), 3600); setTimeout(() => { const m = $('#ui .bar .p-more'); if (m && !sheets.length) Easy.hand(m.parentNode); }, 60); }
+  function later() { if (window.place === 'room') World.ui(); toast(el('span', { class: 'tell' }, pict('more'), el('b', {}, '더보기 → 초대에 넣어 뒀어요')), 3600); setTimeout(() => { const m = $('#ui .bar .p-more'); if (m && !sheets.length) Easy.hand(m.parentNode); }, 60); setTimeout(() => { if (sheets.length || !$('#ui .hand')) return; if (window.place === 'room') World.ui(); else if (window.place === 'tank') Home.ui(); }, 3900); }   // 알림이 사라지면 손가락도 원래 가리킬 것으로 돌아간다
   // 게임을 켰을 때: 다른 창이 모두 닫히고 집에 있을 때 건넨다
   function knock() { if (!due()) return; if (!sheets.length && window.place === 'room') return letter(); setTimeout(knock, 700); }
   const fresh = () => { const f = Core.S.first; return !!(f && f.kit && !f.saw && Core.S.invites); };                          // 더보기에서 초대를 가리킬까

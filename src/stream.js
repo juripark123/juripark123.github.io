@@ -30,9 +30,11 @@ const Stream = (() => {
   // 위에서 본 물길 그림을 위아래로 번갈아 뒤집어 이음매 없이 잇는다
   function river(g, w, h, a, tint) { const th = Math.round(w * a.h / a.w); for (let y = 0, i = 0; y < h; y += th, i++) { g.save(); g.translate(0, y); if (i % 2) { g.translate(0, th); g.scale(1, -1); } g.drawImage(a.im, a.x, a.y, a.w, a.h, 0, 0, w, th + .5); g.restore(); } if (tint) tint(g, w, h); return th; }
   const hoop = (g, x, y, r, front) => { g.save(); g.translate(x, y); g.rotate(Math.PI / 2); Pics.ring(g, 0, 0, r, front); g.restore(); };
+  // 기록 찾기: 레벨 고르는 창이 쓴다
+  const me = c => Object.assign(() => rec()[c.id], { unit: '초', up: o => delete o.run });
   function run(f, c0) {
-    const r0 = rec()[c0.id]; if (Play.climb(r0)) delete r0.run; const LV = Play.lvOf(r0), c = harder(c0, LV);
-    Home.arena(f, .34); if (Sound.glow) Sound.ambient(c.dark ? 'sea-lake' : 'play'); const app = $('#app'), old = mine(c.id), sea = Play.water(Play.round('stream')), m = stage.me; let d = 0, v = c.slow, t = 0, wait = .35, row = 0, bump = 0, rings = 0, over = false, last = 0, shine = 0, ghost = old && old.run, log = [], ahead = 0, gone = false, wake = 0, vx = 0, shade = null;
+    const LV = Play.rise(me(c0), o => delete o.run), r0 = rec()[c0.id], low = !!(r0 && r0.at), c = harder(c0, LV);
+    Home.arena(f, .34); if (Sound.glow) Sound.ambient(c.dark ? 'sea-lake' : 'play'); const app = $('#app'), old = low ? Play.old1(r0) : mine(c.id), sea = Play.water(Play.round('stream')), m = stage.me; let d = 0, v = c.slow, t = 0, wait = .35, row = 0, bump = 0, rings = 0, over = false, last = 0, shine = 0, ghost = old && old.run, log = [], ahead = 0, gone = false, wake = 0, vx = 0, shade = null;
     const L = lay(c), all = L.filter(o => o.k === 'ring').length, [bg, back] = ['fx', 'fx'].map((n, i) => { const e = document.createElement('canvas'); e.className = n; stage.box.insertBefore(e, i ? stage.mateC : stage.decoB); return e; }); let bw = 0, bh = 0, long = 0, cell = 1, press = null;
     const k = () => (stage.u || stage.w) / 390, LX = n => stage.w * .5 + (n - 1) * Math.min(stage.w * .3, 150 * k()), LINE = .56, X = o => LX(o.lane), Y = o => stage.h * LINE - (o.x - d) * k(), RR = () => 60 * k(), ROCK = () => 92 * k(), HIT = () => 37 * k();
     const scene = () => {
@@ -93,8 +95,8 @@ const Stream = (() => {
     // 결승선을 지나 조금 더 미끄러져 간 뒤 결과가 나온다
     function finish() { if (over) return; over = true; const good = old && +t.toFixed(1) < old.best; Juice.party(); Sound.buzz(40); log.push(Math.round(d), Math.round(seat() * 1000)); Juice.end(good ? '새 기록!' : '도착!', leave, { time: 1.15, good, y: .5, go: dt => { v *= Math.exp(-1.3 * dt); d += v * dt; swim(dt); } }); }
     function leave() {
-      gone = true; clean(); const star = rings >= all * .9 ? 3 : rings >= all * .6 ? 2 : 1, fast = +t.toFixed(1), best = !old || fast < old.best, had = rec()[c.id], first = !had, was = had && (had.v === 2 ? had.was : { best: had.best, run: had.run }); rec()[c.id] = { ...(had && had.L ? { L: had.L, past: had.past } : {}), v: 2, run: best || !ghost ? log : ghost, best: best ? fast : old.best, star: Math.max(star, had ? had.star || 0 : 0), ...(was ? { was } : {}) }; Core.love(f, 1); Core.save(); Home.enter(); const i = COURSE.indexOf(c0), coin = Play.pay('stream', star, f, LV); Core.save();
-      Play.result({ name: c.name, lv: LV, f, star, big: `${rings} / ${all} · ${fast}초`, best: best && !!old, top: rec()[c.id].best + '초', coin, goal: star < 3 ? [rings, [Math.ceil(all * .6), Math.ceil(all * .9)], '개'] : null, line: first && COURSE[i + 1] ? el('p', { style: 'text-align:center' }, `새 물길: ${COURSE[i + 1].name}`) : null, again: () => run(f, c0) });
+      gone = true; clean(); const star = rings >= all * .9 ? 3 : rings >= all * .6 ? 2 : 1, fast = +t.toFixed(1), best = !old || fast < old.best, had = rec()[c.id], first = !had, was = had && (had.v === 2 ? had.was : { best: had.best, run: had.run }); if (low) Play.again1(had, best ? fast : old.best); else rec()[c.id] = { ...(had && had.L ? { L: had.L, past: had.past } : {}), v: 2, run: best || !ghost ? log : ghost, best: best ? fast : old.best, star: Math.max(star, had ? had.star || 0 : 0), ...(was ? { was } : {}) }; Core.love(f, 1); Core.save(); Home.enter(); const i = COURSE.indexOf(c0), coin = Play.pay('stream', star, f, LV); Core.save();
+      Play.result({ name: c.name, lv: LV, f, star, big: `${rings} / ${all} · ${fast}초`, best: best && !!old, top: (best ? fast : old.best) + '초', coin, goal: star < 3 ? [rings, [Math.ceil(all * .6), Math.ceil(all * .9)], '개'] : null, line: first && COURSE[i + 1] ? el('p', { style: 'text-align:center' }, `새 물길: ${COURSE[i + 1].name}`) : null, again: () => run(f, c0) });
     }
   }
   // 놀이 카드와 물길 고르는 창의 그림: 위에서 본 물길에 고리와 돌
@@ -104,7 +106,7 @@ const Stream = (() => {
   function open() {
     const f = Home.cur(); if (Health.sick(f)) return toast('나을 때까지는 푹 쉬어요. 다른 베타와 놀아요');
     if (!can(1)) return run(f, COURSE[0]);                         // 처음에는 고를 것 없이 바로 달린다
-    const p = sheet('물길 달리기', el('div', { class: 'pgrid' }, COURSE.map((c, i) => { const r = rec()[c.id], q = el('canvas', { width: 300, height: 190 }); Scenes.late(q, g => { g.imageSmoothingEnabled = !px(); View.water('field')(g, 300, 190); card(g, 300, 190, c); if (c.dark || !can(i)) { g.fillStyle = 'rgba(8,16,40,.6)'; g.fillRect(0, 0, 300, 190); } }); return el('button', { class: 'pcard', disabled: can(i) ? null : '', onclick: () => { Sound.tap(); p.close(); run(f, c); } }, q, el('b', {}, c.name), r ? Play.badge(Play.now(r)) : el('small', {}, '')); })));
+    const p = sheet('물길 달리기', el('div', { class: 'pgrid' }, COURSE.map((c, i) => { const r = rec()[c.id], q = el('canvas', { width: 300, height: 190 }); Scenes.late(q, g => { g.imageSmoothingEnabled = !px(); View.water('field')(g, 300, 190); card(g, 300, 190, c); if (c.dark || !can(i)) { g.fillStyle = 'rgba(8,16,40,.6)'; g.fillRect(0, 0, 300, 190); } }); return el('button', { class: 'pcard', disabled: can(i) ? null : '', onclick: () => { Sound.tap(); p.close(); run(f, c); } }, q, el('b', {}, c.name), r ? Play.badge(Play.now(r), Play.chooser(me(c), '초', () => { p.close(); run(f, c); })) : el('small', can(i) ? {} : { class: 'why' }, can(i) ? '' : `${COURSE[i - 1].name}에서 별을 받으면 열려요`)); })));
   }
   return { open, run, lay, card, COURSE };
 })();
