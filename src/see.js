@@ -68,7 +68,7 @@ const See = (() => {
   const main = (f, k) => list(f, k)[0] || '';                      // 가장 넓은 빛깔
   // 빛깔 점. 그 이름으로 치는 색들이 한 점 안에 들어 있다
   const dot = v => { const L = HUES[v][2], n = L.length; return el('i', { class: 'hue', role: 'img', 'aria-label': HUES[v][0], style: `background:linear-gradient(115deg,${L.map((c, i) => `${c} ${i / n * 100}% ${(i + 1) / n * 100}%`).join(',')})` }); };
-  const dots = (f, k, v) => el('span', { class: 'hues', 'aria-label': `${PART[k]} 빛깔` }, el('small', {}, PART[k]), list(f, k).map(x => { const d = dot(x); if (x === v) d.classList.add('hit'); return d; }));
+  const dots = (f, k, v) => el('span', { class: 'hues', 'aria-label': `${PART[k]} 빛깔` }, el('small', {}, PART[k]), (L => L.length ? L.map(x => { const d = dot(x); if (x === v) d.classList.add('hit'); return d; }) : el('i', { class: 'hue', role: 'img', 'aria-label': '회색', style: 'background:#9297a0' }))(list(f, k)));   // 이름 붙은 빛깔이 하나도 없으면 회색 점. 빈칸으로 두지 않는다
   const label = (k, v) => `${PART[k]} ${HUES[v][0]}`, say = (k, v) => `${PART[k]}에 ${HUES[v][1]}이 있는`;
   // 찾는 빛깔의 그림: 그 자리만 색이 있고 나머지는 회색
   function art(k, v, w = 84, h = 62) {
