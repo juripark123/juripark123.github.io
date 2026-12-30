@@ -18,6 +18,6 @@
 .scwell{width:min(300px,86%);margin:0 auto}.sccard{flex-wrap:nowrap}.sccard canvas{flex:none}.sccard p{margin:2px 0 0;font-size:14px}
 .scphoto{width:100%!important;height:auto!important;border-radius:var(--r)}.scq{font-size:26px;color:var(--soft)}
 .spot2.scspot{border:0}
-.scsym .hand{left:calc(100% - 16px);top:45%}
+.scsym .hand{left:50%;top:14%}.scsee h2 .sx{font-size:20px}
 @media(max-height:600px){.scwell{width:min(200px,60%)}}
 .scguess{left:auto;right:10px;top:4px;border:0;font:inherit;color:inherit;cursor:pointer;min-height:44px;font-size:14px}

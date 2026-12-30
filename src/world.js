@@ -322,7 +322,7 @@ const World = (() => {
   }
   // ---------- 광장 ----------
   function plaza() {
-    const s = S(), row = (n, t, fn) => Easy.menu(n, t, () => { p.close(); fn(); }); const p = sheet('광장', [Vital.bar(), Easy.tiles(Parade.row(row), Fair.row(row), Rival.row(row), Expo.row(row), row('베타 쇼', Contest.isDay(s.day) ? s.today.show ? '오늘은 다녀왔어요. 연습할 수 있어요' : '오늘 열려요! 키운 베타와 함께 나가 봐요' : `다음 베타 쇼까지 ${Contest.next(s.day)}일. 연습할 수 있어요`, Show.open), s.day >= 5 ? row('마을 사람들', Bond.news() ? '들려줄 이야기가 있는 사람이 있어요' : '선물을 드리고 사연을 들어요', Bond.open) : null, s.day >= 7 || Object.keys(s.town || {}).length ? row('마을 가꾸기', `꽃수레, 분수, 유리 공방을 세워요. ${Town.PLAN.filter(x => Town.has(x.id)).length} / ${Town.PLAN.length}`, Town.open) : null, Town.has('fount') ? row('분수에 동전 던지기', s.today.wish ? '오늘은 이미 던졌어요' : '5코인을 던지고 소원을 빌어요', Town.wish) : null, row('재료 기부하기', '마을 활기가 올라요', Vital.give))], { ic: 'plaza' });
+    const s = S(), row = (n, t, fn) => Easy.menu(n, t, () => { p.close(); fn(); }); const p = sheet('광장', [Vital.bar(), Easy.tiles(Parade.row(row), Fair.row(row), Rival.row(row), Expo.row(row), row('베타 쇼', Contest.isDay(s.day) ? s.today.show ? '오늘은 다녀왔어요. 연습할 수 있어요' : '오늘 열려요! 키운 베타와 함께 나가 봐요' : `다음 베타 쇼까지 ${Contest.next(s.day)}일. 연습할 수 있어요`, Show.open), s.day >= 5 ? row('마을 사람들', Bond.news() ? '들려줄 이야기가 있는 사람이 있어요' : '선물을 드리고 사연을 들어요', Bond.open) : null, s.day >= 7 || Object.keys(s.town || {}).length ? row('마을 가꾸기', `꽃수레, 분수, 유리 공방을 세워요. ${Town.PLAN.filter(x => Town.has(x.id)).length} / ${Town.PLAN.length}`, Town.open) : null, Town.has('fount') ? row('분수에 동전 던지기', s.today.wish ? '오늘은 이미 던졌어요' : '5코인을 던지고 소원을 빌어요', Town.wish) : null, Vital.level() < 5 ? row('재료 기부하기', '마을 활기가 올라요', Vital.give) : null)], { ic: 'plaza' });
   }
 
   // 재료 하나: 어디서 나는지(가 본 곳만), 어디에 쓰는지

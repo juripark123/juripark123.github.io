@@ -4,7 +4,7 @@
 .marshbar{display:flex;justify-content:center;gap:14px;padding:9px 16px calc(10px + env(safe-area-inset-bottom));background:var(--paper)}.marshbar .tile{width:112px}.marshbar .note{width:100%}
 .marshlay .guest{position:absolute;left:0;top:0;width:68px;height:68px;padding:0;background:none;display:flex;align-items:flex-end;justify-content:center}
 .tagm{flex:none;display:flex;align-items:center;gap:2px;margin-bottom:-13px;padding:1px 9px;border-radius:99px;background:rgba(251,246,234,.9);font-size:13px;line-height:19px;white-space:nowrap}.tagm .icon{width:14px;height:14px}
-.marshlay .guest.fresh .tagm{background:var(--coral);color:var(--coral-ink);font-weight:700}.marshlay .guest.done{opacity:.75}
+.marshlay .guest.fresh{z-index:1}.marshlay .guest.fresh .tagm{background:var(--coral);color:var(--coral-ink);font-weight:700}.marshlay .guest.done{opacity:.75}
 .marshgoal{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:rgba(251,246,234,.92)}.marshgoal .icon{width:24px;height:24px}
 .duo{position:absolute;right:10px;top:8px;width:auto;padding:0 14px;min-height:44px}
 .junk{position:absolute;padding:0;background:none;transform:translate(-50%,-50%);transition:transform .45s,opacity .45s}.junk canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px rgba(40,30,20,.4))}.junk.gone{transform:translate(-50%,-190%) rotate(50deg);opacity:0;pointer-events:none}
