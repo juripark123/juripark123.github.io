@@ -207,7 +207,7 @@ const Yard = (() => {
     return el('button', { type: 'button', class: 'pcard ycard', 'aria-label': `할머니의 뜰. 되살린 것 ${n}/${PLAN.length}`, onclick: () => { Sound.tap(); go(); open2(); } }, c, el('b', {}, '할머니의 뜰'), el('small', {}, `${n}/${PLAN.length}`), canBuild() ? el('i', { class: 'dot' }) : null);
   }
   // 오늘 줄: 아직 모르는 사람에게 한 번, 그 뒤에는 놓을 수 있을 때만
-  function todo() { const s = S(), d = s.yard; if (!d) return s.day > 1 && s.day - (s.tips.yard = s.tips.yard || s.day) < 3 ? { name: '할머니의 뜰 구경하기', fn: open2 } : null; return canBuild() && d.n < PLAN.length ? { name: '할머니의 뜰 꾸미기', fn: open2 } : null; }
+  function todo() { const s = S(), d = s.yard; if (!d || !d.n && !d.pt) return s.day > 1 && s.day - (s.tips.yard = s.tips.yard || s.day) < 3 ? { name: d ? '할머니의 뜰 되살리기' : '할머니의 뜰 구경하기', fn: open2 } : null; /* 구경만 하고 닫아도 처음 사흘은 남는다 */ return canBuild() && d.n < PLAN.length ? { name: '할머니의 뜰 꾸미기', fn: open2 } : null; }
   // 오늘 줄의 그림: 빗자루질한 뜰의 돌등. 수초 가게의 풀 그림과 헷갈리지 않게
   const pic = n => World.pic('lantern', n);
   return { pic, LINE, YARDS, PLAN, FOLK, AFTER, MAX, N, COLS, FULL, cost, fresh, D, order, draw, fits, move, bubble, ready, give, toss, build, canBuild, free, nameOf, garden, board, open: open2, card, todo, scene, hints, clue, met };

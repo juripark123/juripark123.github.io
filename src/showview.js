@@ -27,7 +27,7 @@ const Show = (() => {
       go.length ? el('h3', { class: 'showask' }, free ? '어느 부문을 연습할까요?' : '어느 부문에 나갈까요?') : null,
       go.length ? el('div', { class: 'two', style: go.length === 1 ? 'grid-template-columns:minmax(0,210px);justify-content:center' : null }, go.map(({ d, F }) => { const b = D.best[d.id], lv = Contest.level(d.id); return el('button', { class: 'fishcard showcard' + (d.id === 'grand' ? ' grand' : ''), 'aria-label': `${d.name}${free ? ' 연습' : ''}. ${d.text}${free ? '' : `. 상대: ${Contest.LEVEL[lv]}`}`, onclick: () => { Sound.tap(); if (F.length < 2 && !ready(d, F)) return shyOf(F[0], d); p.close(); F.length > 1 ? pick(d, free) : enter(d, F[0], free); } }, el('b', {}, d.name.replace(' 부문', '')), playOf(d, F) ? el('small', { class: 'showplay' }, playOf(d, F)) : null, el('div', { class: 'tank' }, View.picture(first(d, F), ...(d.id === 'grand' ? [330, 150] : [160, 112]), { flare: .8, later: 1 }), el('span', { class: 'showwho' }, F.length > 1 ? `${F.length}마리 중 고르기` : F[0].name ? `${josa(F[0].name, '이', '가')} 나가요` : '이 아이가 나가요')), ready(d, F) ? null : needRow(d), b == null ? null : ribbon(b, 44), free ? null : el('span', { class: 'showfoe' }, el('small', {}, '상대'), Easy.pips(lv + 1, 3, 'star'))); })) : el('p', { class: 'center muted' }, '나갈 수 있는 베타가 아직 없어요'),
       !free && heirs().length ? el('p', { class: 'row showheir' }, ribbon(0, 30), '금 리본 베타의 새끼가 또 받으면 대가 이어져요') : null,
-      WildShow.met() && !WildShow.owned() ? el('p', { class: 'center muted' }, '야생 부문 : 모험에서 만난 야생 종이 나가요') : null,
+      WildShow.met() && !WildShow.owned() ? el('p', { class: 'center muted' }, '모험에서 야생 종을 데려오면 야생 부문도 열려요') : null,
       el('div', { class: 'row two2' }, btn('올해 순위', league, 'sub'), btn('리본 모음', shelf, 'sub'))]);
   }
   // 야생 부문에서 함께 나갈 짝이 있으면 혼자인지 한 쌍인지 묻는다
@@ -221,7 +221,7 @@ const Show = (() => {
   }
   // ---------- 2-2. 멈추기: 심사위원이 적는 동안 빛을 모으고, 고개를 들면 의젓하게 멈춘다 ----------
   function still() {
-    const g = G, bar = el('i', { style: 'width:100%' }), num = el('b', {}, `0 / ${RINGS}`), T = [22, 19, 16][g.lv], J = g.judges[1]; g.step = 1; g.msg = el('p', {}, el('b', {}, '고리를 지나가요. 심사위원이 보면 멈춰요')); hud('몸가짐', g.msg, el('div', { class: 'row', style: 'flex-wrap:nowrap' }, num, el('div', { class: 'meter grow' }, bar)));
+    const g = G, bar = el('i', { style: 'width:100%' }), num = el('b', {}, `0 / ${RINGS}`), T = [22, 19, 16][g.lv], J = g.judges[1]; g.step = 1; g.msg = el('p', {}, el('b', {}, '베타를 끌어 고리로 가요. 심사위원이 보면 멈춰요')); hud('몸가짐', g.msg, el('div', { class: 'row', style: 'flex-wrap:nowrap' }, num, el('div', { class: 'meter grow' }, bar)));
     stage.boost = 1 + .2 * Contest.trust(g.f); stage.wander = false; stage.rest = null; let left = T, got = 0, begun = false, ring = null, side = stage.me.x < stage.w / 2 ? 1 : -1, pop = [], state = 'write', t = 2, seen = 0, caught = 0; const m = stage.me, r = stage.w * .066;
     const put = () => { const b = stage.limits(), a = stage.w * .13; ring = { x: side > 0 ? stage.w - a - Math.random() * stage.w * .1 : a + Math.random() * stage.w * .1, y: clamp(stage.h * (.22 + Math.random() * .58), b.t, b.b), t: 0 }; side = -side; }; put(); g.ring = () => ring; g.eye = () => state; Play.hand('drag');
     const face = (c, txt) => { J.e.classList.toggle('up', c === 'look'); J.say.className = 'gaze ' + c; J.say.textContent = txt; }, count = () => { num.textContent = `${got} / ${RINGS}`; };

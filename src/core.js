@@ -216,7 +216,7 @@ const Core = (() => {
     if (!a || !b) return '수컷과 암컷을 골라 주세요';
     if (Genes.apart(a, b)) return Genes.apart(a, b);
     if (ill(a) || ill(b)) return '몸이 나을 때까지 쉬어요';
-    if (!ready(a) || !ready(b)) return '오늘은 쉬는 베타예요';
+    const nap = [a, b].filter(f => !ready(f)), left = Math.max(0, ...nap.map(f => f.rest - S.day)); if (nap.length) return `${nap.map(f => f.name).filter(Boolean).join(', ') || '이 아이'} 쉬는 중. ${left > 1 ? left + '일 뒤에' : '내일'} 또 할 수 있어요`;
     if (S.coin < fee() && S.broods > 0 && S.helpDay === S.day) return '코인이 부족해요';
     return '';
   }

@@ -107,7 +107,7 @@ const FeedUI = (() => {
   // 가게에서는 그림 옆에 이름까지. 효과가 없는 사료는 무엇인지 적어 빈 줄이 남지 않게 한다
   const good = x => { const L = [['glow', 'shine', '윤기'], ['vigor', 'vigor', '활력'], ['love', 'breed', '친밀도'], ['gut', 'health', '편한 속']].filter(([k]) => x[k]); return Feed.kit(x.id) ? null : el('span', { class: 'does' }, L.length ? L.map(([, p, t]) => el('span', {}, pict(p), t)) : el('span', {}, '기본 먹이')); };
   // 그림을 누르면 자세한 이야기가 나온다
-  const info = x => sheet(x.name, [el('div', { class: 'row', style: 'justify-content:center' }, pic(x.id, 96), ups(x)), el('p', {}, x.game), el('p', { class: 'muted' }, x.real), el('p', {}, x.price ? `한 묶음 ${Feed.cost(x.id)}코인, ${Feed.pack(x.id)}번 쓸 수 있어요.` : Feed.where(x.id) || '모험에서 돌아올 때 떠 와요.')]);
+  const info = x => sheet(x.name, [el('div', { class: 'row', style: 'justify-content:center' }, pic(x.id, 96)), good(x), el('p', {}, x.game), el('p', { class: 'muted' }, x.real), el('p', {}, x.price ? `한 묶음 ${Feed.cost(x.id)}코인, ${Feed.pack(x.id)}번 쓸 수 있어요.` : Feed.where(x.id) || '모험에서 돌아올 때 떠 와요.')]);
   const cell = (x, foot, up = ups) => el('div', { class: 'foodcell' + (Feed.have(x.id) ? '' : ' no') }, el('button', { type: 'button', 'aria-label': x.name + ' 알아보기', onclick: () => { Sound.tap(); info(x); } }, pic(x.id, 62), el('b', {}, x.name), up(x)), foot);
   const left = x => el('span', { class: 'stock' + (Feed.count(x.id) < 3 ? ' few' : '') }, Feed.count(x.id) ? `${Feed.count(x.id)}번 남음` : '없어요');
   const from = x => Feed.have(x.id) ? left(x) : el('span', { class: 'from', title: Feed.where(x.id) }, pict(x.trip ? 'boat' : 'basket'), Easy.vh(Feed.where(x.id)));
@@ -118,7 +118,7 @@ const FeedUI = (() => {
   // 하나만 바로 사는 작은 창. 어항에서도 치어장에서도 연다
   function buyer(id, done, title) {
     const x = Feed.item(id); Sound.tap(); if (S().coin < Feed.cost(id)) return toast(`코인이 ${Feed.cost(id) - S().coin}개 더 있으면 살 수 있어요`);
-    const p = sheet(title || x.name, [purse(), el('div', { class: 'row', style: 'justify-content:center' }, pic(id, 96), Feed.kit(id) ? null : ups(x)), el('div', { class: 'packs' }, packs(x, () => { p.close(); setTimeout(done, 0); }))]);
+    const p = sheet(title || x.name, [purse(), el('div', { class: 'row', style: 'justify-content:center' }, pic(id, 96)), good(x), el('div', { class: 'packs' }, packs(x, () => { p.close(); setTimeout(done, 0); }))]);
   }
   // 꼭 필요한 것이 없을 때: 코인이 있으면 사는 창, 없으면 이웃이 나눠 준다. 어느 쪽이든 하던 일로 이어진다
   function need(id, go) {

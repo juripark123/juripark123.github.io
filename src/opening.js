@@ -146,7 +146,7 @@ const Opening = (() => {
   // 7. 첫 먹이. 받아먹는 순간 물이 잠깐 빛난다
   async function feed() {
     const me = ++run, live = () => me === run; clear(); skip(title); Sound.ambient('tank'); water(0, ['rgba(16,78,112,.34)', 'rgba(8,44,84,.56)']); const f = S().fish[0]; stage.zoom = .74; stage.put(f); stay(); stage.me.y = stage.H * .52; stage.wander = true; stage.home = [stage.W / 2, stage.H * .5];
-    const sp = sparks(0); let given = 0, lit = 0; say(`${josa(f.name || Core.breedName(f), '이', '가')} 배고픈가 봐요`, 'low'); const h = hand(50, 24, 'tap'); let ring = 0; const draw = stage.on.draw, tick = stage.on.tick;
+    const sp = sparks(0); let given = 0, lit = 0; say(`${josa(f.name || Core.breedName(f), '이', '가')} 배고픈가 봐요\n물을 톡 눌러 먹이를 주세요`, 'low'); const h = hand(50, 24, 'tap'); let ring = 0; const draw = stage.on.draw, tick = stage.on.tick;
     stage.on.tick = dt => { tick(dt); if (lit) ring += dt; };
     stage.on.under = g => { if (!lit) return; const m = stage.me, a = Math.max(0, 1 - ring / 3.2), k = (stage.u || stage.w) / 390; g.save(); g.globalCompositeOperation = 'lighter'; halo(g, m.x, m.y, (170 + 260 * Math.min(1, ring)) * k, '90,235,220', .5 * a); g.strokeStyle = `rgba(225,255,248,${.8 * a})`; g.lineWidth = (px() ? 5 : 2.5) * k; for (let i = 0; i < 3; i++) { const r = (ring * 150 - i * 46) * k; if (r > 8) { g.beginPath(); g.arc(m.x, m.y, r, 0, 7); g.stroke(); } } g.restore(); };
     stage.on.tap = (x, y) => { if (lit) return true; h.remove(); given++; stage.hungry = 1; Sound.plop(); if (fresh) S().today.meal = { eaten: { pellet: 1 }, full: 1 }; const top = Math.max(stage.H * .14, Math.min(stage.H * .5, y)); for (let i = 0; i < 3; i++) stage.drop('pellet', Math.max(40, Math.min(stage.W - 40, x + (i - 1) * 22)), top + i * 5); return true; };
@@ -155,7 +155,7 @@ const Opening = (() => {
   // 8. 제목과 등불 넷. 어떻게 지낼지 고르고 첫날을 시작한다
   async function title() {
     const me = ++run, live = () => me === run; clear(); Sound.ambient('festival'); const im = await image('village'); if (!live()) return; layer(night(im, { lamp: 1, dim: .12 })); water(WATER, ['rgba(12,52,100,.72)', 'rgba(5,24,58,.9)']); stage.zoom = .46; stage.put(S().fish[0]); stay(); sparks(.45); stage.hideMe = 1;
-    box.append(lamps(0), el('h1', {}, '물빛 마을')); const low = el('div', { class: 'opend' }, granny('겨울 마지막 밤에 등불 네 개가 켜지면 물빛이 돌아온다더구나.')); box.append(low);
+    box.append(lamps(0), el('h1', {}, '물빛 마을')); const low = el('div', { class: 'opend' }, granny('겨울 마지막 밤에 등불 네 개가 켜지면 물빛이 돌아온다더구나.' + (fresh ? ' 어떻게 지내 보겠니?' : ''))); box.append(low);
     if (!fresh) return low.append(btn('돌아가기', leave, 'wide'));
     const d = { ill: 1, rate: 'mid', lantern: 1, fry: 1 }, way = (m, t, s, ic) => el('button', { type: 'button', class: 'opway', 'aria-label': `${t}. ${s}`, onclick: () => { Sound.tap(); finish(m, d); } }, pict(ic), el('b', {}, t), el('small', {}, s));
     low.append(el('div', { class: 'opways' }, way('story', '한 해 안에', '1년, 등불 넷', 'lantern'), way('free', '느긋하게', '기한 없음', 'tank')), el('button', { type: 'button', class: 'opdiff', onclick: () => { Sound.tap(); const p = sheet('난이도 조절', []), draw = () => p.fill(HealthView.controls(d, (k, v) => { d[k] = v; draw(); })); draw(); } }, pict('gear'), '난이도 조절'));

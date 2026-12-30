@@ -101,7 +101,7 @@
 .ask.bare{grid-template-columns:1fr auto}
 .ask .asker canvas{width:66px!important;height:74px!important;display:block}
 .ask .what{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.ask .what canvas{display:block}.ask .what b{white-space:nowrap}
+.ask .what canvas{display:block}.ask .what .ownn{display:block;font-weight:400;font-size:13px;color:var(--soft)}.ask .what b{white-space:nowrap}
 .ask .won{font-weight:700}
 .ask .acts{display:grid;gap:7px;justify-items:end}
 .ask .btn{padding:0 14px}.mini{width:44px;height:44px;display:grid;place-items:center}

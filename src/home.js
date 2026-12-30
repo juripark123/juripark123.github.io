@@ -209,10 +209,11 @@ const Home = (() => {
   const oddsView = list => el('div', { class: 'kids' }, el('b', {}, '이런 새끼가 나올 수 있어요'), el('div', { class: 'tiles c3' }, ((seen = {}) => [0, 1, 2].map(i => maybe(list, i, seen)))()));   // 짝 바로 아래에 둔다. 확률은 접힌 GeneMap.fold가 보여 준다
   // i번째로 그려 본 새끼. 확실히 아는 자리는 나올 확률대로, 모르는 자리는 부모 한쪽의 겉모습을 따른다. 숨은 것을 미리 알려 주지 않는다
   function roll(list, i) {
-    const need = {}; list.forEach((o, j) => { let r = ((j * 37 + i * 61 + 17) * 2654435761 >>> 0) % 997 / 997; const L = o.odds, x = o.sure ? L.find(x => (r -= x.p) < 0) || L[0] : L[(j + i) % L.length]; need[o.k] = Genes.COD[o.k] ? +x.id : x.id; }); return need;
+    const need = {}; let u = 0; list.forEach((o, j) => { let r = ((j * 37 + i * 61 + 17) * 2654435761 >>> 0) % 997 / 997; const L = o.odds, x = o.sure ? L.find(x => (r -= x.p) < 0) || L[0] : L[((i >> u % 3) + u++) % L.length];   // 모르는 자리가 여럿이면 저마다 다른 때에 바뀌어 여러 모습이 나온다
+      need[o.k] = Genes.COD[o.k] ? +x.id : x.id; }); return need;
   }
   function maybe(list, i, seen = {}) {   // seen: 옆 칸과 똑같아 보이는 새끼가 나란히 나오지 않게 몇 번 더 골라 본다
-    let need; for (let n = 0; n < 12; n++) { need = roll(list, i + n * 3); const key = ['pig', 'tail', 'pat', 'finc', 'finp', 'bl', 'si'].map(k => need[k]).join(); if (!seen[key] || n === 11) { seen[key] = 1; break; } }
+    let need; for (let n = 0; n < 24; n++) { need = roll(list, i + n * 3); const near = ['pig', 'tail', 'pat', 'finc'].map(k => need[k]).join(), key = near + ['finp', 'bl', 'si'].map(k => need[k]).join(); if (n < 12 ? !seen[near] : !seen[key] || n === 23) { seen[near] = seen[key] = 1; break; } }   // 앞의 열두 번은 색, 꼬리, 무늬, 지느러미 색이 다른 아이를 찾는다
     const kin = pickM && pickF ? Genes.mixKin(pickM.kin || {}, pickF.kin || {}) : null, c = { id: 'kid:' + i + JSON.stringify([need, kin]), name: '나올 수 있는 새끼', need }, kid = BookArt.sampleOf(c); return BookArt.card(c, kin ? { ...kid, kin } : kid, 112, 84);
   }
   // 가설 세우기
