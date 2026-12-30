@@ -120,7 +120,7 @@ const Home = (() => {
       draw(g) { if (snap) return; const a = 1 - v * (stage.held ? .72 : .93); if (v < .98) { g.save(); g.globalAlpha = 1 - v; g.beginPath(); g.ellipse(mx, my, R * .8, R, 0, 0, 7); g.fillStyle = 'rgba(232,248,252,.2)'; g.fill(); g.restore(); } Flaunt.frame(g, mx, my, R * .8, R, a); } };
     glass();
     $('#ui').replaceChildren(el('div', { class: 'top' }, el('div', { class: 'chip', 'aria-label': `${josa(nameOfFish(f), '이', '가')} 거울을 보고 있어요` }, pict('mirror')), el('button', { class: 'round', style: 'margin-left:auto', 'aria-label': '그만하기', onclick: end }, icon('x'))), el('div', { class: 'tray', style: 'bottom:calc(30px + env(safe-area-inset-bottom))' }, el('button', { onclick: () => { if (!pose) want = 1; } }, icon('camera'), '사진 찍기')));
-    if (!S().tips.mirror) { S().tips.mirror = 1; Easy.hand([.8, .5], 'drag'); }
+    if (!S().tips.mirror) { S().tips.mirror = 1; const st = $('#stage'), u = $('#ui'); Easy.hand(Fit.wide ? [(st.offsetLeft + st.offsetWidth * .8) / u.offsetWidth, .5] : [.8, .5], 'drag'); }
     function end() { stage.on = {}; stage.strut = null; stage.flaring = 0; stage.goal = null; stage.rest = S().slot === 3 ? [.5, .7] : null; stage.me.look = -9; stage.other = null; stage.mateC.style.clipPath = ''; done(); }
   }
   // 지금 자면 놓치는, 오늘 하루뿐인 일

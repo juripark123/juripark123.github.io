@@ -66,7 +66,7 @@
 .wide .sheet.full>.in:has(>.desk~.desk){display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start;align-content:start}.wide .sheet.full>.in:has(>.desk~.desk)>:not(.desk,.rack){grid-column:1/-1}
 /* 편지도 두 줄로 */
 .wide .sheet[aria-label='안부 편지']>.in{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}.wide .sheet[aria-label='안부 편지']>.in>:first-child{grid-column:1/-1}
-.wide .sheet.full .aqwall .cells{grid-template-columns:repeat(6,1fr)}
+.wide .sheet.full .aqwall{grid-template-columns:repeat(6,minmax(0,1fr))}
 /* 모험에서 주운 것: 칸 수만큼만 넓게. 한두 개 주웠을 때 빈 띠가 길게 남지 않는다 */
 .wide .bar.wbar{width:auto;min-width:0;max-width:min(560px,100%);min-height:60px;padding-right:16px}.wide .wbar .wgot{flex:0 1 auto!important}
 /* 넓은 창에서 옆으로 늘어나던 놀이 칸을 알맞은 너비로 */
@@ -75,3 +75,23 @@
 .wide .sheet.full .counter{grid-template-columns:repeat(auto-fit,minmax(190px,250px));justify-content:center}
 .wide .sheet:has(.fairplay){max-height:calc(100vh - 28px)}.wide .fairplay{width:min(100%,calc((100dvh - 300px)*.81))}
 .wide .showbox>:not(.lineup){width:100%;max-width:640px;margin-inline:auto}.wide .showbox:has(.showtricks){gap:4px}
+/* 넓은 창에서는 처음 안내 글을 왼쪽 위 보상 칸 아래에 둔다. 가운데에 두면 낮은 창에서 놀이판의 맨 윗줄을 덮는다 */
+.wide .psay.up{left:20px;top:112px;transform:none}
+/* 낮은 창의 쇼: 묻는 글이 나무 탁자 위에 얹혀 안 읽히던 것 */
+@media(max-height:700px){.wide .showbox>p:first-child{width:max-content;padding:0 14px;border-radius:12px;background:rgba(255,250,240,.93)}}
+/* 왼쪽에 머무는 큰 그림은 칸의 높이가 0이라 물빛 바탕이 안 보였다. 그림에 바로 칠한다 */
+.wide .sheet.full>.in:has(>.tank:first-child+*)>.tank:first-child>canvas.pic{background:linear-gradient(#e6f1ec,#b9d8d4);border-radius:14px}
+/* 그 옆의 단추 칸은 작게 한 줄로. 크게 늘어나면 낮은 창에서 이름이 아래로 밀려 안 보인다 */
+.wide .sheet.full>.in:has(>.tank:first-child+*)>.tiles.c3{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+/* 교배: 두 아이의 그림을 묶어 바로 아래의 새끼 모습이 한눈에 들어오게 */
+.wide .sheet.full .pairing{width:100%;max-width:clamp(540px,96vh,860px);margin-inline:auto}.wide .sheet.full .kids .tiles.c3{grid-template-columns:repeat(auto-fit,150px);justify-content:center}
+/* 물 건너 동네의 지도는 세로로 긴 그림이다. 창 높이에 맞춰 창을 좁혀 한눈에 들어오게 */
+.wide .sheet.full.acrossmap{width:max(380px,calc(56.25vh - 60px))}
+/* 집 앞 진열대와 사진 고르기: 그림이 창만큼 커져 한눈에 안 들어오던 것 */
+.wide .sheet.full .shelf{grid-template-columns:repeat(auto-fit,240px);justify-content:center}
+.wide .invphoto{width:max(320px,calc((94vh - 290px)*1.1));max-width:100%;margin-inline:auto}
+.wide .sheet[aria-label='남는 물건 팔기']>.in .tiles.c3{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+/* 가게의 단추 줄: 창 끝까지 늘어나지 않고 가운데에 모인다 */
+.wide #ui>.tray:has(>button:nth-child(4)){max-width:880px;margin-inline:auto}
+/* 모험 고르기: 열여섯 곳을 한 줄에 다섯씩 */
+.wide .sheet:not(.full):has(>.in>.places>.place:nth-child(3)){width:min(1160px,94vw)}.wide .places:has(>.place:nth-child(3)){grid-template-columns:repeat(5,minmax(0,1fr))}

@@ -102,7 +102,7 @@ const Show = (() => {
   function hall() { const st = View.style; if (HALL[st]) return HALL[st]; const im = HALL[st] = new Image(); im.onload = () => { im.ok = 1; Scenes.arrive(); }; im.onerror = () => { im.bad = 1; Scenes.arrive(); }; im.src = `art/flow/${st}-aquahall.webp`; return im; }
   function venue(g, W, H, i, pale = 1) {
     if (i === 2) { const im = hall(); if (im.ok) { const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.save(); g.imageSmoothingEnabled = true; g.drawImage(im, (W - w) / 2, (H - h) * .2, w, h); g.restore(); return; } if (!im.bad) { Scenes.miss++; g.fillStyle = '#e9dcc4'; return g.fillRect(0, 0, W, H); } i = 0; }
-    g.save(); if (!i) { const h = H * 1.02, w = h * 2.4; g.translate(-(w * .605 - W / 2), 0); Scenes.paint(g, 'village', w, h, { ...World.look() }); }   // 광장: 마을 그림에서 큰 나무가 있는 곳
+    g.save(); if (!i) { const h = Math.max(H * 1.02, W * .53), w = h * 2.4; g.translate(-(w * .605 - W / 2), -(h - H * 1.02) * .5); Scenes.paint(g, 'village', w, h, { ...World.look() }); }   // 광장: 마을 그림에서 큰 나무가 있는 곳. 아주 넓은 창에서는 오른쪽이 비지 않을 만큼 키운다
     else { const h = Math.max(H, W * 844 / 390), w = h * 390 / 844; g.translate((W - w) / 2, -(h - H) * .2); Scenes.paint(g, PLACE[i], w, h, { ...World.look(), phase: 1 }); }
     g.restore(); if (i < 2) { g.fillStyle = `rgba(251,246,234,${.34 * pale})`; g.fillRect(0, 0, W, H); }
   }

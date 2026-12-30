@@ -9,7 +9,7 @@ const Invite = (() => {
   };
   const far = (a, b) => { const h = c => { const [r, g, b] = c, m = Math.max(r, g, b), n = Math.min(r, g, b), d = m - n; let q = 0; if (d) q = m === r ? ((g - b) / d + 6) % 6 : m === g ? (b - r) / d + 2 : (r - g) / d + 4; return [Math.cos(q * 1.047) * d * 1.3, Math.sin(q * 1.047) * d * 1.3, m]; }, x = h(a), y = h(b); return Math.hypot(...x.map((v, i) => v - y[i])); };
   const near = (c, map) => Object.entries(map).map(([k, v]) => [k, far(c, rgb(v))]).sort((a, b) => a[1] - b[1])[0];
-  const SAFE = '사진은 이 폰 안에서만 읽어요. 저장하거나 밖으로 보내지 않아요.';
+  const SAFE = `사진은 이 ${Fit.wide ? '컴퓨터' : '폰'} 안에서만 읽어요. 저장하거나 밖으로 보내지 않아요.`;
   function open() {
     const s = Core.S; if (s.first && !s.first.saw) { s.first.saw = 1; Core.save(); } if (!s.invites) return how(); if (kit()) return photo(''); const room = Core.freeTanks(); if (!room.length) return need('빈 어항이 필요해요', '새 식구가 지낼 어항을 먼저 준비해 주세요.', '어항 방 가기', () => Tanks.open()); if (room.some(t => t.items.length)) return photo('');
     const free = DECOR.filter(d => (s.decor[d.id] || 0) - Object.values(s.tanks).reduce((n, t) => n + t.items.filter(i => i.id === d.id).length, 0) > 0); if (!free.length) return need('장식이 하나 필요해요', '새 식구의 어항에 놓을 장식을 하나 구해 오세요.', '잡화점 가기', () => World.enter('goods'));
