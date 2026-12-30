@@ -5,7 +5,7 @@ const Mail = (() => {
   const TEMPER = {
     calm: ['느긋한 성격 그대로예요. 물풀 위에 누워 낮잠을 자는 게 하루 일이에요.', '서두르는 법이 없어요. 밥도 천천히, 산책도 천천히 해요.', '물 위에 뜬 잎 밑이 제일 좋은가 봐요. 거기서 하루를 다 보내요.', '옆에서 청소기를 돌려도 눈만 한번 굴리고 그대로 있어요.'],
     curious: ['궁금한 게 많아서 새 돌을 하나 넣어 주면 종일 그 앞에 있어요.', '손가락을 대면 어디까지 따라오는지 몰라요.', '물방울이 올라오면 하나하나 쫓아가요. 터지면 또 다음 방울을 쫓아요.', '창밖에 새가 앉으면 유리 앞으로 와서 한참 구경해요.'],
-    shy: ['처음 사흘은 물풀 뒤에만 있더니, 이제 이름을 부르면 살짝 얼굴을 보여 줘요.', '새침한 척하지만 제가 자리를 비우면 앞유리에 나와 있어요.', '밥은 제가 안 볼 때만 먹더니, 어제 처음으로 보는 앞에서 먹었어요.', '낯선 손님이 오면 동굴로 쏙 들어가요. 저한테는 안 그래요.'],
+    shy: ['처음 사흘은 물풀 뒤에만 있더니, 이제 이름을 부르면 살짝 얼굴을 보여 줘요.', '새침한 척하지만 제가 자리를 비웠다 돌아오면 앞유리에 나와 있어요.', '밥은 제가 안 볼 때만 먹더니, 어제 처음으로 보는 앞에서 먹었어요.', '낯선 손님이 오면 동굴로 쏙 들어가요. 저한테는 안 그래요.'],
     brave: ['거울을 보여 주면 지느러미를 활짝 펴고 으스대요. 정말 멋있어요.', '새 어항에 온 첫날부터 구석구석 순찰을 돌았어요.', '손가락을 대면 피하지 않고 콕 쪼아요. 하나도 안 아파요.', '어항을 옮긴 날에도 밥을 두 그릇이나 먹었어요.'],
     glut: ['밥때를 저보다 잘 알아요. 어항 앞에 서기만 해도 달려와요.', '브라인쉬림프를 처음 준 날, 춤을 추는 줄 알았어요.', '배가 볼록해져서 하루는 밥을 쉬었어요. 그날은 종일 저만 쳐다봤어요.', '사료 통 뚜껑 여는 소리를 알아들어요. 벌써 와서 기다려요.'] };
   const TRICK = { spin: '손님이 오면 빙글 돌기를 보여 줘요. 누가 가르쳤냐고 모두 물어요.', hoop: '고리를 넣어 주었더니 알아서 쏙 지나가지 뭐예요!', bell: '작은 종을 달아 주었어요. 아침마다 울려서 잠을 깨워 줘요.' };
@@ -27,7 +27,7 @@ const Mail = (() => {
   const from = m => m.to ? World.person(m.to).name : FROM[m.home][0];
   function read(m, after) {
     if (m.kids && Core.byId(m.f)) return Grand.read(m, after); const f = Core.byId(m.f), n = m.name || '이 아이', gift = m.gift && !m.read ? ITEMS.find(i => i.id === m.gift) : null; if (!m.read) { m.read = 1; if (gift) Core.give(gift.id, 1); Core.save(); }
-    Sound.paper(); const p = sheet(`${from(m)}에서 온 편지`.replace(/(할머니|오빠|동생|박사|뱃사공|상인|아주머니|청년|꼬마|할아버지)에서/, '$1에게서'), [f ? el('div', { class: 'tank' }, View.picture(f, 330, 210)) : null, el('p', {}, `${josa(n, '은', '는')} 잘 지내요. ${m.to ? '정말 고마워요!' : FROM[m.home][1]} `, m.trick && TRICK[m.trick] || m.love && LOVE[m.love - 1] || (TEMPER[m.temper] || TEMPER.calm)[m.a]), f ? btn('놀러 가기', () => { after = null; p.close(); Visit.go(m); }) : null, gift ? el('div', { class: 'tiles' }, Easy.loot(World.pic(gift.id, 54, 'item'), gift.name, '+1')) : null], { onclose: () => after && after() });
+    Sound.paper(); const p = sheet(`${from(m)}에서 온 편지`.replace(/(할머니|오빠|동생|박사|뱃사공|상인|아주머니|청년|꼬마|할아버지)에서/, '$1에게서'), [f ? el('div', { class: 'tank' }, View.picture(f, 330, 210)) : null, el('p', {}, `${josa(n, '은', '는')} 잘 지내요. ${m.to ? '정말 고마워요!' : FROM[m.home][1]} `, m.trick && TRICK[m.trick] || m.love && LOVE[m.love - 1] || (TEMPER[m.temper] || TEMPER.calm)[m.a]), gift ? el('div', { class: 'tiles c3 mid' }, Easy.loot(World.pic(gift.id, 54, 'item'), gift.name, '+1')) : null, f ? btn('놀러 가기', () => { after = null; p.close(); Visit.go(m); }) : null], { onclose: () => after && after() });
   }
   function open() {
     const p = sheet('안부 편지', [], { full: true }), draw = () => p.fill(box().length ? [Visit.line(), ...box().slice().reverse().map(m => el('button', { class: 'choice', onclick: () => { Sound.tap(); read(m, () => { draw(); Home.ui(); }); } }, el('span', { class: 'letter' }, Core.byId(m.f) ? el('span', { class: 'tank' }, View.picture(m.kids ? Grand.face(m) : Core.byId(m.f), 92, 68)) : null, el('b', {}, m.name || '베타', m.kids ? '의 새끼들' : '', el('small', { style: 'display:block' }, from(m)), Grand.open(m) && m.read ? el('small', { style: 'display:block' }, '하나 골라 주세요') : null), m.read ? null : pict('mail'), m.read ? null : Easy.vh('새 편지'))))] : el('p', {}, '떠나보낸 베타의 소식이 여기로 와요.')); draw();

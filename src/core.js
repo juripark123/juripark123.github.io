@@ -594,7 +594,7 @@ const Core = (() => {
     if (i && !as && springOpen() && fillsSpring(f)) return true;
     if (i === 1) return GOALS[1].at() < GOALS[1].n && shown(f, 'wild') && (as === 'mate' || !!f.parents); if (as === 'mate') return false;
     if (i === 0) return fillsSpring(f);
-    if (S.fish.some(x => x.id === f.id)) return false;
+    if (S.fish.some(x => x.id === f.id) || GOALS[i].at() >= GOALS[i].n) return false;   // 다 모았으면 더 보탤 것이 없다
     return stampsOf(f).some(k => !S.stamps[k] && !k.startsWith('wild')) || (i === 3 && BREEDS.some(b => !S.cards[b.id] && Genes.fits(f, b)));
   }
   function checkGoals() {
@@ -676,7 +676,7 @@ const Core = (() => {
   // ---------- 저장 ----------
   function fresh(mode = 'story') {
     mine = false;
-    S = { v: 1, law: 10, mode, day: 1, slot: 0, coin: 60, act: 3, fish: [], cur: 0, cap: 2, racks: 0, nursery: null, opened: null, jar: null, past: {}, stamps: {}, cards: {}, seenGenes: {}, novel: {}, novelSeen: {}, breedNames: {}, hall: [], photos: [],
+    S = { v: 1, law: 10, huntV: 2, mode, day: 1, slot: 0, coin: 60, act: 3, fish: [], cur: 0, cap: 2, racks: 0, nursery: null, opened: null, jar: null, past: {}, stamps: {}, cards: {}, seenGenes: {}, novel: {}, novelSeen: {}, breedNames: {}, hall: [], photos: [],
       study: {}, guess: null, mats: {}, decor: { fern: 1, pebble: 1 }, tanks: {}, stand: [null, null, null], lanterns: [0, 0, 0, 0], invites: 0, vital: 0, order: null, quests: [], questLog: [], questDone: 0, friend: {}, critters: {},
       wildPop: KEYSW(), wildChild: 0, noMate: 0, broods: 0, kept: 0, sold: 0, helpDay: 0, fedClean: [0, 0], today: {}, wish: null, wishDone: [], last: now(), stock: { open: {}, fresh: {} }, tips: {}, set: { style: 'wc', sound: 1, music: 1, buzz: 1 } };
     const g = o => Object.assign(Object.fromEntries(Genes.KEYS.map(k => [k, [COMMON[k], COMMON[k]]])), o);
@@ -715,6 +715,8 @@ const Core = (() => {
   function revive(n) { const j = got(path(n, '-old')); if (!j || had(n)) return false; if (!put(path(n), j)) return false; drop(path(n, '-old')); return true; }
   // 새 형질이 생기기 전의 저장: 빈 자리를 '보통'으로 채운다. 모습과 희귀도는 그대로다
   function grow(o) {
+    // 먹이 사냥이 톡 덮치기로 바뀌었다. 예전 점수는 견줄 수 없어 was로 옮기고, 별과 레벨은 그대로 둔다
+    if (o.huntV !== 2) { const q = o.play && o.play.hunt, b = o.best && o.best.hunt; if (q && q.best) { if (!b || !b.t) { o.best = o.best || {}; (o.best.hunt = o.best.hunt || {}).t = { best: 0, was: q.best, star: q.star || 0 }; } q.was = q.best; q.best = 0; } for (const m of ['t', 'r']) if (b && b[m] && b[m].best) { const x = b[m]; x.was = x.best; x.best = 0; if (x.past) x.past = x.past.map(() => 0); } o.huntV = 2; }
     if (o.stamps) for (const [a, b] of [['화이트 코퍼', '화이트 플래티넘'], ['옐로 코퍼', '옐로 골드']]) if (o.stamps['color:' + a]) { o.stamps['color:' + b] ||= o.stamps['color:' + a]; delete o.stamps['color:' + a]; }   // 이름이 바뀐 도장
     let aging = Genes.fill;
     { const fill = v => { if (!v || typeof v !== 'object') return; if (v.g && v.g.pig && v.g.tail && v.temper) { const x = v.x && typeof v.x === 'object' ? v.x : {}; v.x = { ...x, wild: x.wild || [0, 0], nov: x.nov || [0, 0] }; } Object.values(v).forEach(fill); }; fill(o); }   // 야생의 피와 변이 칸이 없는 베타

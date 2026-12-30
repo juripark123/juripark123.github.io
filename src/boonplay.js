@@ -52,7 +52,7 @@ const BoonPlay = (() => {
   }
   function granny() {
     const n = Boon.brood('eye'); if (!n) return; const L = hopes(n); if (!L.length) return void sheet('치어 골라 보기', [World.portrait('granny', '"이 떼는 모두 꼭 닮았구나. 다음 떼를 같이 보자."')], { tap: 1 });
-    const p = sheet('어떤 모습을 바라니', [el('p', { class: 'center' }, '하나 고르면 그 모습의 치어를 찾아봐요'), el('div', { class: 'tiles c3 boonhope' }, L.map(x => Easy.chip(x.k, x.id, null, () => { if (!sibling(n, x.k, x.id)) return toast('할머니: 이 떼에는 그 모습이 안 보이는구나', 3000); p.close(); scoop(n, x); })))], { ic: 'fry' }); BookArt.watch(p.box);
+    const p = sheet('어떤 모습을 바라니', [el('p', { class: 'center' }, '하나 고르면 그 모습의 치어를 찾아봐요'), el('div', { class: 'tiles c3 boonhope' }, L.map(x => { const c = Easy.chip(x.k, x.id, null, () => { const all = !n.kids.some(k => !k.novel && shows(k, x.k) !== String(x.id)); if (all || !sibling(n, x.k, x.id)) { c.disabled = true; c.style.opacity = .4; if (![...c.parentNode.children].some(q => !q.disabled)) { n.eye = 1; Core.save(); } return toast(all ? '할머니: 이 떼는 벌써 그 모습이 가득하구나' : '할머니: 이 떼에는 그 모습이 안 보이는구나', 3000); } $('#toasts').replaceChildren(); p.close(); scoop(n, x); }); return c; }))], { ic: 'fry' }); BookArt.watch(p.box);
   }
   function scoop(n, want) {
     const b = board('치어 골라 보기', 'granny', { bg: 'tank-clear', tip: '반짝이는 치어를 뜰채로 떠요', ic: 'fry', color: '#a9d6d4', sound: 'tank' }), g = b.g, P = Array.from({ length: 26 }, (_, i) => ({ x: R(), y: .25 + R() * .55, a: R() * TAU, t: R() * 9, v: .05 + R() * .05, star: i < 3, s: 17 + R() * 7 })); let net = null, got = 0, t = 24, end = 0;

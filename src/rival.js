@@ -21,7 +21,7 @@ const Rival = (() => {
     return done;
   }
   function morning() {
-    const s = S(); if (s.act < 3 || typeof BREEDS === 'undefined') return null; if (d().card) return !d().end && (s.cards[d().card] || gone() >= DAYS) ? 'rival' : null;
+    const s = S(); if (s.act < 3 || typeof BREEDS === 'undefined') return null; if (d().end === 'ask') { if (card() && !s.cards[d().card]) return 'rival'; D().card = D().end = ''; }   /* 물어보는 창이 뜬 채로 게임이 꺼졌으면 다음 날 다시 묻는다 */ if (d().card) return !d().end && (s.cards[d().card] || gone() >= DAYS) ? 'rival' : null;
     if (s.day < 18 || s.day < (d().next || 0) || d().next != null && R() > .5) return null; const L = BREEDS.filter(b => !s.cards[b.id] && Core.makeable({ need: { fish: b.need } })); if (!L.length) return null; // 숨은 유전자로만 만들 수 있는 것(숏바디 등)은 14일로 모자랄 수 있다. 필요한 모습을 우리 집 아이들이 저마다 보여 주는 품종부터 겨룬다
     const own = s.fish.filter(f => !f.family && !f.myth), near = L.filter(b => Object.entries(b.need).every(([k, v]) => own.some(f => Core.matches(f, { [k]: v })))); pic(); const r = D(); const gap = b => { const n = Easy.nearest(b.need); return n.all - n.n; }, hard = r.win >= 2 ? 1 : 0, soon = near.filter(b => gap(b) <= 1 + hard && b.star <= 2 + hard); 
     const odds = new Map(); for (const m of own) if (m.sex === 'm' && Core.ready(m)) for (const f of own) if (f.sex === 'f' && Core.ready(f)) for (const x of Core.cardsFrom(m, f, 1)) odds.set(x.c.id, Math.max(odds.get(x.c.id) || 0, x.p));   // 우리 집 짝에게서 정말 나올 수 있는 카드가 먼저다

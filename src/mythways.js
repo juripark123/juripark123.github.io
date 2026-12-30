@@ -18,7 +18,7 @@ const MythWay = (() => {
     silk: { from: 2, say: '이웃 네 명과 집들이하기', at: () => len((S().party || {}).got), n: 4, came: '손님이 많은 집이라고 들었어요', land: 'wash' },
     glass: { from: 2, say: '집에서 한 가지 테마로 방 꾸미기', at: () => len((S().nook || {}).full), n: 1, came: '창가에 비친 고운 방을 보았어요', land: 'ruins' },
     lamp: { from: 2, say: '마을에 세 가지 세우기', at: () => Town.PLAN.filter(p => Town.has(p.id)).length, n: 3, came: '마을 불빛이 밝아져서 왔어요', land: 'lotus' },
-    gear: { from: 2, say: '기록이 있는 놀이 다섯 가지 해 보기', at: () => Object.values(S().play || {}).filter(r => r && r.best > 0).length, n: 5, came: '재미있는 소리가 나서 왔어요', land: 'mill' },
+    gear: { from: 2, say: '기록이 있는 놀이 다섯 가지 해 보기', at: () => Object.values(S().play || {}).filter(r => r && (r.best > 0 || r.was > 0)).length, n: 5, came: '재미있는 소리가 나서 왔어요', land: 'mill' },
     pearl: { from: 2, say: '베타 쇼에서 금 리본 다섯 개 받기', at: () => sum((S().show || {}).gold), n: 5, came: '쇼 소문이 바다까지 들렸어요', land: 'nipa' },
     angel: { from: 2, say: '지친 손님 베타 다섯 마리 돌봐 주기', at: () => S().guests || 0, n: 5, came: '지친 아이들을 돌본 마음을 보았어요', land: 'lotus' },
     devil: { from: 2, say: '코인 3,000개를 한꺼번에 가져 보기', at: () => S().coin, n: 3000, came: '반짝이는 코인 소리에 솔깃했어요', land: 'marsh' } };

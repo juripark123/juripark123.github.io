@@ -7,8 +7,8 @@ const Reward = (() => {
   const pic = ic => typeof ic === 'string' ? ic === 'heart' ? icon('heart') : pict(ic) : ic instanceof HTMLCanvasElement ? copy(ic) : ic.cloneNode(true);
   function copy(c) { const e = el('canvas', { width: c.width, height: c.height }); e.style.cssText = c.style.cssText; e.getContext('2d').drawImage(c, 0, 0); return e; }
   const list = s => s.L || [[s.ic, s.n, s.id || s.ic]], say = n => /^\d/.test(n) ? '+' + n : n, key = L => L.map(x => (typeof x[0] === 'string' ? x[0] : '#') + x[1]).join(), many = L => L.reduce((a, x) => a + (parseInt(String(x[1]).replace(/\D+/, '')) || 0), 0);
-  function show({ host, end } = {}) {
-    const row = el('div', { class: 'rwnow' }), bar = el('i', {}), line = el('i', { class: 'pbar' }, bar), more = el('small', {}), box = el('div', { class: 'reward' + (end ? ' end' : ''), role: 'img' }, end ? el('small', { class: 'rwend' }, '끝까지 하면') : null, row, line, more); (host || $('#ui')).append(box);
+  function show({ host, end, word } = {}) {
+    const row = el('div', { class: 'rwnow' }), bar = el('i', {}), line = el('i', { class: 'pbar' }, bar), more = el('small', {}), box = el('div', { class: 'reward' + (end ? ' end' : ''), role: 'img' }, end || word ? el('small', { class: 'rwend' }, word || '끝까지 하면') : null, row, line, more); (host || $('#ui')).append(box);
     let was = null, sum = 0, said = null, none = '', S = [], base = [], top = false;
     function fly(ic) { if (stage.calm || !box.isConnected) return; const b = row.getBoundingClientRect(), h = $('#ui').getBoundingClientRect(), k = h.width / ($('#ui').offsetWidth || h.width) || 1, e = el('div', { class: 'rwfly', 'aria-hidden': 'true' }, pic(ic)), x = (b.left - h.left) / k + 14, y = (b.top - h.top) / k + 12; e.style.cssText = `left:${x}px;top:${y}px;--x:${h.width / k / 2 - x}px;--y:${h.height / k * .45 - y}px`; $('#ui').append(e); setTimeout(() => e.remove(), 800); }
     const r = { el: box,

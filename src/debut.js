@@ -85,7 +85,7 @@ const Debut = (() => {
     const s = S(), f = g.f; f.first = s.day; s.today.debut = 1; s.coin += GIFT; s.vital += 2; const before = f.love; Core.love(f, LOVE); g.warm = f.love - before; Core.save();   // 상을 먼저 저장한다. 여기서 꺼도 리본이 남는다
     Sound.big(); g.folk.forEach((p, i) => { p.e.classList.add('up'); talk(p, ['짝짝짝!', '잘했어!', '또 보자!'][i], 'talk'); }); for (let i = 0; i < 5; i++) setTimeout(() => { if (!gone(g)) stage.splash(stage.w * (.1 + .8 * R()), stage.h * (.15 + .4 * R()), 12, ['#f0bd4e', '#e58a97', '#6fa58f', '#fff3d6'][i % 4]); }, i * 130);
     stage.me.look = stage.t; await nap(g, 1900); if (gone(g)) return; let photo = null;
-    const p = sheet(`${nameOfFish(f)}의 첫 리본`, [el('div', { class: 'firstwin' }, el('div', { class: 'tank pop' }, Strike.picture(f, 230, 180, g.pose, 1)), ribbon(84)), el('div', { class: 'note firstsay' }, g.got.map(([id, t]) => el('div', { class: 'row' }, head(g, id), el('b', {}, t)))), el('p', { class: 'row', style: 'justify-content:center' }, g.warm ? [icon('heart'), '더 친해졌어요'] : null, `${GIFT}코인`)],
+    const p = sheet(`${nameOfFish(f)}의 첫 리본`, [el('div', { class: 'firstwin' }, el('div', { class: 'tank pop' }, Strike.picture(f, 230, 180, g.pose, 1)), ribbon(84)), el('div', { class: 'note firstsay' }, g.got.map(([id, t]) => el('div', { class: 'row' }, head(g, id), el('b', {}, t)))), el('p', { class: 'row', style: 'justify-content:center' }, g.warm ? [icon('heart'), '더 친해졌어요'] : null, `+${GIFT}코인`)],
       { lock: true, foot: [btn('기념사진', () => { if (photo && S().photos.includes(photo)) return Book.photo(photo, () => {}); photo = Book.keep(portrait(g), `${nameOfFish(f)}의 첫인사`, true); }, 'sub'), btn('좋아요', () => p.close())], onclose: () => { Sound.coin(); leave(); } });
   }
   // 이웃의 얼굴. 온몸 그림의 위쪽만 잘라 쓴다

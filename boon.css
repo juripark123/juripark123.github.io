@@ -24,3 +24,4 @@
 .isleplay .nmtip{bottom:auto;top:12px}
 /* 조가비 베타를 만나기 전의 그림 */
 .islegem{height:clamp(120px,24vh,190px);border-radius:16px;background:url(art/myth-bg-9.webp) 50% 97%/cover}.px .islegem{border-radius:0;background:none}.islegem canvas{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.boonhope{justify-items:center}

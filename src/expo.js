@@ -47,7 +47,7 @@ const Expo = (() => {
     { id: 'green', who: 'tea', say: '수초를 네 가지 넣어 주세요', pic: 'fern', ok: (p, T) => kinds(T, green) >= 4, can: p => had(p, green) >= 4 },
     { id: 'shine', who: 'photo', say: '빛나는 장식을 두 가지 넣어 주세요', pic: 'lantern', ok: (p, T) => kinds(T, shine) >= 2, can: p => had(p, shine) >= 2 },
     { id: 'rocky', who: 'smith', say: '돌을 네 가지 넣어 주세요', pic: 'pebble', ok: (p, T) => kinds(T, rocky) >= 4, can: p => had(p, rocky) >= 4 },
-    { id: 'nest', who: 'diver', say: '숨을 곳을 두 가지 넣어 주세요', pic: 'pot', ok: (p, T) => kinds(T, nest) >= 2, can: p => had(p, nest) >= 2 },
+    { id: 'nest', who: 'diver', say: '들어가 숨을 곳을 두 가지 넣어 주세요', pic: 'pot', ok: (p, T) => kinds(T, nest) >= 2, can: p => had(p, nest) >= 2 },
     { id: 'own', who: 'curator', say: '빌린 것 없이 내 장식으로만 꾸며 주세요', pic: 'chest', ok: own, can: p => DECOR.filter(d => kin(p.th, d.id) && (S().decor[d.id] || 0) > 0).length >= 6 }];
   function asked(p) { const e = E(); if (e.ask == null) { const L = e.n < 3 || e.done ? [] : ASKS.filter(a => a.can(p)); e.ask = L.length ? L[mod(p.w * 5 + (S().seed || 0), L.length)].id : ''; } return ASKS.find(a => a.id === e.ask) || null; }
   const askRow = (a, ok) => { const J = Show.judge(a.who); return el('div', { class: 'row note explea' }, J.pic, el('span', { class: 'grow' }, el('small', {}, `${J.name}의 부탁`), el('b', {}, a.say)), ok == null ? el('span', { class: 'explus' }, World.pic('gold', 30, 'item'), '+1') : ok ? icon('check') : el('span', { class: 'muted' }, '아직')); };
@@ -101,7 +101,7 @@ const Expo = (() => {
   }
   function sketch(p, w, h) { const T = reg({ items: [], water: p.th.water[0], floor: p.th.floor[0], light: '', dim: Fit.wide ? dimOf(WIDE) : null }), d = px() ? 1 : 2, c = el('canvas', { width: w * d, height: h * d, class: 'expic', style: `width:${w}px;height:${h}px`, role: 'img', 'aria-label': `밑그림 모양 : ${p.sh.name}` }); return Scenes.late(c, g => { g.setTransform(d, 0, 0, d, 0, 0); Decorate.mini(g, T, w, h); const D = std(), H = Math.max(h, w * D.H / D.W); { const y = h - H * .21, k = Math.min(1, (y - 46) / (H * .38)); g.translate(0, y); g.scale(1, k); g.translate(0, -y); } curve(g, p, 0, w, h - H * .1, H); }); }   // 높은 봉우리도 작은 그림 안에 다 보이게 위아래로만 줄인다
   const stars = (n, of = 3) => el('span', { class: 'deco-stars' }, Array.from({ length: of }, (_, i) => el('i', { class: i < n ? 'on' : '' })));
-  const NEEDS = { hide: ['숨을 곳', 'pot'], rest: ['쉴 잎', 'anubias'], swim: ['헤엄칠 자리', ''] }, need = (k, on, n = 24) => el('span', { class: 'exneed' + (on ? ' on' : '') }, k === 'swim' ? pict('water') : Easy.decor(NEEDS[k][1], n)), ribbon = (n, z = 40) => World.pic(RIB[n], z, 'item');
+  const NEEDS = { hide: ['들어가 숨을 곳', 'pot'], rest: ['쉴 잎', 'anubias'], swim: ['헤엄칠 자리', ''] }, need = (k, on, n = 24) => el('span', { class: 'exneed' + (on ? ' on' : '') }, k === 'swim' ? pict('water') : Easy.decor(NEEDS[k][1], n)), ribbon = (n, z = 40) => World.pic(RIB[n], z, 'item');
 
   // ---------- 전시회 창 ----------
   function open() {

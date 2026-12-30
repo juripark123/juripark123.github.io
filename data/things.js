@@ -24,3 +24,5 @@ const THINGS = {"wc":{"wheel":[0,0,272,274,6],"ctank":[274,0,271,260,6],"lantern
 THINGS.wc.rainball = [200, 460, 160, 160, 30]; THINGS.px.rainball = [60, 122, 44, 44, 30];   // 할머니의 뜰 무지개 방울
 // 눈꽃 축제의 눈사람과 눈덩이(art/flow/{wc,px}-snow.webp). 눈사람은 머리 가운데 (193,105) 반지름 103, 몸 가운데 (193,345) 반지름 155
 { const M = {"wc":{"snowman":[0,0,395,500,23],"snowball":[399,0,255,256,23]},"px":{"snowman":[0,0,394,500,23],"snowball":[398,0,260,256,23]}}; for (const st in M) Object.assign(THINGS[st], M[st]); }
+// 빈 수조(물은 놀이가 채운다), 밤송이, 도토리: art/flow/wc-catch.webp. 만드는 법은 합치기/수조와도토리/cut.py
+Object.assign(THINGS.wc, { ctank: [0, 0, 542, 520, 42], burr: [546, 0, 240, 236, 42], acorn: [546, 244, 162, 240, 42] }); if (THINGS.px) THINGS.px.acorn = THINGS.px.nut;

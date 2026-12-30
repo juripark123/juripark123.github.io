@@ -164,7 +164,7 @@ const Tanks = (() => {
         const s = S(), L = Core.cups().map(t => Core.byId(t.fish)), n = Core.freeTanks().length, less = L.length - n, buy = Core.nextTank(), key = Aqua.has() && Aqua.lack().map(x => [x.key, Aqua.fits(x.need)]).find(x => x[1].length), big = Core.girlTank(), men = big && !big.girls.length ? s.fish.filter(f => f.sex === 'm' && !pal(f)) : [], T = []; if (!L.length) return end();
         const solved = () => { if (Core.freeTanks().length < Core.cups().length || Core.putBack()) return draw(); Sound.plop(); end(); }, again = r => { if (r === false) return; Sound.plop(); solved(); };   // 자리가 나면 한 번 더 묻지 않고 넣고 잔다
         if (less > 0) {
-          if (buy) T.push(Easy.tile('tank', buy.rack ? '축양장 사기' : '어항 사기', () => { if (!Core.buyNext()) return toast(`코인이 ${(buy.cost - s.coin).toLocaleString()} 모자라요`); Sound.coin(); solved(); }, { full: `${buy.rack ? '축양장' : '어항'} 사기 ${buy.cost}코인`, badge: buy.cost.toLocaleString() })); if (buy && s.coin < buy.cost) T[0].classList.add('poor');
+          if (buy) T.push(Easy.tile(buy.rack ? 'rack' : 'tank', buy.rack ? '축양장 사기' : '어항 사기', () => { if (!Core.buyNext()) return toast(`코인이 ${(buy.cost - s.coin).toLocaleString()} 모자라요`); Sound.coin(); solved(); }, { full: `${buy.rack ? '축양장' : '어항'} 사기 ${buy.cost}코인`, badge: buy.cost.toLocaleString() })); if (buy && s.coin < buy.cost) T[0].classList.add('poor');
           if (men.length) T.push(Easy.tile('star', '큰 어항으로', () => World.pickFish('누가 넓게 살까요', men, f => again(!Core.move(f, big)))));
           if (key) T.push(Easy.tile('show', '수족관에 전시', () => World.pickFish('누구를 전시할까요', key[1], f => again(Aqua.put(key[0], f)))));
           T.push(Easy.tile('gift', '분양하기', () => makeRoom(null, solved)));
@@ -181,7 +181,7 @@ const Tanks = (() => {
   // 자리 만들기: 누구를 보내야 어항이 비는지 보고 고른다. 혼자 사는 아이는 보내면 바로 비고, 함께 사는 아이들은 어항째 묶어 보여 준다
   // f: 들어올 아이(없으면 자기 전 정리), done: 자리가 났을 때, not: 지금 보낼 수 없는 아이
   function makeRoom(f, done, not) {
-    const s = S(), at = id => s.fish.find(x => x.id === id), can = x => !x.family && !x.myth && x !== not, enough = () => !f || Core.freeTanks().length || Core.bigFit(f), join = f && f.sex === 'f' && !f.family && !f.myth && !Core.girlNo(f), p = sheet('누구를 분양할까요', [], { full: true });
+    const s = S(), at = id => s.fish.find(x => x.id === id), can = x => !x.family && !x.myth && x !== not, enough = () => f ? Core.freeTanks().length || Core.bigFit(f) : Core.freeTanks().length >= Core.cups().length, join = f && f.sex === 'f' && !f.family && !f.myth && !Core.girlNo(f), p = sheet('누구를 분양할까요', [], { full: true });
     // 다 보내야 비는가(all), 한 마리면 되는가(one), 보내도 소용없는가(no)
     const group = t => { const L = Core.folk(t).map(at).filter(Boolean); return { t, L, name: t.girls ? Core.bigSolo() ? '큰 어항' : '암컷 어항' : '함께 사는 짝', how: !t.girls ? 'all' : !f ? 'no' : f.sex === 'm' ? 'all' : join && !Core.bigSolo() && L.length >= Core.GIRLS.min ? 'one' : 'no' }; };
     const SAY = { all: g => g.L.every(can) ? `${g.L.length === 2 ? '둘 다' : `${g.L.length}마리 모두`} 분양해야 비어요` : '분양할 수 없는 아이가 있어요', one: () => '한 마리만 분양하면 돼요', no: () => '분양해도 자리가 안 나요' };

@@ -24,7 +24,7 @@ const Friend = (() => {
   const GAME = { tower: ['어항 쌓기', '층', () => Tower.play()], foam: ['거품집 짓기', '점', () => Foam.open()], sort: ['방울 나누기', '판', () => Sort.play()], trio: ['셋 모으기', '판', () => Trio.play()], hunt: ['먹이 사냥', '점', () => Play.hunt()], trick: ['재주 부리기', '점', () => Tricks.open()] };
   const records = () => Object.fromEntries(Post.GAMES.map(k => [k, ((S().play || {})[k] || {}).best || 0]));
   // 한 사람이 여러 장을 보냈으면 가장 좋은 기록 하나로 센다
-  function rivals(k) { const m = new Map(); for (const { c } of pals()) { const v = c.best[k]; if (v && v > (m.get(c.uid) || { v: 0 }).v) m.set(c.uid, { uid: c.uid, name: from(c), v }); } return [...m.values()].sort((a, b) => b.v - a.v); }
+  function rivals(k) { const m = new Map(); for (const { c } of pals()) { const v = c.best[k]; if (k === 'hunt' && v > 700) continue; /* 예전 먹이 사냥의 점수는 견줄 수 없다 */ if (v && v > (m.get(c.uid) || { v: 0 }).v) m.set(c.uid, { uid: c.uid, name: from(c), v }); } return [...m.values()].sort((a, b) => b.v - a.v); }
   // 놀이가 끝나 기록이 바뀔 때 부른다. 친구의 기록을 처음 넘으면 10코인. 사람과 놀이마다 한 번뿐이다
   function beat(k, was, now) {
     if (!S().pals || !GAME[k]) return; const d = D(), L = rivals(k).filter(r => r.v >= was && r.v < now && !(d.beat || {})[r.uid + k]); if (!L.length) return; d.beat = d.beat || {}; for (const r of L) d.beat[r.uid + k] = 1; const c = L.length * 10; S().coin += c; Core.save();

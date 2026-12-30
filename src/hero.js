@@ -285,7 +285,7 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; unifo
   // ---------- 한 사람 ----------
   let tmp = null;
   function create(o = {}) {
-    const h = { style: o.style || 'wc', look: o.look || {}, F: o.face || 1, HF: o.face || 1, want: o.face || 1, ph: 0, t: Math.random() * 9, blink: 0, glad: 0, bt: 1.5, gt: 4, gl: 0, act: null, still: !!o.still, has: { book: 0, note: 0, cup: 0, sponge: 0, net: 0 }, art: null, was: null, mix: 1, goal: null, kk: 1, len: .3 };
+    const h = { style: o.style || 'wc', look: o.look || {}, F: o.face || 1, HF: o.face || 1, want: o.face || 1, ph: 0, t: Math.random() * 9, blink: 0, glad: 0, bt: 1.5, gt: 4, gl: 0, act: null, still: !!o.still, has: { book: 0, note: 0, cup: 0, sponge: 0, net: 0 }, art: null, was: null, mix: 1, goal: null, kk: 1, len: .3, look1: 0 };
     const vel = {}; let act = null, at = 0, done = null, tag = 'idle', last = null, off = null, ot = 0, q = { ...REST }, sp = 0, crumbs = []; const N = n => act && act.n === n;
     h.act = (n, fn) => { const A = n && ACTS[n]; done = fn || null; act = A ? { n, ...A } : null; at = 0; return h; }; h.doing = () => act && act.n; h.length = n => ACTS[n].len;
     h.update = (dt, m = {}) => {
