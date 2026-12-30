@@ -14,7 +14,7 @@ const MythWay = (() => {
     lotus: { from: 2, say: '푹 쉬는 어항 세 개 만들기', at: () => Plants.cozies(), n: 3, came: '쉬기 좋은 어항이 있다는 말을 들었어요', land: 'lotus' },
     knit: { from: 2, say: '이웃의 사연 다섯 가지 듣기', at: () => sum(S().bond, b => b.told || 0), n: 5, came: '따뜻한 이야기가 들려서 왔어요', land: 'field' },
     honey: { from: 2, say: '할머니의 뜰에 열 가지 놓기', at: () => (S().yard || {}).n || 0, n: 10, came: '뜰에서 달콤한 냄새가 났어요', land: 'forest' },
-    song: { from: 2, say: '리듬 헤엄에서 별 셋 모으기', at: () => sum(S().rhythm, r => (r && r.star) || 0), n: 3, came: '박자를 맞추는 소리를 들었어요', land: 'marsh' },
+    song: { from: 2, say: '리듬 헤엄에서 별 셋 모으기', at: () => sum(S().rhythm, r => Play.sum(r)), n: 3, came: '박자를 맞추는 소리를 들었어요', land: 'marsh' },
     silk: { from: 2, say: '이웃 네 명과 집들이하기', at: () => len((S().party || {}).got), n: 4, came: '손님이 많은 집이라고 들었어요', land: 'wash' },
     glass: { from: 2, say: '집에서 한 가지 테마로 방 꾸미기', at: () => len((S().nook || {}).full), n: 1, came: '창가에 비친 고운 방을 보았어요', land: 'ruins' },
     lamp: { from: 2, say: '마을에 세 가지 세우기', at: () => Town.PLAN.filter(p => Town.has(p.id)).length, n: 3, came: '마을 불빛이 밝아져서 왔어요', land: 'lotus' },

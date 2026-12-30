@@ -16,7 +16,7 @@ const Rhythm = (() => {
   function open() {
     const f = Home.cur(); if (Health.sick(f)) return toast('나을 때까지는 푹 쉬어요. 다른 베타와 놀아요');
     if (!can(1)) return play(f, LIST[0]);
-    const p = sheet('어떤 노래에 맞춰 헤엄칠까요', el('div', { class: 'pgrid songs' }, LIST.map((c, i) => { const r = rec()[c.id], ok = can(i); return el('button', { class: 'pcard' + (ok ? '' : ' lock'), disabled: ok ? null : '', 'aria-label': ok ? c.name : '앞 노래를 마치면 열려요', onclick: () => { Sound.tap(); p.close(); play(f, c); } }, cover(c, ok), el('b', {}, ok ? c.name : '?'), el('small', {}, r ? Play.stars(r.star) : ok ? '새 노래' : '앞 노래를 마치면'), el('span', { class: 'hard', role: 'img', 'aria-label': `어려움 ${c.hard}` }, [1, 2, 3].map(n => el('i', { class: n <= c.hard ? 'on' : '' })))); })), { full: true });
+    const p = sheet('어떤 노래에 맞춰 헤엄칠까요', el('div', { class: 'pgrid songs' }, LIST.map((c, i) => { const r = rec()[c.id], ok = can(i); return el('button', { class: 'pcard' + (ok ? '' : ' lock'), disabled: ok ? null : '', 'aria-label': ok ? c.name : '앞 노래를 마치면 열려요', onclick: () => { Sound.tap(); p.close(); play(f, c); } }, cover(c, ok), el('b', {}, ok ? c.name : '?'), r ? Play.badge(Play.now(r)) : el('small', {}, ok ? '새 노래' : '앞 노래를 마치면'), el('span', { class: 'hard', role: 'img', 'aria-label': `어려움 ${c.hard}` }, [1, 2, 3].map(n => el('i', { class: n <= c.hard ? 'on' : '' })))); })), { full: true });
   }
   const cover = (c, ok) => Scenes.late(el('canvas', { width: 300, height: 190 }), g => {
     g.imageSmoothingEnabled = !px(); View.water(c.sea)(g, 300, 190); if (!ok) { g.fillStyle = 'rgba(8,16,40,.6)'; g.fillRect(0, 0, 300, 190); return; }
@@ -41,12 +41,12 @@ const Rhythm = (() => {
     for (const n of N) n.max = n.kind === 'mash' ? 6 : n.kind === 'hold' ? 4 : 2; return N;
   }
   function play(f, c) {
-    Home.arena(f, .4); Play.round('rhythm'); const was = rec()[c.id], lv = was && was.lv || 0, nth = was && was.n || 0, rate = 1.12 + lv * .07, [from, to] = c.part[nth % c.part.length], W0 = Play.record('beat') || {}, off = W0.off || 0;
+    Home.arena(f, .4); Play.round('rhythm'); const was = rec()[c.id]; if (was && was.top == null) was.top = was.lv || 0; if (Play.climb(was)) was.lv = was.top = Math.min(8, Math.max(was.top, was.lv || 0) + 1); const LV = Play.lvOf(was), TOP = was ? was.top : 0, lv = was && was.lv || 0, nth = was && was.n || 0, rate = 1.12 + lv * .07, [from, to] = c.part[nth % c.part.length], W0 = Play.record('beat') || {}, off = W0.off || 0;
     stage.world(stage.kx, stage.ky, Play.wet(c.sea)); const W = stage.W, H = stage.H, k = Math.min(W / 390, H / 600), T = Sound.track(c.id, c.gap * (nth >= c.part.length && lv > 0 ? .5 : 1), { from, to, rate, fill: 1.25, echo: c.echo }), N = chart(T, { hold: nth > 0 || c !== LIST[0], last: 1, need: 7 + Math.max(0, lv) + c.hard }), all = [...N, ...T.call], lo = Math.min(...all.map(n => n.f)), hi = Math.max(...all.map(n => n.f)), top = Math.max(158, H * .26), low = H * .72, X = W * .42, speed = W * (.34 + .03 * (c.hard - 1)), max = N.reduce((a, n) => a + n.max, 0), bits = Array.from({ length: 16 }, () => ({ x: Math.random() * W, y: H * (.15 + Math.random() * .7), v: .3 + Math.random() * .7 }));
     for (const n of all) { n.y = low - (low - top) * Math.log(n.f / lo) / Math.log(hi / lo || 2); n.r = (n.d >= 3 ? 19 : 16) * k; } for (const n of N) if (n.kind === 'mash') n.y = H * .48;
     let score = 0, bonus = 0, run = 0, over = false, glow = 0, thud = 0, beat = -1, miss = 0, perfect = 0, t = -9, love = 0, party = 0, on = null, hop = 0, spin = 0, pulse = 0, said = 0; const err = [], end = Math.max(...N.map(n => n.at + (n.len || 0))), m = stage.me; m.x = X - 60 * k; m.face = 1;
     const clean = () => { T.stop(); stage.on = {}; stage.goal = null; stage.boost = 1; m.roll = 0; m.fan = 0; m.puff = 0; m.gape = 0; }, quit = () => { if (over) return; over = true; clean(); Home.enter(); };
-    const pts = () => Math.round(score / max * 100) + bonus, hud = Play.hud(quit, null, was && was.best, { fill: 1, marks: STAR, gain: { k: 'rhythm', at: [0, ...STAR], unit: '점', end: 1 } }), say = () => hud.set(pts(), clamp(t / end, 0, 1));
+    const pts = () => Math.round(score / max * 100) + bonus, hud = Play.hud(quit, null, was && was.best, { lv: LV, fill: 1, marks: STAR, gain: { k: 'rhythm', L: LV, at: [0, ...STAR], unit: '점', end: 1 } }), say = () => hud.set(pts(), clamp(t / end, 0, 1));
     Play.tip(...(c.echo ? ['echo', '올챙이가 먼저 하면 똑같이 따라 해요'] : nth || c !== LIST[0] ? ['hold', '길게 이어진 방울은 꾹 눌러요'] : ['rhythm', '방울이 입에 닿을 때 톡 눌러요']), 'tap');
     const word = (s, y, col, z = 1) => Juice.say(s, X, y - 40 * k, { c: col, z, t: .5 });
     function good(n, best) {                                       // 하나 맞힘: 이어진 수, 하트, 신나는 시간
@@ -91,12 +91,12 @@ const Rhythm = (() => {
         g.globalAlpha = 1; const hx = W - 30 * k, hy = H - 34 * k; heart(g, hx, hy, (17 + (party ? 3 * thud : hop * 2)) * k, party ? party / PARTY : love / FULL, party); if (run > 2) { g.font = `700 ${20 * k}px ${Juice.face()}`; g.textAlign = 'right'; g.lineWidth = 5; g.strokeStyle = 'rgba(20,48,58,.8)'; g.fillStyle = '#fff'; g.strokeText(run + '번', hx - 28 * k, hy + 7 * k); g.fillText(run + '번', hx - 28 * k, hy + 7 * k); }
         g.restore();
       } };
-    function finish() { if (over) return; if (on) release(); over = true; const hit = N.filter(n => n.done > 0).length, full = hit === N.length, best = was && pts() > was.best; Juice.end(full && perfect === N.filter(n => n.kind !== 'mash').length ? '모두 딱!' : full ? '하나도 안 놓쳤어요!' : best ? '새 기록!' : '끝!', leave, { time: 1.15, good: full || best }); }
+    function finish() { if (over) return; if (on) release(); over = true; const hit = N.filter(n => n.done > 0).length, full = hit === N.length, best = was && was.best && pts() > was.best; Juice.end(full && perfect === N.filter(n => n.kind !== 'mash').length ? '모두 딱!' : full ? '하나도 안 놓쳤어요!' : best ? '새 기록!' : '끝!', leave, { time: 1.15, good: full || best }); }
     function leave() {
-      const p1 = pts(), acc = score / max * 100; clean(); const star = p1 >= STAR[1] ? 3 : p1 >= STAR[0] ? 2 : 1, old = rec()[c.id], i = LIST.indexOf(c); rec()[c.id] = { n: nth + 1, lv: clamp(lv + (acc >= 85 ? 1 : acc < 55 ? -1 : 0), -2, 4), best: Math.max(p1, old ? old.best : 0), star: Math.max(star, old ? old.star : 0) };
+      const p1 = pts(), acc = score / max * 100; clean(); const star = p1 >= STAR[1] ? 3 : p1 >= STAR[0] ? 2 : 1, old = rec()[c.id], i = LIST.indexOf(c); rec()[c.id] = { ...(old && old.L ? { L: old.L, past: old.past } : {}), top: TOP, n: nth + 1, lv: clamp(lv + (acc >= 85 ? 1 : acc < 55 ? -1 : 0), -2, TOP), best: Math.max(p1, old ? old.best : 0), star: Math.max(star, old ? old.star : 0) };
       if (err.length > 7) { const L = [...err].sort((a, b) => a - b), mid = L[L.length >> 1], R = S().play = S().play || {}; R.beat = { v: 1, off: +clamp(off + (mid - off) * .5, -.12, .16).toFixed(3) }; }   // 소리가 늦게 들리는 폰이나 이어폰: 늘 치우쳐 누르는 만큼 저절로 맞춘다
-      const coin = Play.pay('rhythm', star, f); Core.save(); Home.enter(); const next = !old && LIST[i + 1];
-      const p = Play.result({ name: c.name, f, star, big: p1 + '점', best: old && p1 > old.best, top: rec()[c.id].best + '점', coin, goal: [p1, STAR, '점', rec()[c.id].best], line: next ? el('p', { style: 'text-align:center' }, `새 노래: ${next.name}`) : null, more: can(1) ? btn('다른 노래', () => { p.close(); open(); }, 'sub') : null, again: () => play(f, c) });
+      const coin = Play.pay('rhythm', star, f, LV); Core.save(); Home.enter(); const next = !old && LIST[i + 1];
+      const p = Play.result({ name: c.name, lv: LV, f, star, big: p1 + '점', best: old && old.best && p1 > old.best, top: rec()[c.id].best + '점', coin, goal: [p1, STAR, '점', rec()[c.id].best], line: next ? el('p', { style: 'text-align:center' }, `새 노래: ${next.name}`) : null, more: can(1) ? btn('다른 노래', () => { p.close(); open(); }, 'sub') : null, again: () => play(f, c) });
     }
   }
   return { open, play, chart, LIST };
