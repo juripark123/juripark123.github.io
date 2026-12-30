@@ -27,7 +27,8 @@ const Rival = (() => {
     const odds = new Map(); for (const m of own) if (m.sex === 'm' && Core.ready(m)) for (const f of own) if (f.sex === 'f' && Core.ready(f)) for (const x of Core.cardsFrom(m, f, 1)) odds.set(x.c.id, Math.max(odds.get(x.c.id) || 0, x.p));   // 우리 집 짝에게서 정말 나올 수 있는 카드가 먼저다
     const able = p => L.filter(b => (odds.get(b.id) || 0) >= p && b.star <= 2 + hard), sure = able(.25), can = sure.length ? sure : able(.08), first = soon.filter(b => can.includes(b));
     const pools = [first, can, soon, L.map(b => [gap(b), b]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1])], fresh = pools.map(Q => Q.filter(b => b.id !== r.was)).find(Q => Q.length);   /* 솔이가 지난번에 만들었거나 미룬 품종은 다른 것이 있으면 다시 내지 않는다 */
-    r.card = pick(fresh || pools.find(Q => Q.length)).id; r.start = 0; r.end = 'ask'; return 'rival';
+    const past = r.past || [], other = [fresh || [], [...can, ...soon]].map(Q => Q.filter(b => b.id !== r.was && !past.includes(b.id))).find(Q => Q.length);   // 계절마다 두 품종만 번갈아 내지 않게, 요즘 낸 것은 만들 만한 다른 것이 있으면 쉰다
+    r.card = pick(other || fresh || pools.find(Q => Q.length)).id; r.past = [...past.filter(k => k !== r.card), r.card].slice(-4); r.start = 0; r.end = 'ask'; return 'rival';
   }
   const over = () => on() && !d().end && gone() >= DAYS;
   const close = n => { const r = D(); r.card = ''; r.end = ''; r.f = null; r.next = S().day + n; Core.save(); };
