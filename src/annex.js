@@ -43,7 +43,7 @@ const Annex = (() => {
   const LEAF = 4, tanks = () => Core.tankList().filter(t => t.fish && !t.cup), pale = () => tanks().filter(t => Tea.power(t) <= .5), leaves = n => Math.max(1, Math.ceil(n / LEAF));
   function brew() {
     const L = pale(), n = leaves(L.length), have = S().mats.almond || 0; if (!L.length) return toast('물이 아직 홍차빛이에요. 옅어지면 또 우려요', 3000);
-    const p = sheet('잎물 우리기', [el('div', { class: 'brewway' }, el('span', { class: 'brewleaf' }, World.pic('almond', 58, 'item'), el('b', { class: have < n ? 'short' : '' }, `${have}/${n}`)), icon('right'), kettlePic(), icon('right'), el('span', { class: 'brewleaf' }, pict('tank'), el('b', {}, `어항 ${L.length}개`))), el('p', { class: 'center' }, '물이 홍차빛이 되고, 며칠 동안 밤마다 더 푹 쉬어요. 지친 아이는 기운을 차려요'), have < n ? el('p', { class: 'muted center' }, '아몬드잎은 모험에서 주워요') : null],
+    const p = sheet('잎물 우리기', [el('div', { class: 'brewway' }, el('span', { class: 'brewleaf' }, World.pic('almond', 58, 'item'), el('b', { class: have < n ? 'short' : '' }, `아몬드잎 ${n}장`), el('small', { class: 'muted' }, `가진 것 ${have}`)), icon('right'), kettlePic(), icon('right'), el('span', { class: 'brewleaf' }, pict('tank'), el('b', {}, `어항 ${L.length}개`))), el('p', { class: 'center' }, '물이 홍차빛이 되고, 며칠 동안 밤마다 더 푹 쉬어요. 지친 아이는 기운을 차려요'), have < n ? el('p', { class: 'muted center' }, '아몬드잎은 모험에서 주워요') : null],
       { foot: [have < n ? btn('모험 가기', () => { p.close(); Trip.start(); }, 'wide') : btn('우리기', () => { p.close(); pour(L, n); }, 'wide')] });
   }
   function pour(L, n) {
