@@ -24,7 +24,7 @@ const Shore = (() => {
   function fill(T, M, v, Z) {
     if (Winter.frozen(T.land)) { Z.sh = { land: '', at: 'field', t: 0, steps: [], loose: [] }; return; }   // 언 물가
     const at = COVER[T.land] ? T.land : 'field', land = WAY[at] || at, sh = Z.sh = { land, at, t: R() * 9, steps: [], loose: [] }, fish = Z.o.filter(o => o.k === 'betta'), far = M.path.length - 1;
-    const spots = (n, gap) => { const L = []; for (let i = 0; i < n * 14 && L.length < n; i++) { const a = Walk.inWater(M, v); if (a && a[1] > v.t + (i < n * 11 ? .04 : 0) && !L.some(b => Math.hypot(a[0] - b[0], (a[1] - b[1]) * K) < gap)) L.push(a); } return L; };
+    const spots = (n, gap) => { const L = []; for (let i = 0; i < n * 14 && L.length < n; i++) { const a = Walk.inWater(M, v, at === 'maple'); if (a && a[1] > v.t + (i < n * 11 ? .04 : 0) && !L.some(b => Math.hypot(a[0] - b[0], (a[1] - b[1]) * K) < gap)) L.push(a); } return L; };
     for (const o of fish) for (let i = 0; i < 40 && o.y < v.t + .05; i++) { const a = Walk.inWater(M, v); if (a) { o.x = o.tx = a[0]; o.y = o.ty = a[1]; o.Q = a[2]; } }   // 짧은 화면에서 위쪽 표시에 가리지 않게
     for (const o of Z.o) if (o.k === 'bush') { o.land = at; o.p = R() * 9; if (at === 'marsh') { let c = .5, b = 9; for (let i = 0; i <= far * 8; i++) { const a = Walk.along(M, i / 8), e = Math.abs(a[1] - o.y); if (e < b) { b = e; c = a[0]; } } const x = o.x + (o.x < c ? -.055 : .055); if (x > v.l + .03 && x < v.r - .03) o.x = x; } }   // 갈대가 나무 길의 판자 위에 솟지 않게 길 밖으로 조금 민다
     if (at === 'marsh') for (const o of Z.o) if (o.k === 'dig' && o.y > .6 && o.y < .87) for (let i = 0; i < 24; i++) { const a = [.5 + (R() - .5) * .3, .5 + R() * .07]; if (!Z.o.some(q => q !== o && dist(q, { x: a[0], y: a[1] }) < .085)) { o.x = a[0]; o.y = a[1]; break; } }   // 파는 자리는 판자가 아니라 흙 위에
@@ -66,7 +66,7 @@ const Shore = (() => {
     for (const s of sh.steps) s.t += dt; sh.steps = sh.steps.filter(s => s.t < 3.2);
     for (const l of sh.loose) { l.u += l.v * dt; if (l.u > 1) l.u = 0; }
     if (sh.land === 'nipa') { const L = tide(sh.t); if (L < .2 && !sh.low) { sh.low = 1; Sound.wave ? Sound.wave() : Sound.splash(); } if (L > .8) sh.low = 0; }
-    if (sh.land === 'lake') { const Q = A.M.water, i = 0, c = course.memo && course.memo.Q === Q[i] ? course.memo.L : (course.memo = { Q: Q[i], L: course(Q[i], A.v) }).L; if (c.length > 1) { const a = at([...c].sort((p, q) => p[0] - q[0]), .5 + (sh.at === 'spring' ? .24 : .46) * Math.sin(sh.t * .42)); sh.moon = { x: a[0], y: a[1] + Math.sin(sh.t * .9) * .012 }; } }
+    if (sh.land === 'lake') { const Q = A.M.water, i = 0, c = course.memo && course.memo.Q === Q[i] ? course.memo.L : (course.memo = { Q: Q[i], L: course(Q[i], A.v) }).L; if (c.length > 1) { const a = at([...c].sort((p, q) => p[0] - q[0]), .5 + (sh.at === 'spring' ? .24 : sh.at === 'lake' ? .37 : .46) * Math.sin(sh.t * .42)); sh.moon = { x: a[0], y: a[1] + Math.sin(sh.t * .9) * .012 }; } }
     for (const o of [...Z.o]) {
       if (o.k === 'pad' && o.off) { o.off += dt; if (o.off > .9) A.drop(o); }
       if (o.used) { o.used += dt; if (o.used > (LAST[o.land] || .5)) A.drop(o); }

@@ -60,7 +60,7 @@ const Walk = (() => {
     const water = k => { const a = inWater(M, v, k === 'betta'); if (a) o.push({ k, x: a[0], y: a[1], Q: a[2], tx: a[0], ty: a[1], still: 1 + R(), p: R() * 9, face: 1, ...(k === 'betta' ? { f: Land.wild(T.land, undefined, undefined, T.sure && (Yard.clue(T.land) ? 2 : 1)) } : {}) }); };
     water('small'); if (R() < .6) water('small'); if (T.saw && !T.sawOn) { const a = inWater(M, v, true); if (a) { T.sawOn = T.seenWild = 1; o.push({ k: 'betta', x: a[0], y: a[1], Q: a[2], tx: a[0], ty: a[1], still: 1 + R(), p: R() * 9, face: 1, f: T.saw }); } } else if (T.sure === 1 || day === 'betta' || !T.seenWild && (n >= 1 || R() < .45) || T.seenWild && R() < .1 + .04 * eye) { T.seenWild = 1; water('betta'); if (T.sure) T.sure = 2; }
     if (!T.f) {} else if (!T.water && (n >= 1 || R() < .4) || T.water === 1 && n >= 3) { const a = inWater(M, v); if (a) { T.water++; o.push({ k: 'dive', x: a[0], y: a[1], p: 0 }); } }
-    if (S().slot >= 2 && !NOSLEEP.includes(T.land)) for (const b of o) if (b.k === 'betta') b.nap = 1;
+    if (S().slot >= 2 && !NOSLEEP.includes(T.land)) for (const b of o) if (b.k === 'betta') { b.nap = 1; if (!inside(b.Q, b.x - .1, b.y)) b.face = -1; }   // 덮고 자는 잎이 담이나 물가에 얹히지 않게
     return Winter.frozen(T.land) ? Winter.fill({ o }, k => put(k, spot(.04, .8))).o : o;
   }
 
