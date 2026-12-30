@@ -79,8 +79,8 @@ const Marsh = (() => {
   const news = () => { const m = M(); return !wet() ? 0 : m.step === 1 && S().day >= m.at + 4 ? 2 : m.step === 2 && S().day >= m.at + 5 ? 3 : 0; };
   function tell() { const n = news(), m = M(), s = S(); if (!n) return 0; m.step = n; m.at = s.day; if (n === 3) { s.coin += 500; s.vital += 20; s.invites++; s.friend.guest3 = (s.friend.guest3 || 0) + 5; } Core.save(); return n; }
   const PRIZE = [[20, 150], [40, 250], [60, 400], [LIFE.length * 3 + DUO.length * 3, 800]], prize = () => { const m = M(), p = PRIZE[m.gift || 0]; if (!p || stars() < p[0]) return 0; m.gift = (m.gift || 0) + 1; S().coin += p[1]; Core.save(); return p[1]; };
-  let kept = null; const LOOK = { pig: ['choco', 'choco'], bl: ['B', 'b'], si: ['S', 's'], finc: ['red', 'match'], tail: ['plakat', 'plakat'] };   // 야생에 가까운 모습: 밤색 몸, 초록 광택, 짧은 지느러미
-  const wild = () => { const m = M(); if (!m.fish) { const f = Core.wildFish('m'); f.g = { ...Object.fromEntries(Genes.KEYS.map(k => [k, [Core.COMMON[k], Core.COMMON[k]]])), ...LOOK }; m.fish = Core.slim(f); m.fish.x = { wild: ['moss', 'moss'], nov: [0, 0] }; Core.save(); } return kept && kept.of === m.fish && kept.on === S().day ? kept : kept = Object.assign(Core.dress({ ...m.fish }, { x: m.fish.x, temper: 'calm' }), { of: m.fish, on: S().day }); };   // 날이 바뀌면 다시 만든다. 어제 것을 쓰면 돌보지 않은 베타처럼 빛깔이 바랜다
+  let kept = null;                                               // 옛 연못의 야생 베타는 진짜 야생 종 스플렌덴스
+  const wild = () => { const m = M(); if (!m.fish || !m.fish.kin) { m.fish = Core.slim(Core.wildKin('sp', 'm')); Core.save(); } return kept && kept.of === m.fish && kept.on === S().day ? kept : kept = Object.assign(Core.dress({ ...m.fish }, { x: m.fish.x, temper: 'calm' }), { of: m.fish, on: S().day }); };   // 날이 바뀌면 다시 만든다. 어제 것을 쓰면 돌보지 않은 베타처럼 빛깔이 바랜다
 
   // ---------- 그림 ----------
   const W = 360, ims = {}; let base = null;

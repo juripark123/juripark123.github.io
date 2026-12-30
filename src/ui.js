@@ -97,7 +97,7 @@ const lampMark = full => el('span', { class: 'lampy' + (full ? ' full' : ''), ro
 // 짝이 되면 새 품종 카드가 나올 수 있는 아이
 const cardMark = () => el('span', { class: 'lampy cardy', role: 'img', 'aria-label': '새 카드가 나올 수 있어요' }, pict('card'));
 // 몸도 지느러미도 깨끗한 한 색인 아이
-const oneMark = f => !f.family && !f.myth && Genes.oneColor(f) && !Core.shown(f, 'wild') && !Core.shown(f, 'nov') ? el('span', { class: 'tier one' }, '온몸 한 색') : null;
+const oneMark = f => !f.family && !f.myth && Genes.oneColor(f) && !Core.shown(f, 'nov') ? el('span', { class: 'tier one' }, '온몸 한 색') : null;
 // 오늘 교배해서 쉬는 아이인가(내일 다시 된다). 친구의 베타는 친구 집 날짜라 보지 않는다
 const bred = f => (f.rest || 0) > Core.S.day && Core.byId(f.id) === f;
 const bredMark = f => bred(f) ? el('span', { class: 'tier bredtag' }, '교배함', el('small', {}, '내일 또')) : null;

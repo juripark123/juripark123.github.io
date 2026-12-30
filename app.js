@@ -42,7 +42,7 @@
     const show = () => {
       box = mk('div', 'position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:#dfeeee;font:17px/1.6 "Gowun Dodum",sans-serif;color:#24474d;text-align:center;word-break:keep-all');
       const card = mk('div', 'display:grid;gap:16px;justify-items:center;max-width:320px'), img = mk('img', 'width:112px;height:112px;border-radius:26px;box-shadow:0 4px 16px #0002'), msg = mk('p', 'margin:0', kakao ? '카카오톡 안에서는 설치할 수 없어요. 크롬으로 열어 주세요.' : '홈 화면에 두면 앱처럼 열리고, 새 판도 저절로 받아요.');
-      img.src = 'icons/icon-192.png'; img.alt = '';
+      img.src = 'icons/fish-192.png'; img.alt = '';
       const go = mk('button', pill, kakao ? '크롬으로 열기' : '앱으로 설치하기', async () => {
         if (kakao) { location.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end'; return; }
         if (hold) { const p = hold; hold = null; p.prompt(); return; }

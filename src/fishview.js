@@ -12,17 +12,16 @@ const View = (() => {
     style = s; snaps.clear(); try { if (studio) studio.ready(); } catch (e) {}   // 다른 그림을 기다리는 동안 베타 그릴 준비를 마친다
   }
   const gray = (c, k) => { const l = c[0] * .3 + c[1] * .6 + c[2] * .1; return c.map((x, i) => x + (l * .7 + [.27, .26, .24][i] - x) * k); };
-  // 색과 무늬. 새 변이, 야생 광택, 흐려진 색, 어린 모습을 더한다
+  // 색과 무늬. 새 변이, 흐려진 색, 어린 모습을 더한다
   function lookOf(f, stage = 3) {
-    const nov = Core.shown(f, 'nov'), wild = !(f.g && Genes.species(f)) && Core.shown(f, 'wild'), dull = stage < 3 ? 0 : Math.max(Core.dull(f), typeof Stress === 'undefined' ? 0 : Stress.pale(f)), sig = [f.g ? Object.values(f.g).join() : '', nov, wild, dull.toFixed(2), stage, Feed.level(f), f.turn || 0, f.kin ? Object.entries(f.kin).join() : '', stage > 2 ? suitOf(f) : '', f.myth || '', stage > 2 ? Long.stamp(f) : ''].join('|');
+    const nov = Core.shown(f, 'nov'), dull = stage < 3 ? 0 : Math.max(Core.dull(f), typeof Stress === 'undefined' ? 0 : Stress.pale(f)), sig = [f.g ? Object.values(f.g).join() : '', nov, dull.toFixed(2), stage, Feed.level(f), f.turn || 0, f.kin ? Object.entries(f.kin).join() : '', stage > 2 ? suitOf(f) : '', f.myth || '', stage > 2 ? Long.stamp(f) : ''].join('|');
     const old = looks.get(f); if (old && old.sig === sig) return old.lk;
     const lk = look(f);
-    if (wild) { lk.irid = rgb('#5f9e3a'); lk.shine = Math.max(lk.shine, .55); lk.finShine = Math.max(lk.finShine, .5); }
     if (nov) { const n = Core.S.novel[nov]; if (n && n.pat) { lk.pt = { seed: f.pt.seed, v: n.v, col: n.col }; lk.pat = PATS.indexOf(n.pat); } }
-    if (nov || wild) lk.coat = coat(lk.pt, mix3(lk.pig, lk.irid, lk.shine * .9), PATS[lk.pat], { pig: Genes.traits(f).pig, irid: lk.irid });
+    if (nov) lk.coat = coat(lk.pt, mix3(lk.pig, lk.irid, lk.shine * .9), PATS[lk.pat], { pig: Genes.traits(f).pig, irid: lk.irid });
     if (stage < 3) { lk.pat = 0; lk.fine = 0; lk.finp = 0; lk.finq = 0; lk.face = 0; lk.pine = 0; lk.metal = 0; lk.shine *= .25; lk.finShine *= .25; const pale = rgb('#e9dcc8'); lk.pig = mix3(lk.pig, pale, .3); lk.finc = mix3(lk.finc, pale, .35); }
     if (stage > 2 && !f.myth) FeedUI.tint(f, lk);                 // 환상의 베타는 먹이로도 모습이 바뀌지 않는다
-    if (dull) { for (const k of ['pig', 'irid', 'finc']) lk[k] = gray(lk[k], dull * 2.4); lk.coat = lk.coat.map((x, i) => i % 4 === 3 ? x : x + (.62 - x) * dull * 1.6); }
+    if (dull) { for (const k of ['pig', 'irid', 'finc', ...(lk.hiA ? ['hiA', 'hiB'] : [])]) lk[k] = gray(lk[k], dull * 2.4); lk.coat = lk.coat.map((x, i) => i % 4 === 3 ? x : x + (.62 - x) * dull * 1.6); }
     if (stage > 2 && (lk.suit = suitOf(f))) { lk.ember = f.myth === 'glow'; lk.myth = 0; lk.gillc ||= gillColor(lk); lk.dye = dyeOf(f); lk.pat = lk.finShine = lk.finp = lk.finq = 0; lk.finc = f.sex === 'f' && !ownSuit(lk.suit) ? gray(rgb(SUIT[lk.suit].paw), .5) : rgb(SUIT[lk.suit].paw); if (dull) lk.dye = [lk.dye[0], lk.dye[1] * (1 - Math.min(.7, dull * 1.6)), lk.dye[2] * (1 + dull * .3)]; }
     if (stage > 2) lk.thin = (lk.thin || 0) - Long.stout(f) * (1 - .5 * (lk.short || 0));   // 오래 함께 살면 몸이 굵어진다 (long.js)
     looks.set(f, { sig, lk }); return lk;

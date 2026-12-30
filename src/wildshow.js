@@ -1,7 +1,7 @@
 // 베타 쇼의 야생 부문. 화려함이 아니라 살던 물가의 빛, 몸가짐, 건강한 모습을 본다. 무대와 심사는 showview.js, 규칙은 show.js
 const WildShow = (() => {
   const S = () => Core.S, KIN = Land.KIN, home = f => Land.homeId(Genes.species(f)) || 'field';
-  const kin = f => '야생 ' + Genes.kinName(Genes.species(f)), owned = () => S().fish.some(f => Genes.species(f)), met = () => Object.keys(S().stamps).some(k => k.startsWith('wild:') && k !== 'wild:moss');
+  const kin = f => '야생 ' + Genes.kinName(Genes.species(f)), owned = () => S().fish.some(f => Genes.species(f)), met = () => Object.keys(S().stamps).some(k => k.startsWith('wild:'));
   // 어항 뒤에 비치는 물가. 가장자리는 물빛으로 조금 어둡게 눌러 베타가 또렷하다
   const water = id => (g, W, H) => { Land.water(id)(g, W, H); const l = g.createLinearGradient(0, 0, 0, H); l.addColorStop(0, 'rgba(255,255,255,.12)'); l.addColorStop(1, 'rgba(10,40,50,.3)'); g.fillStyle = l; g.fillRect(0, 0, W, H); g.strokeStyle = '#6f9a99'; g.lineWidth = 5; g.strokeRect(0, 0, W, H); };
 

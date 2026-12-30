@@ -15,20 +15,20 @@ const Core = (() => {
   function dress(f, o = {}) {                                     // 유전 정보에 게임용 정보를 더한다
     return Object.assign(f, { name: '', temper: pick(Object.keys(TEMPERS)), love: 0, loveDay: [0, 0], cared: S ? S.day : 1, rest: 0, gen: 0, poss: {}, x: { wild: [0, 0], nov: [0, 0] } }, o);
   }
-  const shown = (f, kind) => {                                    // 야생 유전자는 하나만, 새 변이는 정해진 우성/열성대로 보인다
+  const blood = f => !!(f && f.kin && Object.keys(f.kin).length);   // 야생 종의 피가 흐르는가
+  const shown = (f, kind) => {                                    // 새 변이는 정해진 우성/열성대로 보인다
     const [a, b] = f.x ? f.x[kind] : [0, 0];
-    if (kind === 'wild') return a || b;
     for (const id of [a, b]) if (id && (S.novel[id].dom || a === b)) return id;
     return 0;
   };
-  if (Genes.coverBy) Genes.coverBy(f => { if (!f.x || !S) return ''; const n = shown(f, 'nov'), v = n && S.novel[n]; return (shown(f, 'wild') && !Genes.species(f) ? 'pig bl si met finc ' : '') + (v && v.pat ? 'pat pig' : ''); });   // fishview.js가 덮어 그리는 것과 같은 자리
+  if (Genes.coverBy) Genes.coverBy(f => { if (!f.x || !S) return ''; const n = shown(f, 'nov'), v = n && S.novel[n]; return v && v.pat ? 'pat pig' : ''; });   // fishview.js가 덮어 그리는 것과 같은 자리
   const colorName = f => {
     const t = Genes.traits(f), shine = t.met === 'm' ? Genes.metalOf(t.pig) : ['스틸', '로얄블루', '터콰이즈'][t.bl];
     return t.si === 2 ? shine : (Genes.nameOf('pig', t.pig) + (t.si ? ' ' + shine : ''));
   };
   function breedName(f) {
-    const n = shown(f, 'nov'), w = shown(f, 'wild');
-    return (w && !Genes.species(f) ? '이끼빛 ' : '') + (n ? S.novel[n].name + ' ' : '') + Genes.name(f);
+    const n = shown(f, 'nov');
+    return (n ? S.novel[n].name + ' ' : '') + Genes.name(f);
   }
   const NEW = ['size', 'len', 'face', 'tone', 'scale', 'snout', 'brow', 'eyes', 'iris'];       // 나중에 생긴 자리
   const newCards = f => f.family || f.myth || typeof BREEDS === 'undefined' ? 0 : BREEDS.filter(b => !S.cards[b.id] && Genes.fits(f, b)).length;   // 식구로 맞으면 도감에 새로 들어올 카드 수
@@ -187,7 +187,7 @@ const Core = (() => {
     const A = awake(a), B = awake(b), asleep = Genes.KEYS.filter(k => A.g[k].join() !== a.g[k].join() || B.g[k].join() !== b.g[k].join());   // 겉모습과 다르게 이어진 자리는 추리에 쓰지 않는다
     return Array.from({ length: n }, () => {
       const c = Genes.breed(A, B, R), x = {};
-      for (const kind of ['wild', 'nov']) x[kind] = [a, b].map(p => (p.x ? p.x[kind] : [0, 0])[R() < .5 ? 0 : 1]);
+      x.wild = [0, 0]; x.nov = [a, b].map(p => (p.x ? p.x.nov : [0, 0])[R() < .5 ? 0 : 1]);
       if (asleep.length) c.odd = [...new Set([...(c.odd || []), ...asleep])];
       return dress(c, { x, gen: Math.max(a.gen, b.gen) + 1, muts: c.muts, parents: c.parents });
     });
@@ -272,8 +272,7 @@ const Core = (() => {
     S.seenGenes.blB = S.seenGenes.blb = S.seenGenes.siS = S.seenGenes.sis = 1;
     for (const k of stampsOf(f)) if (!S.stamps[k]) { S.stamps[k] = S.day; out.stamps.push(k); out.coin += 20; }
     { const k = 'wild:' + Genes.species(f); if (k.length > 5 && !S.stamps[k]) { S.stamps[k] = S.day; out.stamps.push(k); out.coin += 20; } }
-    if (shown(f, 'wild') && f.parents) S.wildDay = S.day;
-    if (shown(f, 'wild') && f.parents && !S.stamps['wild:moss']) { S.stamps['wild:moss'] = S.day; S.wildChild = 1; }
+    if (blood(f) && f.parents) { S.wildDay = S.day; S.wildChild = 1; }
     for (const c of (typeof BREEDS === 'undefined' ? [] : BREEDS)) if (!S.cards[c.id] && Genes.fits(f, c)) { S.cards[c.id] = { day: S.day, g: slim(f) }; out.cards.push(c); out.coin += 100; }
     const nv = shown(f, 'nov'); if (nv && !S.novelSeen[nv]) S.novelSeen[nv] = { day: S.day, g: slim(f) };
     if (typeof DECOR !== 'undefined') { const L = DECOR.filter(d => d.craft && !d.fresh); out.cards.forEach(c => { const d = c.decor = L[BREEDS.indexOf(c) % L.length].id; S.decor[d] = (S.decor[d] || 0) + 1; }); }   // 카드마다 장식 하나
@@ -426,7 +425,7 @@ const Core = (() => {
     if (S.fish.includes(f) && S.fish.length <= 2) return 0;      // 마지막 두 마리는 남겨 둔다
     const c = Math.round(price(f) * mult); if (typeof Mail !== 'undefined' && S.fish.includes(f)) Mail.sent(f); S.coin += c; S.sold++; sent(f); if (S.fish.includes(f)) part(f); else S.past[f.id] = { ...slim(f), poss: f.poss, left: S.day }; save(); return c;
   }
-  const MOOD = f => { const t = Genes.traits(f), m = new Set(); if (shown(f, 'wild')) m.add('green');
+  const MOOD = f => { const t = Genes.traits(f), m = new Set(); if (blood(f)) m.add('green');
     if (t.si === 2) m.add(t.met === 'm' ? t.pig === 'clear' ? 'light' : 'warm' : 'cool'); else { m.add({ red: 'warm', orange: 'warm', yellow: 'warm', black: 'dark', clear: 'light', choco: 'warm', violet: 'cool', melano: 'dark' }[t.pig]); if (t.si) m.add(t.met === 'm' ? 'warm' : 'cool'); }
     if (t.finc === 'white' || t.finc === 'cello') m.add('light'); if (t.finc === 'black') m.add('dark'); return m; };
   const nightPrice = f => Math.round(price(f) * 1.2 * (1 + .1 * stars(f)));   // 진열대에 팔려고 내놓은 아이가 밤에 떠날 때의 값
@@ -519,8 +518,8 @@ const Core = (() => {
     }
   }
   function release(f) { if (!isWild(f) && !f.myth) for (const k of Genes.KEYS) for (const id of f.g[k]) S.wildPop[k][rank(k, id)] += .02; for (const k of Genes.KEYS) { const s = S.wildPop[k].reduce((a, b) => a + b); S.wildPop[k] = S.wildPop[k].map(x => x / s); } part(f); save(); }
-  // 물가에서 만나는 베타는 둘이다. 야생 베타(wild: 그 장소에 사는 진짜 야생 종)와 집 잃은 베타(lost: 사람이 기르던 쇼베타 모습). 예전 저장의 이끼빛 아이는 야생으로 둔다
-  const isWild = f => !!f && !!f.wild && !!(f.kin || shown(f, 'wild')), kindName = f => isWild(f) ? '야생 베타' : '집 잃은 베타';
+  // 물가에서 만나는 베타는 둘이다. 야생 베타(wild: 그 장소에 사는 진짜 야생 종)와 집 잃은 베타(lost: 사람이 기르던 쇼베타 모습).
+  const isWild = f => !!f && !!f.wild && blood(f), kindName = f => isWild(f) ? '야생 베타' : '집 잃은 베타';
   // 집 잃은 베타. fancy: 드물게 오는 유난히 화려한 아이. 둘을 뽑아 더 귀한 쪽
   function wildFish(sex, fancy) {
     let f = Genes.random(R, sex); if (fancy) { const b = Genes.random(R, f.sex); if (Genes.tier(b) > Genes.tier(f)) f = b; }
@@ -528,8 +527,8 @@ const Core = (() => {
     f.g.pat = f.g.pat.map(p => p === 'native' ? 'solid' : p);      // 야생형 무늬는 진짜 야생 종에게만
     return dress(f, { x: { wild: [0, 0], nov: [0, 0] }, lost: 1 });
   }
-  // 장소마다 사는 야생 종. 이끼빛 유전자는 초록 논의 스플렌덴스만 지닌다
-  const wildKin = (id, sex) => dress(Genes.wildKin(id, R, sex), { x: { wild: id === 'sp' ? ['moss', R() < .35 ? 'moss' : 0] : [0, 0], nov: [0, 0] }, wild: 1 });
+  // 장소마다 사는 야생 종.
+  const wildKin = (id, sex) => dress(Genes.wildKin(id, R, sex), { x: { wild: [0, 0], nov: [0, 0] }, wild: 1 });
   // 물속에서 짝을 맺음: 알 여덟 개를 병에 담아 온다
   function jarMate(mine, other) {
     if (Genes.apart(mine, other)) return false;
@@ -543,7 +542,7 @@ const Core = (() => {
   const easy = () => !!(S && S.diff && S.diff.lantern === 0);     // 난이도 조절: 느긋한 등불
   const GOALS = [
     { name: '봄 등불', get text() { return `꼬리가 서로 다른 베타 3마리를 진열대에 전시하기 (${this.own} 마리는 우리 집에서 태어난 아이)`; }, get own() { return easy() ? '한' : '두'; }, at: () => { const L = S.stand.filter(Boolean).map(s => byId(s.id)).filter(f => f && !f.family), k = new Set(L.map(f => Genes.traits(f).tail)).size; return Math.min(k, 3 - Math.max(0, (easy() ? 1 : 2) - L.filter(f => f.parents).length)); }, n: 3 },
-    { name: '여름 등불', text: '여름이 온 뒤, 야생 유전자를 물려받은 새끼를 간직하기', at: () => S.wildDay > 14 || (S.wildChild && !S.wildDay) ? 1 : 0, n: 1 },
+    { name: '여름 등불', text: '여름이 온 뒤, 야생 베타의 피를 이은 새끼를 간직하기', at: () => S.wildDay > 14 || (S.wildChild && !S.wildDay) ? 1 : 0, n: 1 },
     { name: '가을 등불', get text() { return `가을이 온 뒤 새 형질 ${this.n}개 찾기 (모두 ${this.all}개를 모아도 켜져요)`; }, all: 66, at() { return stampCount() >= this.all ? this.n : Object.entries(S.stamps).filter(([k, d]) => d > 28 && !k.startsWith('wild')).length; }, get n() { return easy() ? 3 : 5; } },
     { name: '겨울 등불', get text() { return `겨울이 온 뒤 새 카드 1장 찾기 (새 형질 ${this.n}개도 괜찮아요)`; }, at() { const L = Object.values(S.cards); return L.length >= 18 || L.some(c => c.day > 42) ? this.n : Object.entries(S.stamps).filter(([k, d]) => d > 42 && !k.startsWith('wild')).length; }, get n() { return easy() ? 2 : 4; } }];
   const LIFE = false;                                             // 물속 생물을 화면에 보이는가. 만난 기록(S.critters)은 꺼져 있어도 계속 적는다. true로 바꾸면 도감 탭, 소원, 모험과 결말의 표시가 함께 돌아온다
@@ -592,7 +591,7 @@ const Core = (() => {
   function helps(f, as) {
     const i = lampNow(); if (i < 0 || !f || f.family) return false;
     if (i && !as && springOpen() && fillsSpring(f)) return true;
-    if (i === 1) return GOALS[1].at() < GOALS[1].n && shown(f, 'wild') && (as === 'mate' || !!f.parents); if (as === 'mate') return false;
+    if (i === 1) return GOALS[1].at() < GOALS[1].n && blood(f) && (as === 'mate' ? !Genes.farOf(f) : !!f.parents); if (as === 'mate') return false;
     if (i === 0) return fillsSpring(f);
     if (S.fish.some(x => x.id === f.id) || GOALS[i].at() >= GOALS[i].n) return false;   // 다 모았으면 더 보탤 것이 없다
     return stampsOf(f).some(k => !S.stamps[k] && !k.startsWith('wild')) || (i === 3 && BREEDS.some(b => !S.cards[b.id] && Genes.fits(f, b)));
@@ -719,7 +718,7 @@ const Core = (() => {
     if (o.huntV !== 2) { const q = o.play && o.play.hunt, b = o.best && o.best.hunt; if (q && q.best) { if (!b || !b.t) { o.best = o.best || {}; (o.best.hunt = o.best.hunt || {}).t = { best: 0, was: q.best, star: q.star || 0 }; } q.was = q.best; q.best = 0; } for (const m of ['t', 'r']) if (b && b[m] && b[m].best) { const x = b[m]; x.was = x.best; x.best = 0; if (x.past) x.past = x.past.map(() => 0); } o.huntV = 2; }
     if (o.stamps) for (const [a, b] of [['화이트 코퍼', '화이트 플래티넘'], ['옐로 코퍼', '옐로 골드']]) if (o.stamps['color:' + a]) { o.stamps['color:' + b] ||= o.stamps['color:' + a]; delete o.stamps['color:' + a]; }   // 이름이 바뀐 도장
     let aging = Genes.fill;
-    { const fill = v => { if (!v || typeof v !== 'object') return; if (v.g && v.g.pig && v.g.tail && v.temper) { const x = v.x && typeof v.x === 'object' ? v.x : {}; v.x = { ...x, wild: x.wild || [0, 0], nov: x.nov || [0, 0] }; } Object.values(v).forEach(fill); }; fill(o); }   // 야생의 피와 변이 칸이 없는 베타
+    { const fill = v => { if (!v || typeof v !== 'object') return; if (v.g && v.g.pig && v.g.tail && v.temper) { const x = v.x && typeof v.x === 'object' ? v.x : {}; v.x = { ...x, wild: [0, 0], nov: x.nov || [0, 0] }; } Object.values(v).forEach(fill); }; fill(o); }   // 야생의 피와 변이 칸이 없는 베타
     for (const k of Object.keys(o.breedNames || {})) if (k.includes('야생형')) { o.breedNames[k.replace('야생형', '비늘점')] ||= o.breedNames[k]; delete o.breedNames[k]; }   // 무늬 이름이 바뀌었다. 지어 준 품종 이름은 이어 간다
     const walk = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.tail) aging(x); Object.values(x).forEach(walk); };
     const old = o.wildPop && !o.wildPop.iris, gone = Genes.GONE, step = o.wildPop && !o.wildPop.size ? 0 : 1, few = !o.wildPop || (o.wildPop.finp || []).length === 4; if (few) aging = Genes.aged; walk(o);
@@ -772,6 +771,7 @@ const Core = (() => {
       if (o.fish.length) o.regrade = 1; for (const x of (o.show || {}).log || []) if (!x.rank) for (const y of (o.strain || {}).done || []) if (y.m && y.m.includes(String(x.id).split('.')[0])) y.gold ||= x.day;
     }
     if (!(o.law >= 10)) { const keep = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.g.finp) Genes.settleFin(x); Object.values(x).forEach(keep); }; keep(o); }   // 지느러미 무늬 둘이 함께 보이는 규칙. 그 전부터 있던 베타와 카드, 사진은 모습을 그대로 지킨다
+    if (o.stamps) delete o.stamps['wild:moss'];                    // 이끼빛은 게임에서 뺐다
     o.law = 10;                                                    // 이 저장은 새 우열과 새 비율로 옮겼다
     if (!old) return;
     for (const k of Genes.KEYS) {                                 // 야생의 비율은 새 비율에 그동안 변한 만큼을 곱해 옮긴다

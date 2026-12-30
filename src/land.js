@@ -5,7 +5,7 @@
 const Land = (() => {
   const S = () => Core.S, R = Math.random, pick = a => a[R() * a.length | 0], TAU = Math.PI * 2;
   const LIST = [
-    { id: 'field', like: 'grit', name: '초록 논', day: 15, text: '볏짚과 물풀이 많고, 이끼빛 야생 베타가 살아요', item: ['straw', 'wood', 'weed', 'stone', 'shell'], gene: '야생 베타가 살아요. 스플렌덴스의 이끼빛 유전자는 초록 논에서만 만나요.' },
+    { id: 'field', like: 'grit', name: '초록 논', day: 15, text: '볏짚과 물풀이 많고, 야생 베타가 살아요', item: ['straw', 'wood', 'weed', 'stone', 'shell'], gene: '야생 베타 스플렌덴스가 살아요. 어항의 베타 대부분이 이 종에서 왔어요.' },
     { id: 'lotus', like: 'eye', name: '연꽃 연못', need: 1, base: 'field3', text: '커다란 연잎 밑에 꽃과 물고기가 숨어요. 오렌지빛과 테두리 지느러미가 자주 보여요', item: ['weed', 'shell', 'almond', 'marble', 'weed'], gene: '오렌지빛 아이와 지느러미 끝에 테두리가 있는 아이가 많아요.', bias: { pig: ['orange', 'yellow'], finp: ['edge'], tail: ['veil', 'delta'] },
       events: [{ text: '연잎 위에 물방울이 또르르 굴러요.', options: [{ label: '잎을 살짝 기울인다', text: '물방울 속에서 유리구슬이 굴러 나왔어요.', item: 'marble' }, { label: '굴러가는 걸 본다', text: '물방울 둘이 만나 하나가 되었어요.' }] }, { text: '꽃 속에서 벌이 꾸벅꾸벅 졸아요.', options: [{ label: '깨우지 않고 지나간다', text: '꽃잎 아래 빈 조개가 있었어요.', item: 'shell' }, { label: '그늘을 만들어 준다', text: '벌이 기지개를 켜고 날아갔어요.' }] }, { text: '할아버지가 쪽배에서 연밥을 따고 있어요.', options: [{ label: '배를 잡아 드린다', text: '고맙다며 마른 잎을 한 장 주셨어요.', item: 'almond' }, { label: '손을 흔든다', text: '할아버지가 모자를 벗어 흔들었어요.' }] }],
       foe: 1 },

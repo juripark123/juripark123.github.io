@@ -50,7 +50,7 @@ const Book = (() => {
     const thaw = g => Core.dress({ ...g }, { x: g.x || { wild: [0, 0], nov: [0, 0] }, cared: s.day, name: g.name });
     const stampBox = (key, name, hint, group) => { const on = s.stamps[key]; return el('button', { type: 'button', class: 'stamp has' + (on ? ' on' : ''), onclick: () => { Sound.tap(); stampOpen(key, on ? name : hint, group); } }, BookArt.stamp(key, !on, name), on ? name : hint); };
     function stampOpen(key, name, group) {                          // 도장을 누르면 크게 본다
-      const on = s.stamps[key], mine = on ? [...s.fish, ...Core.pondAll()].filter(f => key === 'wild:moss' ? Core.shown(f, 'wild') : /^wild:/.test(key) ? Genes.species(f) === key.slice(5) : Core.stampsOf(f).includes(key)) : [];
+      const on = s.stamps[key], mine = on ? [...s.fish, ...Core.pondAll()].filter(f => /^wild:/.test(key) ? Genes.species(f) === key.slice(5) : Core.stampsOf(f).includes(key)) : [];
       const q = sheet(name, [BookArt.stamp(key, !on, name, 320, 240), el('p', { class: 'muted' }, group + (on ? ` · ${on}일째에 처음 찾았어요` : ' · 아직 못 만났어요')), on && called(key) ? el('p', { class: 'muted' }, called(key)) : null, (D => on && D.length ? el('p', {}, '한 마리에 함께 보이기도 해요: ' + D.map(x => Genes.nameOf('finp', x)).join(', ')) : null)(Genes.DUO.filter(d => d.includes(key.slice(5)) && key.startsWith('finp:')).map(d => d[0] === key.slice(5) ? d[1] : d[0])), mine.length ? el('p', {}, '함께 사는 베타: ' + mine.slice(0, 3).map(nameOfFish).join(', ') + (mine.length > 3 ? ` 외 ${mine.length - 3}마리` : '')) : null, on && group === '꼬리' && Alike.of(key.slice(5, -1)) ? btn('비슷한 꼬리와 견주기', () => Alike.open(key.slice(5, -1)), 'sub wide') : null], { onclose: () => BookArt.watch(p.box) }); BookArt.watch(q.box);
     }
     // 야생 종을 진짜 비율로 나란히. 작은 종부터
@@ -75,7 +75,7 @@ const Book = (() => {
     function page() {
       const count = (n, all) => el('div', { class: 'row count', role: 'img', 'aria-label': `${n} / ${all}` }, el('div', { class: 'grow' }, meter(n, all)), el('b', {}, `${n}/${all}`));
       if (tab === 'stamp') {                                      // 묶음마다 그림 한 칸. 누르면 그 묶음의 도장이 모두 보인다
-        const L = Core.ALL_STAMPS.concat({ group: '야생 모습', key: 'wild:moss', name: '이끼빛', hint: '초록 논 어딘가' }, Genes.KIN.map(([k, n]) => ({ group: '야생 모습', key: 'wild:' + k, name: n, hint: Land.home(k) || '아직 모르는 물가' }))), on = x => s.stamps[x.key];
+        const L = Core.ALL_STAMPS.concat(Genes.KIN.map(([k, n]) => ({ group: '야생 모습', key: 'wild:' + k, name: n, hint: Land.home(k) || '아직 모르는 물가' }))), on = x => s.stamps[x.key];
         p.fill(count(Core.stampCount(), Core.ALL_STAMPS.length), shelves(L).flatMap(([n, G]) => [el('h3', { class: 'part' }, n), el('div', { class: 'tiles c3 book' }, G.map(([g, , rows]) => { const M = rows.flatMap(r => r[1]), have = M.filter(on), x = have.find(x => /^finc:(blue|red|yellow)/.test(x.key)) || have.at(-1) || M[0]; return Easy.tile(BookArt.stamp(x.key, !have.length, g), g, () => groupOpen(g, rows), { full: `${g} 형질. ${have.length} / ${M.length}`, badge: have.length === M.length ? '✓' : `${have.length}/${M.length}` }); }))]));
       }
       if (tab === 'card') {                                       // 카드책. 한 권뿐이면 바로 펼친다
