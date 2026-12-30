@@ -1,23 +1,21 @@
-/* 베타 쇼의 부문 놀이 (src/divshow.js) */
+/* 베타 쇼의 부문 춤 (src/divshow.js) */
 .showbox .dvbtn{opacity:1!important;min-height:64px;font-size:22px;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 .dvtwo{display:flex;gap:12px}.dvtwo .dvbtn{flex:1;min-width:0}.dvtwo.off{opacity:.45}
-.dvarr{display:grid;place-items:center}.dvarr .icon{width:34px;height:34px;stroke-width:3.4}.dvarr.l{transform:scaleX(-1)}.dvarr.u{transform:rotate(-90deg)}
+.dvarr{display:grid;place-items:center}.dvarr .icon{width:34px;height:34px;stroke-width:3.4}.dvarr.l{transform:scaleX(-1)}.dvarr.u{transform:rotate(-90deg)}.dvarr.n{transform:rotate(90deg)}
 .dvdots{display:flex;gap:9px;justify-content:center}.dvdots i{width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 2px rgba(70,60,40,.35)}
 .dvdots.many{gap:6px}.dvdots.many i{width:13px;height:13px}.dvdots .a{background:#f0b429}.dvdots .b{background:#9fcf9a}.dvdots .c{background:#d98a72}
-.dvsteps{display:flex;gap:7px;justify-content:center;min-height:9px}.dvsteps i{width:26px;height:9px;border-radius:5px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1.5px rgba(70,60,40,.35)}.dvsteps .on{background:#f3cf77}.dvsteps .ok{background:#6fa58f}
-.dvpad{flex:1 1 92px;min-height:46px;max-height:130px;display:flex;align-items:center;justify-content:center;gap:14px;border-radius:18px;background:var(--paper);box-shadow:inset 0 0 0 3px rgba(120,95,60,.35);touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize}.dvpad.on{box-shadow:inset 0 0 0 3px var(--coral)}
-.dvpad i{display:grid;transform:rotate(-90deg)}.dvpad i:last-child{transform:rotate(90deg)}.dvpad .icon{width:26px;height:26px;stroke-width:3}.dvpad b{white-space:nowrap}
-.dvpat{position:absolute;overflow:hidden;transition:opacity .28s}.dvpat.shut{opacity:0}.dvpat canvas{display:block;max-width:100%}
-.dvpat .one{position:absolute;inset:0;display:grid;place-content:center;justify-items:center}.dvpat .one b{background:var(--paper);color:var(--ink);padding:4px 14px;border-radius:12px;font-size:17px}
-.dvmany{position:absolute;inset:0;display:grid}.dvmany button{background:none;border:0;padding:0;display:grid;place-items:center;border-radius:16px;animation:dvbob 2.8s ease-in-out infinite;animation-delay:var(--d)}
-.dvmany .yes{box-shadow:inset 0 0 0 4px #ffd23e;background:rgba(255,240,180,.45)}.dvmany .no{opacity:.35}@keyframes dvbob{50%{transform:translateY(4px)}}
 .top .dvcheer{display:flex;align-items:center;gap:5px;margin:0 auto}.dvcheer small{font-size:14px;white-space:nowrap}.dvcheer i,.dvcheer u{display:block;height:19px;background:#d5cfbd;clip-path:polygon(50% 0,63% 35%,100% 38%,71% 61%,81% 98%,50% 77%,19% 98%,29% 61%,0 38%,37% 35%)}.dvcheer i{width:19px;flex:none}.dvcheer u{clip-path:none;width:0;background:#f0a81e}
 .dvcheer.full{animation:dvup .4s 3 alternate}@keyframes dvup{to{transform:scale(1.1)}}.top:has(.dvcheer)>button{margin-left:0!important}
 .dvencore{display:grid;gap:4px}.dvencore b{font-size:28px}.dvencore span{font-size:18px}
 .showcard .showplay{font-size:13px;color:var(--soft);line-height:1.25;word-break:keep-all}
-.showbox:has(.dvdots,.dvpad,.dvbtn)>*{width:100%;max-width:560px;margin-inline:auto;flex-shrink:0}.showbox>.dvpad{flex-shrink:1}
-.dvmany canvas{max-height:100%;object-fit:contain}
-@media(min-width:900px){.showbox>.dvpad{max-height:84px}}
+.showbox:has(.dvdots,.dvbtn)>*{width:100%;max-width:560px;margin-inline:auto;flex-shrink:0}
 @media(max-width:374px){.dvcheer small{display:none}}
-@media(prefers-reduced-motion:reduce){.dvmany button,.dvcheer.full{animation:none}}
-@media(max-height:620px){.showbox .dvbtn{min-height:44px;font-size:19px}.dvdots i{width:11px;height:11px}.dvdots.many i{width:10px;height:10px}.dvpad{flex-basis:52px}.dvsteps i{height:7px}.dvsteps{min-height:7px}.dvarr .icon{width:26px;height:26px}}
+@media(prefers-reduced-motion:reduce){.dvcheer.full{animation:none}}
+@media(max-height:620px){.showbox .dvbtn{min-height:44px;font-size:19px}.dvdots i{width:11px;height:11px}.dvdots.many i{width:10px;height:10px}.dvarr .icon{width:26px;height:26px}}
+/* 박자 줄과 터지는 효과 */
+.dnlane{display:block;width:100%;height:56px;border-radius:16px;box-shadow:0 0 0 2px rgba(90,70,45,.5)}
+@media(max-height:620px){.dnlane{height:40px;border-radius:12px}.showbox:has(.dnlane) .dvdots{display:none}}
+.showbox:has(.dnlane) .dvbtn{--u:0;position:relative;overflow:hidden;transition:transform .07s}.showbox:has(.dnlane) .dvbtn.on{transform:scale(calc(.965 - .025*var(--u)),calc(.93 - .05*var(--u)))}
+.showbox:has(.dnlane) .dvbtn::after{content:'';position:absolute;inset:0;background:radial-gradient(#ffd23e,rgba(255,190,50,.2));opacity:0;pointer-events:none}.showbox:has(.dnlane) .dvbtn.on::after{opacity:calc(.15 + .5*var(--u))}
+.dnwrap{width:100%;position:relative;z-index:3}.dnpopc{position:absolute;left:-16px;top:-230px;width:calc(100% + 32px);height:calc(100% + 270px);pointer-events:none}
+@media(min-height:621px) and (max-height:760px){.showbox:has(.dnlane){gap:6px}.dnlane{height:44px}.showbox:has(.dnlane) .dvbtn{min-height:48px}.showbox:has(.dnlane) .dvdots i{width:11px;height:11px}}@media(min-width:900px) and (max-height:860px){.showbox:has(.dnlane){gap:5px}.dnlane{height:44px}.showbox:has(.dnlane) .dvbtn{min-height:46px}.showbox:has(.dnlane) .dvdots i{width:10px;height:10px}}

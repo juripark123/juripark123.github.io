@@ -165,6 +165,66 @@ const Sound = (() => {
       dull: () => { if (!mine || song !== mine) return; const q = mine.soft.frequency, n = ac.currentTime; q.cancelScheduledValues(n); q.setValueAtTime(700, n); q.linearRampToValueAtTime(6000, n + .7); } };   // 놓치면 음악이 잠깐 먹먹해진다
   }
 
+  // ---------- 춤 심사의 음악: 북과 튕기는 베이스가 박자를 끌고, 내 차례 앞 마디에서는 하나 둘 셋만 남는다 ----------
+  // 한 마디는 열여섯 칸. swing은 뒤 박자를 살짝 늦춰 통통 튀게 한다. 가락은 두지 않는다. 친구와 내가 추는 동작이 가락이 된다
+  const GROOVE = {
+    turn: { bpm: 122, swing: .16, kick: [0, 6, 8], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], open: [14], bass: { 0: 0, 4: 12, 6: 7, 8: 0, 10: 12, 14: 10 }, stab: [6, 14], wood: [] },
+    fan: { bpm: 112, swing: .08, kick: [0, 3, 8, 10], snare: [4, 12], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], open: [6], bass: { 0: 0, 3: 0, 6: 12, 8: 0, 10: 7, 11: 10, 14: 12 }, stab: [4, 7, 15], wood: [] },
+    flap: { bpm: 126, swing: 0, kick: [0, 6, 8, 14], snare: [4, 12], hat: [2, 6, 10, 14], open: [], bass: { 0: 0, 3: 7, 6: 12, 8: 0, 11: 7, 14: 12 }, stab: [3, 6, 11], wood: [0, 3, 6, 10, 12] },
+    wave: { bpm: 98, swing: .24, kick: [0, 8, 11], snare: [4, 12], hat: [0, 3, 4, 7, 8, 11, 12, 15], open: [6], bass: { 0: 0, 3: 7, 6: 12, 8: 0, 11: 10, 14: 7 }, stab: [4, 11], wood: [] },
+    crown: { bpm: 104, swing: 0, kick: [0, 4, 8, 12], snare: [4, 12], hat: [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15], open: [2, 6, 10, 14], bass: { 0: 0, 2: 12, 4: 0, 6: 12, 8: 0, 10: 12, 12: 7, 14: 10 }, stab: [6, 14], wood: [] },
+    twin: { bpm: 114, swing: 0, kick: [0, 6, 8, 14], snare: [12], hat: [0, 2, 4, 6, 8, 10, 12, 14], open: [], bass: { 0: 0, 3: 7, 6: 12, 8: 0, 11: 7, 14: 12 }, stab: [2, 5, 10, 13], wood: [0, 3, 6, 10, 12] },
+    snap: { bpm: 128, swing: .1, kick: [0, 8, 10], snare: [4, 12], hat: [2, 6, 10, 14], open: [14], bass: { 0: 0, 4: 7, 8: 12, 12: 7 }, stab: [2, 6, 10, 14], wood: [6, 14] },
+    giant: { bpm: 86, swing: 0, kick: [0, 3, 10], snare: [8], hat: [0, 4, 8, 12], open: [14], bass: { 0: 0, 3: 0, 6: 12, 10: 0, 13: 10 }, stab: [8], wood: [] },
+    pose: { bpm: 112, swing: .12, kick: [0, 3, 6, 10], snare: [4, 12], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], open: [], bass: { 0: 0, 3: 12, 4: 10, 6: 12, 10: 0, 11: 7, 14: 10 }, stab: [2, 9, 14], wood: [] },
+    glow: { bpm: 118, swing: 0, kick: [0, 4, 8, 12], snare: [4, 12], hat: [0, 4, 8, 12], open: [2, 6, 10, 14], bass: { 2: 0, 3: 12, 6: 0, 7: 12, 10: 7, 11: 10, 14: 12 }, stab: [0, 3, 6, 10], wood: [15] } };
+  const PROG = [[0, 'M'], [9, 'm'], [5, 'M'], [7, 'D'], [5, 'M'], [0, 'M']], QUAL = { M: [0, 4, 7, 9, 12], m: [0, 3, 7, 10, 12], D: [0, 4, 7, 10, 12] };
+  function groove(kind, fast, plan) {
+    wake(); const G = GROOVE[kind], Q = 60 / (G.bpm * fast), BAR = Q * 4, LEAD = BAR, hzm = n => 440 * 2 ** ((n - 69) / 12), low = r => r > 6 ? r - 12 : r, loud = () => musicOn() || sfxOn(), mid = .5 + G.swing / 2;
+    const at = s8 => { const b = Math.floor(s8 / 2), f = s8 / 2 - b; return (b + (f < .5 ? f * 2 * mid : mid + (f - .5) * 2 * (1 - mid))) * Q; }, pos = t => { const b = Math.floor(t / Q), f = t / Q - b; return (b + (f < mid ? f / mid * .5 : .5 + (f - mid) / (1 - mid) * .5)) * 2; };
+    let t = -LEAD, start = 0, next = -1, bus = null, timer2 = 0, hot = 0, froze = false, tone = null, rise = null; const last = plan.length;
+    const blow = (to, type, f, at0, d, v, cut, q = 1) => { const b = filter('lowpass', cut, to, q); b.frequency.setValueAtTime(cut, at0); b.frequency.exponentialRampToValueAtTime(Math.max(180, cut * .25), at0 + d); osc(b, type, f, at0, d, v, .004); };
+    // 북과 찰랑이는 밝은 잡음으로 만든다. 폰의 작은 스피커에서도 또렷하게 들린다
+    const bright = () => { if (groove.w && groove.w.sampleRate === ac.sampleRate) return groove.w; const b = groove.w = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
+    const nz = (x, d, f, v, type = 'highpass', q = .8) => { const n = ac.createBufferSource(), g = ac.createGain(), b = filter(type, f, bus, q); n.buffer = bright(); n.connect(g); g.connect(b); g.gain.setValueAtTime(v, x); g.gain.exponentialRampToValueAtTime(.0005, x + d); n.start(x, Math.random() * .7); n.stop(x + d + .02); };
+    const D = { kick: (x, v = 1) => { osc(bus, 'sine', 165, x, .17, .42 * v, .002, 48); osc(bus, 'triangle', 420, x, .03, .16 * v, .001, 120); }, snare: (x, v = 1) => { nz(x, .14, 1500, .24 * v); osc(bus, 'triangle', 215, x, .09, .2 * v, .002, 140); }, clap: (x, v = 1) => { for (const k of [0, .011, .023]) nz(x + k, k > .02 ? .13 : .012, 1700, .5 * v, 'bandpass', 1.1); }, hat: (x, v = 1, d = .035) => nz(x, d, 7500, .15 * v), wood: (x, v = 1, f = 900) => { osc(bus, 'sine', f, x, .06, .2 * v, .001, f * .8); osc(bus, 'triangle', f * 2.4, x, .025, .08 * v, .001); } };
+    const bassN = (f, x, d, v) => { blow(bus, 'sawtooth', f, x, d, v * .5, 900, 4); osc(bus, 'sine', f, x, d, v * .42, .004); blow(bus, 'square', f * 2, x, d * .5, v * .14, 1500, 2); }, stab = (r, q, x, v) => { for (const n of [QUAL[q][1], QUAL[q][3], QUAL[q][2] + 12]) blow(bus, 'sawtooth', hzm(60 + low(r) + n), x, .11, v, 2600, 2); };
+    function bar(n) {
+      const x0 = start + n * BAR, T16 = s => Math.max(ac.currentTime, x0 + at(s / 2)), k = n < 0 ? 'in' : n >= last ? 'end' : plan[n][0], [r, q] = n < 0 || n >= last ? PROG[0] : k === 'count' ? [7, 'D'] : PROG[plan[n][1] % PROG.length], root = hzm(36 + (r > 7 ? r - 12 : r));
+      if (k === 'end') { D.kick(T16(0)); D.clap(T16(0)); nz(T16(0), .9, 5500, .13); bassN(root, T16(0), .7, .6); stab(r, q, T16(0), .1); return; }
+      if (k === 'in') { [0, 4, 8].forEach((s, i) => D.wood(T16(s), 1.1, 900)); [12, 13, 14, 15].forEach((s, i) => D.snare(T16(s), .35 + i * .17)); return; }
+      if (k === 'count') {                                             // 하나, 둘, 셋! 그리고 북이 굴러 내 차례로 넘어간다
+        bassN(root, T16(0), .3, .5); stab(r, q, T16(0), .07); [0, 4, 8].forEach((s, i) => { D.clap(T16(s), .9); D.kick(T16(s), .7); osc(bus, 'triangle', 784, T16(s), .13, .2, .004); osc(bus, 'sine', 1568, T16(s), .07, .07, .004); }); [2, 6, 10].forEach(s => D.hat(T16(s), .8)); [12, 13, 14, 15].forEach((s, i) => D.snare(T16(s), .3 + i * .2)); osc(bus, 'triangle', 1047, T16(12), .2, .24, .004); return;
+      }
+      // 멈춤 춤: 자세를 지키는 동안은 음악도 뚝 끊긴다. 시계 소리만 남는다
+      const hush = plan[n][2] || [], quiet = s => hush.some(([a, b]) => s >= a && s < b), on = L => L.filter(s => !quiet(s)); for (let s = 0; s < 16; s += 2) if (quiet(s)) D.wood(T16(s), s % 4 ? .3 : .5, 1700);
+      const me = k === 'me'; on(G.kick).forEach(s => D.kick(T16(s), s ? .85 : 1)); on(G.snare).forEach(s => { D.snare(T16(s), .75); D.clap(T16(s), .7); }); on(G.hat).forEach(s => D.hat(T16(s), s % 4 === 2 ? 1 : .55)); on(G.open).forEach(s => D.hat(T16(s), .8, .16)); on(G.wood).forEach(s => D.wood(T16(s), .55, 1150));
+      if (me) nz(T16(0), .6, 6000, .09); for (const s of on(Object.keys(G.bass))) bassN(root * 2 ** (G.bass[s] / 12), T16(+s), Q * .42, .5); on(G.stab).forEach(s => stab(r, q, T16(s), me ? .035 : .05)); if (hot > 1) for (let s = 0; s < 16; s++) if (!quiet(s)) D.hat(T16(s), s % 4 ? .3 : .6, .02);
+    }
+    const feed = () => { if (froze || !ac || ac.state !== 'running') return; while (next <= last && start + next * BAR < ac.currentTime + .28) { if (musicOn()) bar(next); next++; } };
+    // 폰은 처음 누른 뒤에야 소리를 켜 주고, 켜지기까지 잠깐 걸린다. 켜질 때까지 첫 박자를 기다리고(1.5초까지), 그보다 늦으면 지금 박자부터 이어 붙인다
+    let live = false, over = false, held = 0;
+    const arm = () => { if (live || over || !ac || ac.state !== 'running' || !loud()) return; live = true; want = ''; if (song) play(null); if (bed) { const b = bed; glide(b.g.gain, .25, .4); } tone = filter('lowpass', 18000, out, .5); bus = gain(0.8, tone); bus.connect(gain(.05, room)); bright(); const late = t > -LEAD + .01; start = ac.currentTime - t + (late ? 0 : .12); if (late) next = Math.ceil(t / BAR); feed(); timer2 = setInterval(feed, 70); };
+    arm(); if (!live && ac && loud()) { ac.addEventListener('statechange', arm); held = 1.5; }
+    const lead = (f, mine, v) => { if (!ac || ac.state !== 'running' || !sfxOn() && !musicOn()) return; const x = ac.currentTime + .003, b = bus || out; if (mine) { blow(b, 'square', f, x, .22, v * .55, 4200, 2); osc(b, 'triangle', f, x, .3, v, .003); osc(b, 'sine', f * 2, x, .12, v * .4, .003); } else { osc(b, 'sine', f, x, .34, v, .003); osc(b, 'sine', f * 4, x, .07, v * .3, .002); } };
+    // 꾹 누르는 동안 차오르는 소리. 떼면 바로 멎는다
+    const charge = (ph, dur, how) => { settle(); if (!bus || ac.state !== 'running') return; const x = ac.currentTime + .01, [r] = PROG[ph % PROG.length], f = hzm(60 + low(r)), g = ac.createGain(), b = filter('lowpass', 500, g, 5), L = []; g.connect(bus); g.gain.setValueAtTime(.001, x); g.gain.linearRampToValueAtTime(.13, x + dur); b.frequency.setValueAtTime(420, x); b.frequency.exponentialRampToValueAtTime(3600, x + dur); for (const c of how === 'low' ? [.5, .503] : [1, 1.006]) { const o = ac.createOscillator(); o.type = how === 'wave' ? 'triangle' : 'sawtooth'; o.frequency.setValueAtTime(f * c, x); if (how === 'wave') { const n = Math.max(1, Math.round(dur / Q)); for (let i = 0; i < n; i++) { o.frequency.exponentialRampToValueAtTime(f * c * 1.5, x + dur * (i + .5) / n); o.frequency.exponentialRampToValueAtTime(f * c, x + dur * (i + 1) / n); } } else o.frequency.exponentialRampToValueAtTime(f * c * 2, x + dur); o.connect(b); o.start(x); o.stop(x + dur + .4); L.push(o); }
+      const n = ac.createBufferSource(), h = filter('highpass', 3000, g); n.buffer = bright(); n.loop = true; n.connect(gain(.12, h)); n.start(x); n.stop(x + dur + .4); rise = g; };
+    const settle = () => { if (!rise) return; const g = rise; rise = null; glide(g.gain, 0, .025); setTimeout(() => g.disconnect(), 200); };
+    // 딱 맞은 순간: 북, 손뼉, 심벌, 화음, 빠르게 올라가는 세 음을 한 번에 겹친다
+    const slam = (ph, power) => { settle(); if (!bus || ac.state !== 'running') return; const x = ac.currentTime + .003, [r, q] = PROG[ph % PROG.length]; D.kick(x, .95 * power); D.clap(x, 1.05 * power); D.snare(x, .55 * power); nz(x, .75, 5200, .16 * power); stab(r, q, x, .13 * power); [0, 2, 4].forEach((n, i) => osc(bus, 'triangle', hzm(84 + low(r) + QUAL[q][n]), x + i * .035, .3, .15 * power, .002)); };
+    const snap = v => { if (!bus || ac.state !== 'running') return; const x = ac.currentTime + .003; D.clap(x, .8 * v); D.wood(x, 1.2 * v, 1250); osc(bus, 'sine', 210, x, .09, .3 * v, .001, 70); };
+    // 자이언트의 쿵: 아주 낮은 북과 큰 종의 울림
+    const stomp = v => { if (!bus || ac.state !== 'running') return; const x = ac.currentTime + .003; osc(bus, 'sine', 120, x, .5, .6 * v, .002, 40); osc(bus, 'triangle', 300, x, .06, .25 * v, .001, 90); nz(x, .3, 260, .3 * v, 'lowpass', .7); [[392, .16], [1082, .07], [2110, .035]].forEach(([f, a]) => osc(bus, 'sine', f, x, .8, a * v, .002)); };
+    const dull = () => { settle(); if (!tone) return; const f = tone.frequency, n = ac.currentTime; f.cancelScheduledValues(n); f.setValueAtTime(480, n); f.exponentialRampToValueAtTime(18000, n + .55); };
+    const applause = () => { if (!bus || ac.state !== 'running') return; for (let i = 0; i < 14; i++) nz(ac.currentTime + .02 + Math.random() * .65, .05, 1100 + Math.random() * 1200, .1 + Math.random() * .08, 'bandpass', 1.4); };
+    // 멈추면 이미 예약한 소리까지 끄고, 이어 하면 to 자리로 되감아 0.6초 뒤에 시작한다
+    const freeze = () => { froze = true; settle(); if (bus) { const b = bus; bus = null; glide(b.gain, 0, .04); setTimeout(() => b.disconnect(), 500); } }, resume = to => { froze = false; t = to - .6; if (!live) return; bus = gain(.8, tone); bus.connect(gain(.05, room)); start = ac.currentTime - t; next = Math.ceil(t / BAR); feed(); };
+    return { stomp, freeze, resume, charge, settle, slam, snap, dull, applause, Q, BAR, at, pos, now: dt => { if (froze) return t; arm(); if (live) return t = Math.max(t, ac.currentTime - start - (ac.outputLatency || 0)); if (held > 0) { held -= dt; return t; } return t += dt; }, sounding: () => live, cue: (ph, i, mine) => { const [r, q] = PROG[ph % PROG.length]; lead(hzm(72 + low(r) + QUAL[q][i]), mine, mine ? .3 : .26); }, hot: n => { hot = n; },
+      stop: () => { over = true; if (ac) ac.removeEventListener('statechange', arm); settle(); clearInterval(timer2); if (bus) { const b = bus; glide(b.gain, 0, .25); setTimeout(() => b.disconnect(), 900); bus = null; } want = 'tank'; later(); } };
+  }
+
+
   // ---------- 물소리와 장소의 숨소리 ----------
   const bubble = (to, t, v = .05) => { const f = rnd(350, 900); osc(to, 'sine', f, t, rnd(.05, .11), v, .008, f * rnd(1.5, 2.2)); };
   const bubbles = (to, t, n, v) => { for (let i = 0; i < n; i++) bubble(to, t + i * rnd(.05, .13), v * rnd(.5, 1)); };
@@ -225,7 +285,7 @@ const Sound = (() => {
   // 축하 소리가 묻히지 않게 음악을 잠깐 낮춘다
   function duck(s) { if (!musicOn()) return; const g = music.gain, n = ac.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(.35, n + .12); g.setValueAtTime(.35, n + s); g.linearRampToValueAtTime(1, n + s + .9); }
   const S = {
-    wake, ambient, track, sfxOn, musicOn, setSfx: on => turn('sound', on), setMusic: on => turn('music', on), get place() { return want; }, get now() { return [song, bed].map(x => x ? x.kind : '').join('/'); },
+    wake, ambient, track, groove, sfxOn, musicOn, setSfx: on => turn('sound', on), setMusic: on => turn('music', on), get place() { return want; }, get now() { return [song, bed].map(x => x ? x.kind : '').join('/'); },
     tap: fx('tap', 40, t => { osc(sfx, 'sine', 560, t, .07, .13, .003, 400); osc(sfx, 'sine', 1500, t, .02, .03, .002); }),                                             // 버튼
     open: fx('open', 80, t => { osc(sfx, 'sine', 330, t, .13, .08, .02, 520); }), close: fx('close', 80, t => { osc(sfx, 'sine', 480, t, .12, .07, .01, 300); }),          // 창
     page: fx('page', 80, t => { hiss(sfx, t, .16, 1500, 3800, .5, .8); }),                                                                                           // 도감 넘기기

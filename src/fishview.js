@@ -64,8 +64,8 @@ const View = (() => {
     constructor(canvas) { super(canvas); this.r = { turn: { from: 0, to: 0, t0: -9 }, curl: 0, steer: PaintedBetta.prototype.steer, yaw: PaintedBetta.prototype.yaw }; }
     ready() { return this.lend || this.r; }                       // 도는 자세는 저마다 따로 가진다
     draw(f, o) {
-      const s = atelier(), R = s.ready(), { turn, curl, glance } = R, me = this.r, { width: w, height: h } = this.c; s.size(w, h, 1); R.turn = me.turn; R.curl = me.curl; R.glance = me.glance; this.lend = R;
-      try { super.draw(f, o); } finally { this.lend = null; R.turn = turn; R.curl = curl; R.glance = glance; }
+      const s = atelier(), R = s.ready(), { turn, curl, glance } = R, me = this.r, { width: w, height: h } = this.c; s.size(w, h, 1); R.turn = me.turn; R.curl = me.curl; R.glance = me.glance; R.wing = me.wing || null; this.lend = R;
+      try { super.draw(f, o); } finally { this.lend = null; R.wing = null; R.turn = turn; R.curl = curl; R.glance = glance; }
       // 몸이 닿을 수 있는 자리만 지우고 옮긴다. 온 화면을 옮기면 느린 폰에서 무겁다
       const e = extent(f, o.stage), n = Math.hypot(Math.max(500 - e.l, e.r - 500) * (o.len || 1), Math.max(e.up, e.dn)) * o.scale * o.d * Math.max(1, shape(f, o.stage).size) * (o.near || 1) * 1.3 + 8, x = Math.max(0, Math.floor(o.x * o.d - n)), y = Math.max(0, Math.floor(o.y * o.d - n)), W = Math.min(w, Math.ceil(o.x * o.d + n)) - x, H = Math.min(h, Math.ceil(o.y * o.d + n)) - y, g = this.c.getContext('2d');
       if (this.was) g.clearRect(...this.was); this.was = W > 0 && H > 0 ? [x, y, W, H] : null; if (this.was) g.drawImage(s.c, x, y, W, H, x, y, W, H); rest();

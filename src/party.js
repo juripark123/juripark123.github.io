@@ -1,8 +1,8 @@
 // 집들이. 이웃 한 사람이 보고 싶은 방을 귀띔하면, 모아 둔 벽지와 장식을 섞어 꾸미고 초대한다. 나흘에 한 번, 하루의 칸은 쓰지 않는다
-// 새 손님은 연꽃 테마(nook.js의 lotus)를 한 가지씩 선물로 가져온다. 일곱 사람이 다녀가면 한 벌이 된다
+// 새 손님은 연꽃 테마(nook.js의 lotus)를 한 가지씩 선물로 가져온다. 여덟 사람이 다녀가면 한 벌이 된다
 // S.party = { last: 마지막 집들이 날, now: { id, day, want: [[자리, 테마, 말 번호] 셋] }, got: { 주민: { day, n: 마음 1~4, look: { 자리: 테마 } } } }
 const Party = (() => {
-  const S = () => Core.S, R = Math.random, GAP = 4, NEED = 5, GIFTS = ['seat', 'table', 'rug', 'curtain', 'top', 'hang', 'wall'], PAY = 40;
+  const S = () => Core.S, R = Math.random, GAP = 4, NEED = 5, GIFTS = ['seat', 'table', 'rug', 'curtain', 'top', 'hang', 'wall', 'ceil'], PAY = 40;
   const FEEL = { cherry: ['봄이 온 듯한', '꽃잎 날리는'], xmas: ['눈 오는 밤 같은', '선물이 기다리는'], moon: ['밤하늘 같은', '별을 세고 싶은'], hanok: ['옛날이야기 같은', '한지처럼 담백한'], sea: ['파도 소리 들리는', '조개가 떠오르는'], berry: ['숲속 같은', '새콤한 향이 나는'], maple: ['낙엽 밟는 듯한', '알밤이 떠오르는'], lotus: ['연못가 같은', '물 위의 꽃 같은'], sunny: ['햇살 가득한', '해를 닮은'], rain: ['빗소리 들리는', '수국이 떠오르는'], cake: ['달콤한 냄새가 나는', '딸기 크림 같은'], book: ['책 냄새가 나는', '조용히 책 읽고 싶은'], mush: ['이끼 낀 숲 같은', '버섯이 자라는'], betta: ['물속에 있는 듯한', '베타 지느러미 같은'] };
   const P = () => S().party = S().party || { last: -9, now: null, got: {} }, name = id => World.person(id).name, part = id => Nook.PART.find(p => p.id === id), short = id => part(id).name.replace('의자 ', ''), say = ([p, t, k]) => `${FEEL[t][k]} ${short(p)}`;
   // 가진 것: 자리마다 고를 수 있는 테마
@@ -23,7 +23,7 @@ const Party = (() => {
   }
   // 그 차림의 방 그림. 780 x 1688
   const room = look => Scenes.late(el('canvas', { width: 780, height: 1688 }), g => { Nook.as(look, () => { Scenes.paint(g, 'home', 780, 1688, { ...World.look(), phase: 1, rain: false }); Nook.draw(g, 780, 1688); }); const f = Home.cur(); if (f) { const im = View.snap(f, 300, 225, { flare: .5 }); g.imageSmoothingEnabled = true; g.drawImage(im, 330, 660, 300, 225); } });
-  const EYE = { wall: [70, 262, 150], curtain: [195, 238, 270], top: [195, 200, 270], hang: [195, 150, 250], rug: [262, 628, 230], seat: [190, 590, 190], table: [236, 520, 250] };   // 손님이 볼 때의 화면 가운데와 너비(390 x 844로 본 자리)
+  const EYE = { wall: [70, 262, 150], ceil: [195, 90, 330], curtain: [195, 238, 270], top: [195, 200, 270], hang: [195, 150, 250], rug: [262, 628, 230], seat: [190, 590, 190], table: [236, 520, 250] };   // 손님이 볼 때의 화면 가운데와 너비(390 x 844로 본 자리)
 
   // 거실과 같은 잣대(world.js의 TALL)로 선 주인공과 손님. 둘은 어항의 양옆에 서서 베타를 가리지 않는다
   const ME = [66, 634, 287], YOU = [332, 648], TALL = 322;

@@ -109,7 +109,7 @@ const Contest = (() => {
   }
   // 연습 기록: 베타와 부문마다 [지난 점수, 가장 높은 점수]. 최근에 연습한 마흔만 둔다
   // *: 놀이가 바뀐 부문은 예전 놀이의 점수와 견주지 않고 새로 센다
-  function rehearse(d, f, marks) { const P = data().prac = data().prac || {}, k = `${d.id}${d.id === 'open' || d.id === 'wild' ? '' : '*'}/${f.id}`, old = P[k], n = total(marks); delete P[k]; P[k] = [n, Math.max(n, old ? old[1] : n)]; const K = Object.keys(P); if (K.length > 40) delete P[K[0]]; return { n, last: old ? old[0] : null, best: old ? old[1] : null }; }
+  function rehearse(d, f, marks) { const P = data().prac = data().prac || {}, k = `${d.id}${d.id === 'open' || d.id === 'wild' ? '' : '**'}/${f.id}`, old = P[k], n = total(marks); delete P[k]; P[k] = [n, Math.max(n, old ? old[1] : n)]; const K = Object.keys(P); if (K.length > 40) delete P[K[0]]; return { n, last: old ? old[0] : null, best: old ? old[1] : null }; }
   const ribbons = f => data().log.filter(x => x.id === f.id), crowned = f => (data().crown || []).filter(x => x.id === f.id);
   return { TRICK, PAIR, GRAND, KIND, WHO, BENCH, bench, nth, kinds, last, yearOf, proud, ready, pep, light, pts, total, betta, league, prize, crowned, champs, house, lines, date, DIVS, COIN, RIBBON, LEVEL, MIRROR, ODDS, div, data, isDay, next, today, can, close, novice, needs, hearts, trust, sick, level, swim, flare, care, sum, mirror, hold, LOOK, rivals, table, finish, rehearse, ribbons };
 })();

@@ -13,7 +13,7 @@ const Annex = (() => {
     kitchen: { id: 'kitchen', name: '주방', cost: 9000, pic: 'tea', why: '베타와 이웃에게 줄 젤리를 만들어요', does: [['jelly', '젤리 열두 가지'], ['tea', '잎물 한 번에'], ['nook', '새 가구 셋']], chore: [['tea', 'read'], ['tea', 'note'], ['tea', 'read'], ['tea', 'doze']], tall: .36, hero: [.17, .8], win: [24, 183, 194, 233], rug: [84, 716, 220, 62],
       own: [{ id: 'dine', name: '식탁', cost: 900, own: 1, at: [292, 832, 254], span: [592, 790] }, { id: 'rack', name: '그릇 선반', cost: 700, own: 1, hang: 1, at: [274, 262, 100, 86], span: [250, 350] }, { id: 'kettle', name: '주전자', cost: 500, own: 1, at: [302, 461, 58, 64], span: [395, 475] }] } }, IDS = Object.keys(ROOM);
   let at = '';                                                    // 지금 있는 방. 비어 있으면 거실
-  const N = () => S().annex = S().annex || {}, my = id => (S().annex || {})[id], built = id => !!my(id), parts = id => [...['wall', 'curtain', 'rug'].map(shared), ...ROOM[id].own];
+  const N = () => S().annex = S().annex || {}, my = id => (S().annex || {})[id], built = id => !!my(id), parts = id => [...['wall', 'ceil', 'curtain', 'rug'].map(shared), ...ROOM[id].own];
   const next = () => IDS.find(id => !built(id)), working = () => (S().annex || {}).work;
 
   // ---------- 어항 ----------
@@ -82,7 +82,7 @@ const Annex = (() => {
   // 방 그림 위에 벽지, 커튼, 가구를 얹는다. look을 주면 그 차림으로
   function dress(id, look, tall) {
     const fn = (g, w, h, part) => {   // part: 1 벽지만, 2 그 위에 놓는 것만. 넓은 창에서는 가구가 방 그림의 오른쪽 끝을 넘어가서 나누어 그린다(wide.js)
-      const R = ROOM[id], o = look || { ...my(id).on, ...Nook.trying }, th = k => Nook.THEME.find(t => t.id === o[k]); const where = o.wall && part !== 2 && mask(id, Fit.wide && !tall); if (where) Nook.ART.wall(g, th('wall'), where); if (part === 1) return;
+      const R = ROOM[id], o = look || { ...my(id).on, ...Nook.trying }, th = k => Nook.THEME.find(t => t.id === o[k]); const where = o.wall && part !== 2 && mask(id, Fit.wide && !tall); if (where) Nook.ART.wall(g, th('wall'), where); if (o.wall && part !== 2) Nook.ART.mold(g, th('wall'), id, Fit.wide && !tall ? 'mid' : ''); if (o.ceil && part !== 2) Nook.ART.ceil(g, th('ceil'), id, Fit.wide && !tall ? 'mid' : ''); if (part === 1) return;
       const k = part ? Math.min(2, devicePixelRatio || 1) : g.canvas.width / w, c = document.createElement('canvas'); c.width = Math.round(w * k * 1.2); c.height = Math.round(h * k); const q = c.getContext('2d'); q.scale(c.width / 468, c.height / 844);
       const box = ([x, y, a, b], [X, Y, A, B], fn) => { q.save(); q.translate(X, Y); q.scale(A / a, B / b); q.translate(-x, -y); fn(); q.restore(); };
       if (o.curtain) drape(q, th('curtain'), R.win); const up = part === 2 ? 34 : 0; if (o.rug) box([176, 607, 172, 46], [R.rug[0], R.rug[1] - up, R.rug[2], R.rug[3]], () => Nook.ART.rug(q, th('rug')));
@@ -150,6 +150,6 @@ const Annex = (() => {
   // 어항이 없는 방에서는 무대를 숨긴다
   const show = () => { const f = fishOf(at); if (!f) $('#stage').style.visibility = 'hidden'; stage.glass = 3; stage.world(1, 1); };
   // 집 꾸미기 창이 지금 방의 것을 다루게 한다
-  const now = () => at && built(at) ? { ...ROOM[at], parts: parts(at), on: my(at).on, full: my(at).full, gift: GIFT, spans: { wall: [170, 480], curtain: [170, 420], rug: [700, 780], ...Object.fromEntries(ROOM[at].own.map(p => [p.id, p.span])) } } : null;
+  const now = () => at && built(at) ? { ...ROOM[at], parts: parts(at), on: my(at).on, full: my(at).full, gift: GIFT, spans: { wall: [170, 480], ceil: [0, 150], curtain: [170, 420], rug: [700, 780], ...Object.fromEntries(ROOM[at].own.map(p => [p.id, p.span])) } } : null;
   return { fresh, brew, pour, pale, ROOM, GIFT, enter, leave, go, now, dress, thumb, piece, open, sign, ui, show, choose, morning, news, todo, holds, where, roomOf, built, tankOf, is: id => IDS.includes(id), set at(v) { at = v; }, get at() { return at; }, art };
 })();
