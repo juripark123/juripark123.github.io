@@ -27,7 +27,7 @@ const Guest = (() => {
   }
   function bye() {
     const g = now(); if (!g) return; const s = S(), f = g.f; Sound.big();
-    const p = sheet('색이 돌아왔어요', [view(g, 330, 240), el('div', { class: 'row' }, tier(f), el('span', {}, `${Core.breedName(f)} · ${f.sex === 'm' ? '수컷' : '암컷'}`)), el('p', {}, `${josa(f.name, '이', '가')} 온몸을 반짝이며 빙글빙글 돌아요!`)],
+    const p = sheet('색이 돌아왔어요', [view(g, 330, 240), el('div', { class: 'row' }, tier(f), el('span', {}, `${Core.breedName(f)} · ${f.sex === 'm' ? '수컷' : '암컷'}`)), el('p', {}, `${josa(f.name, '이', '가')} 온몸을 반짝이며 빙글빙글 돌아요!`), Easy.cardRow(f, '함께 살면 ')],
       { foot: [btn(Core.isWild(f) ? '물가로 보내기 · +60코인' : '새 집 찾아 주기 · +60코인', () => { const it = pick(['almond', 'stone', 'shell', 'marble', 'relic']); Mail.sent(f, 'boat'); Core.release(f); s.coin += 60; s.vital += 6; Core.give(it, 1); done(); p.close(); toast(`60코인과 '${World.itemName ? World.itemName(it) : Trip.itemName(it)}' 선물을 받았어요. 마을 활기가 올랐어요`, 4200); Home.ui(); }, 'sub'), btn('함께 살기', () => { p.close(); Tanks.keep(f, r => { done(); Arrive.play(f, () => { Book.got(r); toast(`${josa(f.name, '이', '가')} 우리집 식구가 됐어요`); Home.ui(); }); }); })], onclose: () => Home.ui() });
   }
   const done = () => { const s = S(); s.guest = null; s.guestNext = s.day + 5 + (R() * 4 | 0); s.guests = (s.guests || 0) + 1; Core.save(); };

@@ -31,6 +31,7 @@ const Core = (() => {
     return (w && !Genes.species(f) ? '이끼빛 ' : '') + (n ? S.novel[n].name + ' ' : '') + Genes.name(f);
   }
   const NEW = ['size', 'len', 'face', 'tone', 'scale', 'snout', 'brow', 'eyes', 'iris'];       // 나중에 생긴 자리
+  const newCards = f => f.family || f.myth || typeof BREEDS === 'undefined' ? 0 : BREEDS.filter(b => !S.cards[b.id] && Genes.fits(f, b)).length;   // 식구로 맞으면 도감에 새로 들어올 카드 수
   const stampsOf = f => {
     if (f.myth) return [];                                       // 환상의 베타는 진짜 형질이 아니라 도장을 찍지 않는다
     const t = Genes.traits(f);
@@ -794,7 +795,7 @@ const Core = (() => {
   const exportCode = () => btoa(unescape(encodeURIComponent(thin(S))));
   function importCode(c) { const old = S; try { const t = decodeURIComponent(escape(atob(c.trim()))); const r = load(t); if (r) { mine = false; save(); return true; } } catch (e) {} S = old; return false; }
 
-  return { get turned() { return turned; }, COMMON, get S() { return S; }, set rnd(r) { R = r; }, set onSave(f) { hook = f; }, get failed() { return failed; }, get rescued() { return rescued; }, oldOne, takeOld, ripen, moveTo, files, clear, revive, get mine() { return mine; }, get file() { return file; }, get SAVE() { return SAVE(); },
+  return { get turned() { return turned; }, newCards, COMMON, get S() { return S; }, set rnd(r) { R = r; }, set onSave(f) { hook = f; }, get failed() { return failed; }, get rescued() { return rescued; }, oldOne, takeOld, ripen, moveTo, files, clear, revive, get mine() { return mine; }, get file() { return file; }, get SAVE() { return SAVE(); },
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, LIFE, wishOn, openWishes, ALL_STAMPS, STEPS,
     GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, able, topicOf, studyLevel, learn, novelOdds, brood, litter, freshName, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     myths, mythOf, toGarden, pondAt, pondAll, pondOpen, pondNo, toPond, fromPond, keepPair, folk, kindred, mateOf, withMate, bond, moveIn, split, leaves, CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, bigFit, keepBig, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,

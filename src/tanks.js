@@ -11,9 +11,10 @@ const Tanks = (() => {
     const px = View.style === 'px', d = px ? 1 : Math.min(2, window.devicePixelRatio || 1), f = t.f || t.fish && Core.byId(t.fish), box = el('div', { class: 'tk', style: `aspect-ratio:${w}/${h}` });
     const lay = (cls, fn) => { const c = el('canvas', { class: cls, width: Math.round(w * d), height: Math.round(h * d) }), g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = !px; try { fn(g); } catch (e) {} box.append(c); return c; };
     const mini = typeof Decorate !== 'undefined' && Decorate.mini, dress = 1;
-    lay('', g => { if (mini && dress) mini(g, t, w, h, 'back'); else View.water('tank')(g, w, h); if (Core.S.slot === 3) { g.fillStyle = 'rgba(18,28,74,.3)'; g.fillRect(0, 0, w, h); } });
+    lay('', g => { if (mini && dress) mini(g, t, w, h, t.fore ? '' : 'back'); else View.water('tank')(g, w, h); if (Core.S.slot === 3) { g.fillStyle = 'rgba(18,28,74,.3)'; g.fillRect(0, 0, w, h); } });
     const duo = f && (t.with || !t.f && t.mate && Core.byId(t.mate)); if (duo) [f, duo].forEach((x, i) => { const k = Math.min(.7, h * .95 / w), a = w * k, b = a * .76, s = View.snap(x, Math.round(a), Math.round(b), { flare: .1 }), c = el('canvas', { class: 'swim' + (still ? ' still' : ''), width: s.width, height: s.height, style: `width:${k * 100}%;left:${i ? (1 - k) * 86 : (1 - k) * 14}%;top:${(i ? 54 : 25) - b / h * 50}%;animation-duration:${5 + (t.n + i) * 1.7 % 3}s;animation-delay:-${(t.n + i * 2) * 1.3 % 5}s` }); c.getContext('2d').drawImage(s, 0, 0); box.append(c); });
     else if (f) { const k = Math.min(f.sex === 'f' ? .84 : .98, h * .92 / w), a = w * k, b = a * .76, c = el('canvas', { class: 'swim' + (still ? ' still' : ''), width: 1, height: 1, style: `width:${k * 100}%;aspect-ratio:${Math.round(a)}/${Math.round(b)};left:${(1 - k) * 50}%;top:${Math.max(6, 46 - b / h * 50)}%;animation-duration:${5 + t.n * 1.7 % 3}s;animation-delay:-${t.n * 1.3 % 5}s` }); box.append(c); View.soon(c, () => { const s = View.snap(f, Math.round(a), Math.round(b), { flare: .1 }); c.style.aspectRatio = ''; c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); }); }
+    if (t.fore) return box;   // 작은 그림에서 큰 장식이 베타를 다 가리지 않게
     if (f && mini && t.items.length) lay('', g => mini(g, t, w, h, 'front')); else if (t.wide && mini) lay('fore', g => mini(g, t, w, h, 'front'));
     return box;
   }

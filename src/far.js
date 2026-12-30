@@ -13,10 +13,11 @@ const Far = (() => {
     { id: 'far7', name: '눈 마을에서 온 산지기', gift: 'stone', say: ['산에서만 살다가 이렇게 넓은 논은 처음 보오.', '우리 마을은 봄에도 눈이 남아 있다오.'] },
     { id: 'far8', name: '먼 항구의 선원', gift: 'relic', say: ['지도에 이 마을을 크게 그려 넣었어요.', '바다를 여러 번 건넜지만 이런 물빛은 드물어요.'] }];
   const IDS = WHO.map(w => w.id), SAY = {
-    lantern: () => `등불이 ${lit()}개나 켜졌다는 소문을 듣고 왔어요.`,
-    stand: f => `진열대에서 ${josa(nameOfFish(f), '을', '를')} 한참 구경했어요. 어쩜 저렇게 고울까요.`,
-    show: f => `베타 쇼에서 금 리본을 받은 마을이 여기 맞지요?`,
-    tea: () => '베타 빛깔 유리를 만드는 공방이 유명하다면서요?', map: () => '물 건너 동네까지 둘러보고 오는 길이에요.', plaza: () => '활기찬 마을이라는 말이 정말이네요.' };
+    // i는 외지인의 차례. 같은 날 같은 것을 보러 온 두 사람이 똑같은 말을 하지 않게
+    lantern: (f, i) => [`등불이 ${lit()}개나 켜졌다는 소문을 듣고 왔어요.`, '밤에 등불 켜진 광장을 꼭 보고 싶었어요.', '우리 동네에서도 이 마을 등불 이야기를 해요.', '등불이 켜지니 물길까지 환하네요.'][i % 4],
+    stand: (f, i) => [`진열대에서 ${josa(nameOfFish(f), '을', '를')} 한참 구경했어요. 어쩜 저렇게 고울까요.`, `진열대의 ${josa(nameOfFish(f), '이', '가')} 저를 빤히 보던걸요. 발이 안 떨어져요.`, `${josa(nameOfFish(f), '을', '를')} 보러 먼 길을 왔어요. 오길 잘했네요.`, `${nameOfFish(f)}의 지느러미가 물결 같아요. 한 바퀴만 더 보고 갈래요.`][i % 4],
+    show: (f, i) => ['베타 쇼에서 금 리본을 받은 마을이 여기 맞지요?', '금 리본을 받은 베타가 산다고 들었어요. 두근거려요.'][i % 2],
+    tea: (f, i) => ['베타 빛깔 유리를 만드는 공방이 유명하다면서요?', '유리 공방 창가가 반짝여서 한참 서 있었어요.'][i % 2], map: (f, i) => ['물 건너 동네까지 둘러보고 오는 길이에요.', '새로 놓인 다리를 건너 봤어요. 물소리가 참 좋아요.'][i % 2], plaza: (f, i) => ['활기찬 마을이라는 말이 정말이네요.', '큰 나무 아래에 앉아 있으니 시간 가는 줄 모르겠어요.'][i % 2] };
   // 마을에서 볼거리가 된 것. 외지인마다 하나씩 보러 온다
   const why = () => { const s = S(); return [lit() && 'lantern', Keep.shown().length && 'stand', Object.keys((s.show || {}).gold || {}).length && 'show', Town.has('tea') && 'tea', Across.has('bridge') && 'map', 'plaza'].filter(Boolean); };
   // 마을이 얼마나 알려졌나(0~8): 활기 2단계와 4단계, 등불 하나마다, 다리, 둘째 해
@@ -66,7 +67,7 @@ const Far = (() => {
     const up = L.find(f => f.up > 0); if (up) { up.up += dt; if (up.up < 2.2) bubble(g, up); else { up.up = 0; up.pop = 6 + Math.random() * 9; } } else for (const f of L) if (!f.road && (f.pop -= dt) < 0) { f.up = .01; break; }
   }
   function talk(f) {
-    const s = S(), M = s.far = s.far || {}, first = !M[f.id], n = hash(s.day, f.id, 'say'), k = f.why === 'stand' && !Keep.shown().length ? 'plaza' : f.why, fish = Keep.shown(), line = first || n % 3 === 0 ? SAY[k](fish[n % (fish.length || 1)]) : f.say[(n >> 3) % f.say.length], it = ITEMS.find(i => i.id === f.gift);
+    const s = S(), M = s.far = s.far || {}, first = !M[f.id], n = hash(s.day, f.id, 'say'), k = f.why === 'stand' && !Keep.shown().length ? 'plaza' : f.why, fish = Keep.shown(), line = first || n % 3 === 0 ? SAY[k](fish[n % (fish.length || 1)], IDS.indexOf(f.id)) : f.say[(n >> 3) % f.say.length], it = ITEMS.find(i => i.id === f.gift);
     if (first) { M[f.id] = s.day; Core.give(f.gift, 1); Core.save(); Sound.good(); }
     return sheet(f.name, [World.portrait(f.id, line), first ? el('p', { class: 'center' }, '고향에서 가져온 선물을 주었어요') : null, first ? el('div', { class: 'tiles c3 mid' }, Easy.loot(World.pic(f.gift, 60, 'item'), it.name, '+1')) : null], { onclose: () => { f.stop = 0; } });
   }

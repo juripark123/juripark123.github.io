@@ -123,10 +123,15 @@ const Home = (() => {
     if (!S().tips.mirror) { S().tips.mirror = 1; Easy.hand([.8, .5], 'drag'); }
     function end() { stage.on = {}; stage.strut = null; stage.flaring = 0; stage.goal = null; stage.rest = S().slot === 3 ? [.5, .7] : null; stage.me.look = -9; stage.other = null; stage.mateC.style.clipPath = ''; done(); }
   }
+  // 지금 자면 놓치는, 오늘 하루뿐인 일
+  function todayOnly() {
+    const s = S(), b = Birthday.today(), L = [b && !Birthday.done() && [Easy.face(b, 30), '생일 축하', () => World.talk(b)], Contest.isDay(s.day) && !s.today.show && [pict('show'), '베타 쇼', () => Show.open()]].filter(Boolean);
+    return L.length ? el('span', { class: 'undone only' }, el('span', {}, '오늘만 있어요'), L.map(([ic, t, fn]) => el('button', { type: 'button', class: 'chip', onclick: () => { Sound.tap(); sheets.slice().forEach(p => p.close()); fn(); } }, ic, t))) : null;
+  }
   // 잠자기. 안 한 돌보기가 있으면 한 번 묻는다
   async function bed() {                                          // 밤이 아니거나 돌보기가 남았으면 한 번 묻는다. 둘 다여도 창은 하나
     const s = S(), early = s.slot < 3 ? `아직 ${Core.SLOTS[s.slot]}이에요. 지금 자면 바로 내일 아침이 돼요.` : ''; const never = el('label', { style: 'display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;cursor:pointer' }, el('input', { type: 'checkbox', style: 'width:22px;height:22px;margin:0;flex:none;accent-color:var(--coral)', onchange: e => { s.set.bedask = e.target.checked ? 0 : 1; Core.save(); } }), '다시 물어보지 않기');   // 설정의 "잠자기 확인"에서 다시 켠다
-    if (s.set.bedask !== 0 && (early || !Core.cared()) && !await ask(early ? '벌써 잘까요?' : '그냥 잘까요?', [Core.cared() ? early : el('span', { class: 'undone' }, early ? el('span', {}, early) : null, el('span', {}, '아직 안 했어요'), [['feed', (s.today.meal || {}).full > 0 ? '먹이 마저 주기' : '먹이 주기', feed], ['water', '물갈이', clean]].map(([ic, t, fn], i) => s.fedClean[i] ? null : el('button', { type: 'button', class: 'chip', onclick: () => { Sound.tap(); sheets.slice().forEach(p => p.close()); if (window.place !== 'tank') { World.stageFull(); enter(); } if (!mode) fn(); } }, pict(ic), t))), never], '잘래요')) return; if (!await Tanks.tidy()) return; pass(Core.sleep()); }
+    if (s.set.bedask !== 0 && (early || !Core.cared()) && !await ask(early ? '벌써 잘까요?' : '그냥 잘까요?', [Core.cared() ? early : el('span', { class: 'undone' }, early ? el('span', {}, early) : null, el('span', {}, '아직 안 했어요'), [['feed', (s.today.meal || {}).full > 0 ? '먹이 마저 주기' : '먹이 주기', feed], ['water', '물갈이', clean]].map(([ic, t, fn], i) => s.fedClean[i] ? null : el('button', { type: 'button', class: 'chip', onclick: () => { Sound.tap(); sheets.slice().forEach(p => p.close()); if (window.place !== 'tank') { World.stageFull(); enter(); } if (!mode) fn(); } }, pict(ic), t))), early ? todayOnly() : null, never], '잘래요')) return; if (!await Tanks.tidy()) return; pass(Core.sleep()); }
   // 하루
   function dayOpen() {
     const s = S(); s.tips.day = 1;
@@ -158,7 +163,7 @@ const Home = (() => {
   // ---------- 교배 ----------
   let pickM = null, pickF = null;
   function breedOpen(lamp) {
-    const s = S(), trying = lamp === 'try'; if (!trying) { if (s.opened || Core.stage() === 3) return Nursery.reveal(); if (!Core.penFree()) return Nursery.open(); }   // 'try'는 치어가 있어도 짝만 맞춰 보는 창
+    const s = S(), trying = lamp === 'try'; if (!trying) { if (s.opened || Core.stage() === 3) return Nursery.reveal(); if (!Core.penFree()) { Nursery.open(); return toast('지금은 치어장이 꽉 찼어요', 2600); } }   // 'try'는 치어가 있어도 짝만 맞춰 보는 창
     const folk = Birthday.guests(), pool = [...s.fish, ...Aqua.all(), ...folk].filter(f => !f.myth), ms = pool.filter(f => f.sex === 'm'), fs = pool.filter(f => f.sex === 'f'), far = f => !!f && Aqua.all().includes(f), spot = f => far(f) ? el('span', { class: 'faraway' }, pict('tank'), '수족관') : folk.includes(f) ? el('span', { class: 'faraway' }, pict('gift'), Birthday.hostName(f)) : null; const can = f => Core.ready(f) && !Health.sick(f); if (!ms.includes(pickM) || !can(pickM)) pickM = ms.find(can) || ms[0]; if (!fs.includes(pickF) || !can(pickF)) pickF = fs.find(can) || fs[0]; if (lamp === 1 && ![pickM, pickF].some(f => Core.helps(f, 'mate'))) { const w = s.fish.find(f => !f.family && can(f) && Core.helps(f, 'mate')); if (w) w.sex === 'm' ? pickM = w : pickF = w; } if (lamp && lamp.m && lamp.f && s.fish.includes(lamp.m) && s.fish.includes(lamp.f)) { pickM = lamp.m; pickF = lamp.f; } if (lamp > 1) { const b = Easy.bestPair(); if (b) { pickM = b.m; pickF = b.f; } }
     if (lamp && lamp.guest && can(lamp.guest)) { const g = lamp.guest, x = cardPairs(pool.filter(f => !f.family && can(f) && (f === g || f.sex !== g.sex)))[0]; if (x) { pickM = x.m; pickF = x.f; } else g.sex === 'm' ? pickM = g : pickF = g; }   // 마을 사람 곁에서 짝을 찾아 주러 왔다
     if (!lamp && s.wish2 && s.wish2.every(id => pool.some(f => f.id === id && can(f)))) { pickM = pool.find(f => f.id === s.wish2[0]); pickF = pool.find(f => f.id === s.wish2[1]); }   // 찜해 둔 짝

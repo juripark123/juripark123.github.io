@@ -183,6 +183,8 @@ const Easy = (() => {
   function goodMates(L, other) { if (Core.lampNow() < 2 || !other) return () => false; const V = new Map(L.map(f => [f, f.sex === 'm' ? worth(f, other) : worth(other, f)])), top = Math.max(...V.values()); return f => top > .5 && V.get(f) >= top * .75; }
   // 교배 창: 이 짝에게서 나올 수 있는 새 도장 그림. 등불을 다 켠 뒤에도 도감을 채울 짝을 알려 준다
   const calm = () => Core.lampNow() < 0 && S().act >= 2 && S().day > 14;
+  // 데려올지 고르는 창에서: 함께 살면 새 카드가 몇 장 들어오는지. 모르고 보내지 않게
+  const cardRow = (f, pre = '') => { const n = Core.newCards(f); return n ? el('span', { class: 'row cardin' }, pict('card'), `${pre}새 카드 ${n}장`) : null; };
   function giftRow(m, f) {
     if (Core.lampNow() < 2 && !calm()) return null; const x = gifts(m, f), L = x.L.slice(0, 4), name = k => Core.ALL_STAMPS.find(s => s.key === k)?.name || ''; if (!L.length) return null;
     return Home.peek(calm() ? 'book' : 'lampoff', '새 형질', L.slice(0, 2).map(k => BookArt.stamp(k, false, name(k), 56, 42)), () => el('div', { class: 'note gifts', role: 'group', 'aria-label': `새 형질이 나올 수 있어요: ${L.map(name).join(', ')}` }, el('b', {}, '도감에 아직 없는 형질이 나올 수 있어요'), pict(calm() ? 'book' : 'lampoff'), L.map(k => el('div', { class: 'trait' }, BookArt.stamp(k, false, name(k), 84, 62), GeneMap.isNew(), el('span', { class: 'nm' }, name(k))))));
@@ -273,5 +275,5 @@ const Easy = (() => {
   function oneDot(box) { const L = ['.today .dot', '.bar .dot', '.dot'].flatMap(q => [...box.querySelectorAll(q)]), keep = L[0]; for (const d of L) if (d !== keep) d.remove(); }
   // 할 일 귀띔에서 오류가 나도 집과 마을은 그려져야 한다. 오류는 삼키지 않고 뒤에서 다시 알린다(시험이 잡도록)
   const safe = f => (...a) => { try { return f(...a); } catch (e) { setTimeout(() => { throw e; }); return null; } };
-  return { goods, peeks, oneDot, springSay, springMove, springCheck, springTag, wish, broodStep: safe(broodStep), bestPair, goodMates, giftRow, gifts, tile, tiles, menu, SHORT, clock, date, hand, poke, need, algae, gauge, hearts, tell, pips, love, trait, called, chip, wants, face, decor, more, fold, nearest, breed, loot, goalArt, wildStep: safe(wildStep), springRow: safe(springRow), springStep: safe(springStep), wildNeed, lampBtn, lampCard, lanterns, fry, sign, learned, known, vh, births };
+  return { goods, peeks, oneDot, springSay, springMove, springCheck, springTag, wish, broodStep: safe(broodStep), bestPair, goodMates, cardRow, giftRow, gifts, tile, tiles, menu, SHORT, clock, date, hand, poke, need, algae, gauge, hearts, tell, pips, love, trait, called, chip, wants, face, decor, more, fold, nearest, breed, loot, goalArt, wildStep: safe(wildStep), springRow: safe(springRow), springStep: safe(springStep), wildNeed, lampBtn, lampCard, lanterns, fry, sign, learned, known, vh, births };
 })();
