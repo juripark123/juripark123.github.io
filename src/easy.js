@@ -128,21 +128,39 @@ const Easy = (() => {
   }
 
   // ---------- 등불 목표 ----------
-  const springSay = g => { if (g.at() >= g.n) return '꼬리가 다른 셋이 모였어요!'; if (Core.bestStand(S().fish).n >= g.n) return '집에 있는 아이들로 등불을 켤 수 있어요'; if (S().fish.some(f => f.parents)) {   // 첫 새끼를 본 뒤에는 규칙 대신 우리 집에 모자란 것을 말한다
+  // 집에 있는 아이로 더 채울 수 있으면 누구를 놓을지. inn: 새로 놓을 아이, out: 내릴 아이
+  function springMove() {
+    const s = S(), L = s.stand.map(x => x && Core.byId(x.id)).filter(f => f && s.fish.includes(f)), b = Core.springPlan(); if (b.n <= Core.springOf().n) return null;
+    const inn = b.L.filter(f => !L.includes(f)), out = L.filter(f => !b.L.includes(f)), full = L.length + inn.length > 3, end = b.n >= 3 ? '켤 수 있어요' : '더 채워져요', N = inn.map(nameOfFish);
+    return { L: b.L, inn, out, say: N.length > 2 ? `집에 있는 아이들로 ${end}` : `${full && out.length === 1 ? `${nameOfFish(out[0])} 대신 ` : ''}${N.length > 1 ? josa(N[0], '과', '와') + ' ' : ''}${josa(N[N.length - 1], '을', '를')} 놓으면 ${end}` };
+  }
+  // 봄 등불의 두 조건을 하나씩. 채운 것은 체크, 모자란 것은 빈 칸
+  const needRow = (pic, t, v, n) => el('div', { class: 'lampneed' + (v >= n ? ' ok' : ''), role: 'img', 'aria-label': `${t}. ${v} / ${n}` }, el('i', { class: 'tick', 'aria-hidden': 'true' }, v >= n ? icon('check') : null), pic, el('span', { class: 'grow' }, t), el('b', {}, `${v}/${n}`));
+  function springCheck() {
+    const c = Core.springOf(); return el('div', { class: 'lampneeds' }, needRow(TraitPic.icon('tail', 'half'), '서로 다른 꼬리 셋', c.tails, 3), needRow(pict('home'), `집에서 태어난 아이 ${c.own > 1 ? '둘' : '하나'}`, c.kids, c.own));
+  }
+  // 베타 카드에 붙는 두 가지: 꼬리 이름과 집에서 태어난 아이인지. mates: 먼저 놓인 아이들. 같은 꼬리면 누구와 같은지 말한다
+  function springTag(f, mates = [], more = null) {
+    if (f.family) return el('span', { class: 'lamptag' }, el('span', { class: 'nolamp' }, '등불에는 세지 않아요')); const t = Genes.traits(f).tail, same = mates.find(x => x && x !== f && !x.family && Genes.traits(x).tail === t);
+    return el('span', { class: 'lamptag' }, el('span', {}, TraitPic.icon('tail', t), Genes.nameOf('tail', t)), same ? el('span', { class: 'same' }, `${josa(nameOfFish(same), '과', '와')} 같은 꼬리`) : null, f.parents ? el('span', {}, pict('home'), '집에서 태어남') : el('span', { class: 'nolamp' }, '데려온 아이'), more ? el('span', { class: 'nolamp' }, more) : null);
+  }
+  const springSay = g => { if (g.at() >= g.n) return '다 모였어요! 손님을 맞지 않아도 켜져요'; const go = springMove(); if (go) return go.say; if (S().fish.some(f => f.parents)) {   // 첫 새끼를 본 뒤에는 규칙 대신 우리 집에 모자란 것을 말한다
       const x = Core.giftDue() ? null : springHope(); if (x) return `${josa(nameOfFish(x.m), '과', '와')} ${nameOfFish(x.f)}의 새끼로 채울 수 있어요`;
       const L = Core.bestStand(S().fish).L, tails = 3 - L.length, kids = (g.own === '한' ? 1 : 2) - L.filter(f => f.parents).length, far = L.filter(f => !f.parents).map(f => Genes.nameOf('tail', Genes.traits(f).tail));
       if (tails > 0) return `다른 꼬리 ${tails > 1 ? '둘' : '하나'}이 더 필요해요. ${Core.giftDue() ? '할머니의 새 식구를 맞아 보세요' : '모험에서 만나거나 새끼에게서 찾아요'}`.replace('하나이', '하나가');
       if (kids > 0 && far.length) return `집에서 태어난 ${far.map((n, i) => josa(n, ...(i < far.length - 1 ? ['이나', '나'] : ['이', '가']))).join(' ')} ${kids > 1 ? '둘 더 ' : ''}필요해요`;
     }
-    return `꼬리 모양이 다른 베타 셋을 진열대에. ${g.own} 마리는 우리 집에서 태어난 아이로`; };
+    return '새끼가 태어나면 진열대에 함께 놓아 봐요'; };
   // 달력의 등불에서 바로 다음 걸음으로
-  const lampGo = (at, box) => { if (at ? Core.lampNow() !== at : !Core.springOpen()) return null; const st = !at && (Core.bestStand(S().fish).n > Core.GOALS[0].at() || !S().fish.some(f => f.parents)) ? { say: '진열대에 놓기', fn: World.toStand } : at ? wildStep() : springStep(); return st ? btn(st.say, () => { sheets.slice().forEach(p => p.close()); st.fn(); }, 'sub wide') : S().nursery ? el('p', { class: 'muted center' }, '새끼가 자라는 중이에요') : null; };
+  const lampGo = (at, box) => { if (at ? Core.lampNow() !== at : !Core.springOpen()) return null; const st = !at && (springMove() || !S().fish.some(f => f.parents)) ? { say: '진열대에 놓기', fn: World.toStand } : at ? wildStep() : springStep(); return st ? btn(st.say, () => { sheets.slice().forEach(p => p.close()); st.fn(); }, 'sub wide') : S().nursery ? el('p', { class: 'muted center' }, '새끼가 자라는 중이에요') : null; };
   const slotPic = f => el('div', { class: 'trait' }, f ? el('div', { class: 'tank' }, View.picture(f, 84, 62)) : el('div', { class: 'tank none' }, '?'));
   function goalArt(i) {
     const s = S(), g = Core.GOALS[i], n = Math.min(g.at(), g.n);
-    if (i === 0) { const seen = {}, L = s.stand.filter(Boolean).map(x => Core.byId(x.id)).filter(f => f && !f.family && !seen[Genes.traits(f).tail] && (seen[Genes.traits(f).tail] = 1)); return [el('div', { class: 'traits' }, [0, 1, 2].map(j => slotPic(L[j]))), el('p', { class: 'center' }, springSay(g))]; }
+    if (i === 0) { const seen = {}, L = s.stand.filter(Boolean).map(x => Core.byId(x.id)).filter(f => f && !f.family && !seen[Genes.traits(f).tail] && (seen[Genes.traits(f).tail] = 1)); return [el('div', { class: 'traits' }, [0, 1, 2].map(j => slotPic(L[j]))), springCheck(), el('p', { class: 'center' }, springSay(g))]; }
     if (i === 1) return [el('div', { class: 'traits' }, el('div', { class: 'trait' }, n || !wildOnes()[0] ? BookArt.stamp('wild:moss', false, '야생 베타', 84, 62) : el('div', { class: 'tank' }, View.picture(wildOnes()[0], 84, 62))), el('div', { class: 'plus' }, pict('breed')), el('div', { class: 'trait' }, n ? el('div', { class: 'tank none' }, pict('star')) : el('div', { class: 'tank none' }, '?'))), el('p', {}, '야생 베타의 새끼 간직하기')];
-    return [pips(n, g.n, 'star'), el('p', {}, i === 2 ? '도감에 새 형질 채우기' : '새 카드 한 장, 또는 새 형질')];
+    const from = i * 14, late = Object.entries(s.stamps).filter(([k, d]) => d > from && !k.startsWith('wild')).length, dna = needRow(pict('dna'), `${Core.SEASONS[i]}부터 찾은 새 형질`, Math.min(late, g.n), g.n);
+    return i === 2 ? [el('div', { class: 'lampneeds' }, dna), el('p', {}, '도감에 없는 모습의 아이가 오면 채워져요')]
+      : [el('div', { class: 'lampneeds' }, needRow(pict('card'), `${Core.SEASONS[i]}부터 찾은 새 카드`, Object.values(s.cards).some(c => c.day > from) ? 1 : 0, 1), el('span', { class: 'lampor' }, '둘 중 하나만 채워도 돼요'), dna)];
   }
   const GIFT = new Map(), KIDS = 8, TRY = 40;
   function gifts(a, b) {
@@ -255,5 +273,5 @@ const Easy = (() => {
   function oneDot(box) { const L = ['.today .dot', '.bar .dot', '.dot'].flatMap(q => [...box.querySelectorAll(q)]), keep = L[0]; for (const d of L) if (d !== keep) d.remove(); }
   // 할 일 귀띔에서 오류가 나도 집과 마을은 그려져야 한다. 오류는 삼키지 않고 뒤에서 다시 알린다(시험이 잡도록)
   const safe = f => (...a) => { try { return f(...a); } catch (e) { setTimeout(() => { throw e; }); return null; } };
-  return { goods, peeks, oneDot, springSay, wish, broodStep: safe(broodStep), bestPair, goodMates, giftRow, gifts, tile, tiles, menu, SHORT, clock, date, hand, poke, need, algae, gauge, hearts, tell, pips, love, trait, called, chip, wants, face, decor, more, fold, nearest, breed, loot, goalArt, wildStep: safe(wildStep), springRow: safe(springRow), springStep: safe(springStep), wildNeed, lampBtn, lampCard, lanterns, fry, sign, learned, known, vh, births };
+  return { goods, peeks, oneDot, springSay, springMove, springCheck, springTag, wish, broodStep: safe(broodStep), bestPair, goodMates, giftRow, gifts, tile, tiles, menu, SHORT, clock, date, hand, poke, need, algae, gauge, hearts, tell, pips, love, trait, called, chip, wants, face, decor, more, fold, nearest, breed, loot, goalArt, wildStep: safe(wildStep), springRow: safe(springRow), springStep: safe(springStep), wildNeed, lampBtn, lampCard, lanterns, fry, sign, learned, known, vh, births };
 })();

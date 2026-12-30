@@ -225,6 +225,10 @@ const Core = (() => {
     if (S.broods > 0) { if (S.coin >= fee()) S.coin -= fee(); else S.helpDay = S.day; }
     const more = S.broods && typeof Cook !== 'undefined' ? Cook.eggs() : 0; let kids = brood(a, b, 8 + Math.min(3, more + (S.broods && typeof Foam !== 'undefined' ? Foam.eggs(a.sex === 'm' ? a : b) : 0))); if (more) Cook.laid();   // 미리 지은 거품집이 있으면 고를 새끼가 늘어난다
     if (S.broods === 1) kids.forEach((c, i) => { c.sex = i % 2 ? 'f' : 'm'; });   // 첫 배는 암수만 고르게. 형질은 정해 두지 않는다
+    if (S.broods === 1) {   // 첫 배에 똑같이 생긴 아이가 나란히 나오면 다른 형제로 바꾼다. 카드 아이로는 바꾸지 않는다
+      const look = c => c.sex + JSON.stringify(Genes.traits(c)), seen = new Set();
+      kids = kids.map(c => { let k = c; for (let i = 0; i < 9 && seen.has(look(k)); i++) { const n = litter(a, b, 1)[0]; n.sex = c.sex; if (!seen.has(look(n)) && !BREEDS.some(x => Genes.fits(n, x))) k = n; } seen.add(look(k)); return k; });
+    }
     settleIn({ kids, step: S.broods === 1 ? GROW : 0, a: a.id, b: b.id, crowd: crowd() }); S.mated = a.sex === 'm' ? [a.id, b.id] : [b.id, a.id]; a.rest = b.rest = S.day + 1; if (typeof Stress !== 'undefined') Stress.pair(a, b); bond(a, b); save(); return '';
   }
   const STAGE = ['알', '치어', '어린 베타', '다 큰 베타'], stage = () => S.nursery ? (S.nursery.step < 1 ? 0 : S.nursery.step < 3 ? 1 : S.nursery.step < GROW ? 2 : 3) : -1;
@@ -566,6 +570,20 @@ const Core = (() => {
     for (const f of list) { if (f.family) continue; const t = Genes.traits(f).tail, v = (f.parents ? 4 : 0) + (on(f.id) ? 2 : 0) + Genes.tier(f) * .1, o = m.get(t); if (!o || v > o.v) m.set(t, { f, v }); }
     const L = [...m.values()].sort((a, b) => b.v - a.v).slice(0, 3).map(x => x.f); return { L, n: Math.min(L.length, 3 - Math.max(0, own - L.filter(f => f.parents).length)) };
   }
+  // 봄 등불의 두 조건을 따로 센다. tails: 서로 다른 꼬리, kids: 집에서 태어난 아이, own: 그 가운데 필요한 수
+  function springOf(L = S.stand.map(x => x && byId(x.id))) {
+    L = L.filter(f => f && !f.family); const own = easy() ? 1 : 2, tails = new Set(L.map(f => Genes.traits(f).tail)).size, kids = L.filter(f => f.parents).length;
+    return { tails, kids: Math.min(kids, own), own, n: Math.min(tails, 3 - Math.max(0, own - kids)) };
+  }
+  // fix는 그대로 두고 나머지 자리를 채우는 가장 좋은 셋. 같은 값이면 지금 진열대를 가장 적게 바꾼다
+  function springPlan(fix = []) {
+    const on = f => S.stand.some(x => x && x.id === f.id), m = new Map(); let best = null;
+    for (const f of S.fish) { if (f.family || fix.includes(f)) continue; const k = Genes.traits(f).tail + (f.parents ? 1 : 0), v = (on(f) ? 9 : 0) + Genes.tier(f) * .1, o = m.get(k); if (!o || v > o.v) m.set(k, { f, v }); }
+    const C = [...m.values()], go = (L, v, i) => { const p = springOf(L), w = p.n * 100 + v; if (!best || w > best.v) best = { L, n: p.n, v: w }; if (L.length < 3) for (; i < C.length; i++) go([...L, C[i].f], v + (C[i].v >= 9 ? 9 : -9) + C[i].v % 9 * .1, i + 1); };
+    go(fix, 0, 0); return best;
+  }
+  // 이 자리들(rest) 옆에 놓으면 등불에 보탬이 되는가. 놓고도 가장 좋은 셋으로 갈 수 있어야 한다
+  function springFit(rest) { const now = springOf(rest).n, top = springPlan(rest).n; return f => !f.family && top > now && springOf([...rest, f]).n > now && springPlan([...rest, f]).n === top; }
   const fillsSpring = f => { const L = S.fish.filter(x => x.id !== f.id), a = bestStand(L).n; return a < 3 && bestStand([...L, f]).n > a; };
   // 이 아이가 지금 등불에 보탬이 되는가. as: 'mate'면 짝으로 골랐을 때, 'now'면 못 켠 봄 등불은 빼고 이 계절의 등불만
   function helps(f, as) {
@@ -779,6 +797,6 @@ const Core = (() => {
     SLOTS, SEASONS, TEMPERS, NAMES, NOVEL_NAMES, freshName, PRICE, BREED, fee, TEST, GROW, YEAR, STAGE, TOPICS, GOALS, WISHES, LIFE, wishOn, openWishes, ALL_STAMPS, STEPS,
     GIFTS, fresh, begin, load, save, exportCode, importCode, importText, awake, dress, wildKin, shown, colorName, breedName, stampsOf, matches, candidates, knows, hiddenOf, reveal, deduce, predict, able, topicOf, studyLevel, learn, novelOdds, brood, litter, freshName, byId, ready, whyNot, mate, POOLS, pools, broodsNow, penFree, eggRoom, poolCost, buyPool, get newest() { return newest; }, stage, open, keep, record, slim, stampCount,
     myths, mythOf, toGarden, pondAt, pondAll, pondOpen, pondNo, toPond, fromPond, keepPair, folk, kindred, mateOf, withMate, bond, moveIn, split, leaves, CUPS, cups, takeOut, putBack, move, arrange, bigSolo, bigEmpty, bigFit, keepBig, GIRLS, girlTank, girlHide, girlNo, girlMood, buyGirls, girlsIn, girlOut, DESK, RACK, tankList, tankFor, freeTanks, tankCost, rackCost, addTank, buyTank, buyRack, nextTank, buyNext, house, swapTanks,
-    price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, warm, lampNow, springOpen, bestStand, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
+    price, priceAll, priceNote, part, adopt, stars, moodOf: MOOD, decorOf, present, season, yearDay, year, step, sleep, care, cared, love, dull, away, give, driftWild, release, wildFish, isWild, kindName, jarMate, fryLoss, checkGoals, cardsFrom, warm, lampNow, springOpen, bestStand, springOf, springPlan, springFit, helps, skills, vitality, opens, makeable, thank, gift, giftDue, fits, questPay, fillOrder, itemsOf, wanted, isShow, canDo, doQuest, refillQuests, swapQuest, ordersOfDay };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

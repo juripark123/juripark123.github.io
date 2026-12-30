@@ -3,13 +3,15 @@ const Mail = (() => {
   const S = () => Core.S, R = Math.random, pick = a => a[R() * a.length | 0], KEEP = 20, GAP = 2;
   const FROM = [['숲길 끝 작은 집', '아침마다 어항 앞에 앉아 차를 마셔요.'], ['바닷가 등대', '등대 불빛이 어항에 비치면 물속이 반짝여요.'], ['언덕 위 도서관', '아이들이 책을 읽다가 자꾸 어항을 들여다봐요.'], ['골목 국수집', '손님들이 국수보다 이 아이를 먼저 찾아요.'], ['산 너머 꽃집', '꽃보다 예쁘다는 말을 하루에 열 번은 들어요.'], ['강 건너 음악실', '피아노를 치면 가까이 와서 가만히 있어요.'], ['기찻길 옆 역무실', '기차가 지나가면 꼬리를 살랑 흔들어요.'], ['달동네 옥상 집', '밤에는 함께 달을 봐요.']];
   const TEMPER = {
-    calm: ['느긋한 성격 그대로예요. 물풀 위에 누워 낮잠을 자는 게 하루 일이에요.', '서두르는 법이 없어요. 밥도 천천히, 산책도 천천히 해요.'],
-    curious: ['궁금한 게 많아서 새 돌을 하나 넣어 주면 종일 그 앞에 있어요.', '손가락을 대면 어디까지 따라오는지 몰라요.'],
-    shy: ['처음 사흘은 물풀 뒤에만 있더니, 이제 이름을 부르면 살짝 얼굴을 보여 줘요.', '새침한 척하지만 제가 자리를 비우면 앞유리에 나와 있어요.'],
-    brave: ['거울을 보여 주면 지느러미를 활짝 펴고 으스대요. 정말 멋있어요.', '새 어항에 온 첫날부터 구석구석 순찰을 돌았어요.'],
-    glut: ['밥때를 저보다 잘 알아요. 어항 앞에 서기만 해도 달려와요.', '브라인쉬림프를 처음 준 날, 춤을 추는 줄 알았어요.'] };
+    calm: ['느긋한 성격 그대로예요. 물풀 위에 누워 낮잠을 자는 게 하루 일이에요.', '서두르는 법이 없어요. 밥도 천천히, 산책도 천천히 해요.', '물 위에 뜬 잎 밑이 제일 좋은가 봐요. 거기서 하루를 다 보내요.', '옆에서 청소기를 돌려도 눈만 한번 굴리고 그대로 있어요.'],
+    curious: ['궁금한 게 많아서 새 돌을 하나 넣어 주면 종일 그 앞에 있어요.', '손가락을 대면 어디까지 따라오는지 몰라요.', '물방울이 올라오면 하나하나 쫓아가요. 터지면 또 다음 방울을 쫓아요.', '창밖에 새가 앉으면 유리 앞으로 와서 한참 구경해요.'],
+    shy: ['처음 사흘은 물풀 뒤에만 있더니, 이제 이름을 부르면 살짝 얼굴을 보여 줘요.', '새침한 척하지만 제가 자리를 비우면 앞유리에 나와 있어요.', '밥은 제가 안 볼 때만 먹더니, 어제 처음으로 보는 앞에서 먹었어요.', '낯선 손님이 오면 동굴로 쏙 들어가요. 저한테는 안 그래요.'],
+    brave: ['거울을 보여 주면 지느러미를 활짝 펴고 으스대요. 정말 멋있어요.', '새 어항에 온 첫날부터 구석구석 순찰을 돌았어요.', '손가락을 대면 피하지 않고 콕 쪼아요. 하나도 안 아파요.', '어항을 옮긴 날에도 밥을 두 그릇이나 먹었어요.'],
+    glut: ['밥때를 저보다 잘 알아요. 어항 앞에 서기만 해도 달려와요.', '브라인쉬림프를 처음 준 날, 춤을 추는 줄 알았어요.', '배가 볼록해져서 하루는 밥을 쉬었어요. 그날은 종일 저만 쳐다봤어요.', '사료 통 뚜껑 여는 소리를 알아들어요. 벌써 와서 기다려요.'] };
   const TRICK = { spin: '손님이 오면 빙글 돌기를 보여 줘요. 누가 가르쳤냐고 모두 물어요.', hoop: '고리를 넣어 주었더니 알아서 쏙 지나가지 뭐예요!', bell: '작은 종을 달아 주었어요. 아침마다 울려서 잠을 깨워 줘요.' };
-  const LOVE = ['친밀한 아이로 키워 주셔서 사람을 무서워하지 않아요.', '정성껏 돌보신 게 느껴져요. 지느러미가 아주 고와요.'];
+  const LOVE = ['사람을 참 잘 따라요. 많이 예뻐해 주셨나 봐요.', '정성껏 돌보신 게 느껴져요. 지느러미가 아주 고와요.', '손을 가까이 대면 먼저 다가와요. 처음 본 날부터 그랬어요.', '아픈 데 하나 없이 튼튼해요. 잘 키워 보내 주셔서 고마워요.', '우리 집 식구들이 모두 이 아이 이름을 불러요.', '이름을 부르면 돌아봐요. 정말 알아듣는 걸까요?'];
+  // 같은 말이 잇달아 오지 않게, 요즘 편지에 쓴 말을 빼고 고른다
+  const other = (n, used) => { const L = Array.from({ length: n }, (_, i) => i).filter(i => !used.includes(i)); return pick(L.length ? L : [R() * n | 0]); };
   const box = () => S().mail = S().mail || [], queue = () => S().mailq = S().mailq || [];
   // 떠나보낼 때 부른다. to는 부탁한 주민
   function sent(f, to) {
@@ -19,7 +21,7 @@ const Mail = (() => {
   const put = m => { box().push(m); if (box().length > KEEP) box().splice(0, box().length - KEEP).forEach(Grand.file); return 'mail'; };
   function morning() {
     const s = S(), last = box().length ? box()[box().length - 1].day : -9; if (s.day - last < GAP) return null; const kin = Grand.morning(); if (kin) return put(kin); const i = queue().findIndex(q => q.due <= s.day && Core.byId(q.f)); s.mailq = queue().filter(q => Core.byId(q.f)); if (i < 0) return null; const q = s.mailq.splice(s.mailq.indexOf(s.mailq.find(x => x.due <= s.day)), 1)[0];
-    const used = box().slice(-4).map(m => m.home), L0 = FROM.map((_, k) => k).filter(k => !used.includes(k)), L1 = L0.filter(k => !(k in Visit.stamps())), L = L1.length ? L1 : L0, gift = R() < .35 || S().town && S().town.post ? pick(ITEMS.slice(0, 8)).id : '', m = { f: q.f, name: q.name, to: q.to, home: pick(L), day: s.day, a: R() < .5 ? 0 : 1, temper: q.temper, trick: q.trick, love: q.love >= 10 ? 1 + (R() * 2 | 0) : 0, gift, read: 0 }; Grand.wait(m); return put(m);
+    const used = box().slice(-4).map(m => m.home), L0 = FROM.map((_, k) => k).filter(k => !used.includes(k)), L1 = L0.filter(k => !(k in Visit.stamps())), L = L1.length ? L1 : L0, gift = R() < .35 || S().town && S().town.post ? pick(ITEMS.slice(0, 8)).id : '', m = { f: q.f, name: q.name, to: q.to, home: pick(L), day: s.day, a: other((TEMPER[q.temper] || TEMPER.calm).length, box().filter(m => m.temper === q.temper).slice(-2).map(m => m.a)), temper: q.temper, trick: q.trick, love: q.love >= 10 ? R() < .6 ? 1 + other(LOVE.length, box().filter(m => m.love).slice(-4).map(m => m.love - 1)) : 99 : 0, gift, read: 0 }; Grand.wait(m); return put(m);
   }
   const unread = () => (S().mail || []).filter(m => !m.read).length;
   const from = m => m.to ? World.person(m.to).name : FROM[m.home][0];

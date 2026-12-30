@@ -17,14 +17,15 @@ const Show = (() => {
   const when = () => { const n = Contest.next(S().day); return n ? n === 1 ? '내일' : `${n}일 뒤` : '오늘'; };
   function open() {
     const s = S(), on = Contest.isDay(s.day), done = s.today.show, free = !on || done, D = Contest.data(), L = Contest.today(s.day), big = on && !done && Contest.last(s.day), K = Contest.kinds(s.day); L.concat(big ? Contest.GRAND : []).forEach(d => { const i = d.id === 'grand' ? 3 : Contest.level(d.id); i && warm(i); });
-    if (big) L.unshift(Contest.GRAND);
+    if (big) L.unshift(Contest.GRAND); else if (free) L.push(...Contest.DIVS.filter(d => !L.includes(d)));   // 연습은 다른 날 열리는 부문도 할 수 있다
+    const playOf = (d, F) => d.id === 'wild' ? '건강 보기' : d.id === 'grand' ? '' : DivShow.of(d) ? DivShow.NAME[d.id] : ['거울 앞에서', '사진 찍기'][K[2]];
     const go = L.map(d => ({ d, F: s.fish.filter(f => Contest.can(f, d)) })).filter(x => x.F.length), ready = (d, F) => free || F.some(f => Contest.close(f, d)), first = (d, F) => { const L = F.filter(f => Contest.close(f, d)); return d.id === 'solid' && L.find(f => Genes.oneColor(f)) || L[0] || F[0]; }, p = sheet('베타 쇼', [
       el('div', { class: 'note dayline' }, pict(free ? 'cal' : 'show'), el('b', {}, done ? '오늘 다녀왔어요' : on ? '오늘이에요!' : when()), free ? el('span', { class: 'muted' }, '지금은 연습') : el('span', { class: 'muted' }, '나가기만 해도'), !free && ribbon(3, 36)),
       Contest.novice() && Core.S.day < 15 ? null : BreederView.row(() => p.close()),
-      el('p', { class: 'row showkinds', 'aria-label': '이번 심사' }, el('small', {}, '심사'), K.map((k, i) => el('span', { class: 'chip' }, Contest.KIND[i][k])), free ? null : el('span', { class: 'showpep', role: 'img', 'aria-label': '먹이, 물갈이, 놀기. 오늘 돌본 만큼 쇼에서 힘이 나요' }, el('small', {}, '돌봄'), ['feed', 'water', 'play'].map((ic, i) => el('i', { class: `pict p-${ic}${s.fish.some(f => Contest.ready(f)[i]) ? '' : ' no'}` })))),
+      el('p', { class: 'row showkinds', 'aria-label': '이번 심사' }, el('small', {}, '심사'), K.map((k, i) => el('span', { class: 'chip' }, i > 1 ? '부문 놀이' : Contest.KIND[i][k])), free ? null : el('span', { class: 'showpep', role: 'img', 'aria-label': '먹이, 물갈이, 놀기. 오늘 돌본 만큼 쇼에서 힘이 나요' }, el('small', {}, '돌봄'), ['feed', 'water', 'play'].map((ic, i) => el('i', { class: `pict p-${ic}${s.fish.some(f => Contest.ready(f)[i]) ? '' : ' no'}` })))),
       big && !s.fish.some(f => Contest.proud(f)) ? el('p', { class: 'center muted' }, '올해의 베타 : 올해 금이나 은 리본을 받은 아이만 나가요') : null,   // 아침에 알린 날이니 까닭을 부문보다 먼저 말한다
       go.length ? el('h3', { class: 'showask' }, free ? '어느 부문을 연습할까요?' : '어느 부문에 나갈까요?') : null,
-      go.length ? el('div', { class: 'two', style: go.length === 1 ? 'grid-template-columns:minmax(0,210px);justify-content:center' : null }, go.map(({ d, F }) => { const b = D.best[d.id], lv = Contest.level(d.id); return el('button', { class: 'fishcard showcard' + (d.id === 'grand' ? ' grand' : ''), 'aria-label': `${d.name}${free ? ' 연습' : ''}. ${d.text}${free ? '' : `. 상대: ${Contest.LEVEL[lv]}`}`, onclick: () => { Sound.tap(); if (F.length < 2 && !ready(d, F)) return shyOf(F[0], d); p.close(); F.length > 1 ? pick(d, free) : enter(d, F[0], free); } }, el('b', {}, d.name.replace(' 부문', '')), el('div', { class: 'tank' }, View.picture(first(d, F), ...(d.id === 'grand' ? [330, 150] : [160, 112]), { flare: .8, later: 1 }), el('span', { class: 'showwho' }, F.length > 1 ? `${F.length}마리 중 고르기` : F[0].name ? `${josa(F[0].name, '이', '가')} 나가요` : '이 아이가 나가요')), ready(d, F) ? null : needRow(d), b == null ? null : ribbon(b, 44), free ? null : el('span', { class: 'showfoe' }, el('small', {}, '상대'), Easy.pips(lv + 1, 3, 'star'))); })) : el('p', { class: 'center muted' }, '나갈 수 있는 베타가 아직 없어요'),
+      go.length ? el('div', { class: 'two', style: go.length === 1 ? 'grid-template-columns:minmax(0,210px);justify-content:center' : null }, go.map(({ d, F }) => { const b = D.best[d.id], lv = Contest.level(d.id); return el('button', { class: 'fishcard showcard' + (d.id === 'grand' ? ' grand' : ''), 'aria-label': `${d.name}${free ? ' 연습' : ''}. ${d.text}${free ? '' : `. 상대: ${Contest.LEVEL[lv]}`}`, onclick: () => { Sound.tap(); if (F.length < 2 && !ready(d, F)) return shyOf(F[0], d); p.close(); F.length > 1 ? pick(d, free) : enter(d, F[0], free); } }, el('b', {}, d.name.replace(' 부문', '')), playOf(d, F) ? el('small', { class: 'showplay' }, playOf(d, F)) : null, el('div', { class: 'tank' }, View.picture(first(d, F), ...(d.id === 'grand' ? [330, 150] : [160, 112]), { flare: .8, later: 1 }), el('span', { class: 'showwho' }, F.length > 1 ? `${F.length}마리 중 고르기` : F[0].name ? `${josa(F[0].name, '이', '가')} 나가요` : '이 아이가 나가요')), ready(d, F) ? null : needRow(d), b == null ? null : ribbon(b, 44), free ? null : el('span', { class: 'showfoe' }, el('small', {}, '상대'), Easy.pips(lv + 1, 3, 'star'))); })) : el('p', { class: 'center muted' }, '나갈 수 있는 베타가 아직 없어요'),
       !free && heirs().length ? el('p', { class: 'row showheir' }, ribbon(0, 30), '금 리본 베타의 새끼가 또 받으면 대가 이어져요') : null,
       WildShow.met() && !WildShow.owned() ? el('p', { class: 'center muted' }, '야생 부문 : 모험에서 만난 야생 종이 나가요') : null,
       el('div', { class: 'row two2' }, btn('올해 순위', league, 'sub'), btn('리본 모음', shelf, 'sub'))]);
@@ -163,7 +164,7 @@ const Show = (() => {
     await nap(350); for (let k = 1; k <= 10; k++) { if (gone(g)) return; const v = was + (now - was) * k / 10; num.textContent = Math.round(v); fill.style.width = clamp(v / 60, 0, 1) * 100 + '%'; Sound.tap(); await nap(45); }
     g.sofar = now; g.marks[KEY[i]] <= 3 ? Sound.good() : Sound.pop(); skip = 0; await nap(1300);
   }
-  const PART3 = i => wild() && i > 1 ? '건강' : PART[i];
+  const PART3 = i => i > 1 && wild() ? '건강' : i > 1 && G.play ? DivShow.PART[G.play] : PART[i];
   function confetti() { const w = stage.w, h = stage.h; for (let i = 0; i < 5; i++) setTimeout(() => { if (window.place === 'show') stage.splash(w * (.1 + .8 * Math.random()), h * (.2 + .4 * Math.random()), 12, ['#f0bd4e', '#d8604a', '#6fa58f', '#fff3d6'][i % 4]); }, i * 130); }
   async function opening() { const g = G; g.step = -1; hud(g.d.name); await board(-1); if (!gone(g)) trick(); }
   // ---------- 첫머리: 익힌 재주 하나를 골라 보여 준다. 익힌 재주가 없거나 친구와 나란히 나가는 쇼에서는 건너뛴다 ----------
@@ -174,8 +175,8 @@ const Show = (() => {
     const row = el('div', { class: 'tiles c3 tricks showtricks' }, L.map(t => { const n = Tricks.point(g.f, t.id), b = Easy.tile(Tricks.art(g.f, t.id), t.name, () => go(t), { full: `${t.name}. ${n * Contest.TRICK}점` }); b.append(el('b', { class: 'badge' }, `+${n * Contest.TRICK}`)); return b; }));
     g.msg = el('p', {}, el('b', {}, '어떤 재주를 보여 줄까요?')); hud(g.d.name, g.msg, row);
   }
-  const wild = () => G.d.id === 'wild', kit = () => ({ G, hud, say, gone, paused, verdict, halo, posture, result });
-  const color = () => wild() && !G.kinds[0] ? WildShow.place(kit()) : G.kinds[0] ? lantern() : intro(), posture = () => G.kinds[1] ? still() : swim(), fins = () => wild() ? WildShow.check(kit()) : G.kinds[2] ? photo() : mirror();
+  const wild = () => G.d.id === 'wild', kit = () => ({ G, hud, say, gone, paused, verdict, halo, posture, result, drape, contrast });
+  const color = () => wild() && !G.kinds[0] ? WildShow.place(kit()) : G.kinds[0] ? lantern() : intro(), posture = () => G.kinds[1] ? still() : swim(), fins = () => wild() ? WildShow.check(kit()) : !G.opt.others && DivShow.of(G.d, G.f) ? DivShow.play(kit()) : G.kinds[2] ? photo() : mirror();
 
   // ---------- 1. 배경 천: 베타가 또렷해 보이는 색을 고른다 ----------
   const lab = c => { const f = x => x > .04045 ? ((x + .055) / 1.055) ** 2.4 : x / 12.92, [r, g, b] = c.map(f), h = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, x = h((.4124 * r + .3576 * g + .1805 * b) / .9505), y = h(.2126 * r + .7152 * g + .0722 * b), z = h((.0193 * r + .1192 * g + .9505 * b) / 1.089); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; };
@@ -289,7 +290,7 @@ const Show = (() => {
       el('div', { class: 'note judged' }, talk.map(([n, k, t], i) => el('div', {}, el('span', { class: 'jface' }, judgePic(g.bench[i], i)), Easy.pips(g.marks[k] <= 0 ? 3 : g.marks[k] <= 5 ? 2 : g.marks[k] <= 9 ? 1 : 0, 3, 'star'), PART3(i), mine ? el('b', { class: 'pt' }, `${Contest.pts(g.marks[k])}점`) : null, Easy.vh(`${n}: ${t}`)))),
       mine ? null : r.list.map((x, i) => el('div', { class: 'showrow' + (x.me ? ' me' : '') }, el('b', {}, `${i + 1}`), el('div', { class: 'tank' }, View.picture(x.f, 96, 70)), el('span', { class: 'grow' }, el('b', {}, who(x)), x.me ? kin(x.f) ? el('small', {}, kin(x.f)) : null : el('small', {}, `${x.owner || World.person(x.who).name}의 ${kin(x.f) || '베타'}`)), el('b', { class: 'pt' }, `${Contest.total(x.marks)}`))),
       g.marks.pair ? el('p', { class: 'row', style: 'flex-wrap:nowrap' }, icon('heart'), el('span', {}, `${nameOfFish(g.opt.mate)}와 한 쌍 : 짝 점수 +${g.marks.pair}`.replace(`${nameOfFish(g.opt.mate)}와`, josa(nameOfFish(g.opt.mate), '과', '와')))) : null,
-      (mine || r.rank) && g.marks[low] > 0 ? el('p', { class: 'row', style: 'flex-wrap:nowrap' }, pict('star'), el('span', {}, `다음에는 : ${(wild() && (low === 'flare' || !g.kinds[KEY.indexOf(low)]) ? WildShow.TIP : g.kinds[KEY.indexOf(low)] ? NEXT2 : NEXT)[low]}`)) : null,
+      (mine || r.rank) && g.marks[low] > 0 ? el('p', { class: 'row', style: 'flex-wrap:nowrap' }, pict('star'), el('span', {}, `다음에는 : ${low === 'flare' && g.play ? DivShow.TIP[g.play] : (wild() && (low === 'flare' || !g.kinds[KEY.indexOf(low)]) ? WildShow.TIP : g.kinds[KEY.indexOf(low)] ? NEXT2 : NEXT)[low]}`)) : null,
       g.opt.others ? null : el('p', { class: 'row', style: 'flex-wrap:nowrap' }, pict('show'), el('span', {}, g.marks.trick ? `${g.trick.name} : 재주 점수 +${g.marks.trick}` : '재주를 익혀 오면 점수를 더 받아요. 놀이에서 재주 부리기를 해 봐요')),
       g.marks.care ? el('p', { class: 'row' }, pict('care'), '돌봐 주면 색이 더 또렷해져요') : null], { lock: true, foot: [shot, art, btn(g.opt.others ? '답장 쓰기' : '광장으로', () => p.close())].filter(Boolean), onclose: () => { if (!r.coin) { leave(); return void (g.opt.done && g.opt.done(r)); } Sound.coin(); leave(); Home.spend(1); } });
   }
@@ -327,5 +328,5 @@ const Show = (() => {
   // 아침에 알려 주는 말
   const news = () => toast(Contest.last(S().day) ? '오늘은 올해의 베타를 뽑는 날이에요!' : `오늘 베타 쇼가 열려요. ${Contest.today(S().day).slice(1).filter(d => !d.always || WildShow.owned()).map(d => d.name).join(', ')}`, 4600);
   const judge = id => ({ name: judgeName(id), pic: judgePic(id, 0) });   // 다른 화면에 손님으로 나올 때
-  return { judge, open, start, card, chip, shelf, league, ribbon, portrait, artwork, news, leave, cloths, get G() { return G; } };
+  return { judge, open, start, card, chip, shelf, league, ribbon, portrait, artwork, news, leave, cloths, kit, get G() { return G; } };
 })();
