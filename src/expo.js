@@ -33,8 +33,8 @@ const Expo = (() => {
   const TIDE = ['spring', 'seaside', 'autumn'], PLAIN = THEMES.filter(t => !TIDE.includes(t.id)), mod = (n, m) => (n % m + m) % m;
   const tide = w => { const k = mod(w, 8) >> 1; return k < 3 && mod(w, 2) === mod(Math.floor(w / 8) + (S().seed || 0), 2) ? TIDE[k] : ''; };
   const theme = w => { const id = tide(w); if (id) return THEMES.find(t => t.id === id); const y = Math.floor(w / 8); let n = y * 5; for (let i = y * 8; i < w; i++) if (!tide(i)) n++; return PLAIN[mod(n + (S().seed || 0) % 10, 7)]; };
-  const plan = w => { const e = S().expo, n = w - 1 + (S().seed || 0) % 10, old = e && e.w === w && !e.tide, r = seeded(w * 31 + 5), sh = SHAPES[(w * 2 + Math.floor(w / 5)) % SHAPES.length]; return { w, th: old ? THEMES[mod(n, 10)] : theme(w), sh, flip: sh.side && r() < .5 ? 1 : 0 }; };   // 이 규칙이 생기기 전에 시작한 전시회(e.tide 없음)는 하던 주제 그대로 마친다
-  function E() { const s = S(), e = s.expo ||= { w: -1, tide: 1, T: null, done: null, rib: {}, n: 0, win: 0, pt: 0, gift: 0, pics: [] }; if (e.w !== week()) { e.w = week(); e.tide = 1; e.T = null; e.done = null; delete e.ask; } return e; }
+  const plan = w => { const r = seeded(w * 31 + 5), sh = SHAPES[(w * 2 + Math.floor(w / 5)) % SHAPES.length]; return { w, th: theme(w), sh, flip: sh.side && r() < .5 ? 1 : 0 }; };
+  function E() { const s = S(), e = s.expo ||= { w: -1, tide: 1, T: null, done: null, rib: {}, n: 0, win: 0, pt: 0, gift: 0, pics: [] }; if (e.w !== week() || !e.tide) { e.w = week(); e.tide = 1; e.T = null; e.done = null; delete e.ask; } return e; }
   const now = () => plan(E().w), aim = (p, u) => p.sh.at(p.flip ? 1 - u : u);
   const book = new WeakMap(), reg = T => { if (T) book.set(T.items, T); return T; }, dressed = items => book.get(items) || null;   // decorate.js가 바닥과 배경지를 찾을 때
   const lent = (p, id) => split(p.th.lend).filter(x => x === id).length * (Fit.wide ? 2 : 1), free = (p, k, id) => !!p.th[k] && p.th[k][0] === id;

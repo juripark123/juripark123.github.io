@@ -283,6 +283,7 @@ const Decorate = (() => {
   let ed = null, cat = 'plant';
   // X: 전시회(expo.js)가 넘기는 것. 전시 어항, 빌려주는 장식, 점선, 별을 저쪽이 정한다
   function open(f, X, gift) {   // gift: 열자마자 물에 넣을 장식(유리 공방)
+    if (!X && Pot.holds(f)) return Pot.open(() => World.room());   // 옹기 어항은 물에 띄워 꾸민다
     fetchLooks(View.style, Object.keys(Core.S.decor));
     const s = S(), st = stage; if (!X && (window.place !== 'tank' || !st.glass)) { World.stageFull(); Home.enter(); }
     const T = X ? X.T : Core.tankFor ? Core.tankFor(f) : s.tanks[f.id] = s.tanks[f.id] || { items: [] }; if (!T || T.cup) return toast('먼저 어항에 자리를 마련해 주세요'); const own = s.tankOwn = s.tankOwn || {}; st.items = T.items; Native.mark(f); st.stageOf = 3; st.goal = null; const zoom = st.zoom; st.zoom = .5;

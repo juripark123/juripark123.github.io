@@ -32,7 +32,7 @@ const Dream = (() => {
   function tonight(f) { const L = SCENE.filter(x => fits(x, f)), N = L.filter(x => !seen(x.id)); return N[0] || L[S().day % L.length]; }
   const fresh = f => !!f && SCENE.some(x => fits(x, f) && !seen(x.id));
   // 아직 못 본 꿈을 꿀 다른 아이. 내 방에 재워 볼 만한 아이를 알려 준다
-  const next = () => { const t = Annex.tankOf('myroom'), f = S().fish.find(f => !f.myth && !f.family && fresh(f) && (q => q && q !== t && !q.cup && !q.girls)(Core.tankFor(f))); return f || null; };
+  const next = () => { const t = Annex.tankOf('myroom'), f = S().fish.find(f => !f.myth && !f.family && fresh(f) && (q => q && q !== t && !q.cup && !q.girls && !q.pot)(Core.tankFor(f))); return f || null; };
   function keep(x, f, cut, st) {
     const v = W(), g = v.got[x.id], first = !g, paid = v.day !== S().day, o = { first, coin: first ? PAY : paid ? AGAIN : 0, all: 0, best: !g || st > ((g.st || {})[cut] || 0) };
     v.got[x.id] = { f: first ? Core.slim(f) : g.f, day: first ? S().day : g.day, n: (g ? g.n : 0) + 1, st: { ...(g ? g.st : null), [cut]: Math.max(st, g && g.st && g.st[cut] || 0) } }; if (paid) { v.day = S().day; Core.love(f, 2); o.love = 1; } if (!v.all && count() === SCENE.length) { v.all = S().day; o.all = ALL; } S().coin += o.coin + o.all; Core.save(); return o;

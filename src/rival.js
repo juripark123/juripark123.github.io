@@ -9,7 +9,7 @@ const Rival = (() => {
     const [x, y, w, h] = POSE[pose], d = Math.min(3, window.devicePixelRatio || 1), k = tall / 480, c = el('canvas', { class: 'sol' + (pose === 'walk' ? ' go' : ''), role: 'img', 'aria-label': '솔이' }), im = pic(); c.width = Math.round(w * k * d); c.height = Math.round(h * k * d); c.style.width = w * k + 'px'; c.style.height = h * k + 'px';
     const put = () => { const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, x, y, w, h, 0, 0, c.width, c.height); }; im.complete && im.naturalWidth ? put() : im.addEventListener('load', put, { once: true }); return c;
   }
-  const D = () => S().rival = S().rival || { win: 0, lose: 0, next: 0, card: '' }, d = () => S().rival || {}, card = () => [...BREEDS, ...PAST].find(b => b.id === d().card), gone = () => S().day - d().start, on = () => !!d().card;
+  const D = () => S().rival = S().rival || { win: 0, lose: 0, next: 0, card: '' }, d = () => S().rival || {}, card = () => BREEDS.find(b => b.id === d().card), gone = () => S().day - d().start, on = () => !!d().card;
   const STEP = ['무엇부터 할지 공책에 적는 중이래요', '알맞은 부모를 찾았대요', '첫 새끼들이 태어났대요', '거의 다 됐다고 큰소리쳐요'];
   const say = (t, act) => el('div', { class: 'row', style: 'flex-wrap:nowrap' }, el('div', { class: 'solbox' }, sol(act, innerHeight < 740 ? 120 : 152)), el('p', { class: 'grow' }, t));
   // 카드의 조건에 맞는 베타 한 마리. 형질마다 그 자리만 다시 뽑는다

@@ -25,7 +25,7 @@ const MythWay = (() => {
   const at = id => Math.min(W[id].n, Math.max(0, W[id].at() || 0)), open = id => !W[id].from || Core.year() >= W[id].from, home = id => !!Core.mythOf(id);
   // 코인은 쓰면 줄어드니, 한 번이라도 모은 적이 있으면 이룬 것으로 적어 둔다
   const done = id => { const d = D(); if ((d.did || {})[id]) return true; if (at(id) < W[id].n) return false; (d.did = d.did || {})[id] = S().day; return true; };
-  for (const id in W) { const K = Myth.KIND[id], was = K.when; K.way = 1; K.hint = W[id].say; delete K.now; delete K.first; K.when = was ? T => !!(((S().myth || {}).n || {})[id] || ((S().myth || {}).wait || {})[id]) && was(T) : () => false; }   // 예전에 모험에서 찾던 네 아이는 쌓인 확률이 있으면 모험에서도 그대로 나온다
+  for (const id in W) { const K = Myth.KIND[id]; K.way = 1; K.hint = W[id].say; delete K.now; delete K.first; K.when = () => false; }   // 모험에서는 나오지 않고 여기 적은 일을 이뤄야 온다
   // 새 아침: 조건을 마친 아이 하나가 물가에 온다. 한 번에 하나만 기다린다
   function morning() {
     const d = D(), day = S().day; for (const id in W) if (open(id)) done(id);

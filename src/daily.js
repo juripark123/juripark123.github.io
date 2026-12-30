@@ -39,7 +39,7 @@ const Daily = (() => {
     const pal = Invite.todo(); if (pal) once(pict(pal.pic), pal.name, pal.fn, 0, window.icon('camera'));
     if (Fair.due()) once(Fair.pic(40), '마을 축제', () => Fair.play(), 1);
     const tb = Town.canBuild(); const seen = s.canTown = s.canTown || {}; if (tb && s.day - (seen[tb.id] = seen[tb.id] || s.day) < 2) { const c = Town.thumb(tb.id); c.style.cssText = 'width:42px;height:42px'; add(c, `${josa(tb.name, '을', '를')} 세울 수 있어요`, Town.open, 1, 'plaza'); }   // 처음 세울 수 있게 된 이틀만 알린다
-    const nt = s.day > 3 && !(s.giftDay && Core.giftDue()) && !Core.freeTanks().length && Core.nextTank(); if (nt && s.coin >= nt.cost) add(pict(nt.rack ? 'rack' : 'tank'), nt.rack ? '새 축양장을 들일 수 있어요' : '새 어항을 놓을 수 있어요', () => Tanks.open('buy'), 0, 'coin');   // 꽉 찼을 때만. 할머니가 어항을 들고 온 날에는 권하지 않는다
+    const nt = s.day > 3 && !Core.giftDue() && !Core.freeTanks().length && Core.nextTank(); if (nt && s.coin >= nt.cost) add(pict(nt.rack ? 'rack' : 'tank'), nt.rack ? '새 축양장을 들일 수 있어요' : '새 어항을 놓을 수 있어요', () => Tanks.open('buy'), 0, 'coin');   // 꽉 찼을 때만. 할머니가 어항을 들고 온 날에는 권하지 않는다
     const q = s.quests.map(x => QUESTS.find(y => y.id === x)).find(q => q && World.ready(q)); if (q) add(face(q.who), `${World.person(q.who).name}의 부탁을 들어줄 수 있어요`, () => World.askOne(q), 1, 'note'); const tale = s.day > 3 && !s.today.tale && Bond.told();   // 이웃 여럿의 사연이 한꺼번에 밀려도 줄에는 하루 하나
     if (tale) add(face(tale), `${World.person(tale).name}의 사연 듣기`, () => Bond.hear(tale), 1, 'talk');
     if (s.day > 3 && Core.springOpen() && Core.bestStand(s.fish).n > Core.GOALS[0].at()) L.splice(s.today.trip ? 0 : 1, 0, { pic: pict('lampoff'), name: '봄 등불 채우기', fn: World.toStand, dot: 1, why: 'star', once: 1 });

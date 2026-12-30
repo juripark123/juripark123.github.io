@@ -29,7 +29,7 @@ const Stress = (() => {
   function flare(f, dt) {
     if (!feels(f)) return; const D = S().today.flare = S().today.flare || {}, a = D[f.id] || 0, b = D[f.id] = a + dt, over = x => Math.min(FLARE.max, Math.max(0, x - FLARE.free) * FLARE.rate); if (over(b) > over(a)) add(f, 'flare', over(b) - over(a));
   }
-  const shelter = f => { const t = Core.tankFor && Core.tankFor(f); return !!t && (t.items || []).some(i => { const d = Core.decorOf(i.id); return d.cat === 'plant' || d.cat === 'home' || d.size >= .45; }); };
+  const shelter = f => { const t = Core.tankFor && Core.tankFor(f); return !!t && (t.pot ? t.floats.length > 0 : false) || !!t && (t.items || []).some(i => { const d = Core.decorOf(i.id); return d.cat === 'plant' || d.cat === 'home' || d.size >= .45; }); };
   // 무거운 꼬리를 쉬게 하는 것: 올라앉을 넓은 잎이나 잎 침대, 물살이 약한 스펀지 여과기. 꼬리가 무거울수록 더 도움이 된다
   const perch = f => { const t = Core.tankFor && Core.tankFor(f); return !!t && (t.items || []).some(i => Core.decorOf(i.id).use === 'rest'); };
   const soothe = f => { const w = Math.max(0, heavy(f) - 1); return w * ((perch(f) ? 40 : 0) + ((S().help || {}).filter ? 15 : 0)); };

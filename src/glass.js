@@ -63,7 +63,7 @@ const Glass = (() => {
     const w = peek()[i], p = sheet(LIST[i][0], [el('div', { class: 'glbig' }, pic(i, BIG(), w.c), Easy.pips(w.st, 3, 'star')), el('p', { class: 'center' }, el('b', {}, w.n), '의 빛깔 ', drops(w.c)), el('p', { class: 'center' }, `${LIST[i][1]}: "${LIST[i][2]}"`)], { ic: 'glass', foot: [left() ? btn('다시 만들기', () => { p.close(); start(i, from); }, 'sub') : null, btn(homeOf(i) ? '어항에서 보기' : '어항에 놓기', () => { p.close(); place(i, from); }, left() ? '' : 'wide')] });
   }
   // 고른 베타의 어항을 꾸미는 화면으로 간다. 장식은 물속에 바로 떨어진다
-  const homes = () => S().fish.filter(f => { const t = Core.tankFor(f); return t && !t.cup; }), homeOf = i => homes().find(f => Core.tankFor(f).items.some(x => x.id === id(i)));   // 이미 놓인 어항의 베타
+  const homes = () => S().fish.filter(f => { const t = Core.tankFor(f); return t && !t.cup && !t.pot; }), homeOf = i => homes().find(f => Core.tankFor(f).items.some(x => x.id === id(i)));   // 이미 놓인 어항의 베타
   function place(i, from) {
     const s = S(), L = homes(), at = homeOf(i); const go = f => { from && from.close(); s.cur = Math.max(0, s.fish.indexOf(f)); Home.enter(); Decorate.open(f, null, id(i)); };
     if (at) { toast(`${nameOfFish(at)}의 어항에 있어요`, 2600); return go(at); } World.pickFish('누구 어항에 놓을까요', L, go);

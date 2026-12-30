@@ -1,0 +1,7 @@
+/* 옹기 어항 (pot.js) */
+.dream .in>.potbox{background:#c8a278}.potbox .dreamsea{touch-action:none}
+.pothead{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.pothead .chip{pointer-events:auto;display:flex;align-items:center;gap:4px;min-height:44px;min-width:0}.pothead .chip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.potact .pict,.potact .icon{width:40px;height:40px}.potact{justify-content:center;min-height:72px}.potact.done{opacity:.6}.potbar .potact{flex:1 0 64px;width:auto}.potbar:has(.dreamone:not(.potact)) .potact{flex:none;width:76px}
+.potcost{display:flex;align-items:center;gap:2px;font-style:normal;font-size:13px;font-weight:700}.potcost .pict{width:16px;height:16px}
+.pottile canvas{position:absolute;inset:0;width:100%;height:100%}
+.tk.pottile::after{display:none}

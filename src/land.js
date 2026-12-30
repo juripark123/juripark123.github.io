@@ -1,6 +1,6 @@
 // 모험 지역 열여섯. 지역마다 만나는 일과 재료와 베타가 다르다
 // 여는 순서: 처음에는 사람이 만든 곳에서 집 잃은 베타만 만나고, 여름 첫날 첫 야생 장소(초록 논)가 열린다(need: 다녀온 모험 수). 그 뒤로 이레쯤마다 한 곳씩 열린다(day: 여는 날). 야생 베타가 사는 곳은 첫해에 셋(여름 논, 가을 숲, 겨울 야자 숲), 둘째 해에 철마다 하나(폭포, 부들 늪, 붉은 습지, 검은 물 숲)
-// S.lands: { 지역: 열린 날 }. 이 값이 없는 예전 저장은 처음 볼 때 예전 규칙(OLD)으로 이미 열려 있던 곳을 적어 두어 닫히지 않는다
+// S.lands: { 지역: 열린 날 }. 열린 날을 적어 두는 것뿐이고, 열렸는지는 언제나 위의 규칙으로 정한다
 // S.trips: 다녀온 모험 수, S.map: 달빛 호수의 지도 조각(0~4), S.lake: 호수를 연 날
 const Land = (() => {
   const S = () => Core.S, R = Math.random, pick = a => a[R() * a.length | 0], TAU = Math.PI * 2;
@@ -59,13 +59,10 @@ const Land = (() => {
       events: [{ text: '공장 아저씨가 물가를 내려다보고 있어요.', options: [{ label: '무얼 보는지 묻는다', text: '"공장이 쉬는 날엔 물이 식어. 저 아이들 집이 필요해." 장갑에서 옛 물건을 꺼내 주셨어요.', item: 'relic' }, { label: '함께 바라본다', text: '김 사이로 작은 지느러미가 지나갔어요.' }] }, { text: '물길 끝에서 따뜻한 물과 찬물이 만나요.', options: [{ label: '손을 대 본다', text: '한 뼘 사이로 얼음장이에요. 돌 하나를 건졌어요.', item: 'stone' }, { label: '김이 가는 쪽을 본다', text: '김은 다리를 넘어 하늘로 흩어졌어요.' }] }, { text: '다리 밑에 물고기를 담았던 봉지가 걸려 있어요.', options: [{ label: '치운다', text: '물길이 말끔해졌어요. 옆에 마른 나뭇조각이 있었어요.', item: 'wood' }, { label: '누구 것인지 살핀다', text: '이름은 없었어요. 이제 이 아이는 우리가 찾아 줘요.' }] }],
       foe: 1 });
   const ORDER = ['wash', 'lotus', 'mill', 'field', 'farm', 'ruins', 'forest', 'maple', 'lake', 'nipa', 'spring', 'warm', 'falls', 'reed', 'marsh', 'peat']; LIST.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
-  const OLD = { field: 0, lotus: 1, forest: 3, nipa: 5, marsh: 6, falls: 8, ruins: 10 }, WAS = { forest: 18, nipa: 25, falls: 29, reed: 32, peat: 43, marsh: 46 };   // WAS: 여는 날을 둘째 해까지 늦추기 전의 날
   const of = id => LIST.find(l => l.id === id) || LIST[0], trips = () => S().trips == null ? (Object.keys(S().critters).length >= 6 ? 3 : 0) : S().trips, map = () => S().map || 0;
-  // 예전 저장이면 이미 열려 있던 곳을 적어 둔다. 새 게임은 빈칸에서 시작한다
-  function lands() { const s = S(); if (!s.lands) { s.lands = {}; const n = trips(); if (n) for (const k in OLD) if (n >= OLD[k]) s.lands[k] = s.day; } if (!s.rare) { s.rare = 1; if (trips() >= 6 && !s.lands.field) s.lands.field = s.day; } if (!s.slow) { s.slow = 1; for (const k in WAS) if (s.day >= WAS[k]) s.lands[k] = s.lands[k] || WAS[k]; } return s.lands; }   // slow: 여는 날을 늦추기 전에 이미 열려 있던 곳은 그대로 열어 둔다
-    // rare: 초록 논이 모험 여섯 번에 열리던 때의 저장이면 논을 열어 둔다
+  function lands() { const s = S(); if (!s.lands) { s.lands = {}; for (const l of LIST) if (l.day && s.day > l.day) s.lands[l.id] = l.day; } for (const l of LIST) if (l.day > s.day) delete s.lands[l.id]; return s.lands; }   // 아직 열리는 날이 아닌 곳은 지워서, 열리는 아침에 다시 알린다
   const shutNow = l => l.only != null && Core.season() !== l.only;   // 철이 아니라 닫힌 곳
-  const open = l => l.id === 'lake' ? !!S().lake : shutNow(l) ? false : !!lands()[l.id] || l.day && S().day >= l.day || (l.need != null || !l.day) && trips() >= (l.need || 0), openId = id => LIST.some(l => l.id === id && open(l));
+  const open = l => l.id === 'lake' ? !!S().lake : shutNow(l) ? false : l.day && S().day >= l.day || (l.need != null || !l.day) && trips() >= (l.need || 0), openId = id => LIST.some(l => l.id === id && open(l));
   // 이 재료가 나는 곳이 하나라도 열렸는가. 어디에도 안 적힌 재료(계절 재료 등)는 그렇다고 본다
   const finds = id => { const L = LIST.filter(l => l.item.includes(id)); return !L.length || L.some(open); }, when = l => `${l.day > 56 && Core.year() < 2 ? '둘째 해 ' : ''}${Core.SEASONS[((l.day - 1) / 14 | 0) % 4]} ${(l.day - 1) % 14 + 1}일`;
   // 아침에 새로 열린 곳. 보여 줄 곳을 fresh에 담아 두고 알릴 것이 있으면 이름을 돌려준다

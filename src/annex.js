@@ -19,19 +19,20 @@ const Annex = (() => {
   // ---------- 어항 ----------
   const tankOf = id => { const r = my(id); return r && r.tank ? Core.tankList().find(t => t.n === r.tank && !t.girls && !t.cup) || null : null; }, fishOf = id => { const t = tankOf(id); return t && t.fish ? S().fish.find(f => f.id === t.fish) || null : null; };
   const roomOf = t => IDS.find(id => tankOf(id) === t && t) || '', holds = f => !!f && !!roomOf(Core.tankFor(f)), where = t => { const id = roomOf(t); return id ? ROOM[id].name : ''; };
+  const inPot = f => !!(Core.tankFor(f) || {}).pot;
   // 방에 들어설 때 그 방의 아이를 본다. 거실에는 거실에 남은 아이가 나온다. 돌려주는 것은 그릴 방의 이름
   function enter() {
     if (at && !built(at)) at = ''; const s = S(), c = Home.cur(), go = f => { if (f) s.cur = s.fish.indexOf(f); };
     if (at) { const f = fishOf(at); if (f && Core.tankFor(c) !== tankOf(at)) go(f); return at; }
-    if (holds(c)) go(s.fish.find(f => !holds(f) && !(Core.tankFor(f) || {}).cup)); return 'home';
+    if (holds(c) || inPot(c)) go(s.fish.find(f => !holds(f) && !inPot(f) && !(Core.tankFor(f) || {}).cup)); return 'home';   // 옹기에 사는 아이는 탁자 위 유리 어항에 나오지 않는다
   }
   const leave = () => { at = ''; };
   function go(id) { at = id && built(id) ? id : ''; Sound.page(); if (at && !my(at).seen) { my(at).seen = 1; Core.save(); setTimeout(() => window.place === 'room' && at === id && first(id), 700); } World.stageFull(); World.room(); }
   function first(id) { Sound.big(); toast(id === 'myroom' ? '내 방이에요. 어항을 놓으면 그 아이가 꿈을 꿔요' : '주방이에요. 식탁에서 젤리를 만들어요', 3600); }
   function choose(f0) {
-    const id = at, now = fishOf(id), out = S().fish.filter(f => f !== now && !f.myth && !(Core.tankFor(f) || {}).cup && !(Core.tankFor(f) || {}).girls), seen = new Set(), L = out.filter(f => { const t = Core.tankFor(f); if (!t || t === tankOf(id) || seen.has(t)) return false; seen.add(t); return true; });
+    const id = at, now = fishOf(id), out = S().fish.filter(f => f !== now && !f.myth && !(Core.tankFor(f) || {}).cup && !(Core.tankFor(f) || {}).girls && !inPot(f)), seen = new Set(), L = out.filter(f => { const t = Core.tankFor(f); if (!t || t === tankOf(id) || seen.has(t)) return false; seen.add(t); return true; });
     const set = f => {
-      const t = Core.tankFor(f), other = roomOf(t); if (!other && !S().fish.some(x => { const q = Core.tankFor(x); return q && !q.cup && q !== t && (!roomOf(q) || q === tankOf(id)); })) return toast('거실에도 한 아이는 있어야 해요');
+      const t = Core.tankFor(f), other = roomOf(t); if (!other && !S().fish.some(x => { const q = Core.tankFor(x); return q && !q.cup && !q.pot && q !== t && (!roomOf(q) || q === tankOf(id)); })) return toast('거실에도 한 아이는 있어야 해요');
       if (other) my(other).tank = my(id).tank || 0; my(id).tank = t.n; Core.save(); Sound.plop(); World.room(); toast('이 방에서 지내면 아침마다 더 친해져요', 3000);
     };
     if (!L.length && !now) return toast('옮길 수 있는 어항이 아직 없어요'); if (!now) return World.pickFish(`${ROOM[id].name}에 누구 어항을 놓을까요`, L, set);

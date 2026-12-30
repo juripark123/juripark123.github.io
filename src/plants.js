@@ -8,7 +8,7 @@ const Plants = (() => {
   const OLD = { fern: 'hide', vallis: 'hide', redleaf: 'hide', lily: 'bed', anubias: 'bed', leafbed: 'bed', duckweed: 'top', grass: 'floor', moss: 'floor' };   // 전부터 있던 것
   const job = id => OLD[id] || (DECOR.find(d => d.id === id) || {}).job || '', P = () => S().plants = S().plants || { split: 0, n: 0 };
   const jobs = t => KEYS.filter(k => ((t && t.items) || []).some(i => job(i.id) === k)), cozy = t => jobs(t).length >= NEED;
-  const tanks = () => Object.values(S().tanks).filter(t => !t.cup), full = t => t.fish || (t.girls && t.girls.length);
+  const tanks = () => Object.values(S().tanks).filter(t => !t.cup && !t.pot), full = t => t.fish || (t.girls && t.girls.length);
   const planted = () => tanks().reduce((n, t) => n + t.items.filter(i => Core.decorOf(i.id).cat === 'plant').length, 0), cozies = () => tanks().filter(t => full(t) && cozy(t)).length;
   Stock.add('plant', [
     { id: 'pa', say: '둘째 해 봄', when: () => 0, need: 1, day: OPEN, min: OPEN },
