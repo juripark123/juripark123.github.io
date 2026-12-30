@@ -72,6 +72,12 @@ const GeneMap = (() => {
   function four(a, b, k) {
     const G = odds(a, b, k).filter(o => o.lo > 0).map(o => [o.v, Math.round(o.lo * 4)]), left = 4 - G.reduce((n, g) => n + g[1], 0); if (left > 0) G.push([null, left]); return G;
   }
+  // 알비노는 검은 색소를 못 만들어, 어두운 색 유전자를 받아도 옅게 보인다(Genes.traits). 이 자리만 셈한 수와 실제 모습이 달라지는 까닭을 말한다. 숨은 알비노를 아직 모르면 말하지 않는다
+  const PALE = { pig: ['black', 'choco', 'violet', 'melano'], finc: ['black'], tone: ['deep'], scale: ['pine'], face: ['mask'] };
+  function pale(a, b, k) {
+    if (!PALE[k] || !odds(a, b, k).some(o => o.lo > 0 && PALE[k].includes(o.v))) return null; const n = Math.round((odds(a, b, 'iris').find(o => o.v === 'albino') || { lo: 0 }).lo * 4);
+    return n ? el('p', { class: 'muted center gpale' }, n > 3 ? '새끼가 모두 알비노라 어두운 색은 옅게 보여요' : `넷 가운데 ${['', '하나', '둘', '셋'][n]}쯤은 알비노라 어두운 색이 옅게 보여요`) : null;
+  }
   const kidName = (k, v) => v === null ? '아직 몰라요' : Easy.called(k, v);
   const kids = (k, G) => el('div', { class: 'gfour' }, G.map(([v, n]) => el('div', { class: 'gkid' + (v === null ? ' q' : ''), style: `grid-column:span ${n};--n:${n}` }, Array.from({ length: n }, () => v === null ? el('span', { class: 'gthumb' }, '?') : thumb(k, v)), el('span', { class: 'gnm' }, el('span', {}, kidName(k, v)), el('b', {}, `${n}마리`)))));
   const heard = (a, b, k) => `새끼 네 마리면 ${four(a, b, k).map(([v, n]) => `${kidName(k, v)} ${n}마리`).join(', ')}`;
@@ -92,7 +98,7 @@ const GeneMap = (() => {
   function couple(a, b, redraw) {
     const first = ['tail', 'pig'], rest = rows(a, b).filter(k => !first.includes(k)).sort((x, y) => (winner(b, a, x) ? 0 : 1) - (winner(b, a, y) ? 0 : 1));
     const who = f => el('span', {}, sexMark(f), el('b', {}, nameOfFish(f)));
-    const box = el('div', { class: 'gcouple' }, el('div', { class: 'gmhead' }, who(a), who(b)), first.map(k => row(a, b, k)), first.some(k => /^[ab]$/.test(winner(a, b, k))) ? el('p', { class: 'row gsay' }, el('b', { class: 'dom' }, '우성'), '둘이 만나면 겉으로 보이는 쪽') : null,
+    const box = el('div', { class: 'gcouple' }, el('div', { class: 'gmhead' }, who(a), who(b)), first.map(k => row(a, b, k)), pale(a, b, 'pig'), first.some(k => /^[ab]$/.test(winner(a, b, k))) ? el('p', { class: 'row gsay' }, el('b', { class: 'dom' }, '우성'), '둘이 만나면 겉으로 보이는 쪽') : null,
       rest.length ? el('details', { class: 'pmore', ontoggle: () => { const v = box.closest('.in'); v && BookArt.watch(v); } }, el('summary', {}, `다른 모습 ${rest.length}가지`), el('p', { class: 'gfourhead' }, '새끼 4마리면 보통'), rest.map(k => row(a, b, k, 1))) : null, el('div', { class: 'gtests' }, [a, b].filter(f => !f.family).map(f => testBtn(f, redraw, 'sub', 1)))); return box;
   }
 
@@ -114,7 +120,7 @@ const GeneMap = (() => {
   function one(k, ...F) {                                         // 자리 하나의 우성 순서. 교배 창과 유전자 탭에서 누르면 열린다
     const ok = level(k) >= 2, away = () => { sheets.slice().forEach(q => q.close()); Book.study(); }, t = STUDY.find(t => t.id === Core.topicOf(k));
     const two = F.length === 2, unk = two && four(...F, k).some(g => g[0] === null);
-    const top = two ? [el('div', { class: 'gcouple' }, el('div', { class: 'gmhead' }, F.map(f => el('span', {}, sexMark(f), el('b', {}, nameOfFish(f))))), duo(...F, k)), unk ? el('p', { class: 'center' }, el('b', { class: 'gq' }, '?'), ' 부모의 숨은 모습을 알면 채워져요') : null,
+    const top = two ? [el('div', { class: 'gcouple' }, el('div', { class: 'gmhead' }, F.map(f => el('span', {}, sexMark(f), el('b', {}, nameOfFish(f))))), duo(...F, k)), pale(...F, k), unk ? el('p', { class: 'center' }, el('b', { class: 'gq' }, '?'), ' 부모의 숨은 모습을 알면 채워져요') : null,
       level(k) >= 3 ? el('p', { class: 'gkids' }, odds(...F, k).filter((o, i) => o.lo > 0 || i < 4).slice(0, 6).map(o => el('span', { class: 'gout' }, Easy.called(k, o.v), el('b', {}, say(o))))) : null, el('h3', {}, '우성 순서')] : null;
     const p = sheet(two ? L[k].label : `${L[k].label}의 우성 순서`, [top, ok ? order(k, F.map(f => Genes.lead(f, k))) : [locked(2, `${t.name}`), el('p', {}, '교배 창에서는 두 베타 가운데 우성인 쪽을 바로 볼 수 있어요. 공부하면 모든 모습의 순서가 열려요.')]], { ic: 'dna', foot: ok ? null : [btn('공부하러 가기', away)] }); BookArt.watch(p.box);
   }
@@ -149,5 +155,5 @@ const GeneMap = (() => {
     const p = sheet('모험 기록', [el('p', {}, '모험에서 만나는 집 잃은 베타의 색과 무늬'), el('p', { class: 'note row' }, pict('boat'), el('b', {}, '베타 100마리를 만났을 때 나오는 수')), 
       G.map(([k, A]) => [el('h3', {}, L[k].label), el('div', { class: 'traits grid4 wildpop' }, A.map(([id, n]) => el('div', { class: 'trait' }, Easy.trait(k, id), lack(k, id) ? isNew() : null, el('span', { class: 'nm' }, Easy.called(k, id)), el('b', {}, count(n)), meter(n, 1))))]), Easy.more('계절이 바뀔 때마다 만나는 베타의 색도 조금씩 변해요.')]); help(p, G.some(([k, A]) => A.some(([id]) => lack(k, id))) && [isNew(), '도감에 아직 없는 형질']); BookArt.watch(p.box);
   }
-  return { tab, fold, couple, odds, winner, order, one, map, wild, test, isNew, newKey, stampName, help };
+  return { tab, fold, couple, odds, winner, pale, order, one, map, wild, test, isNew, newKey, stampName, help };
 })();

@@ -45,7 +45,7 @@ const Grand = (() => {
   }
   function one(m, k, done) {
     const f = grown(m, k), p = sheet('이 아이로 할까요', [el('div', { class: 'tank' }, View.picture(f, 330, 210, { flare: .5 })), el('label', { class: 'namer' }, icon('pen'), el('input', { type: 'text', maxlength: 8, value: f.name, 'aria-label': '이름', enterkeyhint: 'done', onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); }, oninput: e => { f.name = e.target.value.trim(); } })),
-      el('div', { class: 'row' }, tier(f), sexMark(f), el('span', { class: 'grow' }, Core.breedName(f))),
+      el('div', { class: 'row' }, tier(f), sexMark(f), el('span', { class: 'grow' }, Core.breedName(f))), Easy.cardRow(f, '데려오면 '),
       el('div', { class: 'gsonway' }, el('p', { class: 'row' }, pict('home'), el('span', { class: 'grow' }, '데려오면 우리집 어항에서 살아요')), el('p', { class: 'row' }, pict('mail'), el('span', { class: 'grow' }, '이름을 지어 주면 그 집에 살며 다음 소식을 보내요'), pict('coin'), el('b', {}, `+${COIN}`))), like(k, m)],
       { foot: [btn('데려오기', () => { const n = f.name || k.name || Core.freshName(); f.name = n; Tanks.keep(f, r => { came(m, f); p.close(); done(true); Arrive.play(f, () => { Book.got(r); toast(`${josa(n, '이', '가')} 우리집 식구가 됐어요`); Home.ui(); }); }); }, 'sub'), btn('이름 지어 주기', () => { const n = f.name || Core.freshName(); named(m, k, n); Sound.love(); p.close(); done(); toast(`${josa(n, '이', '가')} 새 이름을 받았어요. +${COIN}코인`); })] }); BookArt.watch(p.box);
   }

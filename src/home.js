@@ -125,7 +125,7 @@ const Home = (() => {
   }
   // 지금 자면 놓치는, 오늘 하루뿐인 일
   function todayOnly() {
-    const s = S(), b = Birthday.today(), L = [b && !Birthday.done() && [Easy.face(b, 30), '생일 축하', () => World.talk(b)], Contest.isDay(s.day) && !s.today.show && [pict('show'), '베타 쇼', () => Show.open()]].filter(Boolean);
+    const s = S(), b = Birthday.today(), L = [b && !Birthday.done() && [Easy.face(b, 30), '생일 축하', () => World.talk(b)], Contest.isDay(s.day) && !s.today.show && [pict('show'), '베타 쇼', () => Show.open()], s.act >= 2 && s.day % 7 === 0 && !(s.cart && s.cart.day === s.day) && [Easy.face('peddler', 30), '떠돌이 상인', World.peddler]].filter(Boolean);
     return L.length ? el('span', { class: 'undone only' }, el('span', {}, '오늘만 있어요'), L.map(([ic, t, fn]) => el('button', { type: 'button', class: 'chip', onclick: () => { Sound.tap(); sheets.slice().forEach(p => p.close()); fn(); } }, ic, t))) : null;
   }
   // 잠자기. 안 한 돌보기가 있으면 한 번 묻는다

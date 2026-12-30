@@ -17,6 +17,7 @@
 .extime{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--line)}.extime i{display:block;height:100%;background:var(--coral);transform-origin:left}
 .exvote{display:block;width:100%;margin:0 auto;height:auto;touch-action:manipulation}.px .exvote{image-rendering:pixelated}
 .excards{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:14px 10px;justify-items:center}.excard{position:relative;display:grid;justify-items:center;gap:4px;padding:4px}.excard small{font-size:14px}
+#app.tanked.exnight #scene{filter:brightness(.36) saturate(.75)}   /* 폰에서도 어항 둘레의 집을 어둡게. 위쪽만 환한 띠로 남지 않게 */
 .wide.roomy #app.tanked.exnight #stage{left:214px;right:214px}.wide.roomy #app.tanked.exnight #scene{filter:brightness(.42) saturate(.7)}.wide .sheet:has(.exvote){width:720px;max-width:92vw}
 .wide .exhero.tank .exname{top:12px;bottom:auto}
 .wide .exhero.tank>.expic{width:100%!important;height:auto!important}

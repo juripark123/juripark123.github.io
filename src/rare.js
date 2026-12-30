@@ -15,7 +15,7 @@ const Rare = (() => {
   function open() {
     const s = S(), p = sheet('상인의 보따리', [], { ic: 'bag' });
     const buy = x => { if (s.coin < x.cost) return toast(lackCoin(x.cost)); s.coin -= x.cost; s.cart.got[x.id] = (s.cart.got[x.id] || 0) + 1; if (x.deco) s.decor[x.id] = (s.decor[x.id] || 0) + 1; else Core.give(x.id, 1); Core.save(); Sound.coin(); toast(`${josa(x.name, '을', '를')} 샀어요`); draw(); World.ui(); };
-    const draw = () => p.fill(el('p', { class: 'muted center' }, '잡화점에는 없는 물건이에요. 7일 뒤에 바뀌어요'), el('div', { class: 'two' }, goods().map(x => el('div', { class: 'fishcard good cart' + (x.left ? '' : ' far') }, x.deco ? Easy.decor(x.id, 76) : World.pic(x.id, 76, 'item'), el('b', {}, x.name), el('span', { class: 'muted' }, `${x.deco ? '어항 장식' : '선물, 재료'} · ${x.left ? `${x.left}개 남음` : '다 팔렸어요'}`), x.left ? btn(`사기 · ${x.cost}코인`, () => buy(x), s.coin < x.cost ? 'sub' : '') : null))));
+    const draw = () => p.fill(el('p', { class: 'muted center' }, '잡화점에 없는 물건이에요. 7일 뒤에 또 와요'), el('div', { class: 'two' }, goods().map(x => el('div', { class: 'fishcard good cart' + (x.left ? '' : ' far') }, x.deco ? Easy.decor(x.id, 76) : World.pic(x.id, 76, 'item'), el('b', {}, x.name), el('span', { class: 'muted' }, `${x.deco ? '어항 장식' : '선물, 재료'} · ${x.left ? `${x.left}개 남음` : '다 팔렸어요'}`), x.left ? btn(`사기 · ${x.cost}코인`, () => buy(x), s.coin < x.cost ? 'sub' : '') : null))));
     draw();
   }
 

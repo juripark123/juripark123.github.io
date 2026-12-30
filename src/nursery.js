@@ -284,7 +284,7 @@ const Nursery = (() => {
   function mumdad(n) {
     const L = [n.a, n.b].map(kinOf), dad = L.find(f => f && f.sex === 'm'), mum = L.find(f => f && f.sex === 'f'); if (!dad && !mum) return null;
     const name = f => f.name || Core.breedName(f), one = (f, who) => f
-      ? el('button', { type: 'button', class: 'parent', 'aria-label': `${who} ${name(f)} 크게 보기`, onclick: () => { Sound.tap(); sheet(`${who} ${name(f)}`, [el('div', { class: 'tank' }, View.picture(f, 330, short() ? 170 : 230)), el('div', { class: 'row' }, tier(f), el('span', {}, Core.breedName(f)))]); } }, el('div', { class: 'tank' }, View.picture(f, 120, 90)), el('span', {}, el('small', {}, sexMark(f), who), el('b', {}, name(f))))
+      ? el('button', { type: 'button', class: 'parent', 'aria-label': `${who} ${name(f)} 크게 보기`, onclick: () => { Sound.tap(); sheet(`${who} ${name(f)}`, [el('div', { class: 'tank' }, View.picture(f, 330, short() ? 170 : 230)), el('div', { class: 'row' }, tier(f), el('span', {}, Core.breedName(f)))]); } }, el('div', { class: 'tank' }, View.picture(f, 120, 90)), el('span', {}, el('small', {}, sexMark(f), who), el('b', {}, name(f).replace(/^야생 /, ''))))
       : el('div', { class: 'parent' }, el('div', { class: 'tank lost' }, '?'), el('span', {}, el('small', {}, who), '몰라요'));
     return el('div', { class: 'mumdad', role: 'group', 'aria-label': '부모' }, one(dad, '아빠'), pict('breed'), one(mum, '엄마'));
   }
