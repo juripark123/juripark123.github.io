@@ -105,7 +105,7 @@
 
   Object.assign(Scenic.LIST, {
     wash: { name: '빨래 방망이', tip: '고리가 빨래에 딱 맞을 때 톡!', art: 'wash', gift: 'pot', items: ['stone', 'weed', 'stone'], make: bat },
-    mill: { name: '물레 돌리기', tip: '손가락으로 빙글빙글! 초록 칸을 지켜요', art: 'mill', gift: 'windmill', items: ['straw', 'wood', 'straw'], make: wheel },
+    mill: { name: '물레 돌리기', tip: '빙글빙글 돌려요! 초록 칸을 지켜요', art: 'mill', gift: 'windmill', items: ['straw', 'wood', 'straw'], make: wheel },
     farm: { name: '물 맞추기', tip: '누르면 물이 차요. 붉은 줄에서 손을 떼요', art: 'farm', gift: 'well', items: ['marble', 'relic', 'marble'], make: pour },
     peat: { name: '등불로 찾기', tip: '끌어서 비춰요. 숨은 베타를 잠깐 비춰요', art: 'peat', low: 1, gift: 'rootgate', items: ['wood', 'almond', 'wood'], make: seek } });
   Object.assign(Scenic.PIC, { wash: [['slabb', -.02, .16, .78], ['bat', .16, -.14, .6, .7]], mill: [['wheel', 0, 0, .82]], farm: [['ctank', 0, .1, .72], ['valve', .02, -.27, .4]], peat: [['pandan', -.12, .16, .62], ['lantern2', .16, 0, .66]] });
