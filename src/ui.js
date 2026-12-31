@@ -66,6 +66,37 @@ function sheet(title, body, { full, foot, onclose, tabs, lock, ic, tap } = {}) {
 const above = () => { const q = sheets.at(-1), y = q && !q.el.classList.contains('full') ? q.el.offsetTop : 0; const row = !q && $('#ui > .today'), r = row && row.childElementCount && row.getBoundingClientRect(), base = r && $('#toasts').parentNode.getBoundingClientRect(), low = r && r.top - base.top < base.height * .3 ? Math.max(r.bottom, ...[...row.querySelectorAll('.tag2')].map(t => t.getBoundingClientRect().bottom)) - base.top + 8 : 0; $('#toasts').style.top = y ? (y < 58 ? y + 62 : Math.max(8, y - 8 - Math.max(46, $('#toasts').offsetHeight))) + 'px' : low ? low + 'px' : ''; };   // 위쪽에 오늘 줄이 있으면 이름표까지 비켜 그 아래에
 const live = () => { above(); setTimeout(above, 60); setTimeout(above, 350); if (window.stage) stage.paused = sheets.some(s => s.el.classList.contains('full')); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && sheets.length && !sheets[sheets.length - 1].lock) sheets[sheets.length - 1].close(); });
+// 크게 보는 창에서 옆으로 쓸어 넘기기. 왼쪽으로 쓸면 다음(1), 오른쪽으로 쓸면 이전(-1). 어항 화면의 쓸기와 방향이 같다. turn은 넘겼으면 true
+// 손가락을 따라 내용이 움직이고, 휙 쓸거나 3분의 1쯤 끌면 넘어간다. 크게 본 카드(.cstage)는 천천히 끌면 기울기만 하고 휙 쓸 때만 넘어간다
+function swipes(q, turn) {
+  const box = q.box, still = matchMedia('(prefers-reduced-motion:reduce)').matches; let d = null, eat = 0; box.classList.add('leafy');
+  const slide = x => { for (const k of box.children) k.style.transform = x ? `translateX(${x}px)` : ''; }, play = (from, fade) => { slide(0); if (!still && from) for (const k of box.children) k.animate([{ transform: `translateX(${from}px)`, opacity: fade ? 0 : 1 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
+  const go = n => { slide(0); if (!turn(n)) return false; Sound.page(); box.scrollTop = 0; play(n * 70, 1); return true; };
+  box.addEventListener('dragstart', e => e.preventDefault());
+  box.addEventListener('pointerdown', e => { eat = 0; if (!e.isPrimary || e.button || e.target.closest('input,textarea,select')) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, card: !!e.target.closest('.cstage'), dx: 0, far: 0, on: 0 }; });
+  box.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.dx = dx; d.far = Math.max(d.far, Math.abs(dx));
+    if (!d.on) { if (Math.hypot(dx, dy) < 10) return; if (Math.abs(dx) < Math.abs(dy) * 1.3) { d = null; return; } d.on = 1; try { if (!d.card) box.setPointerCapture(d.id); } catch (err) {} }
+    if (!d.card) slide(dx * .8);
+  });
+  const end = e => {
+    if (!d || e.pointerId !== d.id) return; const { on, card, t } = d, dx = e.clientX - d.x, dy = e.clientY - d.y, w = box.clientWidth, back = d.dx * .8, far = d.far; d = null; if (!on) return; eat = e.timeStamp;
+    const quick = e.timeStamp - t < 420 && Math.abs(dx) > Math.min(70, w * .16), long = !card && Math.abs(dx) > w * .32;
+    if (e.type === 'pointerup' && (quick || long) && Math.abs(dx) > Math.abs(dy) * 1.3 && Math.abs(dx) > far * .8 && go(dx < 0 ? 1 : -1)) return; if (!card) play(back);
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  box.addEventListener('click', e => { if (eat && e.timeStamp - eat < 400) { eat = 0; e.preventDefault(); e.stopPropagation(); } }, true);   // 쓸다가 뗀 손가락이 단추를 누르지 않게
+  q.el.addEventListener('keydown', e => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!n || e.target.matches('input,textarea,select')) return; e.preventDefault(); e.stopPropagation(); go(n); });
+  return go;
+}
+// 목록 L에서 at번째를 크게 본 창 q에 옆 칸으로 가는 길을 붙인다: 쓸기, 아래의 이전과 다음, 화살표 글쇠. 끝에서 넘기면 처음으로 돈다
+// draw(칸)은 창의 내용을 바꿔 그린다. 돌려주는 함수는 창을 닫을 때 불러, 뒤의 목록을 마지막에 본 칸으로 옮긴다
+function leaf(q, L, at, draw) {
+  if (!L || L.length < 2 || at < 0) return () => {}; const first = at, num = el('span', { class: 'flipat', 'aria-live': 'polite' }), keep = () => { q.el.style.minHeight = `min(${q.el.offsetHeight}px, 88%)`; };   // 글이 짧은 칸으로 넘어가도 창이 줄어 그림이 오르내리지 않게
+  const say = () => { num.textContent = `${at + 1}/${L.length}`; }, go = swipes(q, n => { keep(); at = (at + n + L.length) % L.length; draw(L[at]); say(); return true; });
+  q.el.append(el('footer', {}, el('button', { type: 'button', class: 'btn sub flipbtn', onclick: () => go(-1) }, '이전'), num, el('button', { type: 'button', class: 'btn sub flipbtn', onclick: () => go(1) }, '다음'))); say(); keep(); above();
+  return () => { const u = sheets.at(-1), C = u && at !== first ? u.box.querySelectorAll('.stamp.has,.ccell:not(.cplus)') : []; if (C.length === L.length) C[at].scrollIntoView({ block: 'center' }); };
+}
 function ask(title, text, yes, no = '아니요') { return new Promise(ok => { let v = false; const s = sheet(title, el('p', {}, text), { foot: [btn(no, () => s.close(), 'sub'), btn(yes, () => { v = true; s.close(); })], onclose: () => ok(v) }); }); }
 const tier = f => { if (f.myth) return el('span', { class: 'tier myth' }, Genes.tierName(f)); const n = Genes.tier(f); return el('span', { class: 'tier t' + n }, Genes.TIERS[n]); };
 const nameOfFish = f => f.name || Core.breedName(f);

@@ -25,15 +25,16 @@ const Cards = (() => {
   const hold = x => tilt(el('div', { class: 'cstage' }, face(x, true)));
   const cell = (x, fn, more = {}) => el('button', { type: 'button', class: 'ccell', 'aria-label': more.full || x.name, onclick: () => { Sound.tap(); fn(); } }, face(x), more.badge != null ? el('b', { class: 'badge' }, more.badge) : null, more.dot ? el('i', { class: 'dot' }) : null, more.say ? el('small', {}, more.say) : null, more.under);
   const rewatch = () => BookArt.watch(sheets.at(-1) ? sheets.at(-1).box : document.body);
-  function view(title, x, ...under) { const q = sheet(title, [hold(x), ...under], { onclose: rewatch }); BookArt.watch(q.box); return q; }
+  // page(칸)은 [카드, 아래에 둘 것들]. L이 있으면 옆 칸으로 넘겨 본다(ui.js leaf)
+  function view(title, page, x, L) { const body = y => { const [c, ...under] = page(y); return [hold(c), ...under]; }, q = sheet(title, body(x), { onclose: () => { back(); rewatch(); } }), back = leaf(q, L, L ? L.indexOf(x) : -1, y => { q.fill(body(y)); BookArt.watch(q.box); }); BookArt.watch(q.box); return q; }
 
   // ---------- 베타 카드 ----------
   function betta(c, big) {
     const g = S().cards[c.id], f = g && thaw(g.g); return { look: 't' + stars(c), star: stars(c), no: !g, name: c.name, pic: BookArt.card(c, f || (big ? BookArt.sampleOf(c) : null), ...(big ? [330, 220] : [120, 80])), text: g ? c.text : '이런 새끼를 낳으면 얻어요' };
   }
-  function bettaOpen(c) {
+  function bettaOpen(card, L) { view('베타 카드', c => {
     const g = S().cards[c.id], near = Easy.breed(c); near.querySelector(':scope > .tank').remove(); near.querySelector(':scope > b').remove(); if (g) near.querySelectorAll('.badge').forEach(b => b.remove());   // 그림과 이름은 카드에 있다
-    view('베타 카드', betta(c, true), el('p', { class: 'center muted' }, RARE[stars(c)] + (g ? ` · ${g.day}일째에 만났어요` : '')), c.real ? el('p', { class: 'center muted' }, `실제 이름 : ${c.real}`) : null, near);
+    return [betta(c, true), el('p', { class: 'center muted' }, RARE[stars(c)] + (g ? ` · ${g.day}일째에 만났어요` : '')), c.real ? el('p', { class: 'center muted' }, `실제 이름 : ${c.real}`) : null, near]; }, card, L);
   }
 
   // ---------- 할머니의 카드: 한 장이 세 조각이다 ----------
@@ -42,11 +43,11 @@ const Cards = (() => {
     const d = S().diary, m = d.made[l.id], f = m && Core.byId(m.f), got = pieces(l), c = { id: 'legend:' + l.id, name: l.name, need: Object.fromEntries(l.look) };
     return { look: 'granny', name: !big && got.length < l.page.length ? '' : got.length || m ? l.name : '???', pic: el('div', { class: m ? '' : 'cdim' }, BookArt.card(c, f || BookArt.sampleOf(c), ...(big ? [330, 220] : [120, 80]))), text: m ? l.sub : '', veil: m ? [] : l.page.map((_, i) => i).filter(i => !got.includes(i) || fresh && fresh.includes(l.id + i)), fresh: fresh ? l.page.map((_, i) => i).filter(i => fresh.includes(l.id + i)) : [] };
   }
-  function grannyOpen(l) {
+  function grannyOpen(card, L) { view('할머니의 카드', l => {
     const d = S().diary, m = d.made[l.id], got = pieces(l);
-    const q = view('할머니의 카드', granny(l, true), m ? el('p', { class: 'center' }, `할머니 : "${l.end}"`) : got.length === l.page.length ? el('p', { class: 'center' }, el('b', {}, '세 가지를 모두 지닌 아이를 낳아 보세요')) : null,
-      el('div', { class: 'cclues' }, l.page.map((t, i) => got.includes(i) ? el('div', { class: 'row' }, el('div', { class: 'trait' }, Easy.trait(...l.look[i], 84, 62)), el('span', { class: 'grow' }, el('b', {}, l.key[i]), el('small', {}, `"${t}"`))) : el('div', { class: 'row lack' }, el('i', { class: 'pict p-piece' }), el('span', { class: 'grow' }, '아직 못 찾은 조각')))),
-      got.length < l.page.length ? el('p', { class: 'muted center' }, '카드 조각은 모험, 유리 공방, 분수, 할머니의 뜰에 숨어 있어요.') : null); if (!m) q.box.classList.add('cshort');
+    return [granny(l, true), m ? el('p', { class: 'center' }, `할머니 : "${l.end}"`) : got.length === l.page.length ? el('p', { class: 'center' }, el('b', {}, '세 가지를 모두 지닌 아이를 낳아 보세요')) : null,
+      el('div', { class: 'cclues' + (m ? '' : ' few') }, l.page.map((t, i) => got.includes(i) ? el('div', { class: 'row' }, el('div', { class: 'trait' }, Easy.trait(...l.look[i], 84, 62)), el('span', { class: 'grow' }, el('b', {}, l.key[i]), el('small', {}, `"${t}"`))) : el('div', { class: 'row lack' }, el('i', { class: 'pict p-piece' }), el('span', { class: 'grow' }, '아직 못 찾은 조각')))),
+      got.length < l.page.length ? el('p', { class: 'muted center' }, '카드 조각은 모험, 유리 공방, 분수, 할머니의 뜰에 숨어 있어요.') : null]; }, card, L);
   }
 
   // ---------- 환상의 카드 ----------
@@ -58,7 +59,8 @@ const Cards = (() => {
   const own = (id, g, name, look, text, big) => Kit.wear(bare(id, g, name, look, text, big), Kit.of(id), thaw(g), big);
   const dress = (x, d, f) => Kit.wear(x, d, f, true);
   // 크게 보고 꾸민다. again은 책을 다시 그린다
-  function ownOpen([id, g, name, look, text], again, ...under) { const q = view('내 카드', own(id, g, name, look, text, true), btn('꾸미기', () => { q.close(); Kit.edit(id, bare(id, g, name, look, text, true), thaw(g), () => { again(); ownOpen([id, g, name, look, text], again, ...under); }); }, 'wide'), ...under); return q; }
+  // 칸 하나는 [카드 값, 아래에 둘 것을 만드는 함수]
+  function ownOpen(x, again, L) { const q = view('내 카드', y => { const [[id, g, name, look, text], under] = y; return [own(id, g, name, look, text, true), btn('꾸미기', () => { q.close(); Kit.edit(id, bare(id, g, name, look, text, true), thaw(g), () => { again(); ownOpen(y, again, L); }); }, 'wide'), ...under()]; }, x, L); return q; }
   const novels = () => Object.values(S().novel || {}).filter(n => (S().novelSeen || {})[n.id]);
   const strain = () => S().strain || {};
 
@@ -77,12 +79,12 @@ const Cards = (() => {
     const s = S(), [n, all] = BOOKS[k].n(), head = el('div', { class: 'chead' }, back ? el('button', { type: 'button', class: 'cgo', 'aria-label': '카드책 고르기', onclick: () => { Sound.page(); back(); } }, icon('left')) : null, el('h3', {}, BOOKS[k].name), all ? null : el('b', {}, `${n}장`)), grid = L => el('div', { class: 'cgrid' }, L);
     if (k === 'granny') {
       const d = Diary.look(), have = d.pages.length; return [head, el('div', { class: 'row count', role: 'img', 'aria-label': `카드 조각 ${have} / ${Diary.ALL.length}` }, el('i', { class: 'pict p-piece' }), el('div', { class: 'grow' }, meter(have, Diary.ALL.length)), el('b', {}, `${have}/${Diary.ALL.length}`)),
-        grid(Diary.LEGEND.map(l => cell(granny(l, false, d.fresh), () => grannyOpen(l), { full: `${pieces(l).length ? l.name : '아직 모르는 카드'}. 조각 ${pieces(l).length} / 3`, badge: d.made[l.id] ? '✓' : `${pieces(l).length}/3`, say: d.made[l.id] || pieces(l).length === 3 ? null : pieces(l).length ? l.name : '???' }))), have < Diary.ALL.length ? el('p', { class: 'muted center' }, '카드 조각은 모험, 유리 공방, 분수, 할머니의 뜰에 숨어 있어요.') : null];
+        grid(Diary.LEGEND.map(l => cell(granny(l, false, d.fresh), () => grannyOpen(l, Diary.LEGEND), { full: `${pieces(l).length ? l.name : '아직 모르는 카드'}. 조각 ${pieces(l).length} / 3`, badge: d.made[l.id] ? '✓' : `${pieces(l).length}/3`, say: d.made[l.id] || pieces(l).length === 3 ? null : pieces(l).length ? l.name : '???' }))), have < Diary.ALL.length ? el('p', { class: 'muted center' }, '카드 조각은 모험, 유리 공방, 분수, 할머니의 뜰에 숨어 있어요.') : null];
     }
-    if (k === 'betta') return [head, count(n, all), grid(BREEDS.map(c => cell(betta(c), () => bettaOpen(c), { full: `${c.name}. 별 ${stars(c)}개. ${s.cards[c.id] ? '모은 카드' : '아직 못 만난 카드'}. ${Book.needText(c.need)}`, under: TraitPic.line(c.need) })))];
-    if (k === 'myth') return [head, count(n, all), MythGarden.door(again), Myth.PART.flatMap(([t, say, ok]) => [el('h3', { class: 'part' }, t), el('p', { class: 'muted' }, say), grid(Myth.IDS.filter(ok).map(id => cell(myth(id), () => Myth.show(id), { full: met(id) ? Genes.MYTH[id].name : `아직 못 만난 환상의 베타. 귀띔 : ${Myth.KIND[id].hint}`, say: met(id) ? null : Myth.KIND[id].hint, dot: (s.myth || {}).call === id })))])];
+    if (k === 'betta') return [head, count(n, all), grid(BREEDS.map(c => cell(betta(c), () => bettaOpen(c, BREEDS), { full: `${c.name}. 별 ${stars(c)}개. ${s.cards[c.id] ? '모은 카드' : '아직 못 만난 카드'}. ${Book.needText(c.need)}`, under: TraitPic.line(c.need) })))];
+    if (k === 'myth') return [head, count(n, all), MythGarden.door(again), Myth.PART.flatMap(([t, say, ok]) => [el('h3', { class: 'part' }, t), el('p', { class: 'muted' }, say), grid(Myth.IDS.filter(ok).map(id => cell(myth(id), () => Myth.show(id, Myth.PART.flatMap(p => Myth.IDS.filter(p[2]))), { full: met(id) ? Genes.MYTH[id].name : `아직 못 만난 환상의 베타. 귀띔 : ${Myth.KIND[id].hint}`, say: met(id) ? null : Myth.KIND[id].hint, dot: (s.myth || {}).call === id })))])];
     const done = strain().done || [], N = novels(), names = Object.entries(s.breedNames || {}), part = (t, L) => L.length ? [el('h3', { class: 'part' }, t), grid(L)] : null;
-    const one = (a, under, more = {}) => cell(own(...a), () => ownOpen(a, again, ...under()), { full: a[2], ...more }), made = Kit.mine();
+    const row = [], one = (a, under, more = {}) => { const x = [a, under]; row.push(x); return cell(own(...a), () => ownOpen(x, again, row), { full: a[2], ...more }); }, made = Kit.mine();
     return [head, Strain.book(again), el('h3', { class: 'part' }, '내가 만든 카드'), grid([...made.map(c => one(['m' + c.id, c.g, c.name, 't1', ''], () => [el('p', { class: 'center muted' }, `${c.day}일째에 만들었어요`), btn('카드 빼기', async () => { if (!await ask(`${c.name} 카드를 뺄까요?`, '베타는 그대로 있고 카드만 없어져요.', '빼기')) return; Kit.drop(c); sheets.at(-1).close(); again(); }, 'sub wide')])),
         el('button', { type: 'button', class: 'ccell cplus', 'aria-label': '새 카드 만들기', onclick: () => { Sound.tap(); Kit.add(c => { again(); Kit.edit('m' + c.id, bare('m' + c.id, c.g, c.name, 't1', '', true), thaw(c.g), again); }); } }, el('span', {}, el('b', {}, '+'), '새 카드'))]),
       part('내 품종', done.map(y => one(['s' + y.day + y.name, y.g, y.name, 't4', `${y.gen}세대 만에 태어난 내 품종`], () => [el('div', { class: 'traits' }, Object.entries(y.need).map(([k, v]) => Easy.chip(k, v))), el('p', { class: 'center muted' }, `${y.from}일째부터 ${y.day}일째까지`)], { say: `${y.gen}세대` }))),
@@ -98,7 +100,7 @@ const Cards = (() => {
     const c = L[0]; if (!c) return; if (L.length > 2) return void many(L); Sound.big(); const p = sheet('새 카드', [el('div', { class: 'cfresh' }, el('div', { class: 'cstage' }, turn(betta(c, true))))], { tap: 1, foot: [got([['coin', null, '+100'], c.decor && gift(c)]), btn('좋아요', () => p.close(), 'wide')], onclose: () => deal(L.slice(1)) }); BookArt.watch(p.box);
   }
   function many(L) {
-    Sound.big(); const D = L.filter(c => c.decor), p = sheet(`새 카드 ${L.length}장`, [el('div', { class: 'cgrid' }, L.map(c => cell(betta(c), () => bettaOpen(c), { under: c.decor ? got([gift(c).slice(0, 2)]) : null })))], { tap: 1, foot: [got([['coin', null, `+${(L.length * 100).toLocaleString()}`], D.length && ['plant', '장식', `+${D.length}`]]), btn('좋아요', () => p.close(), 'wide')] }); BookArt.watch(p.box);
+    Sound.big(); const D = L.filter(c => c.decor), p = sheet(`새 카드 ${L.length}장`, [el('div', { class: 'cgrid' }, L.map(c => cell(betta(c), () => bettaOpen(c, L), { under: c.decor ? got([gift(c).slice(0, 2)]) : null })))], { tap: 1, foot: [got([['coin', null, `+${(L.length * 100).toLocaleString()}`], D.length && ['plant', '장식', `+${D.length}`]]), btn('좋아요', () => p.close(), 'wide')] }); BookArt.watch(p.box);
   }
   // 이 아이의 등급과 값이 나온 까닭: 가장 가까운 카드와 별, 그 위에 값을 더해 주는 희귀 형질. 누르면 그 카드를 본다
   function near(f) {

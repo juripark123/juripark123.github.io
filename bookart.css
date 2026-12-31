@@ -1,10 +1,13 @@
 /* 도감 그림 */
+/* 옆으로 쓸어 넘기는 창(ui.js swipes). 위아래로 내리는 것만 브라우저가 맡는다 */
+.sheet>.in.leafy{flex:1 1 auto;touch-action:pan-y;overflow-x:hidden}.in.leafy>.tmarked{width:min(100%,62vh);margin:0 auto}.in.leafy canvas,.in.leafy img{-webkit-user-drag:none;user-select:none}
 .spans{display:grid;gap:12px;overflow:hidden}.spans>div{display:grid;gap:2px;justify-items:start}.spans .art.span{position:relative;background:none}.spans .art.span>span{display:none}
 .spans p{margin:0;display:flex;gap:8px;align-items:baseline;font-size:15px}.spans p i{font-style:normal;font-size:14px;opacity:.8}.rule{position:relative;height:9px;border:2px solid currentColor;border-top:0;opacity:.6}
 .art{width:100%}.art>span:not(.who){position:absolute;inset:0;display:grid;place-items:center;font:700 26px var(--title);color:#fffdf4;text-shadow:0 1px 3px #35575c}
 .stamp.has{padding:4px 4px 7px;display:flex;flex-direction:column;gap:5px;min-height:0;width:100%;place-items:stretch;justify-content:flex-start}
 .stamp.has .art{border-radius:9px}
 .stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.wpair{display:grid;gap:8px}.wpair .who{left:8px;top:8px;padding:2px 9px 2px 6px;font-size:15px;line-height:22px}@media(min-width:700px),(max-height:560px){.wpair{grid-template-columns:1fr 1fr}.wpair .who{left:5px;top:auto;bottom:4px;padding:1px 7px 1px 5px;font-size:13px;line-height:18px}}
 .life .fishcard>span{font-size:14px}
 .tier.myth{background:linear-gradient(90deg,#cfe9fb,#e3f7b4);color:#1f4a57}
 .sheet>.in>.art{aspect-ratio:auto!important;min-height:28vh}

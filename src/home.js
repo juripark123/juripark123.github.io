@@ -11,7 +11,7 @@ const Home = (() => {
   }
   function show() {
     const s = S(), f = cur(); s.cur = Math.max(0, s.fish.indexOf(f)); if (!watching) stage.zoom = Girls.zoom(f); stage.soft = .42; stage.shade = SHADE[s.slot]; stage.items = Core.tankFor(f).items;
-    if (stage.f !== f) stage.put(f); stage.stageOf = 3; stage.world(1, 1); stage.rest = s.slot === 3 ? [.5, .7] : null; stage.on = { hand: 1, touch: () => petted(f), tick: near(f), tap: (x, y) => Girls.label(x, y) || Couple.pick(x, y) || Girls.pick(x, y) || toDecor(x, y) }; const a = Myth.aura(f) || Diary.aura(f); stage.on.draw = Native.glow(f, Long.glow(f, a)); Girls.friends(f); Couple.live(f); ui(); Long.hello(f);
+    if (stage.f !== f) stage.put(f); stage.stageOf = 3; stage.world(1, 1); stage.rest = s.slot === 3 ? [.5, .7] : null; stage.on = { hand: 1, swipe: d => { if (mode || stage.on.trick || Tanks.homes().length < 2) return false; Easy.hand(null); flip(d); return true; }, touch: () => petted(f), tick: near(f), tap: (x, y) => Girls.label(x, y) || Couple.pick(x, y) || Girls.pick(x, y) || toDecor(x, y) }; const a = Myth.aura(f) || Diary.aura(f); stage.on.draw = Native.glow(f, Long.glow(f, a)); Girls.friends(f); Couple.live(f); ui(); Long.hello(f);
   }
   // 장식을 톡 누르면 베타가 가서 논다
   function toDecor(x, y) { const m = stage.me; if (!m || stage.foods.length || Math.hypot(x - m.x, y - m.y) < stage.w * .2) return false; const i = Decorate.at(stage, x, y); if (!i || !Idle.play(stage, i)) return false; Sound.pop(); return true; }

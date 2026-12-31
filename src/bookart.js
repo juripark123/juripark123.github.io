@@ -7,7 +7,7 @@ const BookArt = (() => {
   const SHOW = {
     // 무늬는 몸이 크게 보이게 짧은 꼬리로. 밝은 비늘이 흩어지는 무늬(갤럭시, 그리즐)는 까만 몸에서 보인다
     pat: { pig: 'clear', tail: 'plakat' }, 'pat:star': { pig: 'black', si: 1, bl: 0, tail: 'plakat' }, 'pat:grizzle': { pig: 'black', si: 1, bl: 0, tail: 'plakat' }, 'pat:koi': { pig: 'clear', bl: 0, tail: 'plakat' }, 'pat:dragon': { pig: 'black', tail: 'plakat' }, 'pat:samurai': { pig: 'black', tail: 'plakat' }, 'pat:tancho': { pig: 'red', tail: 'plakat' }, 'pat:native': { pig: 'black', bl: 2, tail: 'plakat' },
-    finp: { pig: 'clear' }, 'finp:tint': { pig: 'yellow' }, 'finp:fly': { pig: 'orange' }, 'finp:stail': { pig: 'red', tail: 'hmpk' }, 'finp:low': { pig: 'black', si: 1, tail: 'hmpk' }, 'finp:bars': { pig: 'black', si: 2, tail: 'hmpk' }, 'finp:bars+low': { pig: 'black', si: 2 }, 'finp:fly+low': { pig: 'black', si: 2 }, 'finp:edge+low': { pig: 'black', si: 2 }, 'finp:ray+low': { pig: 'black' }, 'finp:stail+low': { pig: 'black' }, 'finp:ray+edge': { pig: 'black', si: 2 }, 'finp:tint+edge': { pig: 'black', si: 2, finc: 'yellow' }, 'finp:clear': { pig: 'black' }, 'finp:stail+fly': { pig: 'red' }, 'finp:ray+fly': { pig: 'red' }, 'finp:tint+fly': { pig: 'yellow' }, 'finp:patch+edge': { pig: 'yellow' }, 'finp:dalm+clear': { pig: 'orange' }, tail: { pig: 'clear' }, body: { pig: 'red', tail: 'plakat' }, scale: { pig: 'yellow' },
+    finp: { pig: 'clear' }, 'finp:tint': { pig: 'yellow' }, 'finp:fly': { pig: 'orange' }, 'finp:stail': { pig: 'red', tail: 'hmpk' }, 'finp:low': { pig: 'black', si: 1, tail: 'hmpk' }, 'finp:bars': { pig: 'black', si: 2, tail: 'hmpk' }, 'finp:bars+low': { pig: 'black', si: 2 }, 'finp:fly+low': { pig: 'black', si: 2 }, 'finp:edge+low': { pig: 'black', si: 2 }, 'finp:ray+low': { pig: 'black' }, 'finp:stail+low': { pig: 'black' }, 'finp:ray+edge': { pig: 'black', si: 2 }, 'finp:tint+edge': { pig: 'black', si: 2, finc: 'yellow' }, 'finp:clear': { pig: 'black' }, 'finp:stail+fly': { pig: 'red' }, 'finp:ray+fly': { pig: 'red' }, 'finp:tint+fly': { pig: 'yellow' }, 'finp:patch+edge': { pig: 'yellow' }, 'finp:dalm+clear': { pig: 'orange' }, tail: { pig: 'clear' }, body: { pig: 'orange', tail: 'plakat' }, scale: { pig: 'yellow' },
     // 얼굴 셋은 광택이 온몸을 덮은 같은 몸이고(sameBody, make의 pt) 머리만 다르다: 보통은 까만 머리, 풀마스크는 몸과 같은 회색, 흰얼굴은 흰 머리
     face: { pig: 'black', si: 2, bl: 0, tail: 'plakat' }, snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, 'iris:albino': { pig: 'clear' }, 'iris:ring': { pig: 'black' }, 'iris:gold': { pig: 'black' }, 'iris:blue': { pig: 'black' }, 'iris:odd': { pig: 'clear' }, 'iris:speck': { pig: 'clear' }, 'iris:speckY': { pig: 'clear' }, 'iris:speckB': { pig: 'clear' }, 'iris:speckG': { pig: 'clear' }, size: { tail: 'plakat', pig: 'yellow' }, len: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
   };
@@ -19,7 +19,7 @@ const BookArt = (() => {
   function make(id, want, x) {
     const g = {}; for (const k of Genes.KEYS) g[k] = Genes.COD[k] ? pair(k, 0) : [Genes.plain(k), Genes.plain(k)];
     for (const [k, v] of Object.entries({ ...BASE, ...want })) if (L[k]) g[k] = pair(k, [].concat(v)[0]);
-    return Core.dress({ id: 'book:' + id, g, sex: 'm', seed: 7, fin: .6, tint: .3, pt: Genes.pattern(num(/^face:/.test(id) ? 'face:1' : id) % Genes.SEEDS) }, { x: x || { wild: [0, 0], nov: [0, 0] }, temper: 'calm', cared: Core.S.day });
+    return Core.dress({ id: 'book:' + id, g, sex: 'm', seed: /^body:/.test(id) ? 8 : 7, fin: .6, tint: .3, pt: Genes.pattern(num(/^face:/.test(id) ? 'face:1' : id) % Genes.SEEDS) }, { x: x || { wild: [0, 0], nov: [0, 0] }, temper: 'calm', cared: Core.S.day });
   }
   // 도장 하나 -> 그 형질을 가진 견본
   function want(key) {
@@ -41,13 +41,14 @@ const BookArt = (() => {
   const basic = f => (f.pt.v[1] = .2, f);
   // 코이는 이름대로 흰 바탕에 붉은 얼룩과 검은 얼룩이 함께 보이는 무늬로
   const carp = f => (f.pt = { ...Genes.pattern(num('card:nishikigoi') % Genes.SEEDS), col: [0, 0, 0] }, f);
-  const sample = key => keep(key, () => key === 'pat:koi' ? carp(make(key, want(key))) : key.startsWith('myth:') ? Core.dress({ ...Genes.makeMyth(key.slice(5)), id: 'book:' + key }, { temper: 'calm', cared: Core.S.day }) : /^tail:(crown|rose|half)/.test(key) ? basic(make(key, want(key))) : key === 'size:dwarf' ? { ...make(key, want(PLAIN.size)), bulk: .05 } : key === 'ear:big' ? { ...make(key, want('ear:d')), ear: .3 } : key === 'ear:d' ? { ...make(key, want(key)), ear: .85 } : /^wild:/.test(key) ? Core.dress({ ...Genes.wildKin(key.slice(5), () => .42, 'm'), id: 'book:' + key, seed: 7, fin: .6, tint: .3, pt: (q => (Genes.FORMS[key.slice(5)] && (q.v[1] = .2), q))(Genes.pattern(num(key) % Genes.SEEDS)) }, { temper: 'calm', cared: Core.S.day }) : make(key, want(key)));
+  const star = f => (f.pt.v[5] = .2, f.pt.v[8] = .7, f.pt.col = [0, 0, 1], f);          // 별꼬리의 견본은 살이 하나씩 갈라진 흰 별로
+  const sample = key => keep(key, () => key === 'finp:stail' ? star(make(key, want(key))) : key === 'pat:koi' ? carp(make(key, want(key))) : key.startsWith('myth:') ? Core.dress({ ...Genes.makeMyth(key.slice(5)), id: 'book:' + key }, { temper: 'calm', cared: Core.S.day }) : /^tail:(crown|rose|half)/.test(key) ? basic(make(key, want(key))) : key === 'size:dwarf' ? { ...make(key, want(PLAIN.size)), bulk: .05 } : key === 'ear:big' ? { ...make(key, want('ear:d')), ear: .3 } : key === 'ear:d' ? { ...make(key, want(key)), ear: .85 } : /^wild:/.test(key) ? Core.dress({ ...Genes.wildKin(key.slice(5, 7), () => .42, key.endsWith(':f') ? 'f' : 'm'), id: 'book:' + key, seed: 7, fin: .6, tint: .3, pt: (q => (Genes.FORMS[key.slice(5, 7)] && (q.v[1] = .2), q))(Genes.pattern(num(key.slice(0, 7)) % Genes.SEEDS)) }, { temper: 'calm', cared: Core.S.day }) : make(key, want(key)));
   const chips = (f, dust) => { if (f.g.pat.includes('star')) f.pt.v[8] = dust ? .9 : .3; return f; };
   // 얼룩무늬가 가장 예쁘고 이름과 어울리게 나오는 무늬 번호
   const SEED = { panda: 422, nemo: 422, giantkoi: 285, nishikigoi: 970, candy: 1518 }, spot = (f, id) => { if (SEED[id]) f.pt = Genes.pattern(SEED[id]); return f; };
   const sampleOf = card => keep('card:' + card.id, () => chips(spot(make('card:' + card.id, SHAPE.test('card:' + card.id) ? { pig: 'orange', ...card.need } : { ...card.need, ...(TAILS[card.id] ? { tail: TAILS[card.id] } : {}), ...LOOK[card.id] }), card.id), card.dust));
   // 색이 주제인 도장만 색으로 그리고, 무늬나 모양처럼 색과 상관없는 도장은 회색으로 그린다. 지느러미 색은 몸만 회색
-  const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card', 'myth'], kindOf = key => key.split(':')[0], isGray = key => !/^(iris:(albino|ring|gold|blue|odd|speck[YBG]?)|finp:(low|[a-z]+\+low|ray\+edge|tint\+edge)|pat:koi|pat:tancho)/.test(key) && !HUED.includes(kindOf(key));
+  const SHAPE = /^card:t:(tail|dbl)/, HUED = ['color', 'finc', 'tone', 'wild', 'card', 'myth'], kindOf = key => key.split(':')[0], isGray = key => !/^(iris:(albino|ring|gold|blue|odd|speck[YBG]?)|finp:(low|[a-z]+\+low|ray\+edge|tint\+edge)|pat:koi|pat:tancho|body:)/.test(key) && !HUED.includes(kindOf(key));
   const DEEP = /^finp:(?!fly|clear|tint|stail|low|bars|ray\+)/;                              // 흰 바탕이라 줄기가 옅은 칸. 같은 그림을 곱해 명암을 짙게 한다
   function gray(c, deep) {
     const a = copy(c), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -115,6 +116,8 @@ const BookArt = (() => {
     e.job = () => { e.job = null; View.dress(sample(key)).then(() => { e.job = job; if (e.isConnected) { wait.push(e); go(); } }); }; return e;
   };
   const stamp = (key, hide, name, w = 112, h = 84) => tardy(fish(key + w, () => sample(key), w, h, zoomOf(key) ? { zoom: zoomOf(key), front: key === 'iris:odd' } : {}, hide, name), key);
+  // 야생 종의 수컷과 암컷을 나란히. 암컷의 열쇠는 'wild:종:f'
+  const couple = (key, name) => el('div', { class: 'wpair' }, [['m', '수컷'], ['f', '암컷']].map(([x, n]) => { const e = stamp(x === 'f' ? key + ':f' : key, false, `${name} ${n}`, 320, 176); e.append(el('span', { class: 'who' }, sexMark({ sex: x }), n)); return e; }));
   const card = (c, own, w = 160, h = 118) => (e => { if (own && own.sex && !/^book:/.test(own.id)) e.append(nameTag(own)); return e; })(fish('card:' + c.id + (own ? own.id : '') + w, () => own || sampleOf(c), w, h, CLOSE[c.id] ? { zoom: CLOSE[c.id], front: c.id === 'socks' } : {}, !own, c.name));
   // 진짜 비율로 나란히 보는 크기. 넓이 w가 15cm다
   const span = (k, hide, name, w = 270) => {
@@ -138,5 +141,5 @@ const BookArt = (() => {
   }
   // 그래픽 연결이 끊긴 동안 빈칸이 된 그림을 다시 그린다 (fishview.js)
   function mend(empty) { for (const e of document.querySelectorAll('.art')) { const c = e.again && e.querySelector('canvas.pic'); if (c && empty(c)) try { e.again(); } catch (err) {} } }
-  return { slot, stamp, card, span, critter, watch, mend, sample, sampleOf, want };
+  return { slot, stamp, couple, card, span, critter, watch, mend, sample, sampleOf, want };
 })();
