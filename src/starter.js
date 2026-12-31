@@ -19,7 +19,7 @@ const Starter = (() => {
     return f;
   }
   // 새끼 한 마리에게 그 모습이 보일 확률
-  function chance(a, b, k, ok) { const top = Genes.LOCI[k].a[0][0]; let n = 0; for (const x of a.g[k]) for (const y of b.g[k]) if (ok(Genes.COD[k] ? [x, y].filter(z => z === top).length : Genes.over(k, x, y))) n += .25; return n; }
+  function chance(a, b, k, ok) { const top = Genes.LOCI[k].a[0][0]; let n = 0; for (const x of a.g[k]) for (const y of b.g[k]) for (const [g, h, p] of Genes.births(k, x, y)) if (ok(Genes.COD[k] ? [g, h].filter(z => z === top).length : Genes.over(k, g, h))) n += .25 * p; return n; }
   // 화면 빛깔(shown)까지 재면 한 마리마다 그림을 그려 느리다. 여기서는 유전자만 보고, 될 수도 있으면 된다고 친다
   let deck; const cards = f => typeof BREEDS === 'undefined' ? 0 : (deck = deck || BREEDS.map(c => c.shown ? { ...c, shown: null } : c)).filter(c => Genes.fits(f, c)).length;
   // 새끼를 미리 낳아 보아 카드가 되는 아이가 드문(여섯에 하나 아래) 쌍인가. 첫날부터 카드가 쏟아지지 않게 한다

@@ -68,11 +68,11 @@ const Core = (() => {
     const found = [];
     for (const k of Genes.KEYS) {
       if (COD[k]) continue;
-      const id = i => Genes.LOCI[k].a[i][0], show = (x, y) => Genes.clue(k, id(x), id(y)), sign = c => Genes.clue(k, ...c.g[k]);
+      const id = i => Genes.LOCI[k].a[i][0], born = (x, y) => Genes.births(k, id(x), id(y)), show = (x, y) => born(x, y).map(b => Genes.clue(k, b[0], b[1])), sign = c => Genes.clue(k, ...c.g[k]);
       const va = rank(k, Genes.lead(a, k)), vb = rank(k, Genes.lead(b, k)), seen = [...new Set(kids.filter(c => !(c.odd || []).includes(k)).map(sign))];
       const ok = [];
       for (const x of candidates(a, k)) for (const y of candidates(b, k)) {
-        const can = new Set([show(va, vb), show(va, y), show(x, vb), show(x, y)]);
+        const can = new Set([...show(va, vb), ...show(va, y), ...show(x, vb), ...show(x, y)]);
         if (seen.every(t => can.has(t))) ok.push([x, y]);
       }
       if (!ok.length) continue;                                   // 돌연변이가 섞이면 추리하지 않는다
@@ -83,7 +83,7 @@ const Core = (() => {
       for (const c of kids) {
         if ((c.odd || []).includes(k)) continue;
         const t = rank(k, Genes.lead(c, k)), set = new Set();   // 보이는 것이 t이면 나머지 하나가 숨은 것
-        for (const [x, y] of ok) for (const p of [va, x]) for (const q of [vb, y]) if (show(p, q) === sign(c) && (p === t || q === t)) set.add(p === t ? q : p);
+        for (const [x, y] of ok) for (const p of [va, x]) for (const q of [vb, y]) for (const [g, h] of born(p, q)) { const u = rank(k, g), w = rank(k, h); if (Genes.clue(k, g, h) === sign(c) && (u === t || w === t)) set.add(u === t ? w : u); }
         if (set.size) c.poss[k] = [...set];
       }
     }
@@ -95,7 +95,7 @@ const Core = (() => {
     return Genes.KEYS.map(k => {
       const L = Genes.LOCI[k].a, sure = knows(a, k) && knows(b, k), map = {}; if (none) return { k, label: Genes.LOCI[k].label, sure: true, odds: [], pct: true };
       if (sure) for (const x of ga.g[k]) for (const y of gb.g[k]) {
-        const id = COD[k] ? [x, y].filter(z => z === L[0][0]).length : Genes.clue(k, x, y); map[id] = (map[id] || 0) + .25;
+        for (const [g, h, p] of Genes.births(k, x, y)) { const id = COD[k] ? [g, h].filter(z => z === L[0][0]).length : Genes.clue(k, g, h); map[id] = (map[id] || 0) + .25 * p; }
       } else for (const p of [ga, gb]) map[Genes.traits(p)[k]] = 0;
       const nm = id => Genes.seen(k, id);
       return { k, label: Genes.LOCI[k].label, sure, odds: Object.entries(map).map(([id, p]) => ({ id, name: nm(id), p })).sort((x, y) => y.p - x.p), pct: studyLevel(topicOf(k)) >= 3 };
@@ -106,7 +106,7 @@ const Core = (() => {
   // 보이는 모습만으로 어림해 권하면 아무리 교배해도 안 나오는 짝을 며칠씩 권할 수 있다
   function able(a, b, need) {
     const ga = awake(a), gb = awake(b); if (Genes.apart(a, b)) return false;
-    const pairs = k => { const P = []; for (const x of new Set(ga.g[k])) for (const y of new Set(gb.g[k])) P.push([x, y]); return P; };
+    const pairs = k => { const P = []; for (const x of new Set(ga.g[k])) for (const y of new Set(gb.g[k])) P.push(...Genes.births(k, x, y).map(b => b.slice(0, 2))); return P; };
     // 자리마다 따로 본다. 모든 짝을 곱하면 조건이 여덟 개일 때 수만 가지가 된다. 다른 자리를 바꾸는 것은 눈(알비노)뿐이라 눈만 먼저 정한다
     return (need.iris ? pairs('iris') : [ga.g.iris]).some(iris => Object.keys(need).every(k => (k === 'iris' ? [iris] : pairs(k)).some(p => matches({ ...ga, myth: 0, g: { ...ga.g, iris, [k]: p } }, { [k]: need[k] }))));
   }

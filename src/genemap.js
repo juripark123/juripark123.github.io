@@ -55,9 +55,10 @@ const GeneMap = (() => {
 
   // ---------- 교배 창의 짝 견주기 ----------
   // 지금까지 아는 것만으로 셈한다. 숨은 쪽을 모르면 가능한 모든 경우에서 가장 적을 때와 많을 때를 함께 낸다
-  function odds(a, b, k) {
+  // raw: 귀한 형질이 절반만 나오는 것을 빼고 우열만 볼 때
+  function odds(a, b, k, raw) {
     const A = Core.awake(a), B = Core.awake(b), lows = {}, tops = {}, pairs = (f, x) => COD[k] ? [x.g[k]] : (Core.knows(f, k) ? [Core.hiddenOf(x, k)] : Core.candidates(x, k).map(i => L[k].a[i][0])).map(h => [Genes.lead(x, k), h]);
-    const all = pairs(a, A).flatMap(p => pairs(b, B).map(q => { const m = {}; for (const x of p) for (const y of q) { const v = show(k, x, y); m[v] = (m[v] || 0) + .25; } return m; }));
+    const all = pairs(a, A).flatMap(p => pairs(b, B).map(q => { const m = {}; for (const x of p) for (const y of q) for (const [g, h, w] of raw ? [[x, y, 1]] : Genes.births(k, x, y)) { const v = show(k, g, h); m[v] = (m[v] || 0) + .25 * w; } return m; }));
     for (const v of new Set(all.flatMap(Object.keys))) { lows[v] = Math.min(...all.map(m => m[v] || 0)); tops[v] = Math.max(...all.map(m => m[v] || 0)); }
     return Object.keys(lows).map(v => ({ v: COD[k] ? +v : v, lo: lows[v], hi: tops[v] })).sort((x, y) => y.lo - x.lo || y.hi - x.hi);
   }
@@ -65,13 +66,14 @@ const GeneMap = (() => {
   function winner(a, b, k) {
     const va = lookOf(a, k), vb = lookOf(b, k); if (va === vb) return ''; if (COD[k] || k === 'met' || Genes.twin(k, Genes.lead(a, k), Genes.lead(b, k))) return 'mix';
     const x = Genes.lead(a, k), y = Genes.lead(b, k), o = Genes.over(k, x, y); if (va !== x || vb !== y || ![x, y].includes(o)) return 'mix';
-    if (k === 'finp' && odds(a, b, k).find(q => q.v === o).lo < .5) return '';   // 짝이 숨긴 무늬와 함께 보일 수 있어 절반이 안 된다
-    return odds(a, b, k).find(q => q.v === o).hi < .5 ? 'mix' : o === x ? 'a' : 'b';   // 짝이 크라운을 숨기고 있으면 우성인 꼬리도 섞여 버린다
+    if (k === 'finp' && odds(a, b, k, 1).find(q => q.v === o).lo < .5) return '';   // 짝이 숨긴 무늬와 함께 보일 수 있어 절반이 안 된다
+    return odds(a, b, k, 1).find(q => q.v === o).hi < .5 ? 'mix' : o === x ? 'a' : 'b';   // 짝이 크라운을 숨기고 있으면 우성인 꼬리도 섞여 버린다
   }
   const pc = p => Math.round(p * 100), say = o => o.lo === o.hi ? `${pc(o.lo)}%` : `${pc(o.lo)}~${pc(o.hi)}%`;
-  // 새끼 네 마리. 부모의 유전자 둘씩이 만나는 경우가 넷이라 확률은 언제나 4분의 몇이다. 지금 아는 것만으로 꼭 나오는 만큼만 그리고 나머지는 ?로 남긴다
-  function four(a, b, k) {
-    const G = odds(a, b, k).filter(o => o.lo > 0).map(o => [o.v, Math.round(o.lo * 4)]), left = 4 - G.reduce((n, g) => n + g[1], 0); if (left > 0) G.push([null, left]); return G;
+  // 새끼 네 마리. 부모의 유전자 둘씩이 만나는 경우가 넷이라 확률은 4분의 몇이고, 절반만 나오는 귀한 형질이 끼면 8분의 몇이라 여덟 마리로 그린다. 지금 아는 것만으로 꼭 나오는 만큼만 그리고 나머지는 ?로 남긴다
+  const herd = (a, b, k) => odds(a, b, k).some(o => o.lo * 4 % 1) ? 8 : 4;
+  function four(a, b, k, N = herd(a, b, k)) {
+    const G = odds(a, b, k).filter(o => o.lo > 0).map(o => [o.v, Math.round(o.lo * N)]), left = N - G.reduce((n, g) => n + g[1], 0); if (left > 0) G.push([null, left]); return G;
   }
   // 알비노는 검은 색소를 못 만들어, 어두운 색 유전자를 받아도 옅게 보인다(Genes.traits). 이 자리만 셈한 수와 실제 모습이 달라지는 까닭을 말한다. 숨은 알비노를 아직 모르면 말하지 않는다
   const PALE = { pig: ['black', 'choco', 'violet', 'melano'], finc: ['black'], tone: ['deep'], scale: ['pine'], face: ['mask'] };
@@ -80,12 +82,15 @@ const GeneMap = (() => {
     return n ? el('p', { class: 'muted center gpale' }, n > 3 ? '새끼가 모두 알비노라 어두운 색은 옅게 보여요' : `넷 가운데 ${['', '하나', '둘', '셋'][n]}쯤은 알비노라 어두운 색이 옅게 보여요`) : null;
   }
   const kidName = (k, v) => v === null ? '아직 몰라요' : Easy.called(k, v);
-  const kids = (k, G) => el('div', { class: 'gfour' }, G.map(([v, n]) => el('div', { class: 'gkid' + (v === null ? ' q' : ''), style: `grid-column:span ${n};--n:${n}` }, Array.from({ length: n }, () => v === null ? el('span', { class: 'gthumb' }, '?') : thumb(k, v)), el('span', { class: 'gnm' }, el('span', {}, kidName(k, v)), el('b', {}, `${n}마리`)))));
-  const heard = (a, b, k) => `새끼 네 마리면 ${four(a, b, k).map(([v, n]) => `${kidName(k, v)} ${n}마리`).join(', ')}`;
+  const kids = (k, G) => el('div', { class: 'gfour' }, G.map(([v, n]) => el('div', { class: 'gkid' + (v === null ? ' q' : ''), style: `grid-column:span ${Math.min(n, 4)};--n:${Math.min(n, 4)}` }, Array.from({ length: n }, () => v === null ? el('span', { class: 'gthumb' }, '?') : thumb(k, v)), el('span', { class: 'gnm' }, el('span', {}, kidName(k, v)), el('b', {}, `${n}마리`)))));
+  const heard = (a, b, k) => `새끼 ${herd(a, b, k) > 4 ? '여덟' : '네'} 마리면 ${four(a, b, k).map(([v, n]) => `${kidName(k, v)} ${n}마리`).join(', ')}`;
   function duo(a, b, k) {                                         // 부모 둘과 새끼 네 마리
     const w = winner(a, b, k);
-    return [el('div', { class: 'gparents' }, parent(a, k, w === 'a'), parent(b, k, w === 'b')), el('p', { class: 'gfourhead' }, icon('down'), '새끼 4마리면 보통', w === 'mix' ? el('small', {}, '둘이 섞여요') : null), kids(k, four(a, b, k))];
+    return [el('div', { class: 'gparents' }, parent(a, k, w === 'a'), parent(b, k, w === 'b')), el('p', { class: 'gfourhead' }, icon('down'), `새끼 ${herd(a, b, k)}마리면 보통`, w === 'mix' ? el('small', {}, '둘이 섞여요') : null), kids(k, four(a, b, k)), scarce(a, b, k)];
   }
+  // 지금 아는 것만으로 나올 것이 확실한 귀한 형질을 말한다. 숨은 것은 새지 않는다
+  const half = (k, L) => L.length ? el('p', { class: 'muted center' }, `${josa(L.map(v => Easy.called(k, v)).join(', '), '은', '는')} 귀해서 절반만 나와요`) : null;
+  const scarce = (a, b, k) => half(k, odds(a, b, k).filter(o => o.lo > 0 && Genes.shy(k, o.v)).map(o => o.v));
   const row = (a, b, k, small) => el('button', { type: 'button', class: 'gduo' + (small ? ' small' : ''), 'aria-label': `${L[k].label}. ${heard(a, b, k)}. 눌러서 자세히 보기`, onclick: () => { Sound.tap(); one(k, a, b); } }, el('b', { class: 'glabel' }, L[k].label, icon('right')), small ? kids(k, four(a, b, k)) : duo(a, b, k));
   // 접힌 유전 정보. 접혀 있을 때는 아직 모르는 곳의 수만 보인다. 펴 둔 것은 짝을 바꿔도 그대로다
   let spread = false;
@@ -100,20 +105,21 @@ const GeneMap = (() => {
     const first = ['tail', 'pig'], rest = rows(a, b).filter(k => !first.includes(k)).sort((x, y) => (winner(b, a, x) ? 0 : 1) - (winner(b, a, y) ? 0 : 1));
     const who = f => el('span', {}, sexMark(f), snug(el('b', {}, nameOfFish(f))));
     const box = el('div', { class: 'gcouple' }, el('div', { class: 'gmhead' }, who(a), who(b)), first.map(k => row(a, b, k)), pale(a, b, 'pig'), first.some(k => /^[ab]$/.test(winner(a, b, k))) ? el('p', { class: 'row gsay' }, el('b', { class: 'dom' }, '우성'), '둘이 만나면 겉으로 보이는 쪽') : null,
-      rest.length ? el('details', { class: 'pmore', ontoggle: () => { const v = box.closest('.in'); v && BookArt.watch(v); } }, el('summary', {}, `다른 모습 ${rest.length}가지`), el('p', { class: 'gfourhead' }, '새끼 4마리면 보통'), rest.map(k => row(a, b, k, 1))) : null, el('div', { class: 'gtests' }, [a, b].filter(f => !f.family).map(f => testBtn(f, redraw, 'sub', 1)))); return box;
+      rest.length ? el('details', { class: 'pmore', ontoggle: () => { const v = box.closest('.in'); v && BookArt.watch(v); } }, el('summary', {}, `다른 모습 ${rest.length}가지`), [4, 8].map(N => { const R = rest.filter(k => herd(a, b, k) === N); return R.length ? [el('p', { class: 'gfourhead' }, `새끼 ${N}마리면 보통`), R.map(k => row(a, b, k, 1))] : null; })) : null, el('div', { class: 'gtests' }, [a, b].filter(f => !f.family).map(f => testBtn(f, redraw, 'sub', 1)))); return box;
   }
 
   // ---------- 우성 순서 ----------
   const sum = (k, x, y, note) => el('div', { class: 'gsum' }, cell(k, pure(k, x)), el('i', {}, '+'), cell(k, pure(k, y)), el('i', {}, '='), cell(k, show(k, x, y), null, 'strong'), note ? el('p', { class: 'muted center' }, note) : null);
   const locked = (n, text) => el('p', { class: 'row muted glock' }, icon('lock'), `${text} 공부 ${n}단계에서 열려요`);
-  function order(k, mine = []) {
+  function order(k, mine) { const L = genesOf(k).filter(id => Genes.shy(k, id)); return [ranks(k, mine), half(k, L)]; }
+  function ranks(k, mine = []) {
     const G = genesOf(k), [x, y] = [G[0], G[G.length - 1]];
     if (COD[k] || k === 'met') return [el('p', {}, '둘이 만나면 섞여요'), sum(k, x, y)];
     if (G.length === 2) return [el('p', {}, el('b', { class: 'dom' }, '우성'), ` ${josa(Genes.nameOf(k, x), '은', '는')} 하나만 있어도 보여요`), sum(k, x, y), el('p', {}, `${josa(Genes.nameOf(k, y), '은', '는')} 둘이 모여야 보여요`), sum(k, y, y)];
     return [el('p', {}, '둘이 만나면 작은 번호가 겉에 보여요'), k === 'tail' ? sum(k, 'veil', G[G.length - 1]) : sum(k, x, y), el('div', { class: 'traits grid4 gladder' }, G.map((id, i) => { const c = cell(k, id, null, mine.includes(id) ? 'strong' : ''); if (k === 'tail') Alike.link(c, id); c.append(el('b', { class: 'badge num' }, i + 1)); return c; })),
       k === 'tail' ? [el('p', { class: 'muted center' }, '꼬리를 누르면 비슷한 꼬리와 견줘 볼 수 있어요'), el('p', {}, '크라운테일만은 번호와 다르게 섞이기도 해요'), sum(k, 'crown', 'half'), sum(k, 'crown', 'veil')] : k === 'finp' ? [el('p', {}, '이 짝들은 한 마리에 두 무늬가 함께 보여요'), el('div', { class: 'traits' }, Genes.DUO.map(d => cell(k, d.join('+'))))] : null];
   }
-  const DEMO = { tail: ['ear', 'n', 'd'], shape: ['size', 'G', 'n'], color: ['pig', 'red', 'yellow'], shine: ['bl', 'B', 'b'], pattern: ['pat', 'solid', 'koi'] };
+  const DEMO = { tail: ['ear', 'n', 'd'], shape: ['scale', 'n', 'pine'], color: ['pig', 'red', 'yellow'], shine: ['bl', 'B', 'b'], pattern: ['pat', 'solid', 'dragon'] };
   function family(id) {                                           // 같은 것을 숨긴 부모와 새끼 넷
     const [k, x, y] = DEMO[id], v = show(k, x, y), p = () => seat(k, v, COD[k] ? both(Genes.nameOf(k, x), Genes.nameOf(k, y)) : veiled(k, y)), G = []; for (const q of [[x, x], [x, y], [y, x], [y, y]].map(q => show(k, ...q))) { const g = G.find(g => g[0] === q); g ? g[1]++ : G.push([q, 1]); }
     return [el('div', { class: 'gmhead' }, el('b', {}, '아빠'), el('b', {}, '엄마')), el('div', { class: 'gparents' }, p(), p()), el('p', { class: 'gfourhead' }, icon('down'), '새끼 4마리면 보통'), kids(k, G), el('p', { class: 'center' }, `새끼 넷 가운데 하나쯤 ${Easy.called(k, pure(k, y))} (25%)`)];
