@@ -9,7 +9,7 @@ const BookArt = (() => {
     pat: { pig: 'clear', tail: 'plakat' }, 'pat:star': { pig: 'black', si: 1, bl: 0, tail: 'plakat' }, 'pat:grizzle': { pig: 'black', si: 1, bl: 0, tail: 'plakat' }, 'pat:koi': { pig: 'clear', bl: 0, tail: 'plakat' }, 'pat:dragon': { pig: 'black', tail: 'plakat' }, 'pat:samurai': { pig: 'black', tail: 'plakat' }, 'pat:tancho': { pig: 'red', tail: 'plakat' }, 'pat:native': { pig: 'black', bl: 2, tail: 'plakat' },
     finp: { pig: 'clear' }, 'finp:tint': { pig: 'yellow' }, 'finp:fly': { pig: 'orange' }, 'finp:stail': { pig: 'red', tail: 'hmpk' }, 'finp:low': { pig: 'black', si: 1, tail: 'hmpk' }, 'finp:bars': { pig: 'black', si: 2, tail: 'hmpk' }, 'finp:bars+low': { pig: 'black', si: 2 }, 'finp:fly+low': { pig: 'black', si: 2 }, 'finp:edge+low': { pig: 'black', si: 2 }, 'finp:ray+low': { pig: 'black' }, 'finp:stail+low': { pig: 'black' }, 'finp:ray+edge': { pig: 'black', si: 2 }, 'finp:tint+edge': { pig: 'black', si: 2, finc: 'yellow' }, 'finp:clear': { pig: 'black' }, 'finp:stail+fly': { pig: 'red' }, 'finp:ray+fly': { pig: 'red' }, 'finp:tint+fly': { pig: 'yellow' }, 'finp:patch+edge': { pig: 'yellow' }, 'finp:dalm+clear': { pig: 'orange' }, tail: { pig: 'clear' }, body: { pig: 'orange', tail: 'plakat' }, scale: { pig: 'yellow' },
     // 얼굴 셋은 광택이 온몸을 덮은 같은 몸이고(sameBody, make의 pt) 머리만 다르다: 보통은 까만 머리, 풀마스크는 몸과 같은 회색, 흰얼굴은 흰 머리
-    face: { pig: 'black', si: 2, bl: 0, tail: 'plakat' }, snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, 'iris:albino': { pig: 'clear' }, 'iris:ring': { pig: 'black' }, 'iris:gold': { pig: 'black' }, 'iris:blue': { pig: 'black' }, 'iris:odd': { pig: 'clear' }, 'iris:speck': { pig: 'clear' }, 'iris:speckY': { pig: 'clear' }, 'iris:speckB': { pig: 'clear' }, 'iris:speckG': { pig: 'clear' }, size: { tail: 'plakat', pig: 'yellow' }, len: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
+    face: { pig: 'black', si: 2, bl: 0, tail: 'plakat' }, snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, 'iris:albino': { pig: 'clear' }, 'iris:ring': { pig: 'black' }, 'iris:gold': { pig: 'black' }, 'iris:blue': { pig: 'black' }, 'iris:odd': { pig: 'clear' }, 'iris:speck': { pig: 'clear' }, 'iris:speckY': { pig: 'clear' }, 'iris:speckB': { pig: 'clear' }, 'iris:speckG': { pig: 'clear' }, size: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
   };
   // 보여 줄 자리만 크게. 몸 가운데가 (500, 275)인 그림에서 왼쪽, 오른쪽, 위, 아래. same은 몸 크기를 서로 견주게 같은 배율로 그린다
   const HEAD = { l: 585, r: 775, up: 72, dn: 72 }, ZOOM = { face: { l: 400, r: 780, up: 132, dn: 150 }, 'pat:native': { l: 400, r: 780, up: 132, dn: 150 }, body: { l: 330, r: 780, up: 162, dn: 172 }, snout: HEAD, brow: HEAD, eyes: HEAD, iris: HEAD, ear: { l: 330, r: 780, up: 155, dn: 180 }, scale: { l: 400, r: 690, up: 108, dn: 110 }, size: { l: 45, r: 875, up: 305, dn: 318, same: 1 } };
@@ -55,7 +55,7 @@ const BookArt = (() => {
     g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height); if (deep) { g.globalCompositeOperation = 'multiply'; g.drawImage(copy(c), 0, 0); } g.globalCompositeOperation = 'destination-in'; g.drawImage(a, 0, 0); g.globalCompositeOperation = 'source-over'; return c;
   }
   // 그 칸이 말하는 부위. 그 부위만 밝게 두고 나머지는 어둡게 한다. 숫자는 얼굴을 크게 본 그림 안의 타원 [가운데 x, y, 반지름 x, y]
-  const PART = { tail: 'tail', finp: 'fins', ear: 'pec', body: 'body', len: 'body', scale: 'body', face: 'body', snout: [.8, .6, .27, .3], brow: [.47, .2, .3, .22], eyes: [.5, .46, .16, .2], iris: [.5, .46, .16, .2] }, DIM = .3, CRISP = { face: 1.3, scale: 2.1, body: 1.7 };
+  const PART = { tail: 'tail', finp: 'fins', ear: 'pec', body: 'body', scale: 'body', face: 'body', snout: [.8, .6, .27, .3], brow: [.47, .2, .3, .22], eyes: [.5, .46, .16, .2], iris: [.5, .46, .16, .2] }, DIM = .3, CRISP = { face: 1.3, scale: 2.1, body: 1.7 };
   const clear = (c, op, draw) => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = op; draw(g); g.globalCompositeOperation = 'source-over'; return c; };
   // 부위 가리개: 같은 베타를 그 부위만 희고 나머지는 검게 한 번 더 그려 밝은 곳만 남긴다
   function maskOf(kind, f, w, h, o) {
@@ -87,6 +87,8 @@ const BookArt = (() => {
   const zoomOf = key => ZOOM[key] || ZOOM[key.split(':')[0]];
 
   // ---------- 화면에 보이는 것부터 한 번에 하나씩 그린다 ----------
+  // 메모리가 넉넉한 기기에서는 미리 그려 둔 것까지 들고 있는다(36MB). 아니면 24MB. dry: 화면에 붙이지 않고 미리 그리는 중
+  const ROOMY = (navigator.deviceMemory || 0) >= 4; let dry = 0;
   const done = new Map(); let style = '', wait = [], busy = 0; const eyes = new Map();
   const shade = c => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#7fa5a6'; g.fillRect(0, 0, c.width, c.height); return c; };
   function fresh() { const v = View.style + (typeof PaintedBetta !== 'undefined' && PaintedBetta.wild && PaintedBetta.wild[View.style] || []).filter(Boolean).length + '/' + View.round; if (style !== v) { style = v; done.clear(); } }   // 야생 종의 그림이 더 오면 새로 그린다
@@ -95,13 +97,13 @@ const BookArt = (() => {
   // 그림 자리. draw는 새 캔버스를 돌려준다. hide면 실루엣과 물음표
   function slot(id, w, h, draw, hide, name) {
     fresh(); id += '|' + (hide ? 1 : 0); const e = el('div', { class: 'tank art' + (hide ? ' hid' : ''), role: 'img', 'aria-label': hide ? '아직 못 만난 모습' : name, style: `aspect-ratio:${w}/${h}` }, hide ? el('span', { 'aria-hidden': 'true' }, '?') : null);
-    if (done.has(id)) put(e, copy(done.get(id)), w, h); else e.job = () => { const c = done.get(id) || draw(); if (!c.lost) { done.set(id, copy(c)); View.trim(done, 6e6); } put(e, c, w, h); };   // 기억하는 것은 따로 한 장. 화면에 붙인 것을 기억하면 닫은 창이 통째로 남는다
+    if (done.has(id)) { if (!dry) put(e, copy(done.get(id)), w, h); } else e.job = () => { const c = done.get(id) || draw(); if (!c.lost) { done.set(id, copy(c)); View.trim(done, ROOMY ? 9e6 : 6e6); } put(e, c, w, h); };   // 기억하는 것은 따로 한 장. 화면에 붙인 것을 기억하면 닫은 창이 통째로 남는다
 
     e.again = () => { const old = e.querySelector('canvas.pic'), c = draw(); if (old) old.remove(); put(e, c, w, h); };
     return e;
   }
   // 못 만난 것은 색을 뺀 모양만 보여 준다. 모양이 같은 실루엣은 한 번만 그려 나눠 쓴다
-  const FORM = ['tail', 'dbl', 'ear', 'size', 'len', 'snout', 'brow'];
+  const FORM = ['tail', 'dbl', 'ear', 'size', 'snout', 'brow'];
   function shadow(f, w, h, o) {
     if (f.myth) return shade(copy(View.snap(f, w, h, o)));
     const t = Genes.traits(f), want = Object.fromEntries(FORM.filter(k => k in t).map(k => [k, t[k]])), id = 'form:' + JSON.stringify([want, w, h, o]);
@@ -128,8 +130,8 @@ const BookArt = (() => {
   };
   const critter = (c, hide, w = 160, h = 118) => slot('life:' + c.id + w, w, h, () => { const d = Math.min(2, window.devicePixelRatio || 1), k = document.createElement('canvas'); k.width = w * d; k.height = h * d; const g = k.getContext('2d'); g.scale(d, d); g.translate(w / 2, h / 2); Scenes.critter(g, c.id, h * .84, { style: View.style, px: 2 }); return hide ? shade(k) : k; }, hide, c.name);
   function step() {
-    busy = 0; let e; while ((e = wait.shift()) && !(e.job && e.isConnected && e.near)); if (!e) return;
-    try { e.job(); } catch (err) { e.job = null; console.warn(err); } go();
+    busy = 0; const t = performance.now(); let e;                    // 한 장에 10ms까지는 이어서 그린다. 빠른 폰에서는 여러 칸이 한꺼번에 찬다
+    do { while ((e = wait.shift()) && !(e.job && e.isConnected && e.near)); if (!e) return; try { e.job(); } catch (err) { e.job = null; console.warn(err); } } while (performance.now() - t < 10); go();
   }
   const go = () => { if (!busy && wait.length) busy = requestAnimationFrame(step); };
   // 창의 내용을 채운 뒤 부른다
@@ -137,9 +139,17 @@ const BookArt = (() => {
     // 창마다 따로 지켜본다. 위에 다른 창이 떠도 아래 창의 빈칸이 마저 그려진다
     for (const [b, x] of eyes) if (b === box || !b.isConnected) { x.disconnect(); eyes.delete(b); } wait = wait.filter(e => e.isConnected);
     const eye = new IntersectionObserver(L => { for (const x of L) { x.target.near = x.isIntersecting; if (x.isIntersecting && x.target.job && !wait.includes(x.target)) wait.push(x.target); } go(); }, { root: box, rootMargin: '260px 0px' });
-    eyes.set(box, eye); box.querySelectorAll('.art').forEach(e => e.job && eye.observe(e));
+    eyes.set(box, eye); const L = [...box.querySelectorAll('.art')].filter(e => e.job); if (L.length < 3) for (const e of L) try { e.job(); } catch (err) { e.job = null; console.warn(err); }   // 한두 장뿐인 창(크게 보기)은 빈칸 없이 그려서 연다
+    L.forEach(e => e.job && eye.observe(e));
+  }
+  // 집에서 쉬는 틈에 L(그림 자리를 만드는 함수들)을 하나씩 미리 그려 둔다. 도중에 야생 종의 그림이 더 와서 그려 둔 것이 비워지면 처음부터 다시 본다
+  let round = 0; function ahead(later, L) {
+    const my = ++round; let i = 0, at = null; const more = () => {
+      if (my !== round) return; fresh(); if (at !== style) { at = style; i = 0; } const t = performance.now();
+      while (i < L.length && performance.now() - t < 8) { dry = 1; try { let e = L[i++](); if (e && e.querySelector && !e.classList.contains('art')) e = e.querySelector('.art'); if (e && e.job) e.job(); } catch (err) { console.warn(err); } finally { dry = 0; } }
+      if (i < L.length) later(more); }; later(more);
   }
   // 그래픽 연결이 끊긴 동안 빈칸이 된 그림을 다시 그린다 (fishview.js)
   function mend(empty) { for (const e of document.querySelectorAll('.art')) { const c = e.again && e.querySelector('canvas.pic'); if (c && empty(c)) try { e.again(); } catch (err) {} } }
-  return { slot, stamp, couple, card, span, critter, watch, mend, sample, sampleOf, want };
+  return { ahead, ROOMY, slot, stamp, couple, card, span, critter, watch, mend, sample, sampleOf, want };
 })();

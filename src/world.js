@@ -210,13 +210,24 @@ const World = (() => {
   const coming = (id, whole) => { if (!(whole ? FULL : DRAWN).includes(id)) return false; const n = faces[View.style + '-' + (whole ? (LOOKS[id] || id) + '-full' : id)]; return !n || !n.ok && !n.bad; };
   // 작은 아이콘(.p-이름)은 처음 보이는 순간에야 파일을 부르므로 창마다 늦게 떴다. 미리 넷씩 받아 둔다
   const held = {}; async function icons(st) {
-    if (held[st]) return; const got = held[st] = [], L = new Set(); for (const s of document.styleSheets) { let R = []; try { R = s.cssRules; } catch (e) {} for (const r of R) if (/\.p-/.test(r.selectorText || '')) { const m = /url\("?([^")]+)"?\)/.exec(r.style.backgroundImage || ''); if (m && m[1].includes('/' + st + '-')) L.add(new URL(m[1], s.href || location.href).href); } }
-    const Q = [...L], one = async () => { let u; while (View.style === st && (u = Q.shift())) await new Promise(ok => { const i = new Image(); got.push(i); i.onload = i.onerror = ok; i.src = u; }); }; await Promise.all([one(), one(), one(), one()]); if (Q.length) delete held[st];
+    if (held[st]) return; const got = held[st] = [], L = new Map(), rank = (sel, u) => /-card(frames|backs|stick)\./.test(u) ? 4 : /\.p-/.test(sel) ? 0 : /-(trait|panel|button)\./.test(u) ? 1 : /-(covers|cards)\./.test(u) ? 2 : 3;   // 작은 아이콘, 형질 아이콘 모음, 카드책, 나머지, 내 카드 꾸미기 차례
+     for (const s of document.styleSheets) { let R = []; try { R = s.cssRules; } catch (e) {} for (const r of R) if (r.style && /art\/ui\/|img\/tanks\//.test(r.cssText)) for (const m of r.cssText.matchAll(/url\("?((?!data:)[^")]+\.webp)"?\)/g)) if (/art\/ui\/|img\/tanks\//.test(m[1]) && m[1].includes('/' + st + '-')) { const u = new URL(m[1], s.href || location.href).href; L.set(u, Math.min(L.get(u) ?? 9, rank(r.selectorText || '', u))); } }
+    const Q = [...L].sort((a, b) => a[1] - b[1]).map(x => x[0]), one = async () => { let u; while (View.style === st && (u = Q.shift())) await new Promise(ok => { const i = new Image(); got.push(i); i.onload = i.onerror = ok; i.src = u; }); }; await Promise.all([one(), one(), one(), one()]); if (Q.length) delete held[st];
+  }
+  // 창과 놀이의 배경은 처음 여는 순간에야 받아서 0.3~1.5초 비어 있었다. 이미 열린 것만, 맨 나중에 하나씩 받아 둔다. 데이터 아끼기를 켠 폰은 받지 않는다
+  const spare = {}; async function rest(st) {
+    if (spare[st] || !S() || (navigator.connection || {}).saveData) return; const got = spare[st] = [], s = S(), ok = f => { try { return !!f(); } catch (e) { return false; } }, F = 'art/flow/' + st + '-';
+    const L = [[() => 1, ['img/tanks/' + st + '-post', F + 'tankroom', F + 'bloom', F + 'odd', 'art/flow/people/' + st + '-sol', 'art/flow/ceil-wall', 'art/flow/mold', F + 'slide', F + 'yard-forest0', F + 'yard-forest', F + 'sky1', F + 'sky2', F + 'sky3', F + 'sky4', F + 'nook4']],
+      [() => s.act >= 2, [F + 'aquahall', F + 'glass', F + 'glass-room', F + 'smalltank', 'art/flow/people/' + st + '-smith', F + 'sea']], [() => Across.has('green'), [F + 'green']], [() => Expo.on(), [F + 'decor4']],
+      [() => Object.keys(Boon.LIST).some(Boon.on), ['boon', 'boon-counter', 'boon-oven', 'boon-map', 'boon-seat', 'isle'].map(k => F + k)], [() => Annex.built('myroom'), [F + 'dream']], [() => Annex.built('kitchen'), [F + 'cook']], [() => School.on(), [F + 'school', F + 'school-things']],
+      [() => WildPond.on(), [F + 'wildpond']], [() => s.act >= 4, ['art/flow/murals']], [() => Object.keys((s.myth || {}).met || {}).length, ['art/myth-mote', 'art/myth-prop', 'art/myth-scene']], [() => MythGarden.on(), ['garden', 'keep', 'fx'].map(k => `art/myth-${k}-${st}`)]];
+    for (const u of L.filter(x => ok(x[0])).flatMap(x => x[1])) { if (View.style !== st) return; await new Promise(ok => { const i = new Image(); got.push(i); i.onload = i.onerror = ok; i.src = u + '.webp'; }); }
   }
   // 첫 화면이 뜬 뒤 장식과 사람 그림을 한 장씩 뒤에서 받아 둔다. 그림체가 바뀌면 그만둔다
   async function ahead() {
     const st = View.style; Decorate.sheetOf(st); await icons(st); await Decorate.looks(st, undefined, 1); if (S()) await Decorate.looks(st, DECOR.filter(d => (d.price || d.craft) && Stock.open(d)).map(d => d.id), 1, 1); for (const id of [...DRAWN, ...FULL.filter(k => !Far.IDS.includes(k) || Far.fame() && Far.today().some(w => w.id === k)).map(k => (LOOKS[k] || k) + '-full')]) { if (View.style !== st) return; art(id); const n = faces[st + '-' + id]; if (n) await n.end; }
     if (S()) await Decorate.looks(st, Object.keys(S().decor), 1);   // 가진 장식의 세 모습: 꾸미기에서 쓴다
+    await rest(st);
   }
   // ---------- 부탁 ----------
   const ready = q => Core.canDo(q) && !(q.sell && !S().fish.some(f => Core.wanted(f, q) && Core.price(f) <= Core.questPay(q))), MOOD = { calm: '느긋한', curious: '호기심 많은', shy: '새침한', brave: '용감한', glut: '먹보' };

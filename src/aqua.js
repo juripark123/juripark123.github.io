@@ -7,7 +7,7 @@ const Aqua = (() => {
     { id: 'color', name: '빛깔의 방', cost: 900, need: [{ pig: 'red' }, { pig: 'black' }, { pig: 'orange' }, { pig: 'yellow' }, { pig: 'clear' }, { pig: 'choco' }] },
     { id: 'pat', name: '무늬의 방', cost: 1600, need: [{ pat: 'marble' }, { finp: 'edge' }, { finp: 'fly' }, { pat: 'koi' }, { finp: 'patch' }, { pat: 'star' }] },
     { id: 'shine', name: '반짝이는 방', cost: 2400, need: [{ si: 2, bl: 0 }, { si: 2, bl: 1 }, { si: 2, bl: 2 }, { met: 'm' }, { body: 'glass' }, { scale: 'pine' }] },
-    { id: 'odd', name: '별난 방', cost: 3500, need: [{ ear: 'd' }, { dbl: '2' }, { eyes: 'big' }, { snout: 'long' }, { face: 'pie' }, { len: 'short' }] },
+    { id: 'odd', name: '별난 방', cost: 3500, need: [{ ear: 'd' }, { dbl: '2' }, { eyes: 'big' }, { snout: 'long' }, { face: 'pie' }, { brow: 'dome' }] },
     { id: 'dream', name: '꿈의 방', cost: 5000, need: [{ tail: 'crown', pig: 'black' }, { tail: 'half', pig: 'clear' }, { pat: 'koi', tail: 'plakat' }, { finp: 'fly', ear: 'd' }, { pat: 'dragon' }, { tail: 'rose' }] }];
   const PRIZE = [[6, '작은 수족관', 200, 'glass'], [18, '동네 수족관', 400, 'pavilion'], [36, '이름난 수족관', 700, 'boat'], [60, '물빛 수족관', 1000, 'bonsai'], [84, '꿈의 수족관', 1500, 'stars'], [ROOMS.length * 18, '전설의 수족관', 3000, 'crown']];
   const A = () => S().aqua = S().aqua || { fish: {}, rooms: 1, paid: S().day, prize: 0, done: 0, show: null }, has = () => !!(S().across || {}).aqua;

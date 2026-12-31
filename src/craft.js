@@ -4,7 +4,7 @@
 const Craft = (() => {
   const clone = x => JSON.parse(JSON.stringify(x)), two = v => [v, v], L = Genes.LOCI;
   // 갈래: [이름, 아이콘, 유전자 자리들]. 어디에도 없는 새 자리는 맨 끝의 "더"에 저절로 나온다
-  const TABS = [['꼬리', 'tail', 'half', ['tail', 'dbl']], ['몸 색', 'pig', 'red', ['pig', 'si', 'bl', 'tone']], ['무늬', 'pat', 'koi', ['pat']], ['지느러미', 'finp', 'fly', ['finc', 'finp', 'ear']], ['비늘', 'met', 'm', ['met', 'scale', 'body']], ['얼굴', 'eyes', 'big', ['iris', 'eyes', 'face', 'snout', 'brow']], ['몸집', 'size', 'G', ['size', 'len']]];
+  const TABS = [['꼬리', 'tail', 'half', ['tail', 'dbl']], ['몸 색', 'pig', 'red', ['pig', 'si', 'bl', 'tone']], ['무늬', 'pat', 'koi', ['pat']], ['지느러미', 'finp', 'fly', ['finc', 'finp', 'ear']], ['비늘', 'met', 'm', ['met', 'scale', 'body']], ['얼굴', 'eyes', 'big', ['iris', 'eyes', 'face', 'snout', 'brow']], ['몸집', 'size', 'G', ['size']]];
   { const known = TABS.flatMap(t => t[3]), rest = Genes.KEYS.filter(k => !known.includes(k)); if (rest.length) TABS.push(['더', '', '', rest]); }
   const DULL = .6, FACE = ['iris', 'eyes', 'face', 'snout', 'brow'], ZOOM = { l: 545, r: 775, up: 92, dn: 80 };
   // 유전자는 같고 아이마다 다른 값(무늬 값, 귀 길이, 몸집)으로 갈리는 모습. [이름, 바꾸기, 지금 이 모습인가]
@@ -25,7 +25,7 @@ const Craft = (() => {
     const own = x => Genes.twin(k, ...x.g[k]) || Genes.over(k, ...x.g[k]);
     return L[k].a.flatMap(([v, n]) => (KIND[k + ':' + v] || [[n, () => {}, () => true]]).map(([m, set, is]) => [m, x => { x.g[k] = two(v); set(x); }, x => own(x) === v && is(x), v])).concat(k === 'finp' ? Genes.DUO.map(d => [d.map(v => Genes.nameOf(k, v)).join(' + '), x => { x.g[k] = [...d]; }, x => own(x) === d.join('+')]) : []);
   }
-  const label = k => DOSE[k] ? DOSE[k][0] : k === 'len' ? '몸 길이' : L[k].label;
+  const label = k => DOSE[k] ? DOSE[k][0] : L[k].label;
   function start() {
     const f = Genes.random(Math.random, 'm'); for (const k of Genes.KEYS) f.g[k] = two(Genes.plain(k));
     Object.assign(f.g, { pig: two('red'), si: two('s'), bl: ['B', 'b'], pat: two('koi'), tail: two('half'), size: two('n') }); f.pt = Genes.pattern(20261230); f.pt.v[1] = .4; f.fin = .5; f.tint = .4; f.bulk = .5; f.ear = .5; f.seed = 37; return f;
@@ -35,7 +35,7 @@ const Craft = (() => {
     const f = Genes.random(Math.random, sex), any = a => a[Math.random() * a.length | 0], ids = k => L[k].a.map(x => x[0]), often = p => Math.random() < p;
     for (const k of ['pig', 'tail', 'pat']) f.g[k] = two(any(ids(k).filter(v => v !== 'native'))); if (often(.4)) f.g.pat = two('solid');
     const plain = Genes.traits(f).pat === 'solid'; f.g.finp = two(plain && often(.6) ? any(ids('finp')) : 'solid'); f.g.finc = two(often(.5) ? 'match' : any(ids('finc'))); if (!plain) { f.g.scale = two('n'); f.g.si = often(.7) ? two('s') : ['S', 's']; }
-    for (const k of ['size', 'len', 'snout', 'brow', 'tone', 'body', 'dbl', 'ear', 'face']) f.g[k] = two(often(.85) ? k === 'dbl' ? '1' : Genes.plain(k) : any(ids(k))); f.bulk = Math.max(.2, f.bulk); return f;
+    for (const k of ['size', 'snout', 'brow', 'tone', 'body', 'dbl', 'ear', 'face']) f.g[k] = two(often(.85) ? k === 'dbl' ? '1' : Genes.plain(k) : any(ids(k))); f.bulk = Math.max(.2, f.bulk); return f;
   }
   // 무늬 색: 자리 i의 색 번호를 하나씩 바꿔 보고, 정말 다르게 그려지는 것만 남긴다
   function hues(f, i) {
@@ -91,7 +91,7 @@ const Craft = (() => {
       const t = Genes.traits(f), out = [];
       if (k === 'dbl') out.push(slide('지느러미 길이', '짧게', '길게', ...prop('fin')));
       if (k === 'pig' && t.si < 2 && t.pat !== 'tancho') out.push(slide('색 진하기', '옅게', '진하게', ...prop('tint')));
-      if (k === 'len') { const [lo, hi] = Genes.giant(f) ? [0, 1] : Genes.dwarf(f) ? [0, .12] : [.13, 1]; if (!Genes.dwarf(f)) out.push(slide('크기', '작게', '크게', ...prop('bulk'), lo, hi)); out.push(box('성별', el('div', { class: 'row' }, [['m', '수컷'], ['f', '암컷']].map(([v, n]) => el('button', { type: 'button', class: 'fchip', 'aria-pressed': String(f.sex === v), onclick: () => { Sound.tap(); if (f.sex !== v) change(x => { x.sex = v; }); } }, n))))); }
+      if (k === 'size') { const [lo, hi] = Genes.giant(f) ? [0, 1] : Genes.dwarf(f) ? [0, .12] : [.13, 1]; if (!Genes.dwarf(f)) out.push(slide('크기', '작게', '크게', ...prop('bulk'), lo, hi)); out.push(box('성별', el('div', { class: 'row' }, [['m', '수컷'], ['f', '암컷']].map(([v, n]) => el('button', { type: 'button', class: 'fchip', 'aria-pressed': String(f.sex === v), onclick: () => { Sound.tap(); if (f.sex !== v) change(x => { x.sex = v; }); } }, n))))); }
       if (k === 'pat' && t.pat !== 'solid') {
         const sw = ['무늬 바탕', '첫째 무늬 색', '둘째 무늬 색'].map((n, i) => [n, i, hues(f, i)]).filter(x => x[2].length > 1);
         for (const [n, i, H] of sw) out.push(box(n, el('div', { class: 'chues' }, H.map(([c, css, on], j) => el('button', { type: 'button', style: `--c:${css}`, 'aria-pressed': String(on), 'aria-label': `${n} ${j + 1}`, onclick: () => { Sound.tap(); if (!on) change(x => { x.pt.col[i] = c; }); } })))));

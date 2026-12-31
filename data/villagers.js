@@ -183,7 +183,7 @@ const QUESTS = [
   { id: 'q26', who: 'bro', first: 1, ask: '동생 몰래 선물 상자를 만들고 있어. 볏짚 두 단만 있으면 돼!', need: { item: 'straw', n: 2 }, coin: 40, thanks: '좋아, 폭신해! 동생한테는 비밀이다?' },
   { id: 'q27', who: 'sis', first: 1, ask: '장부에 끼울 책갈피를 만들래. 물풀 두 줌만 말려 쓸게.', need: { item: 'weed', n: 2 }, coin: 40, thanks: '예쁘게 말려서 하나 나눠 줄게.' },
   { id: 'q28', who: 'boat', ask: '물살에도 끄떡없는 큰 베타를 본 적이 있다. 자이언트 베타를 한번 보여 다오.', need: { fish: { size: 'G' } }, coin: 80, thanks: '크다. 배보다 듬직하다.' },
-  { id: 'q29', who: 'guest3', ask: '짧고 통통한 베타 있어? 찐빵 같은 애 보여 줘!', need: { fish: { len: 'short' } }, coin: 70, thanks: '귀여워! 별명은 찐빵이야!' },
+  { id: 'q29', who: 'guest3', ask: '꼬리가 동그란 베타 있어? 찐빵 같은 애 보여 줘!', need: { fish: { tail: 'round' } }, coin: 70, thanks: '동글동글 귀여워! 별명은 찐빵이야!' },
   { id: 'q30', who: 'guest2', ask: '꽃잎처럼 겹친 꼬리를 그려 보고 싶어요.', need: { fish: { tail: 'rose' } }, coin: 100, thanks: '꽃보다 그리기 어렵네요. 그래서 더 좋아요.' },
   { id: 'q24', who: 'guest4', ask: '차에 띄울 아몬드잎 세 장만 구해 주겠나.', need: { item: 'almond', n: 3 }, coin: 60, thanks: '향이 좋구먼. 다음에 같이 한잔하세.' },
   // 되풀이되는 작은 부탁. 들어주면 엿새 뒤에 다시 올 수 있다

@@ -3,7 +3,7 @@
 // 얼굴과 눈처럼 작게 줄이면 구별되지 않는 형질은 아이콘이 없다. 그 자리는 icon()이 null이고 부르는 쪽이 글이나 예전 그림을 쓴다
 const TraitPic = (() => {
   const AT = ['tail:veil tail:plakat tail:hmpk tail:delta tail:half tail:round tail:spade tail:crown tail:comb tail:sun tail:rose dbl:2 ear:d',
-    'size:G len:short body:glass pat:marble pat:koi pat:star pat:dragon pat:samurai pat:tancho pat:native pat:grizzle finc:cello finp:ray',
+    'size:G - body:glass pat:marble pat:koi pat:star pat:dragon pat:samurai pat:tancho pat:native pat:grizzle finc:cello finp:ray',
     'finp:tint finp:edge finp:fly finp:clear finp:patch finp:dalm finp:flag pig:red pig:black pig:orange pig:yellow pig:clear pig:choco',
     'pig:violet pig:melano bl:0 bl:1 bl:2 met:gold met:plat met:m finc:blue finc:red finc:yellow finc:white finc:black',
     'tone:pale tone:deep tone:milk si:0 si:1 si:2 scale:pine finc:violet finc:choco',
@@ -20,7 +20,7 @@ const TraitPic = (() => {
     else L = [icon(k, k === 'ear' && v === 'big' ? 'd' : v)];
     L = L.filter(Boolean); return L.length ? el('span', { class: 'tmark', 'aria-hidden': 'true' }, L) : null;
   }
-  const ORDER = ['size', 'len', 'body', 'pig', 'bl', 'met', 'pat', 'finc', 'finp', 'tail', 'dbl', 'ear', 'tone', 'scale', 'eyes', 'iris'], WORDS = ['face', 'snout', 'brow'];
+  const ORDER = ['size', 'body', 'pig', 'bl', 'met', 'pat', 'finc', 'finp', 'tail', 'dbl', 'ear', 'tone', 'scale', 'eyes', 'iris'], WORDS = ['face', 'snout', 'brow'];
   const cell = (pic, name) => el('span', { class: 'tcell' }, pic, el('span', {}, name));
 
   // 베타 한 마리의 겉모습. 이름(Genes.name)이 가리는 색은 여기서도 뺀다: 광택이 온몸을 덮으면 바탕색이, 단정이면 바탕과 광택이 이름에 없다

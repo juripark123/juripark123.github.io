@@ -5,7 +5,7 @@
 const Strain = (() => {
   const S = () => Core.S, D = () => S().strain = S().strain || { now: null, done: [] }, now = () => (S().strain || {}).now, FROM = 3, MIN = 4;
   // 고를 수 있는 모습. 흔한 "보통"과, 세대를 이어도 배마다 달라지는 마블, 코이, 갤럭시, 반쯤 섞인 광택은 뺀다
-  const KEYS = ['tail', 'finp', 'pat', 'dbl', 'ear', 'scale', 'len', 'eyes'], SKIP = ['match', 'solid', 'n', '1', 'ray', 'marble', 'koi', 'star'];
+  const KEYS = ['tail', 'finp', 'pat', 'dbl', 'ear', 'scale', 'eyes'], SKIP = ['match', 'solid', 'n', '1', 'ray', 'marble', 'koi', 'star'];
   const looks = f => { const t = Genes.traits(f); return ['cb', 'cf'].flatMap(k => { const v = See.main(f, k); return v && See.clear(f, k, v) ? [[k, v]] : []; }).concat(KEYS.filter(k => !SKIP.includes(t[k])).map(k => [k, t[k]])); };
   // 빛깔은 유전자가 아니라 눈에 보이는 색으로 본다(see.js). 그림을 재는 일이라 한 아이에 한 번만 하고 적어 둔다
   const hue = k => k === 'cb' || k === 'cf', seen = (f, k, v, x) => { if (!x) return See.has(f, k, v); const id = root(f.id) + k; if (x.v[id] == null) x.v[id] = See.has(f, k, v) ? 1 : 0; return !!x.v[id]; };

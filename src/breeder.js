@@ -29,11 +29,11 @@ const Breeder = (() => {
   const missing = () => Core.ALL_STAMPS.map(x => x.key).filter(k => !S().stamps[k] && !k.startsWith('wild'));
   const noCards = () => BREEDS.filter(b => !S().cards[b.id] && b.need.pat !== 'native');   // 야생형 무늬는 물가에서 만날 것이라 맨 나중이다
   function base(K) {
-    const f = Core.dress(Genes.random(R)); for (const k of ['iris', 'pat', 'size', 'len', 'snout', 'brow']) if (!K.set[k]) f.g[k] = two(k === 'iris' ? pick(['n', 'button']) : k === 'pat' && R() < .5 ? pick(['marble', 'koi', 'tancho', 'solid']) : Genes.plain(k));   // 쇼베타답게 단정한 몸
+    const f = Core.dress(Genes.random(R)); for (const k of ['iris', 'pat', 'size', 'snout', 'brow']) if (!K.set[k]) f.g[k] = two(k === 'iris' ? pick(['n', 'button']) : k === 'pat' && R() < .5 ? pick(['marble', 'koi', 'tancho', 'solid']) : Genes.plain(k));   // 쇼베타답게 단정한 몸
     for (const [k, v] of Object.entries(K.set)) f.g[k] = two(v); if (K.ear) f.ear = .7 + R() * .25; if (f.bulk < .3) f.bulk = .4; return f;
   }
   // 귀한 형질 하나는 숨은 유전자로만 지닌다. 브리더가 핏줄을 적어 주니 무엇인지는 알고 데려온다. 새끼에게서 볼 수 있다
-  const DEEP = { pat: ['dragon', 'samurai', 'grizzle', 'star'], tail: ['rose', 'spade', 'half', 'hmpk'], finp: ['flag', 'dalm', 'patch', 'stail', 'low', 'bars'], face: ['pie'], scale: ['pine'], pig: ['violet', 'melano'], iris: ['albino', 'odd', 'blue', 'speckB', 'speckG'], len: ['short'], eyes: ['big'], dbl: ['2'], ear: ['d'] };
+  const DEEP = { pat: ['dragon', 'samurai', 'grizzle', 'star'], tail: ['rose', 'spade', 'half', 'hmpk'], finp: ['flag', 'dalm', 'patch', 'stail', 'low', 'bars'], face: ['pie'], scale: ['pine'], pig: ['violet', 'melano'], iris: ['albino', 'odd', 'blue', 'speckB', 'speckG'], eyes: ['big'], dbl: ['2'], ear: ['d'] };
   function hide(f, want) {
     const have = Core.stampsOf(f).join(), L = shuffle(Object.entries(DEEP).flatMap(([k, V]) => V.map(v => [k, v]))).sort((a, b) => want.has(b.join(':')) - want.has(a.join(':')));
     for (const [k, v] of L) { const old = f.g[k]; if (old.includes(v)) continue; f.g[k] = [old[0], v]; if (Core.stampsOf(f).join() === have) { f.poss[k] = [Genes.LOCI[k].a.findIndex(x => x[0] === v)]; return k; } f.g[k] = old; }

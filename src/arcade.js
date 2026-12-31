@@ -164,7 +164,7 @@ const Play = (() => {
       part(face, `${josa(nameOfFish(f), '과', '와')} 함께`,
         card('리듬 헤엄', 'rhythm', old(s.rhythm), g => { put(g, f, 84, 100, 160); [[178, 100], [214, 66], [250, 84], [282, 48]].forEach(([x, y]) => { if (Pics.fit(g, 'note1', x, y, 38, 38)) return; Foam.draw(g, x, y, 18, 2); g.fillStyle = '#3d6473'; g.beginPath(); g.ellipse(x - 3, y + 5, 5, 4, -.4, 0, TAU); g.fill(); g.fillRect(x + 1, y - 10, 2.4, 15); }); }, Rhythm.open),
         card('재주 부리기', 'trick', top('trick'), g => { ring(g, 172, 96, 66, true); put(g, f, 136, 98, 190, -.1); ring(g, 172, 96, 66); }, Tricks.open),
-        card('물길 달리기', 'stream', old(s.stream), g => Stream.card(g, 300, 190, undefined, (x, y) => fromTop(g, f, x, y - 8, 132) || put(g, f, x, y, 150, -Math.PI / 2)), Stream.open),
+        card('물길 달리기', 'stream', old(s.stream), g => Stream.card(g, 300, 190, undefined, (x, y) => { const c = topOf(f, 132); if (c) g.drawImage(c, x - 150, Math.round(y - 158)); else put(g, f, x, y, 150, -Math.PI / 2); }), Stream.open),
         Deep.card(() => p.close())),
       part('fry', '다음 새끼 준비',
         card('거품집 짓기', 'foam', top('foam') || (mode() === 'r' && s.foam ? Foam.star(s.foam.best) : 0), g => { [[70, 40, 34, 4], [128, 34, 27, 3], [178, 40, 34, 4], [226, 30, 20, 2], [258, 52, 25, 3]].forEach(b => Foam.draw(g, b[0], b[1], b[2], b[3])); put(g, f, 70, 41, 52); put(g, BookArt.sample('color:옐로'), 178, 41, 52, 0, true); Foam.draw(g, 150, 118, 58, 5); put(g, BookArt.sample('color:오렌지'), 150, 119, 102); }, Foam.open),
@@ -175,6 +175,11 @@ const Play = (() => {
 
   // ---------- 먹이 사냥: 톡 덮치기(12-30 12:53 주리가 고름). 벌레가 물에 닿는 때에 톡 누르면 베타가 튀어 올라 덮친다. 잎과 꽃은 먹이가 아니다 ----------
   // 위에서 본 베타 한 장. 그래픽 연결이 없으면 false
+  const aboves = new Map(); function topOf(f, len) {                 // 놀이 창을 열 때마다 새로 그리지 않게 한 장 들고 있는다
+    const key = [View.style, View.round, f.id, S().day, S().slot, Health.sig(f), Core.dull(f).toFixed(1), len].join('|'); if (aboves.has(key)) return aboves.get(key); const c = el('canvas', { width: 300, height: 300 }); if (!fromTop(c.getContext('2d'), f, 150, 150, len)) return null; aboves.set(key, c); View.trim(aboves, 2e5); return c;
+  }
+  // 놀이 창의 작은 그림에 나오는 베타들을 미리 그린다(book.js)
+  const first = () => [() => void View.snap(Home.cur(), 150, 112), () => void topOf(Home.cur(), 132), ...['오렌지', '터콰이즈', '레드', '옐로'].map(c => () => void View.snap(BookArt.sample('color:' + c), 150, 112))];
   function fromTop(g, f, x, y, len) { try { const t = new Above(f), z = len / (t.nose - t.root + t.tail.R); for (let i = 0; i < 24; i++) t.swim(1 / 30, -Math.PI / 2 + Math.sin(i * .28) * .22, .6); const ok = t.paint(g, x, y, z); t.done(); return !!ok; } catch (e) { return false; } }
   // 물 위의 하늘. 어항 쌓기의 낮 하늘과 노을 그림에서 구름이 있는 가운데만 쓴다
   const SKY = {}, skyOf = (i, again) => { const id = `${View.style}-sky${i}`; let m = SKY[id]; if (!m) { m = SKY[id] = new Image(); m.src = `art/flow/${id}.webp`; } if (m.complete && m.naturalWidth) return m; if (again) m.addEventListener('load', again, { once: true }); return null; };
@@ -240,9 +245,9 @@ const Play = (() => {
   // 주제 고르기: 그림 여덟 장
   function study() {
     Object.keys(Lens.GAMES).forEach(Lens.renew);
-    const mix = { tail: 'tail:halfone', shape: 'len:short', color: 'color:오렌지', shine: 'color:터콰이즈', pattern: 'pat:koi', mutation: 'pat:marble', legend: 'tail:crownone' };
+    const mix = { tail: 'tail:halfone', shape: 'ear:d', color: 'color:오렌지', shine: 'color:터콰이즈', pattern: 'pat:koi', mutation: 'pat:marble', legend: 'tail:crownone' };
     const p = sheet('베타 공부', [modes(() => { p.close(); study(); }), el('div', { class: 'pgrid' }, STUDY.map(t => { const lv = Core.studyLevel(t.id); return el('button', { class: 'pcard', onclick: () => { Sound.tap(); p.close(); find(t.id); } }, (o => o ? badge(o, chooser(mine(t.id), '점', () => { p.close(); find(t.id); })) : null)(now(raw(t.id, mode()))), thumb(g => { if (t.id === 'nature') { g.lineWidth = 4; g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.8)'; for (const [x, y, d] of [[52, 34, 1], [40, 50, 1], [54, 66, 1], [262, 118, -1], [276, 134, -1], [260, 150, -1]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x - d * 34, y); g.stroke(); } put(g, BookArt.sample('wild:rb'), 132, 52, 150); put(g, BookArt.sample('wild:mh'), 182, 136, 150, 0, true); return; } let f; const key = mix[t.id], all = Core.ALL_STAMPS; f = BookArt.sample((all.find(s => s.key === key) || all.find(s => kindOf(s.key) === kindOf(key))).key); put(g, f, 150, 98, t.id === 'mutation' ? 120 : 220); if (t.id === 'mutation') { put(g, BookArt.sample('color:레드'), 70, 60, 110); put(g, BookArt.sample('color:레드'), 232, 140, 110); } if (t.id === 'legend') { const q = g.createRadialGradient(165, 95, 30, 165, 95, 110); q.addColorStop(0, 'rgba(6,14,38,0)'); q.addColorStop(1, 'rgba(6,14,38,.85)'); g.fillStyle = q; g.fillRect(0, 0, 300, 190); } }), el('b', {}, t.name), el('small', { class: 'pkind' }, Lens.GAMES[t.id].name), pips(lv), (b => b && b.best ? el('span', { class: 'ptopn' }, `${b.best}점`) : null)(best(t.id, mode())), lv >= 4 ? null : S().today['find-' + t.id] ? el('small', { class: 'pfull' }, SPENT.all[0]) : el('span', { class: 'pday', 'aria-label': '시간이 한 칸 가요' }, icon('moon'))); })),
       Object.keys(S().study).length ? btn('유전 지도 읽기', () => GeneMap.map(), 'sub wide', 'book') : null], { full: true });
   }
-  return { mode, best, keep, level, hard, climb, rise, chooser, old1, again1, lvOf, badge, now, lift, sum, modes, wave: swim, GAIN, DAY3, pity, daily, record: k => rec()[k], round, water, scene, SPENT, open, hunt, find, study, pull, hud, hand, tip, pay, note, result, pips, tired, swim, stars, wet };
+  return { first, mode, best, keep, level, hard, climb, rise, chooser, old1, again1, lvOf, badge, now, lift, sum, modes, wave: swim, GAIN, DAY3, pity, daily, record: k => rec()[k], round, water, scene, SPENT, open, hunt, find, study, pull, hud, hand, tip, pay, note, result, pips, tired, swim, stars, wet };
 })();

@@ -7,6 +7,8 @@ const Tanks = (() => {
   const whereIs = t => t.pot ? '옹기 어항' : Annex.where(t) ? Annex.where(t) : t.girls ? '큰 어항' : t.rack ? `축양장 ${t.rack}` : '탁자';
 
   // 작은 어항 그림: 물과 뒤 장식, 베타, 앞 장식을 겹친다. 베타만 살랑살랑 움직인다
+  // 어항 방의 첫 화면에 보일 베타를 같은 크기로 미리 그린다(book.js). 정보 보기로 두었으면 그 칸의 크기로
+  const first = n => { const cw = Math.round((Math.min(480, $('#app').clientWidth || 390) - 64) / 3), h = Math.round(cw * 1.16); return Core.tankList().slice(0, n).map(t => () => { const f = !t.pot && t.fish && Core.byId(t.fish); if (!f) return; if (S().set.facts) return void View.snap(f, 96, 71); const pair = t.mate && Core.byId(t.mate), k = pair ? Math.min(.7, h * .95 / cw) : Math.min(f.sex === 'f' ? .84 : .98, h * .92 / cw), a = Math.round(cw * k), b = Math.round(cw * k * .76); View.snap(f, a, b, { flare: .1 }); if (pair) View.snap(pair, a, b, { flare: .1 }); }); };
   function tile(t, w, h, still) {
     if (t.pot) return Pot.tile(t, w, h);
     const d = Math.min(2, window.devicePixelRatio || 1), f = t.f || t.fish && Core.byId(t.fish), box = el('div', { class: 'tk', style: `aspect-ratio:${w}/${h}` });
@@ -252,5 +254,5 @@ const Tanks = (() => {
   }
   // 위쪽 단추: 어항 방과 같은 뜻의 수(쓰는 어항 / 모든 어항)
   const chip = () => { return el('button', { class: 'chip tankchip', type: 'button', 'aria-label': `어항 방 보기. 어항 ${S().cap}개, 빈 어항 ${Core.freeTanks().length}개`, onclick: () => { Sound.tap(); open(); } }, pict('tank'), innerWidth < 350 || S().coin > 9999 ? null : `${S().cap - Core.freeTanks().length}/${S().cap}`, Core.cups().length ? el('i', { class: 'dot', role: 'img', 'aria-label': '빼 둔 아이가 있어요' }) : null); };
-  return { open, visit, tidy, makeRoom, roomFor, PRICE, SALE, keep, go, shelf, chip, tile, homes, whereIs };
+  return { first, open, visit, tidy, makeRoom, roomFor, PRICE, SALE, keep, go, shelf, chip, tile, homes, whereIs };
 })();

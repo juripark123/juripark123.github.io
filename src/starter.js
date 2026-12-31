@@ -3,7 +3,7 @@ const Starter = (() => {
   // 별이 나올 확률. 별은 흔한 것보다 한 단계 귀한 형질이고, 두 마리 가운데 한 마리에게 한 가지만 보인다
   const ODDS = .02;                                               // 50번에 한 번쯤
   const has = ([, g]) => Object.keys(g).every(k => Genes.LOCI[k] && g[k].every(id => Genes.LOCI[k].a.some(x => x[0] === id)));   // 없는 유전자는 건너뛴다
-  // [이름, 유전자]. 숏바디, 자이언트, 귀한 꼬리와 색, 얼굴 모양은 처음에는 나오지 않는다. 키우면서 만난다
+  // [이름, 유전자]. 자이언트, 귀한 꼬리와 색, 얼굴 모양은 처음에는 나오지 않는다. 키우면서 만난다
   const RARE = [['버터플라이', { finp: ['fly', 'solid'] }], ['코이', { pat: ['koi', 'koi'] }], ['코퍼', { met: ['m', 'm'], si: ['S', 's'] }], ['덤보', { ear: ['d', 'd'] }], ['더블테일', { dbl: ['2', '2'] }], ['풀마스크', { face: ['mask', 'n'] }], ['우윳빛', { tone: ['milk', 'n'] }], ['반투명', { body: ['glass', 'glass'] }]].filter(has);
   // 처음에 나오는 흔한 유전자. 이 목록 밖의 유전자는 숨어 있지도 않는다(하프문만 빼고). 무늬는 모두 단색이고, 크라운도 처음에는 없다
   const PLAIN = { pig: { red: .08, black: .15, orange: .18, yellow: .25, clear: .34 }, bl: { B: .5, b: .5 }, si: { S: .5, s: .5 }, pat: { solid: 1 },

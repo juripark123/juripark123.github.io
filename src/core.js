@@ -30,7 +30,7 @@ const Core = (() => {
     const n = shown(f, 'nov');
     return (n ? S.novel[n].name + ' ' : '') + Genes.name(f);
   }
-  const NEW = ['size', 'len', 'face', 'tone', 'scale', 'snout', 'brow', 'eyes', 'iris'];       // 나중에 생긴 자리
+  const NEW = ['size', 'face', 'tone', 'scale', 'snout', 'brow', 'eyes', 'iris'];       // 나중에 생긴 자리
   const newCards = f => f.family || f.myth || typeof BREEDS === 'undefined' ? 0 : BREEDS.filter(b => !S.cards[b.id] && Genes.fits(f, b)).length;   // 식구로 맞으면 도감에 새로 들어올 카드 수
   const stampsOf = f => {
     if (f.myth) return [];                                       // 환상의 베타는 진짜 형질이 아니라 도장을 찍지 않는다
@@ -131,6 +131,7 @@ const Core = (() => {
   // 집에 있는 동안 우리 집 짝들을 미리 셈해 둔다. 교배 창을 열 때 멈추지 않는다
   let warmed = '', seen = '';
   function warm() {
+    if (typeof Book !== 'undefined' && Book.ahead) Book.ahead(later);
     if (typeof Land !== 'undefined' && Land.ahead) Land.ahead(later);
     if (typeof See !== 'undefined') { const own = [View.style, ...S.fish.map(f => f.id)].join(); if (own !== seen) { seen = own; for (const f of S.fish) later(() => See.prep([f])); } }
     const L = S.fish.filter(f => !f.family && !f.myth), key = [Object.keys(S.cards).length, ...L.map(f => f.id)].join(); if (!S.broods || key === warmed) return; warmed = key; const best = new Map();
@@ -145,7 +146,7 @@ const Core = (() => {
   }
 
   // ---------- 공부 ----------
-  const TOPICS = { tail: ['tail', 'dbl', 'ear'], shape: ['size', 'len', 'scale', 'snout', 'brow', 'eyes', 'iris'], color: ['pig', 'finc', 'body', 'tone', 'face'], shine: ['bl', 'si', 'met'], pattern: ['pat', 'finp'], mutation: [], nature: [], legend: [] };
+  const TOPICS = { tail: ['tail', 'dbl', 'ear'], shape: ['size', 'scale', 'snout', 'brow', 'eyes', 'iris'], color: ['pig', 'finc', 'body', 'tone', 'face'], shine: ['bl', 'si', 'met'], pattern: ['pat', 'finp'], mutation: [], nature: [], legend: [] };
   const topicOf = k => Object.keys(TOPICS).find(t => TOPICS[t].includes(k));
   const STEPS = [1, 3, 6, 10];
   const studyLevel = t => STEPS.filter(n => (S.study[t] || 0) >= n).length;
@@ -772,6 +773,13 @@ const Core = (() => {
       if (typeof BREEDS !== 'undefined') { const has = id => BREEDS.some(b => b.id === id); for (const id of Object.keys(o.cards || {})) if (!has(id)) { (o.cardsOff = o.cardsOff || {})[id] = o.cards[id]; delete o.cards[id]; } if (o.rival && o.rival.card && !has(o.rival.card)) Object.assign(o.rival, { card: '', end: '', f: null }); }   // 카드책에서 내린 카드는 cardsOff에 옮겨만 둔다. 아무 데서도 읽지 않는다
     }
     if (o.stamps) delete o.stamps['wild:moss'];                    // 이끼빛은 게임에서 뺐다
+    {                                                             // 숏바디와 오목이마도 뺐다. 베타의 유전자와 추리는 Genes.fill이 고치고, 여기서는 도장, 맞혀 보기, 야생의 비율, 내 품종, 수족관 전시를 고친다
+      const gone = (k, v) => k === 'len' || k === 'brow' && v === 'dip', w = o.wildPop, st = o.strain, my = o.aqua && o.aqua.my;
+      for (const k of ['len:n', 'len:short', 'brow:dip']) if (o.stamps) delete o.stamps[k]; for (const k of ['lenn', 'lenshort', 'browdip']) if (o.seenGenes) delete o.seenGenes[k];
+      if (o.guess && gone(o.guess.k, o.guess.id)) o.guess = null; if (w) { delete w.len; if (w.brow && w.brow.length === 3) w.brow = [w.brow[0], w.brow[1] + w.brow[2]]; }
+      if (st) { for (const x of [st.now, ...(st.done || [])]) if (x && x.need) delete x.need.len; if (st.now && Object.keys(st.now.need).length < 2) st.now = null; }   // 모습이 하나만 남은 이어 가던 품종은 그만둔다. 완성한 품종은 남긴다
+      if (my && gone(my.k, my.v)) my.k = my.v = '';                // 전시의 이름과 베타는 그대로, 주제만 자유가 된다
+    }
     o.law = 11;                                                    // 이 저장은 새 우열과 새 비율로 옮겼다
     if (!old) return;
     for (const k of Genes.KEYS) {                                 // 야생의 비율은 새 비율에 그동안 변한 만큼을 곱해 옮긴다

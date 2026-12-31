@@ -21,7 +21,7 @@ const Keep = (() => {
   const TWINS = [['delta', 'half'], ['plakat', 'hmpk'], ['comb', 'crown'], ['half', 'sun'], ['veil', 'spade'], ['half', 'rose'], ['delta', 'round'], ['half', 'round'], ['half', 'hmpk']];
   // 빛깔 말고 생김새로 찾는 것. 값: [앞에 올 때, 뒤에 올 때]. names는 카드 아래에 적는 이름. mb, mf는 몸과 지느러미의 빛깔 점이 여럿인지 하나인지
   const SHAPE = { mb: { of: 'cb', many: ['몸은 여러 빛깔', '몸이 여러 빛깔인'], one: ['몸은 한 빛깔', '몸이 한 빛깔인'] }, mf: { of: 'cf', many: ['지느러미는 여러 빛깔', '지느러미가 여러 빛깔인'], one: ['지느러미는 한 빛깔', '지느러미가 한 빛깔인'] },
-    dbl: { 2: ['두 갈래 꼬리', '꼬리가 두 갈래인'], names: { 1: '한 갈래', 2: '두 갈래' } }, ear: { d: ['큰 가슴지느러미', '가슴지느러미가 큰'], names: { n: '보통 가슴지느러미', d: '큰 가슴지느러미' } }, len: { short: ['짤막한 몸', '몸이 짤막한'], names: { n: '보통 몸', short: '짧은 몸' } }, sex: { f: ['암컷', '암컷인'], m: ['수컷', '수컷인'], names: { f: '암컷', m: '수컷' } } };
+    dbl: { 2: ['두 갈래 꼬리', '꼬리가 두 갈래인'], names: { 1: '한 갈래', 2: '두 갈래' } }, ear: { d: ['큰 가슴지느러미', '가슴지느러미가 큰'], names: { n: '보통 가슴지느러미', d: '큰 가슴지느러미' } }, sex: { f: ['암컷', '암컷인'], m: ['수컷', '수컷인'], names: { f: '암컷', m: '수컷' } } };
   const PARTS = { cb: ['cb'], cf: ['cf'], mood: ['cb', 'cf'] }, hue = k => !!PARTS[k], list = w => w.and ? [w, w.and] : [w], tag = (k, id) => (Genes.LOCI[k].a.find(a => a[0] === id) || [])[1];
   const val = (f, k) => k === 'sex' ? f.sex : SHAPE[k] && SHAPE[k].of ? (n => n > 1 ? 'many' : n ? 'one' : '')(See.list(f, SHAPE[k].of).length) : Genes.traits(f)[k];
   const part = (f, w) => hue(w.k) ? PARTS[w.k].some(k => See.has(f, k, w.v)) : String(val(f, w.k)) === String(w.v), hits = (f, w) => list(w).filter(x => part(f, x)).length, match = (f, w) => hits(f, w) === list(w).length;

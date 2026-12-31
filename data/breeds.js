@@ -34,7 +34,7 @@ const BREEDS = [
   { id: 'elephant', name: '아기 코끼리', star: 2, need: { ear: 'd', dbl: '2' }, text: '코끼리 귀처럼 큰 가슴지느러미와 두 갈래 꼬리로 느릿느릿 헤엄쳐요.' },
   // 새 형질을 모으는 카드
   { id: 'king', name: '논두렁 대장', star: 3, need: { size: 'G', tail: ['plakat', 'hmpk'] }, text: '커다란 몸으로 느긋하게 지나가면 물풀이 길을 비켜요.' },
-  { id: 'dumpling', name: '찐만두', star: 3, need: { len: 'short', pig: 'clear', si: 0, finc: ['match', 'white', 'cello'], pat: ['solid', 'dragon'], finp: ['solid', 'edge', 'fly', 'clear'], tone: ['n', 'pale', 'milk'] }, text: '짧고 통통한 하얀 몸이 막 쪄 낸 만두 같아요. 호호 불어 줄까요?' },
+  { id: 'dumpling', name: '찐만두', star: 3, need: { tail: 'round', pig: 'clear', si: 0, finc: ['match', 'white', 'cello'], pat: ['solid', 'dragon'], finp: ['solid', 'edge', 'fly', 'clear'], tone: ['n', 'pale', 'milk'] }, text: '하얀 몸에 동그란 꼬리가 막 쪄 낸 만두 같아요. 호호 불어 줄까요?' },
   { id: 'chestnut', name: '알밤', star: 3, need: { tail: ['round', 'half', 'hmpk'], pig: 'choco', si: 0, pat: 'solid', finc: ['match', 'choco'], tone: ['n', 'deep'], finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'stail', 'low', 'bars'], face: 'n' }, text: '동글동글한 꼬리까지 온통 갈색이에요. 가을에 주운 알밤 같아요.' },
   { id: 'peony', name: '모란', star: 3, need: { tail: 'rose', tone: ['pale', 'milk'], pig: ['red', 'orange', 'yellow', 'clear', 'violet'], si: [0, 1], finc: ['match', 'red', 'white'], pat: ['solid', 'star', 'grizzle', 'dragon'], finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'tint', 'stail', 'low', 'bars'] }, text: '겹겹이 주름진 꼬리가 활짝 핀 모란 같아요.' },
   { id: 'inkbrush', name: '먹 붓', star: 3, need: { tail: 'spade', pat: ['marble', 'grizzle'], pig: ['black', 'melano'], si: 0, finc: ['match', 'black', 'white'], tone: ['n', 'deep'], finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'stail', 'low', 'bars'] }, shown: [[['black'], .35, '까만 곳이 많게'], [['blue', 'violet'], -.25]], text: '뾰족하게 모인 꼬리가 붓 같아요. 몸에는 먹이 번졌어요.' },
@@ -42,7 +42,7 @@ const BREEDS = [
   { id: 'ladybug', name: '무당벌레', star: 3, need: { tail: ['round', 'half', 'hmpk'], finp: 'dalm', pig: ['red', 'orange'], si: 0, pat: 'solid', tone: 'n', finc: ['match', 'red', 'yellow', 'white', 'black'] }, text: '빨간 몸에 점박이 둥근 꼬리. 등딱지를 멘 것 같아요.' },
   { id: 'baektal', name: '하얀 탈', star: 1, need: { face: 'pie', pig: ['black', 'violet'], si: [0, 1], pat: ['solid', 'star', 'grizzle'], tone: ['n', 'deep'], met: 'n' }, shown: [[['black', 'brown'], 0.25, '몸이 짙게']], text: '짙은 몸에 하얀 얼굴이 탈춤을 추는 것 같아요.' },
   // 얼굴 모양을 모으는 카드
-  { id: 'heron', name: '꼬마 왜가리', star: 2, need: { snout: 'long', brow: 'dip' }, text: '길고 날렵한 얼굴로 물속을 살피는 모습이 논가의 왜가리 같아요.' },
+  { id: 'heron', name: '꼬마 왜가리', star: 2, need: { snout: 'long', bl: 0, si: [1, 2], met: 'n', pig: ['clear', 'black', 'choco', 'melano'], pat: ['solid', 'star', 'grizzle'], finc: ['match', 'black', 'white', 'cello'], finp: ['solid', 'ray', 'edge', 'fly', 'clear'] }, text: '긴 얼굴에 은회색 몸. 논가에 가만히 서서 물속을 살피는 왜가리 같아요.' },
   { id: 'scholar', name: '훈장님', star: 1, need: { brow: 'dome', pig: ['black', 'choco'], si: [0, 1] }, text: '둥근 이마를 보면 글을 아주 많이 읽었을 것 같아요.' },
   { id: 'owl', name: '아기 부엉이', star: 3, need: { eyes: 'big', snout: 'stub' }, text: '짧은 얼굴에 큰 눈으로 무엇이든 신기하게 바라봐요.' },
   // 눈 무늬를 모으는 카드
@@ -122,7 +122,7 @@ const BREEDS = [
 // 카드에 적히지 않은 희귀 형질을 더 지녔을 때 분양 값에 더하는 코인. 태어나기 어려운 만큼 많이, 얼굴과 눈처럼 개성인 것은 뺀다
 const EXTRA = {
   size: { G: 60 }, tail: { rose: 40, spade: 20, hmpk: 10 }, pat: { dragon: 40, samurai: 40, star: 30, tancho: 30, grizzle: 20, koi: 10 }, pig: { melano: 60, violet: 30, choco: 20 }, iris: { albino: 60, odd: 40, blue: 10, speckB: 10, speckG: 10 },
-  len: { short: 30 }, finp: { flag: 30, bars: 30, dalm: 20, stail: 20, low: 20, patch: 10 }, scale: { pine: 20 }, finc: { cello: 20, choco: 20, violet: 10 }, met: { m: 20 }, dbl: { 2: 10 }, ear: { d: 10 }, tone: { milk: 10 } };
+  finp: { flag: 30, bars: 30, dalm: 20, stail: 20, low: 20, patch: 10 }, scale: { pine: 20 }, finc: { cello: 20, choco: 20, violet: 10 }, met: { m: 20 }, dbl: { 2: 10 }, ear: { d: 10 }, tone: { milk: 10 } };
 // 겹치면 서로를 가려 안 예쁜 짝. [무늬들, 자리, 형질들]. 값이 싼 쪽의 덤은 치지 않고 CLASH_COIN만큼 더 뺀다. 등급은 그대로 둔다
 // 코이나 마블에 색 조각은 캔디처럼 사람들이 좋아하는 모습이라 넣지 않는다. 그려 본 그림은 compare/값기준/겹침-*.png
 const CLASH_COIN = 20, CLASH = [

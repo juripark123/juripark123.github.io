@@ -117,7 +117,7 @@ const BoonPlay = (() => {
 
   // ---------- 박사님: 현미경 초점을 맞춰 치어를 살핀다. 볼 때마다 새 변이가 태어날 확률이 오른다(boon.js scoped, core.js novelOdds) ----------
   // 다 클 때까지 색은 알 수 없다. 마지막에는 모양만 그림자로 보인다
-  const EYE = .55, FORM = { tail: 3, dbl: 5, size: 2, ear: 2, len: 1 };
+  const EYE = .55, FORM = { tail: 3, dbl: 5, size: 2, ear: 2 };
   function doctor() {
     const n = Boon.brood('scope'); if (!n) return; const count = (k, v) => n.kids.filter(f => shows(f, k) === v).length, L = Object.keys(FORM).flatMap(k => [...new Set(n.kids.map(f => shows(f, k)))].map(v => ({ k, v, c: count(k, v) }))).filter(x => x.k === 'tail' || x.c < n.kids.length), best = L.sort((a, b) => FORM[b.k] * (1.3 - b.c / n.kids.length) - FORM[a.k] * (1.3 - a.c / n.kids.length))[0], kid = n.kids.find(f => shows(f, best.k) === best.v);
     const b = board('현미경 보기', 'doctor', { tip: '아래 손잡이를 밀어 또렷하게 맞춰요', color: '#2b2f38', ic: 'loupe', sound: 'shop' }), g = b.g, STEP = ['알', '치어', '다 큰 그림자'], small = document.createElement('canvas'), q = small.getContext('2d'); let v = 50, goal = 22, i = 0, hold = 0, t = 0, end = 0, shade = null;

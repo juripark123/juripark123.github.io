@@ -115,5 +115,7 @@ const Cards = (() => {
     const s = S(), told = s && s.regrade; if (!s || !told && s.cardN === BREEDS.length) return; if (sheets.length) return void setTimeout(regrade, 900); delete s.regrade; s.cardN = BREEDS.length; const L = [...s.fish, ...(s.aqua ? Aqua.all() : [])].flatMap(f => Core.record(f).cards); Core.save(); if (!told) { if (L.length) { deal(L); Home.ui(); } return; }   // 카드만 늘어난 판: 안내 없이 새 카드만 건넨다
     const step = (n, i) => el('div', { class: 'row' }, el('span', { class: 'tier t' + (i + 1) }, n), dots(i + 1)), p = sheet('베타 등급이 바뀌었어요', [el('p', { class: 'center' }, el('b', {}, '카드에 가까울수록 귀한 베타예요')), el('div', { class: 'cgrades' }, Genes.TIERS.slice(1).map(step)), el('p', { class: 'center muted' }, '희귀한 형질이 있으면 값이 오르고, 안 어울리게 겹치면 내려요. 키우던 베타도 새 등급이 됐어요.')], { foot: [btn('좋아요', () => p.close(), 'wide')], onclose: () => { deal(L); Home.ui(); } });
   }
-  return { got, near, regrade, dress, stars, face, turn, hold, betta, granny, myth, shelf, pages, list, deal, BOOKS };
+  // 책마다 펼치면 먼저 보이는 카드의 그림(book.js가 미리 그린다)
+  const first = n => list().flatMap(k => k === 'betta' ? BREEDS.slice(0, n).map(c => () => betta(c).pic) : k === 'granny' ? Diary.LEGEND.map(l => () => granny(l, false).pic) : k === 'myth' ? Myth.PART.flatMap(p => Myth.IDS.filter(p[2])).slice(0, n).map(id => () => myth(id).pic) : []);
+  return { first, got, near, regrade, dress, stars, face, turn, hold, betta, granny, myth, shelf, pages, list, deal, BOOKS };
 })();

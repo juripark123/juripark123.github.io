@@ -9,9 +9,9 @@ const Able = (() => {
   const warmed = f => f && f.warm && typeof Core !== 'undefined' && Core.S && f.warm[0] === Core.S.day ? LIST.slice(0, f.warm[1]).map(x => x[0]) : [];
   function of(f) {
     const t = Genes.traits(f), m = TEMPER[f.temper] || {}, near = f.love >= 30 ? .5 : 0, big = t.size === 'G' ? 2 : 0, out = {
-      speed: (TAIL[t.tail] || 0) - .3 * big - (t.len === 'short' ? .8 : 0) - (t.dbl === '2' ? .2 : 0),
+      speed: (TAIL[t.tail] || 0) - .3 * big - (t.dbl === '2' ? .2 : 0),
       eye: t.eyes === 'big' ? .6 : 0,
-      grit: .6 * big + (f.wild ? .6 : 0) - (t.len === 'short' ? .3 : 0) };
+      grit: .6 * big + (f.wild ? .6 : 0) };
     LIST.forEach(([k], i) => { out[k] = Math.max(1, Math.min(5, Math.round(2.6 + out[k] + (m[k] || 0) + near + roll(f, i + 1)))) + (warmed(f).includes(k) ? 1 : 0); out[k] = Math.min(5, out[k]); }); return out;
   }
   const get = (f, k) => f ? of(f)[k] : 3;
