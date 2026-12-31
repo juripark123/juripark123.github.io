@@ -9,10 +9,10 @@ const Pot = (() => {
     blue: { name: '도자기 그릇', cost: 500, rim: .724 },
     stone: { name: '돌그릇', cost: 500, rim: .716 },
   };
-  // 띄울 것. size: 물 반지름에 견준 너비. cut: 그림 위쪽만 쓴다(뿌리는 물속이라 위에서 안 보인다)
+  // 띄울 것. size: 물 반지름에 견준 너비
   const FLOAT = {
-    pad1: { name: '연잎', size: .56 }, pad2: { name: '짙은 연잎', size: .6 }, l1: { name: '흰 수련', size: .5 },
-    duckweed: { name: '개구리밥', size: .48, cost: 80, cut: .62 }, mapleaf: { name: '단풍잎', size: .24, cost: 60 }, petal: { name: '벚꽃', size: .19, cost: 60 },
+    pad1: { name: '연잎', size: .46 }, pad2: { name: '짙은 연잎', size: .5 }, l1: { name: '흰 수련', size: .5 },
+    duckweed: { name: '개구리밥', size: .44, cost: 80 }, mapleaf: { name: '단풍잎', size: .24, cost: 60 }, petal: { name: '벚꽃', size: .19, cost: 60 },
   };
   const LILIES = ['l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9'], kindOf = k => FLOAT[k] || { name: Lily.NAME[k], size: .5 };
   const kinds = () => [...Object.keys(FLOAT), ...(((S().across || {}).green && (S().lily || {}).seen) ? LILIES.filter(k => S().lily.seen[k]) : [])], owns = k => !(SKIN[k] || kindOf(k)).cost || T().own.includes(k), shade = x => /^(pad|l\d|duck)/.test(x.k);
@@ -20,7 +20,7 @@ const Pot = (() => {
 
   // ---------- 그림 ----------
   // 그릇 그림(Nano Banana): [파일, 물 가운데 x, y, 물 반지름]. 그림 너비를 1로 잰 값이다. 바꿀 때는 이 값과 SKIN의 rim을 새 그림에서 다시 잰다
-  const ART = { onggi: ['wc-pot-onggi', .5, .502, .361], blue: ['wc-pot-blue', .5005, .5005, .326], stone: ['wc-pot-stone', .5, .5, .332], yard: ['wc-pot-yard'] }, pics = {}, came = new Set();
+  const ART = { onggi: ['wc-pot-onggi', .5, .502, .361], blue: ['wc-pot-blue', .5005, .5005, .326], stone: ['wc-pot-stone', .5, .5, .332], yard: ['wc-pot-yard'], float: ['wc-pot-float'] }, pics = {}, came = new Set();
   function image(k) { if (pics[k]) return pics[k]; const i = pics[k] = new Image(); i.onload = () => { i.ok = 1; came.forEach(f => f()); }; i.onerror = () => setTimeout(() => { delete pics[k]; came.forEach(f => f()); }, 6000); i.src = `art/flow/${ART[k][0]}.webp`; return i; }
   // 마루. 가운데에서 거울처럼 이어 붙여 어느 화면에서나 널빤지 굵기가 비슷하다(이음매는 그릇 밑)
   function yard(g, W, H) {
@@ -34,10 +34,14 @@ const Pot = (() => {
     g.save(); const u = x + z * .05, v = y + z * .08, c = g.createRadialGradient(u, v, z * .86, u, v, z * 1.12); c.addColorStop(0, 'rgba(54,32,18,.55)'); c.addColorStop(1, 'rgba(54,32,18,0)'); g.fillStyle = c; disc(g, u, v, z * 1.12); g.fill();
     g.imageSmoothingQuality = 'high'; g.drawImage(i, x - ax * s, y - ay * s, s, s); g.restore();
   }
+  // 바로 위에서 본 잎과 수련(wc-pot-float.webp 안의 자리). 수련 온실의 그림은 비스듬히 본 모습이라 쓰지 않는다(주리 12-31). 단풍잎과 벚꽃은 원래 납작해서 그대로 쓴다
+  const TOP = { pad1: [1, 2, 300, 298], pad2: [303, 2, 300, 298], duckweed: [615, 11, 280, 279], ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => ['l' + i, [6 + (i + 2) % 4 * 302, 10 + ((i + 2) / 4 | 0) * 302, 290, 281]])) };
   // 띄운 것 하나. 가운데가 x, y
   function float(g, o, x, y, r, lift = 0) {
-    const k = kindOf(o.k), n = k.size * r, draw = () => { if (!k.cut) return Pics.draw(g, o.k, n); const a = Pics.art(o.k); if (a) { const s = n / a.w; g.drawImage(a.im, a.x, a.y, a.w, a.h * k.cut, -n / 2, -a.h * k.cut * s / 2, n, a.h * k.cut * s); } };
-    g.save(); g.fillStyle = 'rgba(8,26,26,.26)'; g.beginPath(); g.ellipse(x + n * .05 + lift * 6, y + n * .09 + lift * 9, n * .46, n * (/^(mapleaf|petal)$/.test(o.k) ? .44 : .3), 0, 0, TAU); g.fill(); g.translate(x, y - lift * 5); g.rotate(o.r || 0); g.scale(1 + lift * .05, 1 + lift * .05); g.imageSmoothingEnabled = true; draw(); g.restore();
+    const a = TOP[o.k], n = kindOf(o.k).size * r, big = 1 + lift * .05, i = a && image('float'); if (a && !i.ok) { Scenes.miss++; return; }
+    if (i && !i.shade) { const c = i.shade = document.createElement('canvas'), q = c.getContext('2d'); c.width = i.naturalWidth; c.height = i.naturalHeight; q.drawImage(i, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#081a1a'; q.fillRect(0, 0, c.width, c.height); }   // 그늘도 잎 모양 그대로
+    const put = im => { const s = n / Math.max(a[2], a[3]); g.drawImage(im, a[0], a[1], a[2], a[3], -a[2] * s / 2, -a[3] * s / 2, a[2] * s, a[3] * s); }, at = (dx, dy, f) => { g.save(); g.translate(x + dx, y + dy); g.rotate(o.r || 0); g.scale(big, big); f(); g.restore(); };
+    g.imageSmoothingEnabled = true; at(n * .04 + lift * 6, n * .06 + lift * 9, () => { g.globalAlpha *= .3; if (a) put(i.shade); else { g.fillStyle = '#081a1a'; disc(g, 0, 0, n * .44); g.fill(); } }); at(0, -lift * 5, () => a ? put(i) : Pics.draw(g, o.k, n));
   }
   const dusk = () => ({ 0: 'rgba(255,226,170,.10)', 2: 'rgba(226,128,70,.18)', 3: 'rgba(18,28,74,.44)' })[S().slot];
   // 몸 길이가 len이 되는 크기
@@ -58,7 +62,7 @@ const Pot = (() => {
     const p = sheet('옹기 어항', [c, el('p', { class: 'center' }, '위에서 보는 어항이에요. 한 마리가 살아요.'), Easy.more('옆이 비치지 않는 그릇이라 위에서만 보여요. 송사리의 한 종류인 메다카를 이렇게 많이 키워요.', '베타를 이런 그릇에 키울 때는 물이 차가워지지 않게 하고, 뛰어나오지 않게 덮어 줘야 해요. 게임에서는 걱정하지 않아도 돼요.')],
       { foot: [btn('나중에', () => p.close(), 'sub'), btn(`들이기 · ${cost}코인`, () => { if (!Core.buyPot(START())) return toast(lackCoin(cost)); Sound.coin(); p.close(); open(after); }, S().coin < cost ? 'sub' : '')] });
   }
-  const START = () => [{ k: 'pad1', x: -.48, y: -.42, r: 0 }, { k: 'pad2', x: .52, y: .36, r: .5 }, { k: 'l1', x: .42, y: -.5, r: 0 }];
+  const START = () => [{ k: 'pad1', x: -.48, y: -.42, r: .9 }, { k: 'pad2', x: .52, y: .36, r: 2.6 }, { k: 'l1', x: .42, y: -.5, r: .3 }];
   function choose(done) {
     const L = S().fish.filter(f => !holds(f) && !Couple.of(f) && !(Core.tankFor(f) || {}).girls); if (!L.length) return toast('옮겨 올 수 있는 베타가 없어요');
     World.pickFish('누가 옹기에 살까요', L, f => { const no = Core.move(f, T()); if (no) return toast(no === 'pair' ? '짝과 함께 사는 아이예요' : '지금은 옮길 수 없어요'); Sound.plop(); done(); });
@@ -105,7 +109,7 @@ const Pot = (() => {
     }
     // ---- 만지기 ----
     const at = e => { const b = c.getBoundingClientRect(); return [((e.clientX - b.left) * W / b.width - X) / r, ((e.clientY - b.top) * H / b.height - Y) / r]; };
-    const over = (x, y) => [...t.floats].reverse().find(o => { const n = kindOf(o.k).size; return Math.hypot((x - o.x) / (n * .5), (y - o.y) / (n * (/^(mapleaf|petal)$/.test(o.k) ? .5 : .36))) < 1; });
+    const over = (x, y) => [...t.floats].reverse().find(o => { const n = kindOf(o.k).size; return Math.hypot((x - o.x) / (n * .5), (y - o.y) / (n * .5)) < 1; });
     let down = null;
     c.addEventListener('pointerdown', e => {
       const [x, y] = at(e); if (Math.hypot(x, y) > 1.02) return; try { c.setPointerCapture(e.pointerId); } catch (z) {} down = { x, y, t: performance.now(), far: 0 }; if (meal) return drop(x, y);
@@ -134,7 +138,7 @@ const Pot = (() => {
     function bar() {
       const x0 = strip.scrollLeft; box.classList.toggle('dressing', mode === 'dress');
       if (mode === 'feed') strip.replaceChildren(act(icon('x'), '그만', () => { meal = null; food = []; mode = ''; Core.save(); bar(); top_(); }), ...FOODS.filter(x => Feed.have(x.id)).map(x => { const b = act(FeedUI.pic(x.id, 40), x.name, () => { Feed.box().last = x.id; meal.x = x; bar(); }); b.setAttribute('aria-pressed', String(meal.x.id === x.id)); return b; }));
-      else if (mode === 'dress') strip.replaceChildren(act(icon('check'), '다 했어요', () => { mode = ''; Core.save(); bar(); }), ...kinds().map(k => pickOne(k, kindOf(k), () => add(k), c => { const z = 60; c.translate(36, 27); float(c, { k }, 0, 0, z / kindOf(k).size * .92); })), ...Object.entries(SKIN).map(([k, x]) => { const b = pickOne(k, x, () => { t.skin = k; stale = 1; Core.save(); Sound.pop(); bar(); }, c => bowl(c, 36, 27, 25, k)); b.setAttribute('aria-pressed', String(t.skin === k)); return b; }));
+      else if (mode === 'dress') strip.replaceChildren(act(icon('check'), '다 했어요', () => { mode = ''; Core.save(); bar(); }), ...kinds().map(k => pickOne(k, kindOf(k), () => add(k), c => { c.translate(36, 26); float(c, { k }, 0, 0, 48 / kindOf(k).size); })), ...Object.entries(SKIN).map(([k, x]) => { const b = pickOne(k, x, () => { t.skin = k; stale = 1; Core.save(); Sound.pop(); bar(); }, c => bowl(c, 36, 27, 25, k)); b.setAttribute('aria-pressed', String(t.skin === k)); return b; }));
       else if (!f) strip.replaceChildren(act('tank', '누가 살까요', () => choose(again)), act('plant', '꾸미기', dress));
       else strip.replaceChildren(act('feed', S().fedClean[0] ? '먹었어요' : '먹이', feed, { done: S().fedClean[0] }), act('plant', '꾸미기', dress), act('tank', '옆모습', () => sideways(f), { full: '유리통에 떠서 옆모습 보기' }), act('snap', '사진', photo), act('family', '바꾸기', change, { full: '사는 아이 바꾸기' }));
       strip.scrollLeft = mode ? x0 : 0;
@@ -144,7 +148,7 @@ const Pot = (() => {
       return el('button', { type: 'button', class: 'dreamone', 'aria-label': has ? x.name : `${x.name}. ${x.cost}코인`, onclick: async () => { Sound.tap(); if (!owns(k)) { if (S().coin < x.cost) { Sound.no(); return toast(lackCoin(x.cost)); } if (!await ask(`${josa(x.name, '을', '를')} 살까요?`, `${x.cost}코인이에요. 지금 ${S().coin.toLocaleString()}코인이 있어요. 한 번 사면 계속 쓸 수 있어요.`, '사기', '나중에') || !Core.potBuy(k, x.cost)) return; Sound.coin(); } fn(); } }, e, el('span', {}, x.name), has ? null : el('em', { class: 'potcost' }, pict('coin'), x.cost));
     }
     function dress() { mode = 'dress'; bar(); tell('끌어서 옮기고, 톡 누르면 걷어요', 5); }
-    function add(k) { if (t.floats.length >= MOST) return tell(`${MOST}개까지 띄울 수 있어요. 물 위의 것을 톡 누르면 걷어요`, 4); const a = R() * TAU, o = { k, x: Math.cos(a) * .45, y: Math.sin(a) * .45, r: /^(mapleaf|petal)$/.test(k) ? R() * TAU : rnd(-.35, .35) }; t.floats.push(o); ring(o.x, o.y); Sound.plop(); Core.save(); bar(); }
+    function add(k) { if (t.floats.length >= MOST) return tell(`${MOST}개까지 띄울 수 있어요. 물 위의 것을 톡 누르면 걷어요`, 4); const a = R() * TAU, o = { k, x: Math.cos(a) * .45, y: Math.sin(a) * .45, r: R() * TAU }; t.floats.push(o); ring(o.x, o.y); Sound.plop(); Core.save(); bar(); }
     function change() {
       const q = sheet('사는 아이 바꾸기', [el('p', { class: 'center' }, `지금은 ${josa(nameOfFish(f), '이', '가')} 살아요.`)], { foot: [btn('어항으로 옮기기', () => { const to = Core.freeTanks()[0]; if (!to) return toast('빈 어항이 없어요. 다른 아이와 바꿔 주세요', 3000); Core.move(f, to); Sound.plop(); q.close(); again(); }, 'sub'), btn('다른 아이와 바꾸기', () => { q.close(); choose(again); })] });
     }
