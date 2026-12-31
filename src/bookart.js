@@ -99,7 +99,7 @@ const BookArt = (() => {
     fresh(); id += '|' + (hide ? 1 : 0); const e = el('div', { class: 'tank art' + (hide ? ' hid' : ''), role: 'img', 'aria-label': hide ? '아직 못 만난 모습' : name, style: `aspect-ratio:${w}/${h}` }, hide ? el('span', { 'aria-hidden': 'true' }, '?') : null);
     if (done.has(id)) { if (!dry) put(e, copy(done.get(id)), w, h); } else e.job = () => { const c = done.get(id) || draw(); if (!c.lost) { done.set(id, copy(c)); View.trim(done, ROOMY ? 9e6 : 6e6); } put(e, c, w, h); };   // 기억하는 것은 따로 한 장. 화면에 붙인 것을 기억하면 닫은 창이 통째로 남는다
 
-    e.again = () => { const old = e.querySelector('canvas.pic'), c = draw(); if (old) old.remove(); put(e, c, w, h); };
+    e.wide = w; e.again = () => { const old = e.querySelector('canvas.pic'), c = draw(); if (old) old.remove(); put(e, c, w, h); };
     return e;
   }
   // 못 만난 것은 색을 뺀 모양만 보여 준다. 모양이 같은 실루엣은 한 번만 그려 나눠 쓴다
@@ -139,7 +139,7 @@ const BookArt = (() => {
     // 창마다 따로 지켜본다. 위에 다른 창이 떠도 아래 창의 빈칸이 마저 그려진다
     for (const [b, x] of eyes) if (b === box || !b.isConnected) { x.disconnect(); eyes.delete(b); } wait = wait.filter(e => e.isConnected);
     const eye = new IntersectionObserver(L => { for (const x of L) { x.target.near = x.isIntersecting; if (x.isIntersecting && x.target.job && !wait.includes(x.target)) wait.push(x.target); } go(); }, { root: box, rootMargin: '260px 0px' });
-    eyes.set(box, eye); const L = [...box.querySelectorAll('.art')].filter(e => e.job); if (L.length < 3) for (const e of L) try { e.job(); } catch (err) { e.job = null; console.warn(err); }   // 한두 장뿐인 창(크게 보기)은 빈칸 없이 그려서 연다
+    eyes.set(box, eye); const L = [...box.querySelectorAll('.art')].filter(e => e.job); if (L.length < 3 && L.every(e => e.wide >= 300)) for (const e of L) try { e.job(); } catch (err) { e.job = null; console.warn(err); }   // 한두 장뿐인 창(크게 보기)은 빈칸 없이 그려서 연다
     L.forEach(e => e.job && eye.observe(e));
   }
   // 집에서 쉬는 틈에 L(그림 자리를 만드는 함수들)을 하나씩 미리 그려 둔다. 도중에 야생 종의 그림이 더 와서 그려 둔 것이 비워지면 처음부터 다시 본다
