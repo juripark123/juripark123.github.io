@@ -17,7 +17,7 @@
 .cdim{opacity:.5;filter:saturate(.45)}
 .cframe,.cback{inset:0;background:url(art/ui/wc-cards.webp) 0 0/400% 200%}
 .f-t2 .cframe{background-position-x:33.333%}.f-t3 .cframe{background-position-x:66.667%}.f-t4 .cframe{background-position-x:100%}.f-granny .cframe{background-position:0 100%}.f-myth .cframe{background-position:33.333% 100%}.cback{background-position:66.667% 100%}.cback.g{background-position:100% 100%}
-.cname{left:17%;width:66%;top:52.4%;height:7.6%;display:grid;place-items:center}.cfoot{left:12.5%;width:75%;top:66.5%;height:24.5%;display:grid;place-items:center;text-align:center;line-height:1.2}.cfoot b{font-size:14px;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}.ctop{left:12%;right:12%;top:3.6%;height:6.6%;display:grid;place-items:center}
+.cname{left:17%;width:66%;top:52.4%;height:7.6%;display:grid;place-items:center}.cfoot{left:12.5%;width:75%;top:66.5%;height:24.5%;display:grid;place-items:center;text-align:center;line-height:1.2}.ccard:not(.big) .cfoot{left:15%;width:70%}.f-myth:not(.big) .cfoot{left:17%;width:66%}.f-granny:not(.big) .cfoot{left:22%;width:56%}.cfoot b{font-size:14px;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}.ctop{left:12%;right:12%;top:3.6%;height:6.6%;display:grid;place-items:center}
 .cstars{display:flex;justify-content:center;gap:1px}.cstars .pict{width:12px;height:12px;flex:none}
 .ccard.no .cframe{filter:saturate(.2) contrast(.72) brightness(1.12)}.ccard.no .cfoot b{color:#6d6656}.ccard.no .cwin{filter:saturate(.35)}.ccard.no .cstars{opacity:.55}
 /* 크게 볼 때 */

@@ -8,8 +8,8 @@ const BookArt = (() => {
     // 무늬는 몸이 크게 보이게 짧은 꼬리로. 밝은 비늘이 흩어지는 무늬(갤럭시, 그리즐)는 까만 몸에서 보인다
     pat: { pig: 'clear', tail: 'plakat' }, 'pat:star': { pig: 'black', si: 1, bl: 0, tail: 'plakat' }, 'pat:grizzle': { pig: 'black', si: 1, bl: 0, tail: 'plakat' }, 'pat:koi': { pig: 'clear', bl: 0, tail: 'plakat' }, 'pat:dragon': { pig: 'black', tail: 'plakat' }, 'pat:samurai': { pig: 'black', tail: 'plakat' }, 'pat:tancho': { pig: 'red', tail: 'plakat' }, 'pat:native': { pig: 'black', bl: 2, tail: 'plakat' },
     finp: { pig: 'clear' }, 'finp:tint': { pig: 'yellow' }, 'finp:fly': { pig: 'orange' }, 'finp:stail': { pig: 'red', tail: 'hmpk' }, 'finp:low': { pig: 'black', si: 1, tail: 'hmpk' }, 'finp:bars': { pig: 'black', si: 2, tail: 'hmpk' }, 'finp:bars+low': { pig: 'black', si: 2 }, 'finp:fly+low': { pig: 'black', si: 2 }, 'finp:edge+low': { pig: 'black', si: 2 }, 'finp:ray+low': { pig: 'black' }, 'finp:stail+low': { pig: 'black' }, 'finp:ray+edge': { pig: 'black', si: 2 }, 'finp:tint+edge': { pig: 'black', si: 2, finc: 'yellow' }, 'finp:clear': { pig: 'black' }, 'finp:stail+fly': { pig: 'red' }, 'finp:ray+fly': { pig: 'red' }, 'finp:tint+fly': { pig: 'yellow' }, 'finp:patch+edge': { pig: 'yellow' }, 'finp:dalm+clear': { pig: 'orange' }, tail: { pig: 'clear' }, body: { pig: 'red', tail: 'plakat' }, scale: { pig: 'yellow' },
-    // 얼굴 셋은 몸 비늘이 모두 같은 회색이고(sameBody) 머리만 다르다: 보통은 까만 머리, 풀마스크는 몸과 같은 빛, 흰얼굴은 흰 머리
-    face: { pig: 'black', si: 0, bl: 0, pat: 'dragon', tail: 'plakat' }, snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, 'iris:albino': { pig: 'clear' }, 'iris:ring': { pig: 'black' }, 'iris:gold': { pig: 'black' }, 'iris:blue': { pig: 'black' }, 'iris:odd': { pig: 'clear' }, 'iris:speck': { pig: 'clear' }, 'iris:speckY': { pig: 'clear' }, 'iris:speckB': { pig: 'clear' }, 'iris:speckG': { pig: 'clear' }, size: { tail: 'plakat', pig: 'yellow' }, len: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
+    // 얼굴 셋은 광택이 온몸을 덮은 같은 몸이고(sameBody, make의 pt) 머리만 다르다: 보통은 까만 머리, 풀마스크는 몸과 같은 회색, 흰얼굴은 흰 머리
+    face: { pig: 'black', si: 2, bl: 0, tail: 'plakat' }, snout: { pig: 'yellow' }, brow: { pig: 'yellow' }, eyes: { pig: 'yellow' }, iris: { pig: 'yellow' }, 'iris:albino': { pig: 'clear' }, 'iris:ring': { pig: 'black' }, 'iris:gold': { pig: 'black' }, 'iris:blue': { pig: 'black' }, 'iris:odd': { pig: 'clear' }, 'iris:speck': { pig: 'clear' }, 'iris:speckY': { pig: 'clear' }, 'iris:speckB': { pig: 'clear' }, 'iris:speckG': { pig: 'clear' }, size: { tail: 'plakat', pig: 'yellow' }, len: { tail: 'plakat', pig: 'yellow' }, ear: { tail: 'plakat', pig: 'clear' }, 'finc:red': { pig: 'black' }, wild: { pig: 'black', si: 1, tail: 'plakat' },
   };
   // 보여 줄 자리만 크게. 몸 가운데가 (500, 275)인 그림에서 왼쪽, 오른쪽, 위, 아래. same은 몸 크기를 서로 견주게 같은 배율로 그린다
   const HEAD = { l: 585, r: 775, up: 72, dn: 72 }, ZOOM = { face: { l: 400, r: 780, up: 132, dn: 150 }, 'pat:native': { l: 400, r: 780, up: 132, dn: 150 }, body: { l: 330, r: 780, up: 162, dn: 172 }, snout: HEAD, brow: HEAD, eyes: HEAD, iris: HEAD, ear: { l: 330, r: 780, up: 155, dn: 180 }, scale: { l: 400, r: 690, up: 108, dn: 110 }, size: { l: 45, r: 875, up: 305, dn: 318, same: 1 } };
@@ -19,7 +19,7 @@ const BookArt = (() => {
   function make(id, want, x) {
     const g = {}; for (const k of Genes.KEYS) g[k] = Genes.COD[k] ? pair(k, 0) : [Genes.plain(k), Genes.plain(k)];
     for (const [k, v] of Object.entries({ ...BASE, ...want })) if (L[k]) g[k] = pair(k, [].concat(v)[0]);
-    return Core.dress({ id: 'book:' + id, g, sex: 'm', seed: 7, fin: .6, tint: .3, pt: Genes.pattern(num(id) % Genes.SEEDS) }, { x: x || { wild: [0, 0], nov: [0, 0] }, temper: 'calm', cared: Core.S.day });
+    return Core.dress({ id: 'book:' + id, g, sex: 'm', seed: 7, fin: .6, tint: .3, pt: Genes.pattern(num(/^face:/.test(id) ? 'face:1' : id) % Genes.SEEDS) }, { x: x || { wild: [0, 0], nov: [0, 0] }, temper: 'calm', cared: Core.S.day });
   }
   // 도장 하나 -> 그 형질을 가진 견본
   function want(key) {
@@ -54,7 +54,7 @@ const BookArt = (() => {
     g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height); if (deep) { g.globalCompositeOperation = 'multiply'; g.drawImage(copy(c), 0, 0); } g.globalCompositeOperation = 'destination-in'; g.drawImage(a, 0, 0); g.globalCompositeOperation = 'source-over'; return c;
   }
   // 그 칸이 말하는 부위. 그 부위만 밝게 두고 나머지는 어둡게 한다. 숫자는 얼굴을 크게 본 그림 안의 타원 [가운데 x, y, 반지름 x, y]
-  const PART = { tail: 'tail', finp: 'fins', ear: 'pec', body: 'body', len: 'body', scale: 'body', face: 'body', snout: [.8, .6, .27, .3], brow: [.47, .2, .3, .22], eyes: [.5, .46, .16, .2], iris: [.5, .46, .16, .2] }, DIM = .3, CRISP = { face: 1.15, scale: 2.1, body: 1.7 };
+  const PART = { tail: 'tail', finp: 'fins', ear: 'pec', body: 'body', len: 'body', scale: 'body', face: 'body', snout: [.8, .6, .27, .3], brow: [.47, .2, .3, .22], eyes: [.5, .46, .16, .2], iris: [.5, .46, .16, .2] }, DIM = .3, CRISP = { face: 1.3, scale: 2.1, body: 1.7 };
   const clear = (c, op, draw) => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = op; draw(g); g.globalCompositeOperation = 'source-over'; return c; };
   // 부위 가리개: 같은 베타를 그 부위만 희고 나머지는 검게 한 번 더 그려 밝은 곳만 남긴다
   function maskOf(kind, f, w, h, o) {
@@ -107,7 +107,7 @@ const BookArt = (() => {
     if (!done.has(id)) done.set(id, shade(copy(View.snap(make('form', want), w, h, o)))); return copy(done.get(id));
   }
   const fish = (id, f, w, h, o, hide, name) => slot(id, w, h, () => { if (hide) return shadow(f(), w, h, o); const mono = isGray(id) || SHAPE.test(id), it = /^finc:(?!match)/.test(id) ? plainBody({ ...f() }) : /^face:/.test(id) ? sameBody({ ...f() }) : f(), c = View.snap(it, w, h, o), k = o && o.zoom ? c : copy(c); return !mono ? sized(id) ? ruler(copy(c), id, w, h, o) : k : SHAPE.test(id) ? gray(k) : ruler(light(gray(k, DEEP.test(id)), id, it, w, h, o), id, w, h, o); }, hide, name);
-  const sameBody = f => { const lk = View.lookOf(f), G = [.5, .5, .5]; lk.irid = G; lk.coat = [...lk.coat.slice(0, 4), ...G, 0, ...G, 0]; return f; };
+  const sameBody = f => { const lk = View.lookOf(f), G = [.45, .45, .45]; lk.irid = G; lk.pig = [.03, .03, .03]; lk.coat = [...lk.coat.slice(0, 4), ...G, 0, ...G, 0]; return f; };
   const plainBody = f => { const lk = View.lookOf(f); lk.pig = [.62, .62, .62]; lk.irid = [.72, .72, .72]; return f; };
   // 옷 그림이 아직 안 온 아이는 빈칸으로 두었다가 그림이 오면 그린다. 끝내 못 받으면 예전 그림으로 그린다
   const tardy = (e, key) => {
