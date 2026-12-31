@@ -9,7 +9,7 @@ const GeneMap = (() => {
   const lookOf = (f, k) => k === 'met' && Genes.semi(f) ? 'nm' : k === 'finp' && Genes.duo(f) ? Genes.twin(k, ...f.g[k]) : Genes.traits(f)[k];
   const cell = (k, v, name, cls = '', ...more) => el('div', { class: 'trait ' + cls }, Easy.trait(k, v), more, el('span', { class: 'nm' }, name || Easy.called(k, v)));
   const isNew = () => el('b', { class: 'new' }, 'NEW');
-  const stampName = key => { const x = Core.ALL_STAMPS.find(s => s.key === key); return !x ? key : /^(tail|pat|ear|size|iris|snout|brow|eyes)/.test(key) && x.name !== '보통' ? x.name : `${{ '지느러미 색': '지느러미', 색: '몸', '몸 비침': '몸' }[x.group] || x.group} ${x.name}`; };
+  const stampName = key => { const x = Core.ALL_STAMPS.find(s => s.key === key); return !x ? key : /^(tail|pat|ear|size|iris|snout|brow|eyes)/.test(key) && x.name !== '보통' ? x.name : `${{ '지느러미 색': '지느러미', 색: '몸', '몸 비침': '몸', '지느러미 비침': '지느러미' }[x.group] || x.group} ${x.name}`; };
   // 도감에 아직 없는 형질. 이름은 한 줄에 들어가는 만큼만 적는다. 겉으로 보이는 것(stampsOf)만 적으니 숨은 유전자는 새지 않는다
   const newKey = f => { const L = Core.stampsOf(f).filter(k => !S().stamps[k]).map(stampName), n = L.length > 1 && (L[0] + L[1]).length < 14 ? 2 : 1; return el('p', { class: 'row newkey newtrait' }, isNew(), el('span', {}, '도감에 아직 없는 형질', el('b', {}, L.slice(0, n).join(', ') + (L.length > n ? ` 외 ${L.length - n}가지` : '')))); };
   const keys = (...L) => { L = L.filter(Boolean); return L.length ? el('div', { class: 'markkeys' }, L.map(([m, text]) => el('p', { class: 'row newkey' }, m, text))) : null; };   // 그림 표시의 뜻. [표시, 글]

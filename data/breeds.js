@@ -18,8 +18,8 @@ const BREEDS = [
   { id: 'chick', name: '봄 병아리', star: 2, need: { tail: ['plakat', 'hmpk'], pig: 'yellow', si: 0, pat: 'solid', finc: ['match', 'yellow'], finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'stail', 'low', 'bars'], tone: ['n', 'pale'] }, text: '노란 몸에 짧은 꽁지. 어항을 종종거리며 돌아다녀요.' },
   { id: 'inkstick', name: '먹 한 방울', star: 3, need: { tail: 'spade', pig: 'black', si: 0, pat: 'solid', finc: ['match', 'black'], finp: ['solid', 'ray', 'edge', 'clear'], tone: ['n', 'deep'] }, text: '맑은 물에 떨어진 먹물처럼 꼬리 끝이 뾰족하게 모였어요.' },
   // 투명함을 모으는 카드
-  { id: 'glassfan', name: '유리 부채', star: 3, need: { finc: 'cello', tail: 'half', finp: ['solid', 'ray', 'clear', 'fly'] }, text: '비치는 막에 지느러미 살이 부챗살처럼 또렷해요.' },
-  { id: 'bubble', name: '비눗방울', star: 3, need: { body: 'glass', finc: 'cello', finp: ['solid', 'ray', 'clear', 'fly', 'tint'], pig: ['red', 'black', 'orange', 'yellow', 'clear', 'violet'], pat: ['solid', 'star', 'grizzle', 'dragon'] }, text: '몸도 지느러미도 비쳐서 금방 날아갈 것 같아요.' },
+  { id: 'glassfan', name: '유리 부채', star: 3, need: { film: 'film', tail: 'half', finp: ['solid', 'ray', 'clear', 'fly'] }, text: '비치는 막에 지느러미 살이 부챗살처럼 또렷해요.' },
+  { id: 'bubble', name: '비눗방울', star: 3, need: { body: 'glass', film: 'film', finp: ['solid', 'ray', 'clear', 'fly', 'tint'], pig: ['red', 'black', 'orange', 'yellow', 'clear', 'violet'], pat: ['solid', 'star', 'grizzle', 'dragon'] }, text: '몸도 지느러미도 비쳐서 금방 날아갈 것 같아요.' },
   // 무늬를 모으는 카드
   { id: 'stardress', name: '별밤 치마', star: 2, need: { pat: 'star', tail: 'veil', pig: ['black', 'melano', 'violet'], finc: ['match', 'blue', 'red', 'black'], tone: ['n', 'deep'], finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'tint', 'stail', 'low', 'bars'], met: 'n' }, text: '길게 늘어진 꼬리까지 반짝이는 비늘이 별처럼 흩어졌어요.' },
   { id: 'bonfire', name: '모닥불', star: 2, need: { pig: 'orange', tail: 'crown', si: 0, pat: 'solid', finc: ['match', 'red', 'yellow'], finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'stail', 'low', 'bars'], tone: ['n', 'pale'] }, text: '갈라진 주황빛 꼬리 끝이 모닥불처럼 일렁여요.' },
@@ -56,7 +56,7 @@ const BREEDS = [
   { id: 'platinum', name: '백금 달빛', star: 4, need: { tail: 'half', met: 'm', si: 2, pig: 'clear', pat: ['solid', 'star', 'grizzle', 'dragon'], finc: ['match', 'white', 'cello'], finp: ['solid', 'ray', 'fly', 'clear'], tone: ['n', 'pale', 'milk'] }, text: '하얀 비늘이 백금처럼 번쩍! 꼬리는 반달처럼 활짝.' },
   { id: 'goldbar', name: '금빛 비늘', star: 4, need: { met: 'm', si: 2, pig: 'yellow', pat: ['solid', 'star', 'grizzle', 'dragon'], finc: ['match', 'white', 'yellow'], tone: ['n', 'pale'], finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'stail', 'low', 'bars'] }, text: '비늘 한 장 한 장이 금처럼 빛나요.' },
   { id: 'lemon', name: '레몬 조각', star: 3, need: { tail: ['hmpk', 'half'], pig: 'yellow', finp: ['fly', 'clear'], si: 0, pat: 'solid', finc: ['match', 'yellow', 'white'], tone: ['n', 'pale'] }, text: '반달로 썬 레몬 한 조각. 보기만 해도 침이 고여요.' },
-  { id: 'onecolor', name: '한 붓 그림', star: 2, need: { pat: 'solid', finp: 'solid', finc: 'match', body: 'solid', si: 0, face: 'n' }, text: '머리부터 꼬리 끝까지 다른 색이 하나도 섞이지 않았어요.' },
+  { id: 'onecolor', name: '한 붓 그림', star: 2, need: { pat: 'solid', finp: 'solid', finc: 'match', body: 'solid', film: 'n', si: 0, face: 'n' }, text: '머리부터 꼬리 끝까지 다른 색이 하나도 섞이지 않았어요.' },
   { id: 'bluerim', name: '파란 잉크', real: '블루림', star: 3, need: { pig: 'clear', si: 0, finc: 'blue', finp: 'edge', pat: 'solid', tone: 'n' }, text: '하얀 몸, 지느러미 끝에만 푸른 잉크가 번졌어요.' },
   { id: 'blacklace', name: '레이스 장갑', real: '블랙 레이스', star: 2, need: { pig: 'black', finp: 'clear', si: 0, pat: 'solid', finc: ['match', 'black'], tone: ['n', 'deep'] }, text: '까만 지느러미의 끝이 레이스처럼 맑게 비쳐요.' },
   { id: 'nativecard', name: '논물의 조상', star: 1, need: { pat: 'native', tail: ['plakat', 'hmpk', 'round'], tone: ['n', 'pale', 'deep'], finp: ['solid', 'ray', 'edge', 'fly', 'clear', 'stail', 'low', 'bars'], finc: ['match', 'blue', 'red', 'black'], pig: ['red', 'black', 'orange', 'yellow', 'choco', 'melano'] }, text: '갈색 몸에 청록 비늘 점, 아가미의 붉은 줄. 야생 베타를 닮은 모습이에요.' },
@@ -122,7 +122,7 @@ const BREEDS = [
 // 카드에 적히지 않은 희귀 형질을 더 지녔을 때 분양 값에 더하는 코인. 태어나기 어려운 만큼 많이, 얼굴과 눈처럼 개성인 것은 뺀다
 const EXTRA = {
   size: { G: 60 }, tail: { rose: 40, spade: 20, hmpk: 10 }, pat: { dragon: 40, samurai: 40, star: 30, tancho: 30, grizzle: 20, koi: 10 }, pig: { melano: 60, violet: 30, choco: 20 }, iris: { albino: 60, odd: 40, blue: 10, speckB: 10, speckG: 10 },
-  finp: { flag: 30, bars: 30, dalm: 20, stail: 20, low: 20, patch: 10 }, scale: { pine: 20 }, finc: { cello: 20, choco: 20, violet: 10 }, met: { m: 20 }, dbl: { 2: 10 }, ear: { d: 10 }, tone: { milk: 10 } };
+  finp: { flag: 30, bars: 30, dalm: 20, stail: 20, low: 20, patch: 10 }, scale: { pine: 20 }, film: { film: 10 }, finc: { cello: 10, choco: 20, violet: 10 }, met: { m: 20 }, dbl: { 2: 10 }, ear: { d: 10 }, tone: { milk: 10 } };
 // 겹치면 서로를 가려 안 예쁜 짝. [무늬들, 자리, 형질들]. 값이 싼 쪽의 덤은 치지 않고 CLASH_COIN만큼 더 뺀다. 등급은 그대로 둔다
 // 코이나 마블에 색 조각은 캔디처럼 사람들이 좋아하는 모습이라 넣지 않는다. 그려 본 그림은 compare/값기준/겹침-*.png
 const CLASH_COIN = 20, CLASH = [

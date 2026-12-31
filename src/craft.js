@@ -4,7 +4,7 @@
 const Craft = (() => {
   const clone = x => JSON.parse(JSON.stringify(x)), two = v => [v, v], L = Genes.LOCI;
   // 갈래: [이름, 아이콘, 유전자 자리들]. 어디에도 없는 새 자리는 맨 끝의 "더"에 저절로 나온다
-  const TABS = [['꼬리', 'tail', 'half', ['tail', 'dbl']], ['몸 색', 'pig', 'red', ['pig', 'si', 'bl', 'tone']], ['무늬', 'pat', 'koi', ['pat']], ['지느러미', 'finp', 'fly', ['finc', 'finp', 'ear']], ['비늘', 'met', 'm', ['met', 'scale', 'body']], ['얼굴', 'eyes', 'big', ['iris', 'eyes', 'face', 'snout', 'brow']], ['몸집', 'size', 'G', ['size']]];
+  const TABS = [['꼬리', 'tail', 'half', ['tail', 'dbl']], ['몸 색', 'pig', 'red', ['pig', 'si', 'bl', 'tone']], ['무늬', 'pat', 'koi', ['pat']], ['지느러미', 'finp', 'fly', ['finc', 'film', 'finp', 'ear']], ['비늘', 'met', 'm', ['met', 'scale', 'body']], ['얼굴', 'eyes', 'big', ['iris', 'eyes', 'face', 'snout', 'brow']], ['몸집', 'size', 'G', ['size']]];
   { const known = TABS.flatMap(t => t[3]), rest = Genes.KEYS.filter(k => !known.includes(k)); if (rest.length) TABS.push(['더', '', '', rest]); }
   const DULL = .6, FACE = ['iris', 'eyes', 'face', 'snout', 'brow'], ZOOM = { l: 545, r: 775, up: 92, dn: 80 };
   // 유전자는 같고 아이마다 다른 값(무늬 값, 귀 길이, 몸집)으로 갈리는 모습. [이름, 바꾸기, 지금 이 모습인가]
@@ -35,7 +35,7 @@ const Craft = (() => {
     const f = Genes.random(Math.random, sex), any = a => a[Math.random() * a.length | 0], ids = k => L[k].a.map(x => x[0]), often = p => Math.random() < p;
     for (const k of ['pig', 'tail', 'pat']) f.g[k] = two(any(ids(k).filter(v => v !== 'native'))); if (often(.4)) f.g.pat = two('solid');
     const plain = Genes.traits(f).pat === 'solid'; f.g.finp = two(plain && often(.6) ? any(ids('finp')) : 'solid'); f.g.finc = two(often(.5) ? 'match' : any(ids('finc'))); if (!plain) { f.g.scale = two('n'); f.g.si = often(.7) ? two('s') : ['S', 's']; }
-    for (const k of ['size', 'snout', 'brow', 'tone', 'body', 'dbl', 'ear', 'face']) f.g[k] = two(often(.85) ? k === 'dbl' ? '1' : Genes.plain(k) : any(ids(k))); f.bulk = Math.max(.2, f.bulk); return f;
+    for (const k of ['size', 'snout', 'brow', 'tone', 'body', 'film', 'dbl', 'ear', 'face']) f.g[k] = two(often(.85) ? k === 'dbl' ? '1' : Genes.plain(k) : any(ids(k))); f.bulk = Math.max(.2, f.bulk); return f;
   }
   // 무늬 색: 자리 i의 색 번호를 하나씩 바꿔 보고, 정말 다르게 그려지는 것만 남긴다
   function hues(f, i) {

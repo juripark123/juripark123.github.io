@@ -9,7 +9,7 @@ const TraitPic = (() => {
     'tone:pale tone:deep tone:milk si:0 si:1 si:2 scale:pine finc:violet finc:choco',
     'eyes:big iris:button iris:ring iris:gold iris:blue iris:speck iris:speckY iris:speckB iris:speckG iris:odd iris:albino finp:stail finp:low finp:bars finc:orange'].join(' ').split(' '), COL = 8, ROWS = Math.ceil(AT.length / COL);
   const METAL = { clear: 'met:plat', yellow: 'met:gold' };          // 금속광은 바탕색에 따라 플래티넘, 골드, 코퍼로 보인다
-  const at = id => { const i = AT.indexOf(id); return i < 0 ? null : el('i', { class: 'ticon', style: `background-position:${i % COL / (COL - 1) * 100}% ${Math.floor(i / COL) / (ROWS - 1) * 100}%` }); };
+  const at = id => { const i = AT.indexOf(id === 'film:film' ? 'finc:cello' : id); return i < 0 ? null : el('i', { class: 'ticon', style: `background-position:${i % COL / (COL - 1) * 100}% ${Math.floor(i / COL) / (ROWS - 1) * 100}%` }); };
   // 유전자 자리 k의 모습 v 하나. pig: 금속광의 빛을 정할 바탕색
   const icon = (k, v, pig) => at(k === 'met' && v === 'm' ? METAL[pig] || 'met:m' : `${k}:${v}`);
   // 도감 도장 하나의 아이콘들. 꼬리는 갈래까지, 색은 바탕과 광택까지 둘이 될 수 있다. 빅이어는 정보 창처럼 덤보와 같은 그림. 보통, 단색처럼 그림이 없는 것은 null
@@ -20,15 +20,15 @@ const TraitPic = (() => {
     else L = [icon(k, k === 'ear' && v === 'big' ? 'd' : v)];
     L = L.filter(Boolean); return L.length ? el('span', { class: 'tmark', 'aria-hidden': 'true' }, L) : null;
   }
-  const ORDER = ['size', 'body', 'pig', 'bl', 'met', 'pat', 'finc', 'finp', 'tail', 'dbl', 'ear', 'tone', 'scale', 'eyes', 'iris'], WORDS = ['face', 'snout', 'brow'];
+  const ORDER = ['size', 'body', 'pig', 'bl', 'met', 'pat', 'finc', 'film', 'finp', 'tail', 'dbl', 'ear', 'tone', 'scale', 'eyes', 'iris'], WORDS = ['face', 'snout', 'brow'];
   const cell = (pic, name) => el('span', { class: 'tcell' }, pic, el('span', {}, name));
 
   // 베타 한 마리의 겉모습. 이름(Genes.name)이 가리는 색은 여기서도 뺀다: 광택이 온몸을 덮으면 바탕색이, 단정이면 바탕과 광택이 이름에 없다
   function looks(f) {                                              // key: 같은 형질인지 견주는 이름, base: 살 모양 같은 꾸밈말을 뺀 이름
     const t = Genes.traits(f), tancho = t.pat === 'tancho', shiny = !tancho && t.si > 0, metal = t.met === 'm', L = [];
     const tail = t.tail === 'crown' ? t.dbl === '2' ? Genes.crownName(f).replace('더블 레이 ', '') : Genes.crownName(f) : t.tail === 'half' && Genes.wideOpen(f) ? '오버하프문' : t.tail === 'rose' && Genes.plumed(f) ? '페더테일' : Genes.nameOf('tail', t.tail);
-    const NAME = { pig: Genes.nameOf('pig', t.pig), bl: (Genes.semi(f) ? '메탈릭 ' : '') + Genes.COD.bl[t.bl], met: Genes.metalOf(t.pig), finc: t.finc === 'cello' ? '셀로판' : Genes.nameOf('finc', t.finc) + ' 지느러미', tail, ear: t.ear === 'd' ? Genes.earName(f) : '' };
-    const skip = { pig: tancho || t.si === 2, bl: !shiny || metal, met: !shiny || !metal };
+    const NAME = { pig: Genes.nameOf('pig', t.pig), bl: (Genes.semi(f) ? '메탈릭 ' : '') + Genes.COD.bl[t.bl], met: Genes.metalOf(t.pig), finc: t.finc === 'cello' ? '투명 셀로판' : Genes.nameOf('finc', t.finc) + ' 지느러미', tail, ear: t.ear === 'd' ? Genes.earName(f) : '' };
+    const skip = { pig: tancho || t.si === 2, bl: !shiny || metal, met: !shiny || !metal, film: t.finc === 'cello' };
     for (const k of ORDER) { if (skip[k]) continue; const add = v => { const pic = () => icon(k, v, t.pig), name = NAME[k] || Genes.nameOf(k, v); if (pic()) L.push({ key: `${k}:${k === 'met' || k === 'ear' ? name : v}`, pic, name, base: k === 'tail' ? Genes.nameOf(k, v) : k === 'bl' ? Genes.COD.bl[v] : name }); }; add(t[k]); if (k === 'finp' && t.finq) add(t.finq); }
     return L;
   }

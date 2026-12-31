@@ -30,7 +30,7 @@ const Core = (() => {
     const n = shown(f, 'nov');
     return (n ? S.novel[n].name + ' ' : '') + Genes.name(f);
   }
-  const NEW = ['size', 'face', 'tone', 'scale', 'snout', 'brow', 'eyes', 'iris'];       // 나중에 생긴 자리
+  const NEW = ['size', 'face', 'tone', 'scale', 'snout', 'brow', 'eyes', 'iris', 'film'];       // 나중에 생긴 자리
   const newCards = f => f.family || f.myth || typeof BREEDS === 'undefined' ? 0 : BREEDS.filter(b => !S.cards[b.id] && Genes.fits(f, b)).length;   // 식구로 맞으면 도감에 새로 들어올 카드 수
   const stampsOf = f => {
     if (f.myth) return [];                                       // 환상의 베타는 진짜 형질이 아니라 도장을 찍지 않는다
@@ -93,10 +93,11 @@ const Core = (() => {
   function predict(a, b) {
     const ga = awake(a), gb = awake(b), none = !!Genes.apart(a, b);   // 새끼가 안 생기는 짝은 나올 것이 없다
     return Genes.KEYS.map(k => {
-      const L = Genes.LOCI[k].a, sure = knows(a, k) && knows(b, k), map = {}; if (none) return { k, label: Genes.LOCI[k].label, sure: true, odds: [], pct: true };
+      const L = Genes.LOCI[k].a, sure = knows(a, k) && knows(b, k) && (k !== 'film' || knows(a, 'finc') && knows(b, 'finc')), map = {}; if (none) return { k, label: Genes.LOCI[k].label, sure: true, odds: [], pct: true };
       if (sure) for (const x of ga.g[k]) for (const y of gb.g[k]) {
         for (const [g, h, p] of Genes.births(k, x, y)) { const id = COD[k] ? [g, h].filter(z => z === L[0][0]).length : Genes.clue(k, g, h); map[id] = (map[id] || 0) + .25 * p; }
       } else for (const p of [ga, gb]) map[Genes.traits(p)[k]] = 0;
+      if (sure && k === 'film') { let c = 0; for (const x of ga.g.finc) for (const y of gb.g.finc) for (const [g, h, p] of Genes.births('finc', x, y)) if (Genes.over('finc', g, h) === 'cello') c += .25 * p; if (c) { map.film = c + (1 - c) * (map.film || 0); if (map.n) map.n *= 1 - c; if (!map.n) delete map.n; } }   // 투명 지느러미로 태어나면 셀로판 유전자가 없어도 비친다
       const nm = id => Genes.seen(k, id);
       return { k, label: Genes.LOCI[k].label, sure, odds: Object.entries(map).map(([id, p]) => ({ id, name: nm(id), p })).sort((x, y) => y.p - x.p), pct: studyLevel(topicOf(k)) >= 3 };
     });
@@ -108,7 +109,7 @@ const Core = (() => {
     const ga = awake(a), gb = awake(b); if (Genes.apart(a, b)) return false;
     const pairs = k => { const P = []; for (const x of new Set(ga.g[k])) for (const y of new Set(gb.g[k])) P.push(...Genes.births(k, x, y).map(b => b.slice(0, 2))); return P; };
     // 자리마다 따로 본다. 모든 짝을 곱하면 조건이 여덟 개일 때 수만 가지가 된다. 다른 자리를 바꾸는 것은 눈(알비노)뿐이라 눈만 먼저 정한다
-    return (need.iris ? pairs('iris') : [ga.g.iris]).some(iris => Object.keys(need).every(k => (k === 'iris' ? [iris] : pairs(k)).some(p => matches({ ...ga, myth: 0, g: { ...ga.g, iris, [k]: p } }, { [k]: need[k] }))));
+    return (need.iris ? pairs('iris') : [ga.g.iris]).some(iris => Object.keys(need).every(k => k === 'film' ? [].concat(need.film).some(v => v === 'film' ? pairs('film').some(p => Genes.over('film', ...p) === 'film') || !need.finc && pairs('finc').some(p => Genes.over('finc', ...p) === 'cello') : pairs('film').some(p => Genes.over('film', ...p) === 'n')) : (k === 'iris' ? [iris] : pairs(k)).some(p => matches({ ...ga, myth: 0, g: { ...ga.g, iris, [k]: p } }, { [k]: need[k] }))));
   }
 
   // 이 짝에게서 나올 수 있는, 아직 없는 품종 카드. p는 한 배에서 한 마리라도 나올 어림값, sure가 0이면 숨은 유전자를 몰라 셈하지 못한다
@@ -146,7 +147,7 @@ const Core = (() => {
   }
 
   // ---------- 공부 ----------
-  const TOPICS = { tail: ['tail', 'dbl', 'ear'], shape: ['size', 'scale', 'snout', 'brow', 'eyes', 'iris'], color: ['pig', 'finc', 'body', 'tone', 'face'], shine: ['bl', 'si', 'met'], pattern: ['pat', 'finp'], mutation: [], nature: [], legend: [] };
+  const TOPICS = { tail: ['tail', 'dbl', 'ear'], shape: ['size', 'scale', 'snout', 'brow', 'eyes', 'iris'], color: ['pig', 'finc', 'film', 'body', 'tone', 'face'], shine: ['bl', 'si', 'met'], pattern: ['pat', 'finp'], mutation: [], nature: [], legend: [] };
   const topicOf = k => Object.keys(TOPICS).find(t => TOPICS[t].includes(k));
   const STEPS = [1, 3, 6, 10];
   const studyLevel = t => STEPS.filter(n => (S.study[t] || 0) >= n).length;
@@ -432,7 +433,7 @@ const Core = (() => {
   }
   const MOOD = f => { const t = Genes.traits(f), m = new Set(); if (blood(f)) m.add('green');
     if (t.si === 2) m.add(t.met === 'm' ? t.pig === 'clear' ? 'light' : 'warm' : 'cool'); else { m.add({ red: 'warm', orange: 'warm', yellow: 'warm', black: 'dark', clear: 'light', choco: 'warm', violet: 'cool', melano: 'dark' }[t.pig]); if (t.si) m.add(t.met === 'm' ? 'warm' : 'cool'); }
-    if (t.finc === 'white' || t.finc === 'cello') m.add('light'); if (t.finc === 'black') m.add('dark'); return m; };
+    if (t.finc === 'white' || t.film === 'film' && t.finc !== 'black') m.add('light'); if (t.finc === 'black') m.add('dark'); return m; };
   const nightPrice = f => Math.round(price(f) * 1.2 * (1 + .1 * stars(f)));   // 진열대에 팔려고 내놓은 아이가 밤에 떠날 때의 값
   function stars(f) {
     const its = (tankFor(f) || { items: [] }).items, m = MOOD(f), hit = its.filter(i => (decorOf(i.id).mood || []).some(x => m.has(x))).length;
@@ -779,6 +780,11 @@ const Core = (() => {
       if (o.guess && gone(o.guess.k, o.guess.id)) o.guess = null; if (w) { delete w.len; if (w.brow && w.brow.length === 3) w.brow = [w.brow[0], w.brow[1] + w.brow[2]]; }
       if (st) { for (const x of [st.now, ...(st.done || [])]) if (x && x.need) delete x.need.len; if (st.now && Object.keys(st.now.need).length < 2) st.now = null; }   // 모습이 하나만 남은 이어 가던 품종은 그만둔다. 완성한 품종은 남긴다
       if (my && gone(my.k, my.v)) my.k = my.v = '';                // 전시의 이름과 베타는 그대로, 주제만 자유가 된다
+    }
+    if (o.wildPop && !o.wildPop.film) {                             // 지느러미 비침(셀로판)이 유전자가 되기 전의 저장. 예전의 셀로판 지느러미는 '투명'으로 이름이 바뀌었다
+      o.wildPop.film = Genes.LOCI.film.a.map(x => x[2]); if (o.stamps) for (const f of o.fish || []) if (!f.family && !f.myth && f.g) o.stamps['film:' + Genes.traits(f).film] = 1;   // 오늘 찾은 것으로 세면 계절 등불이 저절로 켜진다
+      for (const k of Object.keys(o.breedNames || {})) if (/(^| )셀로판/.test(k)) { o.breedNames[k.replace('셀로판', '투명 셀로판')] ||= o.breedNames[k]; delete o.breedNames[k]; }
+      for (const x of [o.order, o.guess]) if (x && x.k === 'finc' && x.id === 'cello') { if (x.text) x.text = '투명 지느러미'; if (x.name) x.name = '투명'; }
     }
     o.law = 11;                                                    // 이 저장은 새 우열과 새 비율로 옮겼다
     if (!old) return;
