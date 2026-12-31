@@ -12,6 +12,14 @@ const TraitPic = (() => {
   const at = id => { const i = AT.indexOf(id); return i < 0 ? null : el('i', { class: 'ticon', style: `background-position:${i % COL / (COL - 1) * 100}% ${Math.floor(i / COL) / (ROWS - 1) * 100}%` }); };
   // 유전자 자리 k의 모습 v 하나. pig: 금속광의 빛을 정할 바탕색
   const icon = (k, v, pig) => at(k === 'met' && v === 'm' ? METAL[pig] || 'met:m' : `${k}:${v}`);
+  // 도감 도장 하나의 아이콘들. 꼬리는 갈래까지, 색은 바탕과 광택까지 둘이 될 수 있다. 빅이어는 정보 창처럼 덤보와 같은 그림. 보통, 단색처럼 그림이 없는 것은 null
+  function ofStamp(key) {
+    const i = key.indexOf(':'), k = key.slice(0, i), v = key.slice(i + 1); let L;
+    if (k === 'tail') L = [icon('tail', v.slice(0, -1)), v.endsWith('2') ? icon('dbl', '2') : null];
+    else if (k === 'color') { const p = Genes.LOCI.pig.a.find(x => v.split(' ')[0] === x[1]), s = p ? v.slice(p[1].length + 1) : v, b = Genes.COD.bl.indexOf(s), m = { 코퍼: 'm', 플래티넘: 'plat', 골드: 'gold' }[s]; L = [p ? icon('pig', p[0]) : null, b >= 0 ? icon('bl', b) : m ? at('met:' + m) : null]; }
+    else L = [icon(k, k === 'ear' && v === 'big' ? 'd' : v)];
+    L = L.filter(Boolean); return L.length ? el('span', { class: 'tmark', 'aria-hidden': 'true' }, L) : null;
+  }
   const ORDER = ['size', 'len', 'body', 'pig', 'bl', 'met', 'pat', 'finc', 'finp', 'tail', 'dbl', 'ear', 'tone', 'scale', 'eyes', 'iris'], WORDS = ['face', 'snout', 'brow'];
   const cell = (pic, name) => el('span', { class: 'tcell' }, pic, el('span', {}, name));
 
@@ -57,5 +65,5 @@ const TraitPic = (() => {
   }
   // 따로 묻는 창이 없는 자리에서: 사라지는 형질이 있을 때만 묻는다. 보내도 되면 true
   const lastAsk = async (go, title = '정말 분양할까요?', yes = '분양하기') => { const n = lastNote(go); return !n || ask(title, n, yes); };
-  return { icon, fish, chip, line, last, lastNote, lastAsk };
+  return { icon, ofStamp, fish, chip, line, last, lastNote, lastAsk };
 })();
