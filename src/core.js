@@ -744,7 +744,7 @@ const Core = (() => {
     if (!(o.law >= 4)) {                                          // 온몸 한 색이 귀해졌다. 야생의 광택과 지느러미 색은 새 비율에 그동안 변한 만큼을 곱한다
       if (o.wildPop) for (const k of ['si', 'finc']) { const p = o.wildPop[k], b = Genes.RATE6[k]; if (!p) continue; const a = Genes.LOCI[k].a.map((x, i) => x[2] * (p.length === b.length ? clamp(p[i] / b[i][1], .4, 3) : 1)), s = a.reduce((x, y) => x + y, 0); o.wildPop[k] = a.map(x => x / s); }
     }
-    { const p = o.wildPop && o.wildPop.finc, L = Genes.LOCI.finc.a; if (p && p.length === 7) { const q = L.map((x, i) => p[i] ?? x[2]), s = q.reduce((x, y) => x + y, 0); o.wildPop.finc = q.map(x => x / s); } }   // 보라와 초콜릿 지느러미가 생기기 전의 저장. 위의 law 4 다음이어야 한다
+    { const p = o.wildPop && o.wildPop.finc, L = Genes.LOCI.finc.a; if (p && p.length < L.length) { const q = L.map((x, i) => p[i] ?? x[2]), s = q.reduce((x, y) => x + y, 0); o.wildPop.finc = q.map(x => x / s); } }   // 보라와 초콜릿 지느러미가 생기기 전의 저장. 위의 law 4 다음이어야 한다
     { const L = Genes.LOCI.finp.a, p = o.wildPop && o.wildPop.finp, more = rim;   // 블루림이 유전자이던 저장. 모든 베타의 유전자는 fill에서 테두리로 옮겼고, 야생의 비율과 추리도 테두리로 옮긴다
       if (more) { p[L.findIndex(x => x[0] === 'edge')] += p.pop(); p.push(L[9][2]); const s = p.reduce((x, y) => x + y, 0); o.wildPop.finp = p.map(x => x / s); }
       const to = L.findIndex(x => x[0] === 'edge'), redo = x => { if (!x || typeof x !== 'object') return; if (x.g && x.g.pig && x.poss && x.poss.finp && x.poss.finp.some(i => i >= 9)) x.poss.finp = [...new Set(x.poss.finp.map(i => i >= 9 ? to : i))]; Object.values(x).forEach(redo); }; if (more) redo(o);
