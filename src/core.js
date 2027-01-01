@@ -142,7 +142,7 @@ const Core = (() => {
   // rough: 짝이 많을 때 빛깔은 재지 않고 빠르게
   function cardsFrom(a, b, rough) {
     if (!a || !b || a.family || b.family) return []; const M = Object.fromEntries(predict(a, b).map(o => [o.k, o])), out = [];
-    for (const c of BREEDS) { if (S.cards[c.id]) continue; let p = 1, sure = c.dust || c.shown ? 0 : 1; for (const [k, v] of Object.entries(c.need)) { const o = M[k], hit = o ? o.odds.filter(x => [].concat(v).some(y => String(y) === (x.id === 'nm' ? 'n' : String(x.id)))) : []; if (!hit.length) { p = 0; break; } if (o.sure) p *= hit.reduce((n, x) => n + x.p, 0); else sure = 0; } if (p > 0 && !sure) p = able(a, b, c.need) ? tryOut(a, b, c, rough) : 0; if (p > 0) out.push({ c, p: 1 - (1 - p) ** 8, sure }); }
+    for (const c of BREEDS) { if (S.cards[c.id]) continue; let p = 1, sure = c.dust || c.shown || c.tip ? 0 : 1; for (const [k, v] of Object.entries(c.need)) { const o = M[k], hit = o ? o.odds.filter(x => [].concat(v).some(y => String(y) === (x.id === 'nm' ? 'n' : String(x.id)))) : []; if (!hit.length) { p = 0; break; } if (o.sure) p *= hit.reduce((n, x) => n + x.p, 0); else sure = 0; } if (p > 0 && !sure) p = able(a, b, c.need) ? tryOut(a, b, c, rough) : 0; if (p > 0) out.push({ c, p: 1 - (1 - p) ** 8, sure }); }
     return out.sort((x, y) => y.p - x.p || y.sure - x.sure);
   }
 

@@ -17,7 +17,7 @@ const Rival = (() => {
     const f = Genes.random(R), kin = near && BookArt.sampleOf(b).g; if (kin) for (const k of Object.keys(f.g)) if (kin[k]) f.g[k] = R() < .6 ? [...kin[k]] : [pick(kin[k]), pick(f.g[k])];   // 형제이니 솔이의 아이와 몸빛과 꼬리가 닮는다
     for (const [k, v] of Object.entries(b.need)) if (Genes.LOCI[k]) for (let i = 0; i < 400 && !Core.matches(f, { [k]: v }); i++) f.g[k] = f.g[k].map(() => pick(Genes.LOCI[k].a)[0]);
     if (near) for (const k of Object.keys(b.need)) if (Genes.LOCI[k] && R() < .5) f.g[k] = [f.g[k][0], Genes.random(R).g[k][1]];   // 형제는 반쯤만 드러난다. 이어 낳아야 완성된다
-    const done = Core.dress(f, { name: Core.freshName(), x: { wild: [0, 0], nov: [0, 0] } }); if (b.shown && !near) for (let i = 0; i < 12 && !Genes.fits(done, b); i++) { done.pt = Genes.random(R).pt; if (i === 3) { const g = BookArt.sampleOf(b).g; for (const k of ['pig', 'tone', 'si']) done.g[k] = [...g[k]]; } }   // 무늬를 다시 뽑아도 빛깔이 안 맞으면 카드 그림의 빛깔을 따른다
+    const done = Core.dress(f, { name: Core.freshName(), x: { wild: [0, 0], nov: [0, 0] } }); if ((b.shown || b.tip) && !near) for (let i = 0; i < 12 && !Genes.fits(done, b); i++) { done.pt = Genes.random(R).pt; if (i === 3) { const g = BookArt.sampleOf(b).g; for (const k of ['pig', 'tone', 'si']) done.g[k] = [...g[k]]; } }   // 무늬를 다시 뽑아도 빛깔이 안 맞으면 카드 그림의 빛깔을 따른다
     return done;
   }
   function morning() {

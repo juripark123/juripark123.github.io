@@ -34,7 +34,7 @@ const TraitPic = (() => {
   }
   const wordsOf = f => { const t = Genes.traits(f), L = WORDS.filter(k => t[k] !== 'n').map(k => ({ key: `${k}:${t[k]}`, base: Genes.nameOf(k, t[k]) })); if (Genes.dwarf(f) && t.size !== 'G') L.unshift({ key: 'size:dwarf', base: '드워프' }); for (const v of [t.finp, t.finq]) if ((v === 'low' || v === 'bars') && !icon('finp', v)) L.push({ key: `finp:${v}`, base: Genes.nameOf('finp', v) }); return L; };
   function fish(f) {
-    const words = wordsOf(f).map(x => x.base); if (Genes.blueRim(Genes.traits(f))) words.push('블루림');
+    const words = wordsOf(f).map(x => x.base); if (Genes.blueRim(f)) words.push('블루림');
     const name = Core.breedName(f), own = name !== Genes.name(f) || Genes.species(f);   // 따로 지은 이름이나 야생 종의 이름은 그림으로 말할 수 없다
     return el('div', { class: 'tlook', role: 'group', 'aria-label': name }, own ? el('p', { class: 'muted' }, name) : null, el('div', { class: 'tcells' }, looks(f).map(x => cell(x.pic(), x.name))), words.length ? el('div', { class: 'twords' }, words.map(w => el('span', {}, w))) : null);
   }
