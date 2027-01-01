@@ -21,12 +21,14 @@ const Pot = (() => {
   // ---------- 그림 ----------
   // 그릇 그림(Nano Banana): [파일, 물 가운데 x, y, 물 반지름]. 그림 너비를 1로 잰 값이다. 바꿀 때는 이 값과 SKIN의 rim을 새 그림에서 다시 잰다
   const ART = { onggi: ['wc-pot-onggi', .5, .502, .361], blue: ['wc-pot-blue', .5005, .5005, .326], stone: ['wc-pot-stone', .5, .5, .332], yard: ['wc-pot-yard'], float: ['wc-pot-float'] }, pics = {}, came = new Set();
-  function image(k) { if (pics[k]) return pics[k]; const i = pics[k] = new Image(); i.onload = () => { i.ok = 1; came.forEach(f => f()); }; i.onerror = () => setTimeout(() => { delete pics[k]; came.forEach(f => f()); }, 6000); i.src = `art/flow/${ART[k][0]}.webp`; return i; }
+  function image(k) { if (pics[k]) return pics[k]; const i = pics[k] = new Image(), tell = () => { came.forEach(f => f()); Scenes.arrive(); }; i.onload = () => { const go = () => { i.ok = 1; tell(); }; i.decode().then(go, go); }; i.onerror = () => setTimeout(() => { delete pics[k]; tell(); }, 6000); i.src = `art/flow/${ART[k][0]}.webp`; return i; }
   // 마루. 가운데에서 거울처럼 이어 붙여 어느 화면에서나 널빤지 굵기가 비슷하다(이음매는 그릇 밑)
   function yard(g, W, H) {
     g.fillStyle = '#c8a273'; g.fillRect(0, 0, W, H); const i = image('yard'); if (!i.ok) { Scenes.miss++; return; } const s = Math.max(W < 300 ? 260 : 460, Math.min(W, H) * .8); g.imageSmoothingQuality = 'high';
     for (let a = -Math.ceil(W / 2 / s); a * s < W / 2; a++) for (let b = -Math.ceil(H / 2 / s); b * s < H / 2; b++) { g.save(); g.translate(W / 2 + (a + .5) * s, H / 2 + (b + .5) * s); g.scale(a & 1 ? -1 : 1, b & 1 ? -1 : 1); g.drawImage(i, -s / 2 - .5, -s / 2 - .5, s + 1, s + 1); g.restore(); }
   }
+  // 어항 방에서 처음 열 때 바로 보이게 미리 받아 둘 파일
+  const files = () => on() ? ['yard', (T() || {}).skin || 'onggi', 'float'].map(k => ART[k][0].slice(3)) : [];
   const disc = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); };
   // 그릇 하나와 담긴 물, 마루에 지는 그늘. z: 바깥 반지름
   function bowl(g, x, y, z, skin) {
@@ -176,5 +178,5 @@ const Pot = (() => {
   }
   // 옆에서 보는 동안 집 어항 화면에 뜨는 단추
   const back = f => holds(f) ? el('button', { type: 'button', class: 'round infobtn', 'aria-label': '옹기 어항으로 돌아가 위에서 보기', onclick: () => { Sound.tap(); open(() => World.room()); } }, pict('tank'), el('span', {}, '위에서')) : '';
-  return { open, offer, card, tile, holds, fish, on, back, bowl, SKIN, FLOAT, ART, test };
+  return { open, offer, card, tile, holds, fish, on, files, back, bowl, SKIN, FLOAT, ART, test };
 })();
