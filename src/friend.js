@@ -21,8 +21,8 @@ const Friend = (() => {
   function mark(f, m) { if (!f || f.family) return; const d = D(), a = d.marks[f.id]; if (!a || Post.total(m) <= Post.total(a)) d.marks[f.id] = { color: m.color, swim: m.swim, flare: m.flare, care: m.care }; for (const id of Object.keys(d.marks)) if (!S().fish.some(x => x.id === id)) delete d.marks[id]; Core.save(); }
 
   // ---------- 놀이 기록판: 엽서에 적혀 온 친구들의 기록과 나란히 ----------
-  const GAME = { tower: ['어항 쌓기', '층', () => Tower.play()], foam: ['거품집 짓기', '점', () => Foam.open()], sort: ['방울 나누기', '판', () => Sort.play()], trio: ['셋 모으기', '판', () => Trio.play()], hunt: ['먹이 사냥', '점', () => Play.hunt()], trick: ['재주 부리기', '점', () => Tricks.open()] };
-  const records = () => Object.fromEntries(Post.GAMES.map(k => [k, ((S().play || {})[k] || {}).best || 0]));
+  const GAME = { tower: ['어항 쌓기', '층', () => Tower.play()], foam: ['거품집 짓기', '점', () => Foam.open()], sort: ['방울 나누기', '판', () => Sort.play()], trio: ['셋 모으기', '판', () => Trio.play()], hunt: ['먹이 사냥', '점', () => Play.hunt()], drill: ['쇼 춤 연습', '점', () => Drill.open()] };
+  const records = () => Object.fromEntries(Post.GAMES.map(k => [k, GAME[k] ? ((S().play || {})[k] || {}).best || 0 : 0]));
   // 한 사람이 여러 장을 보냈으면 가장 좋은 기록 하나로 센다
   function rivals(k) { const m = new Map(); for (const { c } of pals()) { const v = c.best[k]; if (k === 'hunt' && v > 700) continue; /* 예전 먹이 사냥의 점수는 견줄 수 없다 */ if (v && v > (m.get(c.uid) || { v: 0 }).v) m.set(c.uid, { uid: c.uid, name: from(c), v }); } return [...m.values()].sort((a, b) => b.v - a.v); }
   // 놀이가 끝나 기록이 바뀔 때 부른다. 친구의 기록을 처음 넘으면 10코인. 사람과 놀이마다 한 번뿐이다
@@ -31,7 +31,7 @@ const Friend = (() => {
     setTimeout(() => { Sound.good(); toast(el('span', { class: 'tell' }, pict('star'), el('b', {}, `${L[0].name}${L.length > 1 ? ` 말고도 ${L.length - 1}명` : ''}의 기록을 넘었어요!`), el('b', { style: 'white-space:nowrap' }, `+${c}코인`)), 4200); }, 1200);
   }
   function board() {
-    const me = records(), p = sheet('놀이 기록', [], { full: true }), all = Post.GAMES.map(k => ({ k, L: [...rivals(k), ...(me[k] ? [{ me: 1, name: '나', v: me[k] }] : [])].sort((a, b) => b.v - a.v || (b.me || 0) - (a.me || 0)) })).sort((a, b) => b.L.length - a.L.length);
+    const me = records(), p = sheet('놀이 기록', [], { full: true }), all = Post.GAMES.filter(k => GAME[k]).map(k => ({ k, L: [...rivals(k), ...(me[k] ? [{ me: 1, name: '나', v: me[k] }] : [])].sort((a, b) => b.v - a.v || (b.me || 0) - (a.me || 0)) })).sort((a, b) => b.L.length - a.L.length);
     p.fill(all.map(({ k, L }) => { const [n, unit, go] = GAME[k], at = L.findIndex(x => x.me), top = L.slice(0, 3); if (at > 2) top.push(L[at]); return el('div', { class: 'note palgame' }, el('div', { class: 'row' }, el('b', { class: 'grow' }, n), btn('놀기', () => { p.close(); go(); }, 'sub')), top.length ? el('ol', {}, top.map(x => el('li', { class: x.me ? 'me' : '' }, el('b', {}, L.indexOf(x) + 1), el('span', { class: 'grow' }, x.name), el('span', {}, `${x.v}${unit}`)))) : el('p', { class: 'muted' }, '아직 기록이 없어요')); }), btn('내 기록을 엽서로 보내기', () => { p.close(); pickSend(); }, 'wide'));
   }
 

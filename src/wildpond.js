@@ -12,7 +12,7 @@ const WildPond = (() => {
   // ---------- 배경 ----------
   const pics = {}, came = new Set(); function image(st = View.style) { if (pics[st]) return pics[st]; const i = pics[st] = new Image(); i.onload = () => { i.ok = 1; came.forEach(f => f()); }; i.onerror = () => setTimeout(() => { delete pics[st]; if (came.size) image(st); }, 6000); i.src = `art/flow/${st}-wildpond.webp`; return i; }
   function backdrop(g, W, H) {
-    const im = image(), c = g.createLinearGradient(0, 0, 0, H); [['#e6ebc4', 0], ['#cfd3a0', .5], ['#a8a37a', 1]].forEach(([a, b]) => c.addColorStop(b, a)); g.fillStyle = c; g.fillRect(0, 0, W, H); if (!im.ok) return;
+    const im = image(), c = g.createLinearGradient(0, 0, 0, H); [['#e6ebc4', 0], ['#cfd3a0', .5], ['#a8a37a', 1]].forEach(([a, b]) => c.addColorStop(b, a)); g.fillStyle = c; g.fillRect(0, 0, W, H); if (!im.ok) return void Scenes.mist(g, 'wildpond', 0, 0, W, H, 0, W > H ? .8 : 1);
     const a = im.naturalWidth, b = im.naturalHeight, s = Math.max(W / a, H / b); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, (W - a * s) / 2, (H - b * s) * (W > H ? .8 : 1), a * s, b * s);
     const dim = { 2: 'rgba(226,128,70,.16)', 3: 'rgba(22,38,84,.4)' }[S().slot]; if (dim) { g.fillStyle = dim; g.fillRect(0, 0, W, H); }
   }

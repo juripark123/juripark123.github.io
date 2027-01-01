@@ -615,7 +615,7 @@ const Core = (() => {
 
   // ---------- 의뢰와 부탁 ----------
   // 부탁받는 것: 재료(item, mix), 베타 보여 주기(fish 형질, look 빛깔, temper 성격, bond 친한 아이, born 집에서 태어난 아이), 함께 놀고 오기(play)
-  const itemsOf = q => q.need.mix || (q.need.item ? [[q.need.item, q.need.n]] : []), PLAYS = ['hunt', 'stream', 'foam', 'rhythm', 'tower', 'sort', 'trio', 'trick', 'mirror'];
+  const itemsOf = q => q.need.mix || (q.need.item ? [[q.need.item, q.need.n]] : []), PLAYS = ['hunt', 'stream', 'foam', 'rhythm', 'tower', 'sort', 'trio', 'drill', 'mirror'];
   const wanted = (f, q) => { const n = q.need; return !f.family && !f.myth && (n.fish ? matches(f, n.fish) : n.look ? typeof See !== 'undefined' && See.has(f, ...n.look) : n.temper ? f.temper === n.temper : n.bond ? f.love >= n.bond : n.born ? !!f.parents : false); };
   const isShow = q => !itemsOf(q).length && !q.need.play, canDo = q => q.need.play ? PLAYS.some(k => S.today[k]) : isShow(q) ? S.fish.some(f => wanted(f, q)) && (!q.sell || S.fish.length > 2) : itemsOf(q).every(([k, n]) => (S.mats[k] || 0) >= n);
   const questPay = q => q.coin + (vitality() >= 5 ? 10 : 0);       // 활기 5단계의 보답

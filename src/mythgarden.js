@@ -53,7 +53,7 @@ const MythGarden = (() => {
   const place = (i, W, H) => { const f = frame(W, H), [x, y, z] = spots(W, H)[i]; return [clamp(f.x + x * f.w, z * f.w * .42, W - z * f.w * .42), f.y + y * f.h, z * f.w]; };
   function backdrop(g, W, H, skip) {
     const im = image(wideArt(W, H) ? 'wide-garden' : 'garden'), f = frame(W, H), c = g.createLinearGradient(0, 0, 0, H); [['#34406e', 0], ['#2f7480', .5], ['#5d7f5c', 1]].forEach(([a, b]) => c.addColorStop(b, a)); g.fillStyle = c; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    if (im.ok) g.drawImage(im, f.x, f.y, f.w, f.h);
+    if (im.ok) g.drawImage(im, f.x, f.y, f.w, f.h); else if (!wideArt(W, H)) Scenes.mist(g, 'myth-garden', f.x, f.y, f.w, f.h);
     SCENES.map((x, i) => [x, i, ...place(i, W, H)]).filter(([x]) => got(x.id) && x.id !== skip).sort((a, b) => a[3] - b[3]).forEach(([, i, x, y, z]) => { g.fillStyle = 'rgba(18,40,44,.28)'; g.beginPath(); g.ellipse(x, y - z * .02, z * .36, z * .07, 0, 0, TAU); g.fill(); keepsake(g, i, x, y, z); });
   }
 

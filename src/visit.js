@@ -1,5 +1,5 @@
 // 새집 구경. 안부 편지를 읽고, 떠나보낸 베타가 사는 집에 놀러 간다. 집마다 어항과 그 집만의 풍경이 다르다. 칸은 쓰지 않고, 안 가도 잃는 것은 없다
-// 밥을 주거나 쓰다듬거나 재주를 보면 그 집의 기념 도장을 받는다. S.homeStamp = { 집 번호: 처음 간 날 }. 넷과 여덟을 모으면 어항 장식이 온다
+// 밥을 주거나 쓰다듬거나 춤을 보면 그 집의 기념 도장을 받는다. S.homeStamp = { 집 번호: 처음 간 날 }. 넷과 여덟을 모으면 어항 장식이 온다
 const Visit = (() => {
   const S = () => Core.S, R = Math.random, TAU = Math.PI * 2, stamps = () => S().homeStamp || {}, count = () => Object.keys(stamps()).length, GIFT = { 4: 'toyball', 8: 'minifount' };
   let now = null;                                                 // 지금 와 있는 곳 { m, f, home, items, fed, done, t }
@@ -29,7 +29,7 @@ const Visit = (() => {
 
   // ---------- 놀러 가기 ----------
   function go(m, after) {
-    const kin = Core.byId(m.f); if (!kin) return; const f = { ...kin, name: m.name || kin.name, temper: m.temper || kin.temper || 'calm', love: kin.love || (m.love ? 24 : 6), trk: kin.trk || (m.trick ? { [m.trick]: [Tricks.NEED, 0] } : {}) }, h = where(m), close = f.love >= 10;   // 떠난 아이는 가족 기록에 짧게만 남아, 편지에 적힌 성격과 재주로 채운다
+    const kin = Core.byId(m.f); if (!kin) return; const f = { ...kin, name: m.name || kin.name, temper: m.temper || kin.temper || 'calm', love: kin.love || (m.love ? 24 : 6), dn: kin.dn || (m.trick ? { any: [[1, 0]] } : {}) }, h = where(m), close = f.love >= 10;   // 떠난 아이는 가족 기록에 짧게만 남아, 편지에 적힌 성격과 춤으로 채운다
     while (sheets.length) { const q = sheets.at(-1); q.close(); if (sheets.at(-1) === q) break; }
     Home.arena(f, .72); stage.put(f); stage.glass = 1; $('#app').classList.add('tanked'); stage.items = h.tank.items; stage.world(1, 1); stage.soft = .5; stage.wander = true; now = { m, f, h, t: 0, fed: 0, done: 0, after, home: m.to ? -1 : m.home };
     const me = stage.me; me.x = stage.W * (close ? .86 : .7); me.y = stage.H * (close ? .5 : .62); me.vx = me.vy = 0; me.face = -1; if (close) setTimeout(() => { if (now && now.f === f) { stage.rush(stage.W * .42, stage.H * .46); setTimeout(() => { if (now && now.f === f) stage.me.look = stage.t; }, 620); } }, 700);
@@ -40,17 +40,17 @@ const Visit = (() => {
   }
   const hearts = [], heart = () => { for (let i = 0; i < 3; i++) hearts.push({ x: stage.me.x + (R() - .5) * 60, y: stage.me.y - 26 - R() * 20, t: -i * .16 }); };
   function feed() { if (now.fed) return; now.fed = 1; stage.soft = 0; stage.hungry = 1; Sound.splash(); for (let i = 0; i < 4; i++) stage.drop('pellet', stage.W * (.3 + i * .13 + R() * .05), stage.H * (.19 + R() * .03)); ui(); }
-  function trick() { const f = now.f, L = Tricks.known(f), t = L[(now.turn = (now.turn || 0) + 1) % L.length]; stage.hungry = 0; if (Tricks.show(f, t, { stage: 1, at: 'swim', done: () => { stage.soft = .5; heart(); mark(); } })) stage.soft = 0; }
+  function trick() { stage.hungry = 0; if (Drill.show(now.f, { sure: 1, at: 'swim', done: () => { stage.soft = .5; heart(); mark(); } })) stage.soft = 0; }
   // 기념 도장. 한 집에 한 번
   function mark() {
     if (now.done) return; now.done = 1; const s = S(), k = now.home; if (k < 0 || stamps()[k]) return; (s.homeStamp ||= {})[k] = s.day; const n = count(), id = GIFT[n]; if (id) s.decor[id] = (s.decor[id] || 0) + 1; Core.save(); const mine = now;
     setTimeout(() => { if (now !== mine) return; Sound.win(id ? 3 : 1); if (id) document.querySelectorAll('.polaroid').forEach(e => e.remove()); if (id) sheet(n === 8 ? '여덟 집을 다 가 봤어요!' : '새집 네 곳에 다녀왔어요!', [board(), el('p', {}, n === 8 ? '여덟 집이 함께 선물을 보냈어요.' : '모두가 선물을 보냈어요.'), el('div', { class: 'tiles' }, Easy.loot(Easy.decor(id, 56), Core.decorOf(id).name, '+1'))], { tap: 1 }); else Easy.tell('star', `기념 도장 ${n} / 8`, now.h.name, 2600); ui(); }, 1300);
   }
-  function out() { const a = now && now.after; now = null; hearts.length = 0; Tricks.wipe(); stage.on = {}; stage.goal = null; stage.foods = []; stage.hungry = 0; const own = S().fish[Math.max(0, S().cur)] || S().fish[0]; if (own) stage.put(own); $('#app').classList.remove('tanked'); World.room(); Home.ui(); a && a(); }
+  function out() { const a = now && now.after; now = null; hearts.length = 0; stage.on = {}; stage.goal = null; stage.foods = []; stage.hungry = 0; const own = S().fish[Math.max(0, S().cur)] || S().fish[0]; if (own) stage.put(own); $('#app').classList.remove('tanked'); World.room(); Home.ui(); a && a(); }
   function ui() {
-    if (!now) return; const f = now.f, T = Tricks.known(f), b = (ic, name, fn, done) => el('button', { type: 'button', class: done ? 'done' : '', onclick: () => { Sound.tap(); fn(); } }, ic === 'camera' ? icon(ic) : pict(ic), name, done ? icon('check') : null);
+    if (!now) return; const f = now.f, T = Drill.known(f), b = (ic, name, fn, done) => el('button', { type: 'button', class: done ? 'done' : '', onclick: () => { Sound.tap(); fn(); } }, ic === 'camera' ? icon(ic) : pict(ic), name, done ? icon('check') : null);
     $('#ui').replaceChildren(el('div', { class: 'top' }, el('span', { class: 'chip visitname' }, sexMark(f), el('b', {}, now.m.name || nameOfFish(f)), el('small', {}, now.home < 0 ? now.h.name : Mail.FROM[now.home][0])), el('button', { type: 'button', class: 'round', 'aria-label': '집으로', style: 'margin-left:auto', onclick: out }, icon('x'))),
-      el('div', { class: 'tray' }, b('feed', '밥 주기', feed, now.fed > 1), T.length ? b('show', '재주 보기', trick) : null, b('camera', '사진 찍기', () => { Book.shoot(f); mark(); })));
+      el('div', { class: 'tray' }, b('feed', '밥 주기', feed, now.fed > 1), T.length ? b('show', '춤 보기', trick) : null, b('camera', '사진 찍기', () => { Book.shoot(f); mark(); })));
   }
   // 여덟 집의 도장. 아직 안 가 본 집은 흐리게
   function board() { const D = stamps(); return el('div', { class: 'homestamps', role: 'img', 'aria-label': `새집 도장 ${count()} / 8` }, HOMES.map((h, i) => el('span', { class: i in D ? 'on' : '' }, i in D ? Easy.decor(h.mark, 44) : el('i', {}, '?'), el('small', {}, h.name)))); }

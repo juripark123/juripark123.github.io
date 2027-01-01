@@ -41,7 +41,7 @@ const Play = (() => {
     trio: { where: 0, ic: 'bag', name: '재료', n: [1, 2, 3], use: '장식을 만들거나 선물해요', give: d => { const o = {}; for (let i = 0; i < d; i++) { const it = pick(matsNow()); S().mats[it.id] = (S().mats[it.id] || 0) + 1; o[it.id] = (o[it.id] || 0) + 1; } return Object.entries(o).map(([id, n]) => [World.pic(id, 40, 'item'), ITEMS.find(i => i.id === id).name, n]); } },
     sort: { where: 0, ic: 'vigor', name: '영양제', n: [1, 2, 3], each: 1, pics: () => least(SUPPS).map(x => FeedUI.pic(x.id, 40)), use: '밥에 섞으면 윤기와 활력이 올라요', give: d => least(SUPPS).slice(0, d).map(x => { Feed.add(x.id, 1); return [FeedUI.pic(x.id, 40), x.name, 1]; }) },
     rhythm: { where: 1, ic: 'heart', name: '친밀도', n: [2, 3, 4], use: '친해지면 큰 베타 쇼에 나가요', give: (d, star, f) => { const L = f.loveDay, was = L[0] === S().day ? L[1] : 0; f.loveDay = [S().day, 0]; Core.love(f, d); f.loveDay[1] = Math.max(was, 1); const up = typeof Stress !== 'undefined' && Stress.ease && Stress.ease(f, Math.max(1, d - 1)); return [[icon('heart'), up ? '기운이 났어요' : '친밀도', d]]; } },
-    trick: { where: 1, ic: 'show', name: '베타 쇼 재주', use: '베타 쇼에서 보여 주고 점수를 받아요' },
+    drill: { where: 1, ic: 'show', name: '베타 쇼 점수' },
     stream: { where: 1, ic: 'boat', name: '모험 능력', n: [1, 2, 3], use: '오늘 모험에서 더 잘해요', give: (d, star, f) => { const a = { ...Able.of(f) }; f.warm = [S().day, star]; const b = Able.of(f), L = Object.keys(b).filter(k => b[k] > a[k]); return L.length ? L.map(k => ['boat', Able.word(k), 1]) : [['boat', '힘이 넘쳐요', 0]]; } },
     slide: { where: 0, ic: 'plant', name: '꾸미기 조각', n: [1, 2, 3], pics: () => [Slide.chip(40)], use: '12개면 수초, 돌, 장식 중 하나를 골라요', give: d => { Slide.add(d); return [[Slide.chip(40), '꾸미기 조각', d]]; } },
     foam: { where: 2, ic: 'fry', name: '새끼', use: '다음 교배에서 고를 새끼가 늘어요' },
@@ -63,7 +63,7 @@ const Play = (() => {
   const SPENT = { all: ['오늘 보상은 다 받았어요', '내일 또 받아요'], foam: ['다음 교배 몫은 다 받았어요', '교배하고 나면 또 받아요'], learned: ['끝까지 배운 주제예요', '시간이 가지 않아요'] };
   const spentRow = (k, now, extra) => el('div', { class: 'pgain pspent' }, el('b', {}, icon('check'), SPENT[k][0]), now ? null : el('small', {}, (extra && k !== 'learned' ? '코인은 덤이에요. ' : '') + SPENT[k][1]));
   // 오늘 몫을 다 받았는지. 놀이 창의 카드가 쓴다
-  const spent = (k, f) => k === 'foam' ? Foam.eggs(f) >= 3 && 'foam' : k === 'trick' ? Tricks.spent(f) && 'all' : !!(GAIN[k] || {}).n && +S().today[k] >= 3 && 'all';
+  const spent = (k, f) => k === 'foam' ? Foam.eggs(f) >= 3 && 'foam' : !!(GAIN[k] || {}).n && +S().today[k] >= 3 && 'all';
   function gotRow(extra) {                                         // 결과 창: 무엇을 얻었고 어디에 쓰는지
     const z = prize; prize = null; if (!z) return null; const g = GAIN[z.k]; if (!g.n) return null; if (!z.L.length && z.best) return spentRow('all', 0, extra); if (!z.L.length) z.star = +S().today[z.k]; const more = z.star >= 3 ? SPENT.all[0] : z.star < 3 && g.n && !z.best ? z.k === 'slide' ? '오늘 점수를 더 올리면 더 받아요' : /sort|trio/.test(z.k) ? `오늘 ${DAY3[z.star]}판을 깨면 더 받아요` : `별 ${z.star + 1 - (z.up || 0)}개면 더 받아요` : '';
     if (!z.L.length) return more ? el('div', { class: 'pgain' }, el('small', { class: 'pmore1' }, more)) : null; return el('div', { class: 'pgain' }, el('div', { class: 'row' }, z.L.map(([ic, name, n], i) => el('span', { class: 'pgot1', style: `animation-delay:${.35 + i * .15}s` }, typeof ic === 'string' ? pict(ic) : ic, el('b', {}, n ? `${name} +${n}` : name)))), g.use ? el('small', {}, g.use) : null, more ? el('small', { class: 'pmore1' }, more) : null);
@@ -87,7 +87,7 @@ const Play = (() => {
   function note(k, score, star) { const o = rec()[k], best = !o || score > o.best; if (best && typeof Friend !== 'undefined') Friend.beat(k, o ? o.best : 0, score); rec()[k] = { ...o, v: 1, best: Math.max(score, o ? o.best : 0), star: Math.max(star, o ? o.star : 0) }; return !!o && best; }
   // ---------- 두 방식: t 시간 안에, r 기록 도전(시간 없음) ----------
   // S.best = { 놀이: { t: {best, star}, r: {best, star} } }. 예전 최고 기록(S.play)은 그 놀이가 예전에 하던 방식의 기록으로 읽는다
-  const OLD = { hunt: 't', trick: 't', tower: 'r', foam: 'r', sort: 'r', trio: 'r' }, mode = () => S().set.goal === 'r' ? 'r' : 't';
+  const OLD = { hunt: 't', tower: 'r', foam: 'r', sort: 'r', trio: 'r' }, mode = () => S().set.goal === 'r' ? 'r' : 't';
   const raw = (k, m) => { const a = ((S().best || {})[k] || {})[m], b = OLD[k] === m ? rec()[k] : null; return a || b && b.best && b || null; }, best = (k, m) => { const o = raw(k, m); return o && o.at ? old1(o) : o && o.best ? o : null; };
   // ---------- 레벨: 별 셋을 받으면 다음 판부터 한 레벨 위에서 시작한다(12-30 주리). 별 셋 점수는 그대로이고 시작부터 어렵다 ----------
   // 별과 최고 기록은 레벨마다 따로. L: 지금 레벨(없으면 1), past: 지난 레벨들의 최고 기록. 물길과 노래의 기록도 같은 이름을 쓴다
@@ -141,7 +141,7 @@ const Play = (() => {
   function why(k) {
     const s = S(), f = Home.cur(), n = Contest.next(s.day), show = n < 4 && s.act >= 2 && !s.today.show ? n ? n === 1 ? '내일 베타 쇼' : `베타 쇼 ${n}일 뒤` : '오늘 베타 쇼' : '';
     if (s.today[k]) return ''; if (k === 'hunt') return FOODS.filter(x => x.id !== 'pellet').reduce((a, x) => a + Feed.count(x.id), 0) < 3 ? '거의 없어요' : ''; if (k === 'sort') return SUPPS.reduce((a, x) => a + Feed.count(x.id), 0) < 2 ? '거의 없어요' : '';
-    if (k === 'trick') return show && !f.family && Tricks.sum(f) < 9 ? show : ''; if (k === 'stream') return !s.today.trip && s.slot < 3 && !f.family && Able.fit(f) ? '모험 가기 전' : ''; if (k === 'rhythm') return typeof Stress !== 'undefined' && Stress.weary && Stress.weary(f) ? '기운 없어요' : '';
+    if (k === 'drill') return Drill.why(f); if (k === 'stream') return !s.today.trip && s.slot < 3 && !f.family && Able.fit(f) ? '모험 가기 전' : ''; if (k === 'rhythm') return typeof Stress !== 'undefined' && Stress.weary && Stress.weary(f) ? '기운 없어요' : '';
     return '';
   }
   // 카드의 딱지: 지금 레벨과 그 레벨에서 받은 별
@@ -163,7 +163,7 @@ const Play = (() => {
         card('밀어서 꾸미기', 'slide', top('slide'), Slide.thumb, () => Slide.play())),
       part(face, `${josa(nameOfFish(f), '과', '와')} 함께`,
         card('리듬 헤엄', 'rhythm', old(s.rhythm), g => { put(g, f, 84, 100, 160); [[178, 100], [214, 66], [250, 84], [282, 48]].forEach(([x, y]) => { if (Pics.fit(g, 'note1', x, y, 38, 38)) return; Foam.draw(g, x, y, 18, 2); g.fillStyle = '#3d6473'; g.beginPath(); g.ellipse(x - 3, y + 5, 5, 4, -.4, 0, TAU); g.fill(); g.fillRect(x + 1, y - 10, 2.4, 15); }); }, Rhythm.open),
-        card('재주 부리기', 'trick', top('trick'), g => { ring(g, 172, 96, 66, true); put(g, f, 136, 98, 190, -.1); ring(g, 172, 96, 66); }, Tricks.open),
+        card('쇼 춤 연습', 'drill', Drill.top(f), g => Drill.thumb(g, f, put), () => Drill.open()),
         card('물길 달리기', 'stream', old(s.stream), g => Stream.card(g, 300, 190, undefined, (x, y) => { const c = topOf(f, 132); if (c) g.drawImage(c, x - 150, Math.round(y - 158)); else put(g, f, x, y, 150, -Math.PI / 2); }), Stream.open),
         Deep.card(() => p.close())),
       part('fry', '다음 새끼 준비',

@@ -23,7 +23,7 @@ const Post = (() => {
   // 엽서에 적는 유전자 자리의 차례. len은 게임에서 뺀 숏바디의 자리라 보통(0)만 적고, 읽을 때는 건너뛴다. 뺀 오목이마(이마의 2번)는 보통으로 읽는다
   const SLOTS = () => { const K = [...Genes.KEYS]; K.splice(K.indexOf('size') + 1, 0, 'len'); return K; };
   // 놀이 기록: 놀이마다의 가장 좋은 점수(층, 점, 판). 새 놀이는 끝에만 더한다
-  const GAMES = ['tower', 'foam', 'sort', 'trio', 'hunt', 'trick'];
+  const GAMES = ['tower', 'foam', 'sort', 'trio', 'hunt', 'trick', 'drill'];   // trick은 없어진 놀이. 엽서의 자리만 지킨다
   // o = { f, uid 보내는 사람의 번호, who [별명 번호 둘], name 이름 번호, marks 쇼 기록, nov 나만의 변이, best { 놀이: 점수 }, reply: { uid, fid, marks } }
   function write({ f, uid, who, name, marks, nov, both, reply, best }) {
     const o = new Out(), L = Genes.LOCI, at = (k, id) => Math.max(0, L[k].a.findIndex(x => x[0] === id)); Genes.fill(f);

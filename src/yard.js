@@ -100,7 +100,7 @@ const Yard = (() => {
   // 뜰 한 장. n: 그 뜰에서 되살린 수, pop: 방금 되살린 자리가 번져 가는 정도(0~1), look: 볼 곳(그림의 y), next: 다음 자리를 반짝인다
   function scene(g, W, H, yi, n, t, fish, pop, look, next) {
     const y = YARDS[yi], all = y.set.length, last = MID(y.set[Math.max(0, n - 1)]), im = painted(yi, n), was = pop != null && pop < 1 && n ? painted(yi, n - 1) : null, v = frame(W, H, look == null ? BH / 2 : look), k = v.k;
-    g.save(); if (!im) { Scenes.miss++; g.fillStyle = yi === 1 ? '#4a5a72' : '#cdd6b8'; g.fillRect(0, 0, W, H); g.restore(); return v; }
+    g.save(); if (!im) { Scenes.miss++; g.fillStyle = yi === 1 ? '#4a5a72' : '#cdd6b8'; g.fillRect(0, 0, W, H); if (Scenes.mist(g, 'yard-' + y.bg + (n >= all ? '' : '0'), v.x, v.y, BW * k, BH * k)) Scenes.mists++; g.restore(); return v; }
     g.translate(v.x, v.y); g.scale(k, k); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(was || im, 0, 0, BW, BH);
     if (was) { g.save(); g.beginPath(); g.arc(last[0], last[1], 30 + (1 - (1 - pop) ** 2) * BH, 0, 7); g.clip(); g.globalAlpha = Math.min(1, pop * 3); g.drawImage(im, 0, 0, BW, BH); g.restore(); }
     y.lit.forEach(([i, x, b, r], j) => { if (i >= n) return; const a = (yi === 1 ? .34 : .26) + Math.sin(t * 1.7 + j * 2.3) * .13, q = g.createRadialGradient(x, b, 0, x, b, r); q.addColorStop(0, i === 1 ? `rgba(130,215,255,${a})` : `rgba(255,232,150,${a})`); q.addColorStop(1, i === 1 ? 'rgba(130,215,255,0)' : 'rgba(255,226,130,0)'); g.fillStyle = q; g.fillRect(x - r, b - r, r * 2, r * 2); });
@@ -138,7 +138,7 @@ const Yard = (() => {
   function board() {
     const d = D(), f = mine(); let sel = -1, drag = null, chain = 0, last = -9e9, dead = false, idle = 0, size = 0; const nodes = new Map();   // 칸 번호 → 놓인 그림
     const orders = el('div', { class: 'yorders' }), grid = el('div', { class: 'ygrid' }), info = el('div', { class: 'yinfo' }), dock = el('div', { class: 'ydock' }), stageBox = el('div', { class: 'yboard' }, grid);
-    const p = sheet('할머니의 뜰', [orders, stageBox, info, dock], { full: true, ic: 'plant', onclose: () => { dead = true; clearInterval(idle); now(); if (!p.next) Home.ui(); } }); p.el.classList.add('ysheet', 'yplay'); p.box.style.backgroundImage = `url(art/flow/${View.style}-yard-${YARDS[spotOf(d.n)].bg}.webp)`; Sound.hold('field', p.el);
+    const p = sheet('할머니의 뜰', [orders, stageBox, info, dock], { full: true, ic: 'plant', onclose: () => { dead = true; clearInterval(idle); now(); if (!p.next) Home.ui(); } }); p.el.classList.add('ysheet', 'yplay'); { const n = 'yard-' + YARDS[spotOf(d.n)].bg, z = Scenes.tiny(n); p.box.style.backgroundImage = `url(art/flow/${View.style}-${n}.webp)` + (z ? `,url(${z.src})` : ''); } Sound.hold('field', p.el);
     const view = el('button', { type: 'button', class: 'yview2', onclick: () => { Sound.tap(); toGarden(); } }); p.el.querySelector('h2').after(view);
     const toGarden = () => { p.next = 1; p.close(); garden(); };
     const cells = Array.from({ length: N }, (_, i) => el('div', { class: 'ycell', 'data-i': i, style: `grid-area:${(i / COLS | 0) + 1}/${i % COLS + 1}` })); grid.append(...cells);

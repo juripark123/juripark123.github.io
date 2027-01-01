@@ -1,5 +1,5 @@
 // 어항에서 손을 따라오는 마음. 낯설면 망설이고 떨어져 보다가 돌아가고, 친해질수록 가까이 오래 따라온다
-// 집 어항을 볼 때만 쓴다(home.js의 stage.on.hand). 먹이 주기, 재주, 놀이, 모험, 쇼의 조종은 그대로다
+// 집 어항을 볼 때만 쓴다(home.js의 stage.on.hand). 먹이 주기, 춤, 놀이, 모험, 쇼의 조종은 그대로다
 const Hand = (() => {
   const EASY = { brave: .16, curious: .12, glut: .1, calm: 0, shy: -.12 };   // 성격마다 손을 겁내지 않는 정도
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));

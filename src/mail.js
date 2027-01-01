@@ -8,15 +8,15 @@ const Mail = (() => {
     shy: ['처음 사흘은 물풀 뒤에만 있더니, 이제 이름을 부르면 살짝 얼굴을 보여 줘요.', '새침한 척하지만 제가 자리를 비웠다 돌아오면 앞유리에 나와 있어요.', '밥은 제가 안 볼 때만 먹더니, 어제 처음으로 보는 앞에서 먹었어요.', '낯선 손님이 오면 물풀 뒤로 쏙 숨어요. 저한테는 안 그래요.'],
     brave: ['거울을 보여 주면 지느러미를 활짝 펴고 으스대요. 정말 멋있어요.', '새 어항에 온 첫날부터 구석구석 순찰을 돌았어요.', '손가락을 대면 피하지 않고 콕 쪼아요. 하나도 안 아파요.', '어항을 옮긴 날에도 밥을 두 그릇이나 먹었어요.'],
     glut: ['밥때를 저보다 잘 알아요. 어항 앞에 서기만 해도 달려와요.', '브라인쉬림프를 처음 준 날, 춤을 추는 줄 알았어요.', '배가 볼록해져서 하루는 밥을 쉬었어요. 그날은 종일 저만 쳐다봤어요.', '사료 통 뚜껑 여는 소리를 알아들어요. 벌써 와서 기다려요.'] };
-  const TRICK = { spin: '손님이 오면 빙글 돌기를 보여 줘요. 누가 가르쳤냐고 모두 물어요.', hoop: '고리를 넣어 주었더니 알아서 쏙 지나가지 뭐예요!', bell: '작은 종을 달아 주었어요. 아침마다 울려서 잠을 깨워 줘요.' };
+  const TRICK = { dance: '음악만 나오면 춤을 춰요. 누가 가르쳤냐고 모두 물어요.' };
   const LOVE = ['사람을 참 잘 따라요. 많이 예뻐해 주셨나 봐요.', '정성껏 돌보신 게 느껴져요. 지느러미가 아주 고와요.', '손을 가까이 대면 먼저 다가와요. 처음 본 날부터 그랬어요.', '아픈 데 하나 없이 튼튼해요. 잘 키워 보내 주셔서 고마워요.', '우리 집 식구들이 모두 이 아이 이름을 불러요.', '이름을 부르면 돌아봐요. 정말 알아듣는 걸까요?'];
   // 같은 말이 잇달아 오지 않게, 요즘 편지에 쓴 말을 빼고 고른다
   const other = (n, used) => { const L = Array.from({ length: n }, (_, i) => i).filter(i => !used.includes(i)); return pick(L.length ? L : [R() * n | 0]); };
   const box = () => S().mail = S().mail || [], queue = () => S().mailq = S().mailq || [];
   // 떠나보낼 때 부른다. to는 부탁한 주민
   function sent(f, to) {
-    if (S().act < 2 || queue().length >= 6) return; const id = typeof Tricks !== 'undefined' && Tricks.known(f)[0];
-    queue().push({ f: f.id, name: f.name || '', temper: f.temper, love: f.love || 0, trick: id ? id.id : '', to: to || '', due: S().day + 2 + (R() * 4 | 0) });
+    if (S().act < 2 || queue().length >= 6) return; const id = typeof Drill !== 'undefined' && Drill.known(f)[0];
+    queue().push({ f: f.id, name: f.name || '', temper: f.temper, love: f.love || 0, trick: id ? 'dance' : '', to: to || '', due: S().day + 2 + (R() * 4 | 0) });
   }
   const put = m => { box().push(m); if (box().length > KEEP) box().splice(0, box().length - KEEP).forEach(Grand.file); return 'mail'; };
   function morning() {

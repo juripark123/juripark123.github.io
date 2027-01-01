@@ -43,7 +43,7 @@ const Tanks = (() => {
   let order = '';                                                 // 어항 방에서 고른 순서는 게임을 끌 때까지 기억한다
   function open(hold, held) {                                     // hold: 정리하기로 바로 연다. held: 옮길 아이까지 골라 둔다
     const p = sheet('어항 방', [], { full: true }), W = Math.min(480, $('#app').clientWidth || 390), cw = Math.round((W - 64) / 3), ch = Math.round(cw * 1.16); let info = !!S().set.facts, tidying = hold === true, from = held || null, born = 0, aqua = false, sift = null, mark = '', keep = last && last.day === S().day ? last.keep : {}; const shy = lazy(p.box), shot = lazy(p.box, f => View.picture(f, 96, 71));
-    p.box.style.background = `#efe2c6 url(art/flow/${View.style}-tankroom.webp) center top/cover`;
+    p.box.style.background = Scenes.veil(`art/flow/${View.style}-tankroom.webp`, 'tankroom', 'center top') + ' #efe2c6';
     const choose = f => { from = from === f ? null : f; Sound.tap(); draw(); };
     function put(t) { const r = Core.move(from, t); from = null; if (r && r !== 'same') { Sound.no(); toast(NO[r] || Girls.WHY[r], 3200); } else if (!r) { Sound.plop(); born = t.n; } draw(); }
     function tap(t) {

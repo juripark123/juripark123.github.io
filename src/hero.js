@@ -86,6 +86,20 @@ const Hero = (() => {
   function wearHat(g, n) { const im = caps[n].im; g.clearRect(250, 307, 390, 197); g.clearRect(0, 640, 262, 95); for (const [k, y] of [['top', 0], ['under', 196]]) { const a = ART[k]; if (im.naturalHeight > y) g.drawImage(im, 0, y, a[2], a[3], a[0], a[1], a[2], a[3]); } }
   function hatZone(n, r, g, b, x, y) { if (n === 'sailor') { const u = (x - 277) / 73, band = x > 203 && y > 114 + (u < 0 ? 34 : 5) * u * u, navy = b > r + 8 && r < 150; return band ? navy ? 'ribbon' : null : navy && y > 150 ? 'ribbon' : 'hat'; } return n !== 'flower' ? 'hat' : r > 190 && g - b < 24 && r - g > 22 || r > 205 && g - b >= 24 && r - g > 8 && r - g < 62 && b > 95 ? 'hat' : null; }
 
+  // 집 벽에 걸린 모자(art/hero/wc-hung-이름.webp). 위는 모자(너비 150), 맨 아래 왼쪽 34x34는 나무못. WIDE: 방에서의 너비(방 너비 390에 견준 값)
+  const WIDE = { straw: 50, rain: 48, knit: 37, sailor: 46, beret: 42, bucket: 48, flower: 42 }, hooks = {}; let hookTint = null;
+  // 벗은 모자가 있으면 { im, h(모자 높이), wide }로 then을 부른다. 이미 읽었으면 바로 부른다. 색은 쓴 모자와 같은 것으로 물들인다
+  function hung(look, then) {
+    if ((look.off || []).includes('hat')) return; const n = HATS[look.cap] ? look.cap : 'straw', key = [n, look.hat, look.ribbon].join(), go = im => { if (!hookTint || hookTint.key !== key) hookTint = { key, im: tintHung(im, n, look), h: im.naturalHeight - 34, wide: WIDE[n] }; then(hookTint); };
+    const p = hooks[n] ||= new Promise((ok, no) => { const im = new Image(); im.src = `art/hero/wc-hung-${n}.webp`; im.decode().then(() => { hooks[n].im = im; ok(im); }, e => { delete hooks[n]; no(e); }); }); if (p.im) go(p.im); else p.then(go, () => {});
+  }
+  function tintHung(im, n, look) {
+    const B = n === 'straw' ? BASE : HATS[n], T = { hat: look.hat && rgb(look.hat), ribbon: B.ribbon && look.ribbon && rgb(look.ribbon) }; if (!T.hat && !T.ribbon) return im;
+    const c = document.createElement('canvas'), h = im.naturalHeight - 34, lum = q => q[0] * .3 + q[1] * .59 + q[2] * .11; c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, h), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const q = [p[i], p[i + 1], p[i + 2]], x = i / 4 % c.width, y = i / 4 / c.width | 0, z = n === 'straw' ? q[0] - q[1] > q[0] * .37 && Math.hypot(x - 78, y - 74) < 52 ? 'ribbon' : 'hat' : n === 'sailor' ? q[2] > q[0] + 8 && q[0] < 150 ? 'ribbon' : 'hat' : hatZone(n, ...q, 0, 0), t = T[z], b = B[z]; if (!t) continue; const l = lum(q) / lum(b);
+      for (let k = 0; k < 3; k++) { const v = l < 1 ? t[k] * l : t[k] + (255 - t[k]) * Math.min(.6, (l - 1) * .55); p[i + k] = v * .75 + Math.min(255, q[k] * t[k] / b[k]) * .25; } } g.putImageData(d, 0, 0); return c;
+  }
+
   // ---------- 색 바꾸기: 부품과 원래 색으로 자리를 알아낸다 ----------
   const BASE = { hat: [226, 192, 124], ribbon: [214, 108, 88], hair: [104, 70, 48], skin: [250, 208, 172], scarf: [214, 100, 82], vest: [128, 150, 112], shirt: [236, 224, 196], pants: [122, 86, 62], boots: [158, 108, 66], pack: [150, 112, 68] };
   function zone(n, r, g, b, y, x) {
@@ -364,5 +378,5 @@ precision mediump float; in vec2 uv; in float sh, al; uniform sampler2D t; out v
     const c = document.createElement('canvas'), d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = size * d; c.style.cssText = `width:${size}px;height:${size}px;display:block`; const B = boy({ who }) && ART.bareB, n = wig({ cut, who });
     load(style).then(im => { const g = c.getContext('2d'), k = c.width / 212; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; for (const p of [B ? 'bareB' : 'bare', ...(B ? ['b0', 'b1'] : ['e0', 'e1']), n]) if (p) { const a = ART[p]; g.drawImage(im, a[0], a[1], a[2], a[3], (a[4] - 168) * k, (a[5] - 84) * k, a[2] * k, a[3] * k); } }, () => {}); return c;
   }
-  return { SIZE, load, create, view, face, outfit, hatIcon, WEAR, HATS, ACTS: Object.keys(ACTS), COLORS: Object.keys(BASE), get ok() { return !dead; } };
+  return { SIZE, load, create, view, face, outfit, hatIcon, hung, WEAR, HATS, ACTS: Object.keys(ACTS), COLORS: Object.keys(BASE), get ok() { return !dead; } };
 })();

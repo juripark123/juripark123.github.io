@@ -31,6 +31,13 @@ const World = (() => {
   const TALL = [.34, .15, .745];   // 거실에 있는 사람의 키, 앉는 자리, 발밑. 뒤쪽 탁자(75cm쯤)와 견준 크기다
   const stools = {}, CHORE = [['tea', 'wipe', 'note'], ['read', 'watch', 'wipe'], ['watch', 'tea', 'note'], ['read', 'doze']]; let busyAt = null, reseat = null;
   function stool() { const st = View.style; if (stools[st]) return stools[st]; const i = stools[st] = new Image(); i.onload = () => { i.ok = 1; }; i.onerror = () => setTimeout(() => delete stools[st], 9000); i.src = `art/hero/${st}-stool.webp`; return i; }
+  // 벗은 모자를 거는 나무못의 자리(방 그림 390x844의 x, y). wide: PC 넓은 화면의 자리. 배경에 칠하지 않고 따로 얹어서 모자가 바뀌어도 방을 다시 그리지 않는다
+  const PEG = { home: { at: [58, 287], wide: [-59, 372], small: .92 }, myroom: { at: [347, 262] }, kitchen: { at: [245, 362] } };
+  function hangHat(sc) {
+    const P = PEG[sc.name.replace(/2$/, '')]; if (!P) return; const [x, y] = sc.wide && P.wide || P.at;
+    Hero.hung(S().look || {}, ({ im, h, wide }) => { if (scene !== sc || window.place !== 'room') return; const u = sc.w / 390, k = wide * (!sc.wide && P.small || 1) * u / 150, d = Math.min(2, devicePixelRatio || 1), up = 13, pad = 8, W = 150 + pad * 2, H = h + up + pad * 2, c = el('canvas', { class: 'hung', 'aria-hidden': 'true', width: Math.ceil(W * k * d), height: Math.ceil(H * k * d), style: `position:absolute;width:${W * k}px;height:${H * k}px;left:${sc.x + x * u - W * k / 2}px;top:${sc.y + y * u - (pad + 17) * k}px;pointer-events:none;filter:${dark()}` }), g = c.getContext('2d');
+      g.scale(k * d, k * d); g.imageSmoothingQuality = 'high'; g.shadowColor = 'rgba(62,38,20,.38)'; g.shadowOffsetX = 2 * k * d; g.shadowOffsetY = 4 * k * d; g.shadowBlur = 5 * k * d; g.drawImage(im, 0, h, 34, 34, pad + 58, pad, 34, 34); g.drawImage(im, 0, 0, 150, h, pad, pad + up, 150, h); $('#scene .hung')?.remove(); $('#scene').append(c); });
+  }
   function atHome(again, slow) {
     const sc = scene, R = Annex.ROOM[sc.name], full = scene.h * (R ? R.tall : TALL[0]), tall = full * Hero.SIZE, me = heroBox(full, ['hat', 'pack']), u = tall / 632, slot = S().slot, L = S().fish.some(f => Health.sick(f)) ? ['watch', 'note'] : (R ? R.chore : CHORE)[slot], X = { sit: sc.x + sc.w * (R ? R.hero[0] : TALL[1]), wipe: sc.x + sc.w * .2 }, Y = sc.y + sc.h * (R ? R.hero[1] : TALL[2]), d = Math.min(2, devicePixelRatio || 1);
     if (!busyAt || !L.includes(busyAt.n) || busyAt.slot !== slot) busyAt = { n: L[(S().day + slot) % L.length], slot, t: 0 }; let hi = !again, x = X[busyAt.n] || X.sit, seat = null;
@@ -38,7 +45,7 @@ const World = (() => {
     const W = Math.ceil(300 * u), H = Math.ceil(220 * u), c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), style: `width:${W}px;height:${H}px;left:${Math.round(X.sit - 8 * u - W / 2)}px;top:${Math.round(Y - H + 30 * u)}px;pointer-events:none;filter:${dark()}` });
     reseat = () => { if (scene === sc) seat = null; };
     const put = (im, at) => { const g = c.getContext('2d'), k = d * u; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = 'rgba(52,30,16,.26)'; g.beginPath(); g.ellipse(166, 188, 112, 16, 0, 0, Math.PI * 2); g.fill(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; if (at) { g.drawImage(im, ...at, 17.4, 1, 265.2, 195); } else g.drawImage(im, 52, 28, 196, 168); };
-    $('#scene').append(c); const front = el('div', { id: 'front', 'aria-hidden': 'true' }, me.c); $('#front')?.remove(); $('#stage').after(front); front.style.translate = $('#stage').style.translate;
+    $('#scene').append(c); hangHat(sc); const front = el('div', { id: 'front', 'aria-hidden': 'true' }, me.c); $('#front')?.remove(); $('#stage').after(front); front.style.translate = $('#stage').style.translate;
     if (slow) front.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 1200, fill: 'backwards' });   // 큰 어항이 제자리로 줄어드는 동안에는 가리지 않는다
     me.hero.act(X[busyAt.n] ? null : 'sit'); for (let i = 0; i < 7; i++) me.hero.update(.1, {});   // 처음부터 앉아 있게
     Games.run(me.c, dt => {
@@ -76,7 +83,7 @@ const World = (() => {
   // 배경 그림이 뒤늦게 도착하면 지금 보이는 장면만 다시 그린다
   function arrived(name, style) {
     if (!scene || ![name, name.replace(/^wide-/, '')].some(n => (scene.art || scene.name) === n.replace(/-ice$/, '').replace(/2$/, '')) || style !== View.style || !scene.c.isConnected) return;
-    if (window.place === 'trip') Trip.redraw(); else if (window.place === 'village') village(walk && walk.at); else if (['room', 'shop'].includes(window.place)) ui(true); Scenes.soft($('#scene'));
+    if (window.place === 'trip') Trip.redraw(); else if (window.place === 'village') village(walk && walk.at); else if (['room', 'shop'].includes(window.place)) ui(true); if (!Scenes.tiny(name)) Scenes.soft($('#scene'));
   }
   function leave() { Wide.roomy(false); walk = null; inside = null; $('#front')?.remove(); $('#scene').replaceChildren(); $('#stage').style.transition = ''; }
 
@@ -215,19 +222,22 @@ const World = (() => {
     const Q = [...L].sort((a, b) => a[1] - b[1]).map(x => x[0]), one = async () => { let u; while (View.style === st && (u = Q.shift())) await new Promise(ok => { const i = new Image(); got.push(i); i.onload = i.onerror = ok; i.src = u; }); }; await Promise.all([one(), one(), one(), one()]); if (Q.length) delete held[st];
   }
   // 창과 놀이의 배경은 처음 여는 순간에야 받아서 0.3~1.5초 비어 있었다. 이미 열린 것만, 맨 나중에 하나씩 받아 둔다. 데이터 아끼기를 켠 폰은 받지 않는다
-  const spare = {}; async function rest(st) {
-    if (spare[st] || !S() || (navigator.connection || {}).saveData) return; const got = spare[st] = [], s = S(), ok = f => { try { return !!f(); } catch (e) { return false; } }, F = 'art/flow/' + st + '-';
-    const L = [[() => 1, ['img/tanks/' + st + '-post', F + 'tankroom', F + 'bloom', F + 'odd', 'art/flow/people/' + st + '-sol', 'art/flow/ceil-wall', 'art/flow/mold', F + 'slide', F + 'yard-forest0', F + 'yard-forest', F + 'sky1', F + 'sky2', F + 'sky3', F + 'sky4', F + 'nook4']],
-      [() => s.act >= 2, [F + 'aquahall', F + 'glass', F + 'glass-room', F + 'smalltank', 'art/flow/people/' + st + '-smith', F + 'sea']], [() => Across.has('green'), [F + 'green']], [() => Expo.on(), [F + 'decor4']],
-      [() => Object.keys(Boon.LIST).some(Boon.on), ['boon', 'boon-counter', 'boon-oven', 'boon-map', 'boon-seat', 'isle'].map(k => F + k)], [() => Annex.built('myroom'), [F + 'dream']], [() => Annex.built('kitchen'), [F + 'cook']], [() => School.on(), [F + 'school', F + 'school-things']],
-      [() => WildPond.on(), [F + 'wildpond']], [() => s.act >= 4, ['art/flow/murals']], [() => Object.keys((s.myth || {}).met || {}).length, ['art/myth-mote', 'art/myth-prop', 'art/myth-scene']], [() => MythGarden.on(), ['garden', 'keep', 'fx'].map(k => `art/myth-${k}-${st}`)]];
-    for (const u of L.filter(x => ok(x[0])).flatMap(x => x[1])) { if (View.style !== st) return; await new Promise(ok => { const i = new Image(); got.push(i); i.onload = i.onerror = ok; i.src = u + '.webp'; }); }
+  // first: 배경(1)은 장식과 사람보다 먼저, 나머지(0)는 맨 나중에
+  const spare = {}; async function rest(st, first) {
+    const at = st + first; if (spare[at] || !S() || (navigator.connection || {}).saveData) return; const got = spare[at] = [], s = S(), ok = f => { try { return !!f(); } catch (e) { return false; } }, F = 'art/flow/' + st + '-';
+    const B = [[() => 1, [F + 'tankroom', F + 'yard-forest', F + 'yard-forest0']], [() => Across.on(), [F + 'across']], [() => Across.has('aqua'), [F + 'aquahall']], [() => Across.has('green'), [F + 'green']], [() => s.act >= 2, [F + 'glass-room']], [() => School.on(), [F + 'school', F + 'school0']], [() => WildPond.on(), [F + 'wildpond']],
+      [() => Object.keys(Boon.LIST).some(Boon.on), ['isle', 'boon-studio', 'boon-counter', 'boon-oven', 'boon-map', 'boon-seat'].map(k => F + k)], [() => Annex.built('kitchen'), [F + 'cook-table']], [() => MythGarden.on(), ['art/myth-garden-' + st]], [() => 1, [F + 'sky1', F + 'sky2', F + 'sky3', F + 'sky4']], [() => Expo.on(), [F + 'expo-hall']], [() => s.day > 14, [F + 'yard-falls', F + 'yard-falls0', F + 'yard-lake', F + 'yard-lake0']]];
+    const L = first ? B : [[() => 1, ['img/tanks/' + st + '-post', F + 'bloom', F + 'odd', 'art/flow/people/' + st + '-sol', 'art/flow/ceil-wall', 'art/flow/mold', F + 'slide', F + 'nook4']],
+      [() => s.act >= 2, [F + 'aquahall', F + 'glass', F + 'smalltank', 'art/flow/people/' + st + '-smith', F + 'sea']], [() => Expo.on(), [F + 'decor4']],
+      [() => Object.keys(Boon.LIST).some(Boon.on), [F + 'boon']], [() => Annex.built('myroom'), [F + 'dream']], [() => Annex.built('kitchen'), [F + 'cook']], [() => School.on(), [F + 'school-things']],
+      [() => s.act >= 4, ['art/flow/murals']], [() => Object.keys((s.myth || {}).met || {}).length, ['art/myth-mote', 'art/myth-prop', 'art/myth-scene']], [() => MythGarden.on(), ['keep', 'fx'].map(k => `art/myth-${k}-${st}`)]];
+    const Q = L.filter(x => ok(x[0])).flatMap(x => x[1]), one = async () => { let u; while (View.style === st && (u = Q.shift())) await new Promise(ok => { const i = new Image(); got.push(i); i.onload = i.onerror = ok; i.src = u + '.webp'; }); }; await Promise.all(first ? [one(), one()] : [one()]);
   }
   // 첫 화면이 뜬 뒤 장식과 사람 그림을 한 장씩 뒤에서 받아 둔다. 그림체가 바뀌면 그만둔다
   async function ahead() {
-    const st = View.style; Decorate.sheetOf(st); await icons(st); await Decorate.looks(st, undefined, 1); if (S()) await Decorate.looks(st, DECOR.filter(d => (d.price || d.craft) && Stock.open(d)).map(d => d.id), 1, 1); for (const id of [...DRAWN, ...FULL.filter(k => !Far.IDS.includes(k) || Far.fame() && Far.today().some(w => w.id === k)).map(k => (LOOKS[k] || k) + '-full')]) { if (View.style !== st) return; art(id); const n = faces[st + '-' + id]; if (n) await n.end; }
+    const st = View.style; Decorate.sheetOf(st); await icons(st); await rest(st, 1); await Decorate.looks(st, undefined, 1); if (S()) await Decorate.looks(st, DECOR.filter(d => (d.price || d.craft) && Stock.open(d)).map(d => d.id), 1, 1); for (const id of [...DRAWN, ...FULL.filter(k => !Far.IDS.includes(k) || Far.fame() && Far.today().some(w => w.id === k)).map(k => (LOOKS[k] || k) + '-full')]) { if (View.style !== st) return; art(id); const n = faces[st + '-' + id]; if (n) await n.end; }
     if (S()) await Decorate.looks(st, Object.keys(S().decor), 1);   // 가진 장식의 세 모습: 꾸미기에서 쓴다
-    await rest(st);
+    await rest(st, 0);
   }
   // ---------- 부탁 ----------
   const ready = q => Core.canDo(q) && !(q.sell && !S().fish.some(f => Core.wanted(f, q) && Core.price(f) <= Core.questPay(q))), MOOD = { calm: '느긋한', curious: '호기심 많은', shy: '새침한', brave: '용감한', glut: '먹보' };

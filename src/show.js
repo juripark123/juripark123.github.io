@@ -49,7 +49,7 @@ const Contest = (() => {
   const swim = got => got >= 7 ? 0 : got === 6 ? 3 : got === 5 ? 5 : got >= 3 ? 9 : 17;     // 빛 고리 일곱 개 가운데 지난 수
   const flare = v => v >= .9 ? 0 : v >= .76 ? 3 : v >= .6 ? 5 : v >= .25 ? 9 : 17;        // 심사위원이 볼 때 지느러미를 편 정도의 평균
   const light = v => v >= .9 ? 0 : v >= .78 ? 3 : v >= .62 ? 5 : v >= .35 ? 9 : 17;       // 등불 속에 베타가 있던 시간
-  const TRICK = 2;                                                                         // 쇼 첫머리의 재주. 별 하나에 2점씩 더해진다. 모르면 0점이고 깎이지는 않는다
+  const TRICK = 2;                                                                         // 쇼 첫머리의 연습 점수(drill.js). 그 부문 춤의 별 하나에 2점씩 더해진다. 모르면 0점이고 깎이지는 않는다
   const PAIR = 2;                                                                          // 야생 부문에 같은 종 한 쌍으로 나가면
   const pts = m => 20 - m;                                                                 // 화면에 보이는 점수. 심사마다 20점이 가득이라 클수록 좋다
   const total = m => pts(m.color) + pts(m.swim) + pts(m.flare) - m.care + (m.trick || 0) + (m.pair || 0);
@@ -74,7 +74,7 @@ const Contest = (() => {
   function betta(who, d, day) { const r = seeded(`${who}/${d.id}/${yearOf(day)}`), f = Genes.random(r); d.make(f.g, f, r); return Object.assign(f, { name: Core.NAMES[Math.floor(r() * Core.NAMES.length)], temper: 'calm', love: 0, cared: day, x: { wild: [0, 0], nov: [0, 0] }, poss: {} }); }
   function rivals(d, lv, r = Math.random) {
     const day = S().day, who = d.id === 'grand' ? league(day).filter(x => x.who !== 'me').slice(0, 3).map(x => x.who) : shuffle(WHO, r).slice(0, 3), o = ODDS[lv], B = S().breeder || {}, used = new Set([...S().fish, ...(B.day === day ? B.L : []).map(x => x.f), ...(B.hold ? [B.hold.f] : [])].map(f => f.name));   // 오늘 온 브리더의 아이나 맡겨 둔 아이와도 이름이 겹치지 않게
-    return who.map(w => { const f = betta(w, d, day); if (used.has(f.name)) { const N = Core.NAMES, a = N.indexOf(f.name); f.name = N.map((_, i) => N[(a + i * 7) % N.length]).find(n => !used.has(n)) || '물결'; } used.add(f.name); const two = d.id === 'wild' && r() < [.3, .5, .7][lv], mate = two ? { ...f, ...Genes.wildKin(Genes.species(f), seeded(w + '짝' + yearOf(day)), f.sex === 'm' ? 'f' : 'm'), id: f.id + '짝' } : null; return { who: w, f, ...(mate ? { mate } : null), marks: { ...(mate ? { pair: PAIR } : null), color: roll(o.color, r), swim: roll(o.swim, r), flare: roll(o.flare, r), care: r() < o.care ? 3 : 0, trick: TRICK * (r() < [0, .3, .7][lv] ? 1 : 0) } }; });   // 큰 쇼일수록 상대도 재주를 보여 준다
+    return who.map(w => { const f = betta(w, d, day); if (used.has(f.name)) { const N = Core.NAMES, a = N.indexOf(f.name); f.name = N.map((_, i) => N[(a + i * 7) % N.length]).find(n => !used.has(n)) || '물결'; } used.add(f.name); const two = d.id === 'wild' && r() < [.3, .5, .7][lv], mate = two ? { ...f, ...Genes.wildKin(Genes.species(f), seeded(w + '짝' + yearOf(day)), f.sex === 'm' ? 'f' : 'm'), id: f.id + '짝' } : null; return { who: w, f, ...(mate ? { mate } : null), marks: { ...(mate ? { pair: PAIR } : null), color: roll(o.color, r), swim: roll(o.swim, r), flare: roll(o.flare, r), care: r() < o.care ? 3 : 0, trick: d.id === 'open' || d.id === 'wild' ? 0 : TRICK * (r() < [0, .3, .7][lv] ? 1 : 0) } }; });   // 큰 쇼일수록 상대도 춤을 연습해 온다
   }
   // ---------- 올해 순위 ----------
   // 쇼마다 1등 5점, 2등 3점, 3등 2점, 4등 1점. 내가 만나지 않은 이웃은 다른 부문에서 점수를 받는다. 내가 쉰 날도 이웃들은 나간다

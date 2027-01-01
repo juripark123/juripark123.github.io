@@ -15,7 +15,7 @@ const Pace = {
   tick(gap) {
     if (gap > 250) return this.rest(); if (this.skip-- > 0) return; this.gaps.push(gap); if (this.gaps.length < 50) return;
     const mid = this.gaps.sort((a, b) => a - b)[25], slow = mid > 21, last = this.STEPS.length - 1; this.gaps = []; this.fps = Math.round(1000 / mid);
-    if (this.lock) return; if (!slow) this.stuck = 0; if (this.stuck) return;
+    if (this.lock || this.song) return; if (!slow) this.stuck = 0; if (this.stuck) return;
     if (slow && this.at < last) { if (!this.at) this.first = mid; this.at++; this.calm = 0; this.rest(); }
     else if (slow && mid > this.first * .92) { this.at = 0; this.stuck = 1; this.rest(); }
     else if (!slow && this.at && !this.tried && ++this.calm > 40) { this.tried = 1; this.at--; this.rest(); }    // 잠깐 느렸던 것일 수 있으니 한 번은 다시 올려 본다

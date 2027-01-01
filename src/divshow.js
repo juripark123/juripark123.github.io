@@ -27,11 +27,12 @@ const DivShow = (() => {
   // 놀이 하나를 연다: 제목, 안내, 단추. 끝나거나 그만두면 clean이 베타를 제 모습으로 돌린다
   function begin(g, text, body, off) {
     g.step = 2; g.msg = el('p', {}, el('b', {}, text)); K.hud(NAME[g.play], g.msg, ...body); crowd(g); calm(); stage.me.vx = stage.me.vy = 0;
-    g.clean = () => { const m = stage.me, r = stage.fish && stage.fish.r; if (off) off(); if (m) { m.wide = 0; m.bow = null; m.sweep = 0; m.strike = null; m.near = 1; } if (r) r.quick = 0; stage.other = null; stage.hideMe = 0; g.clean = null; };
+    Pace.song = 1; g.clean = () => { Pace.song = 0; Pace.rest(); const m = stage.me, r = stage.fish && stage.fish.r; if (off) off(); if (m) { m.wide = 0; m.bow = null; m.sweep = 0; m.strike = null; m.near = 1; } if (r) r.quick = 0; stage.other = null; stage.hideMe = 0; g.clean = null; };
   }
   // 관객의 환호: 잘한 순간마다 별이 차고, 실수하면 조금 준다. 넷이 다 차면 끝에 환호 무대가 열린다. 점수에는 넣지 않는다
   const MOST = 4;
   function crowd(g) {
+    if (g.opt.drill) return g.opt.drill.meter(g);
     const L = Array.from({ length: MOST }, () => el('i', {}, el('u', {}))), e = el('div', { class: 'chip dvcheer', role: 'img', 'aria-label': '관객의 환호' }, el('small', {}, '환호'), L), top = $('#ui .top'); top.insertBefore(e, top.lastChild); let n = 0;
     g.cheer = d => { const was = n; if (n >= MOST) return; n = clamp(n + d, 0, MOST); L.forEach((q, i) => { q.firstChild.style.width = clamp(n - i, 0, 1) * 100 + '%'; }); if (n >= MOST && was < MOST) { e.classList.add('full'); Sound.big(); Juice.party(); } }; g.loud = () => n >= MOST;
   }
@@ -136,7 +137,7 @@ const DivShow = (() => {
   const BIG = 1.24;                                                // 자이언트는 화면에서 이만큼 더 크게 그려진다
   function perform(g) {
     const kindOf = MOVE[g.play], SET = program(kindOf, g.lv), N = SET.length, flapy = kindOf === 'flap', twin = kindOf === 'twin', crowny = kindOf === 'crown', heavy = kindOf === 'giant', still = kindOf === 'pose' || kindOf === 'glow', wavy = kindOf === 'wave', facing = kindOf === 'turn' || kindOf === 'snap', tapy = !facing && !twin, squeeze = kindOf === 'fan' || crowny || flapy || heavy, poser = kindOf === 'fan' || heavy || still,
-      T = Sound.groove(kindOf, [1, 1.1, 1.22][g.lv], SET.flatMap((L, i) => { const hush = still ? L.filter(s => s[1] === 'h').map(s => [s[0] * 2, s[2] * 2]) : []; return [['call', i, hush], ['count', i], ['me', i, hush]]; })), BAR = T.BAR, U = BAR / 8, OK = [.13, .11, .095][g.lv] * (1 + kind(g)), NEAR = Math.min(.24, U * .95), m = stage.me, D = dots(N), pal = unlike(g.f, g.play), P = Strike.deck(g.f);
+      T = Sound.groove(kindOf, [1, 1.1, 1.22][g.lv], SET.flatMap((L, i) => { const hush = still ? L.filter(s => s[1] === 'h').map(s => [s[0] * 2, s[2] * 2]) : []; return [['call', i, hush], ['count', i], ['me', i, hush]]; })), BAR = T.BAR, U = BAR / 8, OK = [.13, .11, .095][g.lv] * (1 + kind(g)), NEAR = Math.min(.24, U * .95), m = stage.me, D = dots(N), pal = g.pal || unlike(g.f, g.play), P = (g.deck || Strike.deck(g.f)).slice(0, poser ? 9 : 1);
     let way = Math.random() < .5 ? 1 : -1; const FACE = [], PH = SET.map((L, i) => { FACE[i] = way; return L.map(s => s[1] === 'l' || s[1] === 'r' ? (way = -way, [s[0], way > 0 ? 'r' : 'l']) : s); }), notes = [];   // notes: 내가 맞출 순간. 꾹은 누르기와 떼기 둘
     PH.forEach((L, i) => L.forEach(([a, d, b], j) => { const at = (i * 3 + 2) * BAR; for (const D of d === 'c' ? ['u', 'n'] : [d === 'h' ? 'down' : d]) notes.push({ i, j, at: at + T.at(a), d: D, s: null }); if (d === 'h') notes.push({ i, j, at: at + T.at(b), d: 'up', s: null }); }));
     const lane = el('canvas', { class: 'dnlane', role: 'img', 'aria-label': '다가오는 박자' }), X = [.245, .745], res = Array(N).fill(null), extra = Array(N).fill(0); let t = -9, cur = -1, mine = false, part = '', beat = -9, off = ((Core.S.play || {}).beat || {}).off || 0, hold = 0, count = 0, pulse = 0, ended = 0, cue = 0; const fx = { u: 0, c0: 0, c1: 0, on: 0, boom: 0, big: 0, tap: 0, z: 0, v: 0, froze: 0, jump: 0, dash: 0, dir: 'l', bits: [], pops: [], warm: 0 }, over2 = el('canvas', { class: 'dnpopc', 'aria-hidden': 'true' }), strip = el('div', { class: 'dnwrap' }, lane, over2);
@@ -240,7 +241,7 @@ const DivShow = (() => {
       o.a = (o.a == null ? 1 : o.a) + ((now === 'call' ? 1 : .6) - (o.a == null ? 1 : o.a)) * Math.min(1, dt * 9); count = now === 'count' ? Math.min(4, 1 + (u >> 1)) : 0;
       if (now === 'call' && t >= 0) { const E = PH[i].flatMap(([a, d, b], j) => d === 'h' ? [[a, 'down', j], [b, 'up', j]] : [[a, d, j]]); while (cue < E.length && u >= E[cue][0]) { const [, d, j] = E[cue++]; act(o, 'o', d, i); burst(d, 0); tone(i, d, j, 0); } }
       for (const n of notes) if (n.s == null) { if (t - off - n.at > NEAR + .12) { n.s = 0; T.dull(); if (n.d === 'up' && hold) { st.m.on = 0; st.m.hold = 0; drop(); } if (n.d === 'l' || n.d === 'r') m.face = n.d === 'r' ? 1 : -1; looks(g, '앗, 지나갔어요', 'look'); } }
-      for (let j = 0; j < N; j++) if (res[j] == null) { const L = notes.filter(n => n.i === j); if (L.some(n => n.s == null)) break; const s = clamp(avg(L.map(n => n.s)) - extra[j] * .25, 0, 1); if (t < L.at(-1).at) break; res[j] = s; D.set(j, s > .84 ? 1 : s); g.cheer(s > .84 ? .95 : s > .5 ? .3 : -.3); if (s > .84) { looks(g, ['똑같아요!', '멋져요!', '신나요!'][j % 3]); if (L.every(n => n.s === 1)) { T.applause(); fx.jump = 1; Juice.party(); } else Juice.burst(C(m)[0], C(m)[1] - 20 * k(), 10); }
+      for (let j = 0; j < N; j++) if (res[j] == null) { const L = notes.filter(n => n.i === j); if (L.some(n => n.s == null)) break; const s = clamp(avg(L.map(n => n.s)) - extra[j] * .25, 0, 1); if (t < L.at(-1).at) break; res[j] = s; if (g.scored) g.scored(s); D.set(j, s > .84 ? 1 : s); g.cheer(s > .84 ? .95 : s > .5 ? .3 : -.3); if (s > .84) { looks(g, ['똑같아요!', '멋져요!', '신나요!'][j % 3]); if (L.every(n => n.s === 1)) { T.applause(); fx.jump = 1; Juice.party(); } else Juice.burst(C(m)[0], C(m)[1] - 20 * k(), 10); }
         if (j === N - 1) { ended = t + 1.9; say(g, '짠!'); st.m.id = st.o.id = P[0]; st.m.on = st.o.on = 2; st.m.hold = st.o.hold = 0; st.m.dy = st.o.dy = 0; o.a = 1; stage.fishC.style.opacity = 1; part = 'end'; Sound.good(); Juice.party(); } } },
       under: q => { const w = stage.w, h = stage.h, c = w * .49, on = part === 'call' ? 0 : 1; q.save(); q.fillStyle = 'rgba(18,34,52,.32)'; q.fillRect(on ? 0 : c, 0, on ? c : w - c, h); q.fillStyle = 'rgba(255,246,214,.5)'; q.fillRect(c - 1.5, 0, 3, h);   // 왼쪽은 친구 자리, 오른쪽은 내 자리
         const x = w * X[on], z = w * (on ? .25 : .2), l = q.createLinearGradient(0, 0, 0, h); l.addColorStop(0, `rgba(255,240,170,${.45 + .25 * pulse})`); l.addColorStop(1, 'rgba(255,240,170,.08)'); q.beginPath(); q.rect(on ? c + 2 : 0, 0, on ? w : c - 2, h); q.clip(); q.fillStyle = l; q.beginPath(); q.moveTo(x - 16 * k(), 0); q.lineTo(x + 16 * k(), 0); q.lineTo(x + z, h); q.lineTo(x - z, h); q.fill(); q.fillStyle = 'rgba(255,228,130,.35)'; q.beginPath(); q.ellipse(x, h * .93, z * (.8 + .1 * pulse), h * .045, 0, 0, TAU); q.fill();
@@ -269,6 +270,13 @@ const DivShow = (() => {
   const CLOTH = { long: ['#33588a', '#a9cfdc'], ear: ['#e2a07e', '#5a4668'], pat: ['#6c8553', '#efe3c6'], solid: ['#efe3c6', '#4c5663'], veil: ['#74486a', '#e7c3cf'], crown: ['#7c3540', '#d3dbe6'], dbl: ['#2f7174', '#bfe0d2'], short: ['#414b63', '#bfd6e0'], girl: ['#d98f9c', '#456277'], giant: ['#285a78', '#b9d8e0'] };
   // 올해의 베타는 그 아이가 올해 리본을 딴 부문의 놀이로 겨룬다. 금 리본을 먼저, 같으면 가까운 날을 본다
   const of = (d, f) => { if (!d) return ''; if (d.id !== 'grand') return MOVE[d.id] ? d.id : ''; const D = Contest.data(), y = Contest.yearOf(Core.S.day), x = f && D.log.filter(x => x.id === f.id && MOVE[x.div] && x.rank < 2 && Contest.yearOf(x.day) === y).sort((a, b) => a.rank - b.rank || b.day - a.day)[0]; return x ? x.div : ''; };
-  function play(kit) { K = kit; const g = K.G, v = K.contrast(g.f); g.play = of(g.d, g.f); K.drape(CLOTH[g.play].slice().sort((a, b) => v(b) - v(a))[0]); perform(g); }
+  function play(kit) { K = kit; const g = K.G, v = K.contrast(g.f); g.play = of(g.d, g.f); K.drape(CLOTH[g.play].slice().sort((a, b) => v(b) - v(a))[0]); ready(g); }
+  // 준비: 친구를 고르고 자세의 크기를 잰다. 한꺼번에 하면 폰이 멈추고 음악이 먼저 나가므로 한 장에 하나씩 한다
+  async function ready(g) {
+    const frame = () => new Promise(r => requestAnimationFrame(r)), kind = MOVE[g.play], L = [], mine = tint(g.f); g.deck = Strike.deck(g.f).slice(0, ['fan', 'giant', 'pose', 'glow'].includes(kind) ? 9 : 1); g.step = 2; K.hud(NAME[g.play], g.msg = el('p', {}, el('b', {}, HINT[kind])));
+    for (const w of ['sis', 'doyun', 'sori', 'haru', 'bora']) { await frame(); if (K.gone(g)) return; const p = Contest.betta(w, Contest.div(g.play), Core.S.day); p.sex = g.f.sex; const b = tint(p); L.push([Math.hypot(mine[0] - b[0], mine[1] - b[1], mine[2] - b[2]), p]); }
+    g.pal = L.sort((x, y) => y[0] - x[0])[0][1]; for (const f of [g.f, g.pal]) for (const id of g.deck) { await frame(); if (K.gone(g)) return; View.poseBox(f, id); }
+    await frame(); while (!K.gone(g) && K.paused()) await wait(100); if (!K.gone(g)) perform(g);
+  }
   return { of, play, NAME, PART, TIP, CLOTH, IDS: Object.keys(MOVE) };
 })();
