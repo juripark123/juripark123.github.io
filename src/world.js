@@ -25,7 +25,7 @@ const World = (() => {
     p.miss = Scenes.miss !== n; if (on && !p.miss && Nook.still) { kept.set(key, c); if (kept.size > KEEP) kept.delete(kept.keys().next().value); } return c;
   }
   // 방 안의 것을 바꾸면 사람과 베타는 그대로 두고 배경만 다시 그린다
-  function redress() { if (!scene || !dress(scene.name)) return; const c = painted(scene); if (c !== scene.c) { scene.c.replaceWith(c); scene.c = c; } const a = $('#scene .air'); if (a) a.remove(); Nook.air(); if (reseat) reseat(); }
+  function redress() { if (!scene || !dress(scene.name)) return; const c = painted(scene); if (c !== scene.c) { const o = !c.hazy && Scenes.veiled(scene.c); scene.c.replaceWith(c); scene.c = c; if (o) Scenes.melt(c, o); } const a = $('#scene .air'); if (a) a.remove(); Nook.air(); if (reseat) reseat(); }
   // 꾸미기 그림이 도착했다. 지금 방에 빠진 것이 있을 때만, 같은 순간에 온 것들은 모아서 한 번 다시 칠한다
   let coming1 = 0; function came() { if (coming1) return; coming1 = setTimeout(() => { coming1 = 0; if (window.place === 'room' && scene && scene.miss) redress(); }, 40); }
   // 집에서 쉬는 틈(Core.warm)에 다른 방의 그림을 받아 풀고, 미리 칠해 둔다. 문을 누르면 바로 열린다
@@ -102,7 +102,8 @@ const World = (() => {
   // 배경 그림이 뒤늦게 도착하면 지금 보이는 장면만 다시 그린다
   function arrived(name, style) {
     if (!scene || ![name, name.replace(/^wide-/, '')].some(n => (scene.art || scene.name) === n.replace(/-ice$/, '').replace(/2$/, '')) || style !== View.style || !scene.c.isConnected) return;
-    if (window.place === 'trip') Trip.redraw(); else if (window.place === 'village') village(walk && walk.at); else if (['room', 'shop'].includes(window.place)) ui(true); if (!Scenes.tiny(name)) Scenes.soft($('#scene'));
+    const old = Scenes.veiled(scene.c);   // 흐린 그림이었으면 천천히 또렷해진다
+    if (window.place === 'trip') Trip.redraw(); else if (window.place === 'village') village(walk && walk.at); else if (['room', 'shop'].includes(window.place)) ui(true); if (old && scene && !scene.c.hazy) Scenes.melt(scene.c, old); if (!Scenes.tiny(name)) Scenes.soft($('#scene'));
   }
   function leave() { Wide.roomy(false); walk = null; inside = null; $('#front')?.remove(); $('#scene').replaceChildren(); $('#stage').style.transition = ''; }
 
@@ -134,7 +135,7 @@ const World = (() => {
       const e = a.createLinearGradient(0, 0, 0, all.height * .045); e.addColorStop(0, '#000'); e.addColorStop(1, 'rgba(0,0,0,0)'); a.setTransform(1, 0, 0, 1, 0, 0); a.globalCompositeOperation = 'destination-out'; a.fillStyle = e; a.fillRect(0, 0, all.width, all.height * .045);
     }
     g.drawImage(all, 0, y, W, h); const end = y + h; if (end < H) { g.save(); g.translate(0, end * 2 - 1); g.scale(1, -1); g.drawImage(all, 0, y, W, h); g.restore(); }   // 아래는 풀밭을 거울처럼 잇는다
-    scene = { name: 'village', art: id, c, x: 0, y: 0, w: W, h: H, W, H, u: W * (M.unit || 1), map: { ...M, y, h } }; Plants.build(g, scene, dark(), Core.season() === 3); bloom(g); box.replaceChildren(c); all.width = 0; return scene;
+    scene = { name: 'village', art: id, c, x: 0, y: 0, w: W, h: H, W, H, u: W * (M.unit || 1), map: { ...M, y, h } }; Plants.build(g, scene, dark(), Core.season() === 3); bloom(g); c.hazy = all.hazy; box.replaceChildren(c); all.width = 0; return scene;
   }
   // 사람과 소품은 아직 긴 마을 그림의 가로 자리(0~1)로 말한다. 그것을 지도 위의 자리로 바꾼다. s와 h는 작은 사람에게 맞춘 옛 그림의 크기
   function onMap(x, y) {
@@ -392,7 +393,7 @@ const World = (() => {
   async function news(n) {
     if (/^(ill|well|worn):/.test(n)) return HealthView.news(n);
     const say = (t, body, b = '좋아요') => wait(ok => { const p = sheet(t, body, { foot: [btn(b, () => p.close(), 'wide')], onclose: ok }); });
-    if (n === 'mail') return Mail.news(); if (n === 'annex') return Annex.news(); if (n === 'myth') return MythWay.news(); if (n === 'guest') return Guest.news(); if (n === 'plants') return Plants.news(); if (n === 'road') return Land.news(); if (n === 'breeder' || n === 'refund') return BreederView.news(n); if (n === 'fair') return Fair.news(); if (n === 'rival') return Rival.news(); if (n === 'sky') return Weather.news();
+    if (n === 'mail') return Mail.news(); if (n === 'annex') return Annex.news(); if (n === 'art') return Boon.arrive(); if (n === 'myth') return MythWay.news(); if (n === 'guest') return Guest.news(); if (n === 'plants') return Plants.news(); if (n === 'road') return Land.news(); if (n === 'breeder' || n === 'refund') return BreederView.news(n); if (n === 'fair') return Fair.news(); if (n === 'rival') return Rival.news(); if (n === 'sky') return Weather.news();
     if (n === 'show') Show.news(); if (n === 'peddler') toast('떠돌이 상인이 광장에 장식 수레를 폈어요', 3400); if (n === 'birth') toast(`오늘은 ${person(Birthday.today()).name}의 생일이에요`, 3400);
     if (n === 'soon') return wait(ok => { const i = Core.season(), step = Easy.wildStep(), p = sheet(`${Core.GOALS[i].name}까지 이틀`, [portrait('granny', '얘야, 늦어도 괜찮단다.'), Easy.lampCard(i)], { ic: 'lampoff', foot: i === 0 && Core.bestStand(S().fish).n > Core.GOALS[0].at() ? [btn('나중에', () => p.close(), 'sub'), btn('진열대로', () => { p.close(); toStand(); })] : step ? [btn('나중에', () => p.close(), 'sub'), btn(step.say, () => { p.close(); step.fn(); })] : [btn('좋아요', () => p.close(), 'wide')], onclose: ok }); BookArt.watch(p.box); });
     if (n === 'marble' && Core.turned && apart(Core.turned.old, Core.turned.f) > .08) {   // 마블의 무늬가 바뀐 아침: 어제와 오늘을 나란히. 눈으로 알아보기 힘들 만큼 조금 바뀐 날은 창을 띄우지 않는다

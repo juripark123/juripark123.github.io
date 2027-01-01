@@ -127,6 +127,7 @@ const Core = (() => {
   const jobs = []; let busy = 0, touched = 0; if (typeof window !== 'undefined' && window.addEventListener) for (const e of ['pointerdown', 'pointermove', 'scroll']) window.addEventListener(e, () => { touched = Date.now(); }, { capture: true, passive: true });
   function later(fn, first) { first ? jobs.unshift(fn) : jobs.push(fn); if (!busy) { busy = 1; setTimeout(work, 60); } }
   function work() { if (typeof window !== 'undefined' && window.place && !['room', 'village', 'tank'].includes(window.place)) return void setTimeout(work, 1500);   // 놀이와 모험 중에는 쉰다
+    if (typeof sheets !== 'undefined' && sheets.length && !sheets.some(q => q.warm)) return void setTimeout(work, 700);   // 창을 보는 동안에도 쉰다. 교실과 놀이도 창이다
     if (Date.now() - touched < 1200) return void setTimeout(work, 700);   // 손이 화면에 있는 동안에도 쉰다
     const t = performance.now(); do { const fn = jobs.shift(); try { fn && fn(); } catch (e) { console.warn(e); } } while (jobs.length && performance.now() - t < 4);   // 금방 끝나는 일은 몰아서 하고, 오래 걸린 일 뒤에는 그만큼 길게 쉰다(걸린 시간의 여섯 배, 길어야 1.5초)
     if (jobs.length) setTimeout(work, Math.min(1500, Math.max(200, (performance.now() - t) * 6))); else busy = 0; }
@@ -134,6 +135,7 @@ const Core = (() => {
   let warmed = '', seen = '';
   function warm() {
     if (typeof World !== 'undefined' && World.rooms) World.rooms(later);   // 다른 방을 미리 칠해 둔다
+    if (typeof Boon !== 'undefined') Boon.ahead();
     if (typeof Book !== 'undefined' && Book.ahead) Book.ahead(later);
     if (typeof Land !== 'undefined' && Land.ahead) Land.ahead(later);
     if (typeof See !== 'undefined') { const own = [View.style, ...S.fish.map(f => f.id)].join(); if (own !== seen) { seen = own; const L = S.fish.slice(); (typeof Drawn === 'undefined' ? Promise.resolve() : Drawn.ready).then(() => { for (const f of L) later(() => See.prep([f])); }); } }
@@ -482,6 +484,7 @@ const Core = (() => {
     if (typeof Native !== 'undefined') Native.morning(); if (typeof Plants !== 'undefined') Plants.morning();   // 푹 쉬는 어항
     if (typeof MythWay !== 'undefined') { const m = MythWay.morning(); if (m) out.news.push(m); }   // 찾아오는 환상의 베타
     if (typeof Land !== 'undefined') { const m = Land.morning(); if (m) out.news.push(m); }
+    if (typeof Boon !== 'undefined' && Boon.come()) out.news.push('art');   // 화가의 그림이 도착한다
     if (typeof Feed !== 'undefined') Feed.morning(); if (typeof Stock !== 'undefined') Stock.morning(); if (typeof Plants !== 'undefined' && Plants.opened()) out.news.push('plants');
     if (typeof Helper !== 'undefined') Helper.morning();
     turned = null; if (S.day % 7 === 3 && !out.news.length) {     // 마블 한 마리의 무늬가 조금 바뀐다. 한 주에 많아야 한 마리, 다른 소식이 없는 날만

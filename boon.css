@@ -10,6 +10,13 @@
 .boonjar{display:grid;justify-items:center;gap:7px}.boonjar .meter{width:min(240px,80%)}
 .boonsee{display:grid;justify-items:center;gap:9px}.boonsee p{margin:2px 0;text-align:center}
 .boonart{display:grid;justify-items:center}.boonarts{display:flex;gap:8px;overflow-x:auto;padding:5px}.boonarts button{flex:none;padding:4px;border:0;border-radius:10px;background:none;min-height:44px}.boonarts button[aria-pressed=true]{box-shadow:0 0 0 3px var(--coral)}
+/* 화가의 그림: 고르기, 포장, 액자 (oil.js) */
+.boonframes{display:flex;justify-content:center;gap:8px;margin:6px 0}.boonframes button{padding:4px;border:0;border-radius:11px;background:none;min-width:44px;min-height:44px}.boonframes img{display:block}.boonframes button[aria-pressed=true]{box-shadow:0 0 0 3px var(--coral)}
+.boonpick{display:grid;grid-template-columns:repeat(4,minmax(0,92px));justify-content:center;gap:8px}.boonpick button{padding:0;border:0;border-radius:12px;overflow:hidden;background:#efe3c8;aspect-ratio:5/4;min-height:44px}.boonpick button[aria-pressed=true]{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--coral)}.boonpick canvas,.boonpick img{display:block;width:100%;height:100%;object-fit:cover}
+.boonlay h3.part{margin:10px 0 6px}.two.one{grid-template-columns:1fr}
+.boonbase{display:block;width:min(300px,100%);height:auto;border-radius:10px}.boonpack{display:block;max-width:100%;transform-origin:50% 60%}.boonpack.shake{animation:packshake .32s ease-in-out infinite}@keyframes packshake{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg) translateY(-2px)}}
+.boonart.fresh canvas{animation:artout .7s cubic-bezier(.2,.9,.3,1.15)}@keyframes artout{0%{transform:scale(.72);opacity:0;filter:brightness(1.7)}100%{transform:none;opacity:1;filter:none}}
+@media (prefers-reduced-motion:reduce){.boonpack.shake,.boonart.fresh canvas{animation:none}}
 .boonplay .nmgoal:empty{display:none}.boonplay .nmgoal .pips{display:flex;flex-wrap:nowrap;gap:5px;place-items:initial}.boonplay .nmgoal .pip{flex:none;width:17px;height:11px}
 /* 세로 그림이 많이 잘리지 않게 넓은 화면에서는 창을 좁게 둔다 */
 .wide .sheet.full.boonplay{width:min(580px,95vw)}

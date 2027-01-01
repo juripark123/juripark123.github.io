@@ -79,7 +79,7 @@ const Land = (() => {
   const thumb = l => {
     const key = l.id + JSON.stringify(World.look()), c = el('canvas', { width: 360, height: 250 }), old = thumbs.get(key), put = im => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(im, 0, 0); }; if (old) { put(old); return c; }
     c.art = artOf(l); c.veil = () => { const h = 360 * 844 / 390; Scenes.mist(c.getContext('2d'), c.art, 0, -h * .3, 360, h, Core.season()); };   // 칠할 차례가 올 때까지 흐린 풍경
-    c.fill = () => { const old = thumbs.get(key); if (old) return put(old); const d = scene(l), keep = () => { if (d.later) return void setTimeout(keep, 250); put(d); thumbs.set(key, d); View.trim(thumbs, 18e5); }; keep(); }; return c;   // 그림이 아직 안 왔으면(later) 온 뒤에 옮긴다
+    c.fill = () => { const put0 = put, put1 = im => { const o = Scenes.ghost(c); put0(im); Scenes.melt(c, o); }, old = thumbs.get(key); if (old) return put1(old); const d = scene(l), keep = () => { if (d.later) return void setTimeout(keep, 250); put1(d); thumbs.set(key, d); View.trim(thumbs, 18e5); }; keep(); }; return c;   // 그림이 아직 안 왔으면(later) 온 뒤에 옮긴다
   };
   // 큰 그림을 먼저 화면이 멈추지 않게 풀고(soak) 칠한다. 베타를 그리기 시작한 뒤(going 2)에는 푸는 것이 자꾸 밀려서 예전처럼 바로 칠한다
   const paintNext = async () => { let c; while ((c = todo.shift()) && !c.isConnected); if (!c) { going = 0; return; } if (going < 2) { if (todo[0]) Scenes.soak(todo[0].art, World.look()); await Promise.race([Scenes.soak(c.art, World.look()), new Promise(ok => setTimeout(ok, 1500))]); } try { c.fill(); if (c.next) { going = 2; c.next(); } } catch (e) { console.warn(e); } requestAnimationFrame(paintNext); };

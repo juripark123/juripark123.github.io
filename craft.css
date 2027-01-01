@@ -19,4 +19,5 @@
 .imnone{position:absolute;left:50%;top:44%;translate:-50% -50%;width:max-content;max-width:86%;display:grid;gap:4px;padding:14px 20px;border-radius:var(--r);background:rgba(251,246,234,.94);text-align:center;word-break:keep-all;pointer-events:none}.imnone[hidden]{display:none}.imwhat{justify-content:center}
 .imagine .dreampick{padding-bottom:4px}.imagine .dreampick[hidden],.imagine .dreamgoal[hidden]{display:none}
 .imagine .dreamone{width:92px;padding:4px 2px}.imagine .dreamone canvas{width:88px;height:66px}.imagine .dreamgoal .icon{width:22px;height:22px}.imwhat{min-height:28px}
+.sidesbox:not(.col){padding-bottom:44px}.sidesbox>.cways{position:absolute;left:50%;bottom:6px;transform:translateX(-50%)}.sidesbox .cchip{padding:0 16px}.sidesbox.col>.cways{left:auto;right:6px;top:6px;bottom:6px;transform:none;flex-direction:column;border-radius:20px}.sidesbox.col .cchip{flex:1;padding:0 9px;font-size:13px}   /* 새끼 고르는 창과 베타 정보의 보는 쪽 단추 */
 @media(max-width:379px){.cchips{gap:4px;left:5px;right:5px}.cchip{padding:0 10px;font-size:13px}}

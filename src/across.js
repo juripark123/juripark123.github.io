@@ -17,7 +17,7 @@ const Across = (() => {
   // 건물과 수련 한 장. (x, y)는 가운데(foot이면 바닥 가운데), n은 너비. 그림은 소품 모음(새그림셋.py)에 있다
   const spot = id => THINGS[View.style][id === 'green' ? 'greenh' : id];
   function draw(g, id, x, y, n, foot) { const [, , w, h] = spot(id), H = n * h / w; g.imageSmoothingQuality = 'high'; Pics.fit(g, id === 'green' ? 'greenh' : id, x, foot ? y - H / 2 : y, n, H); }
-  const back = (p, name) => { p.el.classList.add('scenic'); p.box.style.background = Scenes.veil(`art/flow/${View.style}-${name}.webp`, name) + ' #dfe6cf'; };
+  const back = (p, name) => { p.el.classList.add('scenic'); Scenes.dress(p.box, `art/flow/${View.style}-${name}.webp`, name, 'center', '#dfe6cf'); };
   const thumb = (id, n = 84) => id === 'bridge' ? Easy.decor('bridge', n) : Scenes.late(el('canvas', { width: n * 2, height: n * 2, style: `width:${n}px;height:${n}px` }), g => { g.scale(2, 2); const [, , w, h] = spot(id); draw(g, id, n / 2, n / 2, n * Math.min(1, w / h)); });
 
   // 세운 날 밤 창에 거는 그림: 동네 지도에서 그 자리만 크게

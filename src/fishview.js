@@ -105,18 +105,19 @@ const View = (() => {
     if (owed.length) turn = requestAnimationFrame(more);
   }
   // 도감, 카드, 목록에 쓰는 작은 그림
-  function snap(f, w, h, { stage = 3, front = false, flare = .7, gill = flare < 1 ? 0 : 1, room = flare >= 1, zoom = null, part = null } = {}) {   // 목록 그림은 꼬리 종류가 보이게 조금 펴고, flare 1은 활짝 편 모습. room: 활짝 펼 자리를 남긴다
+  function snap(f, w, h, { stage = 3, front = false, flare = .7, gill = flare < 1 ? 0 : 1, room = flare >= 1, zoom = null, part = null, pose = null, pad = null } = {}) {   // pose: 도는 중 [어디서, 어디로, 꼬리를 남길 쪽, 지난 초]. pad: 오른쪽에 단추가 설 너비
+      // 목록 그림은 꼬리 종류가 보이게 조금 펴고, flare 1은 활짝 편 모습. room: 활짝 펼 자리를 남긴다
 
-    const key = [Health.sig(f), style, suitOf(f), Long.stamp(f), f.id, Object.values(f.g).join(), f.pt.seed, f.turn || 0, Core.dull(f).toFixed(1), Feed.level(f), Feed.power(f), w, h, stage, front, flare, gill, room].join('|');
+    const key = [Health.sig(f), style, suitOf(f), Long.stamp(f), f.id, Object.values(f.g).join(), f.pt.seed, f.turn || 0, Core.dull(f).toFixed(1), Feed.level(f), Feed.power(f), w, h, stage, front, flare, gill, room, pose, pad].join('|');
     if (!zoom && !part && snaps.has(key)) { const c = snaps.get(key); snaps.delete(key); snaps.set(key, c); return c; }
-    const e = zoom ? { ...zoom } : extent(f, stage); if (room && !zoom) { e.up = e.up * 1.12 + 12; e.dn = e.dn * 1.08 + 8; } const big = bigOf(f, stage), scale = zoom ? Math.min(w / (e.r - e.l), h / (e.up + e.dn)) / (zoom.same ? 1 : big) : Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) * (['ma', 'an', 'pa', 'be', 'un', 'wa', 'so'].includes(Genes.farOf(f)) ? .76 : Genes.dwarf(f) ? .68 : Genes.giant(f) ? 1 : .9) / big, d = density(scale) * 1;
-    atelier().size(w, h, d);
-    const r = studio.ready(); r.turn = front ? { from: 0, to: Math.PI / 2, t0: -9 } : { from: 0, to: 0, t0: -9 }; r.curl = front ? -1 : 0;
-    const cx = front ? 500 : (e.l + e.r) / 2, cy = 275 + (e.dn - e.up) / 2;
+    const e = zoom ? { ...zoom } : extent(f, stage); if (room && !zoom) { e.up = e.up * 1.12 + 12; e.dn = e.dn * 1.08 + 8; } const wide = w; w -= pad || 0; const big = bigOf(f, stage), scale = zoom ? Math.min(w / (e.r - e.l), h / (e.up + e.dn)) / (zoom.same ? 1 : big) : Math.min(w * .95 / (e.r - e.l), h * .95 / (e.up + e.dn)) * (['ma', 'an', 'pa', 'be', 'un', 'wa', 'so'].includes(Genes.farOf(f)) ? .76 : Genes.dwarf(f) ? .68 : Genes.giant(f) ? 1 : .9) / big, d = density(scale) * 1;
+    atelier().size(wide, h, d);
+    const r = studio.ready(); r.turn = pose ? { from: pose[0], to: pose[1], t0: 100 - pose[3], k: 1.4 } : front ? { from: 0, to: Math.PI / 2, t0: -9 } : { from: 0, to: 0, t0: -9 }; r.curl = pose ? pose[2] : front ? -1 : 0;
+    const cx = pose ? 500 + ((e.l + e.r) / 2 - 500) * Math.cos(r.yaw(760, 100)) : front ? 500 : (e.l + e.r) / 2, cy = 275 + (e.dn - e.up) / 2;
     studio.draw(f, { stage, flare, gill, still: 1, d, scale, x: w / 2 + (500 - cx) * scale * big, y: h / 2 + (275 - cy) * scale * big, now: 100, time: 1.9, ...part });
     const c = document.createElement('canvas'); c.width = studio.c.width; c.height = studio.c.height; c.getContext('2d').drawImage(studio.c, 0, 0);
     if (gone()) { c.lost = 1; setTimeout(mend, 60); return c; }          // 그리는 사이에 끊겼다. 빈칸을 기억해 두지 않는다
-    rest(); if (zoom || part) return c; snaps.set(key, c); trim(snaps, 7e6); return c;
+    rest(); if (zoom || part || pose && pose[3] < 9) return c; snaps.set(key, c); trim(snaps, 7e6); return c;
   }
   // 특별한 자세로 찍은 그림 (strike.js). 자세마다 닿는 넓이가 달라, 한 번 작게 그려 재고 그 크기에 맞춰 다시 그린다
   const boxes = new Map();
@@ -138,6 +139,20 @@ const View = (() => {
     const c = document.createElement('canvas'), fill = () => { const s = snap(f, w, h, o); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); }; if (o && o.later) { c.width = c.height = 1; soon(c, fill); } else fill();
     c.className = 'pic'; c.style.width = '100%'; c.style.aspectRatio = w + '/' + h; c.setAttribute('role', 'img'); c.setAttribute('aria-label', (f.name || Core.breedName(f)) + (f.sex === 'm' ? ' 수컷' : f.sex ? ' 암컷' : '')); if (!/^(ill|kid:|card:|odd:|find:)/.test(f.id)) c.who = f; c.span = w; c.redo = () => { const s = snap(f, w, h, o), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); c.width = s.width; c.height = s.height; g.drawImage(s, 0, 0); }; return c;
   }
+  // 왼쪽, 앞, 오른쪽을 볼 수 있는 큰 그림. 왼쪽 몸과 오른쪽 몸은 무늬가 서로 다르다. 누른 뒤 도는 동안만 그리고 평소에는 멈춘 그림이라 창이 무거워지지 않는다
+  // col: 단추를 오른쪽에 세운다(낮은 그림). 아니면 그림 아래에 자리를 더해(craft.css) 눕힌다. 그림 크기는 그대로라 그리는 시간이 늘지 않는다. set(f)은 보던 쪽 그대로 다른 아이로 바꾼다
+  function sides(f, w, h, { col = false } = {}) {
+    const WAYS = [['왼쪽', Math.PI], ['앞', Math.PI / 2], ['오른쪽', 0]], o = col ? { pad: 58 } : {}, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const c = picture(f, w, h, o); let at = 0, want = 0, curl = 0, run = 0;
+    const show = () => { const s = snap(f, w, h, o), g = c.getContext('2d'); if (c.width !== s.width || c.height !== s.height) { c.width = s.width; c.height = s.height; } else g.clearRect(0, 0, c.width, c.height); g.drawImage(s, 0, 0); }; c.redo = show;
+    const rest = () => { o.pose = at ? [at, at, curl, 9] : null; show(); };
+    const go = () => {
+      if (run || want === at) return; const from = at, to = want, front = Math.PI / 2; if (to === front) curl = from === 0 ? -1 : 1; let t0 = 0; run = 1; at = to; if (still) { run = 0; return rest(); }
+      requestAnimationFrame(function step(ms) { if (!c.isConnected) { run = 0; return rest(); } t0 = t0 || ms; const age = (ms - t0) / 1000; if (age * 1.4 > 1.43) { run = 0; rest(); return go(); } o.pose = [from, to, curl, age]; show(); requestAnimationFrame(step); });
+    };
+    const ways = el('div', { class: 'cways', role: 'group', 'aria-label': '보는 쪽' }, WAYS.map(([t, a]) => el('button', { type: 'button', class: 'cchip', 'aria-pressed': String(!a), onclick: e => { Sound.tap(); want = a; for (const b of ways.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); go(); } }, t)));
+    const box = el('div', { class: 'tank sidesbox' + (col ? ' col' : '') }, c, ways); box.set = x => { if (x === f) return; f = x; if (c.who) c.who = x; if (!run) show(); }; return box;
+  }
   // 물속 배경. Flow 그림이 있으면 쓰고, 없으면 가진 그림을 이어 붙인다
   const strip = (im, m) => (g, W, H) => { const iw = im.naturalWidth - 2 * m, ih = im.naturalHeight - 2 * m, tw = H * iw / ih, n = Math.max(1, Math.round(W / tw)), w = W / n; g.imageSmoothingEnabled = true; for (let i = 0; i < n; i++) { g.save(); g.translate(i * w, 0); if (i % 2) { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(im, m, m, iw, ih, 0, 0, w + .6, H); g.restore(); } };
   const cover = im => (g, W, H) => { const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = W / k, h = H / k; g.imageSmoothingEnabled = true; g.drawImage(im, (im.naturalWidth - w) / 2, (im.naturalHeight - h) / 2, w, h, 0, 0, W, H); };
@@ -146,7 +161,7 @@ const View = (() => {
     return (g, W, H) => { Scenes.paint(document.createElement('canvas').getContext('2d'), 'canal', 39, 84, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const h = H / Scenes.SPOTS.canal.water[3], w = h * 390 / 844, c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); Scenes.paint(c.getContext('2d'), 'canal', c.width, c.height, { phase: 1, season: Core.season(), vitality: 3, lanterns: 0, style }); const [sx, sy, sw, sh] = Scenes.SPOTS.canal.water, x = c.width * sx, cw = c.width * sw, n = Math.ceil(W / cw), q = W / n; g.imageSmoothingEnabled = true; for (let i = 0; i < n; i++) { g.save(); g.translate(i * q, 0); if (i % 2) { g.translate(q, 0); g.scale(-1, 1); } g.drawImage(c, x, c.height * sy, cw, c.height * sh, 0, 0, q + .6, H); g.restore(); } };
   }
   const dress = f => { const k = suitName(f); return k ? wildArt(style, suitSheet(k)) : Promise.resolve(); };   // 곧 만날 아이의 옷 그림을 먼저 받아 둔다
-  return { use, dress, water, myCanvas, get round() { return round; }, get style() { return style; }, get art() { return arts[style]; }, Fish, Guest, density, snap, posed, poseBox, picture, soon, trim, extent, shape, lookOf, bigOf };
+  return { use, dress, water, myCanvas, get round() { return round; }, get style() { return style; }, get art() { return arts[style]; }, Fish, Guest, density, snap, posed, poseBox, picture, sides, soon, trim, extent, shape, lookOf, bigOf };
 })();
 
 // 위에서 내려다본 베타. 옆모습을 구운 색(무늬, 살, 눈)을 그대로 읽어, 등은 둥근 몸에 입히고 지느러미는 물에 눕는 얇은 천으로 접어 그린다.
