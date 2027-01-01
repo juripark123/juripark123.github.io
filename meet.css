@@ -18,5 +18,5 @@
 .restdo .face{background:#fffdf6;box-shadow:inset 0 0 0 2px var(--coral),0 3px 0 rgba(120,80,40,.28)}.restdo .nm{font-weight:700}
 .restgain{display:flex}.tile .restgain .pict{width:20px;height:20px}
 @media(max-height:620px){.restdo .face{aspect-ratio:1/.6}.restask{font-size:16px;margin:0}.restback .pips .pict{width:26px;height:26px}}
-/* 첫인사: 지금 누를 곳 */
-.hicue{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 20px);padding:7px 16px 7px 10px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:17px;opacity:0;transition:opacity .25s;pointer-events:none}.hicue.on{opacity:1}.hicue .pict{width:30px;height:30px;flex:none}
+/* 오늘 줄의 하트 표시. 새집 구경(mail.js)이 쓴다 */
+.hiheart{display:block;width:17px;height:17px;color:var(--coral)}.hiheart .icon{width:100%;height:100%;display:block}.hiheart path{fill:currentColor}

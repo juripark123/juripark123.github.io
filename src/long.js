@@ -35,7 +35,7 @@ const Long = (() => {
     const kin = new Set([...s.fish, ...Object.values(s.past || {})].flatMap(c => c.parents || [])), log = (s.show || {}).log || [];
     for (const f of s.fish) {
       if (f.since == null) f.since = s.day; const L = life(f), m = L.m, now = old && f.since < s.day ? 0 : s.day, put = (k, ok, day = now) => { if (ok && m[k] == null) m[k] = day; };
-      put('first', f.first, f.first); put('call', f.love >= 10); put('hand', typeof Hand !== 'undefined' && Hand.trust(f) >= .95); put('trip', f.went); put('drill', typeof Drill !== 'undefined' && Drill.known(f).length); put('well', f.well, f.well); put('mate', f.mate); put('baby', kin.has(f.id)); const w = log.filter(x => x.id === f.id && x.rank < 3).pop(); put('show', w, w && w.day);
+      put('call', f.love >= 10); put('hand', typeof Hand !== 'undefined' && Hand.trust(f) >= .95); put('trip', f.went); put('drill', typeof Drill !== 'undefined' && Drill.known(f).length); put('well', f.well, f.well); put('mate', f.mate); put('baby', kin.has(f.id)); const w = log.filter(x => x.id === f.id && x.rank < 3).pop(); put('show', w, w && w.day);
       const n = OPEN.filter(d => days(f) >= d).length; if (L.h.length < n) for (const id of taste(f)) if (L.h.length < n && !L.h.some(h => h[0] === id)) L.h.push([id, 0, 0]);
       if (old) L.said = steps(f).length;
     }
@@ -79,7 +79,7 @@ const Long = (() => {
   const sign = (id, w = 40) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '4 0 48 54'); s.setAttribute('class', 'habsign'); s.setAttribute('width', w); s.setAttribute('height', w); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', HABIT[id].line); s.append(p); return s; };
   // 베타 정보의 한 줄. 누르면 추억이 열린다
   const chip = (f, go) => { if (f.since == null || !mine(f)) return null; const n = habits(f).length, L = [pict('cal'), el('b', { class: 'grow' }, `함께한 지 ${days(f) + 1}일${about(f)}`), n ? el('span', { class: 'muted' }, `버릇 ${found(f)}/${n}`) : null]; return go ? el('button', { type: 'button', class: 'note row longchip', onclick: () => { Sound.tap(); go(); } }, L, icon('right')) : el('p', { class: 'note row longchip' }, L); };
-  const MEM = { call: ['talk', '이름을 알아들음'], hand: ['hand', '손끝까지 옴'], first: ['family', '첫인사'], trip: ['boat', '첫 모험'], drill: ['play', '첫 춤 연습'], show: ['show', '첫 리본'], mate: ['breed', '짝을 만남'], baby: ['fry', '새끼를 봄'], well: ['health', '아팠다 나음'] };
+  const MEM = { call: ['talk', '이름을 알아들음'], hand: ['hand', '손끝까지 옴'], trip: ['boat', '첫 모험'], drill: ['play', '첫 춤 연습'], show: ['show', '첫 리본'], mate: ['breed', '짝을 만남'], baby: ['fry', '새끼를 봄'], well: ['health', '아팠다 나음'] };
   const NTH = ['', '첫', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째'], when = d => `${d > Core.YEAR ? (y => (NTH[y] || y) + ' 해 ')(Math.ceil(d / Core.YEAR)) : ''}${Core.SEASONS[Math.floor((d - 1) % Core.YEAR / 14)]} ${(d - 1) % 14 + 1}일`;
   function memories(f) {
     const L = []; for (const [k, d] of Object.entries(f.life.m)) if (MEM[k]) L.push({ d, ic: MEM[k][0], t: MEM[k][1] }); for (const h of f.life.h) if (h[1]) L.push({ d: h[1], sign: h[0], t: HABIT[h[0]].name }); for (const n of steps(f)) L.push({ d: f.since + n, ic: 'cal', t: stepName(n), est: f.est });

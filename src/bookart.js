@@ -97,10 +97,12 @@ const BookArt = (() => {
   const copy = s => { const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
   function put(slot, c, w, h) { if (c.parentNode) c = copy(c); c.className = 'pic'; c.style.cssText = `width:100%;aspect-ratio:${w}/${h}`; slot.prepend(c); slot.job = null; }
   // 그림 자리. draw는 새 캔버스를 돌려준다. hide면 실루엣과 물음표
-  function slot(id, w, h, draw, hide, name) {
-    fresh(); id += '|' + (hide ? 1 : 0); const e = el('div', { class: 'tank art' + (hide ? ' hid' : ''), role: 'img', 'aria-label': hide ? '아직 못 만난 모습' : name, style: `aspect-ratio:${w}/${h}` }, hide ? el('span', { 'aria-hidden': 'true' }, '?') : null);
-    if (done.has(id)) { if (!dry) put(e, copy(done.get(id)), w, h); } else e.job = () => { const c = done.get(id) || draw(); if (!c.lost) { done.set(id, copy(c)); View.trim(done, ROOMY ? 9e6 : 6e6); } put(e, c, w, h); };   // 기억하는 것은 따로 한 장. 화면에 붙인 것을 기억하면 닫은 창이 통째로 남는다
-
+  // save: 늘 같은 견본이면 그리기 전에 폰에 남긴 그림(drawn.js)을 찾고, 없으면 그린 뒤 남긴다. save()가 거짓이면 아직 옷 그림이 안 온 것이라 남기지 않는다
+  function slot(id, w, h, draw, hide, name, save) {
+    fresh(); id += '|' + (hide ? 1 : 0); const own = id + '|' + w + 'x' + h; const e = el('div', { class: 'tank art' + (hide ? ' hid' : ''), role: 'img', 'aria-label': hide ? '아직 못 만난 모습' : name, style: `aspect-ratio:${w}/${h}` }, hide ? el('span', { 'aria-hidden': 'true' }, '?') : null);
+    if (done.has(id)) { if (!dry) put(e, copy(done.get(id)), w, h); } else e.job = () => { const c = done.get(id) || draw(); if (!c.lost) { const k = copy(c); done.set(id, k); View.trim(done, ROOMY ? 9e6 : 6e6); if (save && save()) Drawn.put(own, k); } put(e, c, w, h); };   // 기억하는 것은 따로 한 장. 화면에 붙인 것을 기억하면 닫은 창이 통째로 남는다
+    if (e.job && save && w < 300 && Drawn.has(own)) { const real = e.job, at = style, mine = dry; e.kept = 1; e.job = () => { e.job = null; Drawn.get(own).then(b => {   // 꺼내는 동안은 그릴 것이 없다. 못 꺼내면 그린다
+      if (!b || at !== style) { if (b) b.close(); e.job = real; if (e.isConnected) { wait.push(e); go(); } return; } const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); b.close(); done.set(id, copy(c)); View.trim(done, ROOMY ? 9e6 : 6e6); if (!mine) put(e, c, w, h); }); }; }
     e.wide = w; e.again = () => { const old = e.querySelector('canvas.pic'), c = draw(); if (old) old.remove(); put(e, c, w, h); };
     return e;
   }
@@ -111,18 +113,19 @@ const BookArt = (() => {
     const t = Genes.traits(f), want = Object.fromEntries(FORM.filter(k => k in t).map(k => [k, t[k]])), id = 'form:' + JSON.stringify([want, w, h, o]);
     if (!done.has(id)) done.set(id, shade(copy(View.snap(make('form', want), w, h, o)))); return copy(done.get(id));
   }
-  const fish = (id, f, w, h, o, hide, name) => slot(id, w, h, () => { if (hide) return shadow(f(), w, h, o); const mono = isGray(id) || SHAPE.test(id), it = /^finc:(?!match)/.test(id) ? plainBody({ ...f() }) : /^face:/.test(id) ? sameBody({ ...f() }) : f(), c = View.snap(it, w, h, o), k = o && o.zoom ? c : copy(c); return !mono ? sized(id) ? ruler(copy(c), id, w, h, o) : k : SHAPE.test(id) ? gray(k) : ruler(light(gray(k, DEEP.test(id)), id, it, w, h, o), id, w, h, o); }, hide, name);
+  const dressed = f => { const k = suitName(f); return !k || !!suitArt(k, View.style); };
+  const fish = (id, f, w, h, o, hide, name, mine) => slot(id, w, h, () => { if (hide) return shadow(f(), w, h, o); const mono = isGray(id) || SHAPE.test(id), it = /^finc:(?!match)/.test(id) ? plainBody({ ...f() }) : /^face:/.test(id) ? sameBody({ ...f() }) : f(), c = View.snap(it, w, h, o), k = o && o.zoom ? c : copy(c); return !mono ? sized(id) ? ruler(copy(c), id, w, h, o) : k : SHAPE.test(id) ? gray(k) : ruler(light(gray(k, DEEP.test(id)), id, it, w, h, o), id, w, h, o); }, hide, name, mine ? null : () => dressed(f()));
   const sameBody = f => { const lk = View.lookOf(f), G = [.45, .45, .45]; lk.irid = G; lk.pig = [.03, .03, .03]; lk.coat = [...lk.coat.slice(0, 4), ...G, 0, ...G, 0]; return f; };
   const plainBody = f => { const lk = View.lookOf(f); lk.pig = [.62, .62, .62]; lk.irid = [.72, .72, .72]; return f; };
   // 옷 그림이 아직 안 온 아이는 빈칸으로 두었다가 그림이 오면 그린다. 끝내 못 받으면 예전 그림으로 그린다
   const tardy = (e, key) => {
-    const job = e.job; if (!job || !/^(myth|wild):/.test(key)) return e; const k = suitName(sample(key)); if (!k || suitArt(k, View.style)) return e;
+    const job = e.job; if (!job || e.kept || !/^(myth|wild):/.test(key)) return e; const k = suitName(sample(key)); if (!k || suitArt(k, View.style)) return e;
     e.job = () => { e.job = null; View.dress(sample(key)).then(() => { e.job = job; if (e.isConnected) { wait.push(e); go(); } }); }; return e;
   };
   const stamp = (key, hide, name, w = 112, h = 84) => tardy(fish(key + w, () => sample(key), w, h, zoomOf(key) ? { zoom: zoomOf(key), front: key === 'iris:odd' } : {}, hide, name), key);
   // 야생 종의 수컷과 암컷을 나란히. 암컷의 열쇠는 'wild:종:f'
   const couple = (key, name) => el('div', { class: 'wpair' }, [['m', '수컷'], ['f', '암컷']].map(([x, n]) => { const e = stamp(x === 'f' ? key + ':f' : key, false, `${name} ${n}`, 320, 176); e.append(el('span', { class: 'who' }, sexMark({ sex: x }), n)); return e; }));
-  const card = (c, own, w = 160, h = 118) => (e => { if (own && own.sex && !/^book:/.test(own.id)) e.append(nameTag(own)); return e; })(fish('card:' + c.id + (own ? own.id : '') + w, () => own || sampleOf(c), w, h, CLOSE[c.id] ? { zoom: CLOSE[c.id], front: c.id === 'socks' } : {}, !own, c.name));
+  const card = (c, own, w = 160, h = 118) => (e => { if (own && own.sex && !/^book:/.test(own.id)) e.append(nameTag(own)); return e; })(fish('card:' + c.id + (own ? own.id : '') + w, () => own || sampleOf(c), w, h, CLOSE[c.id] ? { zoom: CLOSE[c.id], front: c.id === 'socks' } : {}, !own, c.name, own && !/^book:/.test(own.id)));
   // 진짜 비율로 나란히 보는 크기. 넓이 w가 15cm다
   const span = (k, hide, name, w = 270) => {
     const W = Math.round(w * Genes.CM[k] / 15), box = document.createElement('canvas'); let ratio = .5;
@@ -149,7 +152,7 @@ const BookArt = (() => {
     const my = ++round; let i = 0, at = null; const more = () => {
       if (my !== round) return; fresh(); if (at !== style) { at = style; i = 0; } const t = performance.now();
       while (i < L.length && performance.now() - t < 8) { dry = 1; try { let e = L[i++](); if (e && e.querySelector && !e.classList.contains('art')) e = e.querySelector('.art'); if (e && e.job) e.job(); } catch (err) { console.warn(err); } finally { dry = 0; } }
-      if (i < L.length) later(more); }; later(more);
+      if (i < L.length) later(more); }; Drawn.ready.then(() => { if (my === round) later(more); });   // 남긴 그림이 있는지 먼저 본다
   }
   // 그래픽 연결이 끊긴 동안 빈칸이 된 그림을 다시 그린다 (fishview.js)
   function mend(empty) { for (const e of document.querySelectorAll('.art')) { const c = e.again && e.querySelector('canvas.pic'); if (c && empty(c)) try { e.again(); } catch (err) {} } }

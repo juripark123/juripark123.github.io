@@ -128,13 +128,14 @@ const Core = (() => {
   function later(fn) { jobs.push(fn); if (!busy) { busy = 1; setTimeout(work, 60); } }
   function work() { if (typeof window !== 'undefined' && window.place && !['room', 'village', 'tank'].includes(window.place)) return void setTimeout(work, 1500);   // 놀이와 모험 중에는 쉰다
     if (Date.now() - touched < 1200) return void setTimeout(work, 700);   // 손이 화면에 있는 동안에도 쉰다
-    const fn = jobs.shift(); try { fn && fn(); } catch (e) { console.warn(e); } if (jobs.length) setTimeout(work, 200); else busy = 0; }
+    const t = performance.now(); do { const fn = jobs.shift(); try { fn && fn(); } catch (e) { console.warn(e); } } while (jobs.length && performance.now() - t < 4);   // 금방 끝나는 일은 몰아서 하고, 오래 걸린 일 뒤에는 그만큼 길게 쉰다(걸린 시간의 여섯 배, 길어야 1.5초)
+    if (jobs.length) setTimeout(work, Math.min(1500, Math.max(200, (performance.now() - t) * 6))); else busy = 0; }
   // 집에 있는 동안 우리 집 짝들을 미리 셈해 둔다. 교배 창을 열 때 멈추지 않는다
   let warmed = '', seen = '';
   function warm() {
     if (typeof Book !== 'undefined' && Book.ahead) Book.ahead(later);
     if (typeof Land !== 'undefined' && Land.ahead) Land.ahead(later);
-    if (typeof See !== 'undefined') { const own = [View.style, ...S.fish.map(f => f.id)].join(); if (own !== seen) { seen = own; for (const f of S.fish) later(() => See.prep([f])); } }
+    if (typeof See !== 'undefined') { const own = [View.style, ...S.fish.map(f => f.id)].join(); if (own !== seen) { seen = own; const L = S.fish.slice(); (typeof Drawn === 'undefined' ? Promise.resolve() : Drawn.ready).then(() => { for (const f of L) later(() => See.prep([f])); }); } }
     const L = S.fish.filter(f => !f.family && !f.myth), key = [Object.keys(S.cards).length, ...L.map(f => f.id)].join(); if (!S.broods || key === warmed) return; warmed = key; const best = new Map();
     for (const m of L) if (m.sex === 'm') for (const f of L) if (f.sex === 'f') later(() => { if (key === warmed) for (const x of cardsFrom(m, f, 1)) if (x.c.shown && !((best.get(x.c) || {}).p >= x.p)) best.set(x.c, { m, f, p: x.p }); });
     later(() => { if (key === warmed) for (const b of best.values()) later(() => { if (key === warmed) cardsFrom(b.m, b.f); }); });

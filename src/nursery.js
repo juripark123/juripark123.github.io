@@ -214,7 +214,7 @@ const Nursery = (() => {
     function choose(k, j = 0) {                                   // 닮은 형제 가운데 마음에 드는 한 마리를 고른다
       if (ST[k.id]) return; const i = o.kids.indexOf(k), n = Math.min(6, o.many[i]), from = Math.max(0, Math.min(j, o.many[i]) - n + 1), L = Array.from({ length: n }, (_, m) => twin(k, from + m)); let f = L[j - from], name = k.name || Core.freshName();
       const q = sheet(Core.breedName(k), [], { foot: [btn(`${o.many[i] > 1 ? '무리 ' : ''}분양 · +${Core.price(k)}코인`, async () => { if (!s.kept && left().length < 2) return toast('한 마리는 간직해 주세요'); const c = cardOf(k), z = TraitPic.lastNote([k], left()); if ((c || z) && !await ask(c ? '새 카드의 아이예요' : '정말 분양할까요?', [z, c ? `분양하면 '${c.name}' 카드를 얻지 못해요. ${rival(c) ? '간직하면 솔이도 이겨요. ' : ''}그래도 분양할까요?` : null], '분양하기')) return; if (ST[k.id]) return; Core.adopt(k); ST[k.id] = 'go'; Core.save(); Sound.coin(); q.close(); }, 'sub'), btn('간직하기', () => {
-        f.name = name; const ok = r => { if (typeof r === 'string') return toast(r); if (f !== k) { f.base = o.kids[i].base || k.id; o.kids[i] = f; SEEN[f.id] = 1; } ST[f.id] = 'keep'; Debut.kept(f); Core.save(); q.close(); Book.got(r); };
+        f.name = name; const ok = r => { if (typeof r === 'string') return toast(r); if (f !== k) { f.base = o.kids[i].base || k.id; o.kids[i] = f; SEEN[f.id] = 1; } ST[f.id] = 'keep'; Core.save(); q.close(); Book.got(r); };
         typeof Tanks !== 'undefined' && Tanks.keep ? Tanks.keep(f, ok, Core.priceAll(left().filter(x => x !== k))) : ok(Core.keep(f));
       })], onclose: draw });
       const bare = c => { const b = !f.name && c.querySelector('.who b'); if (b) b.remove(); return c; };   // 이름이 없을 때는 창 제목과 같은 긴 이름표가 지느러미를 가리지 않게 암수만

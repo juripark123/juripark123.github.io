@@ -1,5 +1,5 @@
 // 새 장소 넷의 대표 놀이. 틀과 보상은 scenic.js의 것을 그대로 쓰고 놀이만 LIST에 더한다
-// 빨래터: 빨래 방망이(박자에 톡). 물레방앗간: 물레 돌리기(빙글빙글 끌기). 옛 양어장: 물 맞추기(누르고 있다 떼기). 검은 물 숲: 등불로 찾기(비추기)
+// 빨래터: 빨래 방망이(박자에 톡). 물레방앗간: 물레 돌리기(빙글빙글 끌기). 옛 양어장: 물길 긋기(선 긋기). 검은 물 숲: 등불로 찾기(비추기)
 (() => {
   const R = Math.random, TAU = Math.PI * 2, pick = a => a[R() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = L => [...L].sort(() => R() - .5);
   const glow = (g, x, y, r, c) => { const s = g.createRadialGradient(x, y, 1, x, y, r); s.addColorStop(0, c); s.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2); };
@@ -55,28 +55,116 @@
       } };
   }
 
-  // ---------- 옛 양어장: 물 맞추기. 누르고 있으면 물이 차고, 줄에서 손을 뗀다 ----------
-  const IN = [.115, .2, .885, .865];                               // 수조 그림에서 유리 안쪽의 자리
-  function pour(C) {
-    const { W, H, k, lv, man } = C, S = Math.min(W * .74, H * .42), a0 = 272 / 260, X = W * .46, Y = H * .8, w = a0 > 1 ? S : S * a0, h = w / a0, N = 6, speed = .3 + lv * .022; let no = 0, on = 0, lv0 = 0, v = 0, goal = 0, wait = 0, sum = 0, n = 0, t = 0, slide = 1, best = null, kids = []; man.hide = 1;
-    const next = () => { goal = .34 + R() * .5; lv0 = v = 0; wait = 0; best = null; t = 0; slide = 1; }; next(); const star = () => sum >= 13 ? 3 : sum >= 7 ? 2 : 1, L = X - w / 2 + w * IN[0], RR = X - w / 2 + w * IN[2], T0 = Y - h + h * IN[1], B = Y - h + h * IN[3], at = u => B - (B - T0) * u;
-    function stop() {
-      if (wait) return; on = 0; const e = Math.abs(lv0 - goal), p = e < .035 ? 3 : e < .08 ? 2 : e < .14 ? 1 : 0; sum += p; best = p; wait = 1.05; if (p) { n++; p > 1 ? Sound.good() : Sound.pop(); Sound.buzz(p * 12); C.say(['', '아슬아슬!', '좋아요!', '딱 맞아요!'][p], X, T0 - 26 * k, p === 3 ? '#ffe48a' : '#fff', p === 3 ? 1.2 : 1); C.spark(X, at(lv0), p === 3 ? '#ffe48a' : '#dff6fb', p * 9); if (p === 3) C.hero.act('joy'); } else { Sound.no(); C.say(lv0 > goal ? '너무 많아요' : '조금 모자라요', X, T0 - 26 * k, '#ffc0ae'); }
+  // ---------- 옛 양어장: 물길 긋기. 선을 그으면 물이 그 위를 흘러 수조로 간다 ----------
+  // 이끼 낀 돌 무늬: 물받이와 둑을 칠한다
+  let stone = null; const slab = g => { const a = Pics.art('slab'); if (!a) return '#a9aca0'; if (!stone) { stone = el('canvas', { width: 96, height: 96 }); const q = stone.getContext('2d'); for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { q.save(); q.translate(i * 96, j * 96); q.scale(i ? -1 : 1, j ? -1 : 1); q.drawImage(a.im, a.x, a.y, a.w, a.h, 0, 0, 48, 48); q.restore(); } } return g.createPattern(stone, 'repeat'); };
+  const mark = (g, x0, x1, y, k, c = '#ff5a3c') => { g.strokeStyle = c; g.lineWidth = 4 * k; g.setLineDash([9 * k, 6 * k]); g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); g.setLineDash([]); };
+  const tap = (g, x, y, s, flip) => { g.save(); g.translate(x - (flip ? -1 : 1) * s * .38, y - s * .34); if (flip) g.scale(-1, 1); Pics.draw(g, 'valve', s); g.restore(); };   // x, y는 물이 나오는 구멍
+  // 390 x 560 칸에 적은 판. tap 물 나오는 구멍, tank 수조 가운데, S 돌[x, y, 반지름, 그림], P 기둥[x, 위 y, 너비, 아래 y(없으면 바닥)], orb 구슬, ink 짧게 그은 선의 길이
+  const MAP = [
+    { tap: [120, 70], tank: 262, S: [], P: [], orb: [205, 300], ink: 260 },
+    { tap: [285, 70], tank: 105, S: [[196, 395, 34, 'boulder']], P: [], orb: [216, 250], ink: 300 },
+    { tap: [75, 70], tank: 300, S: [], P: [[172, 290, 44]], orb: [235, 270], ink: 350 },
+    { tap: [222, 70], tank: 195, S: [[195, 300, 50, 'boulder']], P: [], orb: [272, 322], ink: 250 },
+    { tap: [315, 70], tank: 90, S: [[225, 250, 36, 'boulder'], [205, 440, 36, 'boulder']], P: [], orb: [122, 288], ink: 400 },
+    { tap: [204, 70], tank: 88, S: [[178, 270, 42, 'boulder']], P: [], orb: [250, 300], ink: 290 },
+    { tap: [70, 70], tank: 310, S: [[300, 320, 40, 'boulder']], P: [[165, 250, 44]], orb: [210, 215], ink: 380 },
+    { tap: [300, 70], tank: 90, S: [[150, 200, 34, 'boulder'], [200, 330, 34, 'boulder']], P: [[215, 400, 44]], orb: [90, 290], ink: 400 },
+    // 아래 열여섯은 gen.mjs로 찾은 판. 모두 풀리는 것을 확인했고 뒤로 갈수록 어렵다
+    { tap: [98, 70], tank: 298, S: [[60, 227, 36, 'boulder']], P: [], orb: [221, 363], ink: 180 },
+    { tap: [232, 70], tank: 268, S: [[76, 380, 33, 'boulder'], [264, 241, 45, 'boulder']], P: [], orb: [187, 274], ink: 190 },
+    { tap: [295, 70], tank: 297, S: [[59, 309, 30, 'boulder'], [305, 326, 34, 'boulder'], [131, 198, 38, 'boulder']], P: [[180, 392, 44]], orb: [269, 367], ink: 170 },
+    { tap: [146, 70], tank: 136, S: [[62, 337, 30, 'boulder'], [181, 338, 37, 'boulder']], P: [[300, 299, 44]], orb: [124, 270], ink: 180 },
+    { tap: [191, 70], tank: 213, S: [[317, 248, 38, 'boulder'], [215, 276, 40, 'boulder']], P: [], orb: [154, 308], ink: 190 },
+    { tap: [308, 70], tank: 161, S: [[132, 192, 32, 'boulder'], [184, 359, 35, 'boulder'], [317, 386, 37, 'boulder']], P: [], orb: [271, 274], ink: 170 },
+    { tap: [123, 70], tank: 207, S: [[204, 313, 33, 'boulder'], [153, 231, 33, 'boulder']], P: [[99, 409, 44]], orb: [84, 295], ink: 170 },
+    { tap: [68, 70], tank: 297, S: [[99, 310, 36, 'boulder'], [246, 345, 31, 'boulder']], P: [], orb: [243, 308], ink: 230 },
+    { tap: [308, 70], tank: 299, S: [[321, 224, 45, 'boulder']], P: [], orb: [240, 377], ink: 140 },
+    { tap: [187, 70], tank: 140, S: [[213, 209, 44, 'boulder'], [90, 196, 41, 'boulder']], P: [], orb: [124, 363], ink: 280 },
+    { tap: [128, 70], tank: 104, S: [[121, 206, 30, 'boulder']], P: [[262, 363, 44]], orb: [163, 202], ink: 190 },
+    { tap: [226, 70], tank: 288, S: [[243, 265, 45, 'boulder']], P: [], orb: [164, 279], ink: 240 },
+    { tap: [315, 70], tank: 140, S: [[245, 248, 44, 'boulder'], [149, 333, 36, 'boulder']], P: [], orb: [222, 364], ink: 200 },
+    { tap: [115, 70], tank: 104, S: [[266, 317, 44, 'boulder'], [129, 205, 36, 'boulder']], P: [], orb: [121, 328], ink: 250 },
+    { tap: [129, 70], tank: 279, S: [[231, 306, 37, 'boulder']], P: [[129, 266, 44]], orb: [180, 225], ink: 330 },
+    { tap: [309, 70], tank: 208, S: [[270, 260, 41, 'boulder']], P: [[95, 348, 44]], orb: [316, 283], ink: 260 }];
+  // 놀이 물: 바탕과 갈리게 짙고 맑은 파랑
+  const pool = (g, x0, x1, y, b, t, amp) => { const top = () => { for (let i = 0; i <= 10; i++) g.lineTo(x0 + (x1 - x0) * i / 10, y + Math.sin(t * 6 + i * .9) * amp); }; g.fillStyle = 'rgba(40,160,220,.72)'; g.beginPath(); g.moveTo(x0, b); top(); g.lineTo(x1, b); g.fill(); g.strokeStyle = '#eefaff'; g.lineWidth = 2.5; g.beginPath(); top(); g.stroke(); };
+  const NP = 230, TW = 152, TH = TW * 520 / 542, FLOOR = 545, I = [.115, .2, .885, .865], RAD = 5, WALL = 4, MAXINK = 620, NEED = .72;
+  function line(C) {
+    const { W, H, k, lv, man } = C, s = Math.min(W / 390, (H - 268 * k) / 560), ox = (W - 390 * s) / 2, oy = H - 80 * k - 560 * s, N = 5, from = Math.min(MAP.length - N, lv * 2); man.hide = 1;
+    const order = lv > 7 ? [...MAP.keys()].slice(8).sort(() => R() - .5).slice(0, N).sort((a, b) => a - b) : Array.from({ length: N }, (_, i) => from + i); /* 갈 때마다 두 판씩 새 판이 나오고, 여덟 번 뒤에는 어려운 판에서 섞어 낸다 */ let no = -1, M, path, ghost, drops, seg, level, sent, mode, wait, tries, ink, orb, score = 0, won = 0, flip, acc = 0, slide = 0, used = 0, last = '', dry = 0;
+    const fx = x => flip ? 390 - x : x, wipe = () => { path = []; drops = []; level = 0; sent = 0; ink = 0; mode = 'draw'; wait = 0; orb = 0; dry = 0; };
+    function next() { if (++no >= N) { if (star() === 3) C.hero.act('joy'); return C.end(star()); } const m = MAP[order[no]]; flip = no && R() < .5; M = { tap: [fx(m.tap[0]), m.tap[1]], tank: fx(m.tank), S: m.S.map(([x, ...q]) => [fx(x), ...q]), P: m.P.map(([x, ...q]) => [fx(x), ...q]), orb: [fx(m.orb[0]), m.orb[1]], ink: m.ink, turn: (m.tap[0] > 195) !== !!flip }; tries = 0; ghost = null; slide = 1; wipe(); const l = M.tank - TW / 2, y = FLOOR - TH; walls = [[l, FLOOR, l, y + 8], [l, y + 8, l + TW * I[0], y + TH * I[1]], [l + TW, FLOOR, l + TW, y + 8], [l + TW, y + 8, l + TW * I[2], y + TH * I[1]]]; }
+    let walls = []; const star = () => score >= 12 ? 3 : score >= 7 ? 2 : 1;
+    // 돌과 기둥 속으로는 선을 긋지 못한다
+    const hit = (x, y) => M.S.some(([a, b, r]) => Math.hypot(a - x, b - y) < r + 3) || M.P.some(([a, b, w]) => Math.abs(a - x) < w / 2 + 3 && y > b - 3) || (Math.abs(x - M.tank) < TW / 2 + 4 && y > FLOOR - TH + 6);
+    const at = (x, y) => [(x - ox) / s, (y - oy) / s];
+    // 바탕: 풍경을 아주 작게 줄였다 키워 흐리고 크림빛을 덮는다. 수도꼭지, 수조, 돌과 섞여 보이지 않게(01-01 주리). 한 번만 만든다
+    let fog = null, fogAt = 0, base = null, baseNo = -1;
+    function mist() {
+      if (fog && (fogAt > 2 || C.t < fogAt * .8)) return fog; fogAt++; const src = C.sc.c, a = el('canvas', { width: 40, height: Math.round(40 * H / W) }), q = a.getContext('2d'), v = C.sc.wide, e = src.width / (v ? v.aw : C.sc.w), X = v ? -v.L : -C.sc.x, Y = v ? -v.T : -C.sc.y; q.imageSmoothingQuality = 'high';
+      const half = el('canvas', { width: 160, height: Math.round(160 * H / W) }), z = half.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(src, X * e, Y * e, W * e, H * e, 0, 0, half.width, half.height); q.drawImage(half, 0, 0, a.width, a.height);
+      fog = el('canvas', { width: 160, height: half.height }); const o = fog.getContext('2d'); o.filter = World.dark() || 'none';   // 밤빛은 바탕에만 입힌다
+      o.imageSmoothingQuality = 'high'; o.fillStyle = '#fbf3df'; o.fillRect(0, 0, 160, half.height); o.globalAlpha = .42; o.drawImage(a, 0, 0, 160, half.height); return fog;
     }
-    return { star, score: () => n, go: () => (no + (wait ? 1 : 0)) / N, rise: 1, get level() { return lv0; }, get goal() { return goal; }, get busy() { return wait > 0 || slide > .05; }, get sum() { return sum; },
-      down() { if (!wait && slide < .3) { on = 1; Sound.splash(); } }, up() { if (on) stop(); },
+    // 판마다 움직이지 않는 것(돌, 기둥, 수조, 꼭지)은 한 장에 미리 그린다. 뒤에 옅은 그늘을 깔아 바탕에서 떠 보이게
+    function still(D) {
+      if (base && baseNo === no) return base; const miss = Scenes.miss, c = el('canvas', { width: Math.round(W * D), height: Math.round(H * D) }), q = c.getContext('2d'); q.setTransform(D * s, 0, 0, D * s, D * ox, D * oy);
+      for (const [a, b, w] of M.P) { const h = FLOOR - b; shadow(q, a, FLOOR, w * .8); q.save(); q.fillStyle = slab(q); q.strokeStyle = 'rgba(52,54,44,.95)'; q.lineWidth = 2.5; q.beginPath(); q.roundRect(a - w / 2, b, w, h, 5); q.fill(); q.stroke(); q.restore(); Pics.fit(q, 'stonetile', a, b + 6, w * 1.24, 20); }
+      for (const [a, b, r, id] of M.S) C.pic(q, id, a, b, r * 2.5); shadow(q, M.tank, FLOOR - 2, TW * .52); C.pic(q, 'ctank', M.tank, FLOOR, TW, { foot: 1 }); tap(q, ...M.tap, 112, M.turn);
+      q.setTransform(1, 0, 0, 1, 0, 0); const E = .25 * D, o = el('canvas', { width: Math.round(W * .25 * D), height: Math.round(H * .25 * D) }), z = o.getContext('2d'); z.shadowColor = 'rgba(58,40,20,.6)'; z.shadowBlur = 9 * E; z.shadowOffsetY = 3 * E; z.drawImage(c, 0, 0, o.width, o.height); q.globalCompositeOperation = 'destination-over'; q.drawImage(o, 0, 0, c.width, c.height); base = c; baseNo = miss === Scenes.miss ? no : -1; return c;   // 그늘은 넷에 하나 크기로 흐려 판이 바뀔 때 멈칫하지 않게
+    }
+    function draw(x, y) { const a = path.at(-1); if (!a) { if (!hit(x, y)) path.push([x, y]); return; } const d = Math.hypot(x - a[0], y - a[1]); if (d < 7) return; const n = Math.ceil(d / 7); for (let i = 1; i <= n; i++) { const b = path.at(-1), p = [a[0] + (x - a[0]) * i / n, a[1] + (y - a[1]) * i / n]; if (ink >= MAXINK || hit(...p)) return; ink += Math.hypot(p[0] - b[0], p[1] - b[1]); path.push(p); } }
+    function pour() { if (path.length < 3) { path = []; ink = 0; return; } mode = 'pour'; seg = [...walls]; const Q = path.filter((_, i) => i % 2 === 0 || i === path.length - 1); for (let i = 1; i < Q.length; i++) seg.push([...Q[i - 1], ...Q[i]]); seg = seg.map(([a, b, c, d]) => ({ a, b, x: c - a, y: d - b, q: (c - a) ** 2 + (d - b) ** 2 || 1, x0: Math.min(a, c) - 10, x1: Math.max(a, c) + 10, y0: Math.min(b, d) - 10, y1: Math.max(b, d) + 10 })); Sound.splash(); }
+    const push = (p, nx, ny, over) => { p.x += nx * over; p.y += ny * over; const v = p.vx * nx + p.vy * ny; if (v < 0) { p.vx -= nx * v * 1.12; p.vy -= ny * v * 1.12; } p.wet = 1; };
+    const inL = () => M.tank - TW / 2 + TW * I[0], inR = () => M.tank - TW / 2 + TW * I[2], rim = FLOOR - TH + TH * I[1];
+    function step(h) {
+      if (sent < NP) { acc += h * 110; while (acc >= 1 && sent < NP) { acc--; sent++; drops.push({ x: M.tap[0] + (R() - .5) * 1.6, y: M.tap[1], vx: (R() - .5) * 3, vy: 90, t: 0, n: sent }); } }
+      for (const p of drops) {
+        p.t += h; p.vy = Math.min(620, p.vy + 820 * h); p.x += p.vx * h; p.y += p.vy * h;
+        for (const q of seg) { if (p.x < q.x0 || p.x > q.x1 || p.y < q.y0 || p.y > q.y1) continue; const u = clamp(((p.x - q.a) * q.x + (p.y - q.b) * q.y) / q.q, 0, 1), dx = p.x - q.a - q.x * u, dy = p.y - q.b - q.y * u, d = Math.hypot(dx, dy); if (d < RAD + WALL && d > .01) { push(p, dx / d, dy / d, RAD + WALL - d); const v = Math.hypot(p.vx, p.vy); if (v > 190) { const e = 1 - Math.min(1, h * 26) * (1 - 190 / v); p.vx *= e; p.vy *= e; } } }
+        for (const [a, b, r] of M.S) { const dx = p.x - a, dy = p.y - b, d = Math.hypot(dx, dy); if (d < r + RAD && d > .01) push(p, dx / d, dy / d, r + RAD - d); }
+        for (const [a, b, w] of M.P) { const e = w / 2 + RAD - Math.abs(p.x - a); if (e > 0 && p.y > b - RAD) { const up = p.y - b + RAD; if (up < e) { push(p, 0, -1, up); p.vx += (p.x < a ? -1 : 1) * 200 * h; } else push(p, p.x < a ? -1 : 1, 0, e); } }
+        if (!orb && Math.hypot(p.x - M.orb[0], p.y - M.orb[1]) < 24) { orb = 1; Sound.glow(4); Sound.buzz(14); C.spark(ox + M.orb[0] * s, oy + M.orb[1] * s, '#ffe48a', 14); C.say('구슬!', ox + M.orb[0] * s, oy + M.orb[1] * s - 24 * k, '#ffe48a'); }
+        if (p.x > inL() && p.x < inR() && p.y > Math.max(rim, FLOOR - TH * (1 - I[3]) - (FLOOR - TH * (1 - I[3]) - rim) * level)) { p.off = 1; level = Math.min(1, level + 1 / NP * 1.12); if (R() < .08) Sound.drip && Sound.drip(); }
+        else if (p.y > 575 || p.x < -20 || p.x > 410 || p.t > 5) p.off = 1;
+      }
+      // 서로 조금씩 밀어 물이 한 줄로 겹치지 않게
+      for (let i = 1; i < drops.length; i++) { const a = drops[i]; if (!a.wet) continue; for (let j = Math.max(0, i - 7); j < i; j++) { const b = drops[j], dx = a.x - b.x, dy = a.y - b.y, d = dx * dx + dy * dy; if (d < 49 && d > .01) { const e = Math.sqrt(d), f = (7 - e) / e * .22; a.x += dx * f; a.y += dy * f; b.x -= dx * f; b.y -= dy * f; } } }
+      let i = 0; for (const p of drops) if (!p.off) drops[i++] = p; drops.length = i;
+    }
+    next();
+    return { star, score: () => score, go: () => clamp(no / N + (mode === 'done' ? 1 / N : 0), 0, 1), rise: 1, bare: 0, bright: 1, MAP, get st() { return { no, mode, level, tries, ink, orb, score, drops: drops.length, flip, M }; }, wet: () => drops.filter(p => p.wet).map(p => [p.x, p.y]), get drawing() { return mode === 'draw' && slide < .1; }, to: (x, y) => [ox + fx(x) * s, oy + y * s], map: () => order[no], part: n => clamp(n === 3 ? (score - 7) / 5 : score / 7, 0, 1),
+      down(x, y) { if (mode === 'draw' && slide < .1) { path = []; ink = 0; draw(...at(x, y)); } }, move(x, y) { if (mode === 'draw') draw(...at(x, y)); }, up() { if (mode === 'draw') pour(); },
       tick(dt) {
-        slide = Math.max(0, slide - dt * 3.2); if (wait) { if ((wait -= dt) <= 0) { wait = 0; if (++no >= N) { if (star() === 3) C.hero.act('joy'); return C.end(star()); } next(); } } else { t += dt; if (on) { v = Math.min(1.7, v + dt * 1.6); lv0 += speed * (.45 + v * .55) * dt; if (R() < dt * 9) Sound.drip && Sound.drip(); if (lv0 >= 1.03) stop(); } else if (t > 9) stop(); } C.set(n, 1 - no / N);
+        slide = Math.max(0, slide - dt * 4); const n = Math.min(6, Math.max(1, Math.round(dt * 120)));
+        if (mode === 'pour' || mode === 'done') for (let i = 0; i < n; i++) step(Math.min(dt, .05) / n);
+        if (mode === 'pour') { if (sent > 60 && !drops.length || (dry = sent >= NP ? dry + dt : 0) > 3.2) { mode = 'fail'; wait = .75; tries++; Sound.no(); C.say(level > .3 ? '아깝다! 조금만 더' : '물이 새요', W / 2, oy + 150 * s, '#ffc0ae', 1.1); }
+          if (level >= NEED) { mode = 'done'; wait = 1.15; won++; const short = ink <= M.ink, got = 1 + (orb ? 1 : 0) + (short ? 1 : 0); used = got; score += got; last = short ? '짧은 물길!' : ''; Sound.good(); Sound.buzz(26); C.spark(ox + M.tank * s, oy + rim * s, '#ffe48a', 22); C.say(got === 3 ? '완벽해요!' : '가득!', ox + M.tank * s, oy + (rim - 46) * s, '#ffe48a', 1.35); if (short) C.say('짧은 물길!', W / 2, oy + 130 * s, '#fff', .9); } }
+        else if (mode === 'done') { if ((wait -= dt) <= 0) next(); } else if (mode === 'fail' && (wait -= dt) <= 0) { ghost = path; if (tries >= 4) { C.say('다음 수조로!', W / 2, H * .4, '#fff'); next(); } else wipe(); }
+        if (!C.fin) C.set(score, 1 - Math.max(0, no) / N);
       },
       draw(g) {
-        g.save(); g.translate(slide * slide * W * 1.1 - (wait && wait < .25 ? (1 - wait / .25) ** 2 * W * 1.1 : 0), 0); shadow(g, X, Y - 2 * k, w * .52); C.pic(g, 'ctank', X, Y, w, { foot: 1 }); const y = at(clamp(lv0, 0, 1.02));
-        g.fillStyle = 'rgba(66,74,70,.16)'; g.fillRect(L, T0 - h * .02, RR - L, y - T0 + h * .02);                // 아직 빈 자리는 어둡게
-        if (lv0 > .01) { const q = g.createLinearGradient(0, y, 0, B); q.addColorStop(0, 'rgba(140,214,228,.7)'); q.addColorStop(1, 'rgba(62,146,172,.66)'); g.fillStyle = q; g.beginPath(); g.moveTo(L, B); for (let i = 0; i <= 14; i++) g.lineTo(L + (RR - L) * i / 14, y + Math.sin(C.t * 7 + i * .9) * (on ? 4 : 1.4) * k); g.lineTo(RR, B); g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2.5 * k; g.beginPath(); for (let i = 0; i <= 14; i++) g.lineTo(L + (RR - L) * i / 14, y + Math.sin(C.t * 7 + i * .9) * (on ? 4 : 1.4) * k); g.stroke(); }
-        const gy = at(goal), hit = best > 1; g.strokeStyle = hit ? '#ffe27a' : '#ff6a4d'; g.lineWidth = 5 * k; g.setLineDash([13 * k, 8 * k]); g.beginPath(); g.moveTo(L + 4 * k, gy); g.lineTo(RR - 4 * k, gy); g.stroke(); g.setLineDash([]); g.fillStyle = hit ? '#ffe27a' : '#ff6a4d'; for (const [x, s] of [[L - 15 * k, 1], [RR + 15 * k, -1]]) { g.beginPath(); g.moveTo(x + s * 12 * k, gy); g.lineTo(x - s * 6 * k, gy - 11 * k); g.lineTo(x - s * 6 * k, gy + 11 * k); g.fill(); }
-        if (best) C.fish(g, X + Math.sin(C.t * 2) * w * .12, (y + B) / 2, w * .34, Math.cos(C.t * 2) > 0 ? 1 : -1); g.restore();
-        // 꼭지와 물줄기
-        const vx = X - w * .02, vy = Y - h - 74 * k; if (on) { g.fillStyle = 'rgba(176,230,240,.9)'; const x = vx + 45 * k, q = 7 * k + Math.sin(C.t * 30) * 1.5 * k; g.fillRect(x - q, vy + 40 * k, q * 2, Math.max(0, at(lv0) - vy - 40 * k)); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x - q * .3, vy + 40 * k, q * .5, Math.max(0, at(lv0) - vy - 40 * k)); if (R() < .4) C.spark(x, at(lv0), '#eafaff', 1); } g.save(); g.translate(vx, vy); if (on) g.translate(Math.sin(C.t * 40) * 1, 0); Pics.draw(g, 'valve', 118 * k); g.restore();
+        if (no >= N) return; const D = g.getTransform().a || 1, soft = mist(), fix = still(D); if (soft) g.drawImage(soft, 0, 0, W, H); g.save(); g.translate(slide * slide * W, 0); g.drawImage(fix, 0, 0, W, H); g.translate(ox, oy); g.scale(s, s);
+        const b = FLOOR - TH * (1 - I[3]), y = b - (b - rim) * level; if (level > .01) pool(g, inL(), inR(), y, b, C.t, mode === 'pour' ? 2.5 : 1.2); if (mode === 'done') C.fish(g, M.tank + Math.sin(C.t * 2) * 16, (y + b) / 2, TW * .42, Math.cos(C.t * 2) > 0 ? 1 : -1);
+        const red = b - (b - rim) * NEED; g.setLineDash([]); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 8; g.beginPath(); g.moveTo(inL() + 2, red); g.lineTo(inR() - 2, red); g.stroke(); mark(g, inL() + 2, inR() - 2, red, 1.15, mode === 'done' ? '#f2b01e' : '#e8391c');
+        if (!orb) { const q = (Math.sin(C.t * 4) + 1) / 2; g.strokeStyle = `rgba(240,160,20,${.9 - q * .5})`; g.lineWidth = 3; g.beginPath(); g.arc(...M.orb, 23 + q * 5, 0, TAU); g.stroke(); C.pic(g, 'marble', ...M.orb, 38); }
+        const road = (L, a, w, c) => { if (L.length < 2) return; g.globalAlpha = a; g.lineCap = g.lineJoin = 'round'; g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(...L[0]); for (let i = 1; i < L.length - 1; i++) g.quadraticCurveTo(...L[i], (L[i][0] + L[i + 1][0]) / 2, (L[i][1] + L[i + 1][1]) / 2); g.lineTo(...L.at(-1)); g.stroke(); g.globalAlpha = 1; };
+        if (ghost && mode === 'draw') { g.setLineDash([2, 10]); road(ghost, .55, 5, '#8a5a2c'); g.setLineDash([]); } road(path, .9, 17, '#fffaf0'); road(path, 1, 12.5, '#5b3416'); road(path, 1, 8.5, '#e08a2e'); road(path, .55, 2.5, '#ffe0a0');
+        // 물방울: 가까운 것끼리 이어 한 줄기로 보이게
+        if (drops.length) { g.lineCap = 'round'; for (const [w, c] of [[15, '#155f8f'], [11, '#3fb4e6']]) { g.lineWidth = w; g.strokeStyle = c; g.lineJoin = 'round'; let on = 0; g.beginPath(); for (let i = 0; i < drops.length; i++) { const p = drops[i], q = drops[i + 1]; if (!on) g.moveTo(p.x, p.y); on = q && q.n - p.n < 3 && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 30; if (on) g.lineTo(q.x, q.y); else g.lineTo(p.x + .1, p.y); } g.stroke(); } g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); for (const p of drops) if (p.n % 4 === 0) { g.moveTo(p.x, p.y - 2); g.arc(p.x - 1, p.y - 2, 1.7, 0, TAU); } g.fill(); }
+        // 남은 선: 노란 데까지 그으면 짧은 물길
+        const bx = 95, bw = 200; g.fillStyle = 'rgba(24,44,52,.88)'; g.beginPath(); g.roundRect(bx - 4, 566, bw + 8, 16, 8); g.fill(); const u = 1 - ink / MAXINK; g.fillStyle = ink <= M.ink ? '#f0a032' : '#c9cfc9'; g.beginPath(); g.roundRect(bx, 569, Math.max(6, bw * u), 10, 5); g.fill(); g.fillStyle = '#ff5a3c'; g.fillRect(bx + bw * (1 - M.ink / MAXINK) - 1.5, 564, 3, 20); g.fillStyle = 'rgba(255,250,240,.92)'; g.beginPath(); g.roundRect(bx + bw + 7, 562, ink <= M.ink ? 79 : 62, 25, 12); g.fill(); g.font = '700 17px sans-serif'; g.textAlign = 'left'; g.fillStyle = ink <= M.ink ? '#b3560c' : '#5d5a50'; g.fillText(ink <= M.ink ? '짧은 물길' : '긴 물길', bx + bw + 12, 580);
+        if (!no && !tries && mode === 'draw' && !path.length) { const e = (C.t * .55) % 1.25, a = [M.tap[0] - 26, 200], b = [M.tank - 30, 372], v = Math.min(1, e); g.setLineDash([3, 11]); road([a, [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v]], .95, 7, '#c26a1c'); g.setLineDash([]); g.fillStyle = '#e08a2e'; g.beginPath(); g.arc(a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v, 11, 0, TAU); g.fill(); }
+        g.restore();
       } };
+  }
+
+  // 미리 풀어 두기: 큰 그림 모음을 놀이를 여는 순간 풀면 멈칫하므로, 앞 화면에서 하나씩 나눠 푼다
+  let warmed = 0; async function warm() {
+    if (warmed) return; warmed = 1;
+    const L = ['slab', 'valve', 'ctank', 'marble', 'boulder', 'stonetile'], seen = new Set(), g = el('canvas', { width: 8, height: 8 }).getContext('2d'), rest = () => new Promise(r => setTimeout(r, 30));
+    for (const id of L) { let a = Pics.art(id); for (let i = 0; !a && i < 200; i++) { await new Promise(r => setTimeout(r, 50)); a = Pics.art(id); } if (!a) continue; if (!seen.has(a.im)) { seen.add(a.im); try { await a.im.decode(); } catch (e) {} } g.drawImage(a.im, a.x, a.y, a.w, a.h, 0, 0, 8, 8); await rest(); } slab(g);
   }
 
   // ---------- 검은 물 숲: 등불로 찾기. 끌어서 비추고, 숨은 베타를 잠깐 비추고 있으면 찾는다 ----------
@@ -106,9 +194,9 @@
   Object.assign(Scenic.LIST, {
     wash: { name: '빨래 방망이', tip: '고리가 빨래에 딱 맞을 때 톡!', art: 'wash', gift: 'pot', items: ['stone', 'weed', 'stone'], make: bat },
     mill: { name: '물레 돌리기', tip: '빙글빙글 돌려요! 초록 칸을 지켜요', art: 'mill', gift: 'windmill', items: ['straw', 'wood', 'straw'], make: wheel },
-    farm: { name: '물 맞추기', tip: '누르면 물이 차요. 붉은 줄에서 손을 떼요', art: 'farm', gift: 'well', items: ['marble', 'relic', 'marble'], make: pour },
+    farm: { name: '물길 긋기', tip: '선을 그어 물을 수조로 보내요', ready: warm, art: 'farm', gift: 'well', items: ['marble', 'relic', 'marble'], make: line },
     peat: { name: '등불로 찾기', tip: '끌어서 비춰요. 숨은 베타를 잠깐 비춰요', art: 'peat', low: 1, gift: 'rootgate', items: ['wood', 'almond', 'wood'], make: seek } });
-  Object.assign(Scenic.PIC, { wash: [['slabb', -.02, .16, .78], ['bat', .16, -.14, .6, .7]], mill: [['wheel', 0, 0, .82]], farm: [['ctank', 0, .1, .72], ['valve', .02, -.27, .4]], peat: [['pandan', -.12, .16, .62], ['lantern2', .16, 0, .66]] });
+  Object.assign(Scenic.PIC, { wash: [['slabb', -.02, .16, .78], ['bat', .16, -.14, .6, .7]], mill: [['wheel', 0, 0, .82]], farm: [['ctank', .14, .2, .56], ['valve', -.2, -.24, .46], ['marble', .1, -.2, .2]], peat: [['pandan', -.12, .16, .62], ['lantern2', .16, 0, .66]] });
 })();
 
 // ===== 겨울 모험 =====
