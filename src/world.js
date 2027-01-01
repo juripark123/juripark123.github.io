@@ -7,17 +7,35 @@ const World = (() => {
   const dress = n => n === 'home' ? Nook.draw : Annex.is(n) ? Annex.dress(n) : null;   // 방마다 벽지와 가구를 얹는 법
   // 배경을 화면에 맞춰 잘라 그린다. 마을은 mapdrop이 그린다
   function backdrop(name) {
-    Wide.roomy(Wide.has(name)); const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, big = Wide.frame(name, W, H); if (big) return broad(box, name, big, W, H); const w = Math.max(W, H * 390 / 844), h = w * 844 / 390, x = (W - w) / 2, y = (H - h) * (W > H * .72 && /^(goods|adopt|lab|tea|plants)/.test(name) ? .34 : .5);   // 넓적한 화면에서는 가게 사람의 얼굴이 보이게 위쪽을 남긴다
-    const d = Math.min(2, devicePixelRatio || 1), c = el('canvas', { width: Math.round(w * d), height: Math.round(h * d), style: `width:${w}px;height:${h}px;left:${x}px;top:${y}px` }), g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingEnabled = true;
-    Scenes.paint(g, name, w, h, look()); if (dress(name)) dress(name)(g, w, h); scene = { name, art: name.replace(/2$/, ''), c, x, y, w, h, W, H }; box.replaceChildren(c); return scene;
+    const box = $('#scene'); scene = plan(name); const c = scene.c = painted(scene); box.replaceChildren(c); return scene;
   }
-  // PC의 넓은 창: 양옆을 이어 그린 그림까지 한 장에 그린다(wide.js)
-  function broad(box, name, f, W, H) {
-    const d = Math.min(2, devicePixelRatio || 1), c = el('canvas', { width: Math.round(f.aw * d), height: Math.round(f.ah * d), style: `width:${f.aw}px;height:${f.ah}px;left:${f.L}px;top:${f.T}px` }), g = c.getContext('2d'); g.imageSmoothingEnabled = true;
-    Wide.paint(g, f, name, look(), d, dress(name)); scene = { name, art: name.replace(/2$/, ''), c, x: f.x, y: f.y, w: f.w, h: f.h, W, H, wide: f, d }; box.replaceChildren(c); return scene;
+  // 장면의 크기와 자리
+  function plan(name) {
+    Wide.roomy(Wide.has(name)); const box = $('#scene'), W = box.clientWidth, H = box.clientHeight, big = Wide.frame(name, W, H), d = Math.min(2, devicePixelRatio || 1), art = name.replace(/2$/, ''); if (big) return { name, art, x: big.x, y: big.y, w: big.w, h: big.h, W, H, wide: big, d };   // PC의 넓은 창: 양옆을 이어 그린 그림까지 한 장에 그린다(wide.js)
+    const w = Math.max(W, H * 390 / 844), h = w * 844 / 390, x = (W - w) / 2, y = (H - h) * (W > H * .72 && /^(goods|adopt|lab|tea|plants)/.test(name) ? .34 : .5); return { name, art, x, y, w, h, W, H, d };   // 넓적한 화면에서는 가게 사람의 얼굴이 보이게 위쪽을 남긴다
+  }
+  // 꾸민 방은 벽, 천장, 가구를 겹겹이 칠해 한 번에 오래 걸린다. 칠한 그림판을 방 셋까지 기억해 두었다가, 차림과 시간과 창 크기가 그대로면 다시 쓴다
+  const kept = new Map(), KEEP = 3, tiny = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); tiny.canvas.width = tiny.canvas.height = 1;
+  const keyOf = p => [p.name, p.W, p.H, p.d, JSON.stringify(look()), p.name === 'home' ? Nook.key('home') : Annex.key(p.name)].join('|');
+  const alive = c => { const g = c.getContext('2d'); if (g.isContextLost && g.isContextLost()) return false; tiny.clearRect(0, 0, 1, 1); tiny.drawImage(c, c.width / 2, c.height / 2, 1, 1, 0, 0, 1, 1); return tiny.getImageData(0, 0, 1, 1).data[3] > 0; };   // 메모리가 모자란 폰이 그림판을 비웠으면 다시 칠한다
+  function painted(p) {
+    const on = dress(p.name), key = on && keyOf(p), was = on && kept.get(key); if (was) { kept.delete(key); if (alive(was)) { kept.set(key, was); p.miss = 0; return was; } }
+    const f = p.wide, n = Scenes.miss, L = { ...look(), over: on && Nook.furOver(p.name) }, [x, y, w, h] = f ? [f.L, f.T, f.aw, f.ah] : [p.x, p.y, p.w, p.h], c = el('canvas', { width: Math.round(w * p.d), height: Math.round(h * p.d), style: `width:${w}px;height:${h}px;left:${x}px;top:${y}px` }), g = c.getContext('2d'); g.imageSmoothingEnabled = true;
+    if (f) Wide.paint(g, f, p.name, L, p.d, on); else { g.scale(p.d, p.d); Scenes.paint(g, p.name, w, h, L); if (on) on(g, w, h); }
+    p.miss = Scenes.miss !== n; if (on && !p.miss && Nook.still) { kept.set(key, c); if (kept.size > KEEP) kept.delete(kept.keys().next().value); } return c;
   }
   // 방 안의 것을 바꾸면 사람과 베타는 그대로 두고 배경만 다시 그린다
-  function redress() { const n = scene && scene.name, on = n && dress(n); if (!on) return; const g = scene.c.getContext('2d'); if (scene.wide) Wide.paint(g, scene.wide, n, look(), scene.d, on); else { Scenes.paint(g, n, scene.w, scene.h, look()); on(g, scene.w, scene.h); } const a = $('#scene .air'); if (a) a.remove(); Nook.air(); if (reseat) reseat(); }
+  function redress() { if (!scene || !dress(scene.name)) return; const c = painted(scene); if (c !== scene.c) { scene.c.replaceWith(c); scene.c = c; } const a = $('#scene .air'); if (a) a.remove(); Nook.air(); if (reseat) reseat(); }
+  // 꾸미기 그림이 도착했다. 지금 방에 빠진 것이 있을 때만, 같은 순간에 온 것들은 모아서 한 번 다시 칠한다
+  let coming1 = 0; function came() { if (coming1) return; coming1 = setTimeout(() => { coming1 = 0; if (window.place === 'room' && scene && scene.miss) redress(); }, 40); }
+  // 집에서 쉬는 틈(Core.warm)에 다른 방의 그림을 받아 풀고, 미리 칠해 둔다. 문을 누르면 바로 열린다
+  function rooms(later) {
+    if (!S().annex && !Object.keys((S().nook || {}).on || {}).length) return; const here = scene && scene.name;
+    for (const n of ['home', ...Annex.IDS.filter(Annex.built)]) if (n !== here) later(() => {
+      if (window.place !== 'room' || kept.has(keyOf(plan(n)))) return; const base = (Fit.wide ? [n, 'wide-' + n] : [n]).map(k => Scenes.soak(k, look()));
+      Promise.all([...base, ...(n === 'home' ? Nook.needs(n) : Annex.needs(n)).map(i => i.end.then(x => x && x.decode()).catch(() => {}))]).then(() => later(() => { if (window.place === 'room' && scene && scene.name !== n && Nook.still) { const p = plan(n); if (!kept.has(keyOf(p))) painted(p); } }, 1));
+    }, 1);
+  }
   const spot = n => { const [x, y, w, h] = Scenes.SPOTS[scene.name][n]; return { x: scene.x + x * scene.w, y: scene.y + y * scene.h, w: w * scene.w, h: h * scene.h }; };
   const dark = () => ['', '', 'brightness(.92) sepia(.15)', 'brightness(.62) saturate(.85)'][S().slot];
 
@@ -44,8 +62,8 @@ const World = (() => {
     // 의자는 몸 뒤에 한 번만 그린다. 바닥 그림자까지
     const W = Math.ceil(300 * u), H = Math.ceil(220 * u), c = el('canvas', { width: Math.round(W * d), height: Math.round(H * d), style: `width:${W}px;height:${H}px;left:${Math.round(X.sit - 8 * u - W / 2)}px;top:${Math.round(Y - H + 30 * u)}px;pointer-events:none;filter:${dark()}` });
     reseat = () => { if (scene === sc) seat = null; };
-    const put = (im, at) => { const g = c.getContext('2d'), k = d * u; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = 'rgba(52,30,16,.26)'; g.beginPath(); g.ellipse(166, 188, 112, 16, 0, 0, Math.PI * 2); g.fill(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; if (at) { g.drawImage(im, ...at, 17.4, 1, 265.2, 195); } else g.drawImage(im, 52, 28, 196, 168); };
-    $('#scene').append(c); hangHat(sc); const front = el('div', { id: 'front', 'aria-hidden': 'true' }, me.c); $('#front')?.remove(); $('#stage').after(front); front.style.translate = $('#stage').style.translate;
+    const put = (im, at) => { const g = c.getContext('2d'), k = d * u; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = 'rgba(52,30,16,.26)'; g.beginPath(); g.ellipse(166, 188, R && R.bed ? 74 : 112, R && R.bed ? 12 : 16, 0, 0, Math.PI * 2); g.fill(); if (R && R.bed) return; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; if (at) { g.drawImage(im, ...at, 17.4, 1, 265.2, 195); } else g.drawImage(im, 52, 28, 196, 168); };
+    $('#scene').append(c); if (R && R.bed) c.style.translate = -64 * u + 'px 0'; hangHat(sc); const front = el('div', { id: 'front', 'aria-hidden': 'true' }, me.c); $('#front')?.remove(); $('#stage').after(front); front.style.translate = $('#stage').style.translate;
     if (slow) front.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 1200, fill: 'backwards' });   // 큰 어항이 제자리로 줄어드는 동안에는 가리지 않는다
     me.hero.act(X[busyAt.n] ? null : 'sit'); for (let i = 0; i < 7; i++) me.hero.update(.1, {});   // 처음부터 앉아 있게
     Games.run(me.c, dt => {
@@ -54,7 +72,7 @@ const World = (() => {
       if (go) { if (me.hero.doing()) me.hero.act(null); x += Math.sign(gap) * Math.min(Math.abs(gap), dt * full * .32); return void me.draw(dt, x, Y, { speed: .32, face: gap }); }
       const now = me.hero.doing(); if (hi && !X[n]) { hi = false; me.hero.act('hello', () => me.hero.act(n)); } else if (now !== n && now !== 'hello') me.hero.act(n);
       if (busyAt.t > 26 && L.length > 1) busyAt = { n: L[(L.indexOf(n) + 1) % L.length], slot, t: 0 };
-      me.draw(dt, x, Y, { face: 1 });
+      me.draw(dt, x, Y, { face: R && R.bed ? -1 : 1 });
     });
   }
 
@@ -229,7 +247,7 @@ const World = (() => {
     const at = st + first; if (spare[at] || !S() || (navigator.connection || {}).saveData) return; const got = spare[at] = [], s = S(), ok = f => { try { return !!f(); } catch (e) { return false; } }, F = 'art/flow/' + st + '-';
     const B = [[() => 1, [F + 'tankroom', F + 'yard-forest', F + 'yard-forest0']], [() => Across.on(), [F + 'across']], [() => Across.has('aqua'), [F + 'aquahall']], [() => Across.has('green'), [F + 'green']], [() => s.act >= 2, [F + 'glass-room']], [() => School.on(), [F + 'school', F + 'school0']], [() => WildPond.on(), [F + 'wildpond']],
       [() => Object.keys(Boon.LIST).some(Boon.on), ['isle', 'boon-studio', 'boon-counter', 'boon-oven', 'boon-map', 'boon-seat'].map(k => F + k)], [() => Annex.built('kitchen'), [F + 'cook-table']], [() => MythGarden.on(), ['art/myth-garden-' + st]], [() => 1, [F + 'sky1', F + 'sky2', F + 'sky3', F + 'sky4']], [() => Expo.on(), [F + 'expo-hall']], [() => s.day > 14, [F + 'yard-falls', F + 'yard-falls0', F + 'yard-lake', F + 'yard-lake0']]];
-    const L = first ? B : [[() => 1, ['img/tanks/' + st + '-post', F + 'bloom', F + 'odd', 'art/flow/people/' + st + '-sol', 'art/flow/ceil-wall', 'art/flow/mold', F + 'slide', F + 'nook4']],
+    const L = first ? B : [[() => 1, ['img/tanks/' + st + '-post', F + 'bloom', F + 'odd', 'art/flow/people/' + st + '-sol', F + 'slide']], [() => 1, Nook.here().map(t => F + 'nk-' + t.id)], [() => Annex.IDS.some(Annex.built), [F + 'nk-plain']],
       [() => s.act >= 2, [F + 'aquahall', F + 'glass', F + 'smalltank', 'art/flow/people/' + st + '-smith', F + 'sea']], [() => Expo.on(), [F + 'decor4']],
       [() => Object.keys(Boon.LIST).some(Boon.on), [F + 'boon']], [() => Annex.built('myroom'), [F + 'dream']], [() => Annex.built('kitchen'), [F + 'cook']], [() => School.on(), [F + 'school-things']],
       [() => s.act >= 4, ['art/flow/murals']], [() => Object.keys((s.myth || {}).met || {}).length, ['art/myth-mote', 'art/myth-prop', 'art/myth-scene']], [() => MythGarden.on(), ['keep', 'fx'].map(k => `art/myth-${k}-${st}`)]];
@@ -388,5 +406,5 @@ const World = (() => {
     for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 120 && q[i + 3] > 120) { all++; if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 60) n++; } return all ? n / all : 0;
   }
   const toStand = () => { village('stand'); stand(); };
-  return { alone, redress, shop, ahead, stand, toStand, arrived, full, coming, portrait, enter, newcomer, peddler, ready, room: r => { room(r === true); }, village, ui, calendar, decorate: f => Decorate.open(f), bag, news, lit, stageFull, talk, person, askOne, asks: () => questList(), BLOOM, put, high, heroBox, backdrop, spot, pic, pickFish, picScene, panorama, lampScene, look, leave, dark, get scene() { return scene; } };
+  return { alone, came, rooms, redress, shop, ahead, stand, toStand, arrived, full, coming, portrait, enter, newcomer, peddler, ready, room: r => { room(r === true); }, village, ui, calendar, decorate: f => Decorate.open(f), bag, news, lit, stageFull, talk, person, askOne, asks: () => questList(), BLOOM, put, high, heroBox, backdrop, spot, pic, pickFish, picScene, panorama, lampScene, look, leave, dark, get scene() { return scene; } };
 })();

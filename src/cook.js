@@ -43,6 +43,7 @@ const Cook = (() => {
   const art = i => i === PLAIN ? 'jlx' : 'jl' + i, jelly = (i, n = 64, no) => Scenes.late(el('canvas', { width: n * 2, height: n * 2, class: 'ckpic' + (no ? ' no' : ''), style: `width:${n}px;height:${n}px`, 'aria-hidden': 'true' }), g => { g.scale(2, 2); g.translate(n / 2, n / 2); Pics.draw(g, art(i), n * .94); });
   const stuff = (id, n = 44) => mat(id) ? World.pic(id, n, 'item') : FeedUI.pic(id, n);
   // 식탁 위에 만들어 둔 젤리를 둘까지 놓는다. 방 그림을 390 x 844로 본 자리(annex.js의 식탁)
+  const tray = () => ready() ? stock().slice(0, 2).join() : '';
   function table(g, spots) { if (!ready()) return; stock().slice(0, spots.length).forEach((i, k) => { const [x, y, n] = spots[k]; g.save(); g.translate(x, y); g.fillStyle = 'rgba(60,34,18,.22)'; g.beginPath(); g.ellipse(0, -2, n * .46, n * .12, 0, 0, 7); g.fill(); Pics.draw(g, art(i), n, { foot: 1 }); g.restore(); }); }
 
   // ---------- 창 ----------
@@ -105,6 +106,6 @@ const Cook = (() => {
   }
   // 지은 뒤 한 번도 안 만들었으면 사흘 동안 오늘 줄에서 알린다
   function todo() { if (!ready() || Annex.fresh() === 'kitchen' || count() || Object.keys(V().bad).length) return null; const a = A(), d = a.tellCook = a.tellCook || S().day; return S().day - d < 3 ? { pic: 'jelly', name: '젤리 먹이 만들어 보기', fn: () => { Annex.go('kitchen'); open(); } } : null; }
-  return { LIST, PLAIN, FOAM, STUFF, find, plates, make, serve, eggs, laid, starry, stock, count, open, play, give, table, todo, peek: () => peek };
+  return { LIST, PLAIN, FOAM, STUFF, find, plates, make, serve, eggs, laid, starry, stock, count, open, play, give, table, tray, todo, peek: () => peek };
 })();
 if (typeof module !== 'undefined') module.exports = Cook;

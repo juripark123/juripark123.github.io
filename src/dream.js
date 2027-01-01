@@ -50,7 +50,8 @@ const Dream = (() => {
     const s = View.snap(f, 300, 225, { flare, gill: 0 }), n = 26, h = w * .75, sw = s.width / n; g.save(); g.imageSmoothingEnabled = true; for (let i = 0; i < n; i++) { const u = 1 - (i + .5) / n; g.drawImage(s, i * sw, 0, Math.min(sw + 1, s.width - i * sw), s.height, x - w / 2 + i * w / n, y - h / 2 + Math.sin(t * 2.6 - u * 3.6) * w * .035 * u * u, w / n + .5, h); } g.restore();
   }
   // 벽에 거는 그림(boon.js의 canvasOf)과 앨범의 작은 그림
-  function paint(g, id, f, w, h) { const x = of(id), b = scene(g, x, 0, 0, w, h); if (!b) return false; const m = Math.min(b[2] * x.at[2], h * .95), s = View.snap(f, 300, 225, { flare: .8, gill: 0 }); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(s, b[0] + x.at[0] * b[2] - m / 2, b[1] + x.at[1] * b[3] - m * .375, m, m * .75); g.restore(); return true; }
+  function paint(g, id, f, w, h) { const x = of(id); if (h > w) { const W = h * 1.25; g.save(); g.translate(Math.max(w - W, Math.min(0, w / 2 - x.at[0] * W)), 0); try { return paint(g, id, f, W, h); } finally { g.restore(); } }   // 세로로 걸 때: 아이가 가운데 오게 양옆을 자른다
+    const b = scene(g, x, 0, 0, w, h); if (!b) return false; const m = Math.min(b[2] * x.at[2], h * .95), s = View.snap(f, 300, 225, { flare: .8, gill: 0 }); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(s, b[0] + x.at[0] * b[2] - m / 2, b[1] + x.at[1] * b[3] - m * .375, m, m * .75); g.restore(); return true; }
   const still = (id, f, w, h, dim) => Scenes.late(el('canvas', { width: w * 2, height: h * 2, class: dim ? 'dim' : null, 'aria-hidden': 'true' }), g => { g.scale(2, 2); f ? paint(g, id, f, w, h) : scene(g, of(id), 0, 0, w, h); });
   // 벽에 걸 수 있는 꿈들
   const hangs = () => SCENE.filter(x => seen(x.id)).map(x => ({ f: V().got[x.id].f, day: V().got[x.id].day, dm: x.id }));

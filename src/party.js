@@ -22,7 +22,7 @@ const Party = (() => {
     return el('div', { class: 'partybar' }, Easy.face(n.id, 34), el('b', {}, `${name(n.id)}의 귀띔`), btn('초대', () => { shut(); start(); }), el('p', {}, n.want.map(w => el('span', {}, say(w)))));
   }
   // 그 차림의 방 그림. 780 x 1688
-  const room = look => Scenes.late(el('canvas', { width: 780, height: 1688 }), g => { Nook.as(look, () => { Scenes.paint(g, 'home', 780, 1688, { ...World.look(), phase: 1, rain: false }); Nook.draw(g, 780, 1688); }); const f = Home.cur(); if (f) { const im = View.snap(f, 300, 225, { flare: .5 }); g.imageSmoothingEnabled = true; g.drawImage(im, 330, 660, 300, 225); } });
+  const room = look => Scenes.late(el('canvas', { width: 780, height: 1688 }), g => { Nook.as(look, () => { Scenes.paint(g, 'home', 780, 1688, { over: Nook.furOver('home'), ...World.look(), phase: 1, rain: false }); Nook.draw(g, 780, 1688); }); const f = Home.cur(); if (f) { const im = View.snap(f, 300, 225, { flare: .5 }); g.imageSmoothingEnabled = true; g.drawImage(im, 330, 660, 300, 225); } });
   const EYE = { wall: [70, 262, 150], ceil: [195, 90, 330], curtain: [195, 238, 270], top: [195, 200, 270], hang: [195, 150, 250], rug: [262, 628, 230], seat: [190, 590, 190], table: [236, 520, 250] };   // 손님이 볼 때의 화면 가운데와 너비(390 x 844로 본 자리)
 
   // 거실과 같은 잣대(world.js의 TALL)로 선 주인공과 손님. 둘은 어항의 양옆에 서서 베타를 가리지 않는다

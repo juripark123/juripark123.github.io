@@ -81,17 +81,17 @@ const Boon = (() => {
   // 화가가 깔아 둔 수채화 바탕 위의 베타. 액자는 따로 얹는다. 바탕 그림이 아직이면 null
   function canvasOf(a, w, h) {
     if (a.dm) { const c = document.createElement('canvas'); c.width = w; c.height = h; return Dream.paint(c.getContext('2d'), a.dm, a.f, w, h) ? c : null; }   // 내 방에서 들여다본 꿈
-    if (a.bg == null) { if (!Pics.art('boframe')) return null; const c = document.createElement('canvas'), g = c.getContext('2d'), sky = (c.width = w, c.height = h, g.createLinearGradient(0, 0, 0, h)); sky.addColorStop(0, '#e4f0ec'); sky.addColorStop(1, '#a9ccd0'); g.fillStyle = sky; g.fillRect(0, 0, w, h); g.imageSmoothingEnabled = true; g.drawImage(View.snap(a.f, w * .45, h * .45, { flare: .9, gill: 0 }), w * .05, h * .05, w * .9, h * .9); return c; }   // 화가가 아니라 내가 골라 건 베타
+    if (a.bg == null) { if (!Pics.art('boframe')) return null; const c = document.createElement('canvas'), g = c.getContext('2d'), sky = (c.width = w, c.height = h, g.createLinearGradient(0, 0, 0, h)); sky.addColorStop(0, '#e4f0ec'); sky.addColorStop(1, '#a9ccd0'); g.fillStyle = sky; g.fillRect(0, 0, w, h); g.imageSmoothingEnabled = true; const z = h > w ? 1.04 : .9; g.drawImage(View.snap(a.f, w * .45, h * .45, { flare: .9, gill: 0 }), w * (1 - z) / 2, h * (1 - z) / 2, w * z, h * z); return c; }   // 화가가 아니라 내가 골라 건 베타
     const W = Pics.art('bowash' + a.bg % BG); if (!W) return null; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; const k = Math.max(w / W.w, h / W.h), x = w / k, y = h / k; g.drawImage(W.im, W.x + (W.w - x) / 2, W.y + (W.h - y) / 2, x, y, 0, 0, w, h);
-    const s = View.snap(a.f, w * .9 / 2, h * .9 / 2, { flare: .9, gill: 0 }); g.drawImage(s, w * .05, h * .05, w * .9, h * .9); return c;
+    const s = View.snap(a.f, w * .9 / 2, h * .9 / 2, { flare: .9, gill: 0 }), z = h > w ? 1.04 : .9; g.drawImage(s, w * (1 - z) / 2, h * (1 - z) / 2, w * z, h * z);   // 세로 그림에서는 꼬리 끝이 틀에 닿지 않을 만큼만 크게 return c;
   }
   const done = new Map();
-  function frame(g, x, y, w, a = portrait()) {
-    if (!a) return false; const h = w * .8, key = [View.style, a.f.id, a.day, a.bg, a.dm].join(); let c = done.get(key); if (!c) { c = canvasOf(a, 480, 384); if (!c) return false; if (done.size > 14) done.clear(); done.set(key, c); }
-    const F = Pics.art('boframe'); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, x - w * .43, y - h * .41, w * .86, h * .82);
-    if (F) g.drawImage(F.im, F.x, F.y, F.w, F.h, x - w / 2, y - h / 2, w, h); g.restore(); return true;
+  function frame(g, x, y, w, a = portrait(), up) {   // w는 긴 쪽의 길이. up이면 세로로: 나무 틀만 돌리고 그림은 바로 선 채 세로로 넓게 그린다
+    if (!a) return false; const h = w * .8, key = [View.style, a.f.id, a.day, a.bg, a.dm, up ? 1 : 0].join(); let c = done.get(key); if (!c) { c = up ? canvasOf(a, 384, 480) : canvasOf(a, 480, 384); if (!c) return false; if (done.size > 14) done.clear(); done.set(key, c); }
+    const F = Pics.art('boframe'); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; up ? g.drawImage(c, x - h * .41, y - w * .43, h * .82, w * .86) : g.drawImage(c, x - w * .43, y - h * .41, w * .86, h * .82);
+    if (up) { g.translate(x, y); g.rotate(-Math.PI / 2); x = y = 0; } if (F) g.drawImage(F.im, F.x, F.y, F.w, F.h, x - w / 2, y - h / 2, w, h); g.restore(); return true;
   }
-  const framed = (a, n) => Scenes.late(el('canvas', { width: n * 2, height: Math.round(n * 1.6), style: `width:${n}px;height:${Math.round(n * .8)}px;max-width:100%`, role: 'img', 'aria-label': `${nameOfFish(a.f)}의 초상화` }), g => { g.scale(2, 2); frame(g, n / 2, n * .4, n, a); });
+  const framed = (a, n, up) => Scenes.late(el('canvas', { width: Math.round(n * (up ? 1.6 : 2)), height: Math.round(n * (up ? 2 : 1.6)), style: `width:${Math.round(n * (up ? .8 : 1))}px;height:${Math.round(n * (up ? 1 : .8))}px;max-width:100%`, role: 'img', 'aria-label': `${nameOfFish(a.f)}의 초상화` }), g => { g.scale(2, 2); if (up) frame(g, n * .4, n / 2, n, a, 1); else frame(g, n / 2, n * .4, n, a); });
   function showArt() {
     const b = B(); if (!b.art.length) return; const p = sheet('베타 초상화', [], { ic: 'gift' });
     const draw = () => { const a = portrait(); p.fill(el('div', { class: 'boonart' }, framed(a, Math.min(330, innerWidth - 60))), el('p', { class: 'center' }, el('b', {}, nameOfFish(a.f)), ` ${a.day}일째`), b.art.length > 1 ? el('div', { class: 'boonarts' }, b.art.map((x, i) => el('button', { type: 'button', 'aria-pressed': String(x === a), 'aria-label': `${nameOfFish(x.f)} ${x.day}일째`, onclick: () => { Sound.tap(); b.hang = i; Core.save(); draw(); } }, framed(x, 84)))) : null); }; draw(); return p;

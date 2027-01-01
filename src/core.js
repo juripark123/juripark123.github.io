@@ -125,7 +125,7 @@ const Core = (() => {
   }
   // 쉬는 틈에 하나씩 하는 일
   const jobs = []; let busy = 0, touched = 0; if (typeof window !== 'undefined' && window.addEventListener) for (const e of ['pointerdown', 'pointermove', 'scroll']) window.addEventListener(e, () => { touched = Date.now(); }, { capture: true, passive: true });
-  function later(fn) { jobs.push(fn); if (!busy) { busy = 1; setTimeout(work, 60); } }
+  function later(fn, first) { first ? jobs.unshift(fn) : jobs.push(fn); if (!busy) { busy = 1; setTimeout(work, 60); } }
   function work() { if (typeof window !== 'undefined' && window.place && !['room', 'village', 'tank'].includes(window.place)) return void setTimeout(work, 1500);   // 놀이와 모험 중에는 쉰다
     if (Date.now() - touched < 1200) return void setTimeout(work, 700);   // 손이 화면에 있는 동안에도 쉰다
     const t = performance.now(); do { const fn = jobs.shift(); try { fn && fn(); } catch (e) { console.warn(e); } } while (jobs.length && performance.now() - t < 4);   // 금방 끝나는 일은 몰아서 하고, 오래 걸린 일 뒤에는 그만큼 길게 쉰다(걸린 시간의 여섯 배, 길어야 1.5초)
@@ -133,6 +133,7 @@ const Core = (() => {
   // 집에 있는 동안 우리 집 짝들을 미리 셈해 둔다. 교배 창을 열 때 멈추지 않는다
   let warmed = '', seen = '';
   function warm() {
+    if (typeof World !== 'undefined' && World.rooms) World.rooms(later);   // 다른 방을 미리 칠해 둔다
     if (typeof Book !== 'undefined' && Book.ahead) Book.ahead(later);
     if (typeof Land !== 'undefined' && Land.ahead) Land.ahead(later);
     if (typeof See !== 'undefined') { const own = [View.style, ...S.fish.map(f => f.id)].join(); if (own !== seen) { seen = own; const L = S.fish.slice(); (typeof Drawn === 'undefined' ? Promise.resolve() : Drawn.ready).then(() => { for (const f of L) later(() => See.prep([f])); }); } }

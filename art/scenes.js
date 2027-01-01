@@ -615,7 +615,7 @@ async function load(style, now = 'home') {
   (async () => { for (const n of names) { if (turn !== mine) return; if (!FLOW[n].when || FLOW[n].when()) await fetchArt(style, n); } })();   // 그사이 스타일이 바뀌면 그만 읽는다
 }
 
-// 봄 그림의 풀과 나뭇잎(초록)을 골라 다른 계절 색으로 바꾼다. 최근에 쓴 세 장만 기억한다
+// 봄 그림의 풀과 나뭇잎(초록)을 골라 다른 계절 색으로 바꾼다. 최근에 쓴 다섯 장만 기억한다(마을과 가게를 오갈 때 매번 다시 칠하지 않게)
 const RAMP = { 1: ['#24452f', '#5f9446', '#bcd688'], 2: ['#5c3a24', '#c98a3a', '#f3d68c'], 22: ['#5a2a24', '#c8602f', '#f2b765'], 3: ['#5b7080', '#c2d1d9', '#fcfdfc'] };
 const seasoned = new Map();
 function recolor(im, key, name, own, band) {   // band: [위, 아래] 이 높이만 칠한다. 조금만 보이는 작은 칸에 쓰고 기억하지 않는다
@@ -633,7 +633,7 @@ function recolor(im, key, name, own, band) {   // band: [위, 아래] 이 높이
         const mixed = z => p[z] + (o[z] - p[z]) * q, low = dim ? 1 - (1 - st(L, 30, 105)) * (1 - min(1, (L + 6) / (mixed(0) * .3 + mixed(1) * .59 + mixed(2) * .11))) : 1;
         for (let z = 0; z < 3; z++) d[i + z] += (mixed(z) * low - d[i + z]) * k; } }
     x.putImageData(m, X0, Y0); } } catch (e) { return im; }   // 파일을 바로 연 경우처럼 그림을 읽을 수 없으면 색조만 바꾼다
-  if (band) return c; if (seasoned.size > 2) seasoned.delete(seasoned.keys().next().value); seasoned.set(id, c); return c;
+  if (band) return c; if (seasoned.size > 4) seasoned.delete(seasoned.keys().next().value); seasoned.set(id, c); return c;
 }
 // 창밖의 저녁과 밤 빛. 유리 칸만 물들이고 창틀은 둔다. 어항은 창 앞에 있으므로 어항 너머의 칸은 옅게, 물속은 더 옅게 비친다
 function behindTank({ cols, rows, tank: [left, rim] }) { return cols.flatMap(([l, r]) => rows.filter(([, b]) => b > rim).map(([t, b]) => { const x = max(l, left + 12), y = max(t, rim + 8); return [x / 780, y / 1688, (r - x) / 780, (b - y) / 1688, .8]; })); }
@@ -656,7 +656,7 @@ function windowLight({ cols, rows, tank: [left, rim], water }, out, W) {
 }
 function flowArt(src, key, name, W, o) {
   const f = FLOW[name], im = recolor(src, key, name, null, o.band), k = max(W / im.width, HH / im.height), ox = (W - im.width * k) / 2, oy = (HH - im.height * k) / 2, put = () => { const q = g.imageSmoothingQuality; if (im.close) g.imageSmoothingQuality = 'medium'; if (f.fill) g.drawImage(im, 0, 0, W, HH); else g.drawImage(im, ox, oy, im.width * k, im.height * k); g.imageSmoothingQuality = q; };   // 미리 푼 그림(ImageBitmap)은 줄일 때 거칠어져서 한 단계 곱게 그린다
-  put(); const tint = [null, null, '#fff3e4', '#eef2f9'][se]; if (tint && f.own !== se) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = tint; g.fillRect(0, 0, W, HH); g.restore(); }
+  put(); if (o.over) o.over(g, name, W, HH); const tint = [null, null, '#fff3e4', '#eef2f9'][se]; if (tint && f.own !== se) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = tint; g.fillRect(0, 0, W, HH); g.restore(); }
   // 저녁 하늘: 푸른 하늘 위쪽을 노을빛으로 덮는다
   if (ph === 2 && !INSIDE[name] && !f.fill) { const y = HH * (f.below ? .16 : .36); g.save(); g.fillStyle = lin(0, 0, 0, y, 'rgba(240,150,128,.68)', 'rgba(250,178,120,.5)', 'rgba(255,205,140,0)'); g.fillRect(0, 0, W, y); g.restore(); }
   const out = [null, null, ['#ffc48c', '#f0a58c'], ['#56659f', '#6473a8']][ph] || (wet ? ['#b3c2cd', '#c8d2d3'] : null); if (out) for (const [x, y, w, h] of f.glass ? [] : f.views || []) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = lin(0, y * HH, 0, (y + h) * HH, ...out); g.fillRect(x * W, y * HH, w * W, h * HH); g.restore(); }
@@ -711,7 +711,7 @@ function person(ctx, id, size, o = {}) {
 
 // 누를 자리 [왼쪽, 위, 너비, 높이], 화면에 대한 비율. 두 스타일이 같다
 const SPOTS = {
-  home: { tank: [.215, .31, .723, .259], breed: [.415, .765, .272, .15], fry: [.718, .775, .262, .14], book: [.805, .092, .185, .197], desk: [.01, .725, .4, .185], calendar: [.03, .147, .17, .113], door: [0, .4, .175, .315] }, myroom: { tank: [.255, .417, .43, .165] }, kitchen: { tank: [.25, .383, .43, .165] },
+  home: { tank: [.215, .31, .723, .259], breed: [.415, .765, .272, .15], fry: [.718, .775, .262, .14], book: [.805, .092, .185, .197], desk: [.01, .725, .4, .185], calendar: [.03, .147, .17, .113], door: [0, .4, .175, .315] }, myroom: { tank: [.03, .423, .395, .159] }, kitchen: { tank: [.25, .383, .43, .165] },
   village: { home: [.0345, .43, .124, .312], stand: [.161, .588, .08, .154], adopt: [.2615, .41, .1345, .332], goods: [.4245, .455, .1245, .287], plaza: [.565, .56, .14, .205], lab: [.7255, .405, .1145, .337], empty: [.85, .475, .074, .267], gate: [.932, .53, .066, .24], plants: [1.3, .5, 0, .2] },
   plants: { who: [.3, .33, .4, .26], counter: [.02, .585, .96, .255] }, adopt: { who: [.36, .33, .28, .26], counter: [.02, .585, .96, .255] }, goods: { who: [.34, .33, .32, .26], counter: [.02, .585, .96, .255] }, lab: { who: [.36, .37, .28, .22], counter: [.02, .585, .96, .255] },
   field1: { who: [.31, .6, .3, .26], left: [.1, .42, .25, .15], right: [.6, .42, .25, .15] }, field2: { who: [.3, .72, .3, .2], left: [.02, .58, .28, .16], right: [.62, .58, .34, .16] }, field3: { who: [.3, .8, .3, .16], left: [.12, .74, .22, .12], right: [.42, .56, .4, .2] }, field4: { who: [.36, .74, .3, .2], left: [.05, .58, .25, .14], right: [.62, .48, .32, .16] }, field5: { who: [.27, .66, .3, .24], left: [.05, .44, .34, .2], right: [.68, .44, .3, .18] },
