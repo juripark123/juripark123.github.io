@@ -83,7 +83,8 @@ const Boon = (() => {
     if (a.dm) { const c = document.createElement('canvas'); c.width = w; c.height = h; return Dream.paint(c.getContext('2d'), a.dm, a.f, w, h) ? c : null; }   // 내 방에서 들여다본 꿈
     if (a.bg == null) { if (!Pics.art('boframe')) return null; const c = document.createElement('canvas'), g = c.getContext('2d'), sky = (c.width = w, c.height = h, g.createLinearGradient(0, 0, 0, h)); sky.addColorStop(0, '#e4f0ec'); sky.addColorStop(1, '#a9ccd0'); g.fillStyle = sky; g.fillRect(0, 0, w, h); g.imageSmoothingEnabled = true; const z = h > w ? 1.04 : .9; g.drawImage(View.snap(a.f, w * .45, h * .45, { flare: .9, gill: 0 }), w * (1 - z) / 2, h * (1 - z) / 2, w * z, h * z); return c; }   // 화가가 아니라 내가 골라 건 베타
     const W = Pics.art('bowash' + a.bg % BG); if (!W) return null; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; const k = Math.max(w / W.w, h / W.h), x = w / k, y = h / k; g.drawImage(W.im, W.x + (W.w - x) / 2, W.y + (W.h - y) / 2, x, y, 0, 0, w, h);
-    const s = View.snap(a.f, w * .9 / 2, h * .9 / 2, { flare: .9, gill: 0 }), z = h > w ? 1.04 : .9; g.drawImage(s, w * (1 - z) / 2, h * (1 - z) / 2, w * z, h * z);   // 세로 그림에서는 꼬리 끝이 틀에 닿지 않을 만큼만 크게 return c;
+    const s = View.snap(a.f, w * .9 / 2, h * .9 / 2, { flare: .9, gill: 0 }), z = h > w ? 1.04 : .9; g.drawImage(s, w * (1 - z) / 2, h * (1 - z) / 2, w * z, h * z);   // 세로 그림에서는 꼬리 끝이 틀에 닿지 않을 만큼만 크게
+    return c;
   }
   const done = new Map();
   function frame(g, x, y, w, a = portrait(), up) {   // w는 긴 쪽의 길이. up이면 세로로: 나무 틀만 돌리고 그림은 바로 선 채 세로로 넓게 그린다

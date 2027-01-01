@@ -41,9 +41,10 @@ const World = (() => {
 
   // 주인공이 들어가는 작은 캔버스. draw는 그림이 아직 없으면 false
   function heroBox(tall, off) {
+    const sole = Math.max(6, Math.ceil(tall * .05));   // 발밑 여백. 앉은 자세의 앞쪽 신발은 발 자리보다 아래로 내려온다
     tall *= Hero.SIZE;
-    const d = Math.min(2, devicePixelRatio || 1), w = Math.ceil(tall * 1.5), h = Math.ceil(tall * 1.32), c = el('canvas', { width: Math.round(w * d), height: Math.round(h * d), style: `width:${w}px;height:${h}px;left:0;top:0;pointer-events:none;filter:${dark()}` }), g = c.getContext('2d'), hero = Hero.create({ style: View.style, look: { ...(S().look || {}), ...(off ? { off } : {}) } });
-    let rest = 0, shown = false; return { c, hero, draw(dt, x, y, m) { hero.update(dt, m && m.speed ? { ...m, speed: m.speed / Hero.SIZE } : m); c.style.transform = `translate3d(${Math.round((x - w / 2) * d) / d}px,${Math.round((y - h + 6) * d) / d}px,0)`; rest += dt; const lag = Games.slow, still = !(m && m.speed > .05) && !(hero.kk < 1); if (shown && rest < (lag ? still ? .075 : .045 : still ? .031 : 0)) return true; rest = 0; const e = lag ? Math.min(d, 1.2) : d, cw = Math.round(w * e); if (c.width !== cw) { c.width = cw; c.height = Math.round(h * e); } g.setTransform(e, 0, 0, e, 0, 0); g.clearRect(0, 0, w, h); return shown = hero.draw(g, w / 2, h - 6, tall); } };
+    const d = Math.min(2, devicePixelRatio || 1), w = Math.ceil(tall * 1.5), h = Math.ceil(tall * 1.32) + sole - 6, c = el('canvas', { width: Math.round(w * d), height: Math.round(h * d), style: `width:${w}px;height:${h}px;left:0;top:0;pointer-events:none;filter:${dark()}` }), g = c.getContext('2d'), hero = Hero.create({ style: View.style, look: { ...(S().look || {}), ...(off ? { off } : {}) } });
+    let rest = 0, shown = false; return { c, hero, draw(dt, x, y, m) { hero.update(dt, m && m.speed ? { ...m, speed: m.speed / Hero.SIZE } : m); c.style.transform = `translate3d(${Math.round((x - w / 2) * d) / d}px,${Math.round((y - h + sole) * d) / d}px,0)`; rest += dt; const lag = Games.slow, still = !(m && m.speed > .05) && !(hero.kk < 1); if (shown && rest < (lag ? still ? .075 : .045 : still ? .031 : 0)) return true; rest = 0; const e = lag ? Math.min(d, 1.2) : d, cw = Math.round(w * e); if (c.width !== cw) { c.width = cw; c.height = Math.round(h * e); } g.setTransform(e, 0, 0, e, 0, 0); g.clearRect(0, 0, w, h); return shown = hero.draw(g, w / 2, h - sole, tall); } };
   }
   // 집에서는 모자와 배낭을 벗고 의자에 앉아 쉬거나, 책을 읽거나, 어항을 닦는다. 하는 일은 시간대마다 다르고, 방을 다시 그려도 이어서 한다
   const TALL = [.34, .15, .745];   // 거실에 있는 사람의 키, 앉는 자리, 발밑. 뒤쪽 탁자(75cm쯤)와 견준 크기다
