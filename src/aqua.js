@@ -135,7 +135,7 @@ const Aqua = (() => {
   // 구경 온 사람들. 별이 늘수록 많아지고 단짝은 도우미로 서 있다
   function crowd() {
     const W = 360, H = 184, c = el('canvas', { width: W * 2, height: H * 2, class: 'aqfolk', 'aria-hidden': 'true' }), g = c.getContext('2d'), help = Pal.count(1), folk = ['guest1', 'guest2', 'guest3', 'guest4', 'peddler', 'boat'].filter((id, i) => help.includes(id) || i < 1 + total() / 6).map((id, i, L) => ({ id, x: W * (i + .5) / L.length, go: null, t: i * 1.3, d: 1, s: 0 }));
-    Games.run(c, dt => { g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H); for (const f of folk) { f.t -= dt; if (f.t < 0) { f.t = 2 + Math.random() * 4; f.go = Math.random() < .6 ? 24 + Math.random() * (W - 48) : null; } if (f.go != null) { const d = f.go - f.x; if (Math.abs(d) < 2) { f.go = null; f.s = 0; } else { f.d = Math.sign(d); f.x += f.d * 20 * dt; f.s += dt * 6; } } World.put(g, f.id, f.x, H - 6, f.id === 'guest3' ? 124 : 164, f.s, f.d); } }); return c;
+    Games.run(c, dt => { g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H); for (const f of folk) { f.t -= dt; if (f.t < 0) { f.t = 2 + Math.random() * 4; f.go = Math.random() < .6 ? 24 + Math.random() * (W - 48) : null; } if (f.go != null) { const d = f.go - f.x; if (Math.abs(d) < 2) { f.go = null; f.s = 0; } else { f.d = Math.sign(d); f.x += f.d * 20 * dt; f.s += dt * 6; } } World.put(g, f.id, f.x, H - 6, 164, f.s, f.d); } }); return c;
   }
   return { ROOMS, PRIZE, has, open, put, welcome, lack, home, bring, meet, visit, pay, buyRoom, prize, show, lend, stars, total, rate, fit, fits, odds, pairFor, todo, week, over, days, topics, hold, mine, myLeft, all: () => S().aqua ? all() : [] };
 })();

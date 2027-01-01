@@ -74,7 +74,7 @@ const Crowd = (() => {
   // 네 사람의 사진. shot = { who: [넷], fish: 함께 찍힌 베타의 id 또는 '' }
   function photo(shot, W = 300, H = 190) {
     const f = shot.fish && [...S().fish, ...Aqua.all()].find(f => f.id === shot.fish), c = el('canvas', { width: W * 2, height: H * 2, class: 'cdphoto', role: 'img', 'aria-label': `${shot.who.map(id => CALL[id]).join(', ')}${f ? `. ${josa(nameOfFish(f), '도', '도')} 함께` : ''}` });
-    return Scenes.late(c, g => { g.setTransform(2, 0, 0, 2, 0, 0); if (!hall(g, W, H, H * .78)) Scenes.miss++; if (f) g.drawImage(View.snap(f, 132, 99), W * .5 - 50, 2, 100, 75); shot.who.forEach((id, i) => { if (!World.full(id)) { if (World.coming(id)) Scenes.miss++; return; } World.put(g, id, W * (i + .5) / 4, H - 6 + (i % 2) * 3, id === 'guest3' ? H * .62 : H * .76, 0, i < 2 ? 1 : -1); }); });
+    return Scenes.late(c, g => { g.setTransform(2, 0, 0, 2, 0, 0); if (!hall(g, W, H, H * .78)) Scenes.miss++; if (f) g.drawImage(View.snap(f, 132, 99), W * .5 - 50, 2, 100, 75); shot.who.forEach((id, i) => { if (!World.full(id)) { if (World.coming(id)) Scenes.miss++; return; } World.put(g, id, W * (i + .5) / 4, H - 6 + (i % 2) * 3, H * .76, 0, i < 2 ? 1 : -1); }); });
   }
 
   let peek = null;

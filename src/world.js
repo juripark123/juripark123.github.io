@@ -32,7 +32,7 @@ const World = (() => {
   const stools = {}, CHORE = [['tea', 'wipe', 'note'], ['read', 'watch', 'wipe'], ['watch', 'tea', 'note'], ['read', 'doze']]; let busyAt = null, reseat = null;
   function stool() { const st = View.style; if (stools[st]) return stools[st]; const i = stools[st] = new Image(); i.onload = () => { i.ok = 1; }; i.onerror = () => setTimeout(() => delete stools[st], 9000); i.src = `art/hero/${st}-stool.webp`; return i; }
   // 벗은 모자를 거는 나무못의 자리(방 그림 390x844의 x, y). wide: PC 넓은 화면의 자리. 배경에 칠하지 않고 따로 얹어서 모자가 바뀌어도 방을 다시 그리지 않는다
-  const PEG = { home: { at: [58, 287], wide: [-59, 372], small: .92 }, myroom: { at: [347, 262] }, kitchen: { at: [245, 362] } };
+  const PEG = { home: { at: [58, 287], wide: [-59, 372], small: .92 } };   // 거실에만 건다(주리 1-1)
   function hangHat(sc) {
     const P = PEG[sc.name.replace(/2$/, '')]; if (!P) return; const [x, y] = sc.wide && P.wide || P.at;
     Hero.hung(S().look || {}, ({ im, h, wide }) => { if (scene !== sc || window.place !== 'room') return; const u = sc.w / 390, k = wide * (!sc.wide && P.small || 1) * u / 150, d = Math.min(2, devicePixelRatio || 1), up = 13, pad = 8, W = 150 + pad * 2, H = h + up + pad * 2, c = el('canvas', { class: 'hung', 'aria-hidden': 'true', width: Math.ceil(W * k * d), height: Math.ceil(H * k * d), style: `position:absolute;width:${W * k}px;height:${H * k}px;left:${sc.x + x * u - W * k / 2}px;top:${sc.y + y * u - (pad + 17) * k}px;pointer-events:none;filter:${dark()}` }), g = c.getContext('2d');
@@ -185,9 +185,11 @@ const World = (() => {
     const h = Math.round(w * .92), l = Math.round(x - w / 2), t = Math.round(y - h); w = Math.round(w); g.save(); g.beginPath(); g.roundRect ? g.roundRect(l, t, w, h, w * .22) : g.rect(l, t, w, h);
     g.fillStyle = 'rgba(228,243,239,.93)'; g.fill(); g.drawImage(c, l + w * .04, t + h * .2, w * .92, w * .69); g.lineWidth = 1.4; g.strokeStyle = '#5d5146'; g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(Math.round(l + w * .12), Math.round(t + h * .14), 2, Math.round(h * .3)); g.restore();
   }
+  // 사람의 키. h는 키 480짜리 그림의 높이이고, 그림마다 제 높이만큼 나온다. 장면에서 누구만 따로 줄이지 않는다
+  const GROW = { guest3: 1.046 }, high = (id, im) => im.naturalHeight / 480 * (GROW[id] || 1);   // 연못 꼬마는 122cm(잡화점 오빠가 175cm일 때)
   function put(g, id, x, y, h, step, face) { const im = full(id); if (!im && coming(id, true)) return; g.save(); g.translate(x, y); if (im) g.globalAlpha = Math.min(1, (performance.now() - im.at) / 250);   // 그림이 오는 중이면 비워 두고, 오면 서서히 나타난다
     if (!im) Scenes.person(g, id, h, { step, face, style: View.style });
-    else { const H = h * im.naturalHeight / 480, w = H * im.naturalWidth / im.naturalHeight, st = step || 0; g.rotate(Math.sin(st) * .025); if (face === -1) g.scale(-1, 1); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, -w / 2, -H - Math.abs(Math.sin(st)) * h * .025, w, H); }
+    else { const H = h * high(id, im), w = H * im.naturalWidth / im.naturalHeight, st = step || 0; g.rotate(Math.sin(st) * .025); if (face === -1) g.scale(-1, 1); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, -w / 2, -H - Math.abs(Math.sin(st)) * h * .025, w, H); }
     g.restore(); }
   function door(k) {
     if (k === 'home') return room(); if (k === 'stand') return stand(); if (k === 'plaza') return plaza(); if (k === 'gate') return Trip.start();
@@ -386,5 +388,5 @@ const World = (() => {
     for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 120 && q[i + 3] > 120) { all++; if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 60) n++; } return all ? n / all : 0;
   }
   const toStand = () => { village('stand'); stand(); };
-  return { alone, redress, shop, ahead, stand, toStand, arrived, full, coming, portrait, enter, newcomer, peddler, ready, room: r => { room(r === true); }, village, ui, calendar, decorate: f => Decorate.open(f), bag, news, lit, stageFull, talk, person, askOne, asks: () => questList(), BLOOM, put, heroBox, backdrop, spot, pic, pickFish, picScene, panorama, lampScene, look, leave, dark, get scene() { return scene; } };
+  return { alone, redress, shop, ahead, stand, toStand, arrived, full, coming, portrait, enter, newcomer, peddler, ready, room: r => { room(r === true); }, village, ui, calendar, decorate: f => Decorate.open(f), bag, news, lit, stageFull, talk, person, askOne, asks: () => questList(), BLOOM, put, high, heroBox, backdrop, spot, pic, pickFish, picScene, panorama, lampScene, look, leave, dark, get scene() { return scene; } };
 })();

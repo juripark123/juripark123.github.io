@@ -94,7 +94,8 @@ const School = (() => {
   const WINDOW = { views: [[190 / 900, 465 / 1612, 520 / 900, 328 / 1612]], below: 1 }; let aired = null; const airy = (im, n) => { const q = Core.season(), key = `${View.style}-${n}`; if (!q) return im; if (!aired || aired.of !== im || aired.q !== q) aired = { of: im, q, c: Scenes.inSeason(im, key, q, 'school', WINDOW) }; return aired.c; };
   function room(g, H, n = 'school') { const im = image(n), r = fitR(H); if (!im.ok) { Scenes.miss++; g.fillStyle = '#e8dcc0'; g.fillRect(0, 0, W, H); if (Scenes.mist(g, n, r.x, r.y, r.w, r.h)) Scenes.mists++; return r; } g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(n === 'school' ? airy(im, n) : im, r.x, r.y, r.w, r.h); g.restore(); return r; }
   const kidArt = who => who === 'pal' ? null : 'pupil' + who, kidName = who => who === 'pal' ? '연못 꼬마' : KIDS[who].name;
-  const kid = (g, who, x, y, h, t = 0) => { if (who === 'pal') return World.put(g, 'guest3', x, y, h, Math.sin(t * 1.4) * .5, 1); g.save(); g.translate(x, y); g.rotate(Math.sin(t * 1.4) * .012); art(g, kidArt(who), 0, 0, h, 1); g.restore(); };
+  const kid = (g, who, x, y, h, t = 0) => { if (who === 'pal') return World.put(g, 'guest3', x, y, h * 1.36, Math.sin(t * 1.4) * .5, 1);   // 교실의 다른 아이들과 비슷한 키
+    g.save(); g.translate(x, y); g.rotate(Math.sin(t * 1.4) * .012); art(g, kidArt(who), 0, 0, h, 1); g.restore(); };
   const canvas = (w, h, draw, cls) => Scenes.late(el('canvas', { width: w * D, height: h * D, class: cls, style: `width:${w}px;height:${h}px;display:block` }), g => { g.scale(D, D); draw(g); });
   // 아이 얼굴 한 칸: 전신 그림의 머리만 잘라 쓴다
   const face = (who, n = 52) => who === 'pal' ? Easy.face('guest3', n) : canvas(n, n, g => { const a = Pics.art(kidArt(who)); if (!a) return; const s = a.h * .36, k = n / s; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(a.im, a.x, a.y, a.w, s, (n - a.w * k) / 2, 0, a.w * k, n); }, 'pupilface');

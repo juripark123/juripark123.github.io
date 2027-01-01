@@ -74,7 +74,7 @@ const Gather = (() => {
     Games.run(c, (dt, t) => {
       g.setTransform(2, 0, 0, 2, 0, 0); const im = Across.image(PLACE[q.place][1]); if (im.ok) { const w = im.naturalWidth, h = w * H / W, y = Math.max(0, Math.min(im.naturalHeight - h, im.naturalHeight * { aqua: .5, green: .27, gazebo: .56 }[q.place])); g.imageSmoothingEnabled = true; g.drawImage(im, 0, y, w, h, 0, 0, W, H); } else { g.fillStyle = '#dfe6cf'; g.fillRect(0, 0, W, H); }
       const X = i => W * (i + .5) / q.cols; q.items.forEach(([k, id], i) => { const y = 40 + Math.sin(t * 1.1 + i * 2) * 2; if (th[i]) g.drawImage(th[i], X(i) - 38, y - 28, 76, 56); else if (k === 'lily') Across.draw(g, id, X(i), y, 58); else { g.save(); g.translate(X(i), y); Pics.draw(g, k === 'art' ? id : 'tank', 46); g.restore(); } });
-      q.seat.forEach((n, i) => { if (n < 0) return; const row = i / q.cols | 0, id = q.who[n]; World.put(g, id, X(i % q.cols) + (row ? 12 : -8), H - 44 + row * 38, id === 'guest3' ? 92 : 116, Math.sin(t * 1.4 + i) * .5, i % q.cols < q.cols / 2 ? 1 : -1); });
+      q.seat.forEach((n, i) => { if (n < 0) return; const row = i / q.cols | 0, id = q.who[n]; World.put(g, id, X(i % q.cols) + (row ? 12 : -8), H - 44 + row * 38, 116, Math.sin(t * 1.4 + i) * .5, i % q.cols < q.cols / 2 ? 1 : -1); });
     }); return c;
   }
   let map = null; const KEYS = [['n', '옆이나 앞뒤'], ['f', '떨어져서'], ['s', '이 그림 줄'], ['r', '칠한 줄'], ['e', '칠한 자리']];
